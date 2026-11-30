@@ -6,7 +6,7 @@ This contract governs the optional Windows x64 private Python distribution and
 desktop-owned collection worker. It supplements the [JMComic contract](./jmcomic-contract.md)
 and [cross-platform contract](./cross-platform-contract.md). Search, immutable
 previews, selected chapters, publication, progress and explicit retry retain their
-existing contracts. Application SQLite remains schema 6; desktop JSON schema is
+existing contracts. This adapter adds no separate SQLite migration (the current shared head is7); desktop JSON schema is
 independent. Local Windows verification does not imply clean-machine, live-site,
 Linux runtime or ARM64 acceptance.
 

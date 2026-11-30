@@ -181,7 +181,7 @@ def verify_legacy(binary: Path, root: Path, assertions: list[str], label: str, p
             sessions = database.execute('SELECT session_id,created_at,client_browser,client_os,auth_revision FROM sessions').fetchall()
             original = database.execute('SELECT expires_at FROM sessions WHERE token_hash=?', (old_digest,)).fetchone()
             integrity = database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None
-        harness.check(version == 6 and account == (password_hash, 0) and original == (expires,), label + '：schema6 保留旧密码摘要、到期原文与零修订')
+        harness.check(version == 7 and account == (password_hash, 0) and original == (expires,), label + '：schema7 保留旧密码摘要、到期原文与零修订')
         harness.check(integrity, label + '：迁移后 SQLite 结构与外键完整性通过')
         harness.check(len(sessions) == 2 and len({row[0] for row in sessions}) == 2 and all(len(row[0]) == 32 and row[1:] == (None, 'unknown', 'unknown', 0) for row in sessions), label + '：旧行独立补号，未知创建时间和客户端未伪造')
         credentials = {'username': 'account-verify', 'password': password}
@@ -313,7 +313,7 @@ def verify_setup(binary: Path, root: Path, assertions: list[str]) -> None:
     harness = AccountHarness(binary, root, assertions)
     try:
         harness.start()
-        harness.check(harness.client.json('/api/status')['setupRequired'] is True, '新库：schema6 保持首次设置入口')
+        harness.check(harness.client.json('/api/status')['setupRequired'] is True, '新库：schema7 保持首次设置入口')
         harness.check(harness.client.request('/api/setup', 'POST', {'username': 'account-verify', 'password': 'legacyweak'})[0] == 400, '新库：弱密码不能创建新管理员')
         with closing(harness.database()) as database:
             empty = database.execute('SELECT count(*) FROM users').fetchone()[0] == 0 and database.execute('SELECT count(*) FROM sessions').fetchone()[0] == 0

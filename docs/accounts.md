@@ -1,6 +1,21 @@
-# 管理员凭据与离线恢复
+# 家庭账号、安全与离线恢复
 
-系统当前采用单管理员模型。能够登录时，进入设置中的“账号安全”修改密码、查看当前会话或退出其他会话；遗忘密码时，使用同版本主程序的停机维护命令。
+系统支持管理员和只读家庭成员。每名用户都可以在设置的“账号安全”中修改自己的密码、查看和撤销自己的会话；遗忘主管理员密码时，使用同版本主程序的停机维护命令。
+
+## 家庭共享
+
+1. 管理员进入“设置 → 家庭共享”，创建家庭账号并设置初始密码。角色默认只读成员，不提供公开注册。
+2. 勾选允许该成员访问的媒体库；不勾选表示暂时不能访问任何库。以后新建的库不会自动分享给成员。
+3. 成员登录后可以浏览、搜索、播放、阅读和下载授权库内的内容；收藏、标签及播放／阅读进度只属于本人。管理员原有个人状态不会复制给新成员。
+4. 管理员可以编辑用户名、角色、启停状态和授权，也可以单独重置密码。保存账号或重置密码后，该账号需要重新登录；已经打开的页面会在后续请求发现会话失效。
+
+管理员能够访问和管理全部库、采集／下载、后台任务、备份和系统设置。只读成员可以维护自己的个人状态，但不能修改公共媒体库或系统配置，也不能发起采集或下载任务。“下载原文件”只用于已授权媒体，和管理下载器任务是两项不同能力。
+
+最初创建的主管理员（ID1）不能停用或改为成员，以保证离线找回始终有确定目标；可以另外创建管理员。停用账号保留个人数据，重新启用并重新登录后恢复访问；撤销某库授权不会删除该用户在该库中的个人状态，重新授权后仍可继续使用。
+
+编辑发生冲突时先刷新账号列表、核对最新权限，再重新编辑；网络结果未知时先刷新确认，不自动重复敏感写入。服务端会重新校验每次资源请求，包括文件直链、封面和漫画页。已获准传输的流可能完成，已经下载的副本无法收回；后续请求和新的 Range 会重新检查。主题和阅读字体等显示偏好仍属于当前设备。
+
+升级前请保存一致性数据库快照。首次运行会把旧账号库迁移至 schema7，保留原管理员、原会话和个人状态；旧版程序不能直接打开升级后的数据库，回退须停机并恢复与旧程序匹配的完整快照，不能手工修改版本号。
 
 ## 在线账号安全
 
@@ -56,9 +71,9 @@ nas account reset-password --help
 
 离线工具只打开已有本地目录中的普通 `library.db`，拒绝数据库链接、目录、缺库及 UNC 数据路径；目录别名规范化后竞争相同实例锁。锁只协调遵守本项目协议的实例，不替代对同权限第三方修改文件的访问控制。
 
-当前维护支持**显式限定为 schema 5 和 6**，不随正常启动版本常量自动扩大。低于 5 的数据库须先用匹配应用正常迁移并停服，再执行维护；高于 6 的版本须使用匹配维护程序。短事务内要求实际 `user_version` 与预检时完全一致，即使 5 与 6 都受支持，输入期间发生双向版本变化也会拒绝。当前快照下载校验器只接受头版本 6，与此维护支持集不同。维护入口不迁移数据库、不创建管理员，不启动 HTTP、媒体扫描、任务恢复或缓存清理，也不需要媒体根、FFmpeg 或网页目录。
+当前维护支持**显式限定为 schema 5、6 和 7**，不随正常启动版本常量自动扩大。低于 5 的数据库须先用匹配应用正常迁移并停服，再执行维护；高于 7 的版本须使用匹配维护程序。短事务内要求实际 `user_version` 与预检时完全一致，输入期间在任意受支持版本之间变化也会拒绝。当前快照下载校验器只接受头版本 7，与此维护支持集不同。维护入口不迁移数据库、不创建管理员，不启动 HTTP、媒体扫描、任务恢复或缓存清理，也不需要媒体根、FFmpeg 或网页目录。
 
-工具校验账号表及相关约束、唯一有效 ID=1 管理员与非溢出修订；现有 bcrypt 摘要的版本、精确长度、两位数字成本与编码字符也必须有效。损坏摘要会拒绝维护，不会重建账号。在短事务内重新核对结构和凭据快照，成功只替换密码摘要、推进凭据修订并删除该账号全部会话；媒体、个人状态、作业、外部动作、缓存、已有备份域记录及 pending 文件均保留，也不准备备份根或执行备份对账。输入与 bcrypt 在写事务外完成，数据库关闭后才释放目录租约。
+工具校验账号表及相关约束、有效 ID=1 管理员与非溢出修订；schema5/6 要求原有唯一管理员，schema7 允许多个用户，固定选择已启用的主管理员 ID1。现有 bcrypt 摘要的版本、精确长度、两位数字成本与编码字符也必须有效。损坏摘要会拒绝维护，不会重建账号。在短事务内重新核对结构和凭据快照，成功只替换主管理员密码摘要、推进其凭据修订并删除其全部会话；其他用户的密码、会话、授权和个人状态均保留。媒体、作业、外部动作、缓存、已有备份域记录及 pending 文件同样保留，也不准备备份根或执行备份对账。输入与 bcrypt 在写事务外完成，数据库关闭后才释放目录租约。
 
 ### 退出码与失败处理
 
@@ -80,8 +95,9 @@ nas account reset-password --help
 以下命令只在仓库中使用，要求显式指定已构建的主服务产物及 `.runtime/verify` 下尚不存在的运行根：
 
 ```powershell
-python -B scripts/project_env.py -- python -B scripts/verify_account_offline.py --binary .runtime/bin/s02-3-stable/nas.exe --root .runtime/verify/account-offline-new
-python -B scripts/project_env.py -- python -B scripts/verify_account.py --binary .runtime/bin/s02-3-stable/nas.exe --offline --root .runtime/verify/account-combined-new
+python -B scripts/project_env.py -- python -B scripts/verify_account.py --binary .runtime/bin/nas-family.exe --offline --root .runtime/verify/account-combined-new
+python -B scripts/project_env.py -- python -B scripts/verify_family.py --binary .runtime/bin/nas-family.exe --root .runtime/verify/family-new
+python -B scripts/project_env.py -- python -B scripts/verify_family_browser.py --binary .runtime/bin/nas-family.exe --root .runtime/verify/family-browser-new
 ```
 
 单独离线结果写入 `result.json`、`assertions.json`，使用 `passed`、`offlineCLI`、`assertions` 与 `evidence` 判断。组合模式保留在线断言，在 `offline/` 单独写离线证据；顶层 `onlineAssertions + offlineAssertions = assertions`，且 `offlineVerification.requested/passed`、`offlineCLI` 均为 true 才代表完整账号组合通过。默认不加 `--offline` 只运行在线验证。

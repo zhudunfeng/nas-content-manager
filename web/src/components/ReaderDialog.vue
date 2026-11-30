@@ -5,6 +5,7 @@ import type Rendition from 'epubjs/types/rendition'
 import type { Location } from 'epubjs/types/rendition'
 import type { NavItem } from 'epubjs/types/navigation'
 import { api, errorMessage, isAbort } from '../api'
+import { assertCurrentSession, sessionGeneration, sessionUserID } from '../session'
 import { fetchEpub, sanitizeEpubSection } from '../epub-safety'
 import { extension, formatDuration, formatSize, isTimeMedia, typeLabels } from '../format'
 import type { ComicPage, Item, TextBook } from '../types'
@@ -54,6 +55,12 @@ let pendingProgress: Promise<void> | null = null
 let queuedProgress: QueuedProgress | null = null
 let readingLoad: number = 0
 let textBase: number = Math.floor(paragraphIndex.value / 80) * 80
+/** 阅读器打开时的账号代次，后续 Cookie 变化不得继承旧进度。 */
+const openingGeneration: number = sessionGeneration()
+/** 将最终 keepalive 请求固定到打开时的公开账号，不能随共享 Cookie 切换身份。 */
+const openingUserID: number | null = sessionUserID()
+/** 账号退出时立即取消在途进度，不影响正常关闭的最终保存。 */
+const progressController: AbortController = new AbortController()
 const textStart = ref<number>(textBase)
 const comicStart = ref<number>(Math.floor(pageIndex.value / 12) * 12)
 const isEpub = computed<boolean>((): boolean => extension(props.item.relativePath) === 'EPUB')
@@ -92,18 +99,24 @@ function progressSnapshot(): ProgressSnapshot | null {
 
 /** 提交一个快照并限制等待时间，页面退出只做尽力同步。 */
 async function writeProgress(snapshot: ProgressSnapshot, keepalive: boolean): Promise<void> {
+  if (openingGeneration !== sessionGeneration() || progressController.signal.aborted) return
   try {
+    const signal: AbortSignal = AbortSignal.any([progressController.signal, AbortSignal.timeout(4000)])
     // 保存最多等待四秒，避免网络故障让播放器关闭长期阻塞。
     if (keepalive) {
-      const response: Response = await fetch(`/api/items/${props.item.id}/progress`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot), keepalive: true, signal: AbortSignal.timeout(4000) })
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (openingUserID !== null) headers['X-Qiku-User-ID'] = String(openingUserID)
+      const response: Response = await fetch(`/api/items/${props.item.id}/progress`, { method: 'PUT', credentials: 'same-origin', headers, body: JSON.stringify(snapshot), keepalive: true, signal })
+      assertCurrentSession(openingGeneration)
       if (response.status === 401) window.dispatchEvent(new Event('session-expired'))
       if (!response.ok) throw new Error('服务器暂时无法保存进度')
     } else {
-      await api(`/items/${props.item.id}/progress`, 'PUT', snapshot, AbortSignal.timeout(4000))
+      await api(`/items/${props.item.id}/progress`, 'PUT', snapshot, signal)
     }
     saveFailure.value = ''
     emit('updated')
   } catch (error: unknown) {
+    if (isAbort(error) || openingGeneration !== sessionGeneration()) return
     saveFailure.value = `进度暂未同步：${errorMessage(error)}`
     console.warn('播放或阅读进度同步失败，将保留最近一次已保存进度')
   }
@@ -112,7 +125,7 @@ async function writeProgress(snapshot: ProgressSnapshot, keepalive: boolean): Pr
 /** 顺序消费最新快照，快速跳转时合并中间位置，保持有界队列。 */
 async function drainProgress(): Promise<void> {
   try {
-    while (queuedProgress) {
+    while (queuedProgress && openingGeneration === sessionGeneration() && !progressController.signal.aborted) {
       const next: QueuedProgress = queuedProgress
       queuedProgress = null
       await writeProgress(next.snapshot, next.keepalive)
@@ -122,6 +135,7 @@ async function drainProgress(): Promise<void> {
 
 /** 安排最新位置，正常关闭时等待在途写入及最终一次写入完成。 */
 function enqueueProgress(snapshot: ProgressSnapshot, keepalive: boolean = false): Promise<void> {
+  if (openingGeneration !== sessionGeneration() || progressController.signal.aborted) return Promise.resolve()
   queuedProgress = { snapshot, keepalive }
   if (!pendingProgress) pendingProgress = drainProgress()
   return pendingProgress
@@ -129,7 +143,7 @@ function enqueueProgress(snapshot: ProgressSnapshot, keepalive: boolean = false)
 
 /** 合并频繁事件并保存阅读状态，用户关闭时另行强制写入。 */
 async function saveProgress(force: boolean = false): Promise<void> {
-  if (closed || (!force && Date.now() - savedAt < 8000)) return
+  if (closed || openingGeneration !== sessionGeneration() || (!force && Date.now() - savedAt < 8000)) return
   const snapshot: ProgressSnapshot | null = progressSnapshot()
   if (!snapshot) return
   savedAt = Date.now()
@@ -138,7 +152,7 @@ async function saveProgress(force: boolean = false): Promise<void> {
 
 /** 关闭页面时使用 keepalive 尽力提交有效的最终位置。 */
 function flushProgress(): void {
-  if (closed) return
+  if (closed || openingGeneration !== sessionGeneration()) return
   const snapshot: ProgressSnapshot | null = progressSnapshot()
   if (!snapshot) return
   // 卸载时必须立即发起 keepalive，不能等旧请求的 Promise 回调才开始发送。
@@ -154,7 +168,17 @@ async function closeReader(): Promise<void> {
   closing.value = true
   releaseMedia()
   if (snapshot) await enqueueProgress(snapshot, true)
+  if (openingGeneration !== sessionGeneration()) return
   emit('close')
+}
+
+/** 账号切换时丢弃所有旧进度并释放媒体，卸载阶段不能再向新账号提交。 */
+function stopForSessionChange(): void {
+  closed = true
+  queuedProgress = null
+  progressController.abort()
+  readingLoad++
+  releaseMedia()
 }
 
 /** 释放播放器、电子书和读取中的网络请求。 */
@@ -199,6 +223,7 @@ async function loadReadingData(): Promise<void> {
     } else if (isEpub.value) { await openEpub(signal) }
     if (signal.aborted) return
     await nextTick()
+    if (closed || signal.aborted || loadId !== readingLoad || openingGeneration !== sessionGeneration()) return
     observeProgress()
     if (props.item.type === 'novel' && !isEpub.value) scrollToParagraph(paragraphIndex.value)
   } catch (error: unknown) { if (!isAbort(error) && loadId === readingLoad) failure.value = errorMessage(error) }
@@ -235,6 +260,7 @@ async function openEpub(signal: AbortSignal): Promise<void> {
   epubNavigation.value = flattenNavigation(navigation.toc)
   epubTotal.value = Math.max(1, book.packaging.spine.length)
   await nextTick()
+  if (closed || signal.aborted || openingGeneration !== sessionGeneration()) return
   if (!bookHost.value) throw new Error('电子书容器尚未就绪')
   rendition = book.renderTo(bookHost.value, { width: '100%', height: '100%', flow: 'paginated', spread: 'none', allowScriptedContent: false })
   rendition.on('relocated', (location: Location): void => {
@@ -246,6 +272,7 @@ async function openEpub(signal: AbortSignal): Promise<void> {
   applyEpubTheme()
   try { await rendition.display(currentLocator || undefined) }
   catch (error: unknown) {
+    if (closed || signal.aborted || openingGeneration !== sessionGeneration()) return
     if (!currentLocator) throw error
     currentLocator = ''
     await rendition.display()
@@ -286,6 +313,7 @@ async function jumpPage(target: number): Promise<void> {
   pageIndex.value = Math.max(0, Math.min(pages.value.length - 1, target))
   comicStart.value = Math.floor(pageIndex.value / 12) * 12
   await nextTick()
+  if (closed || openingGeneration !== sessionGeneration()) return
   if (comicMode.value === 'continuous') {
     observeProgress()
     readerBody.value?.querySelector(`[data-index="${pageIndex.value}"]`)?.scrollIntoView({ block: 'start' })
@@ -299,6 +327,7 @@ async function jumpParagraph(target: number): Promise<void> {
   textBase = Math.floor(paragraphIndex.value / 80) * 80
   textStart.value = textBase
   await nextTick()
+  if (closed || openingGeneration !== sessionGeneration()) return
   observeProgress()
   scrollToParagraph(paragraphIndex.value)
   showChapters.value = false
@@ -381,6 +410,7 @@ watch([fontSize, lineHeight, paper], (): void => {
 })
 watch(comicMode, (): void => { void jumpPage(pageIndex.value) })
 onMounted((): void => {
+  window.addEventListener('session-changing', stopForSessionChange)
   document.addEventListener('keydown', onKey)
   window.addEventListener('pagehide', flushProgress)
   if (props.item.type === 'music') console.info('音乐播放器已打开，使用鉴权按需读取')
@@ -392,6 +422,7 @@ onBeforeUnmount((): void => {
   releaseMedia()
   document.removeEventListener('keydown', onKey)
   window.removeEventListener('pagehide', flushProgress)
+  window.removeEventListener('session-changing', stopForSessionChange)
 })
 </script>
 

@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, r
 import { api, errorMessage, isAbort } from './api'
 import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from './format'
 import { newPasswordHint, validNewPassword } from './password'
+import { bindSessionUser, broadcastSessionChange, invalidateSession, sessionChangeKey, sessionGeneration } from './session'
 import type { ContentType, Item, ItemPage, Job, Library, Settings, Stats, User, ViewName } from './types'
 import Icon from './components/Icon.vue'
 import PasswordInput from './components/PasswordInput.vue'
@@ -18,6 +19,8 @@ const DownloadCenter = defineAsyncComponent((): Promise<typeof import('./compone
 const CollectionCenter = defineAsyncComponent((): Promise<typeof import('./components/CollectionCenter.vue')> => import('./components/CollectionCenter.vue'))
 // 账号安全仅在设置页按需加载，保留现有媒体入口的初始资源预算。
 const AccountSecurity = defineAsyncComponent((): Promise<typeof import('./components/AccountSecurity.vue')> => import('./components/AccountSecurity.vue'))
+// 家庭账号管理仅为管理员设置页加载。
+const FamilySharing = defineAsyncComponent((): Promise<typeof import('./components/FamilySharing.vue')> => import('./components/FamilySharing.vue'))
 /** 首次启动状态。 */
 interface Status { /** 是否需要创建管理员。 */ setupRequired: boolean; /** 当前会话。 */ user: User | null; /** 应用版本。 */ version: string }
 /** 导航项定义。 */
@@ -82,6 +85,13 @@ const pageDescription = computed<string>((): string => {
 })
 const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1)
 const imageItems = computed<Item[]>((): Item[] => items.value.filter((item: Item): boolean => item.type === 'image'))
+const isAdmin = computed<boolean>((): boolean => status.value.user?.role === 'admin')
+const visibleSecondaryNav = computed<Navigation[]>((): Navigation[] => secondaryNav.filter((entry: Navigation): boolean => isAdmin.value || entry.id === 'favorites'))
+
+/** 依据实际服务端角色验证导航，手工输入管理哈希也不能挂载管理组件。 */
+function canNavigate(target: ViewName): boolean {
+  return isAdmin.value || !['libraries', 'collection', 'downloads', 'jobs'].includes(target)
+}
 
 /** 弹出简短操作反馈，避免阻断连续浏览。 */
 function notify(message: string): void {
@@ -98,6 +108,7 @@ async function boot(): Promise<void> {
   statusController = new AbortController()
   try {
     status.value = await api<Status>('/status', 'GET', undefined, statusController.signal)
+    bindSessionUser(status.value.user?.id ?? null)
     if (status.value.user) await initializeLibrary()
   } catch (error: unknown) { if (!isAbort(error)) startupError.value = errorMessage(error) }
   finally { starting.value = false }
@@ -105,6 +116,8 @@ async function boot(): Promise<void> {
 
 /** 创建首个管理员或登录已有账户。 */
 async function authenticate(): Promise<void> {
+  if (authBusy.value) return
+  let generation: number = sessionGeneration()
   authError.value = ''
   const usernameLength: number = Array.from(username.value.trim()).length
   const passwordBytes: number = new TextEncoder().encode(password.value).byteLength
@@ -116,41 +129,49 @@ async function authenticate(): Promise<void> {
   authBusy.value = true
   try {
     const result = await api<{ user: User }>(status.value.setupRequired ? '/setup' : '/login', 'POST', { username: username.value.trim(), password: password.value })
+    invalidateSession()
+    generation = sessionGeneration()
+    broadcastSessionChange()
     status.value.user = result.user
+    bindSessionUser(result.user.id)
     status.value.setupRequired = false
     password.value = ''
     passwordConfirm.value = ''
-    console.info('管理员会话已建立')
+    if (!canNavigate(view.value)) navigate('home')
+    console.info('账号会话已建立')
     await initializeLibrary()
-  } catch (error: unknown) { authError.value = errorMessage(error) }
-  finally { authBusy.value = false }
+  } catch (error: unknown) { if (!isAbort(error) && generation === sessionGeneration()) authError.value = errorMessage(error) }
+  finally { if (generation === sessionGeneration()) { authBusy.value = false; password.value = ''; passwordConfirm.value = '' } }
 }
 
 /** 加载登录后的媒体库、首页与周期任务状态。 */
 async function initializeLibrary(): Promise<void> {
+  const generation: number = sessionGeneration()
+  if (!canNavigate(view.value)) navigate('home')
   await refreshMetadata()
+  if (generation !== sessionGeneration() || !status.value.user) return
   if (view.value === 'settings') await loadSettings()
   else await loadItems()
   clearInterval(pollTimer)
-  pollTimer = setInterval((): void => { void pollJobs() }, 4000)
+  if (isAdmin.value) pollTimer = setInterval((): void => { void pollJobs() }, 4000)
 }
 
 /** 刷新媒体库与索引统计，不把单一失败隐藏为有效空库。 */
 async function refreshMetadata(): Promise<void> {
   if (!status.value.user) return
   try {
-    const [libraryResult, statsResult, jobResult] = await Promise.all([api<{ libraries: Library[] }>('/libraries'), api<Stats>('/stats'), api<{ jobs: Job[] }>('/jobs')])
+    const [libraryResult, statsResult, jobResult] = await Promise.all([api<{ libraries: Library[] }>('/libraries'), api<Stats>('/stats'), isAdmin.value ? api<{ jobs: Job[] }>('/jobs') : Promise.resolve({ jobs: [] })])
     libraries.value = libraryResult.libraries
     stats.value = statsResult
     jobs.value = jobResult.jobs
     activeBefore = activeJobs.value.length > 0
     metadataError.value = ''
-  } catch (error: unknown) { metadataError.value = errorMessage(error) }
+  } catch (error: unknown) { if (!isAbort(error)) metadataError.value = errorMessage(error) }
 }
 
 /** 周期检查后台任务；活动期间轻量更新列表，失败可在任务页恢复。 */
 async function pollJobs(): Promise<void> {
-  if (!status.value.user || document.hidden) return
+  if (!status.value.user || !isAdmin.value || document.hidden) return
   try {
     const result = await api<{ jobs: Job[] }>('/jobs')
     jobs.value = result.jobs
@@ -160,7 +181,7 @@ async function pollJobs(): Promise<void> {
       if (isContentView.value && !reading.value && !selected.value) await loadItems(true)
     }
     activeBefore = activeNow
-  } catch (error: unknown) { if (!(error instanceof Error && error.message.includes('会话'))) console.warn('后台任务状态暂未更新') }
+  } catch (error: unknown) { if (!isAbort(error) && !(error instanceof Error && error.message.includes('会话'))) console.warn('后台任务状态暂未更新') }
 }
 
 /** 分页读取索引；取消过期搜索，避免旧请求覆盖新筛选。 */
@@ -192,7 +213,11 @@ async function loadItems(silent: boolean = false): Promise<void> {
 /** 保持导航与 URL 哈希一致，支持浏览器前进后退。 */
 function navigate(target: ViewName): void {
   showMoreNavigation.value = false
-  if (target === view.value) return
+  if (!canNavigate(target)) target = 'home'
+  if (target === view.value) {
+    if (location.hash !== `#${target}`) history.replaceState(history.state, '', `#${target}`)
+    return
+  }
   view.value = target
   page.value = 1
   libraryFilter.value = ''
@@ -209,7 +234,15 @@ function openCollectionDownload(id: string = ''): void {
 /** 根据浏览器历史恢复有效导航。 */
 function restoreHash(): void {
   const target: string = location.hash.slice(1)
-  if (allNavigation.some((entry: Navigation): boolean => entry.id === target)) view.value = target as ViewName
+  if (allNavigation.some((entry: Navigation): boolean => entry.id === target)) {
+    const candidate: ViewName = target as ViewName
+    if (status.value.user && !canNavigate(candidate)) {
+      view.value = 'home'
+      history.replaceState(history.state, '', '#home')
+      return
+    }
+    view.value = candidate
+  }
 }
 
 /** 翻到内容列表相邻页，并把焦点所在区域恢复到列表顶部。 */
@@ -233,7 +266,7 @@ async function toggleFavorite(item: Item): Promise<void> {
     if (selected.value?.id === item.id) selected.value.favorite = next
     notify(next ? '已加入收藏' : '已取消收藏')
     if (view.value === 'favorites') void loadItems(true)
-  } catch (error: unknown) { notify(errorMessage(error)) }
+  } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
 /** 显示内容详情与标签，不预先下载媒体原文件。 */
@@ -246,34 +279,40 @@ function openDetails(item: Item): void {
 /** 将用户标签按中英文逗号分隔后保存。 */
 async function saveTags(): Promise<void> {
   if (!selected.value) return
+  const generation: number = sessionGeneration()
+  const target: Item = selected.value
   tagsBusy.value = true
   detailError.value = ''
   const tags: string[] = [...new Set(tagsText.value.split(/[,，]/).map((tag: string): string => tag.trim()).filter(Boolean))]
   try {
-    await api(`/items/${selected.value.id}/tags`, 'PUT', { tags })
-    selected.value.tags = tags
-    for (const item of [...items.value, ...continuing.value]) if (item.id === selected.value.id) item.tags = tags
+    await api(`/items/${target.id}/tags`, 'PUT', { tags })
+    if (selected.value?.id === target.id) selected.value.tags = tags
+    for (const item of [...items.value, ...continuing.value]) if (item.id === target.id) item.tags = tags
     notify('标签已保存')
-  } catch (error: unknown) { detailError.value = errorMessage(error) }
-  finally { tagsBusy.value = false }
+  } catch (error: unknown) { if (!isAbort(error)) detailError.value = errorMessage(error) }
+  finally { if (generation === sessionGeneration()) tagsBusy.value = false }
 }
 
 /** 进入沉浸模式前保存列表位置，关闭后恢复。 */
 async function startReading(item: Item): Promise<void> {
+  const generation: number = sessionGeneration()
   if (item.missing) { notify('源文件暂不可用，请检查媒体挂载并重新扫描'); return }
   try {
     const result = await api<{ item: Item }>(`/items/${item.id}`)
     savedListScroll = window.scrollY
     selected.value = null
     await nextTick()
+    if (generation !== sessionGeneration() || !status.value.user) return
     reading.value = result.item
-  } catch (error: unknown) { notify(errorMessage(error)) }
+  } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
 /** 关闭阅读器后更新进度，并恢复原来的浏览位置。 */
 async function stopReading(): Promise<void> {
+  const generation: number = sessionGeneration()
   reading.value = null
   await nextTick()
+  if (generation !== sessionGeneration() || !status.value.user) return
   window.scrollTo({ top: savedListScroll })
   await loadItems(true)
 }
@@ -289,70 +328,120 @@ async function libraryCreated(library: Library): Promise<void> {
 
 /** 对已有媒体库提交手动扫描。 */
 async function scanLibrary(library: Library): Promise<void> {
+  if (!isAdmin.value) return
   try {
     await api(`/libraries/${library.id}/scan`, 'POST')
     notify(`“${library.name}”扫描已排队`)
     await refreshMetadata()
-  } catch (error: unknown) { notify(errorMessage(error)) }
+  } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
 /** 删除媒体库索引，源文件始终保留。 */
 async function deleteLibrary(): Promise<void> {
-  if (!deleting.value) return
+  if (!deleting.value || !isAdmin.value) return
+  const generation: number = sessionGeneration()
   actionBusy.value = true
   try {
     await api(`/libraries/${deleting.value.id}`, 'DELETE')
     deleting.value = null
     notify('媒体库索引已移除，原文件保持不变')
     await refreshMetadata()
-  } catch (error: unknown) { notify(errorMessage(error)) }
-  finally { actionBusy.value = false }
+  } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
+  finally { if (generation === sessionGeneration()) actionBusy.value = false }
 }
 
 /** 取消或重新提交后台任务。 */
 async function jobAction(job: Job, action: 'cancel' | 'retry'): Promise<void> {
+  if (!isAdmin.value) return
   try {
     await api(`/jobs/${job.id}/${action}`, 'POST')
     notify(action === 'cancel' ? '已请求取消任务' : '任务已重新排队')
     await refreshMetadata()
-  } catch (error: unknown) { notify(errorMessage(error)) }
+  } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
 /** 读取服务端配置状态，防止将硬件能力猜测为已启用。 */
 async function loadSettings(): Promise<void> {
-  if (!status.value.user) return
+  if (!status.value.user || !isAdmin.value) return
   contentError.value = ''
   try { settings.value = await api<Settings>('/settings') }
-  catch (error: unknown) { contentError.value = errorMessage(error) }
+  catch (error: unknown) { if (!isAbort(error)) contentError.value = errorMessage(error) }
 }
 
 /** 退出账户并停止轮询，媒体仍保存在原目录。 */
 async function logout(): Promise<void> {
+  // 在 Cookie 被撤销前先禁止阅读器继续排队，防止迟到进度转入后续登录账号。
+  invalidateSession()
+  const generation: number = sessionGeneration()
   try {
     await api('/logout', 'POST')
+    if (generation !== sessionGeneration()) return
+    broadcastSessionChange()
     expireSession()
     notify('已安全退出')
-  } catch (error: unknown) { notify(errorMessage(error)) }
+  } catch (error: unknown) {
+    // 旧退出请求即使迟到失败，也不能清空其他标签页切换后建立的新账号。
+    if (generation !== sessionGeneration()) return
+    expireSession()
+    if (!isAbort(error)) notify('退出结果尚未确认，请重新登录确认账号状态')
+  }
 }
 
 /** 会话失效时释放私有状态并显示登录界面。 */
 function expireSession(): void {
+  invalidateSession()
   status.value.user = null
+  bindSessionUser(null)
+  authBusy.value = false
+  password.value = ''
+  passwordConfirm.value = ''
   showMoreNavigation.value = false
+  showLibraryDialog.value = false
   items.value = []
   continuing.value = []
   selected.value = null
   reading.value = null
   libraries.value = []
+  jobs.value = []
+  settings.value = null
+  stats.value = { total: 0, video: 0, image: 0, comic: 0, novel: 0, music: 0, totalSize: 0 }
+  total.value = 0
+  deleting.value = null
+  tagsText.value = ''
+  tagsBusy.value = false
+  detailError.value = ''
+  actionBusy.value = false
+  contentError.value = ''
   metadataError.value = ''
+  loading.value = false
+  requestedDownloadId.value = ''
+  activeBefore = false
+  savedListScroll = 0
+  search.value = ''
+  debouncedSearch.value = ''
+  sort.value = 'recent'
+  libraryFilter.value = ''
+  page.value = 1
+  view.value = 'home'
+  clearTimeout(searchTimer)
+  clearTimeout(toastTimer)
+  toast.value = ''
   clearInterval(pollTimer)
   contentController?.abort()
+  contentController = null
+  statusController?.abort()
 }
 
 /** 账号敏感操作成功时复用原会话清理，并在登录页提示实际结果。 */
 function accountRequiresLogin(message: string): void {
+  broadcastSessionChange()
   expireSession()
   notify(message)
+}
+
+/** 其他标签页切换共享 Cookie 后立即清空本页旧账号，等待明确重新登录。 */
+function crossTabSession(event: StorageEvent): void {
+  if (event.key === sessionChangeKey) { expireSession(); notify('另一个标签页已切换账号，请重新登录') }
 }
 
 /** 转换后台状态为稳定的中文标签。 */
@@ -389,6 +478,7 @@ onMounted((): void => {
   void boot()
   window.addEventListener('hashchange', restoreHash)
   window.addEventListener('session-expired', expireSession)
+  window.addEventListener('storage', crossTabSession)
   document.addEventListener('keydown', shortcut)
 })
 onBeforeUnmount((): void => {
@@ -399,6 +489,7 @@ onBeforeUnmount((): void => {
   statusController?.abort()
   window.removeEventListener('hashchange', restoreHash)
   window.removeEventListener('session-expired', expireSession)
+  window.removeEventListener('storage', crossTabSession)
   document.removeEventListener('keydown', shortcut)
 })
 </script>
@@ -413,10 +504,10 @@ onBeforeUnmount((): void => {
   </div>
   <div v-else class="app-shell">
     <a href="#main-content" class="skip-link">跳转到主要内容</a>
-    <aside class="sidebar"><button class="brand brand-button" aria-label="栖库首页" @click="navigate('home')"><div class="brand-mark"><Icon name="comic" :size="26" /></div><span>栖库<small>QIKU</small></span></button><span class="nav-caption">我的内容空间</span><nav aria-label="主要导航"><button v-for="entry in primaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="navCount(entry.id)">{{ navCount(entry.id).toLocaleString() }}</small></button></nav><div class="nav-divider" /><nav aria-label="内容管理"><button v-for="entry in secondaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="entry.id === 'jobs' && activeJobs.length" class="task-count">{{ activeJobs.length }}</small></button></nav><div class="sidebar-bottom"><div class="local-badge"><Icon name="storage" /><div><span>私有内容库</span><small>{{ stats.total.toLocaleString() }} 个内容 · {{ formatSize(stats.totalSize) }}</small></div><span class="status-dot" /></div><button class="nav-item" aria-label="设置" :class="{ active: view === 'settings' }" @click="navigate('settings')"><Icon name="settings" /><span>设置</span></button><div class="profile-row"><span class="avatar">{{ status.user.username.slice(0, 1).toUpperCase() }}</span><div><strong>{{ status.user.username }}</strong><small>空间管理员</small></div><button class="icon-button" aria-label="退出登录" @click="logout"><Icon name="logout" :size="18" /></button></div></div></aside>
-    <div class="main-column"><header class="topbar"><button class="mobile-brand" aria-label="返回首页" @click="navigate('home')"><Icon name="comic" :size="24" />栖库</button><label class="search-field"><Icon name="search" /><input ref="searchInput" v-model="search" aria-label="搜索内容、文件名或标签" placeholder="搜索内容、文件名或标签…" /><kbd>⌘ / Ctrl K</kbd><button v-if="search" class="search-clear icon-button" aria-label="清除搜索" @click="search = ''"><Icon name="close" :size="16" /></button></label><div class="topbar-actions"><button class="icon-button" :aria-label="`切换到${theme === 'dark' ? '浅色' : '深色'}主题`" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" /></button><button class="icon-button mobile-manage" aria-label="媒体库与设置" @click="navigate(view === 'libraries' ? 'settings' : 'libraries')"><Icon name="settings" /></button><button class="primary-button add-top" @click="showLibraryDialog = true"><Icon name="plus" /><span>添加媒体库</span></button></div></header>
+    <aside class="sidebar"><button class="brand brand-button" aria-label="栖库首页" @click="navigate('home')"><div class="brand-mark"><Icon name="comic" :size="26" /></div><span>栖库<small>QIKU</small></span></button><span class="nav-caption">我的内容空间</span><nav aria-label="主要导航"><button v-for="entry in primaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="navCount(entry.id)">{{ navCount(entry.id).toLocaleString() }}</small></button></nav><div class="nav-divider" /><nav aria-label="内容管理"><button v-for="entry in visibleSecondaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="entry.id === 'jobs' && activeJobs.length" class="task-count">{{ activeJobs.length }}</small></button></nav><div class="sidebar-bottom"><div class="local-badge"><Icon name="storage" /><div><span>私有内容库</span><small>{{ stats.total.toLocaleString() }} 个内容 · {{ formatSize(stats.totalSize) }}</small></div><span class="status-dot" /></div><button class="nav-item" aria-label="设置" :class="{ active: view === 'settings' }" @click="navigate('settings')"><Icon name="settings" /><span>设置</span></button><div class="profile-row"><span class="avatar">{{ status.user.username.slice(0, 1).toUpperCase() }}</span><div><strong>{{ status.user.username }}</strong><small>{{ isAdmin ? '空间管理员' : '只读成员' }}</small></div><button class="icon-button" aria-label="退出登录" @click="logout"><Icon name="logout" :size="18" /></button></div></div></aside>
+    <div class="main-column"><header class="topbar"><button class="mobile-brand" aria-label="返回首页" @click="navigate('home')"><Icon name="comic" :size="24" />栖库</button><label class="search-field"><Icon name="search" /><input ref="searchInput" v-model="search" aria-label="搜索内容、文件名或标签" placeholder="搜索内容、文件名或标签…" /><kbd>⌘ / Ctrl K</kbd><button v-if="search" class="search-clear icon-button" aria-label="清除搜索" @click="search = ''"><Icon name="close" :size="16" /></button></label><div class="topbar-actions"><button class="icon-button" :aria-label="`切换到${theme === 'dark' ? '浅色' : '深色'}主题`" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" /></button><button class="icon-button mobile-manage" :aria-label="isAdmin ? '媒体库与设置' : '账号设置'" @click="navigate(isAdmin && view !== 'libraries' ? 'libraries' : 'settings')"><Icon name="settings" /></button><button v-if="isAdmin" class="primary-button add-top" @click="showLibraryDialog = true"><Icon name="plus" /><span>添加媒体库</span></button></div></header>
       <main id="main-content" class="main-content" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">{{ view === 'home' ? 'YOUR PRIVATE COLLECTION' : view === 'favorites' ? 'COLLECTED WITH LOVE' : isContentView ? 'EXPLORE YOUR LIBRARY' : 'MAKE IT YOURS' }}</span><h1>{{ pageTitle }}<span v-if="view === 'home' && !debouncedSearch" class="heading-dot">.</span></h1><p>{{ pageDescription }}</p></div><button v-if="['libraries', 'jobs', 'settings'].includes(view)" class="secondary-button" @click="view === 'settings' ? loadSettings() : refreshMetadata()"><Icon name="refresh" />刷新</button><span v-else-if="isContentView && stats.total" class="collection-count">{{ total.toLocaleString() }} 个内容</span></div>
-        <div v-if="activeJobs.length && view !== 'jobs'" class="scan-banner" role="status"><span class="loader" /><span>{{ activeJobs.length }} 个后台任务正在处理<span class="desktop-only"> · 新内容会陆续出现在媒体库</span></span><button class="text-button" @click="navigate('jobs')">查看任务<Icon name="chevron" :size="16" /></button></div>
+        <div v-if="isAdmin && activeJobs.length && view !== 'jobs'" class="scan-banner" role="status"><span class="loader" /><span>{{ activeJobs.length }} 个后台任务正在处理<span class="desktop-only"> · 新内容会陆续出现在媒体库</span></span><button class="text-button" @click="navigate('jobs')">查看任务<Icon name="chevron" :size="16" /></button></div>
         <p v-if="metadataError" class="error-box content-error" role="alert"><Icon name="warning" />媒体库信息暂未加载：{{ metadataError }}<button class="text-button" @click="refreshMetadata">重试</button></p>
         <p v-if="contentError" class="error-box content-error" role="alert"><Icon name="warning" />{{ contentError }}<button class="text-button" @click="isContentView ? loadItems() : view === 'settings' ? loadSettings() : refreshMetadata()">重试</button></p>
         <template v-if="isContentView">
@@ -424,31 +515,31 @@ onBeforeUnmount((): void => {
           <section v-if="homeShelves && continuing.length" class="shelf"><div class="section-heading"><h2>继续观看、收听与阅读<span>CONTINUE</span></h2></div><div class="continue-grid"><MediaCard v-for="item in continuing" :key="item.id" :item="item" wide @open="startReading" @favorite="toggleFavorite" /></div></section>
           <div v-if="libraries.length" class="content-toolbar"><div><h2 v-if="homeShelves">最近添加<span class="section-english">RECENTLY ADDED</span></h2><span v-else class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}{{ total }} 个结果</span></div><div class="filter-controls"><select v-model="libraryFilter" aria-label="筛选媒体库" @change="page = 1"><option value="">全部媒体库</option><option v-for="library in filteredLibraries" :key="library.id" :value="String(library.id)">{{ library.name }}</option></select><select v-model="sort" aria-label="内容排序"><option value="recent">最近添加</option><option value="title">标题顺序</option><option value="progress">最近播放 / 阅读</option></select></div></div>
           <div v-if="loading && !items.length" class="media-grid" aria-label="正在加载内容" aria-busy="true"><div v-for="skeleton in 8" :key="skeleton" class="skeleton-card"><div /><span /><small /></div></div>
-          <div v-else-if="!items.length && !contentError && !metadataError" class="empty-state" :class="{ 'welcome-empty': !libraries.length }"><div class="empty-art" aria-hidden="true"><span /><div><Icon :name="!libraries.length ? 'folder' : view === 'favorites' ? 'heart' : debouncedSearch ? 'search' : view === 'home' ? 'book' : view" :size="48" /></div><span /></div><span class="eyebrow">{{ !libraries.length ? '一切从这里开始' : debouncedSearch ? 'SEARCH YOUR COLLECTION' : '留一点空间，给喜欢的内容' }}</span><h2>{{ !libraries.length ? '让你的收藏，在这里相遇' : debouncedSearch ? '没有找到匹配的内容' : view === 'favorites' ? '把喜欢的内容，留在手边' : activeJobs.length ? '正在整理你的内容' : '这里还没有内容' }}</h2><p>{{ !libraries.length ? '添加 NAS 上的媒体目录，栖库会自动建立索引。\n原文件保持原样，浏览与阅读从此更简单。' : debouncedSearch ? '试试其他关键词，或切换媒体库筛选。' : view === 'favorites' ? '点亮内容卡片上的爱心，喜欢的影像、音乐和文字会收集在这里。' : activeJobs.length ? '扫描在后台进行，发现的内容会陆续显示。你可以先去看看任务进度。' : '请检查此目录的格式是否支持，或添加一个新的媒体库。' }}</p><button v-if="!libraries.length || (!debouncedSearch && view !== 'favorites')" class="primary-button" @click="!libraries.length || !activeJobs.length ? showLibraryDialog = true : navigate('jobs')"><Icon :name="activeJobs.length ? 'jobs' : 'plus'" />{{ activeJobs.length ? '查看后台任务' : '添加第一个媒体库' }}</button><button v-if="debouncedSearch" class="secondary-button" @click="search = ''; libraryFilter = ''">清除筛选</button><div v-if="!libraries.length" class="supported-types"><span><Icon name="video" />视频直放</span><span><Icon name="image" />图片浏览</span><span><Icon name="comic" />漫画阅读</span><span><Icon name="novel" />TXT / EPUB</span><span><Icon name="music" />音乐播放</span></div></div>
+          <div v-else-if="!items.length && !contentError && !metadataError" class="empty-state" :class="{ 'welcome-empty': !libraries.length }"><div class="empty-art" aria-hidden="true"><span /><div><Icon :name="!libraries.length ? 'folder' : view === 'favorites' ? 'heart' : debouncedSearch ? 'search' : view === 'home' ? 'book' : view" :size="48" /></div><span /></div><span class="eyebrow">{{ !libraries.length ? '一切从这里开始' : debouncedSearch ? 'SEARCH YOUR COLLECTION' : '留一点空间，给喜欢的内容' }}</span><h2>{{ !libraries.length ? isAdmin ? '让你的收藏，在这里相遇' : '尚未分配媒体库' : debouncedSearch ? '没有找到匹配的内容' : view === 'favorites' ? '把喜欢的内容，留在手边' : activeJobs.length ? '正在整理你的内容' : '这里还没有内容' }}</h2><p>{{ !libraries.length ? isAdmin ? '添加 NAS 上的媒体目录，栖库会自动建立索引。\n原文件保持原样，浏览与阅读从此更简单。' : '请联系管理员，为你的账号分配媒体库。授权后重新登录即可浏览。' : debouncedSearch ? '试试其他关键词，或切换媒体库筛选。' : view === 'favorites' ? '点亮内容卡片上的爱心，喜欢的影像、音乐和文字会收集在这里。' : activeJobs.length ? '扫描在后台进行，发现的内容会陆续显示。你可以先去看看任务进度。' : isAdmin ? '请检查此目录的格式是否支持，或添加一个新的媒体库。' : '这个媒体库暂时没有内容，请等待管理员完成整理。' }}</p><button v-if="isAdmin && (!libraries.length || (!debouncedSearch && view !== 'favorites'))" class="primary-button" @click="!libraries.length || !activeJobs.length ? showLibraryDialog = true : navigate('jobs')"><Icon :name="activeJobs.length ? 'jobs' : 'plus'" />{{ activeJobs.length ? '查看后台任务' : '添加第一个媒体库' }}</button><button v-if="debouncedSearch" class="secondary-button" @click="search = ''; libraryFilter = ''">清除筛选</button><div v-if="!libraries.length" class="supported-types"><span><Icon name="video" />视频直放</span><span><Icon name="image" />图片浏览</span><span><Icon name="comic" />漫画阅读</span><span><Icon name="novel" />TXT / EPUB</span><span><Icon name="music" />音乐播放</span></div></div>
           <div v-else-if="items.length" class="media-grid" :class="{ 'photo-grid': view === 'image', 'music-grid': view === 'music', 'book-grid': view === 'novel' || view === 'comic' }" :aria-busy="loading"><MediaCard v-for="item in items" :key="item.id" :item="item" @open="openDetails" @favorite="toggleFavorite" /></div>
           <div v-if="total > 48" class="pagination"><button class="secondary-button" :disabled="page <= 1 || loading" @click="changePage(-1)"><Icon name="back" />上一页</button><span>第 {{ page }} / {{ Math.ceil(total / 48) }} 页</span><button class="secondary-button" :disabled="page * 48 >= total || loading" @click="changePage(1)">下一页<Icon name="chevron" /></button></div>
         </template>
-        <DownloadCenter v-else-if="view === 'downloads'" :initial-download-id="requestedDownloadId" @open-item="openDetails" @opened-download="requestedDownloadId = ''" />
-        <CollectionCenter v-else-if="view === 'collection'" @open-item="openDetails" @open-downloads="openCollectionDownload" />
-        <template v-else-if="view === 'libraries'">
+        <DownloadCenter v-else-if="isAdmin && view === 'downloads'" :initial-download-id="requestedDownloadId" @open-item="openDetails" @opened-download="requestedDownloadId = ''" />
+        <CollectionCenter v-else-if="isAdmin && view === 'collection'" @open-item="openDetails" @open-downloads="openCollectionDownload" />
+        <template v-else-if="isAdmin && view === 'libraries'">
           <div class="section-note"><Icon name="info" /><p>媒体库连接部署时挂载的目录。移除媒体库只删除索引，不会删除你的原文件。</p><button class="primary-button" @click="showLibraryDialog = true"><Icon name="plus" />添加媒体库</button></div>
           <div v-if="libraries.length" class="library-grid"><article v-for="library in libraries" :key="library.id" class="library-card"><div class="library-card-head"><span class="library-icon" :class="`shortcut-${library.type}`"><Icon :name="library.type" :size="28" /></span><span class="status-pill" :class="{ warning: library.status === 'offline' || library.status === 'failed' }">{{ jobLabel(library.status) }}</span></div><h2>{{ library.name }}</h2><p class="library-path">{{ library.path }}</p><div class="library-meta"><span>{{ typeLabels[library.type] }} · {{ library.itemCount }} 个内容</span><span>扫描 {{ formatDate(library.lastScannedAt) }}</span></div><div class="library-actions"><button class="secondary-button" @click="scanLibrary(library)"><Icon name="refresh" :size="16" />重新扫描</button><button class="icon-button danger-text" :aria-label="`移除媒体库：${library.name}`" @click="deleting = library"><Icon name="trash" :size="18" /></button></div></article></div><div v-else-if="!metadataError" class="empty-state"><Icon name="folder" :size="52" /><h2>还没有连接媒体目录</h2><p>添加已挂载目录，即可开始整理你的内容。</p><button class="primary-button" @click="showLibraryDialog = true"><Icon name="plus" />添加媒体库</button></div>
         </template>
-        <template v-else-if="view === 'jobs'"><div class="section-note"><Icon name="jobs" /><p>任务与进度保存在本地数据库，重启后会继续处理。失败任务可重试，取消不会删除已发现的内容。</p></div><div v-if="jobs.length" class="job-list"><article v-for="job in jobs" :key="job.id" class="job-row"><div class="job-status-icon" :class="`job-${job.status}`"><span v-if="job.status === 'running'" class="loader" /><Icon v-else :name="job.status === 'completed' ? 'check' : job.status === 'failed' ? 'warning' : job.status === 'cancelled' ? 'close' : 'clock'" /></div><div class="job-copy"><h2>{{ libraries.find((library): boolean => library.id === job.libraryId)?.name || `媒体库 #${job.libraryId}` }}<span class="status-pill" :class="{ warning: job.status === 'failed' }">{{ jobLabel(job.status) }}</span></h2><p>{{ job.message || (job.kind === 'scan' ? '索引媒体目录' : '生成元数据和封面') }}</p><small>{{ job.kind === 'scan' ? '目录扫描' : '衍生处理' }} · 已处理 {{ job.processed }} 项 · {{ formatDate(job.updatedAt) }}</small></div><button v-if="job.status === 'running' || job.status === 'queued'" class="secondary-button" @click="jobAction(job, 'cancel')">取消</button><button v-else-if="job.status === 'failed' || job.status === 'cancelled'" class="secondary-button" @click="jobAction(job, 'retry')"><Icon name="refresh" :size="16" />重试</button></article></div><div v-else-if="!metadataError" class="empty-state"><Icon name="check" :size="48" /><h2>一切就绪</h2><p>添加媒体库后，扫描和封面任务会显示在这里。</p></div></template>
-        <template v-else-if="view === 'settings'"><div class="settings-layout"><AccountSecurity @require-login="accountRequiresLogin" /><section class="settings-panel"><div class="section-heading"><h2>空间与存储</h2><span class="status-pill">{{ settings?.version || status.version }}</span></div><dl class="settings-list"><div><dt>业务数据目录</dt><dd>{{ settings?.dataDir || '正在读取…' }}</dd></div><div><dt>允许访问的媒体目录</dt><dd><span v-for="root in settings?.mediaRoots || []" :key="root" class="path-line">{{ root }}</span></dd></div><div><dt>自动扫描间隔</dt><dd>{{ settings?.scanIntervalMinutes }} 分钟</dd></div><div><dt>衍生缓存上限</dt><dd>{{ formatSize(settings?.cacheMaxBytes || 0) }}</dd></div><div><dt>FFmpeg / ffprobe</dt><dd>{{ settings?.ffmpegAvailable ? 'FFmpeg 可用' : 'FFmpeg 不可用' }} · {{ settings?.ffprobeAvailable ? 'ffprobe 可用' : 'ffprobe 不可用' }}</dd></div></dl><p class="field-hint">以上参数在部署环境变量中配置。业务数据库应保存在 NAS 本地磁盘，媒体可来自只读挂载。</p></section><section class="settings-panel backup-panel"><div class="backup-icon"><Icon name="storage" :size="30" /></div><h2>为收藏留一份备份</h2><p>下载数据库一致性快照，保留账户、媒体索引、收藏、标签与阅读进度。原始媒体需要另外备份。</p><a class="primary-button" href="/api/backup" download><Icon name="download" />下载数据备份</a><p class="field-hint">恢复步骤：停止应用 → 保留当前数据 → 替换备份数据库 → 重启并扫描。详细说明见项目 README。</p></section><section class="settings-panel"><h2>外观与账户</h2><div class="setting-row"><div><strong>应用主题</strong><p class="muted">默认跟随系统，也可以固定选择。</p></div><button class="secondary-button" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" />切换到{{ theme === 'dark' ? '浅色' : '深色' }}</button></div><div class="setting-row"><div><strong>{{ status.user.username }}</strong><p class="muted">首版空间管理员</p></div><button class="secondary-button" @click="logout"><Icon name="logout" />退出账户</button></div></section><section class="settings-panel"><h2>首版格式与能力</h2><ul class="capability-list"><li><Icon name="video" /><span>视频原画直放，支持 Range 与大文件续播；具体编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="music" /><span>MP3、M4A、AAC、FLAC、OGG、OPUS、WAV 与 AIF/AIFF，支持内嵌封面与续播；编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="image" /><span>常见 JPEG、PNG、WebP 图片预览与后台缩略图。</span></li><li><Icon name="comic" /><span>图片目录与 CBZ，支持自然页序、双页和连续滚动。</span></li><li><Icon name="novel" /><span>UTF-8 / GB18030 TXT 与无 DRM EPUB。EPUB 限 64 MiB，书籍脚本禁用。</span></li></ul></section></div></template>
-        <footer class="page-footer"><span>栖库 · 你的私人内容空间</span><span>内容在本地，故事在继续。</span><div class="mobile-settings-links"><button class="text-button" @click="navigate('favorites')">收藏</button><button class="text-button" @click="navigate('jobs')">任务</button><button class="text-button" @click="navigate('settings')">设置</button></div></footer>
+        <template v-else-if="isAdmin && view === 'jobs'"><div class="section-note"><Icon name="jobs" /><p>任务与进度保存在本地数据库，重启后会继续处理。失败任务可重试，取消不会删除已发现的内容。</p></div><div v-if="jobs.length" class="job-list"><article v-for="job in jobs" :key="job.id" class="job-row"><div class="job-status-icon" :class="`job-${job.status}`"><span v-if="job.status === 'running'" class="loader" /><Icon v-else :name="job.status === 'completed' ? 'check' : job.status === 'failed' ? 'warning' : job.status === 'cancelled' ? 'close' : 'clock'" /></div><div class="job-copy"><h2>{{ libraries.find((library): boolean => library.id === job.libraryId)?.name || `媒体库 #${job.libraryId}` }}<span class="status-pill" :class="{ warning: job.status === 'failed' }">{{ jobLabel(job.status) }}</span></h2><p>{{ job.message || (job.kind === 'scan' ? '索引媒体目录' : '生成元数据和封面') }}</p><small>{{ job.kind === 'scan' ? '目录扫描' : '衍生处理' }} · 已处理 {{ job.processed }} 项 · {{ formatDate(job.updatedAt) }}</small></div><button v-if="job.status === 'running' || job.status === 'queued'" class="secondary-button" @click="jobAction(job, 'cancel')">取消</button><button v-else-if="job.status === 'failed' || job.status === 'cancelled'" class="secondary-button" @click="jobAction(job, 'retry')"><Icon name="refresh" :size="16" />重试</button></article></div><div v-else-if="!metadataError" class="empty-state"><Icon name="check" :size="48" /><h2>一切就绪</h2><p>添加媒体库后，扫描和封面任务会显示在这里。</p></div></template>
+        <template v-else-if="view === 'settings'"><div class="settings-layout"><FamilySharing v-if="isAdmin" :libraries="libraries" :current-user="status.user" @require-login="accountRequiresLogin" /><AccountSecurity @require-login="accountRequiresLogin" /><section v-if="!isAdmin" class="settings-panel"><h2>我的共享权限</h2><p class="muted">只读成员 · {{ libraries.length }} 个获授权媒体库</p><p class="field-hint">可以浏览、播放、下载获授权内容，并维护自己的收藏、标签与进度。需要更多媒体库时，请联系管理员分配权限。</p></section><section v-if="isAdmin" class="settings-panel"><div class="section-heading"><h2>空间与存储</h2><span class="status-pill">{{ settings?.version || status.version }}</span></div><dl class="settings-list"><div><dt>业务数据目录</dt><dd>{{ settings?.dataDir || '正在读取…' }}</dd></div><div><dt>允许访问的媒体目录</dt><dd><span v-for="root in settings?.mediaRoots || []" :key="root" class="path-line">{{ root }}</span></dd></div><div><dt>自动扫描间隔</dt><dd>{{ settings?.scanIntervalMinutes }} 分钟</dd></div><div><dt>衍生缓存上限</dt><dd>{{ formatSize(settings?.cacheMaxBytes || 0) }}</dd></div><div><dt>FFmpeg / ffprobe</dt><dd>{{ settings?.ffmpegAvailable ? 'FFmpeg 可用' : 'FFmpeg 不可用' }} · {{ settings?.ffprobeAvailable ? 'ffprobe 可用' : 'ffprobe 不可用' }}</dd></div></dl><p class="field-hint">以上参数在部署环境变量中配置。业务数据库应保存在 NAS 本地磁盘，媒体可来自只读挂载。</p></section><section v-if="isAdmin" class="settings-panel backup-panel"><div class="backup-icon"><Icon name="storage" :size="30" /></div><h2>为收藏留一份备份</h2><p>下载数据库一致性快照，保留账户、媒体索引、收藏、标签与阅读进度。原始媒体需要另外备份。</p><a class="primary-button" href="/api/backup" download><Icon name="download" />下载数据备份</a><p class="field-hint">恢复步骤：停止应用 → 保留当前数据 → 替换备份数据库 → 重启并扫描。详细说明见项目 README。</p></section><section class="settings-panel"><h2>外观与账户</h2><div class="setting-row"><div><strong>应用主题</strong><p class="muted">默认跟随系统，也可以固定选择。</p></div><button class="secondary-button" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" />切换到{{ theme === 'dark' ? '浅色' : '深色' }}</button></div><div class="setting-row"><div><strong>{{ status.user.username }}</strong><p class="muted">{{ isAdmin ? '空间管理员' : '只读家庭成员' }}</p></div><button class="secondary-button" @click="logout"><Icon name="logout" />退出账户</button></div></section><section class="settings-panel"><h2>首版格式与能力</h2><ul class="capability-list"><li><Icon name="video" /><span>视频原画直放，支持 Range 与大文件续播；具体编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="music" /><span>MP3、M4A、AAC、FLAC、OGG、OPUS、WAV 与 AIF/AIFF，支持内嵌封面与续播；编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="image" /><span>常见 JPEG、PNG、WebP 图片预览与后台缩略图。</span></li><li><Icon name="comic" /><span>图片目录与 CBZ，支持自然页序、双页和连续滚动。</span></li><li><Icon name="novel" /><span>UTF-8 / GB18030 TXT 与无 DRM EPUB。EPUB 限 64 MiB，书籍脚本禁用。</span></li></ul></section></div></template>
+        <footer class="page-footer"><span>栖库 · 你的私人内容空间</span><span>内容在本地，故事在继续。</span><div class="mobile-settings-links"><button class="text-button" @click="navigate('favorites')">收藏</button><button v-if="isAdmin" class="text-button" @click="navigate('jobs')">任务</button><button class="text-button" @click="navigate('settings')">设置</button></div></footer>
       </main>
     </div>
     <nav class="bottom-nav" aria-label="手机主要导航"><button v-for="entry in mobileNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="21" /><span>{{ entry.label }}</span></button><button :class="{ active: moreNavigationActive }" aria-label="更多内容与管理" aria-haspopup="dialog" :aria-expanded="showMoreNavigation" @click="showMoreNavigation = true"><Icon name="more" :size="21" /><span>更多</span></button></nav>
   </div>
   <div v-if="toast" class="toast" role="status"><Icon name="info" :size="18" />{{ toast }}</div>
   <DialogShell v-if="showMoreNavigation && status.user" title="浏览与管理" @close="showMoreNavigation = false">
-    <nav class="more-navigation" aria-label="全部内容与管理导航"><div class="more-content-types"><button v-for="entry in primaryNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="24" /><span>{{ entry.label }}</span></button></div><div class="more-management"><button v-for="entry in secondaryNav" :key="entry.id" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" /></button><button @click="navigate('settings')"><Icon name="settings" /><span>设置</span><Icon name="chevron" :size="16" /></button></div></nav>
+    <nav class="more-navigation" aria-label="全部内容与管理导航"><div class="more-content-types"><button v-for="entry in primaryNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="24" /><span>{{ entry.label }}</span></button></div><div class="more-management"><button v-for="entry in visibleSecondaryNav" :key="entry.id" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" /></button><button @click="navigate('settings')"><Icon name="settings" /><span>设置</span><Icon name="chevron" :size="16" /></button></div></nav>
   </DialogShell>
-  <LibraryDialog v-if="showLibraryDialog && status.user" @close="showLibraryDialog = false" @created="libraryCreated" />
+  <LibraryDialog v-if="showLibraryDialog && status.user && isAdmin" @close="showLibraryDialog = false" @created="libraryCreated" />
   <DialogShell v-if="selected" :title="selected.title" @close="selected = null"><div class="detail-layout"><div class="detail-cover" :class="{ 'music-detail-cover': selected.type === 'music' }"><img :src="selected.coverUrl" :alt="selected.title" /></div><div class="detail-copy"><span class="eyebrow">{{ typeLabels[selected.type] }} · {{ extension(selected.relativePath) }}</span><h3>{{ selected.title }}</h3><p class="muted">{{ formatSize(selected.size) }}<span v-if="isTimeMedia(selected)"> · {{ formatDuration(selected.duration) }}</span></p><p v-if="selected.progress" class="detail-progress">上次{{ selected.type === 'music' ? '听到' : '看到' }} {{ Math.round(progressPercent(selected)) }}% · {{ formatDate(selected.progress.updatedAt) }}</p><p class="detail-path">{{ selected.relativePath }}</p><p v-if="selected.missing" class="error-box">原文件暂不可用，请检查挂载并重新扫描媒体库。</p><div class="detail-actions"><button class="primary-button" :disabled="selected.missing" @click="startReading(selected)"><Icon :name="isTimeMedia(selected) ? 'play' : selected.type === 'image' ? 'zoom' : 'novel'" />{{ isTimeMedia(selected) ? (selected.progress ? '继续播放' : '开始播放') : selected.type === 'image' ? '查看大图' : selected.progress ? '继续阅读' : '开始阅读' }}</button><button class="icon-button" :class="{ selected: selected.favorite }" :aria-label="selected.favorite ? '取消收藏' : '收藏'" :aria-pressed="selected.favorite" @click="toggleFavorite(selected)"><Icon name="heart" /></button></div><form class="tags-form" @submit.prevent="saveTags"><label>标签<input v-model="tagsText" maxlength="1000" placeholder="用逗号分隔，例如：旅行，想重看" /></label><p v-if="detailError" class="error-box" role="alert">{{ detailError }}</p><button class="secondary-button" type="submit" :disabled="tagsBusy">{{ tagsBusy ? '保存中…' : '保存标签' }}</button></form></div></div></DialogShell>
-  <DialogShell v-if="deleting" title="移除媒体库" @close="deleting = null"><div class="confirm-body"><p>确定移除“{{ deleting.name }}”的索引？关联的收藏、标签和进度也会移除。</p><p class="muted">源目录和媒体原文件不会被删除。</p><div class="dialog-actions"><button class="secondary-button" @click="deleting = null">保留媒体库</button><button class="danger-button" :disabled="actionBusy" @click="deleteLibrary">{{ actionBusy ? '正在移除…' : '移除索引' }}</button></div></div></DialogShell>
-  <ReaderDialog v-if="reading && status.user" :key="reading.id" :item="reading" :image-items="imageItems" @close="stopReading" @navigate="startReading" />
+  <DialogShell v-if="deleting && isAdmin" title="移除媒体库" @close="deleting = null"><div class="confirm-body"><p>确定移除“{{ deleting.name }}”的索引？关联的收藏、标签和进度也会移除。</p><p class="muted">源目录和媒体原文件不会被删除。</p><div class="dialog-actions"><button class="secondary-button" @click="deleting = null">保留媒体库</button><button class="danger-button" :disabled="actionBusy" @click="deleteLibrary">{{ actionBusy ? '正在移除…' : '移除索引' }}</button></div></div></DialogShell>
+  <ReaderDialog v-if="reading && status.user" :key="`${status.user.id}-${reading.id}`" :item="reading" :image-items="imageItems" @close="stopReading" @navigate="startReading" />
 </template>
 
 <style scoped>

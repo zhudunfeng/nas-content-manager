@@ -360,7 +360,8 @@ func (a *App) comicPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Cache-Control", "private, max-age=60")
+	// 每次读取页面均重新校验当前家庭账号，禁止浏览器缓存绕过撤权。
+	w.Header().Set("Cache-Control", "private, no-store")
 	http.ServeContent(w, r, fmt.Sprintf("page-%d", index), timeFromNano(item.ModTime), bytes.NewReader(data))
 }
 

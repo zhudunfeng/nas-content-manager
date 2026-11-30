@@ -167,11 +167,29 @@ func (a *App) queryLibraries() ([]Library, error) {
 	return libraries, rows.Err()
 }
 
-// listLibraries 返回所有已登记媒体库。
+// listLibraries 只返回当前账号获授权的媒体库，成员不接收宿主挂载路径。
 func (a *App) listLibraries(w http.ResponseWriter, r *http.Request) {
-	libraries, err := a.queryLibraries()
+	user := currentUser(r)
+	rows, err := a.db.QueryContext(r.Context(), "SELECT l.id,l.name,l.type,l.path,l.status,l.last_scanned_at,(SELECT count(*) FROM items i WHERE i.library_id=l.id) FROM libraries l WHERE "+libraryAccessCondition("l.id")+" ORDER BY l.id", user.ID)
 	if err != nil {
 		fail(w, 500, "无法读取媒体库")
+		return
+	}
+	defer rows.Close()
+	libraries := []Library{}
+	for rows.Next() {
+		var library Library
+		if err = rows.Scan(&library.ID, &library.Name, &library.Type, &library.Path, &library.Status, &library.LastScannedAt, &library.ItemCount); err != nil {
+			fail(w, 500, "媒体库记录无效")
+			return
+		}
+		if user.Role != "admin" {
+			library.Path = ""
+		}
+		libraries = append(libraries, library)
+	}
+	if err = rows.Err(); err != nil {
+		fail(w, 500, "媒体库读取中断")
 		return
 	}
 	respond(w, 200, map[string]any{"libraries": libraries})

@@ -44,7 +44,12 @@ func scanItem(row rowScanner) (Item, error) {
 
 // itemByID 读取内容与请求用户的个人状态。
 func (a *App) itemByID(ctx context.Context, id int64, userID int64) (Item, error) {
-	return scanItem(a.db.QueryRowContext(ctx, itemSelect+" WHERE i.id=?", userID, userID, id))
+	return scanItem(a.db.QueryRowContext(ctx, itemSelect+" WHERE i.id=? AND "+libraryAccessCondition("i.library_id"), userID, userID, id, userID))
+}
+
+// indexedItemByID 供后台衍生任务读取公共索引，不依赖某个家庭账号的启停或权限。
+func (a *App) indexedItemByID(ctx context.Context, id int64) (Item, error) {
+	return scanItem(a.db.QueryRowContext(ctx, itemSelect+" WHERE i.id=?", 0, 0, id))
 }
 
 // listItems 应用参数化搜索、分页与白名单排序。
@@ -66,8 +71,8 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 		pageSize = 96
 	}
 	userID := currentUser(r).ID
-	args := []any{userID, userID}
-	conditions := []string{"1=1"}
+	args := []any{userID, userID, userID}
+	conditions := []string{libraryAccessCondition("i.library_id")}
 	if kind := query.Get("type"); kind != "" {
 		if !validType(kind) {
 			fail(w, 400, "内容类型无效")
@@ -144,7 +149,7 @@ func (a *App) requestItem(w http.ResponseWriter, r *http.Request) (Item, bool) {
 	}
 	item, err := a.itemByID(r.Context(), id, currentUser(r).ID)
 	if err == sql.ErrNoRows {
-		fail(w, 404, "内容不存在或已移除")
+		fail(w, 404, "内容不存在或无权访问")
 		return item, false
 	}
 	if err != nil {
@@ -174,8 +179,9 @@ func (a *App) favorite(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	if _, err := a.db.ExecContext(r.Context(), "INSERT INTO user_items(user_id,item_id,favorite) VALUES(?,?,?) ON CONFLICT(user_id,item_id) DO UPDATE SET favorite=excluded.favorite", currentUser(r).ID, item.ID, input.Favorite); err != nil {
-		fail(w, 500, "保存收藏失败")
+	userID := currentUser(r).ID
+	result, err := a.db.ExecContext(r.Context(), "INSERT INTO user_items(user_id,item_id,favorite) SELECT ?,i.id,? FROM items i WHERE i.id=? AND "+libraryAccessCondition("i.library_id")+" ON CONFLICT(user_id,item_id) DO UPDATE SET favorite=excluded.favorite", userID, input.Favorite, item.ID, userID)
+	if !personalStateResult(w, result, err, "保存收藏失败") {
 		return
 	}
 	respond(w, 200, map[string]bool{"ok": true})
@@ -211,8 +217,9 @@ func (a *App) tags(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	data, _ := json.Marshal(clean)
-	if _, err := a.db.ExecContext(r.Context(), "INSERT INTO user_items(user_id,item_id,tags) VALUES(?,?,?) ON CONFLICT(user_id,item_id) DO UPDATE SET tags=excluded.tags", currentUser(r).ID, item.ID, string(data)); err != nil {
-		fail(w, 500, "保存标签失败")
+	userID := currentUser(r).ID
+	result, err := a.db.ExecContext(r.Context(), "INSERT INTO user_items(user_id,item_id,tags) SELECT ?,i.id,? FROM items i WHERE i.id=? AND "+libraryAccessCondition("i.library_id")+" ON CONFLICT(user_id,item_id) DO UPDATE SET tags=excluded.tags", userID, string(data), item.ID, userID)
+	if !personalStateResult(w, result, err, "保存标签失败") {
 		return
 	}
 	respond(w, 200, map[string]bool{"ok": true})
@@ -236,8 +243,9 @@ func (a *App) progress(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "进度信息超出允许范围")
 		return
 	}
-	if _, err := a.db.ExecContext(r.Context(), "INSERT INTO progress(user_id,item_id,position,total,locator,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,item_id) DO UPDATE SET position=excluded.position,total=excluded.total,locator=excluded.locator,updated_at=excluded.updated_at", currentUser(r).ID, item.ID, input.Position, input.Total, input.Locator, now()); err != nil {
-		fail(w, 500, "保存阅读进度失败")
+	userID := currentUser(r).ID
+	result, err := a.db.ExecContext(r.Context(), "INSERT INTO progress(user_id,item_id,position,total,locator,updated_at) SELECT ?,i.id,?,?,?,? FROM items i WHERE i.id=? AND "+libraryAccessCondition("i.library_id")+" ON CONFLICT(user_id,item_id) DO UPDATE SET position=excluded.position,total=excluded.total,locator=excluded.locator,updated_at=excluded.updated_at", userID, input.Position, input.Total, input.Locator, now(), item.ID, userID)
+	if !personalStateResult(w, result, err, "保存阅读进度失败") {
 		return
 	}
 	respond(w, 200, map[string]bool{"ok": true})
@@ -246,7 +254,7 @@ func (a *App) progress(w http.ResponseWriter, r *http.Request) {
 // stats 返回内容总量与原文件大小，避免误报 NAS 可用磁盘空间。
 func (a *App) stats(w http.ResponseWriter, r *http.Request) {
 	result := map[string]int64{"total": 0, "video": 0, "image": 0, "comic": 0, "novel": 0, "music": 0, "totalSize": 0}
-	rows, err := a.db.QueryContext(r.Context(), "SELECT type,count(*),coalesce(sum(size),0) FROM items GROUP BY type")
+	rows, err := a.db.QueryContext(r.Context(), "SELECT i.type,count(*),coalesce(sum(i.size),0) FROM items i WHERE "+libraryAccessCondition("i.library_id")+" GROUP BY i.type", currentUser(r).ID)
 	if err != nil {
 		fail(w, 500, "无法读取内容统计")
 		return
@@ -262,6 +270,10 @@ func (a *App) stats(w http.ResponseWriter, r *http.Request) {
 		result[kind] = count
 		result["total"] += count
 		result["totalSize"] += size
+	}
+	if err = rows.Err(); err != nil {
+		fail(w, 500, "内容统计读取中断")
+		return
 	}
 	respond(w, 200, result)
 }

@@ -59,7 +59,7 @@ def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:
             policy = database.execute('SELECT * FROM backup_policy').fetchall()
             store = database.execute('SELECT * FROM backup_store').fetchall()
             strict = dict(database.execute("SELECT name,strict FROM pragma_table_list WHERE name LIKE 'backup_%'"))
-            check(database.execute('PRAGMA user_version').fetchone() == (6,) and len(strict) == 5 and all(value == 1 for value in strict.values()), '新库经过真实迁移成为schema6，五张备份表均为STRICT')
+            check(database.execute('PRAGMA user_version').fetchone() == (7,) and len(strict) == 5 and all(value == 1 for value in strict.values()), '新库经过真实迁移成为schema7，五张备份表均为STRICT')
             check(len(policy) == 1 and policy[0][:8] == (1, 1, 0, 3, 0, 7, 10737418240, 1) and policy[0][8] == policy[0][11] and policy[0][9:11] == (None, None), '唯一默认策略关闭、每日03点UTC、保留7份10GiB且同一次初始化时间')
             check(len(store) == 1 and re.fullmatch('[0-9a-f]{32}', store[0][1]) is not None and store[0][2:] == (0, 0, 0, None, 'null', 'null', None, None, None), '唯一存储身份为32位随机小写hex，根未绑定且摘要与轮转授权为空')
             original_store = store[0][1]
@@ -76,6 +76,8 @@ def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:
         legacy_source = legacy.root / 'data/library.db'
         create_legacy_database(legacy_source, 5, source)
         old = snapshot(legacy_source)
+        with closing(sqlite3.connect(legacy_source)) as database:
+            original_columns: dict[str, str] = {table: ','.join('"' + str(row[1]).replace('"', '""') + '"' for row in database.execute('PRAGMA table_info("' + table.replace('"', '""') + '")')) for table in old[2]}
         check(old[0] == 5 and not any(name.startswith('backup_') for name in old[2]), '历史夹具从冻结v1至v5构造，没有备份新表且不是改头伪装')
         for cookie in seed.client.cookies:
             legacy.client.cookies.set_cookie(cookie)
@@ -86,14 +88,17 @@ def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:
         legacy.start()
         check(legacy.client.request('/api/stats')[0] == 200, '真实v5升级后原Cookie继续有效，迁移没有重置会话')
         with closing(sqlite3.connect(legacy_source)) as database:
-            preserved = all(sorted(database.execute('SELECT * FROM "' + table.replace('"', '""') + '"').fetchall(), key=repr) == values for table, values in old[2].items())
-            check(preserved and database.execute('PRAGMA user_version').fetchone() == (6,), '真实v5升6保留每张原表、账号hash修订和会话全部字段')
+            preserved = all(sorted(database.execute('SELECT ' + original_columns[table] + ' FROM "' + table.replace('"', '""') + '"').fetchall(), key=repr) == values for table, values in old[2].items() if table != 'sqlite_sequence')
+            check(preserved and database.execute('PRAGMA user_version').fetchone() == (7,), '真实v5升7保留每张原表全部原列、账号hash修订和会话字段')
+            # 家庭账号改为自增主键，只允许系统序列表精确增加主管理员的计数。
+            expected_sequences: list[tuple[str, int]] = sorted([*old[2].get('sqlite_sequence', []), ('users', 1)], key=repr)
+            check(sorted(database.execute('SELECT name,seq FROM sqlite_sequence').fetchall(), key=repr) == expected_sequences, '真实v5升7完整保留原自增计数且仅新增users主管理员计数')
             check(database.execute('PRAGMA integrity_check(1)').fetchall() == [('ok',)] and not database.execute('PRAGMA foreign_key_check').fetchall(), '升级后的SQLite完整性和全部外键一致')
         legacy.close_process(True)
         check((sentinel / 'unknown.bin').read_bytes() == b'unknown-backup-must-stay' and not (legacy_source.parent / 'backups').exists(), '真实迁移不扫描删除未知pending哨兵，也不创建备份根')
 
         # 失败场景均从同一个真实v5来源重新构造，既有冲突对象必须完整保留。
-        for name, statements in (('future', 'PRAGMA user_version=7'), ('conflict', "CREATE TABLE backup_runs(sentinel TEXT); INSERT INTO backup_runs VALUES('must-stay')")):
+        for name, statements in (('future', 'PRAGMA user_version=8'), ('conflict', "CREATE TABLE backup_runs(sentinel TEXT); INSERT INTO backup_runs VALUES('must-stay')")):
             rejected = make_harness(name)
             target = rejected.root / 'data/library.db'
             create_legacy_database(target, 5, source)
@@ -120,7 +125,7 @@ def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:
             except BaseException:
                 cleanup_failures.append('自有实例或原始日志收尾失败')
         write_json(root / 'assertions.json', assertions)
-        write_json(root / 'result.json', {'passed': completed and not cleanup_failures, 'assertions': len(assertions), 'artifact': file_identity(binary), 'schemaVersion': 6, 'coverage': ['real-frozen-v5-migration', 'fresh-strict-defaults', 'old-cookie-and-all-original-rows', 'stable-store-id', 'future-7-refusal', 'atomic-conflict-rollback', 'no-backup-root-or-pending-side-effects'], 'applicationStarts': sum(value.starts for value in harnesses), 'normalStops': sum(value.normal_stops for value in harnesses), 'forcedApplicationReclaims': sum(value.forced_reclaims for value in harnesses), 'rawLogsCheckedBeforeSanitize': all(value.raw_checked == value.starts for value in harnesses), 'cleanupFailures': cleanup_failures, 'targetNAS': False, 'limits': ['只验证存储和维护兼容；无持久目标生成、API、调度或轮转', '真实Linux/NAS、断电、FULL和拔盘仍待对应后片实测']})
+        write_json(root / 'result.json', {'passed': completed and not cleanup_failures, 'assertions': len(assertions), 'artifact': file_identity(binary), 'schemaVersion': 7, 'coverage': ['real-frozen-v5-migration', 'fresh-strict-defaults', 'old-cookie-and-all-original-rows', 'stable-store-id', 'future-8-refusal', 'atomic-conflict-rollback', 'no-backup-root-or-pending-side-effects'], 'applicationStarts': sum(value.starts for value in harnesses), 'normalStops': sum(value.normal_stops for value in harnesses), 'forcedApplicationReclaims': sum(value.forced_reclaims for value in harnesses), 'rawLogsCheckedBeforeSanitize': all(value.raw_checked == value.starts for value in harnesses), 'cleanupFailures': cleanup_failures, 'targetNAS': False, 'limits': ['只验证存储和维护兼容；无持久目标生成、API、调度或轮转', '真实Linux/NAS、断电、FULL和拔盘仍待对应后片实测']})
         if cleanup_failures:
             raise AssertionError('存储专项收尾失败，已保留失败证据')
     print('备份存储集成验证通过：' + str(len(assertions)) + ' 项断言', flush=True)

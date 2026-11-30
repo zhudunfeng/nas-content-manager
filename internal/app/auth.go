@@ -88,11 +88,11 @@ func (a *App) setup(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, "密码保护失败")
 		return
 	}
-	if _, err = a.db.ExecContext(r.Context(), "INSERT INTO users(id,username,password_hash) VALUES(1,?,?)", input.Username, string(hash)); err != nil {
+	if _, err = a.db.ExecContext(r.Context(), "INSERT INTO users(id,username,password_hash,role) VALUES(1,?,?,'admin')", input.Username, string(hash)); err != nil {
 		fail(w, 409, "管理员已创建，请登录")
 		return
 	}
-	user := &User{ID: 1, Username: input.Username}
+	user := &User{ID: 1, Username: input.Username, Role: "admin"}
 	if !a.createSession(w, r, accountSnapshot{user: *user, passwordHash: string(hash), authRevision: 0}) {
 		return
 	}
@@ -100,7 +100,7 @@ func (a *App) setup(w http.ResponseWriter, r *http.Request) {
 	respond(w, 201, map[string]any{"user": user})
 }
 
-// login 校验管理员凭据并创建不可猜测的持久会话。
+// login 校验已启用家庭账号凭据并创建不可猜测的持久会话。
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -116,9 +116,9 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var account accountSnapshot
-	err = a.db.QueryRowContext(r.Context(), "SELECT id,username,password_hash,auth_revision FROM users WHERE username=?", strings.TrimSpace(input.Username)).Scan(&account.user.ID, &account.user.Username, &account.passwordHash, &account.authRevision)
+	err = a.db.QueryRowContext(r.Context(), "SELECT id,username,password_hash,auth_revision,role FROM users WHERE username=? AND disabled=0", strings.TrimSpace(input.Username)).Scan(&account.user.ID, &account.user.Username, &account.passwordHash, &account.authRevision, &account.user.Role)
 	if err != nil || len(input.Password) > 72 || bcrypt.CompareHashAndPassword([]byte(account.passwordHash), []byte(input.Password)) != nil {
-		a.logger.Warn("管理员登录验证失败")
+		a.logger.Warn("账号登录验证失败")
 		fail(w, 401, "用户名或密码不正确")
 		return
 	}
@@ -128,7 +128,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	delete(a.loginAttempts, ip)
 	a.mu.Unlock()
-	a.logger.Info("管理员登录成功", "userId", account.user.ID)
+	a.logger.Info("账号登录成功", "userId", account.user.ID, "role", account.user.Role)
 	respond(w, 200, map[string]any{"user": account.user})
 }
 

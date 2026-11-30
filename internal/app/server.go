@@ -261,6 +261,7 @@ func (a *App) routes() http.Handler {
 	a.collectionRoutes(mux)
 	a.engineRoutes(mux)
 	a.accountRoutes(mux)
+	a.familyRoutes(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, http.StatusNotFound, "接口不存在") })
 	mux.HandleFunc("/", a.static)
 	return a.security(mux)
@@ -340,6 +341,14 @@ func (a *App) auth(next http.HandlerFunc) http.HandlerFunc {
 		user := a.sessionUser(r)
 		if user == nil {
 			fail(w, 401, "请先登录")
+			return
+		}
+		if !boundSessionMatches(w, r, user) {
+			return
+		}
+		// 只读成员只能访问明确列出的消费接口，新增管理路由不会意外自动授权。
+		if user.Role != "admin" && !memberRouteAllowed(r.Pattern) {
+			fail(w, 403, "此操作需要管理员权限")
 			return
 		}
 		next(w, r.WithContext(context.WithValue(r.Context(), userContextKey{}, user)))

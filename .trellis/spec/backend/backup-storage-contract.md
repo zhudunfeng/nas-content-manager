@@ -13,9 +13,9 @@ func checkSnapshotBackupStructure(ctx context.Context, conn *sql.Conn) error
 func supportsOfflineAccountSchema(version int64) bool
 ```
 
-- `currentDatabaseSchemaVersion = 6`. Fixed historical V1–V5 definitions, including V5 session constraints, remain unchanged. New raw `schemaV6` is the authoritative executable DDL.
+- Current runtime head is7 under [Family sharing](./family-sharing-contract.md). Fixed historical V1–V6 definitions, including V5 session constraints, remain unchanged. Raw `schemaV6` remains the authoritative DDL for this five-table backup increment.
 - Normal startup at version `<6` creates the five tables/default rows and sets `user_version=6` in the same short migration transaction. Any conflict or error rolls back that increment; do not adopt an unknown preexisting object with `IF NOT EXISTS`.
-- Offline reset independently supports the explicit set `{5,6}`. The current snapshot checker accepts exactly head 6; this is not historical snapshot verification or recovery preparation support.
+- Offline reset independently supports the explicit set `{5,6,7}`: historical5/6 require the unique administrator, while7 resets only primary enabled admin ID1 and preserves other users. The current snapshot checker accepts exactly head7; this is not historical snapshot verification or recovery preparation support.
 
 ## 3. Contracts
 
@@ -33,14 +33,14 @@ func supportsOfflineAccountSchema(version int64) bool
 - The injected clock/reader seam tests returnable invalid-time, EOF and short-read rollback. Production uses standard `crypto/rand.Reader`; the pinned Go 1.27.4 default can terminate the runtime on a low-level entropy failure. Returnable-reader tests do not prove that fatal is recoverable or that process-crash recovery was dynamically exercised. Do not replace the standard RNG or mutate its global reader for this purpose.
 - There are no new cross-table foreign keys, cascades, capacity triggers or generic CRUD framework. The later service must enforce run/file/key ownership, CAS, monotonic high-water, overflow rejection and the 200-run/64-owned-file/2,048-valid-key limits. These capacities are not delivered by the migration.
 - Pending/unverified may lack a publication tuple. Exact cleanup of an unpublished owned remainder may go directly to deleted. Deleting is reserved for future rotation of a completed published backup; it is not the state for arbitrary pending cleanup. Last-good is not retention authorization, and NULL authorization must never be reopened merely from old history.
-- Snapshot verification requires 16 real core tables, five backup tables in `main` with `type=table` and `strict=1`, their exact field-name/declaration-type sets from `pragma_table_xinfo`, every column `hidden=0`, and exactly one `id=1` row in each singleton. Query/Scan/iteration/Close errors fail closed. This narrow probe does not claim equivalence of every CHECK/index/trigger definition and does not read secret values or migrate the snapshot. See [Database snapshot contract](./backup-contract.md).
+- Snapshot verification requires17 real core tables at head7 (including family grants), five backup tables in `main` with `type=table` and `strict=1`, their exact field-name/declaration-type sets from `pragma_table_xinfo`, every column `hidden=0`, and exactly one `id=1` row in each singleton. Query/Scan/iteration/Close errors fail closed. This narrow probe does not claim equivalence of every CHECK/index/trigger definition and does not read secret values or migrate the snapshot. See [Database snapshot contract](./backup-contract.md).
 - Offline preflight retains a separate `userVersion int64` as well as SQLite schema cookie and administrator ID/hash/revision. The write transaction requires the actual supported user version to equal the preflight version; 5→6 or 6→5 drift is rejected even with an unchanged schema cookie. Successful reset changes only the account hash/revision/sessions, preserving nonempty backup rows and pending filesystem sentinels. It does not read policy, prepare a root or reconcile backup state. See [Account lifecycle](./account-contract.md).
 
 ## 4. Validation & Error Matrix
 
 | Condition | Required result |
 | --- | --- |
-| Future head >6 | Refuse normal startup; no downgrade |
+| Future head >7 | Refuse normal startup; no downgrade |
 | V6 object collision, invalid clock or returnable entropy failure | Roll back all V6 objects/defaults/head change |
 | Bad types/ranges/UTF-8 byte budgets/NUL/ID/UUID/authorization tuple | SQLite rejects the statement |
 | Second active run or second deleting file | Partial unique index rejects the statement |
@@ -68,6 +68,6 @@ func supportsOfflineAccountSchema(version int64) bool
 
 Wrong: inspect `pragma_table_info`, count expected visible columns and declare a current snapshot structurally complete. Correct: enumerate all `pragma_table_xinfo` rows, reject any hidden flag and require exact names/types, plus STRICT and singleton checks.
 
-Wrong: let offline support automatically follow `currentDatabaseSchemaVersion`, or accept any member of `{5,6}` after preflight. Correct: use an explicit support set and require the transactional user version to equal the retained preflight value as part of the existing schema/account CAS.
+Wrong: let offline support automatically follow `currentDatabaseSchemaVersion`, or accept any member of `{5,6,7}` after preflight. Correct: use an explicit support set and require the transactional user version to equal the retained preflight value as part of the existing schema/account CAS.
 
 Wrong: add cross-table count triggers or fabricate executed backup rows to claim runtime capacity/rotation support. Correct: store only the disabled defaults in this slice and leave cross-resource service behavior to its separately gated implementation.

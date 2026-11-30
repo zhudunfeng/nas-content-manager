@@ -174,7 +174,7 @@ onBeforeUnmount((): void => {
 <template>
   <section class="settings-panel account-security" aria-labelledby="account-security-title">
     <h2 id="account-security-title">账号安全</h2>
-    <p class="muted account-intro">修改管理员密码，管理保存在本机的登录会话。</p>
+    <p class="muted account-intro">修改自己的密码，管理本账号的登录会话。</p>
     <form aria-label="修改密码" class="account-form" @submit.prevent="changePassword">
       <h3>修改密码</h3>
       <label for="account-current-password">当前密码</label><PasswordInput :key="`current-${secretReset}`" id="account-current-password" v-model="currentPassword" autocomplete="current-password" secret-label="当前密码" :disabled="mutationBusy" :aria-describedby="passwordError ? 'account-password-error' : undefined" />

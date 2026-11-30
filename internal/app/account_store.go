@@ -316,7 +316,7 @@ func migrateAccountSchema(ctx context.Context, tx *sql.Tx) error {
 // saveAccountSession 在单条条件写入中核对密码和修订，拒绝 bcrypt 校验后的旧快照。
 func saveAccountSession(ctx context.Context, db *sql.DB, account accountSnapshot, session storedAccountSession) error {
 	result, err := db.ExecContext(ctx, `INSERT INTO sessions(token_hash,user_id,expires_at,session_id,created_at,client_browser,client_os,auth_revision)
-		SELECT ?,id,?,?,?,?,?,auth_revision FROM users WHERE id=? AND password_hash=? AND auth_revision=?`,
+		SELECT ?,id,?,?,?,?,?,auth_revision FROM users WHERE id=? AND password_hash=? AND auth_revision=? AND disabled=0`,
 		session.tokenHash, session.expiresAt.UTC().Format(time.RFC3339Nano), session.sessionID, session.createdAt.UTC().Format(time.RFC3339Nano), session.clientBrowser, session.clientOS,
 		account.user.ID, account.passwordHash, account.authRevision)
 	if err != nil {
@@ -336,9 +336,9 @@ func saveAccountSession(ctx context.Context, db *sql.DB, account accountSnapshot
 func readAccountSession(ctx context.Context, reader accountRowReader, tokenDigest string, timestamp time.Time) (authenticatedAccountSession, error) {
 	var session authenticatedAccountSession
 	var expiresAt string
-	err := reader.QueryRowContext(ctx, `SELECT u.id,u.username,u.password_hash,u.auth_revision,s.session_id,s.expires_at
-		FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.auth_revision=u.auth_revision`, tokenDigest).
-		Scan(&session.account.user.ID, &session.account.user.Username, &session.account.passwordHash, &session.account.authRevision, &session.sessionID, &expiresAt)
+	err := reader.QueryRowContext(ctx, `SELECT u.id,u.username,u.password_hash,u.auth_revision,s.session_id,s.expires_at,u.role
+		FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.auth_revision=u.auth_revision AND u.disabled=0`, tokenDigest).
+		Scan(&session.account.user.ID, &session.account.user.Username, &session.account.passwordHash, &session.account.authRevision, &session.sessionID, &expiresAt, &session.account.user.Role)
 	if err != nil {
 		return authenticatedAccountSession{}, err
 	}
