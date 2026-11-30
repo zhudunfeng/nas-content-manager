@@ -6,7 +6,7 @@ Read this contract for the fixed `jmcomic` collection source, Python bridge,
 search API, worker packaging, or comic-image publication. Also read
 [Collection contract](collection-contract.md). This is a fixed optional adapter,
 not a runtime plugin-upload system. The application does not execute Python.
-SQLite stays at schema 6: sources use existing JSON and tasks use existing kinds.
+This adapter adds no separate migration: sources use existing JSON and tasks use existing kinds. The current shared database head is7 under [Family sharing](family-sharing-contract.md).
 
 ## 2. Signatures
 
@@ -178,7 +178,7 @@ terms, upstream links, proxy credentials, raw stderr or user authentication.
   assert auth/origin, paging/empty/error, validation, fixed source rules,
   metadata-only preview, comic-only tasks, identical retry, one download,
   complete four-image import/read, invalid output isolation, retry/cancel,
-  restart persistence, schema 6, disabled/missing/offline capability and local
+  restart persistence, current shared schema, disabled/missing/offline capability and local
   task compatibility. This fixture does **not** execute the Python bridge.
 - `scripts/verify_jmcomic_bridge.py`: exercise the embedded bridge with the installed pinned upstream package and
   controlled offline transport: real search entities, downloader hooks, image

@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-The optional `uav` collection source adds a fixed Python integration across the Vue UI, Go application, worker, process boundary and deployment image. Read this contract with [Collection contract](./collection-contract.md). It does not introduce a plugin upload/command interface or a database migration: SQLite remains schema 6.
+The optional `uav` collection source adds a fixed Python integration across the Vue UI, Go application, worker, process boundary and deployment image. Read this contract with [Collection contract](./collection-contract.md). It does not introduce a plugin upload/command interface or a database migration: the current shared SQLite head is7 under [Family sharing](family-sharing-contract.md).
 
 Supported sites are **jable, missav, hanime1, huangguo and supjav**. The source identity is UAV-Downloader 3.8.4 at commit `d40f09457fbd38dd7dc94580637242afafaf3939` (Apache-2.0). The source archive SHA-256 is `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`. Never fetch mutable upstream code from a request or worker startup.
 
@@ -141,7 +141,7 @@ multi-plugin desktop status and release schema 3 additionally follow the
 
 ## 6. Tests Required
 
-1. Shared/app/worker boundary checks: five site IDs including integer extremes, Unicode/control/query/page limits, duplicate/oversized responses, selectors and schema-6 compatibility. Compare old web/local/remote/JMComic operation JSON and digest bytes, not just struct equality. Long Chinese preview regression must preserve generic web's 512-byte rule.
+1. Shared/app/worker boundary checks: five site IDs including integer extremes, Unicode/control/query/page limits, duplicate/oversized responses, selectors and current-schema compatibility. Compare old web/local/remote/JMComic operation JSON and digest bytes, not just struct equality. Long Chinese preview regression must preserve generic web's 512-byte rule.
 2. `scripts/verify_uav_bridge.py`: actual pinned Python imports and upstream parsing, five-site search/resolve/empty/bad cases, Huangguo actual episode expansion and numeric query/pagination, SupJav seven-provider static parsers, matching headers, manifest fallback, FST non-m3u8 suffixes and private offset bounds. Check explicit proxy use and no real site sockets. Use actual fixed yt-dlp to verify inline finite HLS and fatal incomplete/DRM behavior.
 3. Relay boundary checks: exact origin/default port/case/subdomain, extension gates, same-/cross-origin redirects, private address rejection, finite registration/unknown paths, cleanup/cancel, no CDN values in yt-dlp intent, and standard TLS verification. Use the real locked downloader for exact Range responses, ignored/wrong/short/overlong ranges including unknown-length chunked replies, and an otherwise decodable cleanly truncated TS tail. Check the actual decoded-duration lower bound, not just process exit status.
 4. `scripts/verify_uav.py`: real app/worker/FFmpeg with explicitly labeled offline bridge/downloader protocol fixtures; five-site search, Huangguo single-episode and SupJav preview/download/import, candidate transport fallback/all-failed, actual MP4 Range, auth/origin, failure/cancel/retry/restart, unavailable states, legacy collection.

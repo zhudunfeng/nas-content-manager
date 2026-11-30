@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 3
-- **Last Active**: 2026-11-27
+- **Total Sessions**: 4
+- **Last Active**: 2026-11-30
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~113 | Active |
+| `journal-1.md` | ~144 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 4 | 2026-11-30 | 家庭共享：多用户、库授权与状态隔离交付 | - | `security` |
 | 3 | 2026-11-27 | JMComic 与 UAV 启用策略对齐 | - | `main` |
 | 2 | 2026-11-27 | Windows UAV开启自动初始化 | - | `main` |
 | 1 | 2026-11-27 | 归档知识沉淀与流程修正 | - | `main` |

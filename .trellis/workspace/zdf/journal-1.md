@@ -111,3 +111,36 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 4: 家庭共享：多用户、库授权与状态隔离交付
+
+**Date**: 2026-11-30
+**Task**: 家庭共享：多用户、库授权与状态隔离交付
+**Branch**: `security`
+
+### Summary
+
+实现admin/viewer、设置内家庭账号管理、显式库授权、个人收藏标签进度隔离；schema7保留旧账号会话数据，快照与离线5/6/7兼容。最终同程序后端554+core44通过，最终网页家庭80/账号138浏览器断言通过，真实与受控证据分列。Go/Vue/AST/交叉构建通过，临时单测源码已清。任务review，未提交归档；实体NAS/Linux/Docker/ARM运行与性能待验。详见 .trellis/tasks/11-30-family-sharing/summary.md 和 research/final-validation.md；长期规则已同步家庭/账号/备份/frontend spec。
+
+### Main Changes
+
+- 交付与可复用决策：`.trellis/tasks/11-30-family-sharing/summary.md`；API/迁移/授权/状态/换号均已实现。
+- 长期契约：`.trellis/spec/backend/family-sharing-contract.md`、`frontend/app-contract.md`及账号/备份契约。
+
+### Git Commits
+
+未提交；本次为实现与本机验证，交由用户审阅后提交。
+
+### Testing
+
+- 同一程序后端554＋core44；最终网页家庭80、账号138；分项、摘要、受控证据和保留失败见任务`research/final-validation.md`。
+- Go/Vue/格式、37个Python AST、Trellis及diff检查通过；3项临时Go行为测试执行后清除，Linux两个架构仅交叉构建。
+
+### Status
+
+本轮实现与本机验收完成，任务 **review**；未归档。
+
+### Next Steps
+
+- 审阅并由用户决定提交；目标NAS/Linux/Docker/ARM运行、实际挂载ACL、升级和性能待相应环境验收。

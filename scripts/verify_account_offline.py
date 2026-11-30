@@ -255,7 +255,7 @@ def seed_unrelated(harness: AccountHarness) -> None:
 
 
 def seed_backup_domain(database: sqlite3.Connection) -> None:
-    """为真正schema6种入非空五表及未发布所有权，调用者负责提交和隔离目录。"""
+    """为含备份五表的隔离库种入schema6历史快照和未发布所有权，不改变当前库版本。"""
     file_id, run_id = 'a' * 32, 'b' * 32
     request_id = '019af0aa-0000-7000-8000-000000000001'
     store_id = database.execute('SELECT store_id FROM backup_store WHERE id=1').fetchone()[0]
@@ -499,7 +499,7 @@ def console_helper(payload: dict[str, Any]) -> dict[str, Any]:
             if scenario == 'version-drift':
                 # 已到第二提示才改user_version，真实CLI预检已完成且不改SQLite结构修订。
                 drift_to = payload.get('driftTo')
-                if drift_to not in (5, 6) or stage != 2:
+                if drift_to not in (5, 6, 7) or stage != 2:
                     raise AssertionError('版本漂移场景参数无效')
                 with closing(sqlite3.connect(Path(payload['dataDir']) / 'library.db')) as database:
                     schema_before = database.execute('PRAGMA schema_version').fetchone()
@@ -605,11 +605,12 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
 
         # 每个畸形数据库均由一致副本单独改造，失败不能污染原账号或旁支夹具。
         invalid_sql: list[tuple[str, str]] = [
-            ('future', 'PRAGMA user_version=7'),
+            ('future', 'PRAGMA user_version=8'),
             ('missing-column', 'ALTER TABLE users DROP COLUMN auth_revision'),
             ('no-admin', 'DELETE FROM sessions; DELETE FROM users'),
             ('other-id', 'PRAGMA ignore_check_constraints=ON; DELETE FROM sessions; UPDATE users SET id=2'),
-            ('multiple-admins', "PRAGMA ignore_check_constraints=ON; INSERT INTO users SELECT 2,'other-fixture',password_hash,auth_revision FROM users"),
+            ('disabled-primary', 'PRAGMA ignore_check_constraints=ON; UPDATE users SET disabled=1 WHERE id=1'),
+            ('viewer-primary', "PRAGMA ignore_check_constraints=ON; UPDATE users SET role='viewer' WHERE id=1"),
             ('overflow', 'UPDATE users SET auth_revision=9223372036854775807'),
             ('invalid-hash', "UPDATE users SET password_hash='broken-fixture'"),
             ('hash-suffix', "UPDATE users SET password_hash=password_hash || 'extra'"),
@@ -649,8 +650,22 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
         rejected_before = snapshot(rejected)
         code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(rejected.parent), '--password-stdin'], password.encode(), secrets, root / 'logs/true-v5-rejected.log')
         harness.check(code == 1 and snapshot(rejected) == rejected_before, '离线版本：真实schema5异常触发器拒绝且原样保留')
+        legacy6 = root / 'true-v6/library.db'
+        legacy6.parent.mkdir()
+        create_legacy_database(legacy6, 6, source)
+        legacy6_before = snapshot(legacy6)
+        harness.check(legacy6_before[0] == 6 and all('library_grants' != table for table in legacy6_before[2]), '离线版本：真实schema6保留备份五表但不混入家庭新字段')
+        for version, original_source in ((5, legacy), (6, legacy6)):
+            multiple = root / ('true-v' + str(version) + '-multiple') / 'library.db'
+            copy_database(original_source, multiple)
+            with closing(sqlite3.connect(multiple)) as database:
+                database.executescript("PRAGMA ignore_check_constraints=ON; INSERT INTO users SELECT 2,'other-fixture',password_hash,auth_revision FROM users")
+                database.commit()
+            multiple_before = snapshot(multiple)
+            code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(multiple.parent), '--password-stdin'], password.encode(), secrets, root / ('logs/true-v' + str(version) + '-multiple.log'))
+            harness.check(code == 1 and snapshot(multiple) == multiple_before, '历史schema' + str(version) + '仍拒绝非法第二账号且原样保留')
         if os.name == 'nt':
-            for version, target_version, original_source in ((5, 6, legacy), (6, 5, source)):
+            for version, target_version, original_source in ((5, 6, legacy), (6, 5, legacy6), (7, 6, source), (6, 7, legacy6)):
                 drift = root / ('drift-' + str(version) + '-' + str(target_version)) / 'library.db'
                 copy_database(original_source, drift)
                 drift_before = snapshot(drift)
@@ -660,6 +675,9 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
         code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(legacy.parent), '--password-stdin'], password.encode(), secrets, root / 'logs/true-v5-success.log')
         legacy_after = snapshot(legacy)
         harness.check(code == 0 and legacy_after[:2] == legacy_before[:2] and legacy_after[2] == dict(legacy_before[2], users=legacy_after[2]['users'], sessions=[]) and legacy_after[2]['users'][0][:2] == legacy_before[2]['users'][0][:2] and legacy_after[2]['users'][0][2] != legacy_before[2]['users'][0][2] and legacy_after[2]['users'][0][3] == legacy_before[2]['users'][0][3] + 1, '离线成功：真实schema5仅改hash/修订及会话，没有隐式迁移')
+        code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(legacy6.parent), '--password-stdin'], password.encode(), secrets, root / 'logs/true-v6-success.log')
+        legacy6_after = snapshot(legacy6)
+        harness.check(code == 0 and legacy6_after[:2] == legacy6_before[:2] and legacy6_after[2] == dict(legacy6_before[2], users=legacy6_after[2]['users'], sessions=[]) and legacy6_after[2]['users'][0][:2] == legacy6_before[2]['users'][0][:2] and legacy6_after[2]['users'][0][2] != legacy6_before[2]['users'][0][2] and legacy6_after[2]['users'][0][3] == legacy6_before[2]['users'][0][3] + 1, '离线成功：真实schema6仅改hash/修订及会话，备份所有权等原样保留')
         missing = root / 'absent-root'
         empty = root / 'empty-data'
         empty.mkdir()

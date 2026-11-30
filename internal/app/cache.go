@@ -47,7 +47,8 @@ func (a *App) cover(w http.ResponseWriter, r *http.Request) {
 		defer file.Close()
 		if info, statErr := file.Stat(); statErr == nil {
 			w.Header().Set("Content-Type", "image/jpeg")
-			w.Header().Set("Cache-Control", "private, max-age=300")
+			// 家庭成员可能共用浏览器，授权资源不进入跨会话复用的 HTTP 缓存。
+			w.Header().Set("Cache-Control", "private, no-store")
 			http.ServeContent(w, r, info.Name(), info.ModTime(), file)
 			return
 		}
@@ -77,7 +78,7 @@ func (a *App) cover(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
-	w.Header().Set("Cache-Control", "private, max-age=60")
+	w.Header().Set("Cache-Control", "private, no-store")
 	_, _ = io.WriteString(w, svg)
 }
 
@@ -188,7 +189,7 @@ func thumbnail(data []byte) ([]byte, int, int, error) {
 
 // enrich 受控执行元数据探测与缩略图，入库可见性不依赖它完成。
 func (a *App) enrich(ctx context.Context, job Job) (resultErr error) {
-	item, err := a.itemByID(ctx, job.ItemID, 1)
+	item, err := a.indexedItemByID(ctx, job.ItemID)
 	if err != nil {
 		return fmt.Errorf("内容已移除")
 	}

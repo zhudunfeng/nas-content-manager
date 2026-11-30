@@ -162,7 +162,8 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 	}
 	// LIMIT 0只探测当前核心、账号和备份列，不读取凭据或会话摘要值。
 	for _, statement := range []string{
-		"SELECT id,username,password_hash,auth_revision FROM users LIMIT 0",
+		"SELECT id,username,password_hash,auth_revision,role,disabled FROM users LIMIT 0",
+		"SELECT user_id,library_id FROM library_grants LIMIT 0",
 		"SELECT token_hash,user_id,expires_at,session_id,created_at,client_browser,client_os,auth_revision FROM sessions LIMIT 0",
 		"SELECT id,name,type,path FROM libraries LIMIT 0",
 		"SELECT id,library_id,relative_path,size,missing FROM items LIMIT 0",
@@ -191,7 +192,7 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 		}
 	}
 	var tables int
-	if err = conn.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('users','sessions','libraries','items','user_items','progress','jobs','downloads','collection_sources','collection_tasks','collection_external_actions','backup_policy','backup_store','backup_runs','backup_files','backup_request_keys')").Scan(&tables); err != nil || tables != 16 {
+	if err = conn.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('users','sessions','libraries','items','user_items','progress','jobs','downloads','collection_sources','collection_tasks','collection_external_actions','backup_policy','backup_store','backup_runs','backup_files','backup_request_keys','library_grants')").Scan(&tables); err != nil || tables != 17 {
 		return 0, errors.New("备份核心表结构不受支持")
 	}
 	if err = checkSnapshotBackupStructure(ctx, conn); err != nil {

@@ -62,7 +62,7 @@ func (a *App) file(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", item.Mime)
 	// 元数据摘要只能作为弱验证器，不冒充经过整文件哈希的字节身份。
 	w.Header().Set("ETag", fmt.Sprintf("W/\"%x-%x\"", info.ModTime().UnixNano(), info.Size()))
-	w.Header().Set("Cache-Control", "private, max-age=0, must-revalidate")
+	w.Header().Set("Cache-Control", "private, no-store")
 	disposition := "inline"
 	if item.Type == "novel" || item.Type == "comic" {
 		disposition = "attachment"

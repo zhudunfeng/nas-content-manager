@@ -1,9 +1,10 @@
 package app
 
-// User 表示已认证管理员，不包含密码字段。
+// User 表示已认证家庭账号，不包含密码字段。
 type User struct {
 	ID       int64  `json:"id"`       // 用户唯一编号。
 	Username string `json:"username"` // 管理员登录名。
+	Role     string `json:"role"`     // admin 管理员或 viewer 只读家庭成员。
 }
 
 // Library 表示一个只读媒体根目录的索引设置。

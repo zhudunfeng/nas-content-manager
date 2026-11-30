@@ -29,6 +29,7 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 17. For native Windows JMComic runtime packaging, desktop-owned collection processes or schema-2 collection mode migration, read [Windows JMComic contract](./jmcomic-windows-contract.md).
 18. For native Windows UAV runtime, multi-plugin desktop capabilities, fixed downloader materials or release schema 3, read [Windows UAV contract](./uav-windows-contract.md).
 19. For native Windows BT connections, profile configuration, BOM or cross-platform engine paths, read [Windows BT contract](./bt-windows-contract.md).
+20. For family accounts, roles, library grants, media authorization, schema7 or account switching, read [Family sharing contract](./family-sharing-contract.md).
 
 ## Quality Check
 
@@ -54,7 +55,8 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [External collection contract](./external-collection-contract.md) | Schema v4, typed external automation, durable intents and MoviePilot workflows | Implemented |
 | [Component deployment contract](./collection-component-contract.md) | Fixed Docker components, private volume ownership, persistent deployment and desktop v3 | Implemented |
 | [Regression baseline contract](./baseline-contract.md) | Isolated verifier orchestration, truthful evidence and target acceptance boundaries | Implemented |
-| [Account lifecycle contract](./account-contract.md) | Historical schema 5, login CAS, online password/session APIs and explicit offline reset for heads 5/6 | Implemented locally; target pending |
+| [Family sharing contract](./family-sharing-contract.md) | Schema7, admin/viewer, library ACL, isolated state and browser account binding | Implemented locally; target pending |
+| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5/6/7 | Implemented locally; target pending |
 | [Database snapshot contract](./backup-contract.md) | Shared temporary lease, read-only SQLite verification, bounded cleanup and compatible download | Implemented locally; target pending |
 | [Backup storage contract](./backup-storage-contract.md) | Schema 6 five-table storage, disabled defaults, exact current-head probes and offline compatibility | Implemented locally; target pending |
 | [Backup root and publication contract](./backup-publish-contract.md) | Dedicated root, strict metadata, path/ACL identity and platform publication certainty; package-internal only | Implemented locally; target pending |

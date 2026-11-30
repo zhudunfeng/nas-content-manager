@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify'
 import type Section from 'epubjs/types/section'
+import { assertCurrentSession, sessionGeneration, sessionUserID } from './session'
 
 /** 单个 EPUB 归档允许的最大条目数。 */
 const maxEntries: number = 5000
@@ -237,7 +238,13 @@ export function sanitizeEpubSection(_output: string, section: Section): void {
 /** 有界下载 EPUB；视频绝不使用此路径。 */
 export async function fetchEpub(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
   const maxBytes: number = 64 * 1024 ** 2
-  const response: Response = await fetch(url, { credentials: 'same-origin', signal })
+  const generation: number = sessionGeneration()
+  const userID: number | null = sessionUserID()
+  const headers: Record<string, string> = userID === null ? {} : { 'X-Qiku-User-ID': String(userID) }
+  let response: Response
+  try { response = await fetch(url, { credentials: 'same-origin', headers, signal }) }
+  catch (error: unknown) { assertCurrentSession(generation); throw error }
+  assertCurrentSession(generation)
   if (response.status === 401) window.dispatchEvent(new Event('session-expired'))
   if (!response.ok) throw new Error('电子书读取失败，请检查文件与会话')
   if (Number(response.headers.get('Content-Length')) > maxBytes) throw new Error('此 EPUB 大于 64 MiB，超出首版浏览器阅读限额')
@@ -248,6 +255,7 @@ export async function fetchEpub(url: string, signal: AbortSignal): Promise<Array
   try {
     while (true) {
       const part: ReadableStreamReadResult<Uint8Array> = await reader.read()
+      assertCurrentSession(generation)
       if (part.done) break
       size += part.value.byteLength
       if (size > maxBytes) throw new Error('此 EPUB 超过 64 MiB，请使用本地阅读器打开')
@@ -259,5 +267,6 @@ export async function fetchEpub(url: string, signal: AbortSignal): Promise<Array
   for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength }
   const entries: EpubArchiveEntry[] = validateEpubArchive(output.buffer)
   await validateEpubInflation(output.buffer, entries, signal)
+  assertCurrentSession(generation)
   return output.buffer
 }

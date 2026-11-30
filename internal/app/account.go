@@ -104,6 +104,9 @@ func (a *App) accountActor(w http.ResponseWriter, r *http.Request) (accountMutat
 		accountOperationError(w, err)
 		return accountMutationActor{}, false
 	}
+	if !boundSessionMatches(w, r, &actor.expected.account.user) {
+		return accountMutationActor{}, false
+	}
 	return actor, true
 }
 

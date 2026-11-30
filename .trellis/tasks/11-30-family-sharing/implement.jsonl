@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/account-contract.md", "reason": "既有凭据修订、会话和离线维护边界"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "媒体读取、个人状态及生命周期"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "前端状态隔离和角色界面"}

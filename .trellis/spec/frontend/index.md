@@ -15,6 +15,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 3. Preserve Chinese method/field/config comments, explicit types, and accessible controls.
 4. For the JMComic search/download dialog and its source form, also read [JMComic plugin contract](../backend/jmcomic-contract.md); preserve stable submission IDs and metadata invalidation.
 5. For UAV video search/download, also read [UAV plugin contract](../backend/uav-contract.md); preserve five-site selection, single-episode IDs, expiring metadata and stable submission UUIDs.
+6. For family accounts, grants, member navigation or account switching, also read [Family sharing contract](../backend/family-sharing-contract.md); verify server ACL as well as UI admission, per-account async generations and shared-Cookie binding.
 
 ## Quality Check
 

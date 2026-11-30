@@ -1,6 +1,6 @@
 # JMComic 漫画搜索与下载
 
-JMComic 作为可选的固定资源收集插件运行。主应用负责来源、预览、任务与漫画库，独立获取执行端使用锁定的 `JMComic-Crawler-Python` 下载普通图片。无需新增数据库或 qBittorrent，数据库继续使用 schema 6。
+JMComic 作为可选的固定资源收集插件运行。主应用负责来源、预览、任务与漫画库，独立获取执行端使用锁定的 `JMComic-Crawler-Python` 下载普通图片。无需独立数据库或 qBittorrent；此插件不额外引入迁移，共用当前 schema7，见[家庭共享](accounts.md#家庭共享)。
 
 ## 在界面使用
 

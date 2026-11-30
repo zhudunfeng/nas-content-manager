@@ -1,6 +1,6 @@
 # Windows 双击启动与 Linux 兼容
 
-系统共用 Go/Vue/SQLite 业务内核。Windows 提供原生托盘入口，Linux 保留无桌面 CLI、环境参数和原有 Compose/bind 部署；当前数据库为顺序增量迁移后的 schema 6，保留既有媒体、下载及用户数据。桌面配置的 schemaVersion 与数据库版本独立。
+系统共用 Go/Vue/SQLite 业务内核。Windows 提供原生托盘入口，Linux 保留无桌面 CLI、环境参数和原有 Compose/bind 部署；当前数据库为顺序增量迁移后的 schema7，保留既有媒体、下载及用户数据，并支持[家庭共享](accounts.md#家庭共享)。桌面配置的 schemaVersion 与数据库版本独立。
 
 ## 选择运行方式
 
