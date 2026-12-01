@@ -145,7 +145,28 @@ func main() {
         if input.AlbumID == "1001" { title = "本地样例漫画：多章顺序与中文标题" }
         files := 0
         if input.Action == "download" {
-            if input.AlbumID == "1008" { if _, err := os.Stat(filepath.Join(directory,"fail-download")); err == nil { os.Exit(4) } }
+            if input.AlbumID == "1013" {
+                // 错误字段和未知字段均不可信，worker 必须拒绝并回退。
+                _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"漫画下载失败 https://private.invalid/path token=fixture-secret", "debug":"fixture-secret"})
+                return
+            }
+            // 最后一个合法值不能覆盖前面的不可信值，重复成员与大小写别名必须回退。
+            malformedErrors := map[string]string{
+                "1014": `{"error":"fixture-secret","error":"漫画下载未完整，请检查来源或重新选择章节后重试"}`,
+                "1015": `{"error":"fixture-secret","Error":"漫画下载未完整，请检查来源或重新选择章节后重试"}`,
+                "1016": `{"err\u006fr":"fixture-secret","error":"漫画下载未完整，请检查来源或重新选择章节后重试"}`,
+            }
+            if diagnostic, exists := malformedErrors[input.AlbumID]; exists {
+                _, _ = fmt.Fprint(os.Stdout, diagnostic)
+                return
+            }
+            if input.AlbumID == "1008" {
+                if _, err := os.Stat(filepath.Join(directory,"fail-download")); err == nil {
+                    // 模拟固定桥接器返回经筛选的中文错误响应。
+                    _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"漫画下载未完整，请检查来源或重新选择章节后重试"})
+                    return
+                }
+            }
             if input.AlbumID == "1009" { time.Sleep(45*time.Second) }
             if len(input.ChapterIDs) > 0 && len(selection) != len(input.ChapterIDs) { os.Exit(4) }
             var totalBytes int64
@@ -323,10 +344,27 @@ class JMComicHarness(CollectionHarness):
         flag.write_text('controlled failure', encoding='utf-8')
         retry, _ = self.create(source, '1008')
         retry = self.wait_collection(retry['id'], lambda item: item['state'] == 'failed')
+        diagnostic = '漫画下载未完整，请检查来源或重新选择章节后重试'
+        failure_events = client.json('/api/collection/tasks/' + retry['id'] + '/events')['events']
+        operation = self.worker_request('/v1/operations/' + retry['id'])[1]
+        client.check(operation['message'] == diagnostic and retry['message'] == diagnostic and any(event['message'] == diagnostic for event in failure_events), '安全桥接诊断贯穿执行端状态、持久任务消息和事件')
         flag.unlink()
         client.json('/api/collection/tasks/' + retry['id'] + '/actions', 'POST', {'action': 'retry', 'revision': retry['revision']})
         retried = self.wait_collection(retry['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
         client.check(retried['importState'] == 'imported' and self.download_count('1008') == 2, '明确失败任务沿用原操作号重试并成功入库')
+        unsafe, _ = self.create(source, '1013')
+        unsafe = self.wait_collection(unsafe['id'], lambda item: item['state'] == 'failed')
+        fallback = '漫画插件未能完成请求，请检查来源网络、依赖和预算后重试'
+        client.check(unsafe['message'] == fallback and 'fixture-secret' not in unsafe['message'] and 'private.invalid' not in unsafe['message'], '格式错误或不安全的桥接诊断回退到固定提示')
+        client.check(not unsafe['itemIds'] and not (self.worker_root / 'complete' / unsafe['id']).exists(), '桥接诊断失败不改变下载隔离与发布门槛')
+        for album_id, label in (('1014', '重复错误字段'), ('1015', '错误字段大小写别名'), ('1016', '转义后的重复错误字段')):
+            malformed, _ = self.create(source, album_id)
+            malformed = self.wait_collection(malformed['id'], lambda item: item['state'] == 'failed')
+            malformed_events = client.json('/api/collection/tasks/' + malformed['id'] + '/events')['events']
+            malformed_operation = self.worker_request('/v1/operations/' + malformed['id'])[1]
+            client.check(malformed_operation['message'] == fallback and malformed['message'] == fallback and any(event['message'] == fallback for event in malformed_events) and not malformed['itemIds'] and not (self.worker_root / 'complete' / malformed['id']).exists(), label + '在执行端与任务事件中统一安全回退并隔离产物')
+        logs = '\n'.join(path.read_text(encoding='utf-8', errors='replace') for path in (self.root / 'worker.log', self.root / 'application.log'))
+        client.check(diagnostic in logs and '漫画获取未完成' in logs and '漫画任务获取失败' in logs and 'fixture-secret' not in logs and 'private.invalid' not in logs, '执行端与应用中文失败日志保留同一安全原因且不泄露原始输出')
         canceled, _ = self.create(source, '1009')
         canceled = self.wait_collection(canceled['id'], lambda item: item['state'] == 'acquiring')
         deadline = time.monotonic() + 10

@@ -173,7 +173,12 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 	case "queued", "running":
 		_ = a.collectionSetState(ctx, &t, "acquiring", "pending", "执行端正在获取资源；源文件保持不变")
 	case "failed":
-		_ = a.collectionSetState(ctx, &t, "failed", "pending", "获取失败，请检查来源、工具、空间和网络后重试")
+		message := "获取失败，请检查来源、工具、空间和网络后重试"
+		if t.Kind == "jmcomic" {
+			message = collectionWorkerMessageDiagnostic(op.Message, message)
+			a.logger.Warn("漫画任务获取失败", "task", t.ID, "operation", op.ID, "reason", message)
+		}
+		_ = a.collectionSetState(ctx, &t, "failed", "pending", message)
 	case "canceled":
 		_ = a.collectionSetState(ctx, &t, "canceled", "pending", "执行端已取消，源文件保留")
 	case "recovery_required":

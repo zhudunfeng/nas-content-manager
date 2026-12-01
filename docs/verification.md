@@ -681,3 +681,13 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 - Go `test ./...`、`vet ./...`、主服务/worker 构建，以及 Vue 严格类型检查和生产构建通过；桥接安全映射另由 `verify_uav.py` 直接调用 `safe_bridge_error` 覆盖安全中文原因、超时、路径/凭据和控制字符。
 
 本机 Python 3.14.4 未安装 `curl_cffi`、`m3u8` 与锁定的 `uav-downloader`，因此未运行 `scripts/verify_uav_bridge.py` 的真实上游解析全套。没有真实站点访问、Docker 或目标 NAS 验收；离线集成/浏览器结果不代表这些环境。
+
+## 2026-12-01 JMComic 下载错误诊断
+
+参照 UAV 诊断链路，JMComic 桥接现在将已知异常映射为固定中文错误 JSON；worker 校验唯一错误字段及文案白名单，应用再次校验后保存同一原因到持久任务和事件，并在两端输出中文失败日志。任务对话框沿用现有消息展示。异常原文、路径、URL、凭据、未知字段、重复键、转义重复键和大小写别名均不能透传。
+
+- 最终真实应用/worker 协议集成 **73 项**通过，覆盖 operation/task/event 原因一致、两端日志脱敏、安全回退、失败不发布和显式重试；证据 `.runtime/verify/jmcomic-diagnostic-review-integration/result.json`。该工具 fixture 不执行 Python 桥接。独立审查用实际 subprocess 复现并修复三种字段覆盖问题，13 个 worker 场景和 21 条 app 不安全消息样本通过；临时单元测试已删除，报告及构建摘要见任务研究目录和 `.runtime/verify/jmcomic-diagnostic-review/`。
+- 仓库私有 Python 环境安装锁定哈希的 `jmcomic==2.7.12` 及依赖后，真实客户端、下载器、解码、缓存/预算和异常类型离线验证通过，网络调用为零；证据 `.runtime/verify/jmcomic-real-bridge-15be5c46cbe7486e909048ac1a68ea2a/report.json`。域名发现、元数据、搜索及图片传输均被明确替代，不能作为实时站点证据。
+- 原高级漫画 **144 项**、原收集 **27 项**、核心基线 **44 项**和发布边界自检 **131 项**通过；Go 全包 test/vet、主服务/worker 构建、Vue 严格类型与生产构建、格式检查通过。最终严格信封源码已重建 worker 并重跑受影响的 73 项集成；其他回归在本轮前一批源码/产物上执行，精确路径和边界见任务 [verification.md](../.trellis/tasks/12-01-jmcomic-download-error-diagnostics/verification.md)。
+
+本轮没有前端改动或新增浏览器验收，没有实时漫画站点、Docker、Linux 运行或目标 NAS 验收；所有隔离服务均随验证退出。任务记录见 `.trellis/tasks/12-01-jmcomic-download-error-diagnostics/`，未自动提交、部署或归档。

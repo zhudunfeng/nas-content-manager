@@ -89,7 +89,12 @@ func collectionWorkerDiagnostic(data []byte, fallback string) string {
 	if json.Unmarshal(data, &failure) != nil {
 		return fallback
 	}
-	message := strings.TrimSpace(failure.Error)
+	return collectionWorkerMessageDiagnostic(failure.Error, fallback)
+}
+
+// collectionWorkerMessageDiagnostic 对操作状态和错误响应中的执行端消息使用同一边界校验。
+func collectionWorkerMessageDiagnostic(value string, fallback string) string {
+	message := strings.TrimSpace(value)
 	if len(message) == 0 || len(message) > 240 || strings.ContainsAny(message, "\r\n\x00/\\?#&=@.") {
 		return fallback
 	}

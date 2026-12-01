@@ -509,6 +509,9 @@ func (s *Service) execute(ctx context.Context, saved savedOperation) {
 		return
 	}
 	s.ops[id] = current
+	if saved.Operation.Kind == "jmcomic" && current.Operation.State == "failed" {
+		s.logger.Warn("漫画获取未完成", "operation", id, "reason", current.Operation.Message)
+	}
 	s.logger.Info("资源获取阶段已结束", "operation", id, "state", current.Operation.State)
 }
 

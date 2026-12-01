@@ -418,10 +418,48 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     return metadata
 
 
+def safe_error(error: BaseException) -> str:
+    """将桥接异常映射成固定中文诊断，不回传异常原文或上下文。"""
+    generic: str = "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"
+    name: str = type(error).__name__
+    if isinstance(error, ImportError):
+        return "漫画固定依赖不可用，请检查执行端安装配置"
+    if isinstance(error, TimeoutError) or name in {"Timeout", "ConnectTimeout", "ReadTimeout"}:
+        return "漫画来源连接超时，请稍后重试"
+    if isinstance(error, ConnectionError) or name in {"ConnectionError", "ProxyError", "SSLError", "RequestRetryAllFailException"}:
+        return "漫画来源网络连接失败，请检查网络后重试"
+    if name == "MissingAlbumPhotoException":
+        return "漫画或章节不存在，请核对编号并重新预览"
+    if name in {"JsonResolveFailException", "RegularNotMatchException", "ResponseUnexpectedException"}:
+        return "漫画来源响应无法解析，请稍后重试"
+    if name == "PartialDownloadFailedException":
+        return "漫画下载未完整，请检查来源或重新选择章节后重试"
+    if name == "HTTPError":
+        return "漫画来源暂时拒绝请求，请稍后重试或检查访问权限"
+    if isinstance(error, OSError):
+        return "漫画暂存目录不可用，请检查执行端权限和磁盘空间"
+    if type(error) is RuntimeError and error.args == ("unsupported dependency",):
+        return "漫画固定依赖不可用，请检查执行端安装配置"
+    if type(error) is not ValueError:
+        return generic
+
+    reason: str = str(error)
+    if reason in {"page budget exceeded", "selected page budget exceeded", "download budget exceeded", "too many results"}:
+        return "漫画下载超过已确认的页面或文件预算，请缩小选择后重试"
+    if reason in {"incomplete download", "incomplete checkpoint request"}:
+        return "漫画下载未完整，请检查来源或重新选择章节后重试"
+    if reason in {"invalid album", "invalid number", "invalid chapters", "invalid selection", "inconsistent chapter pages", "invalid expected pages", "album alias forbidden", "checkpoint identity drift", "unexpected checkpoint page", "unselected image", "duplicate chapter", "duplicate expected page", "duplicate image", "duplicate completion"}:
+        return "漫画目录信息无效，请重新预览后重试"
+    if reason == "invalid proxy":
+        return "漫画执行端网络代理不可用，请检查运行配置"
+    if reason in {"request too large", "invalid request", "invalid probe", "invalid search", "invalid query", "invalid search filter", "invalid album request", "invalid action", "response too large", "invalid binding"}:
+        return "漫画请求参数无效，请重新预览后重试"
+    return generic
+
+
 def main() -> int:
-    """保留唯一有界 JSON 输出，并将所有错误压缩为不含敏感来源的类别。"""
+    """保留唯一有界 JSON 输出，错误只返回固定中文诊断。"""
     output: Any = sys.stdout
-    error_output: Any = sys.stderr
     logging.disable(logging.CRITICAL)
     try:
         raw: bytes = sys.stdin.buffer.read(16385)
@@ -440,10 +478,11 @@ def main() -> int:
         output.write(encoded)
         output.flush()
         return 0
-    except Exception:
-        error_output.write("漫画插件调用未完成，请检查固定依赖、预算与来源网络。\n")
-        error_output.flush()
-        return 1
+    except Exception as error:
+        encoded = json.dumps({"error": safe_error(error)}, ensure_ascii=True, separators=(",", ":"))
+        output.write(encoded)
+        output.flush()
+        return 0
 
 
 if __name__ == "__main__":

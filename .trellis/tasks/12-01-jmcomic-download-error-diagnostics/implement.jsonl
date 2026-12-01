@@ -1,0 +1,5 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "桥接错误协议、日志脱敏与 JMComic 下载行为约束"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "业务日志中文及敏感信息边界"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "任务与事件的应用执行端透传行为"}

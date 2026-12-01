@@ -88,6 +88,16 @@ The embedded bridge is invoked without a shell using `-I -B -X utf8 -c <fixed sc
 Input is bounded JSON; output is one bounded strict JSON object. `probe` returns
 `{version:"2.7.12",protocolVersion:1}` without contacting the site. Other actions
 are `search`, `album`, and `download`; only the worker creates their parameters.
+On failure, the bridge writes one `{error:string}` JSON object to stdout and exits
+successfully; the value must come from fixed Chinese diagnostic categories. The
+worker requires exactly one case-sensitive `error` member, rejects unknown or
+duplicate members (including escaped-key duplicates and case aliases), accepts
+only its mirrored allowlist, and otherwise uses a fixed safe fallback. A
+struct decoder with `DisallowUnknownFields` alone does not enforce uniqueness.
+Never use raw stderr,
+tracebacks, exception text, paths, upstream URLs/responses, queries or credentials
+as diagnostic input. Successful action responses retain their existing strict
+action-specific schemas and unknown-field rejection.
 The worker creates an authenticated loopback public-network proxy and explicitly
 sets it for upstream bootstrap, API and image traffic; inherited environment
 proxy exclusions cannot grant private-network access.
@@ -139,6 +149,11 @@ publication. Partial success, extra non-images and identity drift cannot publish
 
 Logs report Chinese business events, IDs and bounded counts; never log search
 terms, upstream links, proxy credentials, raw stderr or user authentication.
+For failed JMComic acquisitions, the worker logs the operation ID and accepted
+safe reason, persists that same reason in `Operation.Message`, and the app
+revalidates that message before saving it to the durable task/event. Other source
+kinds retain their existing application failure messages. The existing task UI
+renders the durable message and requires no JMComic-specific error surface.
 
 ## 4. Validation & Error Matrix
 
@@ -154,6 +169,7 @@ terms, upstream links, proxy credentials, raw stderr or user authentication.
 | Worker search concurrency exhausted | 429 |
 | Plugin disabled or dependency unavailable | 503, other worker capabilities remain available |
 | Failed/malformed upstream response | 502, never a successful empty result |
+| Unsafe/malformed JMComic bridge error envelope, repeated `error`, or `error`/`Error` aliases | Fixed safe diagnostic; no raw content in logs, task state or events |
 | Partial pages, corrupt/non-image output, changed identity, exceeded budget | Failed operation, no published/imported item |
 | Over-budget catalogue | Read-only preview; task/operation creation 422; acquisition rejected |
 | Untrusted checkpoint or metadata drift on retry | Reject reuse or safely reacquire; never publish partial output |
@@ -179,10 +195,16 @@ terms, upstream links, proxy credentials, raw stderr or user authentication.
   metadata-only preview, comic-only tasks, identical retry, one download,
   complete four-image import/read, invalid output isolation, retry/cancel,
   restart persistence, current shared schema, disabled/missing/offline capability and local
-  task compatibility. This fixture does **not** execute the Python bridge.
+  task compatibility. Assert that accepted download diagnostics match across
+  operation/task/event and both Chinese failure logs; an unsafe or malformed
+  error envelope, duplicate keys and case aliases must fall back and cannot
+  publish. This fixture does **not**
+  execute the Python bridge.
 - `scripts/verify_jmcomic_bridge.py`: exercise the embedded bridge with the installed pinned upstream package and
   controlled offline transport: real search entities, downloader hooks, image
-  conversion, partial failure, budgets and fixed path ordering. Record precisely
+  conversion, partial failure, budgets and fixed path ordering. Assert fixed
+  exception categories using actual dependency exception types, a single safe
+  error JSON response, and no raw exception content on stdout/stderr. Record precisely
   where transport is substituted. Probe/import alone is insufficient.
 - `scripts/verify_jmcomic_advanced.py`: real app/worker with a protocol fixture;
   assert filter whitelist/defaults, canonical selected identity, selected output,
@@ -210,3 +232,10 @@ downloader's return value as complete, and import every file in staging.
 Correct: accept a validated album ID, run the fixed isolated bridge through the
 controlled proxy, compare preview identity and all page counts, independently
 validate actual raster files, and use the original durable publication gate.
+
+Wrong: return a traceback or arbitrary exception text, or replace every failed
+operation message with a generic app hint after the worker has classified it.
+
+Correct: map known errors to fixed Chinese categories, strictly validate the
+error-only envelope and worker allowlist, then revalidate the operation message
+at the app boundary before persisting the same safe reason in task/event/logs.

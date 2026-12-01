@@ -182,6 +182,21 @@ def main() -> None:
     jm.JmImageTool.decode_and_save = classmethod(count_decode)
     namespace: dict[str, Any] = {"__name__": "jmcomic_bridge_offline_check"}
     exec(compile(source, "jmcomic_bridge.py", "exec"), namespace)
+    generic: str = "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"
+    # 使用真实固定依赖的异常类型，验证分类不读取其中的原始地址和响应。
+    raw_error: str = "https://private.invalid/path token=fixture-secret"
+    for error, message in (
+        (ValueError("download budget exceeded"), "漫画下载超过已确认的页面或文件预算，请缩小选择后重试"),
+        (ValueError("incomplete download"), "漫画下载未完整，请检查来源或重新选择章节后重试"),
+        (RuntimeError("unsupported dependency"), "漫画固定依赖不可用，请检查执行端安装配置"),
+        (TimeoutError(raw_error), "漫画来源连接超时，请稍后重试"),
+        (jm.RequestRetryAllFailException(raw_error, {}), "漫画来源网络连接失败，请检查网络后重试"),
+        (jm.MissingAlbumPhotoException(raw_error, {}), "漫画或章节不存在，请核对编号并重新预览"),
+        (jm.JsonResolveFailException(raw_error, {}), "漫画来源响应无法解析，请稍后重试"),
+        (jm.PartialDownloadFailedException(raw_error, {}), "漫画下载未完整，请检查来源或重新选择章节后重试"),
+        (ValueError(raw_error), generic),
+    ):
+        assert namespace["safe_error"](error) == message
     proxy: str = "http://worker:fixture@127.0.0.1:12345"
     assert namespace["run"]({"action": "probe"}) == {"version": "2.7.12", "protocolVersion": 1}
     result: dict[str, Any] = action(namespace, {"action": "search", "query": "fixture", "page": 1, "proxy": proxy}, "search")
@@ -290,13 +305,30 @@ def main() -> None:
     original_stdin: Any = sys.stdin
     original_stdout: Any = sys.stdout
     original_stderr: Any = sys.stderr
+
+    # 原始异常可能含路径、上游地址或凭据，协议只能返回固定回退原因。
+    def raises_sensitive_error(request: object) -> dict[str, Any]:
+        """模拟异常原文包含敏感字段时的桥接边界。"""
+        raise ValueError("https://private.invalid/path token=fixture-secret")
+
     try:
         sys.stdin = io.TextIOWrapper(io.BytesIO(json.dumps({"action": "download", "albumId": "100", "maxBytes": 1048576,
             "maxFiles": 4, "outputDir": str(partial_protocol), "proxy": proxy}).encode()))
         sys.stdout = io.StringIO()
         sys.stderr = io.StringIO()
-        assert namespace["main"]() == 1 and sys.stdout.getvalue() == ""
-        assert "fixture raw" not in sys.stderr.getvalue()
+        assert namespace["main"]() == 0
+        assert json.loads(sys.stdout.getvalue()) == {"error": "漫画下载未完整，请检查来源或重新选择章节后重试"}
+        assert "fixture raw" not in sys.stdout.getvalue() and sys.stderr.getvalue() == ""
+
+        original_run = namespace["run"]
+        namespace["run"] = raises_sensitive_error
+        sys.stdin = io.TextIOWrapper(io.BytesIO(b'{"action":"download"}'))
+        sys.stdout = io.StringIO()
+        assert namespace["main"]() == 0
+        assert json.loads(sys.stdout.getvalue()) == {"error": "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"}
+        assert "private.invalid" not in sys.stdout.getvalue() and "fixture-secret" not in sys.stdout.getvalue()
+        assert sys.stderr.getvalue() == ""
+        namespace["run"] = original_run
     finally:
         sys.stdin, sys.stdout, sys.stderr = original_stdin, original_stdout, original_stderr
     assert PROXIES and all(item == {"http": proxy, "https": proxy} for item in PROXIES)

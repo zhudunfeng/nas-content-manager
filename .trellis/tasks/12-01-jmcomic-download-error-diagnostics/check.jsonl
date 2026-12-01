@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "跨应用与执行端任务消息协议"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "核对JMComic桥接错误信封、失败消息与日志边界"}

@@ -49,6 +49,36 @@ type jmcomicInput struct {
 	Binding       string   `json:"binding,omitempty"`       // 请求与预览联合绑定摘要。
 }
 
+// jmcomicBridgeFailure 是固定Python桥接器唯一允许返回的错误响应。
+type jmcomicBridgeFailure struct {
+	Error string `json:"error"` // 仅包含Go端白名单认可的中文诊断。
+}
+
+// jmcomicDiagnosticFallback 是桥接错误缺失、异常或不在白名单时的固定提示。
+const jmcomicDiagnosticFallback = "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"
+
+// safeJMComicBridgeDiagnostic 只接受与固定桥接器一致的错误文案白名单。
+func safeJMComicBridgeDiagnostic(message string) string {
+	switch message {
+	case "漫画请求参数无效，请重新预览后重试",
+		"漫画目录信息无效，请重新预览后重试",
+		"漫画下载超过已确认的页面或文件预算，请缩小选择后重试",
+		"漫画下载未完整，请检查来源或重新选择章节后重试",
+		"漫画来源连接超时，请稍后重试",
+		"漫画来源网络连接失败，请检查网络后重试",
+		"漫画来源暂时拒绝请求，请稍后重试或检查访问权限",
+		"漫画或章节不存在，请核对编号并重新预览",
+		"漫画来源响应无法解析，请稍后重试",
+		"漫画固定依赖不可用，请检查执行端安装配置",
+		"漫画暂存目录不可用，请检查执行端权限和磁盘空间",
+		"漫画执行端网络代理不可用，请检查运行配置",
+		jmcomicDiagnosticFallback:
+		return message
+	default:
+		return jmcomicDiagnosticFallback
+	}
+}
+
 // jmcomicAlbum 保存受审查的漫画身份与完整性元信息。
 type jmcomicAlbum struct {
 	AlbumID            string                    `json:"albumId"`            // 上游规范漫画编号。
@@ -181,6 +211,31 @@ func (s *Service) callJMComic(ctx context.Context, input jmcomicInput, dir strin
 	if err != nil {
 		return err
 	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(body, &fields) == nil {
+		if _, hasError := fields["error"]; hasError {
+			decoder := json.NewDecoder(bytes.NewReader(body))
+			opening, openingErr := decoder.Token()
+			field, fieldErr := decoder.Token()
+			if openingErr != nil || opening != json.Delim('{') || fieldErr != nil || field != "error" {
+				return errors.New(jmcomicDiagnosticFallback)
+			}
+			var failure jmcomicBridgeFailure
+			if decoder.Decode(&failure.Error) != nil || failure.Error == "" {
+				return errors.New(jmcomicDiagnosticFallback)
+			}
+			// 错误信封只允许一个精确字段，拒绝重复成员和大小写别名覆盖。
+			closing, closingErr := decoder.Token()
+			if closingErr != nil || closing != json.Delim('}') {
+				return errors.New(jmcomicDiagnosticFallback)
+			}
+			var extra any
+			if decoder.Decode(&extra) != io.EOF {
+				return errors.New(jmcomicDiagnosticFallback)
+			}
+			return errors.New(safeJMComicBridgeDiagnostic(failure.Error))
+		}
+	}
 	decoder := json.NewDecoder(bytes.NewReader(body))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(output) != nil {
@@ -219,8 +274,9 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() { stop(); cancel() }()
 	var output contract.JMComicSearchResponse
 	if err := s.callJMComic(ctx, jmcomicInput{Action: "search", Query: input.Query, Page: input.Page, OrderBy: input.OrderBy, Time: input.Time}, "", &output); err != nil {
-		s.logger.Warn("漫画搜索未完成，请检查网络与来源")
-		failJSON(w, 502, safeExecutionError(err))
+		reason := safeExecutionError(err)
+		s.logger.Warn("漫画搜索未完成", "page", input.Page, "reason", reason)
+		failJSON(w, 502, reason)
 		return
 	}
 	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || len(output.Items) > 100 {
