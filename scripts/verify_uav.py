@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import runpy
 import sqlite3
 import subprocess
 import sys
@@ -107,7 +108,10 @@ func main() {
         output = map[string]any{"version":"3.8.4","commit":"d40f09457fbd38dd7dc94580637242afafaf3939","protocolVersion":1}
     case "search":
         if os.Getenv("HTTPS_PROXY") == "" { os.Exit(3) }
-        if input.Query == "error" { os.Exit(4) }
+        if input.Query == "error" {
+            _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"视频站点暂时无法完成本页搜索"})
+            return
+        }
         if input.Query == "slow" { time.Sleep(3*time.Second) }
         items := []map[string]any{}
         if input.Query != "empty" && input.Page == 1 {
@@ -119,7 +123,14 @@ func main() {
         output = map[string]any{"site":input.Site,"query":input.Query,"page":input.Page,"hasNext":input.Query!="empty"&&input.Page==1,"items":items}
     case "resolve":
         if os.Getenv("HTTPS_PROXY") == "" { os.Exit(3) }
-        if input.VideoID == "1999" { os.Exit(4) }
+        if input.VideoID == "1999" {
+            _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"视频站点拒绝了当前视频编号"})
+            return
+        }
+        if input.VideoID == "1998" {
+            _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"视频详情失败，位置 /private-state/token=fixture-secret"})
+            return
+        }
         output = map[string]any{"site":input.Site,"videoId":input.VideoID,"title":"本地样例视频 "+input.VideoID,"mediaUrl":"https://example.com/uav/"+input.VideoID+".mp4","headers":map[string]string{},"manifest":""}
         if input.VideoID == "1010" { output.(map[string]any)["title"] = strings.Repeat("中",200) }
         if input.Site == "huangguo" {
@@ -223,6 +234,11 @@ class UAVHarness(CollectionHarness):
         """覆盖五站搜索、黄果单集、SupJav导入、严格参数和持久任务恢复。"""
         source = self.initialize()
         client = self.client
+        bridge_namespace: dict[str, Any] = runpy.run_path(str(ROOT / 'internal/collectionworker/uav_bridge.py'), run_name='uav_diagnostic_verification')
+        safe_bridge_error = bridge_namespace['safe_bridge_error']
+        unsafe_diagnostic: str = safe_bridge_error(ValueError('视频详情失败，位置 /private-state/token=fixture-secret'))
+        controlled_diagnostic: str = safe_bridge_error(ValueError('视频详情失败\x1b[31m'))
+        client.check(safe_bridge_error(ValueError('视频站点拒绝了当前视频编号')) == '视频站点拒绝了当前视频编号' and safe_bridge_error(TimeoutError('fixture timeout')) == '视频站点或媒体资源请求超时' and '/private-state/' not in unsafe_diagnostic and 'fixture-secret' not in unsafe_diagnostic and '\x1b' not in controlled_diagnostic, '桥接诊断保留安全中文原因并拒绝路径、凭据和控制字符')
         endpoint = '/api/collection/sources/' + source['id'] + '/uav/search'
         search: dict[str, Any] = {'site': 'jable', 'query': 'fixture', 'page': 1}  # 固定有界样例请求。
         client.check(Client(self.base).request(endpoint, 'POST', search)[0] == 401, '视频搜索复用管理员会话鉴权')
@@ -247,7 +263,27 @@ class UAVHarness(CollectionHarness):
         second = client.json(endpoint, 'POST', dict(search, page=2))
         client.check(not second['hasNext'] and second['items'][0]['videoId'] == '1003' and isinstance(second['items'][0]['duration'], str), '第二页保持视频编号和时长的字符串类型')
         client.check(client.json(endpoint, 'POST', dict(search, query='empty'))['items'] == [], '成功空搜索返回空数组')
-        client.check(client.request(endpoint, 'POST', dict(search, query='error'))[0] == 502 and client.request('/api/libraries')[0] == 200, '站点错误明确失败且应用会话保持有效')
+        search_status, _, search_body = client.request(endpoint, 'POST', dict(search, query='error'))
+        search_error: str = json.loads(search_body).get('error', '')
+        client.check(search_status == 502 and search_error == '视频站点暂时无法完成本页搜索' and client.request('/api/libraries')[0] == 200, '站点搜索诊断保留具体原因且应用会话保持有效')
+        preview_status, _, preview_body = client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'jable', 'videoId': '1999'})
+        preview_error: str = json.loads(preview_body).get('error', '')
+        client.check(preview_status == 422 and preview_error == '视频站点拒绝了当前视频编号', 'UAV预览诊断从worker执行端完整传递到应用API')
+        unsafe_status, _, unsafe_body = client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'jable', 'videoId': '1998'})
+        unsafe_error: str = json.loads(unsafe_body).get('error', '')
+        worker_events: list[dict[str, Any]] = [json.loads(line) for line in (self.root / 'worker.log').read_text(encoding='utf-8').splitlines() if line.startswith('{')]
+        application_events: list[dict[str, Any]] = [json.loads(line) for line in (self.root / 'application.log').read_text(encoding='utf-8').splitlines() if line.startswith('{')]
+        search_log: dict[str, Any] | None = next((event for event in worker_events if event.get('msg') == '视频搜索未完成' and event.get('site') == 'jable' and event.get('page') == 1), None)
+        preview_log: dict[str, Any] | None = next((event for event in worker_events if event.get('msg') == 'UAV视频预览失败' and event.get('videoId') == '1999'), None)
+        unsafe_log: dict[str, Any] | None = next((event for event in worker_events if event.get('msg') == 'UAV视频预览失败' and event.get('videoId') == '1998'), None)
+        application_search_log: dict[str, Any] | None = next((event for event in application_events if event.get('msg') == 'UAV视频搜索被执行端拒绝' and event.get('site') == 'jable' and event.get('page') == 1), None)
+        application_preview_log: dict[str, Any] | None = next((event for event in application_events if event.get('msg') == 'UAV视频预览被执行端拒绝' and event.get('videoId') == '1999'), None)
+        application_unsafe_log: dict[str, Any] | None = next((event for event in application_events if event.get('msg') == 'UAV视频预览被执行端拒绝' and event.get('videoId') == '1998'), None)
+        client.check(search_log is not None and search_log.get('reason') == search_error and 'query' not in search_log, 'worker搜索日志记录具体原因但不记录关键词')
+        client.check(preview_log is not None and preview_log.get('reason') == preview_error and preview_log.get('site') == 'jable', 'worker预览日志记录具体原因、站点和视频编号')
+        client.check(application_search_log is not None and application_search_log.get('reason') == search_error and 'query' not in application_search_log, '应用搜索日志复用具体诊断且不记录关键词')
+        client.check(application_preview_log is not None and application_preview_log.get('reason') == preview_error and application_preview_log.get('videoId') == '1999', '应用预览日志记录具体原因、站点和视频编号')
+        client.check(unsafe_status == 422 and '/private-state/' not in unsafe_error and 'fixture-secret' not in unsafe_error and unsafe_log is not None and '/private-state/' not in str(unsafe_log.get('reason', '')) and 'fixture-secret' not in str(unsafe_log.get('reason', '')) and application_unsafe_log is not None and '/private-state/' not in str(application_unsafe_log.get('reason', '')) and 'fixture-secret' not in str(application_unsafe_log.get('reason', '')), '不安全预览诊断不会进入API、worker或应用日志')
         for invalid in (dict(search, site='unknown'), dict(search, query=''), dict(search, query='a\nb'), dict(search, query='字' * 121), dict(search, page=-1), dict(search, page=1001), dict(search, command='arbitrary')):
             client.check(client.request(endpoint, 'POST', invalid)[0] == 400, '搜索拒绝不支持站点、无效关键词页码或附加命令')
         for video_id in ('../escape', 'https://example.com/video', 'x/y', 'a' * 201, '１２'):

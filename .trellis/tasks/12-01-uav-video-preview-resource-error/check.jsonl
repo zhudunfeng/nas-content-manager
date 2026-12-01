@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "检查预览身份绑定、隐私边界和UAV验证证据"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "核验现有前端错误框展示和API错误文本路径"}

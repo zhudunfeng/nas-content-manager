@@ -61,7 +61,19 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 			return 409, collectionProblem(409, "执行端计划冲突或预览已过期，请重新预览")
 		}
 		if response.StatusCode == 422 {
+			if preview, ok := input.(collectioncontract.PreviewRequest); ok && preview.Kind == "uav" {
+				message := collectionWorkerDiagnostic(data, "执行端无法处理该资源，请检查来源、工具或网页支持情况")
+				a.logger.Warn("UAV视频预览被执行端拒绝", "site", preview.UAVSite, "videoId", preview.VideoID, "reason", message)
+				return 422, collectionProblem(422, message)
+			}
 			return 422, collectionProblem(422, "执行端无法处理该资源，请检查来源、工具或网页支持情况")
+		}
+		if response.StatusCode == 502 && endpoint == "/v1/uav/search" {
+			message := collectionWorkerDiagnostic(data, "视频搜索未完成，请检查站点与执行端网络")
+			if search, ok := input.(collectioncontract.UAVSearchRequest); ok {
+				a.logger.Warn("UAV视频搜索被执行端拒绝", "site", search.Site, "page", search.Page, "reason", message)
+			}
+			return 502, collectionProblem(502, message)
 		}
 		return response.StatusCode, collectionProblem(502, "资源获取执行端拒绝操作，请检查连接、工具与限额")
 	}
@@ -69,6 +81,36 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 		return 502, collectionProblem(502, "执行端响应格式无效")
 	}
 	return response.StatusCode, nil
+}
+
+// collectionWorkerDiagnostic 只转发有界中文诊断，拒绝路径、URL、控制符和疑似凭据。
+func collectionWorkerDiagnostic(data []byte, fallback string) string {
+	var failure collectioncontract.Error
+	if json.Unmarshal(data, &failure) != nil {
+		return fallback
+	}
+	message := strings.TrimSpace(failure.Error)
+	if len(message) == 0 || len(message) > 240 || strings.ContainsAny(message, "\r\n\x00/\\?#&=@.") {
+		return fallback
+	}
+	for _, marker := range []string{"token", "cookie", "password", "authorization", "secret", "signature", "sig", "auth"} {
+		if strings.Contains(strings.ToLower(message), marker) {
+			return fallback
+		}
+	}
+	hasChinese := false
+	for _, character := range message {
+		if character < 0x20 || (character >= 0x7f && character <= 0x9f) {
+			return fallback
+		}
+		if character >= '\u4e00' && character <= '\u9fff' {
+			hasChinese = true
+		}
+	}
+	if !hasChinese {
+		return fallback
+	}
+	return message
 }
 
 // collectionWorkerReady 检测真实能力及专属目录映射，不写入用户媒体。

@@ -202,6 +202,12 @@ func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error
 	if err != nil {
 		return err
 	}
+	var bridgeFailure struct {
+		Error string `json:"error"` // 仅允许经过Python桥接层筛选的安全错误说明。
+	}
+	if json.Unmarshal(body, &bridgeFailure) == nil && bridgeFailure.Error != "" {
+		return errors.New(safeExecutionError(errors.New(bridgeFailure.Error)))
+	}
 	decoder := json.NewDecoder(bytes.NewReader(body))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(output) != nil {
@@ -241,8 +247,9 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() { stop(); cancel() }()
 	var output contract.UAVSearchResponse
 	if err = s.callUAV(ctx, uavInput{Action: "search", Site: input.Site, Query: input.Query, Page: input.Page}, &output); err != nil {
-		s.logger.Warn("视频搜索未完成，请检查站点与网络", "site", input.Site)
-		failJSON(w, 502, safeExecutionError(err))
+		reason := safeExecutionError(err)
+		s.logger.Warn("视频搜索未完成", "site", input.Site, "page", input.Page, "reason", reason)
+		failJSON(w, 502, reason)
 		return
 	}
 	if err = contract.ValidateUAVSearchResponse(input, output); err != nil {

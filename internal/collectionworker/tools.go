@@ -218,8 +218,15 @@ func (s *Service) previewHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() { stop(); cancel() }()
 	preview, err := s.preview(ctx, input)
 	if err != nil {
-		failJSON(w, 422, safeExecutionError(err))
+		reason := safeExecutionError(err)
+		if input.Kind == "uav" {
+			s.logger.Warn("UAV视频预览失败", "site", input.UAVSite, "videoId", input.VideoID, "reason", reason)
+		}
+		failJSON(w, 422, reason)
 		return
+	}
+	if input.Kind == "uav" {
+		s.logger.Info("UAV视频预览已完成", "site", input.UAVSite, "videoId", input.VideoID)
 	}
 	preview.ID = rand.Text()
 	if input.Kind == "jmcomic" && len(input.ChapterIDs) > 0 && preview.JMComic != nil {

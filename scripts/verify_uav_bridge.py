@@ -199,8 +199,19 @@ def bridge_checks() -> dict[str, Any]:
     socket.socket.connect = deny_network
     socket.getaddrinfo = fixture_dns
     modules = {"jable": jabletv, "missav": missav, "hanime1": hanime1, "huangguo": huangguo, "supjav": supjav}
-    counts = {"search": 0, "resolve": 0, "empty": 0, "bad": 0, "transportRedirect": 0, "supjavProvider": 0, "supjavFallback": 0, "supjavPagination": 0, "supjavInput": 0}
+    counts = {"diagnostic": 0, "search": 0, "resolve": 0, "empty": 0, "bad": 0, "transportRedirect": 0, "supjavProvider": 0, "supjavFallback": 0, "supjavPagination": 0, "supjavInput": 0}
     try:
+        safe_bridge_error = namespace["safe_bridge_error"]
+        assert safe_bridge_error(ValueError("视频站点拒绝了当前视频编号")) == "视频站点拒绝了当前视频编号"
+        counts["diagnostic"] += 1
+        unsafe_diagnostic: str = safe_bridge_error(ValueError("视频详情失败，位置 /private-state/token=fixture-secret"))
+        assert "/private-state/" not in unsafe_diagnostic and "fixture-secret" not in unsafe_diagnostic
+        counts["diagnostic"] += 1
+        controlled_diagnostic: str = safe_bridge_error(ValueError("视频详情失败\x1b[31m"))
+        assert "\x1b" not in controlled_diagnostic
+        counts["diagnostic"] += 1
+        assert safe_bridge_error(TimeoutError("fixture timeout")) == "视频站点或媒体资源请求超时"
+        counts["diagnostic"] += 1
         responses = namespace["install_transport"]("http://worker:fixture@127.0.0.1:12345", config)
         for site in modules:
             MODE = "normal"

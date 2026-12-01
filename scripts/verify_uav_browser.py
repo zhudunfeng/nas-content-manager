@@ -150,6 +150,22 @@ class BrowserCheck:
     def controlled_edges(self) -> None:
         """仅本方法拦截响应，UI专项不计作真实后端或站点证据。"""
         self.open_search()
+        self.search('fixture')
+        diagnostic: str = '视频站点拒绝了当前视频编号'
+
+        def rejected_preview(route: Route) -> None:
+            """只模拟预览API的已验证错误响应，检查界面是否保留诊断。"""
+            route.fulfill(status=422, json={'error': diagnostic})
+
+        self.page.route('**/api/collection/previews', rejected_preview)
+        try:
+            self.page.get_by_role('button', name='选择并预览').first.click()
+            diagnostic_box = self.page.locator('dialog .error-box').filter(has_text=diagnostic)
+            expect(diagnostic_box).to_be_visible()
+            self.check(diagnostic_box.inner_text().strip() == diagnostic, '可控422响应专项：预览错误框显示执行端的具体诊断文本')
+        finally:
+            self.page.unroute('**/api/collection/previews', rejected_preview)
+
         self.page.locator('#uav-query').fill('slow')
         self.page.get_by_role('button', name='搜索视频', exact=True).click()
         expect(self.page.get_by_text('正在搜索视频…', exact=True)).to_be_visible()

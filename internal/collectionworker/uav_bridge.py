@@ -377,6 +377,35 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
     return result
 
 
+def safe_bridge_error(error: BaseException) -> str:
+    """把桥接异常转换为可记录和展示的中文诊断，隐藏上游地址与敏感内容。"""
+    message = str(error).strip()
+    unsafe = re.search(r"(?i)(?:https?://|[a-z]:\\|[/\\]|[?&][a-z0-9_-]{1,32}=|(?:[a-z0-9-]+\.)+[a-z]{2,}|\b(?:token|cookie|password|authorization|secret|signature|sig|auth)\s*[:=])", message)
+    has_control = any(unicodedata.category(character).startswith("C") for character in message)
+    has_chinese = any("\u4e00" <= character <= "\u9fff" for character in message)
+    if isinstance(error, ValueError) and message and len(message.encode("utf-8", errors="replace")) <= 240 and not unsafe and not has_control and has_chinese:
+        return message
+    error_name = type(error).__name__.lower()
+    if "timeout" in error_name:
+        return "视频站点或媒体资源请求超时"
+    if "connection" in error_name:
+        return "视频站点连接失败，请检查当前网络或代理出口"
+    if "httperror" in error_name:
+        status = getattr(getattr(error, "response", None), "status_code", 0)
+        if isinstance(status, int) and 100 <= status <= 599:
+            return f"视频站点返回 HTTP {status}，请检查站点访问状态"
+        return "视频站点返回 HTTP 错误，请检查站点访问状态"
+    if "jsondecode" in error_name or "decodeerror" in error_name:
+        return "视频站点响应格式无效"
+    if "keyerror" in error_name:
+        return "视频详情缺少必需字段，页面结构可能已变化"
+    if "attributeerror" in error_name:
+        return "视频详情页面结构不受支持或已变化"
+    if "valueerror" in error_name:
+        return "视频资源无效或当前格式不受支持"
+    return "视频解析失败，请检查站点页面结构和执行端依赖"
+
+
 def main() -> None:
     """有界读取一次请求并隔离上游打印，标准输出只能包含固定JSON。"""
     raw = sys.stdin.buffer.read(8193)
@@ -416,6 +445,7 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except BaseException:
-        # 不向父进程暴露上游异常；父进程按固定中文错误映射处理。
-        sys.exit(1)
+    except BaseException as error:
+        # 只输出经筛选的诊断JSON，原始异常正文和第三方输出不会离开隔离进程。
+        sys.stdout.write(json.dumps({"error": safe_bridge_error(error)}, ensure_ascii=True, separators=(",", ":")))
+        sys.stdout.flush()

@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "保持UAV搜索结果、元数据预览及私有执行桥接契约"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "保持执行端错误分类和HTTP诊断安全边界"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "按结构化中文日志记录站点预览失败原因"}

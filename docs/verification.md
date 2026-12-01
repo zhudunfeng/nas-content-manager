@@ -671,3 +671,13 @@ Windows 桌面默认 profile 改为真实 `栖库.exe` 旁的 `qiku-data/profile
 - 临时 Go 行为 3 顶层组/5 子场景、gofmt、全包 vet、清源包编译、Python AST、Vue 严格类型/生产构建、发行边界 131 项和实际归档 23 文件校验通过。临时单元测试已删除。Linux amd64/arm64 CLI、worker、桌面占位入口共 6 个产物仅交叉编译，未运行 Linux。
 - 最终 EXE SHA-256：`b34ae1803ba0b505717e37fe9fa178b5cd36945cc49711c28ded9dd3f3b258b1`；归档 `.runtime\releases\windows-portable-profile\qiku-0.1.0-windows-amd64-development.zip` 为未附 FFmpeg/可选 Python 的开发验证包。原始总报告 `.runtime/verify/windows-portable-profile/final-result.json`，完整说明 `.trellis/tasks/11-26-windows-portable-profile/research/final-validation.md`，独立审查同目录 `quality-review.md`。
 - 初轮整根 LOCALAPPDATA 哨兵因默认浏览器的 Chrome Crashpad 缓存误报，已保存成员证据、修正为栖库专属目录断言后重跑通过。干净 Windows VM、完整离线工具/插件包、真实公网站点、Docker 部署及真实 Linux 未实测；未自动提交、部署或归档。
+
+## 2026-12-01 UAV 视频搜索/预览诊断
+
+UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊断；worker 与应用结构化日志记录具体 `reason` 和站点/视频编号或页码，不记录搜索词。缺失或含路径、URL、凭据标记、控制/格式字符的诊断回退为通用中文提示。预览对话框现有错误框直接显示 API 的 `error` 文本。
+
+- 最新专用构建位于 `.runtime/bin/uav-diagnostics-20261201/`。`scripts/verify_uav.py` 在该批真实应用、worker 和 FFmpeg 上通过 **109 项**隔离协议集成断言，覆盖具体搜索/预览原因、两端日志字段一致、关键词不入日志、不安全路径/凭据不进 API 或日志，以及原下载、发布、取消、重启和恢复回归。证据位于 `.runtime/verify/uav-diagnostic-recheck-20261201-1/result.json`；真实 UAV Python 上游桥接和站点网络由固定离线协议 fixture 代替。
+- `scripts/verify_uav_browser.py` 使用同一批应用/worker 通过 **48 项**浏览器断言，覆盖受控 HTTP 422 的具体诊断文本展示，以及五站选择、四种宽度、两种主题、预览、入库和播放。证据位于 `.runtime/verify/uav-diagnostic-browser-20261201-1/browser-085612/result.json`。UI 错误用受控路由响应验证，不作为真实站点错误证据；本轮隔离服务已停止。
+- Go `test ./...`、`vet ./...`、主服务/worker 构建，以及 Vue 严格类型检查和生产构建通过；桥接安全映射另由 `verify_uav.py` 直接调用 `safe_bridge_error` 覆盖安全中文原因、超时、路径/凭据和控制字符。
+
+本机 Python 3.14.4 未安装 `curl_cffi`、`m3u8` 与锁定的 `uav-downloader`，因此未运行 `scripts/verify_uav_bridge.py` 的真实上游解析全套。没有真实站点访问、Docker 或目标 NAS 验收；离线集成/浏览器结果不代表这些环境。
