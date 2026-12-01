@@ -46,17 +46,19 @@ type Format struct {
 
 // PreviewRequest 是无任意命令参数的预览输入。
 type PreviewRequest struct {
-	Kind       string   `json:"kind"`                 // web、remote、local 或固定漫画插件 jmcomic。
-	URL        string   `json:"url,omitempty"`        // 仅网页类型的公共 HTTP(S) 链接。
-	Profile    string   `json:"profile,omitempty"`    // 网页输出 video/audio，漫画插件固定 comic。
-	SourceID   string   `json:"sourceId,omitempty"`   // 执行端预配置的来源标识。
-	Path       string   `json:"path,omitempty"`       // 来源下允许的相对路径。
-	MaxBytes   int64    `json:"maxBytes,omitempty"`   // 请求字节预算，不能超过执行端上限。
-	MaxFiles   int      `json:"maxFiles,omitempty"`   // 请求文件预算，不能超过执行端上限。
-	AlbumID    string   `json:"albumId,omitempty"`    // JMComic 专用漫画正整数编号。
-	UAVSite    string   `json:"uavSite,omitempty"`    // UAV 专用固定站点标识。
-	VideoID    string   `json:"videoId,omitempty"`    // UAV 专用站点内视频编号。
-	ChapterIDs []string `json:"chapterIds,omitempty"` // JMComic 明确选中的章节编号，空表示全本。
+	Kind       string      `json:"kind"`                 // web、remote、local 或固定漫画插件 jmcomic。
+	URL        string      `json:"url,omitempty"`        // 仅网页类型的公共 HTTP(S) 链接。
+	Profile    string      `json:"profile,omitempty"`    // 网页输出 video/audio，漫画插件固定 comic。
+	SourceID   string      `json:"sourceId,omitempty"`   // 执行端预配置的来源标识。
+	Path       string      `json:"path,omitempty"`       // 来源下允许的相对路径。
+	MaxBytes   int64       `json:"maxBytes,omitempty"`   // 请求字节预算，不能超过执行端上限。
+	MaxFiles   int         `json:"maxFiles,omitempty"`   // 请求文件预算，不能超过执行端上限。
+	AlbumID    string      `json:"albumId,omitempty"`    // JMComic 专用漫画正整数编号。
+	UAVSite    string      `json:"uavSite,omitempty"`    // UAV 专用固定站点标识。
+	VideoID    string      `json:"videoId,omitempty"`    // UAV 专用站点内视频编号。
+	ChapterIDs []string    `json:"chapterIds,omitempty"` // JMComic 明确选中的章节编号，空表示全本。
+	UAVOptions *UAVOptions `json:"uavOptions,omitempty"` // UAV私密访问和固定播放选择。
+	UAVURL     string      `json:"uavUrl,omitempty"`     // UAV固定适配器的规范单视频入口，旧请求省略。
 }
 
 // Preview 是有时效且绑定输入版本的预览。
@@ -73,19 +75,21 @@ type Preview struct {
 
 // OperationRequest 锁定一次不可变获取意图。
 type OperationRequest struct {
-	ID         string   `json:"id"`                   // 调用方持久保存的 UUID 幂等标识。
-	Kind       string   `json:"kind"`                 // 固定获取类型。
-	URL        string   `json:"url,omitempty"`        // 仅后台私密请求中的链接，不在响应回显。
-	Profile    string   `json:"profile,omitempty"`    // 固定视频、音频或漫画输出配置。
-	SourceID   string   `json:"sourceId,omitempty"`   // 已授权来源标识。
-	Path       string   `json:"path,omitempty"`       // 来源相对路径。
-	MaxBytes   int64    `json:"maxBytes,omitempty"`   // 本次字节预算。
-	MaxFiles   int      `json:"maxFiles,omitempty"`   // 本次文件预算。
-	PreviewID  string   `json:"previewId"`            // 绑定的有效预览。
-	AlbumID    string   `json:"albumId,omitempty"`    // JMComic 专用漫画正整数编号。
-	UAVSite    string   `json:"uavSite,omitempty"`    // UAV 专用固定站点标识。
-	VideoID    string   `json:"videoId,omitempty"`    // UAV 专用站点内视频编号。
-	ChapterIDs []string `json:"chapterIds,omitempty"` // JMComic 明确选章，空表示全本。
+	ID         string      `json:"id"`                   // 调用方持久保存的 UUID 幂等标识。
+	Kind       string      `json:"kind"`                 // 固定获取类型。
+	URL        string      `json:"url,omitempty"`        // 仅后台私密请求中的链接，不在响应回显。
+	Profile    string      `json:"profile,omitempty"`    // 固定视频、音频或漫画输出配置。
+	SourceID   string      `json:"sourceId,omitempty"`   // 已授权来源标识。
+	Path       string      `json:"path,omitempty"`       // 来源相对路径。
+	MaxBytes   int64       `json:"maxBytes,omitempty"`   // 本次字节预算。
+	MaxFiles   int         `json:"maxFiles,omitempty"`   // 本次文件预算。
+	PreviewID  string      `json:"previewId"`            // 绑定的有效预览。
+	AlbumID    string      `json:"albumId,omitempty"`    // JMComic 专用漫画正整数编号。
+	UAVSite    string      `json:"uavSite,omitempty"`    // UAV 专用固定站点标识。
+	VideoID    string      `json:"videoId,omitempty"`    // UAV 专用站点内视频编号。
+	ChapterIDs []string    `json:"chapterIds,omitempty"` // JMComic 明确选章，空表示全本。
+	UAVOptions *UAVOptions `json:"uavOptions,omitempty"` // 从预览冻结的视频私密访问和播放选择。
+	UAVURL     string      `json:"uavUrl,omitempty"`     // 已审核固定适配器的规范视频入口。
 }
 
 // JMComicSearchRequest 只允许有界关键词与页码，不接受站点或命令参数。

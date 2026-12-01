@@ -8,10 +8,16 @@ import (
 
 // collectionUAVSearch 通过已授权的视频来源搜索固定站点，不保存关键词或媒体链接。
 func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
-	var input collectioncontract.UAVSearchRequest
-	if !decodeJSON(w, r, &input) {
+	var public struct {
+		Site       string                `json:"site"`       // 固定搜索站点。
+		Query      string                `json:"query"`      // 有界关键词。
+		Page       int                   `json:"page"`       // 从1开始的分页。
+		UAVOptions *collectionUAVOptions `json:"uavOptions"` // 不接受秘密字段的公开播放选择。
+	}
+	if !decodeJSON(w, r, &public) {
 		return
 	}
+	input := collectioncontract.UAVSearchRequest{Site: public.Site, Query: public.Query, Page: public.Page, UAVOptions: public.UAVOptions.privateOptions()}
 	input, err := collectioncontract.NormalizeUAVSearch(input)
 	if err != nil {
 		fail(w, 400, err.Error())
@@ -24,6 +30,11 @@ func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	if !source.Enabled {
 		fail(w, 409, "视频插件来源已停用")
+		return
+	}
+	input.UAVOptions, err = a.collectionUAVOptionsForSource(r.Context(), source, input.Site, public.UAVOptions)
+	if err != nil {
+		collectionFail(w, err)
 		return
 	}
 	caps, err := a.collectionWorkerReady(r.Context())

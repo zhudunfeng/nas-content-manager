@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -109,6 +110,10 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		}
 		input.OutputProfile = ""
 	}
+	if input.Kind != "uav" && (input.UAVAuth != nil || input.ClearUAVAuth) {
+		fail(w, 400, "只有视频插件来源可配置视频会话")
+		return
+	}
 	path, err := collectionRelative(input.Path)
 	if err != nil {
 		collectionFail(w, err)
@@ -185,12 +190,29 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
+	uavRef, uavHosts, uavCreated, err := a.prepareCollectionUAVAuth(r.Context(), old, input)
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	// 新会话只有随来源事务提交后才生效，失败只清理本次新建的不可变快照。
+	uavCommitted := false
+	defer func() {
+		if uavCreated && !uavCommitted {
+			if secretPath, pathErr := a.collectionSecretPath(uavRef); pathErr == nil {
+				if removeErr := os.Remove(secretPath); removeErr != nil && !os.IsNotExist(removeErr) {
+					a.logger.Warn("未提交的视频私密会话清理失败", "sourceId", id)
+				}
+			}
+		}
+	}()
 	if input.Kind == "external" && input.RootID == "" && externalRef == "" {
 		fail(w, 400, "请配置 API 连接或选择已授权的完成目录")
 		return
 	}
 	s := CollectionSource{ID: id, Kind: input.Kind, Name: input.Name, Enabled: input.Enabled, Revision: old.Revision + 1, HasSecret: old.HasSecret, RootID: input.RootID, Path: input.Path, AllowPrivate: input.AllowPrivate, RefreshMinutes: input.RefreshMinutes, OutputProfile: input.OutputProfile, ExternalURL: input.ExternalURL, CreatedAt: old.CreatedAt, UpdatedAt: now(), BaselineAt: old.BaselineAt, LastSuccessAt: old.LastSuccessAt, LastError: old.LastError}
 	s.ExternalService, s.APIConfigured = input.ExternalService, externalRef != ""
+	s.UAVAuthHosts = uavHosts
 	if input.URL != "" {
 		if err = a.writeCollectionPrivate(id, collectionPrivate{URL: input.URL}); err != nil {
 			collectionFail(w, err)
@@ -228,7 +250,11 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		_, err = tx.ExecContext(r.Context(), "UPDATE collection_sources SET body=? WHERE id=?", collectionJSON(s), id)
 	}
 	if err == nil {
-		err = collectionExternalSaveRef(r.Context(), tx, s, externalRef)
+		connectionRef := externalRef
+		if s.Kind == "uav" {
+			connectionRef = uavRef
+		}
+		err = collectionExternalSaveRef(r.Context(), tx, s, connectionRef)
 	}
 	if err == nil {
 		err = tx.Commit()
@@ -236,6 +262,10 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		collectionFail(w, err)
 		return
+	}
+	uavCommitted = true
+	if s.Kind == "uav" && (input.UAVAuth != nil || input.ClearUAVAuth) {
+		a.logger.Info("视频来源域名会话配置已更新", "sourceId", id, "hostCount", len(s.UAVAuthHosts))
 	}
 	a.logger.Info("收集来源配置已保存", "sourceId", id, "kind", s.Kind, "enabled", s.Enabled)
 	respond(w, status, map[string]any{"source": s})

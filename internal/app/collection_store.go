@@ -29,6 +29,7 @@ type collectionPrivate struct {
 	External       *externalapi.Config                 `json:"external,omitempty"`     // 不可变外部 API 连接快照。
 	Mutation       *externalapi.Mutation               `json:"mutation,omitempty"`     // 外部固定动作私密参数。
 	ExternalData   json.RawMessage                     `json:"externalData,omitempty"` // 仅由服务端生成的固定工作流秘密快照。
+	UAVAuth        []collectioncontract.UAVAuth        `json:"uavAuth,omitempty"`      // 仅存在不可变私密文件中的视频域名会话。
 }
 
 // collectionPlan 仅保存私密引用和经过授权的选文件策略。

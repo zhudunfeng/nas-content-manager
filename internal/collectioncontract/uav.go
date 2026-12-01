@@ -11,9 +11,10 @@ import (
 
 // UAVSearchRequest 仅接受固定站点、有界关键词和页码。
 type UAVSearchRequest struct {
-	Site  string `json:"site"`  // 固定 jable、missav、hanime1、huangguo 或 supjav。
-	Query string `json:"query"` // 1–120 个字符的搜索关键词。
-	Page  int    `json:"page"`  // 从1开始的结果页，最大1000。
+	Site       string      `json:"site"`                 // 固定 jable、missav、hanime1、huangguo 或 supjav。
+	Query      string      `json:"query"`                // 1–120 个字符的搜索关键词。
+	Page       int         `json:"page"`                 // 从1开始的结果页，最大1000。
+	UAVOptions *UAVOptions `json:"uavOptions,omitempty"` // 固定访问模式、镜像和私密会话快照。
 }
 
 // UAVSearchItem 是不含播放链接、缩略图或凭据的视频元信息。
@@ -40,11 +41,14 @@ var uavHuangguoID = regexp.MustCompile(`^huangguo-([1-9][0-9]{0,18})-ep-([1-9][0
 
 // ValidUAVSite 只接受已明确审核的固定站点。
 func ValidUAVSite(site string) bool {
-	return site == "jable" || site == "missav" || site == "hanime1" || site == "huangguo" || site == "supjav"
+	return len(UAVSiteHosts(site)) > 0
 }
 
 // ValidUAVVideoID 在主服务与执行端共用严格站点编号规则。
 func ValidUAVVideoID(site string, id string) bool {
+	if ValidUAVSite(site) && !UAVSearchableSite(site) {
+		return uavLegacyID.MatchString(id)
+	}
 	if site == "huangguo" {
 		parts := uavHuangguoID.FindStringSubmatch(id)
 		if len(parts) != 3 {
@@ -89,8 +93,11 @@ func ValidUAVVideoID(site string, id string) bool {
 // NormalizeUAVSearch 规范化搜索并拒绝控制字符及越界页码。
 func NormalizeUAVSearch(input UAVSearchRequest) (UAVSearchRequest, error) {
 	input.Query = strings.TrimSpace(input.Query)
-	if !ValidUAVSite(input.Site) {
+	if !UAVSearchableSite(input.Site) {
 		return input, fmt.Errorf("视频搜索站点不受支持")
+	}
+	if err := ValidateUAVOptions(input.Site, input.UAVOptions); err != nil {
+		return input, err
 	}
 	if !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) < 1 || utf8.RuneCountInString(input.Query) > 120 {
 		return input, fmt.Errorf("视频搜索关键词需要1–120个字符")

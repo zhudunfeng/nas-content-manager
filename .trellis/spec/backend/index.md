@@ -25,7 +25,7 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 13. For schema-6 backup storage, current snapshot column probes or offline account version compatibility, read [Backup storage contract](./backup-storage-contract.md).
 14. For dedicated backup roots, strict metadata, protection-path isolation or platform no-overwrite publication, read [Backup root and publication contract](./backup-publish-contract.md).
 15. For the fixed JMComic adapter, Python bridge, comic search or directory-image import, read [JMComic plugin contract](./jmcomic-contract.md).
-16. For UAV video search, SupJav candidate fallback/TS normalization, Huangguo episode identity, scoped CDN relay or offline MP4 acquisition, read [UAV plugin contract](./uav-contract.md).
+16. For UAV video search, SupJav candidate fallback/TS normalization, Huangguo episode identity, scoped CDN relay or offline MP4 acquisition, read [UAV plugin contract](./uav-contract.md). For browser sessions, access/mirror/provider/quality selectors or20 URL-only adapters, also read [UAV access contract](./uav-access-contract.md).
 17. For native Windows JMComic runtime packaging, desktop-owned collection processes or schema-2 collection mode migration, read [Windows JMComic contract](./jmcomic-windows-contract.md).
 18. For native Windows UAV runtime, multi-plugin desktop capabilities, fixed downloader materials or release schema 3, read [Windows UAV contract](./uav-windows-contract.md).
 19. For native Windows BT connections, profile configuration, BOM or cross-platform engine paths, read [Windows BT contract](./bt-windows-contract.md).
@@ -50,6 +50,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [JMComic plugin contract](./jmcomic-contract.md) | Optional fixed Python adapter, bounded search, complete comic publication and original reader handoff | Implemented locally; target pending |
 | [Windows JMComic contract](./jmcomic-windows-contract.md) | Private Python inventory, opt-in verified preparation, desktop collection ownership and package identity | Implemented locally; target pending |
 | [UAV plugin contract](./uav-contract.md) | Fixed five-site search, SupJav fallback/TS normalization, scoped CDN relay and validated video import | Implemented locally; target pending |
+| [UAV access contract](./uav-access-contract.md) | Private browser sessions, strict mirror/provider/quality choices and20 URL-only adapters | Implemented locally; live/target pending |
 | [Windows UAV contract](./uav-windows-contract.md) | Private video runtime provenance, shared desktop worker, downloader materials and release schema 3 | Implemented locally; target pending |
 | [Windows BT contract](./bt-windows-contract.md) | Native external qB/Torznab profile, Windows engine-path equivalence and persistent private references | Implemented locally; real peers/target pending |
 | [External collection contract](./external-collection-contract.md) | Schema v4, typed external automation, durable intents and MoviePilot workflows | Implemented |

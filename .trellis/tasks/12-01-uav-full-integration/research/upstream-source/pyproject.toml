@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uav-downloader"
+version = "3.8.7"
+description = "JableTV, MissAV, SupJav, Hanime1 and Huangguo downloader with unattended automation and local AI subtitles"
+readme = "README.en.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "ALOS", email = "alos21750@users.noreply.github.com" }]
+dependencies = [
+  "requests>=2.28.0",
+  "PySocks>=1.7.1",
+  "beautifulsoup4>=4.11.0",
+  "m3u8>=3.0.0",
+  "pycryptodome>=3.15.0",
+  "cloudscraper>=1.2.68",
+  "Pillow>=9.2.0",
+  "customtkinter>=5.2.0",
+  "curl_cffi>=0.7.0",
+  "imageio-ffmpeg==0.6.0",
+  "ctranslate2==4.8.1",
+  "numpy==2.5.1",
+  "PyYAML==6.0.3",
+  "sentencepiece==0.2.2",
+  "opencc-python-reimplemented==0.1.7",
+]
+keywords = [
+  "jabletv",
+  "missav",
+  "supjav",
+  "hanime1",
+  "huangguo",
+  "video-downloader",
+  "av-downloader",
+  "jav-downloader",
+  "automatic-downloader",
+  "unattended-downloader",
+  "ai-subtitles",
+  "docker",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-timeout>=2.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/Alos21750/UAV-Downloader"
+Releases = "https://github.com/Alos21750/UAV-Downloader/releases"
+Issues = "https://github.com/Alos21750/UAV-Downloader/issues"
+
+[project.scripts]
+uav = "uav_downloader.cli.main:main"
+uav-downloader = "uav_downloader.cli.main:main"
+uav-downloader-cli = "uav_downloader.cli.headless:main"
+
+[project.gui-scripts]
+uav-browser = "uav_downloader.entrypoints.browse:main"
+uav-watcher = "uav_downloader.entrypoints.watch:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

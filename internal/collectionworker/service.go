@@ -319,6 +319,8 @@ func (s *Service) startHTTP(w http.ResponseWriter, r *http.Request) {
 	input.MaxFiles = previewRequest.MaxFiles
 	input.Profile = previewRequest.Profile
 	input.Path = previewRequest.Path
+	input.VideoID = previewRequest.VideoID
+	input.UAVURL = previewRequest.UAVURL
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if saved, ok := s.ops[input.ID]; ok {
@@ -585,7 +587,7 @@ func safeOperationID(id string) bool {
 
 // requestPreview 从不可变获取意图抽取预览绑定字段。
 func requestPreview(r contract.OperationRequest) contract.PreviewRequest {
-	return contract.PreviewRequest{Kind: r.Kind, URL: r.URL, Profile: r.Profile, SourceID: r.SourceID, Path: r.Path, MaxBytes: r.MaxBytes, MaxFiles: r.MaxFiles, AlbumID: r.AlbumID, UAVSite: r.UAVSite, VideoID: r.VideoID, ChapterIDs: r.ChapterIDs}
+	return contract.PreviewRequest{Kind: r.Kind, URL: r.URL, Profile: r.Profile, SourceID: r.SourceID, Path: r.Path, MaxBytes: r.MaxBytes, MaxFiles: r.MaxFiles, AlbumID: r.AlbumID, UAVSite: r.UAVSite, VideoID: r.VideoID, ChapterIDs: r.ChapterIDs, UAVOptions: r.UAVOptions, UAVURL: r.UAVURL}
 }
 
 // canonicalJMComicSelection 在集合完全相同时复用已冻结的上游顺序，不改变全本的旧意图。

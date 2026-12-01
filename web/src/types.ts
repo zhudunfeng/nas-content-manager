@@ -326,8 +326,27 @@ export interface EngineSourceSync {
 
 /** 收集来源的固定类型，不增加媒体分类。 */
 export type CollectionKind = 'rss' | 'web' | 'local' | 'remote' | 'external' | 'jmcomic' | 'uav'
-/** UAV 首版支持的固定视频站点。 */
-export type CollectionUAVSite = 'jable' | 'missav' | 'hanime1' | 'huangguo' | 'supjav'
+/** UAV 固定搜索站点与上游仅链接兼容适配器。 */
+export type CollectionUAVSite = 'jable' | 'missav' | 'hanime1' | 'huangguo' | 'supjav' | 'jableorg' | 'thisav' | 'pigav' | 'porn5f' | 'tube85' | 'porn91' | 'pornbest' | 'javdblive' | 'hanimexyz' | 'porntw' | 'pornjp' | 'pornhk' | 'pornhoho' | 'pornnvr' | 'video01' | 'pornlulu' | 'mien321' | 'aapp11' | 'seselah' | 'xjishi'
+/** UAV 访问模式沿用有效浏览器会话，不表示账号密码登录。 */
+export type CollectionUAVAccessMode = 'anonymous' | 'authenticated' | 'auto'
+/** SupJav 命名线路，自动模式允许在候选间有界回退。 */
+export type CollectionUAVRoute = 'auto' | 'EVS' | 'FST' | 'VAS' | 'LUC' | 'VOE' | 'TV' | 'ST'
+/** 上游提供的画质偏好，数值表示选择不高于目标的可用画质。 */
+export type CollectionUAVResolution = 'highest' | 'lowest' | '1080' | '720' | '480' | '360'
+/** 浏览器只提交公开选择，认证秘密由主服务私有注入。 */
+export interface CollectionUAVOptions {
+  /** 匿名、使用已保存会话或自动选择。 */ accessMode?: CollectionUAVAccessMode
+  /** 已审核固定站点域名，省略表示自动镜像。 */ mirror?: string
+  /** SupJav 命名线路，省略表示自动。 */ route?: CollectionUAVRoute
+  /** 画质偏好，省略表示最高。 */ resolution?: CollectionUAVResolution
+}
+/** 仅在来源保存时写入的浏览器会话，不用于任何读取响应。 */
+export interface CollectionUAVAuth {
+  /** 会话绑定的固定确切域名。 */ host: string
+  /** 浏览器 cf_clearance 值或同名 Cookie，不能携带其他 Cookie。 */ cookie: string
+  /** 获取该会话时浏览器的 User-Agent。 */ userAgent: string
+}
 /** UAV 只向浏览器公开选择所需的有界元数据。 */
 export interface CollectionUAVItem {
   /** 当前站点内的视频编号。 */ videoId: string
@@ -422,6 +441,7 @@ export interface CollectionSource {
   /** 允许公开展示的外部应用入口。 */ externalUrl: string
   /** 已选择的固定外部服务。 */ externalService: CollectionExternalService
   /** 是否存在仅写入的 API 连接配置。 */ apiConfigured: boolean
+  /** UAV 已配置会话的域名，仅显示配置状态。 */ uavAuthHosts?: string[]
   /** RSS 首次基线时间。 */ baselineAt: string
   /** 创建时间。 */ createdAt: string
   /** 更新时间。 */ updatedAt: string
@@ -441,6 +461,8 @@ export interface CollectionSourceInput {
   /** 固定外部服务，普通来源不设置。 */ externalService?: CollectionExternalService
   /** 仅写入的服务地址和凭据；字段留空保留同一服务的已有值。 */ connection?: { /** 私密实例基址。 */ baseUrl: string; /** 已有 API 凭据。 */ apiKey: string }
   /** 明确断开连接，普通编辑不能隐式清除。 */ clearConnection?: boolean
+  /** 仅写入的 UAV 完整会话列表；省略保留旧值。 */ uavAuth?: CollectionUAVAuth[]
+  /** 明确清空已保存的 UAV 会话。 */ clearUAVAuth?: boolean
   /** 编辑所需的乐观修订号。 */ revision?: number
 }
 /** 外部服务连接与真实能力快照。 */

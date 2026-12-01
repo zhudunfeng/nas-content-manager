@@ -4,11 +4,12 @@ import { api, errorMessage, isAbort } from '../api'
 import { collectionKindLabels } from '../collection'
 import { collectionComponentLocalEntry } from '../collection-components'
 import type { CollectionComponent } from '../collection-components'
-import type { CollectionCapabilities, CollectionExternalService, CollectionKind, CollectionSource, CollectionSourceInput, CollectionWorkerSource } from '../types'
+import type { CollectionCapabilities, CollectionExternalService, CollectionKind, CollectionSource, CollectionSourceInput, CollectionUAVAuth, CollectionWorkerSource } from '../types'
 import DialogShell from './DialogShell.vue'
 import Icon from './Icon.vue'
 import PasswordInput from './PasswordInput.vue'
 import CollectionComponentDeploy from './CollectionComponentDeploy.vue'
+import CollectionUAVAuthFields from './CollectionUAVAuthFields.vue'
 
 /** 来源配置只接收公开字段，秘密永不预填。 */
 interface Props {
@@ -34,6 +35,10 @@ const serviceNames: Record<CollectionExternalService, string> = { '': '仅入口
 const externalService = ref<CollectionExternalService>(props.source ? props.source.externalService || '' : 'moviepilot')
 const baseUrl = ref<string>('')
 const apiKey = ref<string>('')
+/** 默认保留已有会话，只有显式选择替换或清空才提交变更。 */
+const uavAuthAction = ref<'keep' | 'replace' | 'clear'>('keep')
+/** 仅存在于当前来源表单内的会话秘密，永不读取旧值。 */
+const uavAuth = ref<CollectionUAVAuth[]>([])
 /** 已有连接保持原接入流程，新部署在同一弹窗中逐步完成。 */
 const externalMode = ref<'connect' | 'deploy'>('connect')
 /** 仅记录系统生成的入口，切换服务时不覆盖用户另填的入口。 */
@@ -56,6 +61,7 @@ const workerChoices = computed<CollectionWorkerSource[]>((): CollectionWorkerSou
 
 /** 新建时切换类型并丢弃不适用的目录及私密输入。 */
 function changeKind(): void {
+  clearUAVSecrets()
   clearDeployedSuggestions()
   rootId.value = ''
   url.value = ''
@@ -69,6 +75,12 @@ function changeKind(): void {
   if (kind.value === 'external' && !name.value.trim()) name.value = serviceNames[externalService.value]
   if (kind.value === 'jmcomic' && !name.value.trim()) name.value = 'JMComic 漫画'
   if (kind.value === 'uav' && !name.value.trim()) name.value = 'UAV 视频插件'
+}
+/** 退出、切换来源类型或保存成功时清空所有临时会话秘密。 */
+function clearUAVSecrets(): void {
+  uavAuthAction.value = 'keep'
+  for (const entry of uavAuth.value) { entry.cookie = ''; entry.userAgent = '' }
+  uavAuth.value = []
 }
 /** 本地模式改变时重新选择真实配置的目录。 */
 function changeMode(): void { rootId.value = '' }
@@ -126,6 +138,10 @@ async function save(): Promise<void> {
   if (usesAPI.value && !clearConnection.value && !keepsConnection.value && (!baseUrl.value.trim() || !apiKey.value.trim())) { error.value = '请填写服务地址和已有 API 凭据。'; return }
   if (kind.value === 'rss' && !props.source && !url.value.trim()) { error.value = '请输入 RSS 来源地址。'; return }
   if (path.value.split(/[\\/]/).some((segment: string): boolean => segment === '..') || /^[\\/]|^[a-zA-Z]:/.test(path.value)) { error.value = '子目录必须使用根目录内的相对路径。'; return }
+  if (kind.value === 'uav' && uavAuthAction.value === 'replace') {
+    if (!uavAuth.value.length) { error.value = '请填写至少一个域名会话；清空已有配置请选择“清空全部已保存会话”。'; return }
+    if (new Set(uavAuth.value.map((entry: CollectionUAVAuth): string => entry.host)).size !== uavAuth.value.length || uavAuth.value.some((entry: CollectionUAVAuth): boolean => !/^cf_clearance=[A-Za-z0-9._~+/%=-]{1,2048}$/.test(entry.cookie) || !entry.userAgent || entry.userAgent.length > 512 || /[^\x20-\x7e]/.test(entry.userAgent))) { error.value = '会话域名不能重复；Cookie 需为 cf_clearance=有效值，User-Agent 需为 1–512 个可打印英文字符。'; return }
+  }
   saving.value = true
   error.value = ''
   const input: CollectionSourceInput = { kind: kind.value, name: name.value.trim(), enabled: enabled.value, rootId: rootId.value, path: path.value.trim(), allowPrivate: allowPrivate.value, refreshMinutes: refreshMinutes.value, outputProfile: outputProfile.value, externalUrl: externalUrl.value.trim(), externalService: kind.value === 'external' ? externalService.value : '' }
@@ -134,6 +150,8 @@ async function save(): Promise<void> {
   if (usesAPI.value && (baseUrl.value.trim() || apiKey.value.trim()) && !clearConnection.value) input.connection = { baseUrl: baseUrl.value.trim(), apiKey: apiKey.value.trim() }
   if (kind.value === 'external' && props.source?.apiConfigured && (clearConnection.value || !externalService.value)) input.clearConnection = true
   if (kind.value === 'rss' && url.value.trim()) input.url = url.value.trim()
+  if (kind.value === 'uav' && uavAuthAction.value === 'replace') input.uavAuth = uavAuth.value.map((entry: CollectionUAVAuth): CollectionUAVAuth => ({ host: entry.host, cookie: entry.cookie, userAgent: entry.userAgent }))
+  if (kind.value === 'uav' && uavAuthAction.value === 'clear') input.clearUAVAuth = true
   if (props.source) input.revision = props.source.revision
   try {
     const result = await api<{ source: CollectionSource }>(`/collection/sources${props.source ? `/${encodeURIComponent(props.source.id)}` : ''}`, props.source ? 'PATCH' : 'POST', input, controller.signal)
@@ -141,12 +159,13 @@ async function save(): Promise<void> {
     url.value = ''
     baseUrl.value = ''
     apiKey.value = ''
+    clearUAVSecrets()
     console.info('资源来源配置已保存')
     emit('saved', result.source)
   } catch (failure: unknown) { if (!isAbort(failure)) error.value = errorMessage(failure) }
   finally { saving.value = false }
 }
-onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value = ''; apiKey.value = '' })
+onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value = ''; apiKey.value = ''; clearUAVSecrets() })
 </script>
 
 <template>
@@ -178,7 +197,10 @@ onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value 
       </template>
       <p v-if="kind === 'web'" class="section-note">网页来源使用固定获取工具。具体链接在“网页与文件”中逐条预览；首期不递归播放列表、不上传 Cookie。</p>
       <p v-if="kind === 'jmcomic'" class="section-note">使用 JMComic-Crawler-Python 固定插件搜索与下载漫画。保存后可按关键词或编号预览，再确认导入漫画库；不需要填写站点地址或账号。插件依赖和网络能力由独立获取执行端检测。</p>
-      <p v-if="kind === 'uav'" class="section-note">使用 UAV-Downloader 固定插件搜索 Jable、MissAV、Hanime1、Huangguo（黄果）或 SupJav，选择视频预览后确认下载并导入视频库；无需填写站点地址或账号。插件依赖由独立获取执行端检测，站点连通性在搜索时验证。</p>
+      <template v-if="kind === 'uav'">
+        <p class="section-note">UAV-Downloader 支持五个站点的关键词搜索，以及固定兼容站点的单视频链接。默认匿名访问；镜像、播放线路和画质在视频预览中选择。获取执行端独立检测插件依赖。</p>
+        <CollectionUAVAuthFields v-model:action="uavAuthAction" v-model:auth="uavAuth" :saved-hosts="source?.uavAuthHosts || []" :disabled="saving" />
+      </template>
       <label v-if="kind === 'web'">默认输出<select v-model="outputProfile" :disabled="saving"><option value="video">保存视频</option><option value="audio">提取音频</option></select><span class="field-hint">每次预览时仍可明确选择输出类型。</span></label>
       <label v-if="kind === 'local'">导入方式<select v-model="localMode" :disabled="saving" @change="changeMode"><option value="register">只读登记已有文件（默认）</option><option value="copy">归档副本至受管目录</option></select><span class="field-hint">只读登记直接扫描原目录；归档复制需要执行端的预配置本地目录。</span></label>
       <template v-if="usesDirectory && kind !== 'external'">

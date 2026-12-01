@@ -4,9 +4,9 @@
 
 The optional `uav` collection source adds a fixed Python integration across the Vue UI, Go application, worker, process boundary and deployment image. Read this contract with [Collection contract](./collection-contract.md). It does not introduce a plugin upload/command interface or a database migration: the current shared SQLite head is7 under [Family sharing](family-sharing-contract.md).
 
-Supported sites are **jable, missav, hanime1, huangguo and supjav**. The source identity is UAV-Downloader 3.8.4 at commit `d40f09457fbd38dd7dc94580637242afafaf3939` (Apache-2.0). The source archive SHA-256 is `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`. Never fetch mutable upstream code from a request or worker startup.
+Searchable sites are **jable, missav, hanime1, huangguo and supjav**; the access extension also registers20 fixed URL-only adapters. The source identity is UAV-Downloader 3.8.4 at commit `d40f09457fbd38dd7dc94580637242afafaf3939` (Apache-2.0). The source archive SHA-256 is `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`. Never fetch mutable upstream code from a request or worker startup.
 
-Huangguo results represent individual episodes. A series is expanded within the search budget; exceeding the supported result/time bounds must fail explicitly rather than silently omit episodes. Account, Cookie and paid-access workflows, other upstream sites, the upstream GUI/queue and recursive batch downloads are outside this adapter.
+Huangguo results represent individual episodes. A series is expanded within the search budget; exceeding the supported result/time bounds must fail explicitly rather than silently omit episodes. The [UAV access contract](uav-access-contract.md) extends this foundation with exact-host browser sessions, anonymous/authenticated/auto access, strict mirrors/providers, resolution preferences and20 fixed URL-only legacy adapters. No upstream account/password login exists to port. The upstream GUI/queue and recursive batch downloads remain outside this adapter.
 
 ## 2. Signatures
 
@@ -15,7 +15,7 @@ Huangguo results represent individual episodes. A series is expanded within the 
 func NormalizeUAVSearch(input UAVSearchRequest) (UAVSearchRequest, error)
 // ValidateUAVSearchResponse 校验严格有界的桥接结果。
 func ValidateUAVSearchResponse(input UAVSearchRequest, output UAVSearchResponse) error
-// ValidUAVSite 只接受五个固定站点。
+// ValidUAVSite 只接受25个固定站点；是否可搜索另由UAVSearchableSite判断。
 func ValidUAVSite(site string) bool
 // ValidUAVVideoID 校验站点对应的规范视频或单集编号。
 func ValidUAVVideoID(site string, id string) bool
@@ -30,13 +30,13 @@ The private Python bridge diagnostic helper is `safe_bridge_error(error: BaseExc
 - Existing preview endpoint: `POST /api/collection/previews`.
 - Existing durable submission endpoint: `POST /api/collection/tasks`.
 - Existing task detail/events/actions, library scan and authenticated file Range endpoints remain authoritative.
-- The embedded Python bridge accepts one bounded JSON input on stdin with action `probe`, `search` or `resolve`; only the trusted interpreter is executable. It runs with `-I -B -X utf8 -c <embedded source>`.
+- The embedded Python bridge accepts one bounded JSON input on stdin with action `probe`, `search` or `resolve`; only the trusted interpreter is executable. It runs with `-I -B -X utf8 -c <fixed compressed bootstrap>` derived solely from embedded source, within the Windows command-line budget described in the access contract.
 
 ## 3. Contracts
 
 ### Source, search and canonical identity
 
-`kind:"uav"` sources accept their name/enabled state and fixed video profile. They reject URL, root/path, `allowPrivate`, external connection, header, proxy, command and executable fields. Changing kind must clear hidden fields in the source form.
+`kind:"uav"` sources accept their name/enabled state, fixed video profile and write-only browser sessions under the access contract. They reject arbitrary URL, root/path, `allowPrivate`, external connection, generic header, proxy, command and executable fields. Changing kind must clear hidden fields in the source form.
 
 ```json
 {"site":"huangguo","query":"fixture","page":1}

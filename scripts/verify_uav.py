@@ -28,6 +28,8 @@ FIXTURE_GO: str = r'''// 此工具只在本次隔离验证中编译，不进入�
 package main
 
 import (
+    "crypto/sha256"
+    "encoding/hex"
     "encoding/json"
     "io"
     "net/url"
@@ -48,6 +50,44 @@ type request struct {
     SourceOffset int `json:"sourceOffset"` // 仅私有SupJav解析使用的线路起点。
     ID string `json:"id"` // 固定下载意图携带的规范视频编号。
     URL string `json:"url"` // 仅下载器协议的私有媒体地址。
+    Protocol string `json:"protocol"` // 原生HLS输出真实TS样例，直链输出真实MP4。
+    UAVURL string `json:"uavUrl"` // 固定兼容站点的规范页面链接。
+    UAVOptions *uavOptions `json:"uavOptions"` // 当前请求冻结的非秘密选择与测试会话。
+}
+
+// uavAuth 接收隔离样例会话，只把摘要写入验证记录。
+type uavAuth struct {
+    Host string `json:"host"` // 固定来源域名。
+    Cookie string `json:"cookie"` // 仅本次生成的虚构会话。
+    UserAgent string `json:"userAgent"` // 本次虚构浏览器标识。
+}
+
+// uavOptions 对齐正式桥接选项，不自行执行登录或网络请求。
+type uavOptions struct {
+    AccessMode string `json:"accessMode"` // 匿名、认证或自动访问模式。
+    Mirror string `json:"mirror"` // 固定入口域名。
+    Route string `json:"route"` // 固定播放线路。
+    Resolution string `json:"resolution"` // 画质偏好。
+    Auth []uavAuth `json:"auth"` // 仅供快照传递断言的虚构会话。
+}
+
+// recordOptions 仅记录选项、域名和不可逆摘要，不记录Cookie或UA原文。
+func recordOptions(directory string, input request) {
+    if input.Action != "search" && input.Action != "resolve" { return }
+    options := input.UAVOptions
+    if options == nil { return }
+    hosts := []string{}
+    digests := []string{}
+    for _, auth := range options.Auth {
+        hosts = append(hosts,auth.Host)
+        body,_ := json.Marshal(auth)
+        sum := sha256.Sum256(body)
+        digests = append(digests,hex.EncodeToString(sum[:]))
+    }
+    file,err := os.OpenFile(filepath.Join(directory,"options.jsonl"),os.O_APPEND|os.O_CREATE|os.O_WRONLY,0600)
+    if err != nil { os.Exit(2) }
+    _ = json.NewEncoder(file).Encode(map[string]any{"action":input.Action,"site":input.Site,"videoId":input.VideoID,"accessMode":options.AccessMode,"mirror":options.Mirror,"route":options.Route,"resolution":options.Resolution,"authHosts":hosts,"authDigests":digests})
+    _ = file.Close()
 }
 
 // record 只保存样例动作和编号，不保存网址、令牌或搜索词。
@@ -92,7 +132,9 @@ func main() {
         outputPath = strings.ReplaceAll(outputPath,"%(ext)s","mp4")
         if id == "1007" { return }
         if id == "1006" { if os.WriteFile(outputPath,[]byte("invalid video"),0600) != nil { os.Exit(5) }; return }
-        source, err := os.Open(filepath.Join(directory,"fixture.mp4"))
+        fixtureName := "fixture.mp4"
+        if input.Protocol == "m3u8_native" { fixtureName = "fixture.ts" }
+        source, err := os.Open(filepath.Join(directory,fixtureName))
         if err != nil { os.Exit(5) }
         defer source.Close()
         target, err := os.Create(outputPath)
@@ -102,6 +144,7 @@ func main() {
         return
     }
     record(directory,input.Action,input.VideoID)
+    recordOptions(directory,input)
     var output any
     switch input.Action {
     case "probe":
@@ -145,6 +188,18 @@ func main() {
                 output.(map[string]any)["mediaUrl"] = "https://example.com/uav/fixture.m3u8"
                 output.(map[string]any)["manifest"] = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2,\nhttps://example.com/uav/segment.ts\n#EXT-X-ENDLIST\n"
             }
+            if input.UAVOptions != nil && input.UAVOptions.Route != "" && input.UAVOptions.Route != "auto" {
+                slot,ok := map[string]int{"EVS":0,"FST":1,"VAS":2,"LUC":3,"VOE":4,"TV":5,"ST":6}[input.UAVOptions.Route]
+                if !ok { os.Exit(2) }
+                output.(map[string]any)["sourceIndex"] = slot
+                if slot != 6 {
+                    output.(map[string]any)["mediaUrl"] = "https://example.com/uav/fixture.m3u8"
+                    output.(map[string]any)["manifest"] = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2,\nhttps://example.com/uav/segment.ts\n#EXT-X-ENDLIST\n"
+                }
+            }
+        } else if input.UAVURL != "" && input.Site != "jable" && input.Site != "missav" && input.Site != "hanime1" && input.Site != "huangguo" {
+            output.(map[string]any)["mediaUrl"] = "https://example.com/uav/fixture.m3u8"
+            output.(map[string]any)["manifest"] = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2,\nhttps://example.com/uav/segment.ts\n#EXT-X-ENDLIST\n"
         }
     default:
         os.Exit(2)
@@ -166,6 +221,7 @@ class UAVHarness(CollectionHarness):
         self.fixture_binary: Path = self.fixture_dir / ('uav-fixture.exe' if os.name == 'nt' else 'uav-fixture')  # 固定受信协议样例。
         subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/project_env.py'), '--', 'go', 'build', '-o', str(self.fixture_binary), str(source)], cwd=ROOT, check=True, timeout=180)
         subprocess.run([str(args.ffmpeg.resolve()), '-hide_banner', '-loglevel', 'error', '-nostdin', '-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=12', '-t', '2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(self.fixture_dir / 'fixture.mp4')], check=True, timeout=30)
+        subprocess.run([str(args.ffmpeg.resolve()), '-hide_banner', '-loglevel', 'error', '-nostdin', '-i', str(self.fixture_dir / 'fixture.mp4'), '-c', 'copy', '-f', 'mpegts', str(self.fixture_dir / 'fixture.ts')], check=True, timeout=30)
         args.ytdlp = self.fixture_binary
         super().__init__(args, root)
         self.worker_env.update({

@@ -22,6 +22,7 @@ class BrowserCheck:
         self.page: Page = page  # 只操作本次新建浏览器页面。
         self.output: Path = output  # 所有结果与截图限定在.runtime。
         self.assertions: list[str] = []  # 实际成功的中文断言。
+        self.secrets: list[str] = []  # 仅内存中保存虚构会话标识，用于泄漏断言。
 
     def check(self, value: bool, description: str) -> None:
         """仅记录实际通过的断言，失败立即中止。"""
@@ -70,7 +71,9 @@ class BrowserCheck:
             self.page.get_by_role('button', name='切换到浅色主题' if theme == 'light' else '切换到深色主题').click()
         self.open_search()
         self.page.get_by_label('视频站点', exact=False).select_option('supjav')
+        self.page.get_by_text('访问方式、镜像、线路与画质', exact=True).click()
         self.search('fixture')
+        self.page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
         metrics: dict[str, Any] = self.page.evaluate('''() => {
           const dialog = document.querySelector('dialog[open]');
           const form = dialog.querySelector('.collection-form');
@@ -85,6 +88,156 @@ class BrowserCheck:
         self.page.keyboard.press('Escape')
         expect(self.page.locator('dialog[open]')).to_have_count(0)
         self.check(self.page.get_by_role('button', name='视频搜索下载', exact=True).evaluate('(node) => node === document.activeElement'), 'Escape关闭后焦点恢复到视频入口')
+
+    def edit_session_source(self, name: str) -> None:
+        """通过真实来源列表重新编辑，仅取得公开的配置域名。"""
+        self.page.get_by_role('navigation', name='收集分区').get_by_role('button', name='来源', exact=True).click()
+        self.page.locator('.collection-source-grid article').filter(has=self.page.get_by_role('heading', name=name, exact=True)).get_by_role('button', name='编辑', exact=True).click()
+        self.page.get_by_text('可选：浏览器会话认证', exact=True).click()
+
+    def source_sessions(self) -> None:
+        """经真实API验证会话添加、保留、替换、清空和输入掩码，不输出秘密。"""
+        name: str = '界面会话验证' + time.strftime('%H%M%S')
+        cookie: str = 'cf_clearance=UavBrowserFixture' + time.strftime('%H%M%S')
+        agent: str = 'UavBrowserFixture/1.0'
+        self.secrets.extend((cookie, agent))
+        self.page.get_by_role('navigation', name='收集分区').get_by_role('button', name='来源', exact=True).click()
+        self.page.get_by_role('button', name='添加来源', exact=True).click()
+        self.page.get_by_label('来源类型', exact=False).select_option('uav')
+        self.page.get_by_label('来源名称', exact=False).fill(name)
+        self.page.get_by_text('可选：浏览器会话认证', exact=True).click()
+        self.page.get_by_label('会话配置', exact=False).select_option('replace')
+        self.page.locator('#uav-auth-cookie-0').fill(cookie)
+        self.page.locator('#uav-auth-agent-0').fill(agent)
+        self.check(self.page.locator('#uav-auth-cookie-0').get_attribute('type') == 'password', '新建会话Cookie默认掩码')
+        self.page.get_by_role('button', name='显示会话 Cookie', exact=True).click()
+        self.page.locator('#uav-auth-host-0').select_option('fs1.app')
+        self.check(self.page.locator('#uav-auth-cookie-0').input_value() == '' and self.page.locator('#uav-auth-agent-0').input_value() == '' and self.page.locator('#uav-auth-cookie-0').get_attribute('type') == 'password', '切换域名清空Cookie和UA并恢复掩码')
+        self.page.get_by_role('button', name='显示会话 Cookie', exact=True).click()
+        self.page.locator('#uav-auth-host-0').select_option('jable.tv')
+        self.check(self.page.locator('#uav-auth-cookie-0').get_attribute('type') == 'password', '空值Cookie揭示后切换域名仍恢复掩码')
+        self.page.locator('#uav-auth-cookie-0').fill(cookie)
+        self.page.locator('#uav-auth-agent-0').fill(agent)
+        self.page.get_by_role('button', name='添加域名会话', exact=True).click()
+        self.page.locator('#uav-auth-host-1').select_option('fs1.app')
+        self.page.locator('#uav-auth-cookie-1').fill(cookie)
+        self.page.locator('#uav-auth-agent-1').fill(agent)
+        with self.page.expect_request('**/api/collection/sources') as request, self.page.expect_response('**/api/collection/sources') as response:
+            self.page.get_by_role('button', name='保存来源', exact=True).click()
+        body: dict[str, Any] = request.value.post_data_json
+        public: dict[str, Any] = response.value.json()
+        self.check(len(body['uavAuth']) == 2 and body['uavAuth'][0]['cookie'] == cookie and body['uavAuth'][0]['userAgent'] == agent, '真实新增来源仅写提交两组域名会话')
+        self.check(set(public['source']['uavAuthHosts']) == {'jable.tv', 'fs1.app'} and all(secret not in json.dumps(public) for secret in self.secrets), '真实来源响应仅返回已配置域名且不含会话秘密')
+        expect(self.page.get_by_role('dialog', name='UAV 视频搜索与下载')).to_be_visible()
+        self.page.get_by_text('访问方式、镜像、线路与画质', exact=True).click()
+        self.page.get_by_label('访问方式', exact=False).select_option('authenticated')
+        self.page.get_by_label('站点镜像', exact=False).select_option('fs1.app')
+        self.page.get_by_label('视频画质', exact=False).select_option('720')
+        choices: dict[str, str] = {'accessMode': 'authenticated', 'mirror': 'fs1.app', 'resolution': '720'}
+        with self.page.expect_request('**/uav/search') as searched:
+            self.search('fixture')
+        self.check(searched.value.post_data_json.get('uavOptions') == choices, '认证搜索只提交访问方式镜像画质等公开选择')
+        with self.page.expect_request('**/api/collection/previews') as previewed:
+            self.page.get_by_role('button', name='选择并预览').first.click()
+        expect(self.page.get_by_label('视频下载预览')).to_be_visible()
+        self.check(previewed.value.post_data_json.get('uavOptions') == choices and 'uavUrl' not in previewed.value.post_data_json, '认证预览保留搜索公开选择并使用规范编号')
+        self.page.get_by_label('视频站点', exact=False).select_option('supjav')
+        expect(self.page.get_by_text('当前站点或镜像没有已保存会话', exact=False)).to_be_visible()
+        self.check(self.page.get_by_role('button', name='搜索视频', exact=True).is_disabled(), '显式认证缺少匹配域名时禁用搜索并解释原因')
+        self.page.get_by_label('访问方式', exact=False).select_option('auto')
+        self.search('fixture')
+        self.check(self.page.locator('.uav-results article').count() == 2, '自动会话在无匹配配置时允许真实匿名搜索')
+        self.page.keyboard.press('Escape')
+        self.edit_session_source(name)
+        self.check(self.page.locator('#uav-auth-cookie-0').count() == 0 and 'jable.tv' in self.page.get_by_role('dialog').inner_text(), '重新编辑不挂载已保存秘密只显示域名')
+        with self.page.expect_request('**/api/collection/sources/*') as kept:
+            self.page.get_by_role('button', name='保存来源', exact=True).click()
+        self.check('uavAuth' not in kept.value.post_data_json and 'clearUAVAuth' not in kept.value.post_data_json, '保留会话不提交替换或清空字段')
+        expect(self.page.get_by_role('dialog', name='UAV 视频搜索与下载')).to_be_visible()
+        self.page.keyboard.press('Escape')
+        self.edit_session_source(name)
+        self.page.get_by_label('会话配置', exact=False).select_option('replace')
+        self.check(self.page.locator('#uav-auth-cookie-0').input_value() == '' and self.page.locator('#uav-auth-agent-0').input_value() == '', '替换已保存会话仍从空输入开始')
+        self.page.locator('#uav-auth-host-0').select_option('jable.tv')
+        self.page.locator('#uav-auth-cookie-0').fill(cookie)
+        self.page.locator('#uav-auth-agent-0').fill(agent)
+        with self.page.expect_request('**/api/collection/sources/*') as replaced, self.page.expect_response('**/api/collection/sources/*') as replaced_response:
+            self.page.get_by_role('button', name='保存来源', exact=True).click()
+        self.check(len(replaced.value.post_data_json['uavAuth']) == 1 and replaced_response.value.json()['source']['uavAuthHosts'] == ['jable.tv'], '真实替换会话采用完整新列表')
+        expect(self.page.get_by_role('dialog', name='UAV 视频搜索与下载')).to_be_visible()
+        self.page.keyboard.press('Escape')
+        self.edit_session_source(name)
+        self.page.get_by_label('会话配置', exact=False).select_option('clear')
+        with self.page.expect_request('**/api/collection/sources/*') as cleared, self.page.expect_response('**/api/collection/sources/*') as cleared_response:
+            self.page.get_by_role('button', name='保存来源', exact=True).click()
+        self.check(cleared.value.post_data_json.get('clearUAVAuth') is True and not cleared_response.value.json()['source'].get('uavAuthHosts'), '真实清空会话显式提交并清除公开域名状态')
+        expect(self.page.get_by_role('dialog', name='UAV 视频搜索与下载')).to_be_visible()
+        self.page.keyboard.press('Escape')
+        self.edit_session_source(name)
+        self.page.get_by_label('会话配置', exact=False).select_option('replace')
+        previous_theme: str = self.page.locator('html').get_attribute('data-theme') or 'light'
+        for width in (375, 768, 1024, 1440):
+            for theme in ('light', 'dark'):
+                self.page.set_viewport_size({'width': width, 'height': 960})
+                self.page.evaluate('(theme) => document.documentElement.dataset.theme = theme', theme)
+                self.page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                self.check(self.page.get_by_role('dialog').evaluate('(node) => node.scrollWidth <= node.clientWidth + 1') and self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{width}px {theme} 会话编辑表单无溢出')
+                self.page.screenshot(path=str(self.output / f'uav-session-{width}-{theme}.png'), full_page=True)
+        self.page.evaluate('(theme) => document.documentElement.dataset.theme = theme', previous_theme)
+        self.page.locator('#uav-auth-cookie-0').fill(cookie)
+        self.page.keyboard.press('Escape')
+        self.edit_session_source(name)
+        self.page.get_by_label('会话配置', exact=False).select_option('replace')
+        self.check(self.page.locator('#uav-auth-cookie-0').input_value() == '' and self.page.locator('#uav-auth-cookie-0').get_attribute('type') == 'password', '关闭来源编辑后重新打开已清空临时秘密并恢复掩码')
+        self.page.keyboard.press('Escape')
+        self.page.get_by_role('navigation', name='收集分区').get_by_role('button', name='概览', exact=True).click()
+
+    def options_and_urls(self) -> None:
+        """核验25站目录、线路画质失效和兼容链接的真实预览及入库。"""
+        self.open_search()
+        self.check(self.page.get_by_label('视频站点', exact=False).locator('option').count() == 25, '站点选择包含五个搜索站和二十个仅链接兼容站')
+        self.page.get_by_label('视频站点', exact=False).select_option('supjav')
+        self.page.get_by_text('访问方式、镜像、线路与画质', exact=True).click()
+        self.page.get_by_label('站点镜像', exact=False).select_option('supjav.com')
+        self.page.get_by_label('播放线路', exact=False).select_option('FST')
+        self.page.get_by_label('视频画质', exact=False).select_option('480')
+        with self.page.expect_request('**/uav/search') as searched:
+            self.search('fixture')
+        self.check(searched.value.post_data_json.get('uavOptions') == {'mirror': 'supjav.com', 'route': 'FST', 'resolution': '480'}, '指定SupJav镜像线路与画质随真实搜索提交且省略匿名默认值')
+        with self.page.expect_request('**/api/collection/previews') as previewed:
+            self.page.get_by_role('button', name='选择并预览').first.click()
+        expect(self.page.get_by_label('视频下载预览')).to_be_visible()
+        self.check(previewed.value.post_data_json.get('uavOptions') == {'mirror': 'supjav.com', 'route': 'FST', 'resolution': '480'}, '指定线路预览冻结相同公开选择')
+        self.page.get_by_label('视频画质', exact=False).select_option('720')
+        self.check(self.page.get_by_label('视频下载预览').count() == 0 and self.page.locator('.uav-results article').count() == 0, '更换画质同步清空预览与旧搜索')
+        self.search('fixture')
+        self.page.get_by_role('button', name='选择并预览').first.click()
+        expect(self.page.get_by_label('视频下载预览')).to_be_visible()
+        self.page.get_by_label('播放线路', exact=False).select_option('ST')
+        self.check(self.page.get_by_label('视频下载预览').count() == 0 and self.page.locator('.uav-results article').count() == 0, '更换播放线路同步清空预览与旧搜索')
+        self.page.get_by_label('视频站点', exact=False).select_option('jable')
+        self.check(self.page.get_by_label('站点镜像', exact=False).input_value() == '' and self.page.get_by_label('播放线路', exact=False).count() == 0, '切换站点清空固定镜像并隐藏旧站点线路')
+        self.page.get_by_label('视频画质', exact=False).select_option('highest')
+        with self.page.expect_request('**/uav/search') as default_search:
+            self.search('fixture')
+        self.check('uavOptions' not in default_search.value.post_data_json, '原匿名默认搜索保持历史请求字段')
+        self.page.get_by_role('button', name='单视频链接', exact=True).click()
+        self.page.locator('#uav-video-url').fill('https://jable.tv/videos/1002/')
+        with self.page.expect_request('**/api/collection/previews') as featured_url:
+            self.page.get_by_role('button', name='预览链接', exact=True).click()
+        expect(self.page.get_by_label('视频下载预览')).to_be_visible()
+        self.check(featured_url.value.post_data_json.get('uavUrl') == 'https://jable.tv/videos/1002/' and 'videoId' not in featured_url.value.post_data_json, '五站支持单链接预览且不混用视频编号')
+        self.page.get_by_label('视频站点', exact=False).select_option('jableorg')
+        self.check(self.page.locator('#uav-query').count() == 0 and self.page.get_by_text('此站点仅提供上游兼容链接解析', exact=False).count() == 1, '兼容站点仅提供链接并如实提示兼容状态')
+        self.page.locator('#uav-video-url').fill('https://example.invalid/123.html')
+        self.page.get_by_role('button', name='预览链接', exact=True).click()
+        expect(self.page.get_by_text('请输入所选站点的 HTTPS 单视频链接', exact=False)).to_be_visible()
+        self.page.locator('#uav-video-url').fill('https://www.jable.org/123.html')
+        with self.page.expect_request('**/api/collection/previews') as legacy_url:
+            self.page.get_by_role('button', name='预览链接', exact=True).click()
+        expect(self.page.get_by_label('视频下载预览')).to_be_visible()
+        self.check(legacy_url.value.post_data_json.get('uavSite') == 'jableorg' and legacy_url.value.post_data_json.get('uavUrl') == 'https://www.jable.org/123.html', '兼容单视频链接经真实后端预览')
+        self.import_and_play('兼容链接', 'uav-legacy-player.png', from_results=False)
 
     def flow(self) -> None:
         """经真实端点搜索、预览、入库并加载可解码视频。"""
@@ -129,9 +282,10 @@ class BrowserCheck:
         self.page.screenshot(path=str(self.output / 'uav-supjav.png'), full_page=True)
         self.import_and_play('SupJav', 'uav-supjav-player.png')
 
-    def import_and_play(self, label: str, screenshot: str) -> None:
+    def import_and_play(self, label: str, screenshot: str, from_results: bool = True) -> None:
         """将当前结果经真实任务导入并验证原播放器，适用于各视频站点。"""
-        self.page.get_by_role('button', name='选择并预览').first.click()
+        if from_results:
+            self.page.get_by_role('button', name='选择并预览').first.click()
         expect(self.page.get_by_text('视频插件固定导入视频库，入库后使用现有播放器。')).to_be_visible()
         self.page.get_by_role('button', name='确认下载并入库', exact=True).click()
         expect(self.page.get_by_role('button', name='打开媒体 1', exact=True)).to_be_visible(timeout=60000)
@@ -165,6 +319,36 @@ class BrowserCheck:
             self.check(diagnostic_box.inner_text().strip() == diagnostic, '可控422响应专项：预览错误框显示执行端的具体诊断文本')
         finally:
             self.page.unroute('**/api/collection/previews', rejected_preview)
+
+        # 延迟已经收到的旧预览，即使取消发生在网络响应之后也不得写入当前界面。
+        self.page.evaluate('''() => {
+          const original = window.fetch;
+          let first = true;
+          window.__uavOriginalFetch = original;
+          window.fetch = async (...args) => {
+            const response = await original(...args);
+            if (first && String(args[0]).endsWith('/collection/previews')) {
+              first = false;
+              const body = await response.json();
+              body.preview.title = '迟到的旧视频预览';
+              await new Promise(resolve => setTimeout(resolve, 1500));
+              return new Response(JSON.stringify(body), {status: 200, headers: {'Content-Type': 'application/json'}});
+            }
+            return response;
+          };
+        }''')
+        try:
+            with self.page.expect_response('**/api/collection/previews'):
+                self.page.get_by_role('button', name='选择并预览').first.click()
+            self.page.get_by_label('视频站点', exact=False).select_option('hanime1')
+            self.search('fixture')
+            self.page.get_by_role('button', name='选择并预览').last.click()
+            expect(self.page.get_by_label('视频下载预览')).to_be_visible()
+            self.page.wait_for_timeout(1800)
+            self.check(self.page.get_by_text('迟到的旧视频预览', exact=True).count() == 0 and self.page.get_by_label('视频下载预览').get_by_text('视频编号 1002', exact=False).count() == 1, '可控延迟响应专项：旧预览不覆盖切站后新视频')
+        finally:
+            self.page.evaluate('() => { window.fetch = window.__uavOriginalFetch; delete window.__uavOriginalFetch }')
+        self.page.get_by_label('视频站点', exact=False).select_option('jable')
 
         self.page.locator('#uav-query').fill('slow')
         self.page.get_by_role('button', name='搜索视频', exact=True).click()
@@ -215,7 +399,7 @@ class BrowserCheck:
             self.page.get_by_role('button', name='确认下载并入库', exact=True).click()
             retry = self.page.get_by_role('button', name='重试原请求', exact=True)
             expect(retry).to_be_enabled()
-            self.check(self.page.locator('#uav-query').is_disabled() and self.page.get_by_label('视频站点', exact=False).is_disabled(), '提交结果不确定时锁定搜索与站点')
+            self.check(self.page.locator('#uav-query').is_disabled() and self.page.get_by_label('视频站点', exact=False).is_disabled() and self.page.get_by_label('访问方式', exact=False).is_disabled() and self.page.get_by_label('站点镜像', exact=False).is_disabled() and self.page.get_by_label('视频画质', exact=False).is_disabled(), '提交结果不确定时锁定搜索站点与全部公开选择')
             retry.click()
             expect(retry).to_be_enabled()
             self.check(len(bodies) == 2 and bodies[0] == bodies[1] and bool(bodies[0]['requestId']) and bodies[0]['contentType'] == 'video', '可控响应专项：未知提交重试保持相同UUID和完整视频请求')
@@ -243,6 +427,7 @@ def main() -> None:
     output.mkdir()
     passed: bool = False
     errors: list[str] = []
+    console_messages: list[str] = []  # 仅内存内核对日志没有虚构会话值。
     check: BrowserCheck | None = None
     try:
         with sync_playwright() as playwright:
@@ -250,6 +435,7 @@ def main() -> None:
             try:
                 page: Page = browser.new_page(viewport={'width': 1440, 'height': 1000})
                 page.on('pageerror', lambda error: errors.append(str(error)))
+                page.on('console', lambda message: console_messages.append(message.text))
                 page.goto(info['base'] + '/#collection')
                 page.get_by_placeholder('输入你的用户名').fill(credentials['username'])
                 page.locator('#auth-password').fill(credentials['password'])
@@ -257,17 +443,22 @@ def main() -> None:
                 expect(page.get_by_role('button', name='视频搜索下载', exact=True)).to_be_enabled(timeout=30000)
                 check = BrowserCheck(page, output)
                 check.source_switch()
+                check.source_sessions()
                 for width in (375, 768, 1024, 1440):
                     for theme in ('light', 'dark'):
                         check.layout(width, theme)
                 check.flow()
+                check.options_and_urls()
                 check.controlled_edges()
+                storage: str = page.evaluate('() => JSON.stringify({local: {...localStorage}, session: {...sessionStorage}})')
+                check.check(all(secret not in storage and all(secret not in message for message in console_messages) and all(secret not in error for error in errors) for secret in check.secrets), '会话秘密未进入浏览器存储控制台或页面异常')
                 check.check(not errors, '浏览器无未处理页面异常')
                 passed = True
             finally:
                 browser.close()
     finally:
-        report: dict[str, Any] = {'passed': passed, 'checks': check.assertions if check else [], 'pageErrors': errors, 'sites': ['jable', 'missav', 'hanime1', 'huangguo', 'supjav'], 'realApplication': True, 'realWorker': True, 'realFFmpeg': True, 'upstreamProtocolFixture': True, 'controlledUIResponses': True, 'pythonBridgeExecuted': False, 'realYtdlpExecuted': False, 'realSiteSearch': False, 'realSiteDownload': False}
+        # 页面异常只保存数量，避免失败诊断意外持久化任何输入值。
+        report: dict[str, Any] = {'passed': passed, 'checks': check.assertions if check else [], 'pageErrorCount': len(errors), 'searchSites': ['jable', 'missav', 'hanime1', 'huangguo', 'supjav'], 'adapterCount': 25, 'realApplication': True, 'realWorker': True, 'realFFmpeg': True, 'upstreamProtocolFixture': True, 'controlledUIResponses': True, 'pythonBridgeExecuted': False, 'realYtdlpExecuted': False, 'realSiteSearch': False, 'realSiteDownload': False, 'realSiteAuthentication': False}
         (output / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps({'passed': passed, 'assertions': len(report['checks']), 'evidence': str(output)}, ensure_ascii=False), flush=True)
 

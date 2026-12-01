@@ -123,15 +123,17 @@ func (a *App) collectionLocalPreview(ctx context.Context, root string) ([]Collec
 // collectionCreatePreview 建立有时效且绑定来源版本的服务器预览。
 func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		SourceID   string   `json:"sourceId"`   /* 来源编号。 */
-		URL        string   `json:"url"`        /* 单条网页链接。 */
-		Path       string   `json:"path"`       /* 来源内相对路径。 */
-		Profile    string   `json:"profile"`    /* 网页video/audio输出，固定插件只用其内容规格。 */
-		Mode       string   `json:"mode"`       /* register/copy。 */
-		AlbumID    string   `json:"albumId"`    /* JMComic 固定漫画编号。 */
-		UAVSite    string   `json:"uavSite"`    /* UAV 固定站点标识。 */
-		VideoID    string   `json:"videoId"`    /* 所选固定站点的视频编号。 */
-		ChapterIDs []string `json:"chapterIds"` /* 漫画显式选章，空表示全本。 */
+		SourceID   string                `json:"sourceId"`   /* 来源编号。 */
+		URL        string                `json:"url"`        /* 单条网页链接。 */
+		Path       string                `json:"path"`       /* 来源内相对路径。 */
+		Profile    string                `json:"profile"`    /* 网页video/audio输出，固定插件只用其内容规格。 */
+		Mode       string                `json:"mode"`       /* register/copy。 */
+		AlbumID    string                `json:"albumId"`    /* JMComic 固定漫画编号。 */
+		UAVSite    string                `json:"uavSite"`    /* UAV 固定站点标识。 */
+		VideoID    string                `json:"videoId"`    /* 所选固定站点的视频编号。 */
+		ChapterIDs []string              `json:"chapterIds"` /* 漫画显式选章，空表示全本。 */
+		UAVOptions *collectionUAVOptions `json:"uavOptions"` /* 不包含秘密字段的固定视频选择。 */
+		UAVURL     string                `json:"uavUrl"`     /* 上游固定适配器的单视频入口。 */
 	}
 	if !decodeJSON(w, r, &input) {
 		return
@@ -159,13 +161,21 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "漫画编号只能用于漫画插件来源")
 		return
 	}
+	var uavOptions *collectioncontract.UAVOptions
 	if s.Kind == "uav" {
-		if !collectioncontract.ValidUAVVideoID(input.UAVSite, input.VideoID) || input.URL != "" || input.Path != "" || (input.Profile != "" && input.Profile != "video") {
+		input.VideoID, input.UAVURL, err = collectioncontract.NormalizeUAVTarget(input.UAVSite, input.VideoID, input.UAVURL)
+		if err != nil || input.URL != "" || input.Path != "" || (input.Profile != "" && input.Profile != "video") {
 			fail(w, 400, "视频插件只接受固定站点和有效视频编号")
 			return
 		}
 		input.Profile = "video"
-	} else if input.UAVSite != "" || input.VideoID != "" {
+		// 先校验公开选择与来源会话，再发出执行端能力探针，避免无效意图触发任何网络工作。
+		uavOptions, err = a.collectionUAVOptionsForSource(r.Context(), s, input.UAVSite, input.UAVOptions)
+		if err != nil {
+			collectionFail(w, err)
+			return
+		}
+	} else if input.UAVSite != "" || input.VideoID != "" || input.UAVURL != "" || input.UAVOptions != nil {
 		fail(w, 400, "视频站点和编号只能用于视频插件来源")
 		return
 	}
@@ -248,6 +258,8 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		} else if s.Kind == "uav" {
 			request.UAVSite = input.UAVSite
 			request.VideoID = input.VideoID
+			request.UAVURL = input.UAVURL
+			request.UAVOptions = uavOptions
 			request.Path = ""
 			request.SourceID = ""
 			p.Warnings = append(p.Warnings, "仅下载所选视频；实际文件通过独立校验和发布后才会扫描入库")
@@ -297,7 +309,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				}
 				private.Identity = preview.Identity
 				private.WorkerInstance = caps.InstanceID
-				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs}
+				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs, UAVOptions: request.UAVOptions, UAVURL: request.UAVURL}
 			}
 		}
 	} else {
@@ -307,6 +319,13 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		collectionFail(w, err)
 		return
+	}
+	if s.Kind == "uav" {
+		current, currentErr := a.collectionSourceByID(r.Context(), s.ID)
+		if currentErr != nil || !current.Enabled || current.Revision != s.Revision {
+			fail(w, 409, "视频来源已变化或停用，请重新预览")
+			return
+		}
 	}
 	if err = a.writeCollectionPrivate(id, private); err != nil {
 		collectionFail(w, err)

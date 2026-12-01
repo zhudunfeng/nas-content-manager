@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.metadata
 import json
 import math
@@ -10,7 +11,7 @@ import re
 import sys
 import time
 import unicodedata
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
 VERSION = "3.8.4"  # 唯一允许的上游包版本。
@@ -21,6 +22,82 @@ MAX_MANIFEST = 512 << 10  # 允许返回私有协议的有限HLS清单上限。
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,199}\Z")  # 不含路径的编号白名单。
 EMPTY_MARKERS = ("no results", "no videos found", "nothing found", "沒有找到", "没有找到", "未找到", "無搜尋結果", "没有搜索结果")  # 明确的站点空搜索文案。
 HLS_TAGS = frozenset({"#EXTM3U", "#EXTINF", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", "#EXT-X-MEDIA-SEQUENCE", "#EXT-X-DISCONTINUITY-SEQUENCE", "#EXT-X-PLAYLIST-TYPE", "#EXT-X-ENDLIST", "#EXT-X-KEY", "#EXT-X-MAP", "#EXT-X-BYTERANGE", "#EXT-X-DISCONTINUITY", "#EXT-X-PROGRAM-DATE-TIME", "#EXT-X-DATERANGE", "#EXT-X-INDEPENDENT-SEGMENTS", "#EXT-X-ALLOW-CACHE", "#EXT-X-STREAM-INF"})  # 仅允许已审查的有限完整HLS标签；增量、低延迟及未知扩展均拒绝。
+SITE_HOSTS: dict[str, tuple[str, ...]] = {
+    "jable": ("jable.tv", "fs1.app"), "missav": ("missav.ai", "missav.ws", "missav123.com", "missav.live"),
+    "hanime1": ("hanime1.me", "www.hanime1.me"), "huangguo": ("huangguoai.com", "www.huangguoai.com"), "supjav": ("supjav.com",),
+    "jableorg": ("www.jable.org",), "thisav": ("www.thisav.org",), "pigav": ("www.pigav.org",), "porn5f": ("www.porn5f.org",),
+    "tube85": ("www.85tube.org",), "porn91": ("www.91porn.best",), "pornbest": ("www.pornbest.org",), "javdblive": ("www.javdb.live",),
+    "hanimexyz": ("www.hanime.xyz",), "porntw": ("www.porntw.com",), "pornjp": ("www.pornjp.org",), "pornhk": ("www.pornhk.org",),
+    "pornhoho": ("www.pornhoho.com",), "pornnvr": ("www.pornnvr.me",), "video01": ("www.video01.org",), "pornlulu": ("www.pornlulu.com",),
+    "mien321": ("www.mien321.cc",), "aapp11": ("www.aapp11.life",), "seselah": ("www.seselah.com",), "xjishi": ("forum.xjishi.site",),
+}  # 仅允许上游注册的固定站点域名，不接受任意来源或子域扩展。
+LEGACY_CLASSES: dict[str, str] = {
+    "jableorg": "SiteJableOrg", "thisav": "SiteThisAV", "pigav": "SitePigAV", "porn5f": "SitePorn5F", "tube85": "Site85Tube", "porn91": "Site91Porn", "pornbest": "SitePornBest",
+    "javdblive": "SiteJavdbLive", "hanimexyz": "SiteHAnimeXYZ", "porntw": "SitePornTW", "pornjp": "SitePornJP", "pornhk": "SitePornHK", "pornhoho": "SitePornHoHo", "pornnvr": "SitePornNVR", "video01": "SiteVideo01", "pornlulu": "SitePornLuLu", "mien321": "SiteMIEN321", "aapp11": "SiteAApp11", "seselah": "SiteSeselah", "xjishi": "SiteXJISHI",
+}  # URL兼容站点与受信上游类的固定映射，无动态模块或类名输入。
+RESOLUTIONS = frozenset({"highest", "lowest", "1080", "720", "480", "360"})  # 与上游一致的目标画质，数值表示目标高度上限。
+ROUTES = ("EVS", "FST", "VAS", "LUC", "VOE", "TV", "ST")  # SupJav固定播放线路顺序。
+ACCESS_FAILURE: str = ""  # 当前单请求进程的安全认证诊断，不保存上游响应或会话内容。
+
+
+def access_options(input_data: dict[str, Any]) -> dict[str, Any]:
+    """独立核验私有访问选项及会话，禁止跨站凭据或任意请求头。"""
+    raw_options = input_data.get("uavOptions")
+    options = {} if raw_options is None else raw_options
+    site = str(input_data.get("site", ""))
+    if not isinstance(options, dict) or set(options) - {"accessMode", "mirror", "route", "resolution", "auth"}:
+        raise ValueError("视频访问选项无效")
+    if any(not isinstance(options[key], str) for key in ("accessMode", "mirror", "route", "resolution") if key in options):
+        raise ValueError("视频访问选项字段类型无效")
+    mode = options.get("accessMode") or "anonymous"
+    mirror = options.get("mirror") or ""
+    route = options.get("route") or "auto"
+    resolution = options.get("resolution") or "highest"
+    if mode not in {"anonymous", "authenticated", "auto"} or mirror and mirror not in SITE_HOSTS.get(site, ()) or route not in ("auto", *ROUTES) or route != "auto" and site != "supjav" or resolution not in RESOLUTIONS:
+        raise ValueError("视频访问模式、镜像、线路或画质无效")
+    raw_auth = options.get("auth")
+    auth = [] if raw_auth is None else raw_auth
+    if not isinstance(auth, list) or len(auth) > len(SITE_HOSTS.get(site, ())):
+        raise ValueError("视频会话配置超过允许范围")
+    entries: dict[str, dict[str, str]] = {}
+    for entry in auth:
+        if not isinstance(entry, dict) or set(entry) != {"host", "cookie", "userAgent"}:
+            raise ValueError("视频会话字段无效")
+        host, cookie, ua = entry["host"], entry["cookie"], entry["userAgent"]
+        if not all(isinstance(value, str) for value in (host, cookie, ua)) or host not in SITE_HOSTS.get(site, ()) or host in entries or not re.fullmatch(r"cf_clearance=[A-Za-z0-9._~+/%=-]{1,2048}", cookie) or not 1 <= len(ua) <= 512 or any(ord(char) < 32 or ord(char) > 126 for char in ua):
+            raise ValueError("视频会话域名或内容无效")
+        value = cookie.removeprefix("cf_clearance=")
+        if mirror and host != mirror:
+            raise ValueError("视频会话与当前镜像不匹配")
+        entries[host] = {"cookie": value, "ua": ua}
+    if mode == "anonymous" and entries:
+        raise ValueError("匿名模式不能携带保存的会话")
+    if mode == "authenticated" and (not entries or mirror and mirror not in entries):
+        raise ValueError("当前站点或镜像尚未配置有效会话")
+    return {"accessMode": mode, "mirror": mirror, "route": route, "resolution": resolution, "auth": entries}
+
+
+def legacy_url(site: str, raw_url: str, video_id: str) -> str:
+    """按固定域名与视频路径核验旧适配器入口，并绑定完整规范地址摘要。"""
+    parsed = urlsplit(http_url(raw_url))
+    if site not in LEGACY_CLASSES or parsed.scheme != "https" or parsed.netloc not in SITE_HOSTS[site] or len(raw_url) > 2048 or any(ord(char) < 33 or ord(char) > 126 for char in raw_url) or "%" in raw_url or "\\" in raw_url or "//" in parsed.path or any(part in {".", ".."} for part in parsed.path.split("/")) or raw_url.endswith("?"):
+        raise ValueError("视频兼容站点链接不受支持")
+    pattern = r"/[0-9]+\.html"
+    if site == "pornbest":
+        pattern = r"/[0-9]+"
+    elif site in {"video01", "pornlulu"}:
+        pattern = (r"/mp4/" if site == "video01" else r"/v/") + r"[A-Za-z0-9_-][A-Za-z0-9._/-]{0,399}"
+    elif site == "mien321":
+        pattern = r"/index\.php/vodplay/[A-Za-z0-9_-][A-Za-z0-9_/-]{0,399}\.html"
+    elif site == "aapp11":
+        pattern = r"/index\.php/vod/play/id/[0-9]+/[A-Za-z0-9_-][A-Za-z0-9_/-]{0,399}\.html"
+    elif site == "seselah":
+        pattern = r"/v/[0-9]+/[A-Za-z0-9_-][A-Za-z0-9._/-]{0,399}"
+    elif site == "xjishi":
+        pattern = r"/detail\.html"
+    if not re.fullmatch(pattern, parsed.path) or (not re.fullmatch(r"id=[0-9]{1,18}", parsed.query) if site == "xjishi" else bool(parsed.query)) or hashlib.sha256(raw_url.encode()).hexdigest() != video_id:
+        raise ValueError("视频兼容站点编号或路径无效")
+    return raw_url
 
 
 def clean_text(value: Any, limit: int = 300) -> str:
@@ -32,6 +109,8 @@ def clean_text(value: Any, limit: int = 300) -> str:
 
 def valid_id(site: str, value: str) -> bool:
     """与Go共享严格编号约束，拒绝路径、语言前缀和栏目编号。"""
+    if site in LEGACY_CLASSES:
+        return re.fullmatch(r"[0-9a-f]{64}", value) is not None
     if site in {"hanime1", "supjav"}:
         return re.fullmatch(r"[1-9][0-9]{0,11}", value) is not None
     if site == "huangguo":
@@ -86,8 +165,8 @@ def item_id(site: str, value: str) -> str:
     return video_id
 
 
-def install_transport(proxy: str, config: Any) -> list[Any]:
-    """强制两个上游HTTP栈走父进程策略代理，并在读取时限制响应大小。"""
+def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = None, site: str = "") -> list[Any]:
+    """强制代理和响应预算，每跳重算精确域名会话，拒绝凭据跨域传播。"""
     import requests
     from curl_cffi import requests as curl_requests
 
@@ -103,7 +182,70 @@ def install_transport(proxy: str, config: Any) -> list[Any]:
 
     config.proxy_request_kwargs = proxy_kwargs
     config.RATE_LIMIT_WAITS = {}
+    options = options or {"accessMode": "anonymous", "mirror": "", "auth": {}}
+    mode = options["accessMode"]
+    entries = options["auth"]
+    mirror = options["mirror"]
+    # 只设置进程内状态，不调用会写用户偏好文件的上游setter。
+    config.CF_OVERRIDES = dict(entries) if mode != "anonymous" else {}
+    if site in config.MIRRORS:
+        candidates = [mirror] if mirror else list(SITE_HOSTS[site])
+        if mode == "authenticated" or mode == "auto" and entries:
+            candidates = [host for host in candidates if host in entries]
+        config.MIRRORS[site] = candidates
     original_request = requests.sessions.Session.request
+
+    def scoped_request(session: Any, url: str, original: dict[str, Any]) -> dict[str, Any]:
+        """移除上游全局敏感头，只有固定站点当前主机能获得已保存会话。"""
+        result = dict(original)
+        saved_agents = {entry["ua"] for entry in entries.values()}
+        headers = {key: value for key, value in dict(result.get("headers") or {}).items() if str(key).lower() not in {"cookie", "authorization", "proxy-authorization"} and not (str(key).lower() == "user-agent" and value in saved_agents)}
+        for key in list(session.headers):
+            if str(key).lower() in {"cookie", "authorization", "proxy-authorization"} or str(key).lower() == "user-agent" and session.headers[key] in saved_agents:
+                del session.headers[key]
+        # 上游可能向curl/requests同时传显式cookies；不继承任何站点认证值。
+        result.pop("cookies", None)
+        jar = session.cookies
+        if isinstance(jar, requests.cookies.RequestsCookieJar):
+            for cookie in list(jar):
+                if cookie.name == "cf_clearance":
+                    jar.clear(cookie.domain, cookie.path, cookie.name)
+        elif hasattr(jar, "delete"):
+            jar.delete("cf_clearance")
+        parsed_url = urlsplit(url)
+        host = parsed_url.hostname or ""
+        # 黄果播放接口明确要求匿名，即使页面配置了会话也不能向API传递。
+        anonymous_api = site == "huangguo" and parsed_url.path.startswith("/api/videos/")
+        entry = entries.get(host) if mode != "anonymous" and not anonymous_api and parsed_url.scheme == "https" else None
+        if entry:
+            headers["Cookie"] = "cf_clearance=" + entry["cookie"]
+            headers["User-Agent"] = entry["ua"]
+        result["headers"] = headers
+        return result
+
+    def selected_url(url: str, redirect: bool = False) -> str:
+        """固定镜像或认证入口只使用已选域名，禁止跨镜像或匿名降级。"""
+        parsed_url = urlsplit(http_url(url))
+        if parsed_url.hostname in SITE_HOSTS.get(site, ()) and (parsed_url.scheme != "https" or parsed_url.port not in {None, 443}):
+            raise ValueError("视频站点入口不允许降级协议或切换端口")
+        if mirror and parsed_url.hostname in SITE_HOSTS.get(site, ()):
+            if redirect and parsed_url.hostname != mirror:
+                raise ValueError("指定镜像跳转到其他入口，未切换线路")
+            return parsed_url._replace(netloc=mirror).geturl()
+        if mode != "anonymous" and entries and parsed_url.hostname in SITE_HOSTS.get(site, ()) and parsed_url.hostname not in entries:
+            if redirect:
+                raise ValueError("站点跳转到没有会话的入口，未改用匿名访问")
+            return parsed_url._replace(netloc=next(iter(entries))).geturl()
+        return url
+
+    def check_access(url: str, response: Any) -> None:
+        """已保存会话被拒绝时保留固定中文诊断，禁止异常正文进入协议。"""
+        global ACCESS_FAILURE
+        if mode != "anonymous" and urlsplit(url).hostname in entries:
+            content = bytes(response.content[:3000]).lower()
+            if int(response.status_code) in {401, 403} or "challenge" in str(response.headers.get("cf-mitigated", "")).lower() or b"cf_chl_" in content or b"cf-browser-verification" in content or b"just a moment" in content:
+                ACCESS_FAILURE = "保存的视频会话已失效或被站点拒绝，请更新当前域名的会话后重试"
+                raise ValueError(ACCESS_FAILURE)
 
     def next_redirect(response: Any) -> str:
         """逐跳跟随有限重定向，所有中间正文仍受预算约束和代理核验。"""
@@ -111,13 +253,44 @@ def install_transport(proxy: str, config: Any) -> list[Any]:
             return http_url(urljoin(str(response.url), str(response.headers["Location"])))
         return ""
 
+    def scoped_cookie_jar(session: Any, url: str) -> Callable[[], None]:
+        """外域请求临时隔离源站父域Cookie，返回后恢复同站引导会话。"""
+        parsed_url = urlsplit(url)
+        blocked = parsed_url.hostname not in SITE_HOSTS.get(site, ()) or site == "huangguo" and parsed_url.path.startswith("/api/videos/")
+        jar = getattr(session.cookies, "jar", session.cookies)
+
+        def source_cookie(cookie: Any) -> bool:
+            """识别可覆盖源站的域Cookie，兼容curl与requests底层CookieJar。"""
+            domain = str(cookie.domain or "").lower().lstrip(".")
+            return not domain or any(host == domain or host.endswith("." + domain) for host in SITE_HOSTS.get(site, ()))
+
+        saved = [cookie for cookie in jar if blocked and cookie.name != "cf_clearance" and source_cookie(cookie)]
+        for cookie in saved:
+            jar.clear(cookie.domain, cookie.path, cookie.name)
+
+        def restore() -> None:
+            """删除外域响应写入的源站Cookie后恢复原会话，禁止污染后续同站请求。"""
+            if blocked:
+                for cookie in list(jar):
+                    if source_cookie(cookie):
+                        jar.clear(cookie.domain, cookie.path, cookie.name)
+                for cookie in saved:
+                    jar.set_cookie(cookie)
+
+        return restore
+
     def request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
         """有界读取requests响应并保留上游解析所需普通Response。"""
         session.trust_env = False
         follow_redirects = kwargs.pop("allow_redirects", True)
         kwargs.update(proxies=dict(proxies), timeout=12, stream=True, allow_redirects=False)
+        url = selected_url(str(url))
         for _ in range(6):
-            response = original_request(session, method, http_url(str(url)), **kwargs)
+            restore_cookies = scoped_cookie_jar(session, str(url))
+            try:
+                response = original_request(session, method, http_url(str(url)), **scoped_request(session, str(url), kwargs))
+            finally:
+                restore_cookies()
             try:
                 content = bytearray()
                 for chunk in response.iter_content(65536):
@@ -128,7 +301,9 @@ def install_transport(proxy: str, config: Any) -> list[Any]:
                 response._content_consumed = True
             finally:
                 response.close()
-            url = next_redirect(response) if follow_redirects else ""
+            check_access(str(url), response)
+            redirected = next_redirect(response) if follow_redirects else ""
+            url = selected_url(redirected, True) if redirected else ""
             if not url:
                 responses.append(response)
                 del responses[:-12]
@@ -143,6 +318,7 @@ def install_transport(proxy: str, config: Any) -> list[Any]:
         kwargs.pop("proxy", None)
         follow_redirects = kwargs.pop("allow_redirects", True)
         kwargs.update(proxies=dict(proxies), timeout=12, stream=False, allow_redirects=False)
+        url = selected_url(str(url))
         for _ in range(6):
             content = bytearray()
 
@@ -153,9 +329,15 @@ def install_transport(proxy: str, config: Any) -> list[Any]:
                 content.extend(chunk)
                 return len(chunk)
 
-            response = original_curl(session, method, http_url(str(url)), content_callback=collect, **kwargs)
+            restore_cookies = scoped_cookie_jar(session, str(url))
+            try:
+                response = original_curl(session, method, http_url(str(url)), content_callback=collect, **scoped_request(session, str(url), kwargs))
+            finally:
+                restore_cookies()
             response.content = bytes(content)
-            url = next_redirect(response) if follow_redirects else ""
+            check_access(str(url), response)
+            redirected = next_redirect(response) if follow_redirects else ""
+            url = selected_url(redirected, True) if redirected else ""
             if not url:
                 responses.append(response)
                 del responses[:-12]
@@ -266,8 +448,8 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
     return {"site": site, "query": query, "page": page, "hasNext": has_next and page < 1000, "items": result}
 
 
-def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, ts_only: bool = False) -> tuple[str, str]:
-    """选择最多三层HLS最高质量变体，拒绝直播、外部音轨和不完整清单。"""
+def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, ts_only: bool = False, resolution: str = "highest") -> tuple[str, str]:
+    """按明确画质选择最多三层HLS变体，拒绝直播、外部音轨和不完整清单。"""
     import requests
     import m3u8
     for _ in range(4):
@@ -288,7 +470,8 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, t
             choices = [entry for entry in playlist.playlists if not entry.stream_info.audio]
             if not choices:
                 raise ValueError("暂不支持分离音轨HLS")
-            selected = max(choices, key=lambda entry: (entry.stream_info.bandwidth or 0))
+            from uav_downloader.sites.base import select_variant
+            selected = select_variant(choices, resolution)
             url = http_url(selected.absolute_uri)
             continue
         if not playlist.is_endlist or not playlist.segments or len(playlist.segments) > 20000:
@@ -322,8 +505,8 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, t
     raise ValueError("HLS嵌套层级超限")
 
 
-def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0) -> dict[str, Any]:
-    """优先逐条核验固定HLS线路，最后独立使用ST直链及其实际来源头。"""
+def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0, route: str = "auto", resolution: str = "highest") -> dict[str, Any]:
+    """自动逐条核验固定线路，手工指定时只接受该线路及其实际来源头。"""
     deadline = time.monotonic() + 22
     sources = list(getattr(crawler, "_hls_sources", []) or [])
     if len(sources) > 6:
@@ -334,34 +517,65 @@ def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0) -> dict[
             raise ValueError("SupJav播放线路或解析时限无效")
         if slots[name] < source_offset:
             continue
+        if route != "auto" and name != route:
+            continue
         try:
             headers = {key: http_url(str(value)) for key, value in dict(raw_headers).items() if key in {"Referer", "Origin"}}
             headers.setdefault("Referer", "https://supjav.com/")
-            media_url, manifest = resolve_manifest(http_url(str(raw_url)), headers, ts_only=True)
+            media_url, manifest = resolve_manifest(http_url(str(raw_url)), headers, ts_only=True, resolution=resolution)
             return {"site": "supjav", "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": media_url, "headers": headers, "manifest": manifest, "sourceIndex": slots[name]}
         except Exception:
             # 某条线路失效或媒体格式不受支持时继续固定候选，异常正文不能进入协议。
             continue
     direct = getattr(crawler, "_direct_url", None)
-    if direct and time.monotonic() < deadline:
+    if direct and route in {"auto", "ST"} and source_offset <= 6 and time.monotonic() < deadline:
         return {"site": "supjav", "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": http_url(str(direct)), "headers": {"Referer": http_url(str(getattr(crawler, "_direct_referer", None) or "https://supjav.com/"))}, "manifest": "", "sourceIndex": 6}
-    raise ValueError("SupJav目前没有可用的受支持播放线路")
+    raise ValueError("指定的SupJav播放线路当前不可用，请切换线路后重新预览" if route != "auto" else "SupJav目前没有可用的受支持播放线路")
 
 
 def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, Any]:
     """只实例化固定详情解析器，拒绝上游吞掉的解析失败或权限不足。"""
     site = str(input_data.get("site", ""))
     video_id = str(input_data.get("videoId", ""))
+    options = access_options(input_data)
     source_offset = input_data.get("sourceOffset", 0)
     if not isinstance(source_offset, int) or isinstance(source_offset, bool) or not 0 <= source_offset <= 6 or site != "supjav" and "sourceOffset" in input_data:
         raise ValueError("播放线路偏移无效")
-    url = canonical_url(site, video_id)
+    raw_url = str(input_data.get("uavUrl", ""))
+    url = legacy_url(site, raw_url, video_id) if site in LEGACY_CLASSES else canonical_url(site, video_id)
+    if raw_url and site not in LEGACY_CLASSES:
+        if item_id(site, raw_url) != video_id:
+            raise ValueError("视频编号与入口链接不匹配")
+        url = raw_url
+    if options["mirror"]:
+        url = urlsplit(url)._replace(netloc=options["mirror"]).geturl()
     classes = {"jable": modules["jable"].SiteJableTV, "missav": modules["missav"].SiteMissAV, "hanime1": modules["hanime1"].SiteHanime1, "huangguo": modules["huangguo"].SiteHuangguo, "supjav": modules["supjav"].SiteSupJav}
-    crawler = classes[site](url, savepath=os.getcwd(), silence=True, max_workers=1, resolution="highest")
+    if site == "jable" and urlsplit(url).hostname == "fs1.app":
+        classes[site] = modules["jable"].SiteJableTV_Backup
+    if site in LEGACY_CLASSES:
+        from uav_downloader.sites.legacy import sites_91porn, sites_javdb
+        source = sites_91porn if site in {"jableorg", "thisav", "pigav", "porn5f", "tube85", "porn91", "pornbest"} else sites_javdb
+        classes[site] = getattr(source, LEGACY_CLASSES[site])
+    if site == "supjav" and options["route"] != "auto":
+        selected_route = options["route"]
+
+        class SelectedSupJav(modules["supjav"].SiteSupJav):
+            """手动线路只调用指定provider的真实解析器，避免无关网络请求。"""
+
+            def _resolve_server(self, scraper: Any, name: str, link: str) -> tuple[str | None, dict[str, str]]:
+                """保留上游固定解析逻辑，仅跳过未选择的播放来源。"""
+                if name != selected_route:
+                    return None, {}
+                return super()._resolve_server(scraper, name, link)
+
+        classes[site] = SelectedSupJav
+    crawler = classes[site](url, savepath=os.getcwd(), silence=True, max_workers=1, resolution=options["resolution"])
     if getattr(crawler, "_last_error", None) or not crawler.is_url_vaildate():
+        if site == "supjav" and options["route"] != "auto":
+            raise ValueError("指定的SupJav播放线路当前不可用，请切换线路后重新预览")
         raise ValueError("视频不可用或解析失败")
     if site == "supjav":
-        return resolve_supjav(crawler, video_id, source_offset)
+        return resolve_supjav(crawler, video_id, source_offset, options["route"], options["resolution"])
     direct_url = getattr(crawler, "_direct_url", None)
     media_url = http_url(str(direct_url or getattr(crawler, "_m3u8url", "")))
     headers = {key: http_url(str(value)) for key, value in dict(getattr(crawler, "_extra_headers", {}) or {}).items() if key in {"Referer", "Origin"}}
@@ -370,7 +584,7 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
         headers["Origin"] = "https://huangguoai.com"
     manifest = ""
     if not direct_url or ".m3u8" in urlsplit(media_url).path.lower():
-        media_url, manifest = resolve_manifest(media_url, headers, crawler._media_get if site == "huangguo" else None)
+        media_url, manifest = resolve_manifest(media_url, headers, crawler._media_get if site == "huangguo" else None, resolution=options["resolution"])
     result = {"site": site, "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": media_url, "headers": headers, "manifest": manifest}
     if site == "huangguo" and crawler._cdn:
         result["cdn"] = {"origin": "https://" + crawler._media_origin[0] + (":" + str(crawler._media_origin[1]) if crawler._media_origin[1] != 443 else ""), **crawler._cdn}
@@ -379,6 +593,8 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
 
 def safe_bridge_error(error: BaseException) -> str:
     """把桥接异常转换为可记录和展示的中文诊断，隐藏上游地址与敏感内容。"""
+    if ACCESS_FAILURE:
+        return ACCESS_FAILURE
     message = str(error).strip()
     unsafe = re.search(r"(?i)(?:https?://|[a-z]:\\|[/\\]|[?&][a-z0-9_-]{1,32}=|(?:[a-z0-9-]+\.)+[a-z]{2,}|\b(?:token|cookie|password|authorization|secret|signature|sig|auth)\s*[:=])", message)
     has_control = any(unicodedata.category(character).startswith("C") for character in message)
@@ -408,11 +624,11 @@ def safe_bridge_error(error: BaseException) -> str:
 
 def main() -> None:
     """有界读取一次请求并隔离上游打印，标准输出只能包含固定JSON。"""
-    raw = sys.stdin.buffer.read(8193)
-    if len(raw) > 8192:
+    raw = sys.stdin.buffer.read(65537)
+    if len(raw) > 65536:
         raise ValueError("请求过大")
     input_data = json.loads(raw)
-    if not isinstance(input_data, dict) or set(input_data) - {"action", "site", "query", "page", "videoId", "proxy", "sourceOffset"} or "sourceOffset" in input_data and input_data.get("action") != "resolve":
+    if not isinstance(input_data, dict) or set(input_data) - {"action", "site", "query", "page", "videoId", "proxy", "sourceOffset", "uavOptions", "uavUrl"} or "sourceOffset" in input_data and input_data.get("action") != "resolve":
         raise ValueError("请求格式无效")
     if sys.version_info < (3, 12) or importlib.metadata.version("uav-downloader") != VERSION:
         raise ValueError("固定依赖版本不符")
@@ -429,7 +645,8 @@ def main() -> None:
             from Crypto.Cipher import AES
             output: dict[str, Any] = {"version": VERSION, "commit": COMMIT, "protocolVersion": 1}
         else:
-            responses = install_transport(str(input_data.get("proxy", "")), config)
+            options = access_options(input_data)
+            responses = install_transport(str(input_data.get("proxy", "")), config, options, str(input_data.get("site", "")))
             if input_data.get("action") == "search":
                 output = search(input_data, modules, responses)
             elif input_data.get("action") == "resolve":

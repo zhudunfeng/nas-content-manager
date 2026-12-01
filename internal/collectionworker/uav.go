@@ -2,8 +2,10 @@ package collectionworker
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
 	_ "embed"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -36,13 +38,15 @@ var uavBridge string
 
 // uavInput 是私有固定动作请求，代理仅由执行端注入。
 type uavInput struct {
-	Action       string `json:"action"`                 // 固定probe/search/resolve动作。
-	Site         string `json:"site,omitempty"`         // 已验证站点。
-	Query        string `json:"query,omitempty"`        // 有界搜索关键词。
-	Page         int    `json:"page,omitempty"`         // 有界搜索页码。
-	VideoID      string `json:"videoId,omitempty"`      // 规范视频编号。
-	Proxy        string `json:"proxy,omitempty"`        // 本实例受控公网代理。
-	SourceOffset int    `json:"sourceOffset,omitempty"` // SupJav私有固定线路起点，不接受公开请求或持久化。
+	Action       string               `json:"action"`                 // 固定probe/search/resolve动作。
+	Site         string               `json:"site,omitempty"`         // 已验证站点。
+	Query        string               `json:"query,omitempty"`        // 有界搜索关键词。
+	Page         int                  `json:"page,omitempty"`         // 有界搜索页码。
+	VideoID      string               `json:"videoId,omitempty"`      // 规范视频编号。
+	Proxy        string               `json:"proxy,omitempty"`        // 本实例受控公网代理。
+	SourceOffset int                  `json:"sourceOffset,omitempty"` // SupJav私有固定线路起点，不接受公开请求或持久化。
+	UAVOptions   *contract.UAVOptions `json:"uavOptions,omitempty"`   // 已校验且冻结的访问、画质与线路及私有会话。
+	UAVURL       string               `json:"uavUrl,omitempty"`       // 固定兼容站点的规范单视频入口。
 }
 
 // uavMedia 只在私有进程之间流转播放信息，不返回浏览器或日志。
@@ -186,6 +190,24 @@ func CheckUAV(ctx context.Context, config Config, logger *slog.Logger) (capabili
 	return service.uavCapability(), nil
 }
 
+// uavBridgeProgram 压缩固定嵌入源码以适配Windows命令长度，不读取外部脚本。
+func uavBridgeProgram() (string, error) {
+	var packed bytes.Buffer
+	writer := zlib.NewWriter(&packed)
+	if _, err := writer.Write([]byte(uavBridge)); err != nil {
+		return "", errors.New("视频插件固定程序准备失败")
+	}
+	if err := writer.Close(); err != nil {
+		return "", errors.New("视频插件固定程序准备失败")
+	}
+	program := "import base64,zlib;exec(zlib.decompress(base64.b64decode('" + base64.StdEncoding.EncodeToString(packed.Bytes()) + "')))"
+	// 为Windows解释器绝对路径和固定参数预留空间，后续扩展不得重新超过命令预算。
+	if len(program) > 24000 {
+		return "", errors.New("视频插件固定程序超过命令预算，请检查分发构建")
+	}
+	return program, nil
+}
+
 // callUAV 通过标准输入执行固定有界JSON协议，不泄漏工具错误原文。
 func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error {
 	if s.uavPython == "" {
@@ -198,7 +220,11 @@ func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error
 	if err != nil {
 		return errors.New("视频插件请求编码失败")
 	}
-	body, err := s.runTool(ctx, s.uavPython, []string{"-I", "-B", "-X", "utf8", "-c", uavBridge}, filepath.Join(s.config.DataDir, "private-state"), bytes.NewReader(data), 1<<20, input.Action != "probe")
+	program, err := uavBridgeProgram()
+	if err != nil {
+		return err
+	}
+	body, err := s.runTool(ctx, s.uavPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, filepath.Join(s.config.DataDir, "private-state"), bytes.NewReader(data), 1<<20, input.Action != "probe")
 	if err != nil {
 		return err
 	}
@@ -246,7 +272,11 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
 	var output contract.UAVSearchResponse
-	if err = s.callUAV(ctx, uavInput{Action: "search", Site: input.Site, Query: input.Query, Page: input.Page}, &output); err != nil {
+	if err = validateUAVAccess(input.Site, input.UAVOptions); err != nil {
+		failJSON(w, 400, err.Error())
+		return
+	}
+	if err = s.callUAV(ctx, uavInput{Action: "search", Site: input.Site, Query: input.Query, Page: input.Page, UAVOptions: input.UAVOptions}, &output); err != nil {
 		reason := safeExecutionError(err)
 		s.logger.Warn("视频搜索未完成", "site", input.Site, "page", input.Page, "reason", reason)
 		failJSON(w, 502, reason)
@@ -268,11 +298,27 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 
 // resolveUAV 独立核验解析身份、临时地址和请求头白名单。
 func (s *Service) resolveUAV(ctx context.Context, site string, id string) (uavMedia, error) {
-	return s.resolveUAVSource(ctx, site, id, 0)
+	return s.resolveUAVSelection(ctx, site, id, "", nil, 0)
 }
 
 // resolveUAVSource 仅允许执行端在SupJav固定线路中向前重试，候选信息不进入公开协议。
 func (s *Service) resolveUAVSource(ctx context.Context, site string, id string, sourceOffset int) (uavMedia, error) {
+	return s.resolveUAVSelection(ctx, site, id, "", nil, sourceOffset)
+}
+
+// validateUAVAccess 在可信执行端校验会话作用域，显式认证缺少会话时立即拒绝。
+func validateUAVAccess(site string, options *contract.UAVOptions) error {
+	if err := contract.ValidateUAVOptions(site, options); err != nil {
+		return err
+	}
+	if options != nil && options.AccessMode == "authenticated" && len(options.Auth) == 0 {
+		return errors.New("当前站点或镜像尚未配置有效会话")
+	}
+	return nil
+}
+
+// resolveUAVSelection 在固定来源内重新解析冻结的访问选择，不保存签名媒体地址。
+func (s *Service) resolveUAVSelection(ctx context.Context, site string, id string, rawURL string, options *contract.UAVOptions, sourceOffset int) (uavMedia, error) {
 	var media uavMedia
 	if sourceOffset < 0 || sourceOffset > 6 || site != "supjav" && sourceOffset != 0 {
 		return media, errors.New("视频播放线路无效")
@@ -280,7 +326,13 @@ func (s *Service) resolveUAVSource(ctx context.Context, site string, id string, 
 	if !s.uavCapability().Available {
 		return media, errors.New(s.uavCapability().Reason)
 	}
-	if err := s.callUAV(ctx, uavInput{Action: "resolve", Site: site, VideoID: id, SourceOffset: sourceOffset}, &media); err != nil {
+	if err := validateUAVAccess(site, options); err != nil {
+		return media, err
+	}
+	if _, _, err := contract.NormalizeUAVTarget(site, id, rawURL); err != nil {
+		return media, err
+	}
+	if err := s.callUAV(ctx, uavInput{Action: "resolve", Site: site, VideoID: id, SourceOffset: sourceOffset, UAVOptions: options, UAVURL: rawURL}, &media); err != nil {
 		return media, err
 	}
 	if media.Site != site || media.VideoID != id || len(media.Title) > 1200 || len(media.Manifest) > 512<<10 || !validUAVURL(media.MediaURL) || len(media.Headers) > 2 {
@@ -303,6 +355,12 @@ func (s *Service) resolveUAVSource(ctx context.Context, site string, id string, 
 	if site == "supjav" {
 		if media.SourceIndex < sourceOffset || media.SourceIndex > 6 || (media.SourceIndex == 6) != (media.Manifest == "") || strings.Contains(media.Manifest, "#EXT-X-MAP:") || strings.Contains(media.Manifest, "#EXT-X-BYTERANGE:") {
 			return media, errors.New("SupJav播放线路或普通TS清单无效")
+		}
+		if options != nil && options.Route != "" && options.Route != "auto" {
+			routes := []string{"EVS", "FST", "VAS", "LUC", "VOE", "TV", "ST"}
+			if routes[media.SourceIndex] != options.Route {
+				return media, errors.New("视频解析未遵循指定播放线路")
+			}
 		}
 	} else if media.SourceIndex != 0 {
 		return media, errors.New("视频解析含跨站线路字段")
@@ -328,7 +386,7 @@ func uavIdentity(media uavMedia) string {
 // previewUAV 只解析身份元信息，浏览器看不到媒体链接或请求头。
 func (s *Service) previewUAV(ctx context.Context, input contract.PreviewRequest) (contract.Preview, error) {
 	result := contract.Preview{Files: []contract.File{}, Formats: []contract.Format{{ID: "video", Label: "保存视频（MP4）", Extension: "mp4"}}}
-	media, err := s.resolveUAV(ctx, input.UAVSite, input.VideoID)
+	media, err := s.resolveUAVSelection(ctx, input.UAVSite, input.VideoID, input.UAVURL, input.UAVOptions, 0)
 	if err != nil {
 		return result, err
 	}
@@ -343,7 +401,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		media, err := s.resolveUAVSource(ctx, input.UAVSite, input.VideoID, offset)
+		media, err := s.resolveUAVSelection(ctx, input.UAVSite, input.VideoID, input.UAVURL, input.UAVOptions, offset)
 		if err != nil {
 			return err
 		}
@@ -354,7 +412,8 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if err == nil {
 			return nil
 		}
-		if input.UAVSite != "supjav" || media.SourceIndex >= 6 || ctx.Err() != nil || !errors.Is(err, errUAVCandidate) {
+		manualRoute := input.UAVOptions != nil && input.UAVOptions.Route != "" && input.UAVOptions.Route != "auto"
+		if input.UAVSite != "supjav" || manualRoute || media.SourceIndex >= 6 || ctx.Err() != nil || !errors.Is(err, errUAVCandidate) {
 			return err
 		}
 		// 先确认预算与自有暂存安全，清除上一线路残留后才能使用下一线路，禁止拼接不同媒体。

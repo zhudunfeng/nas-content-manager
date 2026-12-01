@@ -131,7 +131,7 @@ func (s *Service) runTool(ctx context.Context, executable string, args []string,
 
 // validateRequest 规范化固定业务输入并确认来源预算，不执行下载或复制。
 func (s *Service) validateRequest(input *contract.PreviewRequest) error {
-	if input.Kind != "uav" && (input.UAVSite != "" || input.VideoID != "") {
+	if input.Kind != "uav" && (input.UAVSite != "" || input.VideoID != "" || input.UAVURL != "" || input.UAVOptions != nil) {
 		return errors.New("视频站点和编号只能用于UAV插件")
 	}
 	if input.Kind != "jmcomic" && (input.AlbumID != "" || len(input.ChapterIDs) != 0) {
@@ -148,9 +148,14 @@ func (s *Service) validateRequest(input *contract.PreviewRequest) error {
 	}
 	switch input.Kind {
 	case "uav":
-		if !contract.ValidUAVVideoID(input.UAVSite, input.VideoID) || input.URL != "" || input.SourceID != "" || input.Path != "" || input.AlbumID != "" || (input.Profile != "" && input.Profile != "video") {
+		videoID, normalizedURL, targetErr := contract.NormalizeUAVTarget(input.UAVSite, input.VideoID, input.UAVURL)
+		if targetErr != nil || input.URL != "" || input.SourceID != "" || input.Path != "" || input.AlbumID != "" || (input.Profile != "" && input.Profile != "video") {
 			return errors.New("视频插件仅接受固定站点、视频编号和视频输出")
 		}
+		if err := validateUAVAccess(input.UAVSite, input.UAVOptions); err != nil {
+			return err
+		}
+		input.VideoID, input.UAVURL = videoID, normalizedURL
 		input.Profile = "video"
 	case "jmcomic":
 		if err := contract.ValidateJMComicChapters(input.ChapterIDs); err != nil {
