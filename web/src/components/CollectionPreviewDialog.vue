@@ -44,6 +44,7 @@ const urls = ref<string>('')
 const path = ref<string>('')
 const profile = ref<'video' | 'audio'>(firstSource?.outputProfile === 'audio' ? 'audio' : 'video')
 const contentType = ref<ContentType>(profile.value === 'audio' ? 'music' : 'video')
+const preferenceLoading = ref<boolean>(false)
 const createLibrary = ref<boolean>(true)
 const libraryId = ref<number>(0)
 const finalFilesConfirmed = ref<boolean>(false)
@@ -129,7 +130,7 @@ async function submitRow(row: PreviewRow): Promise<void> {
 }
 /** 只提交尚未成功的条目，批次内按顺序限流。 */
 async function submitAll(): Promise<void> {
-  if (busy.value || (!createLibrary.value && !libraryId.value)) return
+  if (busy.value || preferenceLoading.value || (!createLibrary.value && !libraryId.value)) return
   busy.value = true
   try {
     for (const row of rows.value) {
@@ -175,9 +176,9 @@ onBeforeUnmount((): void => { controller.abort(); urls.value = ''; for (const ro
           <button v-if="row.state === 'preview_failed' || expired(row)" class="text-button" :disabled="busy || !!row.input" @click="retryPreview(row)">重新预览此项</button>
           <button v-if="row.task" class="text-button" :disabled="busy" @click="emit('open-task', row.task)">查看收集任务<Icon name="arrow" :size="16" /></button>
         </article>
-        <CollectionTargetFields v-model:content-type="contentType" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" :disabled="busy || locked" :fixed-type="selectedSource?.kind === 'web'" />
+        <CollectionTargetFields v-model:content-type="contentType" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" @preference-loading="preferenceLoading = $event" :preference-source-id="sourceId" :preference-mode="register ? 'register' : selectedSource?.kind === 'web' ? 'acquire' : 'copy'" :preference-preview-id="rows.find((row): boolean => !!row.preview)?.preview?.id" :disabled="busy || locked" :fixed-type="selectedSource?.kind === 'web'" />
         <p class="section-note">{{ register ? '确认后登记原目录并扫描；原文件和音乐标签保持不变。' : '确认后先在隔离目录获取，校验发布成功后再扫描入库。' }} 已存在、不支持或冲突文件以服务端预览说明为准。</p>
-        <div class="dialog-actions"><button class="secondary-button" type="button" @click="emit('close')">关闭</button><button class="primary-button" type="button" :disabled="busy || !readyCount || (!createLibrary && !libraryId)" @click="submitAll"><Icon name="check" />{{ busy ? '正在处理…' : locked ? '重试未成功条目' : `确认收集 ${readyCount} 项` }}</button></div>
+        <div class="dialog-actions"><button class="secondary-button" type="button" @click="emit('close')">关闭</button><button class="primary-button" type="button" :disabled="busy || preferenceLoading || !readyCount || (!createLibrary && !libraryId)" @click="submitAll"><Icon name="check" />{{ busy ? '正在处理…' : locked ? '重试未成功条目' : `确认收集 ${readyCount} 项` }}</button></div>
       </template>
     </div>
   </DialogShell>

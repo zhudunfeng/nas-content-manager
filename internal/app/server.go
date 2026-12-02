@@ -27,26 +27,28 @@ import (
 
 // App 持有服务资源和有限后台任务，不保存媒体文件内容。
 type App struct {
-	engines       *engineRuntime               // 独立控制面与托管连接快照，助手离线不停止已就绪数据面。
-	config        Config                       // 已验证配置。
-	db            *sql.DB                      // 本地数据库连接。
-	logger        *slog.Logger                 // 中文结构化业务日志。
-	ctx           context.Context              // 应用生命周期。
-	mu            sync.Mutex                   // 活跃任务与登录速率锁。
-	cancels       map[int64]context.CancelFunc // 可取消的任务句柄。
-	loginAttempts map[string]loginAttempt      // 有界登录限速记录。
-	accountLimits accountReauthLimiter         // 独立账号再认证预算，不被登录或换会话清除。
-	wake          chan struct{}                // 合并任务唤醒通知。
-	wg            sync.WaitGroup               // 等待后台任务退出。
-	cacheMu       sync.Mutex                   // 保证缓存预算检查与发布串行。
-	cleanupErr    error                        // 由 mu 保护的资源收尾错误，退出时必须如实返回。
-	backupMu      sync.Mutex                   // 共用快照生成、校验、下载、关闭和清理的唯一互斥。
-	streams       chan struct{}                // 限制并发大文件流数量。
-	readerSlots   chan struct{}                // 限制同时解压漫画或解析文本的请求数。
-	downloads     *downloadManager             // 独立下载协调器，不占用媒体扫描执行器。
-	torrentSearch *torrentSearchManager        // 只保存有限搜索快照和独立网络限额的搜种适配器。
-	collections   *collectionManager           // 独立资源收集协调器，全部执行受应用生命周期控制。
-	frontend      fs.FS                        // 本实例固定的前端资源根，发布嵌入与显式目录共用同一路由。
+	engines        *engineRuntime               // 独立控制面与托管连接快照，助手离线不停止已就绪数据面。
+	config         Config                       // 已验证配置。
+	db             *sql.DB                      // 本地数据库连接。
+	logger         *slog.Logger                 // 中文结构化业务日志。
+	ctx            context.Context              // 应用生命周期。
+	mu             sync.Mutex                   // 活跃任务与登录速率锁。
+	cancels        map[int64]context.CancelFunc // 可取消的任务句柄。
+	loginAttempts  map[string]loginAttempt      // 有界登录限速记录。
+	accountLimits  accountReauthLimiter         // 独立账号再认证预算，不被登录或换会话清除。
+	wake           chan struct{}                // 合并任务唤醒通知。
+	wg             sync.WaitGroup               // 等待后台任务退出。
+	cacheMu        sync.Mutex                   // 保证缓存预算检查与发布串行。
+	cleanupErr     error                        // 由 mu 保护的资源收尾错误，退出时必须如实返回。
+	backupMu       sync.Mutex                   // 共用快照生成、校验、下载、关闭和清理的唯一互斥。
+	streams        chan struct{}                // 限制并发大文件流数量。
+	readerSlots    chan struct{}                // 限制同时解压漫画或解析文本的请求数。
+	downloads      *downloadManager             // 独立下载协调器，不占用媒体扫描执行器。
+	torrentSearch  *torrentSearchManager        // 只保存有限搜索快照和独立网络限额的搜种适配器。
+	collections    *collectionManager           // 独立资源收集协调器，全部执行受应用生命周期控制。
+	automation     *automationManager           // 持久目标建议、异常投影与完成目录发现协调器。
+	capabilityHost CapabilityHost               // 可选的桌面能力配置桥，普通服务保持只读能力视图。
+	frontend       fs.FS                        // 本实例固定的前端资源根，发布嵌入与显式目录共用同一路由。
 }
 
 // loginAttempt 保存单个来源的短期失败次数。
@@ -65,8 +67,9 @@ func Run(ctx context.Context, config Config, logger *slog.Logger) error {
 
 // RunOptions 提供平台入口已保留的监听器和一次性真实就绪回调。
 type RunOptions struct {
-	Listener net.Listener         // 可选的已绑定监听器；交给运行时后所有成功或失败路径均由运行时关闭。
-	Ready    func(address string) // 数据库、网页入口和本实例 HTTP 均可用后回调一次，参数为真实监听地址。
+	Listener       net.Listener         // 可选的已绑定监听器；交给运行时后所有成功或失败路径均由运行时关闭。
+	Ready          func(address string) // 数据库、网页入口和本实例 HTTP 均可用后回调一次，参数为真实监听地址。
+	CapabilityHost CapabilityHost       // 原生桌面提供的受限配置控制接口，不暴露本机 IPC 或任意环境参数。
 }
 
 // RunWithOptions 在数据库恢复前取得数据锁，并统一管理 HTTP、工作线程与平台入口生命周期。
@@ -112,13 +115,14 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	defer func() { runErr = errors.Join(runErr, db.Close()) }()
 	workCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	a := &App{config: config, db: db, logger: logger, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), frontend: frontend}
+	a := &App{config: config, db: db, logger: logger, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), capabilityHost: options.CapabilityHost, frontend: frontend}
 	a.torrentSearch = newTorrentSearchManager(config.TorrentSearch)
 	defer a.torrentSearch.http.CloseIdleConnections()
 	a.startDownloads()
 	a.startEngineRuntime()
 	a.startWorkers()
 	a.startCollections()
+	a.startAutomation()
 	defer a.collections.client.CloseIdleConnections()
 	readyToken := rand.Text()
 	routes := a.routes()
@@ -262,6 +266,8 @@ func (a *App) routes() http.Handler {
 	a.engineRoutes(mux)
 	a.accountRoutes(mux)
 	a.familyRoutes(mux)
+	a.capabilityRoutes(mux)
+	a.automationRoutes(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, http.StatusNotFound, "接口不存在") })
 	mux.HandleFunc("/", a.static)
 	return a.security(mux)

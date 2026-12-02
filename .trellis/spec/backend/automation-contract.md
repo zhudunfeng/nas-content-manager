@@ -1,0 +1,74 @@
+# Usability and automation contract
+
+## 1. Scope / Trigger
+
+Applies to `automation*.go`, collection/download targets, subscription templates and Vue consumers. Reuse existing acquisition, publication and scanner services. Configuration follows [Capability settings](capability-settings-contract.md). This introduces no second downloader, notification channel or backup scheduler.
+
+## 2. Signatures
+
+- Incremental schema8 adds `acquisition_target_preferences`, `attention_items`, `collection_import_mappings`, `collection_import_observations`. Keep historical1–7 definitions fixed. Runtime/snapshot head8 requires21 core tables; offline reset explicitly accepts5/6/7/8, rejects9.
+- `GET /api/automation/target-preferences?sourceId&mode&contentType[&previewId]` returns `{preference:TargetPreference|null}`. `PUT` accepts the key plus `createLibrary:bool,libraryId:int64,revision:int64,previewId?:string`, returns `{preference}`.
+- `GET /api/automation/attention?state=open|resolved|all&page&pageSize` returns `{items:AttentionItem[],total:int,lastRefreshedAt:string,stale:bool}`. `POST /attention/{id}/acknowledge {revision:int64}` returns `{item}`.
+- `GET /api/automation/import-mappings` returns `{mappings:ImportMapping[]}`. `POST` creates and `PATCH /{id}` edits. `POST /{id}/run {revision:int64}` returns202 `{mapping}`; it requests observation without skipping gates.
+- Mapping input: `sourceId:string,rootId:string,path:string,contentType:string,createLibrary:bool,libraryId:int64,enabled:bool,stableSeconds:int,includeExisting:bool,revision:int64`. Create revision is0.
+- `startAutomation()` owns one lifecycle goroutine with a coalesced wake channel and a five-second due-work check; application shutdown waits for it.
+
+## 3. Contracts
+
+All routes require a live administrator session and existing same-origin checks. Viewer navigation must not mount components or issue management reads. Retain account/session cancellation and async generations.
+
+Preferences are keyed by user/source/mode/type. Modes are `register/copy/acquire/bt`; direct BT uses source `bt`. Validate actual authorized target path and type, with `previewId` refining exact output-path validation. Register uses the task's precise `FinalPath`, independently retaining source-root identity. New accepted tasks remember frozen intent; old UUID replay cannot overwrite a later default. Deleted targets require an explicit new choice. Permanently bind actual library IDs both on first creation and when reusing a validated existing managed library; deletion cannot revive historic create authorization. Binding must follow original add-request aliases, linked collection request IDs and the frozen subscription request identity, with original `last_request_id` and body comparisons protecting later choices. Late UI suggestions cannot overwrite manual choices or frozen submissions.
+
+After validating a target, `saveTargetPreference` must normalize `libraryId>0` to `createLibrary=false`, including direct BT acceptance that immediately reuses an existing managed library. Persisting both a real ID and create permission would let a later form reconstruct ambiguous intent. Keep the real ID when the target is deleted, return `valid=false`, and require a new explicit selection. `verify_automation.py --scenario direct-bt` separately exercises acceptance, actual import and deletion for this branch; it is not the full suite.
+
+Attention persists entity+cause identity and shared administrator acknowledgement. It links to typed existing controls, never arbitrary commands or URLs. Acknowledgement does not retry or resolve. Fully read all authoritative domains before resolving absent facts; any failure preserves records and sets `stale`. Correlate BT collection/download/job facts to avoid triple reporting.
+
+Imports require an explicit external source and completed relative directory under authorized `media-N`. Pin canonical root/directory identity; root reordering or authorization changes block. Preserve reparse/path checks, file/byte budgets, read-only originals and unpublished staging gates.
+
+Default stability is60 seconds, range5–86400, and requires at least two successful observations with unchanged size/mtime manifest. This is a completed-directory heuristic, not proof that arbitrary producers closed files. Default `includeExisting=false` builds a historical baseline; true still requires stability. Ordinary media use file units; direct images within one comic directory form one unit. Failed reads cannot establish baseline or successful absence. Cap64 mappings and10000 observation versions per mapping.
+
+Persist manifest version, original request UUID and accepted task ID. Reconcile that identity after interruption instead of submitting a fresh acquisition. Reuse internal register preview/task services without HTTP self-calls. `acceptedCount` is not import completion: only existing tasks' exact scanner coverage establishes `imported`. Every explicit mapping save creates a new private authorization identity, frozen into each accepted plan. Reading or binding a mapping's actual target requires the same identity, directory and type: an old task retains its own frozen intent without inheriting or modifying a newly authorized mapping. Authorization edits rebuild baseline while retaining accepted identities. Check affected rows before deleting observations or returning a successful revision update; first-library binding can advance the mapping revision outside the discovery mutex.
+
+The SxxExx template emits server-compatible named season/episode captures and a fixed extension selector. Retain advanced editing, review mode, disabled initial rules, explicit automatic consent and first-fetch baseline explanation. Preview retains `{candidates,matched}`; matched counts keyword matches, each `candidate.reason` explains actual safety eligibility even for disabled/manual rules. Season packs, ranges (including `S01E01&02`, `S01E01,02` and `S01E01/02`), duplicate releases, overlapping automatic rules and mismatched/multiple files require review.
+
+## 4. Validation & Error Matrix
+
+| Condition | Result |
+| --- | --- |
+| Anonymous / viewer | 401 /403 |
+| Invalid mode/type/path/window | 400 safe Chinese explanation |
+| Stale revision | 409; reread before new intent |
+| Deleted target / changed canonical root or source | Invalid preference or blocked mapping; no silent new library |
+| Changed manifest | Reset stability; no early dispatch |
+| Observation/projection read failure | Preserve prior facts; blocked reason or `stale=true` |
+| Acknowledge | Persist only acknowledgement/revision |
+| Explicit run | 202; retains stability and acceptance dedup |
+| Future schema9 | Refuse startup/offline reset |
+
+## 5. Good/Base/Bad Cases
+
+- Good: authorize a completed directory, observe an unchanged text file twice over5 seconds, accept one register task, wait for actual item IDs.
+- Base: a fresh dialog receives the valid last same-source/mode/type library. An old request retry leaves the newer default unchanged.
+- Bad: reassign `media-0`, delete a target, rename the completed directory or modify a stabilizing file. Block instead of guessing a path or recreating a deleted library.
+- Bad: acknowledge an offline mapping and call it resolved. Only repaired underlying facts resolve it.
+
+## 6. Tests Required
+
+Use `scripts/project_env.py` for Go vet/test/build and frontend typecheck/build. Execute and then remove new temporary unit-test sources per user instruction; retain reusable integration scripts.
+
+`verify_automation.py` covers genuine7→8 migration/rollback, persistence, target path/type/CAS/replay/delete, attention dedup/ack/recovery, stability/baseline/version changes, deleted targets/root identity, actual registered item coverage and restart. Snapshot/offline/family suites cover compatibility.
+
+`verify_automation_browser.py` covers real CLI capability read/check, template saved/dry-run reasons, explicit mapping create/edit and actual import, preferred target, acknowledge/deep-link/repair,375/768/1024/1440 themes, dialog keyboard and viewer admission. Native writable save/apply uses `verify_capabilities.py`. Run existing collection/download/family/snapshot regressions for shared boundaries. Record exact artifacts and actual results; task status is not evidence. Distinguish isolated protocol fixtures from live service/NAS acceptance.
+
+## 7. Wrong vs Correct
+
+```typescript
+// 错误：迟到偏好覆盖用户选择及冻结请求。
+libraryId.value = (await loadPreference()).libraryId
+// 正确：请求身份、手选状态和提交锁共同决定是否仍可建议。
+if (!request.signal.aborted && current === request && !touched && !props.disabled) {
+  emit('update:libraryId', result.preference.libraryId)
+}
+```
+
+Wrong: increment imported counts after a successful directory scan. Correct: persist acceptance and read the existing task's exact scanner coverage; show acceptance and import separately.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api, errorMessage, isAbort } from './api'
+import type { AttentionAction } from './automation'
 import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from './format'
 import { newPasswordHint, validNewPassword } from './password'
 import { bindSessionUser, broadcastSessionChange, invalidateSession, sessionChangeKey, sessionGeneration } from './session'
@@ -10,6 +11,8 @@ import PasswordInput from './components/PasswordInput.vue'
 import MediaCard from './components/MediaCard.vue'
 import LibraryDialog from './components/LibraryDialog.vue'
 import DialogShell from './components/DialogShell.vue'
+// 设置页也直接使用自动化入口布局，不能依赖用户先访问某个延迟加载页面。
+import './components/automation.css'
 
 // 播放器与 EPUB 解析依赖按需加载，保持首页轻量。
 const ReaderDialog = defineAsyncComponent((): Promise<typeof import('./components/ReaderDialog.vue')> => import('./components/ReaderDialog.vue'))
@@ -17,6 +20,10 @@ const ReaderDialog = defineAsyncComponent((): Promise<typeof import('./component
 const DownloadCenter = defineAsyncComponent((): Promise<typeof import('./components/DownloadCenter.vue')> => import('./components/DownloadCenter.vue'))
 // 资源收集中心按需加载，保持普通媒体浏览的初始包轻量。
 const CollectionCenter = defineAsyncComponent((): Promise<typeof import('./components/CollectionCenter.vue')> => import('./components/CollectionCenter.vue'))
+// 自动化管理按需加载，普通浏览不拉取管理状态。
+const CapabilitySettings = defineAsyncComponent((): Promise<typeof import('./components/CapabilitySettings.vue')> => import('./components/CapabilitySettings.vue'))
+const AttentionCenter = defineAsyncComponent((): Promise<typeof import('./components/AttentionCenter.vue')> => import('./components/AttentionCenter.vue'))
+const AutoImportCenter = defineAsyncComponent((): Promise<typeof import('./components/AutoImportCenter.vue')> => import('./components/AutoImportCenter.vue'))
 // 账号安全仅在设置页按需加载，保留现有媒体入口的初始资源预算。
 const AccountSecurity = defineAsyncComponent((): Promise<typeof import('./components/AccountSecurity.vue')> => import('./components/AccountSecurity.vue'))
 // 家庭账号管理仅为管理员设置页加载。
@@ -28,7 +35,7 @@ interface Navigation { /** 页面标识。 */ id: ViewName; /** 显示名称。 
 const primaryNav: Navigation[] = [{ id: 'home', label: '首页', icon: 'home' }, { id: 'video', label: '视频', icon: 'video' }, { id: 'music', label: '音乐', icon: 'music' }, { id: 'image', label: '图片', icon: 'image' }, { id: 'comic', label: '漫画', icon: 'comic' }, { id: 'novel', label: '小说', icon: 'novel' }]
 /** 手机底栏保留四个常用入口，其余通过原生对话框访问。 */
 const mobileNav: Navigation[] = primaryNav.filter((entry: Navigation): boolean => ['home', 'video', 'music', 'image'].includes(entry.id))
-const secondaryNav: Navigation[] = [{ id: 'favorites', label: '我的收藏', icon: 'heart' }, { id: 'libraries', label: '媒体库', icon: 'folder' }, { id: 'collection', label: '资源收集', icon: 'collection' }, { id: 'downloads', label: '下载中心', icon: 'download' }, { id: 'jobs', label: '后台任务', icon: 'jobs' }]
+const secondaryNav: Navigation[] = [{ id: 'favorites', label: '我的收藏', icon: 'heart' }, { id: 'libraries', label: '媒体库', icon: 'folder' }, { id: 'collection', label: '资源收集', icon: 'collection' }, { id: 'downloads', label: '下载中心', icon: 'download' }, { id: 'attention', label: '需要处理', icon: 'warning' }, { id: 'auto-import', label: '自动入库', icon: 'folder' }, { id: 'capabilities', label: '能力设置', icon: 'settings' }, { id: 'jobs', label: '后台任务', icon: 'jobs' }]
 const allNavigation: Navigation[] = [...primaryNav, ...secondaryNav, { id: 'settings', label: '设置', icon: 'settings' }]
 const status = ref<Status>({ setupRequired: false, user: null, version: '' })
 const starting = ref<boolean>(true)
@@ -40,6 +47,9 @@ const password = ref<string>('')
 const passwordConfirm = ref<string>('')
 const view = ref<ViewName>('home')
 const requestedDownloadId = ref<string>('')
+const requestedCollectionTaskId = ref<string>('')
+const requestedSourceId = ref<string>('')
+const requestedMappingId = ref<string>('')
 const theme = ref<'dark' | 'light'>(localStorage.getItem('theme') === 'light' ? 'light' : localStorage.getItem('theme') === 'dark' ? 'dark' : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 const search = ref<string>('')
 const debouncedSearch = ref<string>('')
@@ -80,7 +90,7 @@ const activeJobs = computed<Job[]>((): Job[] => jobs.value.filter((job: Job): bo
 const filteredLibraries = computed<Library[]>((): Library[] => libraries.value.filter((library: Library): boolean => !(view.value in typeLabels) || library.type === view.value))
 const pageTitle = computed<string>((): string => view.value === 'home' ? (debouncedSearch.value ? '搜索你的内容' : '欢迎回到栖库') : allNavigation.find((entry: Navigation): boolean => entry.id === view.value)?.label || '内容库')
 const pageDescription = computed<string>((): string => {
-  const descriptions: Record<ViewName, string> = { home: '喜欢的影像、音乐与文字，都在这里。', video: '把好故事，留给属于自己的时间。', image: '那些值得留下的日常，随时重温。', comic: '翻开下一页，走进另一个世界。', novel: '让文字慢下来，让阅读继续。', music: '让熟悉的旋律，陪伴此刻的日常。', favorites: '不必再找，喜欢的都收在这里。', libraries: '连接你的内容目录，其余交给栖库。', collection: '发现、获取与入库，让每一份喜欢都有来处。', downloads: '从下载到收藏，让喜欢的内容有序归位。', jobs: '索引与封面在后台处理，浏览不必等待。', settings: '你的内容空间，由你掌握。' }
+  const descriptions: Record<ViewName, string> = { home: '喜欢的影像、音乐与文字，都在这里。', video: '把好故事，留给属于自己的时间。', image: '那些值得留下的日常，随时重温。', comic: '翻开下一页，走进另一个世界。', novel: '让文字慢下来，让阅读继续。', music: '让熟悉的旋律，陪伴此刻的日常。', favorites: '不必再找，喜欢的都收在这里。', libraries: '连接你的内容目录，其余交给栖库。', collection: '发现、获取与入库，让每一份喜欢都有来处。', downloads: '从下载到收藏，让喜欢的内容有序归位。', jobs: '索引与封面在后台处理，浏览不必等待。', settings: '你的内容空间，由你掌握。', capabilities: '一次配置，查看实际能力与生效状态。', attention: '将阻塞、确认和恢复，放在同一个入口。', 'auto-import': '完成目录持续观察，成品核验后自动归位。' }
   return descriptions[view.value]
 })
 const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1)
@@ -90,7 +100,7 @@ const visibleSecondaryNav = computed<Navigation[]>((): Navigation[] => secondary
 
 /** 依据实际服务端角色验证导航，手工输入管理哈希也不能挂载管理组件。 */
 function canNavigate(target: ViewName): boolean {
-  return isAdmin.value || !['libraries', 'collection', 'downloads', 'jobs'].includes(target)
+  return isAdmin.value || !['libraries', 'collection', 'downloads', 'jobs', 'capabilities', 'attention', 'auto-import'].includes(target)
 }
 
 /** 弹出简短操作反馈，避免阻断连续浏览。 */
@@ -229,6 +239,16 @@ function navigate(target: ViewName): void {
 function openCollectionDownload(id: string = ''): void {
   requestedDownloadId.value = id
   navigate('downloads')
+}
+
+/** 需要处理记录只导航到原业务实体，后续操作仍使用实时版本。 */
+function openAttentionAction(action: AttentionAction): void {
+  if (action.kind === 'download') { openCollectionDownload(action.entityId); return }
+  if (action.kind === 'collection') { requestedCollectionTaskId.value = action.entityId; navigate('collection'); return }
+  if (action.kind === 'source') { requestedSourceId.value = action.entityId; navigate('collection'); return }
+  if (action.kind === 'mapping') { requestedMappingId.value = action.entityId; navigate('auto-import'); return }
+  if (action.kind === 'capabilities') { navigate('capabilities'); return }
+  navigate('jobs')
 }
 
 /** 根据浏览器历史恢复有效导航。 */
@@ -415,6 +435,9 @@ function expireSession(): void {
   metadataError.value = ''
   loading.value = false
   requestedDownloadId.value = ''
+  requestedCollectionTaskId.value = ''
+  requestedSourceId.value = ''
+  requestedMappingId.value = ''
   activeBefore = false
   savedListScroll = 0
   search.value = ''
@@ -520,13 +543,16 @@ onBeforeUnmount((): void => {
           <div v-if="total > 48" class="pagination"><button class="secondary-button" :disabled="page <= 1 || loading" @click="changePage(-1)"><Icon name="back" />上一页</button><span>第 {{ page }} / {{ Math.ceil(total / 48) }} 页</span><button class="secondary-button" :disabled="page * 48 >= total || loading" @click="changePage(1)">下一页<Icon name="chevron" /></button></div>
         </template>
         <DownloadCenter v-else-if="isAdmin && view === 'downloads'" :initial-download-id="requestedDownloadId" @open-item="openDetails" @opened-download="requestedDownloadId = ''" />
-        <CollectionCenter v-else-if="isAdmin && view === 'collection'" @open-item="openDetails" @open-downloads="openCollectionDownload" />
+        <CollectionCenter v-else-if="isAdmin && view === 'collection'" :initial-task-id="requestedCollectionTaskId" :initial-source-id="requestedSourceId" @opened-target="requestedCollectionTaskId = ''; requestedSourceId = ''" @open-item="openDetails" @open-downloads="openCollectionDownload" />
+        <CapabilitySettings v-else-if="isAdmin && view === 'capabilities'" @open-sources="navigate('collection')" @open-imports="navigate('auto-import')" />
+        <AttentionCenter v-else-if="isAdmin && view === 'attention'" @open="openAttentionAction" />
+        <AutoImportCenter v-else-if="isAdmin && view === 'auto-import'" :initial-mapping-id="requestedMappingId" @opened="requestedMappingId = ''" @open-sources="navigate('collection')" @open-tasks="navigate('collection')" />
         <template v-else-if="isAdmin && view === 'libraries'">
           <div class="section-note"><Icon name="info" /><p>媒体库连接部署时挂载的目录。移除媒体库只删除索引，不会删除你的原文件。</p><button class="primary-button" @click="showLibraryDialog = true"><Icon name="plus" />添加媒体库</button></div>
           <div v-if="libraries.length" class="library-grid"><article v-for="library in libraries" :key="library.id" class="library-card"><div class="library-card-head"><span class="library-icon" :class="`shortcut-${library.type}`"><Icon :name="library.type" :size="28" /></span><span class="status-pill" :class="{ warning: library.status === 'offline' || library.status === 'failed' }">{{ jobLabel(library.status) }}</span></div><h2>{{ library.name }}</h2><p class="library-path">{{ library.path }}</p><div class="library-meta"><span>{{ typeLabels[library.type] }} · {{ library.itemCount }} 个内容</span><span>扫描 {{ formatDate(library.lastScannedAt) }}</span></div><div class="library-actions"><button class="secondary-button" @click="scanLibrary(library)"><Icon name="refresh" :size="16" />重新扫描</button><button class="icon-button danger-text" :aria-label="`移除媒体库：${library.name}`" @click="deleting = library"><Icon name="trash" :size="18" /></button></div></article></div><div v-else-if="!metadataError" class="empty-state"><Icon name="folder" :size="52" /><h2>还没有连接媒体目录</h2><p>添加已挂载目录，即可开始整理你的内容。</p><button class="primary-button" @click="showLibraryDialog = true"><Icon name="plus" />添加媒体库</button></div>
         </template>
         <template v-else-if="isAdmin && view === 'jobs'"><div class="section-note"><Icon name="jobs" /><p>任务与进度保存在本地数据库，重启后会继续处理。失败任务可重试，取消不会删除已发现的内容。</p></div><div v-if="jobs.length" class="job-list"><article v-for="job in jobs" :key="job.id" class="job-row"><div class="job-status-icon" :class="`job-${job.status}`"><span v-if="job.status === 'running'" class="loader" /><Icon v-else :name="job.status === 'completed' ? 'check' : job.status === 'failed' ? 'warning' : job.status === 'cancelled' ? 'close' : 'clock'" /></div><div class="job-copy"><h2>{{ libraries.find((library): boolean => library.id === job.libraryId)?.name || `媒体库 #${job.libraryId}` }}<span class="status-pill" :class="{ warning: job.status === 'failed' }">{{ jobLabel(job.status) }}</span></h2><p>{{ job.message || (job.kind === 'scan' ? '索引媒体目录' : '生成元数据和封面') }}</p><small>{{ job.kind === 'scan' ? '目录扫描' : '衍生处理' }} · 已处理 {{ job.processed }} 项 · {{ formatDate(job.updatedAt) }}</small></div><button v-if="job.status === 'running' || job.status === 'queued'" class="secondary-button" @click="jobAction(job, 'cancel')">取消</button><button v-else-if="job.status === 'failed' || job.status === 'cancelled'" class="secondary-button" @click="jobAction(job, 'retry')"><Icon name="refresh" :size="16" />重试</button></article></div><div v-else-if="!metadataError" class="empty-state"><Icon name="check" :size="48" /><h2>一切就绪</h2><p>添加媒体库后，扫描和封面任务会显示在这里。</p></div></template>
-        <template v-else-if="view === 'settings'"><div class="settings-layout"><FamilySharing v-if="isAdmin" :libraries="libraries" :current-user="status.user" @require-login="accountRequiresLogin" /><AccountSecurity @require-login="accountRequiresLogin" /><section v-if="!isAdmin" class="settings-panel"><h2>我的共享权限</h2><p class="muted">只读成员 · {{ libraries.length }} 个获授权媒体库</p><p class="field-hint">可以浏览、播放、下载获授权内容，并维护自己的收藏、标签与进度。需要更多媒体库时，请联系管理员分配权限。</p></section><section v-if="isAdmin" class="settings-panel"><div class="section-heading"><h2>空间与存储</h2><span class="status-pill">{{ settings?.version || status.version }}</span></div><dl class="settings-list"><div><dt>业务数据目录</dt><dd>{{ settings?.dataDir || '正在读取…' }}</dd></div><div><dt>允许访问的媒体目录</dt><dd><span v-for="root in settings?.mediaRoots || []" :key="root" class="path-line">{{ root }}</span></dd></div><div><dt>自动扫描间隔</dt><dd>{{ settings?.scanIntervalMinutes }} 分钟</dd></div><div><dt>衍生缓存上限</dt><dd>{{ formatSize(settings?.cacheMaxBytes || 0) }}</dd></div><div><dt>FFmpeg / ffprobe</dt><dd>{{ settings?.ffmpegAvailable ? 'FFmpeg 可用' : 'FFmpeg 不可用' }} · {{ settings?.ffprobeAvailable ? 'ffprobe 可用' : 'ffprobe 不可用' }}</dd></div></dl><p class="field-hint">以上参数在部署环境变量中配置。业务数据库应保存在 NAS 本地磁盘，媒体可来自只读挂载。</p></section><section v-if="isAdmin" class="settings-panel backup-panel"><div class="backup-icon"><Icon name="storage" :size="30" /></div><h2>为收藏留一份备份</h2><p>下载数据库一致性快照，保留账户、媒体索引、收藏、标签与阅读进度。原始媒体需要另外备份。</p><a class="primary-button" href="/api/backup" download><Icon name="download" />下载数据备份</a><p class="field-hint">恢复步骤：停止应用 → 保留当前数据 → 替换备份数据库 → 重启并扫描。详细说明见项目 README。</p></section><section class="settings-panel"><h2>外观与账户</h2><div class="setting-row"><div><strong>应用主题</strong><p class="muted">默认跟随系统，也可以固定选择。</p></div><button class="secondary-button" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" />切换到{{ theme === 'dark' ? '浅色' : '深色' }}</button></div><div class="setting-row"><div><strong>{{ status.user.username }}</strong><p class="muted">{{ isAdmin ? '空间管理员' : '只读家庭成员' }}</p></div><button class="secondary-button" @click="logout"><Icon name="logout" />退出账户</button></div></section><section class="settings-panel"><h2>首版格式与能力</h2><ul class="capability-list"><li><Icon name="video" /><span>视频原画直放，支持 Range 与大文件续播；具体编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="music" /><span>MP3、M4A、AAC、FLAC、OGG、OPUS、WAV 与 AIF/AIFF，支持内嵌封面与续播；编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="image" /><span>常见 JPEG、PNG、WebP 图片预览与后台缩略图。</span></li><li><Icon name="comic" /><span>图片目录与 CBZ，支持自然页序、双页和连续滚动。</span></li><li><Icon name="novel" /><span>UTF-8 / GB18030 TXT 与无 DRM EPUB。EPUB 限 64 MiB，书籍脚本禁用。</span></li></ul></section></div></template>
+        <template v-else-if="view === 'settings'"><div class="settings-layout"><section v-if="isAdmin" class="settings-panel"><h2>能力与自动化</h2><p class="muted">统一配置获取能力，持续导入成品，并集中处理阻塞。</p><div class="automation-actions"><button class="secondary-button" @click="navigate('capabilities')">能力设置</button><button class="secondary-button" @click="navigate('attention')">需要处理</button><button class="secondary-button" @click="navigate('auto-import')">自动入库</button></div></section><FamilySharing v-if="isAdmin" :libraries="libraries" :current-user="status.user" @require-login="accountRequiresLogin" /><AccountSecurity @require-login="accountRequiresLogin" /><section v-if="!isAdmin" class="settings-panel"><h2>我的共享权限</h2><p class="muted">只读成员 · {{ libraries.length }} 个获授权媒体库</p><p class="field-hint">可以浏览、播放、下载获授权内容，并维护自己的收藏、标签与进度。需要更多媒体库时，请联系管理员分配权限。</p></section><section v-if="isAdmin" class="settings-panel"><div class="section-heading"><h2>空间与存储</h2><span class="status-pill">{{ settings?.version || status.version }}</span></div><dl class="settings-list"><div><dt>业务数据目录</dt><dd>{{ settings?.dataDir || '正在读取…' }}</dd></div><div><dt>允许访问的媒体目录</dt><dd><span v-for="root in settings?.mediaRoots || []" :key="root" class="path-line">{{ root }}</span></dd></div><div><dt>自动扫描间隔</dt><dd>{{ settings?.scanIntervalMinutes }} 分钟</dd></div><div><dt>衍生缓存上限</dt><dd>{{ formatSize(settings?.cacheMaxBytes || 0) }}</dd></div><div><dt>FFmpeg / ffprobe</dt><dd>{{ settings?.ffmpegAvailable ? 'FFmpeg 可用' : 'FFmpeg 不可用' }} · {{ settings?.ffprobeAvailable ? 'ffprobe 可用' : 'ffprobe 不可用' }}</dd></div></dl><p class="field-hint">以上参数在部署环境变量中配置。业务数据库应保存在 NAS 本地磁盘，媒体可来自只读挂载。</p></section><section v-if="isAdmin" class="settings-panel backup-panel"><div class="backup-icon"><Icon name="storage" :size="30" /></div><h2>为收藏留一份备份</h2><p>下载数据库一致性快照，保留账户、媒体索引、收藏、标签与阅读进度。原始媒体需要另外备份。</p><a class="primary-button" href="/api/backup" download><Icon name="download" />下载数据备份</a><p class="field-hint">恢复步骤：停止应用 → 保留当前数据 → 替换备份数据库 → 重启并扫描。详细说明见项目 README。</p></section><section class="settings-panel"><h2>外观与账户</h2><div class="setting-row"><div><strong>应用主题</strong><p class="muted">默认跟随系统，也可以固定选择。</p></div><button class="secondary-button" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" />切换到{{ theme === 'dark' ? '浅色' : '深色' }}</button></div><div class="setting-row"><div><strong>{{ status.user.username }}</strong><p class="muted">{{ isAdmin ? '空间管理员' : '只读家庭成员' }}</p></div><button class="secondary-button" @click="logout"><Icon name="logout" />退出账户</button></div></section><section class="settings-panel"><h2>首版格式与能力</h2><ul class="capability-list"><li><Icon name="video" /><span>视频原画直放，支持 Range 与大文件续播；具体编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="music" /><span>MP3、M4A、AAC、FLAC、OGG、OPUS、WAV 与 AIF/AIFF，支持内嵌封面与续播；编码兼容性取决于浏览器，暂不含转码。</span></li><li><Icon name="image" /><span>常见 JPEG、PNG、WebP 图片预览与后台缩略图。</span></li><li><Icon name="comic" /><span>图片目录与 CBZ，支持自然页序、双页和连续滚动。</span></li><li><Icon name="novel" /><span>UTF-8 / GB18030 TXT 与无 DRM EPUB。EPUB 限 64 MiB，书籍脚本禁用。</span></li></ul></section></div></template>
         <footer class="page-footer"><span>栖库 · 你的私人内容空间</span><span>内容在本地，故事在继续。</span><div class="mobile-settings-links"><button class="text-button" @click="navigate('favorites')">收藏</button><button v-if="isAdmin" class="text-button" @click="navigate('jobs')">任务</button><button class="text-button" @click="navigate('settings')">设置</button></div></footer>
       </main>
     </div>

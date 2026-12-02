@@ -46,6 +46,7 @@ const preview = ref<CollectionPreview | null>(null)
 const busy = ref<boolean>(false)
 const previewing = ref<boolean>(false)
 const error = ref<string>('')
+const preferenceLoading = ref<boolean>(false)
 const createLibrary = ref<boolean>(true)
 const libraryId = ref<number>(0)
 const input = ref<TaskInput | null>(null)
@@ -157,7 +158,7 @@ async function loadPreview(): Promise<void> {
 }
 /** 确认后沿用持久下载与视频扫描流程，未知结果重试保留原请求。 */
 async function submit(): Promise<void> {
-  if (busy.value || previewing.value || !preview.value || (!input.value && (expired.value || unavailableReason.value))) return
+  if (busy.value || preferenceLoading.value || previewing.value || !preview.value || (!input.value && (expired.value || unavailableReason.value))) return
   if (!input.value && !createLibrary.value && !libraryId.value) { error.value = '请选择视频库或创建独立媒体库。'; return }
   if (!input.value) input.value = { requestId: createRequestId(), previewId: preview.value.id, contentType: 'video', createLibrary: createLibrary.value, libraryId: createLibrary.value ? 0 : libraryId.value }
   busy.value = true
@@ -239,10 +240,10 @@ onBeforeUnmount((): void => { clearSearch(); previewController?.abort(); control
       <button v-if="mode === 'search' && selected && !preview && !previewing" class="secondary-button collection-self-start" :disabled="!!input || !!unavailableReason" @click="loadPreview">重试视频预览</button>
       <template v-if="preview">
         <article class="collection-preview-row" aria-label="视频下载预览"><strong>{{ preview.title }}</strong><p class="field-hint">{{ selected ? `视频编号 ${selected.videoId} · ` : '' }}{{ expired && !input ? '预览已过期，请重新预览' : `有效至 ${collectionTime(preview.expiresAt)}` }}</p><p class="field-hint">{{ definition.label }} · {{ accessMode === 'anonymous' ? '匿名访问' : accessMode === 'authenticated' ? '已保存会话' : '自动会话' }} · {{ mirror || '自动镜像' }} · {{ site === 'supjav' ? `${route === 'auto' ? '自动线路' : route} · ` : '' }}{{ resolution === 'highest' ? '最高画质' : resolution === 'lowest' ? '最低画质' : `${resolution}p 优先` }}</p><p class="field-hint">文件大小与数量在获取后校验，完成发布后才会扫描入库。</p><p v-for="(warning, index) in preview.warnings" :key="index" class="collection-warning">{{ warning }}</p><button v-if="expired && !input" class="text-button collection-self-start" :disabled="busy || previewing || !!unavailableReason" @click="loadPreview">重新预览视频</button></article>
-        <CollectionTargetFields content-type="video" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" :disabled="busy || !!input" fixed-type fixed-type-hint="视频插件固定导入视频库，入库后使用现有播放器。" />
+        <CollectionTargetFields content-type="video" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" @preference-loading="preferenceLoading = $event" :preference-source-id="sourceId" preference-mode="acquire" :preference-preview-id="preview?.id" :disabled="busy || !!input" fixed-type fixed-type-hint="视频插件固定导入视频库，入库后使用现有播放器。" />
       </template>
       <p v-if="error" class="error-box" role="alert">{{ error }}<span v-if="input"> 重试会核对原请求；请保留此窗口，避免重复提交。</span></p>
-      <div class="dialog-actions"><button class="secondary-button" type="button" @click="emit('close')">关闭</button><button v-if="preview" class="primary-button" type="button" :disabled="busy || previewing || (!input && (expired || !!unavailableReason || (!createLibrary && !libraryId)))" @click="submit"><Icon name="download" />{{ busy && input ? '正在提交…' : input ? '重试原请求' : '确认下载并入库' }}</button></div>
+      <div class="dialog-actions"><button class="secondary-button" type="button" @click="emit('close')">关闭</button><button v-if="preview" class="primary-button" type="button" :disabled="busy || preferenceLoading || previewing || (!input && (expired || !!unavailableReason || (!createLibrary && !libraryId)))" @click="submit"><Icon name="download" />{{ busy && input ? '正在提交…' : input ? '重试原请求' : '确认下载并入库' }}</button></div>
     </div>
   </DialogShell>
 </template>

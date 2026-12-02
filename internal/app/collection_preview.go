@@ -207,6 +207,10 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	}
 	p := CollectionPreview{ID: id, SourceID: s.ID, Title: s.Name, Profile: input.Profile, Files: []CollectionFile{}, Formats: []CollectionFormat{}, Warnings: []string{}, ExpiresAt: collectionFuture(15)}
 	private := collectionPrivate{SourceRevision: s.Revision}
+	private.TargetMode = input.Mode
+	if s.Kind == "web" || s.Kind == "jmcomic" || s.Kind == "uav" {
+		private.TargetMode = "acquire"
+	}
 	if (s.Kind == "local" || s.Kind == "external") && input.Mode == "register" {
 		private.LocalPath, err = a.collectionLocalDirectory(s, input.Path)
 		if err == nil {
@@ -437,10 +441,26 @@ func (a *App) collectionCreateTask(w http.ResponseWriter, r *http.Request) {
 		t.LocalRoot = a.config.Collection.ReadRoot
 		t.FinalPath = filepath.Join(t.LocalRoot, "complete", id)
 	}
+	mode := private.TargetMode
+	if mode == "" {
+		mode = "copy"
+		if p.Kind == "register" {
+			mode = "register"
+		}
+		if p.Kind == "web" || p.Kind == "jmcomic" || p.Kind == "uav" {
+			mode = "acquire"
+		}
+	}
+	target := targetPreferenceInput{SourceID: s.ID, Mode: mode, ContentType: input.ContentType, CreateLibrary: input.CreateLibrary, LibraryID: input.LibraryID}
+	if err = a.validateAcquisitionTarget(r.Context(), target, t.FinalPath); err != nil {
+		collectionFail(w, err)
+		return
+	}
 	t, err = a.insertCollectionTask(r.Context(), t)
 	if err != nil {
 		collectionFail(w, err)
 		return
 	}
+	a.rememberAcceptedTarget(r.Context(), currentUser(r).ID, target, input.RequestID, t.FinalPath)
 	respond(w, 202, map[string]any{"task": t.CollectionTask})
 }

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -124,6 +125,13 @@ func (a *App) queueDownloadSource(ctx context.Context, input downloadAddInput, s
 	d, err := a.downloadByID(ctx, id)
 	if err == nil {
 		a.logger.Info("下载任务已登记，等待提交引擎", "downloadId", id, "type", input.ContentType, "sourceKind", kind)
+		if user, ok := ctx.Value(userContextKey{}).(*User); ok {
+			target := targetPreferenceInput{SourceID: "bt", Mode: "bt", ContentType: d.ContentType, CreateLibrary: input.CreateLibrary}
+			if d.LibraryID != nil {
+				target.LibraryID = *d.LibraryID
+			}
+			a.rememberAcceptedTarget(ctx, user.ID, target, input.RequestID, filepath.Join(a.config.Downloads.Root, "complete", d.ContentType))
+		}
 		m.notify()
 	}
 	return d, err
@@ -172,6 +180,8 @@ func (a *App) collectionAcquireCandidate(w http.ResponseWriter, r *http.Request)
 		collectionFail(w, err)
 		return
 	}
+	target := targetPreferenceInput{SourceID: c.SourceID, Mode: "bt", ContentType: input.ContentType, CreateLibrary: input.CreateLibrary, LibraryID: input.LibraryID}
+	a.rememberAcceptedTarget(r.Context(), currentUser(r).ID, target, input.RequestID, filepath.Join(a.config.Downloads.Root, "complete", input.ContentType))
 	respond(w, 202, map[string]any{"task": t.CollectionTask})
 }
 
@@ -190,6 +200,9 @@ func (a *App) queueCollectionBT(ctx context.Context, c CollectionCandidate, requ
 	}
 	if !createLibrary && libraryID == 0 {
 		return collectionTaskRecord{}, collectionProblem(400, "请选择已有下载媒体库或允许首次创建")
+	}
+	if err = a.validateAcquisitionTarget(ctx, targetPreferenceInput{SourceID: s.ID, Mode: "bt", ContentType: contentType, CreateLibrary: createLibrary, LibraryID: libraryID}, filepath.Join(a.config.Downloads.Root, "complete", contentType)); err != nil {
+		return collectionTaskRecord{}, err
 	}
 	id, err := newDownloadUUID()
 	if err != nil {
@@ -226,7 +239,13 @@ func (a *App) queueCollectionBT(ctx context.Context, c CollectionCandidate, requ
 	if current.Revision != c.Revision || current.Decision == "ignored" {
 		return collectionTaskRecord{}, collectionProblem(409, "候选状态已更新，请刷新后确认")
 	}
-	t, err := a.insertCollectionTask(ctx, collectionTaskRecord{CollectionTask: CollectionTask{ID: id, RequestID: request, SourceID: s.ID, CandidateID: c.ID, Kind: "bt", Title: c.Title, ContentType: contentType, LibraryID: libraryID}, Plan: collectionJSON(collectionPlan{PrivateID: c.ID, SelectionPattern: selection, TargetLibraryID: libraryID}), Fingerprint: collectionDigest("bt-candidate\x00" + c.SourceID + "\x00" + private.Identity + "\x00" + contentType), CreateLibrary: createLibrary})
+	plan := collectionPlan{PrivateID: c.ID, SelectionPattern: selection, TargetLibraryID: libraryID}
+	if len(subscriptions) > 0 && subscriptions[0].Mode == "automatic" {
+		plan.EpisodePattern = subscriptions[0].Rule.EpisodePattern
+		plan.EpisodeKey = collectionEpisodeKey(plan.EpisodePattern, c.Title)
+		plan.TargetPreferenceRequest = "subscription-" + subscriptions[0].ID + "-" + strconv.FormatInt(subscriptions[0].Revision, 10)
+	}
+	t, err := a.insertCollectionTask(ctx, collectionTaskRecord{CollectionTask: CollectionTask{ID: id, RequestID: request, SourceID: s.ID, CandidateID: c.ID, Kind: "bt", Title: c.Title, ContentType: contentType, LibraryID: libraryID}, Plan: collectionJSON(plan), Fingerprint: collectionDigest("bt-candidate\x00" + c.SourceID + "\x00" + private.Identity + "\x00" + contentType), CreateLibrary: createLibrary})
 	if err != nil {
 		return t, err
 	}
@@ -342,7 +361,7 @@ func (a *App) runCollectionBT(ctx context.Context, t collectionTaskRecord) {
 	var plan collectionPlan
 	_ = json.Unmarshal([]byte(t.Plan), &plan)
 	if d.State == "awaiting_selection" && plan.SelectionPattern != "" {
-		if err = a.selectCollectionBT(ctx, d, plan.SelectionPattern); err != nil {
+		if err = a.selectCollectionBT(ctx, d, plan); err != nil {
 			plan.SelectionPattern = ""
 			t.Plan = collectionJSON(plan)
 			t.Message = "自动选择存在歧义，请前往下载中心确认真实文件清单"
@@ -396,8 +415,8 @@ func (a *App) runCollectionBT(ctx context.Context, t collectionTaskRecord) {
 }
 
 // selectCollectionBT 仅在真实清单版本内选择唯一正则匹配媒体，歧义保留人工确认。
-func (a *App) selectCollectionBT(ctx context.Context, d downloadRecord, pattern string) error {
-	expression, err := regexp.Compile(pattern)
+func (a *App) selectCollectionBT(ctx context.Context, d downloadRecord, plan collectionPlan) error {
+	expression, err := regexp.Compile(plan.SelectionPattern)
 	if err != nil {
 		return err
 	}
@@ -423,6 +442,10 @@ func (a *App) selectCollectionBT(ctx context.Context, d downloadRecord, pattern 
 	}
 	if len(matches) != 1 {
 		return fmt.Errorf("文件匹配并不唯一")
+	}
+	// 自动规则的标题与实际文件必须指向同一确定单集，目录或季包名不能替代文件身份。
+	if plan.EpisodePattern != "" && (plan.EpisodeKey == "" || collectionEpisodeKey(plan.EpisodePattern, filepath.Base(matches[0].Path)) != plan.EpisodeKey) {
+		return fmt.Errorf("实际文件季集与候选题名不一致或并非确定单集")
 	}
 	tx, err := a.db.BeginTx(ctx, nil)
 	if err != nil {

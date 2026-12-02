@@ -10,7 +10,7 @@ import (
 )
 
 // collectionMultiEpisode 识别常见多集与范围标记，不能误当作一个确定单集。
-var collectionMultiEpisode = regexp.MustCompile(`(?i)(e\d+\s*[-~+&,]?\s*e\d+|s\d+e\d+\s*[-~+]\s*\d+|\d+x\d+\s*[-~+]\s*\d+|第\d+\s*[-~至]\s*\d+集)`)
+var collectionMultiEpisode = regexp.MustCompile(`(?i)(e\d+\s*[-~+&,/]?\s*e\d+|s\d+e\d+\s*[-~+&,/]\s*\d+|\d+x\d+\s*[-~+&,/]\s*\d+|第\d+\s*[-~至、,&/+]\s*\d+集)`)
 
 // collectionRuleMatch 对关键词、排除、画质和大小执行明确的确定性匹配。
 func collectionRuleMatch(rule CollectionRule, c CollectionCandidate) (bool, string) {
@@ -110,6 +110,41 @@ func (a *App) collectionTakenEpisodes(ctx context.Context, s CollectionSubscript
 	}
 }
 
+// collectionSubscriptionReason 为试运行和实际评估共用确定性原因，不把关键词命中说成已下载。
+func collectionSubscriptionReason(s CollectionSubscription, c CollectionCandidate, releases int, taken bool, matchingRules int) (bool, string) {
+	if c.TaskID != "" {
+		return false, "该候选已接受获取，请查看关联任务；试运行不会重复派发"
+	}
+	if c.Decision == "baseline" {
+		return false, "首次历史基线，仅展示命中，不会自动补抓；需要时请人工确认"
+	}
+	if c.Decision == "ignored" {
+		return false, "该候选已忽略，不会自动获取"
+	}
+	if c.Decision != "review" {
+		return false, "候选不在待确认状态，请查看其当前处理结果"
+	}
+	status := ""
+	if !s.Enabled {
+		status = "；当前订阅已停用，不会自动获取"
+	} else if s.Mode != "automatic" {
+		status = "；当前为人工确认模式"
+	}
+	if collectionEpisodeKey(s.Rule.EpisodePattern, c.Title) == "" {
+		return false, "季集不确定或包含多集、范围、季包，等待人工确认" + status
+	}
+	if taken {
+		return false, "同一季集已有获取历史，不会自动重复获取" + status
+	}
+	if releases != 1 {
+		return false, "同一季集存在多个发行版本，等待人工确认" + status
+	}
+	if matchingRules > 1 {
+		return false, "同时命中多个自动订阅规则，等待人工确认" + status
+	}
+	return s.Enabled && s.Mode == "automatic" && matchingRules == 1, "题名为确定单集且发行唯一；获取后仍须核对唯一媒体文件及季集一致性" + status
+}
+
 // evaluateCollectionSubscription 默认保留待确认，仅对唯一季集和唯一规则授权自动登记。
 func (a *App) evaluateCollectionSubscription(ctx context.Context, s CollectionSubscription) error {
 	if !s.Enabled {
@@ -129,7 +164,10 @@ func (a *App) evaluateCollectionSubscription(ctx context.Context, s CollectionSu
 	if err != nil {
 		return err
 	}
-	otherRules, _ := a.collectionSubscriptions(ctx)
+	otherRules, err := a.collectionSubscriptions(ctx)
+	if err != nil {
+		return err
+	}
 	for _, candidate := range candidates {
 		if candidate.TaskID != "" {
 			if match, _ := collectionRuleMatch(s.Rule, candidate); match {
@@ -155,7 +193,6 @@ func (a *App) evaluateCollectionSubscription(ctx context.Context, s CollectionSu
 			return ctx.Err()
 		}
 		key := collectionEpisodeKey(s.Rule.EpisodePattern, c.Title)
-		reason := "命中订阅，等待人工确认"
 		matchingRules := 0
 		for _, other := range otherRules {
 			if other.SourceID == s.SourceID && other.Enabled && other.Mode == "automatic" {
@@ -164,10 +201,7 @@ func (a *App) evaluateCollectionSubscription(ctx context.Context, s CollectionSu
 				}
 			}
 		}
-		automatic := s.Mode == "automatic" && key != "" && episodes[key] == 1 && !taken[key] && matchingRules == 1
-		if s.Mode == "automatic" && !automatic {
-			reason = "作品或季集不明确、存在多个发行或绝对集数未映射，等待确认"
-		}
+		automatic, reason := collectionSubscriptionReason(s, c, episodes[key], taken[key], matchingRules)
 		if automatic {
 			request, e := newDownloadUUID()
 			if e != nil {

@@ -174,6 +174,10 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 		"SELECT id,body FROM collection_sources LIMIT 0",
 		"SELECT id,source_id,state FROM collection_tasks LIMIT 0",
 		"SELECT id,source_id,state FROM collection_external_actions LIMIT 0",
+		"SELECT user_id,source_key,mode,content_type,body,root_signature,last_request_id FROM acquisition_target_preferences LIMIT 0",
+		"SELECT id,entity_kind,entity_id,cause_code,fact_hash,state,body FROM attention_items LIMIT 0",
+		"SELECT id,source_id,revision,body,root_signature,directory,baseline_complete FROM collection_import_mappings LIMIT 0",
+		"SELECT mapping_id,unit_path,manifest_digest,files,first_seen_at,last_seen_at,stable_since,request_id,task_id,state,last_error FROM collection_import_observations LIMIT 0",
 		"SELECT id,revision,enabled,hour_utc,minute_utc,keep_count,max_bytes,schedule_revision,effective_from_ms,schedule_cursor_ms,next_run_ms,updated_at_ms FROM backup_policy LIMIT 0",
 		"SELECT id,store_id,root_bound,request_clock_high_water_ms,history_truncated_count,last_good_file_id,last_success_json,last_failure_json,retention_authorizer_file_id,retention_authorized_keep_count,retention_authorized_max_bytes FROM backup_store LIMIT 0",
 		"SELECT seq,id,request_id,trigger,schedule_key,slot_ms,schedule_revision,policy_revision,keep_count,max_bytes,state,cancel_requested_at_ms,created_at_ms,updated_at_ms,started_at_ms,finished_at_ms,file_id,error_code,message,skipped_slots,admission_deadline_ms FROM backup_runs LIMIT 0",
@@ -192,10 +196,13 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 		}
 	}
 	var tables int
-	if err = conn.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('users','sessions','libraries','items','user_items','progress','jobs','downloads','collection_sources','collection_tasks','collection_external_actions','backup_policy','backup_store','backup_runs','backup_files','backup_request_keys','library_grants')").Scan(&tables); err != nil || tables != 17 {
+	if err = conn.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('users','sessions','libraries','items','user_items','progress','jobs','downloads','collection_sources','collection_tasks','collection_external_actions','backup_policy','backup_store','backup_runs','backup_files','backup_request_keys','library_grants','acquisition_target_preferences','attention_items','collection_import_mappings','collection_import_observations')").Scan(&tables); err != nil || tables != 21 {
 		return 0, errors.New("备份核心表结构不受支持")
 	}
 	if err = checkSnapshotBackupStructure(ctx, conn); err != nil {
+		return 0, err
+	}
+	if err = checkSnapshotAutomationStructure(ctx, conn); err != nil {
 		return 0, err
 	}
 	if err = checkSnapshotIntegrity(ctx, conn); err != nil {

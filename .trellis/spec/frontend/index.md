@@ -16,6 +16,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 4. For the JMComic search/download dialog and its source form, also read [JMComic plugin contract](../backend/jmcomic-contract.md); preserve stable submission IDs and metadata invalidation.
 5. For UAV video search/download, also read [UAV plugin contract](../backend/uav-contract.md) and [UAV access contract](../backend/uav-access-contract.md); preserve single-episode IDs, expiring metadata, secret cleanup, response generations and stable submission UUIDs across access/mirror/provider/quality/URL selections.
 6. For family accounts, grants, member navigation or account switching, also read [Family sharing contract](../backend/family-sharing-contract.md); verify server ACL as well as UI admission, per-account async generations and shared-Cookie binding.
+7. For capabilities, remembered targets, attention, subscription templates or completed-directory mappings, read [Automation contract](../backend/automation-contract.md) and [Capability settings](../backend/capability-settings-contract.md). Preserve frozen submission identities, write-only secrets and actual runtime/import facts.
 
 ## Quality Check
 
@@ -28,6 +29,7 @@ Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/re
 | Guide | Description | Status |
 |-------|-------------|--------|
 | [Application contract](./app-contract.md) | Actual state, API, readers, safety, responsive interaction | Implemented |
+| [Automation contract](../backend/automation-contract.md) | Capabilities, target preferences, attention, templates and completed-directory import | Implemented locally; target pending |
 | [Directory Structure](./directory-structure.md) | Module organization and file layout | To fill |
 | [Component Guidelines](./component-guidelines.md) | Component patterns, props, composition | To fill |
 | [Hook Guidelines](./hook-guidelines.md) | Custom hooks, data fetching patterns | To fill |

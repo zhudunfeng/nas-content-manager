@@ -14,7 +14,7 @@ import (
 )
 
 // currentDatabaseSchemaVersion 是当前启动器和独立快照检查器共同支持的数据库头版本。
-const currentDatabaseSchemaVersion = 7
+const currentDatabaseSchemaVersion = 8
 
 // openDatabase 打开本地 SQLite，依次应用版本化迁移并恢复中断任务。
 func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
@@ -180,6 +180,13 @@ func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
 			return nil, fmt.Errorf("升级家庭共享数据库失败: %w", err)
 		}
 		slog.Info("家庭共享数据库升级完成，既有个人状态保持原账号归属", "schemaVersion", 7)
+	}
+	if version < 8 {
+		if err = migrateAutomationSchema(ctx, db); err != nil {
+			db.Close()
+			return nil, fmt.Errorf("升级内容自动化数据库失败: %w", err)
+		}
+		slog.Info("内容自动化数据库升级完成，已有目标和任务保持不变", "schemaVersion", 8)
 	}
 	// 写请求在进程中断后只能读取对账，绝不再次自动提交。
 	_, err = db.ExecContext(ctx, "UPDATE collection_external_actions SET state='uncertain',message='应用已重启，外部提交结果待核对',updated_at=? WHERE state='dispatching'", now())

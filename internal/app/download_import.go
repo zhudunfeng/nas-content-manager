@@ -172,10 +172,22 @@ func downloadImportTargets(d downloadRecord, files []DownloadFile) map[string]in
 func (m *downloadManager) ensureDownloadLibrary(ctx context.Context, d downloadRecord) (int64, error) {
 	expected := filepath.Join(d.LocalRoot, "complete", d.ContentType)
 	if d.LibraryID != nil {
+		tx, err := m.app.db.BeginTx(ctx, nil)
+		if err != nil {
+			return 0, err
+		}
+		defer tx.Rollback()
 		var kind, registered string
-		err := m.app.db.QueryRowContext(ctx, "SELECT type,path FROM libraries WHERE id=?", *d.LibraryID).Scan(&kind, &registered)
+		err = tx.QueryRowContext(ctx, "SELECT type,path FROM libraries WHERE id=?", *d.LibraryID).Scan(&kind, &registered)
 		if err != nil || kind != d.ContentType || downloadPathKey(registered) != downloadPathKey(expected) {
 			return 0, fmt.Errorf("目标下载媒体库已删除或改变，请重新登记相同类型与目录后重试入库")
+		}
+		// 首次授权也可能复用已经存在的受管库；原请求偏好必须同步落到真实编号。
+		if err = bindDownloadTargetPreferences(ctx, tx, d, *d.LibraryID); err != nil {
+			return 0, err
+		}
+		if err = tx.Commit(); err != nil {
+			return 0, err
 		}
 		return *d.LibraryID, nil
 	}
@@ -207,6 +219,9 @@ func (m *downloadManager) ensureDownloadLibrary(ctx context.Context, d downloadR
 	count, _ := result.RowsAffected()
 	if count != 1 {
 		return 0, fmt.Errorf("目标媒体库绑定已更新，请稍后重试")
+	}
+	if err = bindDownloadTargetPreferences(ctx, tx, d, id); err != nil {
+		return 0, err
 	}
 	if err = tx.Commit(); err != nil {
 		return 0, err

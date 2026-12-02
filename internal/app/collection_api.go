@@ -399,6 +399,13 @@ func (a *App) collectionSaveSubscription(w http.ResponseWriter, r *http.Request)
 		fail(w, 400, "订阅必须关联 RSS 来源")
 		return
 	}
+	target := targetPreferenceInput{SourceID: input.SourceID, Mode: "bt", ContentType: input.ContentType, CreateLibrary: input.CreateLibrary, LibraryID: input.LibraryID}
+	if input.LibraryID > 0 || input.CreateLibrary || input.Mode == "automatic" {
+		if err = a.validateAcquisitionTarget(r.Context(), target, filepath.Join(a.config.Downloads.Root, "complete", input.ContentType)); err != nil {
+			collectionFail(w, err)
+			return
+		}
+	}
 	a.collections.mu.Lock()
 	defer a.collections.mu.Unlock()
 	id := r.PathValue("id")
@@ -446,6 +453,9 @@ func (a *App) collectionSaveSubscription(w http.ResponseWriter, r *http.Request)
 		collectionFail(w, err)
 		return
 	}
+	if input.LibraryID > 0 || input.CreateLibrary {
+		a.rememberAcceptedTarget(r.Context(), currentUser(r).ID, target, "subscription-"+id+"-"+strconv.FormatInt(revision, 10), filepath.Join(a.config.Downloads.Root, "complete", input.ContentType))
+	}
 	respond(w, status, map[string]any{"subscription": s})
 }
 
@@ -475,10 +485,49 @@ func (a *App) collectionPreviewSubscription(w http.ResponseWriter, r *http.Reque
 		collectionFail(w, err)
 		return
 	}
+	taken, err := a.collectionTakenEpisodes(r.Context(), s)
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	rules, err := a.collectionSubscriptions(r.Context())
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	source, err := a.collectionSourceByID(r.Context(), s.SourceID)
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	episodes := map[string]int{}
+	for _, c := range candidates {
+		if matched, _ := collectionRuleMatch(s.Rule, c); matched {
+			key := collectionEpisodeKey(s.Rule.EpisodePattern, c.Title)
+			if c.TaskID != "" && key != "" {
+				taken[key] = true
+			}
+			if c.Decision == "review" && c.TaskID == "" && key != "" {
+				episodes[key]++
+			}
+		}
+	}
 	out := []CollectionCandidate{}
 	for _, c := range candidates {
-		if matched, reason := collectionRuleMatch(s.Rule, c); matched {
-			c.Reason = reason
+		if matched, _ := collectionRuleMatch(s.Rule, c); matched {
+			matchingRules := 0
+			for _, other := range rules {
+				if other.SourceID == s.SourceID && other.Enabled && other.Mode == "automatic" {
+					if match, _ := collectionRuleMatch(other.Rule, c); match {
+						matchingRules++
+					}
+				}
+			}
+			key := collectionEpisodeKey(s.Rule.EpisodePattern, c.Title)
+			_, c.Reason = collectionSubscriptionReason(s, c, episodes[key], taken[key], matchingRules)
+			if !source.Enabled {
+				c.Reason += "；来源已停用，不会自动获取"
+			}
 			out = append(out, c)
 		}
 	}

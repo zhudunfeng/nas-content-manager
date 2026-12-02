@@ -33,7 +33,13 @@ interface RulePreview {
   /** 已匹配的数量。 */ matched: number
   /** 有界候选快照。 */ candidates: CollectionCandidate[]
 }
-const emit = defineEmits<{ 'open-item': [item: Item]; 'open-downloads': [id?: string] }>()
+/** 需要处理入口携带持久实体编号，页面只做读取和定位。 */
+interface Props {
+  /** 需要查看的收集任务。 */ initialTaskId?: string
+  /** 需要查看的来源。 */ initialSourceId?: string
+}
+const props = defineProps<Props>()
+const emit = defineEmits<{ 'open-item': [item: Item]; 'open-downloads': [id?: string]; 'opened-target': [] }>()
 /** 仅在前台按完成后调度，正常轮询间隔六秒。 */
 const pollingMilliseconds: number = 6000
 /** 查询失败时减速，保留手动重试。 */
@@ -136,6 +142,14 @@ async function refresh(silent: boolean = false): Promise<void> {
     } else if (!isAbort(taskResult.reason)) errors.value.tasks = errorMessage(taskResult.reason)
     if (libraryResult.status === 'fulfilled') { libraries.value = libraryResult.value.libraries; errors.value.libraries = '' }
     else if (!isAbort(libraryResult.reason)) errors.value.libraries = errorMessage(libraryResult.reason)
+    if (props.initialSourceId && sourceResult.status === 'fulfilled' && !modalActive.value) {
+      tab.value = 'sources'
+      const source: CollectionSource | undefined = sources.value.find((entry: CollectionSource): boolean => entry.id === props.initialSourceId)
+      if (source) { if (source.kind === 'external') externalSource.value = source; else openSource(source) }
+      else actionError.value = '该来源已不可用，请查看当前来源列表。'
+      emit('opened-target')
+    }
+    if (props.initialTaskId && !modalActive.value) { tab.value = 'tasks'; void openTaskId(props.initialTaskId); emit('opened-target') }
   } finally { if (controller === request) { controller = null; loading.value = false; schedule() } }
 }
 /** 筛选或操作变动时取消过时请求，并只接受新快照。 */
@@ -174,7 +188,14 @@ async function editExternal(): Promise<void> {
 /** 打开订阅表单。 */
 function openSubscription(subscription: CollectionSubscription | null = null): void { if (busyId.value || modalActive.value) return; editingSubscription.value = subscription; subscriptionDialog.value = true }
 /** 保存规则后回到列表，建议明确试运行。 */
-function subscriptionSaved(): void { subscriptionDialog.value = false; editingSubscription.value = null; feedback.value = '规则已保存，可以试运行查看命中原因。'; restart(true) }
+async function subscriptionSaved(subscription: CollectionSubscription, preview: boolean = false): Promise<void> {
+  subscriptionDialog.value = false
+  editingSubscription.value = null
+  feedback.value = '规则已保存，可以试运行查看命中原因。'
+  tab.value = 'subscriptions'
+  restart(true)
+  if (preview) { await nextTick(); if (!disposed) await previewSubscription(subscription) }
+}
 /** 打开固定来源或指定类型的逐项预览。 */
 function openPreview(source: CollectionSource | null = null, kind: CollectionKind = 'web'): void { if (source?.kind === 'jmcomic' || kind === 'jmcomic') { openJMComic(source); return }; if (source?.kind === 'uav' || kind === 'uav') { openUAV(source); return }; if (busyId.value || modalActive.value) return; previewSourceId.value = source?.id || ''; previewKind.value = source?.kind || kind; previewDialog.value = true }
 /** 已有漫画来源直接打开搜索；首次使用先完成来源配置。 */
@@ -279,6 +300,7 @@ async function openDownload(id: string): Promise<void> { selectedTask.value = nu
 watch([candidatePage, taskPage], (): void => { restart() })
 watch(candidateSource, (): void => { candidatePage.value = 1; restart() })
 watch(taskState, (): void => { taskPage.value = 1; restart() })
+watch((): [string | undefined, string | undefined] => [props.initialTaskId, props.initialSourceId], (): void => { if (props.initialTaskId || props.initialSourceId) restart(true) })
 onMounted((): void => { document.addEventListener('visibilitychange', visibilityChanged); void refresh() })
 onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controller?.abort(); for (const request of actionControllers) request.abort(); document.removeEventListener('visibilitychange', visibilityChanged) })
 </script>

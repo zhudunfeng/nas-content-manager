@@ -48,7 +48,7 @@ func offlineDatabaseURI(path string) (string, error) {
 
 // supportsOfflineAccountSchema 显式限定已核对账号写入前提的迁移版本，不随最新头自动扩大。
 func supportsOfflineAccountSchema(version int64) bool {
-	return version == 5 || version == 6 || version == 7
+	return version == 5 || version == 6 || version == 7 || version == 8
 }
 
 // openOfflineAccountDatabase 只打开现有 schema5、6或7，不执行迁移、任务恢复或缓存处理。
@@ -137,7 +137,7 @@ func validateOfflineAccountStructure(ctx context.Context, tx *sql.Tx) error {
 		"users":    {"id:INTEGER:0:1", "username:TEXT:1:0", "password_hash:TEXT:1:0", "auth_revision:INTEGER:1:0"},
 		"sessions": {"token_hash:TEXT:0:1", "user_id:INTEGER:1:0", "expires_at:TEXT:1:0", "session_id:TEXT:1:0", "created_at:TEXT:0:0", "client_browser:TEXT:1:0", "client_os:TEXT:1:0", "auth_revision:INTEGER:1:0"},
 	}
-	if version == 7 {
+	if version == 7 || version == 8 {
 		columns["users"] = append(columns["users"], "role:TEXT:1:0", "disabled:INTEGER:1:0")
 	}
 	for table, expected := range columns {
@@ -218,7 +218,7 @@ func readOfflineAccount(ctx context.Context, tx *sql.Tx) (accountSnapshot, error
 		return account, err
 	}
 	query := "SELECT id,username,password_hash,auth_revision,typeof(id),typeof(username),typeof(password_hash),typeof(auth_revision) FROM users"
-	if version == 7 {
+	if version == 7 || version == 8 {
 		// 离线命令的既有目标固定为 ID1，新增成员不应改变重置对象或导致误删其他会话。
 		query += " WHERE id=1"
 	}
@@ -248,7 +248,7 @@ func readOfflineAccount(ctx context.Context, tx *sql.Tx) (accountSnapshot, error
 		return account, err
 	}
 	account.user.Role = "admin"
-	if version == 7 {
+	if version == 7 || version == 8 {
 		var disabled int
 		var roleType, disabledType string
 		if err = tx.QueryRowContext(ctx, "SELECT role,disabled,typeof(role),typeof(disabled) FROM users WHERE id=1").Scan(&account.user.Role, &disabled, &roleType, &disabledType); err != nil {

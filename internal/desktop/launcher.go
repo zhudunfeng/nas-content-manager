@@ -48,6 +48,10 @@ type desktopCommand struct {
 // controller 串行管理共享核心，保证旧数据库句柄退出后才启动新实例。
 type controller struct {
 	mu                       sync.RWMutex                  // 状态和配置快照锁。
+	capabilityMu             sync.Mutex                    // 序列化私密能力配置和幂等收据，不跨HTTP等待。
+	capabilitySaved          desktopCapabilityConfig       // 最近保存的完整期望快照。
+	capabilityActive         desktopCapabilityConfig       // 当前启动实际载入的不可变配置。
+	capabilityRestartQueued  bool                          // 明确应用操作是否已进入唯一生命周期队列。
 	config                   Config                        // 已保存的当前启动配置。
 	profile                  string                        // 当前模式的本机配置根。
 	options                  Options                       // 本次交互与诊断参数。
@@ -441,7 +445,19 @@ func (c *controller) start(ctx context.Context) error {
 	if cfg.Mode == "docker" {
 		return c.startDocker(ctx, cfg)
 	}
-	btValues, err := loadNativeBTValues(c.profile, c.environment.get)
+	if err := c.loadCapabilityActivation(); err != nil {
+		return err
+	}
+	if mode := c.capabilityGet("NAS_DESKTOP_COLLECTION_MODE"); mode != "" {
+		cfg.CollectionMode = mode
+	}
+	if c.options.CollectionMode != "" {
+		cfg.CollectionMode = c.options.CollectionMode
+	}
+	c.mu.Lock()
+	c.config.CollectionMode = cfg.CollectionMode
+	c.mu.Unlock()
+	btValues, err := loadNativeBTValues(c.profile, c.capabilityGet)
 	if err != nil {
 		return err
 	}
@@ -455,7 +471,16 @@ func (c *controller) start(ctx context.Context) error {
 	for key, value := range btValues {
 		values[key] = value
 	}
-	if root := btValues["NAS_DOWNLOAD_ROOT"]; root != "" {
+	c.capabilityMu.Lock()
+	capabilityValues := c.capabilityRuntimeValues(c.capabilityActive)
+	c.capabilityMu.Unlock()
+	for key, value := range capabilityValues {
+		if override, present := c.environment.lookup(key); present {
+			value = override
+		}
+		values[key] = value
+	}
+	if root := values["NAS_DOWNLOAD_ROOT"]; root != "" {
 		// root 是本机明确的下载授权；仅追加 complete，staging 仍由原发布门禁隔离。
 		roots := append(append([]string(nil), cfg.MediaRoots...), filepath.Join(root, "complete"))
 		values["NAS_MEDIA_ROOTS"] = mediaRootList(roots)
@@ -467,7 +492,7 @@ func (c *controller) start(ctx context.Context) error {
 		if value, ok := values[key]; ok {
 			return value
 		}
-		return c.environment.get(key)
+		return c.capabilityGet(key)
 	})
 	if err != nil {
 		_ = listener.Close()
@@ -492,7 +517,7 @@ func (c *controller) start(ctx context.Context) error {
 	done := c.serviceDone
 	ready := make(chan string, 1)
 	go func() {
-		done <- app.RunWithOptions(serviceCtx, core, c.logger, app.RunOptions{Listener: listener, Ready: func(address string) {
+		done <- app.RunWithOptions(serviceCtx, core, c.logger, app.RunOptions{Listener: listener, CapabilityHost: c, Ready: func(address string) {
 			select {
 			case ready <- address:
 			default:

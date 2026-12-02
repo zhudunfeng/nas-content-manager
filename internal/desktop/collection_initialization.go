@@ -290,7 +290,7 @@ func (c *controller) initializeCollectionDependency(ctx context.Context, task *c
 		result.jmcomic, result.err = jmcomicbootstrap.Initialize(ctx, root, func(progress jmcomicbootstrap.Progress) {
 			report(uavbootstrap.Progress{Stage: progress.Stage, DownloadedBytes: progress.DownloadedBytes, TotalBytes: progress.TotalBytes})
 		}, func(probeCtx context.Context, paths jmcomicbootstrap.Paths) error {
-			environment, _, err := collectionEnvironmentWithLookup(programDir, root, c.environment.lookup)
+			environment, _, err := collectionEnvironmentWithLookup(programDir, root, c.capabilityLookup)
 			if err != nil {
 				return err
 			}
@@ -298,7 +298,7 @@ func (c *controller) initializeCollectionDependency(ctx context.Context, task *c
 		})
 	case "uav":
 		result.uav, result.err = uavbootstrap.Initialize(ctx, root, report, func(probeCtx context.Context, paths uavbootstrap.Paths) error {
-			environment, _, err := collectionEnvironmentWithLookup(programDir, root, c.environment.lookup)
+			environment, _, err := collectionEnvironmentWithLookup(programDir, root, c.capabilityLookup)
 			if err != nil {
 				return err
 			}

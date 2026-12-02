@@ -30,6 +30,8 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 18. For native Windows UAV runtime, multi-plugin desktop capabilities, fixed downloader materials or release schema 3, read [Windows UAV contract](./uav-windows-contract.md).
 19. For native Windows BT connections, profile configuration, BOM or cross-platform engine paths, read [Windows BT contract](./bt-windows-contract.md).
 20. For family accounts, roles, library grants, media authorization, schema7 or account switching, read [Family sharing contract](./family-sharing-contract.md).
+21. For unified capability settings, private desktop preferences, save/apply activation or configuration source display, read [Capability settings contract](./capability-settings-contract.md).
+22. For target preferences, attention, subscription templates, schema8 or completed-directory observations, read [Automation contract](./automation-contract.md).
 
 ## Quality Check
 
@@ -53,11 +55,13 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [UAV access contract](./uav-access-contract.md) | Private browser sessions, strict mirror/provider/quality choices and20 URL-only adapters | Implemented locally; live/target pending |
 | [Windows UAV contract](./uav-windows-contract.md) | Private video runtime provenance, shared desktop worker, downloader materials and release schema 3 | Implemented locally; target pending |
 | [Windows BT contract](./bt-windows-contract.md) | Native external qB/Torznab profile, Windows engine-path equivalence and persistent private references | Implemented locally; real peers/target pending |
+| [Capability settings contract](./capability-settings-contract.md) | Administrator capability settings, typed desktop host, private revisioned persistence and explicit lifecycle activation | Implemented locally; target pending |
+| [Automation contract](./automation-contract.md) | Schema8, durable target preferences, attention projection, templates and completed-directory import | Implemented locally; target pending |
 | [External collection contract](./external-collection-contract.md) | Schema v4, typed external automation, durable intents and MoviePilot workflows | Implemented |
 | [Component deployment contract](./collection-component-contract.md) | Fixed Docker components, private volume ownership, persistent deployment and desktop v3 | Implemented |
 | [Regression baseline contract](./baseline-contract.md) | Isolated verifier orchestration, truthful evidence and target acceptance boundaries | Implemented |
 | [Family sharing contract](./family-sharing-contract.md) | Schema7, admin/viewer, library ACL, isolated state and browser account binding | Implemented locally; target pending |
-| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5/6/7 | Implemented locally; target pending |
+| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5/6/7/8 | Implemented locally; target pending |
 | [Database snapshot contract](./backup-contract.md) | Shared temporary lease, read-only SQLite verification, bounded cleanup and compatible download | Implemented locally; target pending |
 | [Backup storage contract](./backup-storage-contract.md) | Schema 6 five-table storage, disabled defaults, exact current-head probes and offline compatibility | Implemented locally; target pending |
 | [Backup root and publication contract](./backup-publish-contract.md) | Dedicated root, strict metadata, path/ACL identity and platform publication certainty; package-internal only | Implemented locally; target pending |

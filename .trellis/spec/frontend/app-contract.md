@@ -158,6 +158,8 @@ video.preload = 'metadata'
 
 Use explicit parameter/return types and Chinese doc comments for named functions; comment entity fields and configuration entries. Avoid `any` and type-safety suppression. Do not erase errors with empty catches; cleanup-only catches must explain their narrow purpose.
 
+Optional Boolean props use Vue runtime coercion: omission becomes `false` without an explicit default. When omission must enable behavior, use `withDefaults(defineProps<Props>(), { preferenceEnabled: true })`; a TypeScript `?: boolean` and an `=== false` opt-out check do not preserve `undefined`. `CollectionTargetFields.vue` relies on this default to load suggestions for all ordinary acquisition dialogs, while subscription edits explicitly disable suggestions. Verify actual preference GETs and the applied target in the real dialog, not only the stored API preference.
+
 Password rule example: wrong — `password.length` as a UTF-8 byte count, `\W` as the punctuation rule, or complexity validation on every authentication; correct — `TextEncoder().encode(password).byteLength`, explicit ASCII classes for setup/new-password values, and sending the original current/login password unchanged.
 
 Password reveal: wrong — a default submit button inside a label containing both input and toggle, shared reveal state across fields, or replacing/trimming the bound secret. Correct — a labeled native input in `PasswordInput` with an independent default-hidden state, `type=button` toggle, and unchanged string model.

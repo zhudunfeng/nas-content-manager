@@ -15,6 +15,7 @@ import (
 // desktopEnvironment 保存启动时合并的只读配置；进程变量存在即屏蔽文件中的同名项。
 type desktopEnvironment struct {
 	values       map[string]string // 按 Windows 不区分大小写语义归一后的配置快照。
+	sources      map[string]string // 每个启动参数的真实来源，区分进程与程序同级文件。
 	dotenvLoaded bool              // 是否成功读取程序同级 .env；文件缺失不是错误。
 	dotenvCount  int               // 文件中不同 NAS 配置键数量；日志不记录具体值。
 }
@@ -84,16 +85,19 @@ func readDesktopEnvironment(directory string, entries []string) (desktopEnvironm
 // mergeDesktopEnvironment 按存在性覆盖文件值，显式空值也不回退到 .env。
 func mergeDesktopEnvironment(entries []string, dotenv map[string]string) desktopEnvironment {
 	values := make(map[string]string, len(entries)+len(dotenv))
+	sources := make(map[string]string, len(entries)+len(dotenv))
 	for key, value := range dotenv {
 		values[strings.ToUpper(key)] = value
+		sources[strings.ToUpper(key)] = "dotenv"
 	}
 	for _, entry := range entries {
 		key, value, present := strings.Cut(entry, "=")
 		if present && key != "" {
 			values[strings.ToUpper(key)] = value
+			sources[strings.ToUpper(key)] = "process"
 		}
 	}
-	return desktopEnvironment{values: values}
+	return desktopEnvironment{values: values, sources: sources}
 }
 
 // lookup 返回快照中的值及存在性；未提供快照的内部兼容调用仍使用进程环境。

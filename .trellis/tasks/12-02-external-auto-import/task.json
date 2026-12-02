@@ -1,0 +1,28 @@
+{
+  "id": "external-auto-import",
+  "name": "external-auto-import",
+  "title": "外部成品自动入库",
+  "description": "",
+  "status": "review",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-02",
+  "completedAt": null,
+  "branch": "security",
+  "base_branch": "security",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": "12-02-usability-automation",
+  "relatedFiles": [],
+  "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+  "meta": {
+    "acceptanceEvidence": ".trellis/tasks/12-02-usability-automation/research/final-validation.md"
+  }
+}

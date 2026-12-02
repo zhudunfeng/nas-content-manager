@@ -96,12 +96,22 @@ func (a *App) ensureCollectionLibrary(ctx context.Context, t *collectionTaskReco
 		return Library{}, err
 	}
 	defer tx.Rollback()
-	if _, err = tx.ExecContext(ctx, "INSERT OR IGNORE INTO libraries(name,type,path) VALUES(?,?,?)", "收集 · "+map[string]string{"video": "视频", "music": "音乐", "image": "图片", "comic": "漫画", "novel": "小说"}[t.ContentType], t.ContentType, path); err != nil {
+	id, err := importMappingBoundTarget(ctx, tx, *t)
+	if err != nil {
 		return Library{}, err
 	}
-	var id int64
-	if err = tx.QueryRowContext(ctx, "SELECT id FROM libraries WHERE type=? AND path=?", t.ContentType, path).Scan(&id); err != nil {
-		return Library{}, err
+	if id > 0 {
+		var kind, registered string
+		if tx.QueryRowContext(ctx, "SELECT type,path FROM libraries WHERE id=?", id).Scan(&kind, &registered) != nil || kind != t.ContentType || !within(registered, path) {
+			return Library{}, fmt.Errorf("自动入库已绑定目标被删除或不兼容，请重新确认映射")
+		}
+	} else {
+		if _, err = tx.ExecContext(ctx, "INSERT OR IGNORE INTO libraries(name,type,path) VALUES(?,?,?)", "收集 · "+map[string]string{"video": "视频", "music": "音乐", "image": "图片", "comic": "漫画", "novel": "小说"}[t.ContentType], t.ContentType, path); err != nil {
+			return Library{}, err
+		}
+		if err = tx.QueryRowContext(ctx, "SELECT id FROM libraries WHERE type=? AND path=?", t.ContentType, path).Scan(&id); err != nil {
+			return Library{}, err
+		}
 	}
 	result, err := tx.ExecContext(ctx, "UPDATE collection_tasks SET library_id=?,revision=revision+1,updated_at=? WHERE id=? AND revision=? AND library_id=0", id, now(), t.ID, t.Revision)
 	if err != nil {
@@ -110,6 +120,14 @@ func (a *App) ensureCollectionLibrary(ctx context.Context, t *collectionTaskReco
 	n, _ := result.RowsAffected()
 	if n != 1 {
 		return Library{}, fmt.Errorf("目标库绑定发生冲突")
+	}
+	if err = bindImportMappingLibrary(ctx, tx, *t, id); err != nil {
+		return Library{}, err
+	}
+	boundTask := *t
+	boundTask.LibraryID = id
+	if err = bindRememberedCollectionTarget(ctx, tx, boundTask); err != nil {
+		return Library{}, err
 	}
 	if err = tx.Commit(); err != nil {
 		return Library{}, err

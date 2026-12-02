@@ -49,6 +49,7 @@ const batchText = ref<string>('')
 const rows = ref<BatchRow[]>([])
 const busy = ref<boolean>(false)
 const error = ref<string>('')
+const preferenceLoading = ref<boolean>(false)
 const createLibrary = ref<boolean>(true)
 const libraryId = ref<number>(0)
 const input = ref<TaskInput | null>(null)
@@ -148,7 +149,7 @@ async function loadPreview(): Promise<void> {
 }
 /** 下载与入库沿用原任务协议，未知结果始终复用同一请求。 */
 async function submit(): Promise<void> {
-  if (busy.value || !preview.value || (!input.value && (expired.value || unavailableReason.value || chapterSelectionChanged.value || noChapters.value || preview.value.jmcomic?.overBudget))) return
+  if (busy.value || preferenceLoading.value || !preview.value || (!input.value && (expired.value || unavailableReason.value || chapterSelectionChanged.value || noChapters.value || preview.value.jmcomic?.overBudget))) return
   if (!input.value && !createLibrary.value && !libraryId.value) { error.value = '请选择漫画库或创建独立媒体库。'; return }
   if (!input.value) input.value = { requestId: createRequestId(), previewId: preview.value.id, contentType: 'comic', createLibrary: createLibrary.value, libraryId: createLibrary.value ? 0 : libraryId.value }
   busy.value = true
@@ -211,7 +212,7 @@ function canSubmitRow(row: BatchRow): boolean {
 }
 /** 逐本持久化提交身份，部分失败时只保留未受理条目的原请求重试。 */
 async function submitBatch(): Promise<void> {
-  if (busy.value || !batchSubmittable.value.length) return
+  if (busy.value || preferenceLoading.value || !batchSubmittable.value.length) return
   if (targetMissing.value && batchSubmittable.value.some((row: BatchRow): boolean => !row.input)) { error.value = '请选择漫画库或创建独立媒体库。'; return }
   busy.value = true
   error.value = ''
@@ -330,13 +331,13 @@ onBeforeUnmount((): void => { clearSearch(); controller.abort(); clearInterval(e
         </div>
         <p v-if="rows.length" class="field-hint">创建独立媒体库时每本各建一个库；选择已有漫画库时，本批使用同一目标库。</p>
       </template>
-      <CollectionTargetFields v-if="mode === 'single' ? !!preview : !!rows.length" content-type="comic" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" :disabled="busy || locked" fixed-type fixed-type-hint="漫画插件固定导入漫画库，可在入库后使用现有漫画阅读器。" />
+      <CollectionTargetFields v-if="mode === 'single' ? !!preview : !!rows.length" content-type="comic" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" @preference-loading="preferenceLoading = $event" :preference-source-id="sourceId" preference-mode="acquire" :preference-preview-id="preview?.id" :disabled="busy || locked" fixed-type fixed-type-hint="漫画插件固定导入漫画库，可在入库后使用现有漫画阅读器。" />
       <p v-if="error" class="error-box" role="alert">{{ error }}<span v-if="locked"> 重试会核对原请求；请保留此窗口，避免重复提交。</span></p>
       <p v-if="locked" class="field-hint">提交意图已锁定。关闭会停止本窗口后续提交，已受理任务仍会继续；关闭前请核对结果，也可在收集任务列表查看。</p>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" @click="emit('close')">关闭</button>
-        <button v-if="mode === 'single' && preview" class="primary-button" type="button" :disabled="busy || (!input && (expired || !!unavailableReason || targetMissing || chapterSelectionChanged || noChapters || preview.jmcomic?.overBudget))" @click="submit"><Icon name="download" />{{ busy && input ? '正在提交…' : input ? '重试原请求' : '确认下载并入库' }}</button>
-        <button v-if="mode === 'batch' && batchSubmittable.length" class="primary-button" type="button" :disabled="busy || targetMissing" @click="submitBatch"><Icon name="download" />{{ busy ? '正在逐本提交…' : locked ? `重试未受理条目 ${batchSubmittable.length} 本` : `确认下载 ${batchSubmittable.length} 本` }}</button>
+        <button v-if="mode === 'single' && preview" class="primary-button" type="button" :disabled="busy || preferenceLoading || (!input && (expired || !!unavailableReason || targetMissing || chapterSelectionChanged || noChapters || preview.jmcomic?.overBudget))" @click="submit"><Icon name="download" />{{ busy && input ? '正在提交…' : input ? '重试原请求' : '确认下载并入库' }}</button>
+        <button v-if="mode === 'batch' && batchSubmittable.length" class="primary-button" type="button" :disabled="busy || preferenceLoading || targetMissing" @click="submitBatch"><Icon name="download" />{{ busy ? '正在逐本提交…' : locked ? `重试未受理条目 ${batchSubmittable.length} 本` : `确认下载 ${batchSubmittable.length} 本` }}</button>
       </div>
     </div>
   </DialogShell>

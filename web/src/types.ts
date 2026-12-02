@@ -1,7 +1,7 @@
 /** 内容的五种分类。 */
 export type ContentType = 'video' | 'image' | 'comic' | 'novel' | 'music'
 /** 应用的导航页面。 */
-export type ViewName = 'home' | ContentType | 'favorites' | 'libraries' | 'collection' | 'downloads' | 'jobs' | 'settings'
+export type ViewName = 'home' | ContentType | 'favorites' | 'libraries' | 'collection' | 'downloads' | 'jobs' | 'settings' | 'capabilities' | 'attention' | 'auto-import'
 /** 家庭共享账号角色。 */
 export type UserRole = 'admin' | 'viewer'
 /** 当前登录账号的安全身份。 */

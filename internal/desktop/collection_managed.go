@@ -179,7 +179,7 @@ func (c *controller) startManagedCollection(ctx context.Context, cfg Config) (*m
 	if err != nil {
 		return nil, err
 	}
-	environment, expected, err := collectionEnvironmentWithLookup(programDir, root, c.environment.lookup)
+	environment, expected, err := collectionEnvironmentWithLookup(programDir, root, c.capabilityLookup)
 	if err != nil {
 		return nil, err
 	}

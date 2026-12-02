@@ -1,0 +1,33 @@
+{
+  "id": "usability-automation-plan",
+  "name": "usability-automation-plan",
+  "title": "降低使用门槛与加强自动化方案",
+  "description": "评估首次配置、内容获取、订阅、入库及长期维护的使用负担，形成有证据和分期的自动化方案。",
+  "status": "planning",
+  "dev_type": "docs",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-01",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "security",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-02-usability-automation"
+  ],
+  "parent": null,
+  "relatedFiles": [
+    ".trellis/tasks/12-01-usability-automation-plan/proposal.md",
+    ".trellis/tasks/12-01-usability-automation-plan/research/user-journeys.md",
+    ".trellis/tasks/12-01-usability-automation-plan/research/automation-foundations.md",
+    ".trellis/tasks/12-01-usability-automation-plan/research/comparable-patterns.md"
+  ],
+  "notes": "本轮交付静态评估和候选PRD，保持planning供后续讨论；不表示功能已实施或目标NAS已验收。保留原UAV review任务及.current-task；未修改产品代码、未归档、未提交。",
+  "meta": {}
+}
