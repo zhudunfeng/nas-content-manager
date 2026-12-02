@@ -65,7 +65,7 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
 
 ## 2. 可选新增 Jackett
 
-[`compose.search.jackett.yaml`](../compose.search.jackett.yaml) 使用 LinuxServer 维护的固定版本镜像，支持 amd64／arm64；它不是 Jackett 项目官方镜像。镜像摘要已通过注册表 HTTP 元数据核验，证据见[镜像记录](../.trellis/tasks/11-18-torrent-search/research/jackett-image.json)，**未执行 Docker 构建或启动验收**。
+[`compose.search.jackett.yaml`](../compose.search.jackett.yaml) 使用 LinuxServer 维护的固定版本镜像，支持 amd64／arm64；它不是 Jackett 项目官方镜像。镜像摘要已通过注册表 HTTP 元数据核验，证据见[镜像记录](../.trellis/tasks/archive/2026-11/11-18-torrent-search/research/jackett-image.json)，**未执行 Docker 构建或启动验收**。
 
 1. 根据 `.env.search.example` 设置 `JACKETT_CONFIG_PATH`，预先创建目录，并给 `JACKETT_UID`／`JACKETT_GID` 写权限。
 2. 先仅启动索引服务，避免应用在来源文件尚未填写时启动失败：

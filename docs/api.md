@@ -179,7 +179,7 @@ Connection manifests, passwords, API Keys, upstream addresses, Cookie headers an
 
 ## Multi-source collection
 
-All `/api/collection` routes require the existing session and same-origin mutation protection. Ordinary JSON remains strict and limited to 64 KiB. IDs are opaque UUIDs; edits and task actions carry the current `revision`. Lists return empty arrays for successful empty results, while failures retain an HTTP error. Detailed DTO fields are maintained in [the collection API contract](../.trellis/tasks/11-19-resource-collection-plan/api-contract.md).
+All `/api/collection` routes require the existing session and same-origin mutation protection. Ordinary JSON remains strict and limited to 64 KiB. IDs are opaque UUIDs; edits and task actions carry the current `revision`. Lists return empty arrays for successful empty results, while failures retain an HTTP error. Detailed DTO fields are maintained in [the collection API contract](../.trellis/tasks/archive/2026-11/11-19-resource-collection-plan/api-contract.md).
 
 | Endpoint | Input / result |
 | --- | --- |
@@ -234,7 +234,7 @@ MoviePilot workflow routes below are relative to `/moviepilot`. Replies are `{ch
 | `POST /scrape/preview` | `{revision,fileId,externalId,mediaType}` → read-only validation, no scraping yet |
 | `GET /library` | Fixed `mediaserver_sync` task and observed state |
 
-Workflow actions accept only the matching `selectionId` and, for scraping, mandatory `confirmOverwrite:true`; they reject unrelated raw arguments. Server-side immutable payloads are persisted outside SQLite. Organization rechecks the source file version and configured target policy; scraping covers only one selected supported video file and overwrites metadata/artwork according to MoviePilot. Library refresh synchronizes **MoviePilot's index from configured media servers**; it is not an Emby/Plex disk scan. Exact schemas and protocol boundaries: [external integration contract](../.trellis/tasks/11-20-collection-external-api/api-contract.md).
+Workflow actions accept only the matching `selectionId` and, for scraping, mandatory `confirmOverwrite:true`; they reject unrelated raw arguments. Server-side immutable payloads are persisted outside SQLite. Organization rechecks the source file version and configured target policy; scraping covers only one selected supported video file and overwrites metadata/artwork according to MoviePilot. Library refresh synchronizes **MoviePilot's index from configured media servers**; it is not an Emby/Plex disk scan. Exact schemas and protocol boundaries: [external integration contract](../.trellis/tasks/archive/2026-11/11-20-collection-external-api/api-contract.md).
 
 ### Component Docker deployment
 

@@ -4,7 +4,7 @@ Windows 原生桌面连接已有 qBittorrent 时，按 [Windows BT 使用说明]
 
 下载中心通过 qBittorrent 下载视频、图片、漫画、小说和音乐，完成验证后沿用栖库原有播放器和阅读器。基础部署默认关闭下载；已有媒体目录仍为只读。
 
-**本次未执行 Docker。下列 Docker 命令供你在目标 NAS 手动验证。** 已实测的本机协议版本为 qBittorrent **5.2.4 / WebAPI 2.15.1**；可选官方镜像固定为 `5.2.4-1` 和多架构摘要，不使用 `latest`。Windows 协议探针与镜像清单检查不能代替 Linux 容器运行验证，详见[探针记录](../.trellis/tasks/11-17-bt-download/research/bt-implementation-probes.md)。
+**本次未执行 Docker。下列 Docker 命令供你在目标 NAS 手动验证。** 已实测的本机协议版本为 qBittorrent **5.2.4 / WebAPI 2.15.1**；可选官方镜像固定为 `5.2.4-1` 和多架构摘要，不使用 `latest`。Windows 协议探针与镜像清单检查不能代替 Linux 容器运行验证，详见[探针记录](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-implementation-probes.md)。
 
 ## 1. 准备目录与权限
 
@@ -157,4 +157,4 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
 - 使用有授权且可解码的真实50–100 GiB视频，记录文件系统、NAS CPU／内存、网络、qB版本、样本、持续下载速度、恢复校验、同时播放起播／拖动、峰值内存和磁盘负载。
 - 下载／做种与播放争用磁盘时，先降低独立实例并发和单任务限速；不把稀疏文件Range或本机小样本结果当作NAS性能承诺。
 
-可重复的非Docker验证脚本为 [`scripts/verify_downloads.py`](../scripts/verify_downloads.py)，真实qB本机探针、镜像来源和未覆盖项见[实施探针记录](../.trellis/tasks/11-17-bt-download/research/bt-implementation-probes.md)。完整API见[接口文档](api.md)。
+可重复的非Docker验证脚本为 [`scripts/verify_downloads.py`](../scripts/verify_downloads.py)，真实qB本机探针、镜像来源和未覆盖项见[实施探针记录](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-implementation-probes.md)。完整API见[接口文档](api.md)。

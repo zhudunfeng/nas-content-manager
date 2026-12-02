@@ -1,0 +1,47 @@
+{
+  "id": "family-sharing",
+  "name": "family-sharing",
+  "title": "家庭共享：多用户、只读角色、按库授权与个人状态隔离",
+  "description": "管理员创建家庭账号、只读角色、按库授权及收藏标签进度隔离",
+  "status": "completed",
+  "dev_type": "fullstack",
+  "scope": "family-sharing",
+  "package": null,
+  "priority": "P1",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-11-30",
+  "completedAt": "2026-12-02",
+  "branch": null,
+  "base_branch": "security",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "internal/app/family.go",
+    "internal/app/family_schema.go",
+    "internal/app/family_store.go",
+    "internal/app/sharing_access.go",
+    "web/src/components/FamilySharing.vue",
+    "web/src/session.ts",
+    "scripts/verify_family.py",
+    "scripts/verify_family_browser.py",
+    "docs/accounts.md",
+    "docs/verification.md"
+  ],
+  "notes": "四项家庭共享能力已实现，本机后端554+core44、家庭浏览器80、账号浏览器138通过；具体分项、产物摘要与受控证据边界见research/final-validation.md。临时单测源码已清；实体NAS/Linux/Docker/ARM运行与部署性能待验。未自动提交或归档。",
+  "meta": {
+    "archiveRetrospective": {
+      "date": "2026-12-02",
+      "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+      "preArchiveStatus": "review",
+      "preArchiveParent": null,
+      "preArchiveChildren": [],
+      "summary": ".trellis/tasks/archive/2026-12/11-30-family-sharing/summary.md",
+      "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+    }
+  }
+}

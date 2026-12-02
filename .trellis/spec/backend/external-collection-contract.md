@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to `internal/externalapi`, `internal/app/collection_external_*`, `collection_moviepilot.go`, schema v4 and the external automation UI. Extends the collection contract; original download ownership, publication and exact import coverage remain authoritative. Official protocol evidence is under `.trellis/tasks/11-20-collection-external-api/research/`.
+Applies to `internal/externalapi`, `internal/app/collection_external_*`, `collection_moviepilot.go`, schema v4 and the external automation UI. Extends the collection contract; original download ownership, publication and exact import coverage remain authoritative. Official protocol evidence is under `.trellis/tasks/archive/2026-11/11-20-collection-external-api/research/`.
 
 ## 2. Signatures
 

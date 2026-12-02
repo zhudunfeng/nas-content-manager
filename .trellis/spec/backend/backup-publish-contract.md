@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to `backup_format.go`, `backup_root.go`, `backup_publish.go`, platform `backup_storage_*.go`, `Config.BackupDir` and protection-path configuration. S03.2.2 is **local_complete_target_pending** after implementation, independent writable review and mainline evidence readback. The frozen implementation authority is `.trellis/tasks/11-23-nas-backup-recovery/root-publisher-contract.md`; final findings and evidence are in `research/quality-review-s03-2-2.md` under that task.
+Applies to `backup_format.go`, `backup_root.go`, `backup_publish.go`, platform `backup_storage_*.go`, `Config.BackupDir` and protection-path configuration. S03.2.2 is **local_complete_target_pending** after implementation, independent writable review and mainline evidence readback. The frozen implementation authority is `.trellis/tasks/archive/2026-11/11-23-nas-backup-recovery/root-publisher-contract.md`; final findings and evidence are in `research/quality-review-s03-2-2.md` under that task.
 
 This is a package-internal root/publication capability. It does not add public APIs, an executor, enabled policy, scheduling, persistent download leases, completion transactions or rotation. Normal disabled/unbound startup does not acquire this root or create its lock/marker. The existing synchronous `GET /api/backup` continues using [Database snapshot contract](./backup-contract.md). Schema 6 and ownership constraints follow [Backup storage contract](./backup-storage-contract.md).
 

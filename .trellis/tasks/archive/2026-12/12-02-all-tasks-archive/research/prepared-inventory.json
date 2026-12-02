@@ -1,0 +1,1258 @@
+{
+  "date": "2026-12-02",
+  "tasks": [
+    {
+      "name": "11-27-jmcomic-enable-runtime",
+      "task": {
+        "id": "jmcomic-enable-runtime",
+        "name": "jmcomic-enable-runtime",
+        "title": "jmcomic 启用时自动准备私有运行时",
+        "description": "",
+        "status": "review",
+        "dev_type": "backend",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-11-27",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "main",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [
+          ".env.windows.example",
+          ".gitattributes",
+          ".trellis/spec/backend/cross-platform-contract.md",
+          ".trellis/spec/backend/index.md",
+          ".trellis/spec/backend/jmcomic-windows-contract.md",
+          ".trellis/spec/backend/uav-windows-contract.md",
+          "docs/collection.md",
+          "docs/jmcomic-windows.md",
+          "docs/jmcomic.md",
+          "docs/release.md",
+          "docs/uav-windows.md",
+          "docs/verification.md",
+          "docs/windows.md",
+          "internal/desktop/collection_config.go",
+          "internal/desktop/collection_controller.go",
+          "internal/desktop/collection_initialization.go",
+          "internal/desktop/collection_managed.go",
+          "internal/desktop/launcher.go",
+          "internal/desktop/shell_windows.go",
+          "internal/jmcomicbootstrap/assets/payload.zip",
+          "internal/jmcomicbootstrap/assets/recipe.json",
+          "internal/jmcomicbootstrap/assets/runtime.json",
+          "internal/jmcomicbootstrap/bootstrap.go",
+          "internal/runtimebootstrap/atomic_other.go",
+          "internal/runtimebootstrap/atomic_windows.go",
+          "internal/runtimebootstrap/bootstrap.go",
+          "internal/runtimebootstrap/config.go",
+          "internal/runtimebootstrap/download.go",
+          "internal/runtimebootstrap/materialize.go",
+          "internal/runtimebootstrap/plan.go",
+          "internal/uavbootstrap/assets/payload.zip",
+          "internal/uavbootstrap/assets/recipe.json",
+          "internal/uavbootstrap/assets/runtime.json",
+          "internal/uavbootstrap/bootstrap.go",
+          "scripts/bootstrap_common.py",
+          "scripts/jmcomic_bootstrap.py",
+          "scripts/release.py",
+          "scripts/uav_bootstrap.py",
+          "scripts/verify_jmcomic_bootstrap.py"
+        ],
+        "notes": "实现及本机验收完成，待用户审阅/提交；未提交、未归档。最终程序漫画/双插件自动准备7组、UAV回归7组、环境11项、真实双插件生命周期25项、主桌面/托盘、发布边界131项与最终ZIP24文件校验通过；详见summary.md和research/final-validation.md。干净Windows/真实站点/正式分发人工审查另验。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "2f77e17eca78533e074dac5b587c983667a8f762088d02fe1c975b0285663631"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "6b068813f926015b6e03db7130f328044f9267c3ccb85cbaef6f94c58d067876"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "b0c6e1ceec3652da3f4d0f81bfc8ebe712169b281901d7594a697ac81569180c"
+        },
+        {
+          "path": "research/desktop-implementation.md",
+          "sha256": "dddef7f56e5eca198ef9e379782924e3fe8934c75e4a4ff1252f176e81837f85"
+        },
+        {
+          "path": "research/final-validation.md",
+          "sha256": "da1a203414f4e36f65a36b7a1b3b10a1db98ceb4493950cd96bf343f34c394e6"
+        },
+        {
+          "path": "research/integration-harness.md",
+          "sha256": "fc147056f0ee180c7b0b0aa52d2e2631e1f3191e1c55ce33e6831269eefcd6ed"
+        },
+        {
+          "path": "research/parity-design.md",
+          "sha256": "c2dea434d2833de06ddff6e1ab800f8c1b32ef8c82f043be1a1675454abb9c96"
+        },
+        {
+          "path": "research/quality-review.md",
+          "sha256": "8033974facfff62b97d6782fb5882328451425ba2d0fe679be0310215f5434da"
+        },
+        {
+          "path": "research/runtime-implementation.md",
+          "sha256": "d93669c7db3bde979c78410f24eace557ce8836d5c72e8fe0a7d24b24b313556"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "38a51889c904745421884a0ef89a0f99e6ad2d9c17b46b99b3f35903db21e0db"
+        },
+        {
+          "path": "task.json",
+          "sha256": "51f7887a51e460605e6396afd327f199517384b4831da01aabc2be4ca7c367ea"
+        }
+      ]
+    },
+    {
+      "name": "11-27-windows-uav-auto-init",
+      "task": {
+        "id": "windows-uav-auto-init",
+        "name": "windows-uav-auto-init",
+        "title": "Windows 启用 UAV 自动初始化依赖",
+        "description": "",
+        "status": "review",
+        "dev_type": "backend",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-11-27",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "main",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [
+          "internal/uavbootstrap/bootstrap.go",
+          "internal/uavbootstrap/plan.go",
+          "internal/uavbootstrap/download.go",
+          "internal/uavbootstrap/materialize.go",
+          "internal/uavbootstrap/atomic_windows.go",
+          "internal/uavbootstrap/atomic_other.go",
+          "internal/uavbootstrap/assets/recipe.json",
+          "internal/uavbootstrap/assets/runtime.json",
+          "internal/uavbootstrap/assets/payload.zip",
+          "internal/desktop/uav_initialization.go",
+          "internal/desktop/launcher.go",
+          "internal/desktop/collection_managed.go",
+          "internal/desktop/collection_controller.go",
+          "internal/desktop/collection_config.go",
+          "internal/desktop/shell_windows.go",
+          "scripts/uav_bootstrap.py",
+          "scripts/verify_uav_bootstrap.py",
+          "scripts/verify_desktop_collection.py",
+          "scripts/verify_desktop_env.py",
+          "scripts/release.py",
+          ".gitattributes",
+          ".env.windows.example",
+          "docs/uav-windows.md",
+          "docs/windows.md",
+          "docs/release.md",
+          "docs/verification.md",
+          ".trellis/spec/backend/uav-windows-contract.md",
+          ".trellis/spec/backend/jmcomic-windows-contract.md",
+          ".trellis/spec/backend/cross-platform-contract.md"
+        ],
+        "notes": "实现及本机验收完成，待用户审阅/提交；不归档。最终包真实在线初始化及离线复用7组、环境11项、真实双插件25项、主桌面/托盘、发布边界131项通过，详见research/final-validation.md和summary.md。干净Windows/真实站点/正式分发人工审查另验。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "8d6d369337a0aa0f5eae179011d5020753b6ff7bac6ab8b3f0210bd969617fa6"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "17a2ccae7da4d10bd51eeb58d339709f8e2ffa139bbd116e4266ab7ca3672151"
+        },
+        {
+          "path": "info.md",
+          "sha256": "459a1eb6cc3e5e04c9eb50e79ea38c7a9e97ff0b85916bc737e1a7108ad3ce2a"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "5c819c6624140f08ffcdf25a7984625100c8e4e4e35ed4eb314df5a6954a9f5d"
+        },
+        {
+          "path": "research/desktop-implementation.md",
+          "sha256": "fd7c55e2070f384f442c82ea050fc88dcdd1256794f83787dd22da1a4dde835c"
+        },
+        {
+          "path": "research/desktop-integration.md",
+          "sha256": "0da8b657a06188bd28968d7a31f2e388cc94e8c0902d1f4576a92c9c97c62aeb"
+        },
+        {
+          "path": "research/final-validation.md",
+          "sha256": "42c3af9bc001f2bde557ff37aa8903313cde88bbf93bff3ee46c08b022033ac9"
+        },
+        {
+          "path": "research/native-path-analysis.md",
+          "sha256": "186f8695726619516f14ee8a49b1d8b943ff776df06391116a780aa7dab26612"
+        },
+        {
+          "path": "research/quality-review.md",
+          "sha256": "1bf8718d0e0162d3afef4e5199e090828fcd8b841100f834506a23a83ce237a7"
+        },
+        {
+          "path": "research/runtime-acquisition.md",
+          "sha256": "4ec96259591c11975f522ec3ce81d0a96f96a2d49e5513933cacbf7bda52b0b6"
+        },
+        {
+          "path": "research/runtime-implementation.md",
+          "sha256": "0b3ea296711d5f8d903b6b9865ae1efead76fe7302bf9e851e88db2cc242a6e0"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "842df5b5581e81a129770dbe18006f9b44594b4c86886b663a3b8d206da49a10"
+        },
+        {
+          "path": "task.json",
+          "sha256": "c694328fa2e4d0fb83c236a703214255ef0404b6769039124d7ae21b39974b53"
+        }
+      ]
+    },
+    {
+      "name": "11-30-family-sharing",
+      "task": {
+        "id": "family-sharing",
+        "name": "family-sharing",
+        "title": "家庭共享：多用户、只读角色、按库授权与个人状态隔离",
+        "description": "管理员创建家庭账号、只读角色、按库授权及收藏标签进度隔离",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": "family-sharing",
+        "package": null,
+        "priority": "P1",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-11-30",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [
+          "internal/app/family.go",
+          "internal/app/family_schema.go",
+          "internal/app/family_store.go",
+          "internal/app/sharing_access.go",
+          "web/src/components/FamilySharing.vue",
+          "web/src/session.ts",
+          "scripts/verify_family.py",
+          "scripts/verify_family_browser.py",
+          "docs/accounts.md",
+          "docs/verification.md"
+        ],
+        "notes": "四项家庭共享能力已实现，本机后端554+core44、家庭浏览器80、账号浏览器138通过；具体分项、产物摘要与受控证据边界见research/final-validation.md。临时单测源码已清；实体NAS/Linux/Docker/ARM运行与部署性能待验。未自动提交或归档。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/11-30-family-sharing/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "71330ca3a3200db8c962b282a5ba4d61d403681c3d4de682dfa0e67fc5481875"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "a8f9b45ff0ffc639ce7bae3da1f8db9402440341b23869761c85e3b6bcc973c0"
+        },
+        {
+          "path": "info.md",
+          "sha256": "ddff96e55260fc774029ef70c995944a5a701d264f237bb49c67eda8bbf28f52"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "73f8a721aa34d9e692cd845e317190a8a19924a5d07214dc351c6df5f3d689d1"
+        },
+        {
+          "path": "research/final-validation.md",
+          "sha256": "307fea3aef17dc15b52bc8438e8eab6809749d434941c66ec7f6724befc87960"
+        },
+        {
+          "path": "research/frontend.md",
+          "sha256": "2675b3e7f3082ff212497f474c0246d0cd899435cb4fe40ce23821a58611366b"
+        },
+        {
+          "path": "research/identity.md",
+          "sha256": "7604a12e484fd72cae899bacd16769c12c79c3cd5c1dd64742deeb57682ebbf6"
+        },
+        {
+          "path": "research/quality.md",
+          "sha256": "1c97db888609900d94c2edaa8c6ffe55d704e578bfe0e6b1698d37e9c97eb149"
+        },
+        {
+          "path": "research/regression.md",
+          "sha256": "e152c4dbc762ecd894c9ea21471770f78e719287069637ae7f8ef7e3b3486548"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "9ec7a7fe1096f4ea6d34e8d8e0f6d54288d687daf2b0d20bbcc4b59f7b21dd96"
+        },
+        {
+          "path": "task.json",
+          "sha256": "306f448931f1968eceba05153e0d1d286aae4cc21e4cf2af0c2970785115115e"
+        }
+      ]
+    },
+    {
+      "name": "11-30-nas-capability-gap-assessment",
+      "task": {
+        "id": "nas-capability-gap-assessment",
+        "name": "nas-capability-gap-assessment",
+        "title": "NAS 内容管理能力缺口评估",
+        "description": "使用 CodeGraph 与源码证据评估内容管理、可靠性、安全、体验及部署交付缺口；仅输出调研与分阶段建议，不实施业务功能。",
+        "status": "review",
+        "dev_type": "docs",
+        "scope": "assessment",
+        "package": null,
+        "priority": "P1",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-11-30",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "main",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/prd.md",
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/assessment.md",
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/research/security-operations.md",
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/research/library-experience.md",
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/research/acquisition-architecture.md",
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/research/quality-engineering.md",
+          ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/research/quality-review.md"
+        ],
+        "notes": "2026-11-30静态评估已交付并经独立资料复核，待用户审阅。已同步CodeGraph并回读源码，报告含现状、优先缺口、条件扩展、既有S01-S12路线增量与目标待验。仅新增本任务资料，未改业务代码、未运行产品测试、未切换当前任务、未归档或提交；不代表建议功能实施完成。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "assessment.md",
+          "sha256": "1f6d603cc4457bb2a59c3a7b8f7fe0f96389c13fee2176e87212eff4593ad069"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "1361a765b56ea75306b57079c24ddf51ac5248997312466e988e6c91c5af0ca0"
+        },
+        {
+          "path": "research/acquisition-architecture.md",
+          "sha256": "f58c32562132e7a46be4b394be86419af45d9b76b2c28906ff859e40de95665c"
+        },
+        {
+          "path": "research/library-experience.md",
+          "sha256": "8891658beaf29f40ec1b7c6d713f5415420ab640b5711965d4ff979ea02e5015"
+        },
+        {
+          "path": "research/quality-engineering.md",
+          "sha256": "ea0ef110e7c304116a8c46540e56948e5733389424c79584cd5226ab92585d61"
+        },
+        {
+          "path": "research/quality-review.md",
+          "sha256": "1876268384b308204c3e908278b9ab8061bdc97179eb0d183ddd05a8f15081e8"
+        },
+        {
+          "path": "research/security-operations.md",
+          "sha256": "85184fda4630b835f4b239ec681439d06d50b6e1f022400bf91206ef5dc2199c"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "e5f10ccffb3da84ff0eedfb1fd9a654cd97bcb29d2e416890c94634cd0ff70f9"
+        },
+        {
+          "path": "task.json",
+          "sha256": "1900e8d2d3ee5d0d5dd9f20f0e97339302372d24c6914c13c368ce7b634b7e01"
+        }
+      ]
+    },
+    {
+      "name": "12-01-jmcomic-download-error-diagnostics",
+      "task": {
+        "id": "jmcomic-download-error-diagnostics",
+        "name": "jmcomic-download-error-diagnostics",
+        "title": "同步修复 JMComic 下载错误诊断",
+        "description": "",
+        "status": "review",
+        "dev_type": "backend",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-01",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [
+          "internal/collectionworker/jmcomic_bridge.py",
+          "internal/collectionworker/jmcomic.go",
+          "internal/collectionworker/service.go",
+          "internal/app/collection_worker.go",
+          "internal/app/collection_runtime.go",
+          "scripts/verify_jmcomic.py",
+          "scripts/verify_jmcomic_bridge.py",
+          ".trellis/spec/backend/jmcomic-contract.md",
+          "docs/verification.md"
+        ],
+        "notes": "实现与独立审查完成。最终JMComic集成73项、选章144项、原收集27项、核心44项、发布131项及真实固定依赖离线桥接通过；临时单元测试与验证服务已清理。证据见verification.md和research/quality-review.md。未执行实时站点、Docker、Linux运行或NAS验收；未自动提交、部署或归档。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "e8eb962a880aaf1fe3e757e880e465db7f631c3b5f5a508a8ce5dc6e16df2cb0"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "9dda54798b95245591e07ca6e0d93658311134d19c1e43b544bfb8e6ca75932e"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "c757425230ba350001607c4cd650a1563685d660a37967fc6f68b7e1dcdaccf0"
+        },
+        {
+          "path": "research/error-diagnostic-flow.md",
+          "sha256": "c25323b8cf16c599da6d23accf812384c151b493ce32a37dee004a371186e698"
+        },
+        {
+          "path": "research/quality-review.md",
+          "sha256": "2608ce4c0dca02cf3ccf4a8dcaefd1a438a015ff6c1882c1c0a52e670c676291"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "0b2209de9a846b4fcd147e8f7214dabac06ba6b7e94b33379eac38eca1c05916"
+        },
+        {
+          "path": "task.json",
+          "sha256": "cdd92e4ed1038d2225ef6e0b53cd31a8698065706a314ecd69221113f5df95dd"
+        },
+        {
+          "path": "verification.md",
+          "sha256": "e43d153256da82c402af959d108139f3fedb964bec9059ba2802402f575d1b02"
+        }
+      ]
+    },
+    {
+      "name": "12-01-uav-full-integration",
+      "task": {
+        "id": "uav-full-integration",
+        "name": "uav-full-integration",
+        "title": "完整整合 UAV 视频搜索认证下载与线路切换",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-01",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [],
+        "notes": "实现与本地质量门完成，最终证据见research/final-validation.md；真实站点凭据、Docker/Linux运行与目标NAS待验收，未提交或归档。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "8827b70bb0dbf898bcd6858124f7b8a881388d574e4c220ade39595fa7c55da2"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "4f043ceb5bdd9a65cb65daece6bd3099b03567295a2ea261a55e8e76ad4cc381"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "ff0fa701cb68a14ebaec208b0f8172f7c2393a3dcffddf6e1bd714f1bae4abd2"
+        },
+        {
+          "path": "research/final-validation.md",
+          "sha256": "220c90257fc25957ff538ec0aa633f7676ae8761520ed3dce7784bd732deb77e"
+        },
+        {
+          "path": "research/local-architecture.md",
+          "sha256": "f368e534d3352603c7e39352d8f8fb90edbc0fc07203c5ee88b61d1ed19f9ab8"
+        },
+        {
+          "path": "research/quality-review.md",
+          "sha256": "5715fedbe73c332b36932f9438c767d6e9abe4b6d59630a9f0f1c207a7ae052e"
+        },
+        {
+          "path": "research/upstream-capabilities.md",
+          "sha256": "6e7cc28090e97e4555ecd2a6a8fb85fa8908105c7dd425d89846265ddca708f9"
+        },
+        {
+          "path": "research/upstream-source/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "path": "research/upstream-source/pyproject.toml",
+          "sha256": "b17a79f5145a9891384ec708af4eb3fe9bd9b3ee2a94fcb6f40b4f6de4babc0f"
+        },
+        {
+          "path": "research/upstream-source/README.en.md",
+          "sha256": "06d7ee9728aa0e1c2c0fd0459bdd46b22067224a40565e239705e296fa01beaa"
+        },
+        {
+          "path": "research/upstream-source/README.md",
+          "sha256": "676706b0b8a4961819632558ad98f97d70392f172b8b6579e39b9046f8ed2aaf"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/cli/headless.py",
+          "sha256": "e9f204cfd7fd02ffe44f7c99a8845c8492bdff9507dc8457eea556296bc5ab34"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/core/config.py",
+          "sha256": "a382a22f6a7195ba5326aebec5c526e219165777cf27e819be90fc4280f89a7c"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/__init__.py",
+          "sha256": "72e00b391fe776bcf6afba503cf0948d6cc78d001ae33a446c065a02359de7ed"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/base.py",
+          "sha256": "516eaa67fea8c9cc2dea3b3f16fd9a2633f2387d5fe99c3616c1a3beba218adf"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/hanime1.py",
+          "sha256": "7cb6de5b7615d37e8fe5fd2a423f2bde6bbf5f326e93f6b3194ce23422108a6b"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/huangguo.py",
+          "sha256": "d9c104b63aa78e067b4535395db83df942c035254c4d779cb2369de44a6e1884"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/jabletv.py",
+          "sha256": "06d4400ae99724dccadf180bc17d3fe7c2dd195faa2c2634bafd35ed57bab6a6"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/legacy/__init__.py",
+          "sha256": "eede3de9eb1447192c6a498ee0fb2c65c6e56a646d739abdd8b972d4e95bfcf0"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/legacy/sites_91porn.py",
+          "sha256": "fb8a6f57fa250bf16073088d4af710a908235189a1c41f63cd8453265ccec684"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/legacy/sites_javdb.py",
+          "sha256": "879cb46916603e6edaa94dbd9e533cfab55d5548a94711611cc344de7bf88a3c"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/missav.py",
+          "sha256": "0c475ff0aebdcee82eceb22ae5e0ed5b1ab6079db60a5beef8dffdbb2260389d"
+        },
+        {
+          "path": "research/upstream-source/src/uav_downloader/sites/supjav.py",
+          "sha256": "1724c32294d5d884ecefad9b26696bf3d8683a503e2a746da17d37beb7973068"
+        },
+        {
+          "path": "research/worker-validation.md",
+          "sha256": "64c3e97fbc081c93d75bd10a8494bc81f1899e9d508792189eabb0d6c250d962"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "2c6db127ca9fe9f95cb714db516e8e5b243359af4e00daa3ec23084444f6d364"
+        },
+        {
+          "path": "task.json",
+          "sha256": "8db0a0760b7cd997e736cf30e99d3fcc56f54cdcf833f248288e61d4e0c0045c"
+        }
+      ]
+    },
+    {
+      "name": "12-01-uav-video-preview-resource-error",
+      "task": {
+        "id": "uav-video-preview-resource-error",
+        "name": "uav-video-preview-resource-error",
+        "title": "修复 UAV 视频选择预览执行端资源错误",
+        "description": "",
+        "status": "planning",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-01",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [],
+        "notes": "",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "planning",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-01-uav-video-preview-resource-error/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "f9847a4165fc29a4a53c96fcd8231c0bc197fcbacaa3c9a297c93c265b9e2b37"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "703dc270ac9a59a0dc217d18961121124e7ae8ddab30bc8c45fa02912207f86d"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "8f5a045a649416aead2eeaea424b0946941c32e7093de8fd0246130adbe47161"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "22e9afe9300bf1a4c1cf1e60b84d5c9fec8d9e6836b64aa61a1e8cbe9f6c7d6a"
+        },
+        {
+          "path": "task.json",
+          "sha256": "04bf0f1c9fdcdb9c2c74415afafbfd361150ba575ad7667721f9aa8ac8366021"
+        }
+      ]
+    },
+    {
+      "name": "12-01-usability-automation-plan",
+      "task": {
+        "id": "usability-automation-plan",
+        "name": "usability-automation-plan",
+        "title": "降低使用门槛与加强自动化方案",
+        "description": "评估首次配置、内容获取、订阅、入库及长期维护的使用负担，形成有证据和分期的自动化方案。",
+        "status": "planning",
+        "dev_type": "docs",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-01",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [
+          "12-02-usability-automation"
+        ],
+        "parent": null,
+        "relatedFiles": [
+          ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/proposal.md",
+          ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/research/user-journeys.md",
+          ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/research/automation-foundations.md",
+          ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/research/comparable-patterns.md"
+        ],
+        "notes": "本轮交付静态评估和候选PRD，保持planning供后续讨论；不表示功能已实施或目标NAS已验收。保留原UAV review任务及.current-task；未修改产品代码、未归档、未提交。",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "planning",
+            "preArchiveParent": null,
+            "preArchiveChildren": [
+              "12-02-usability-automation"
+            ],
+            "summary": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "2f07581d7f2782d93e1df4cf150c3ec28a72bdd586d27a5e0384e87c5bf5f467"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "da20ce02d9ab24b1cbcd200af0488d01378ee673c7f0215193451b9760e16422"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "0b1d913fbf3c0d94498bb9d624decc5868080a4588a02406f46cf80680000aa8"
+        },
+        {
+          "path": "proposal.md",
+          "sha256": "f2a39fd7c8d6c8b68248978bcee6f0ac4139d73db6c45a5bb71dab4b1575cc62"
+        },
+        {
+          "path": "research/automation-foundations.md",
+          "sha256": "37541b87fb884f461e2de7cf2b8cfbb21f93bf9d7f8ee11748e8d0b598a6d799"
+        },
+        {
+          "path": "research/comparable-patterns.md",
+          "sha256": "d4533977af4e88a3d1867bcbfdb371f13b8f40f99f29814339c352bafcd265f9"
+        },
+        {
+          "path": "research/quality-review.md",
+          "sha256": "5d0428df5dc473109a9b4960f158150cfab992596a82f2089751bbdc11e080fb"
+        },
+        {
+          "path": "research/user-journeys.md",
+          "sha256": "1cf3fa6d16a8becab929b96c922f6bd93273ddc1454936888a6ae5396d88f83e"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "9917b11787c7ac81f0f1dd414ac9ee1c8548f3f8b21801657d2cd6b2bee84523"
+        },
+        {
+          "path": "task.json",
+          "sha256": "28dcb11ebc51826639e264127b3c7d32b87352e8f8df8f34b89c9448f133d84a"
+        }
+      ]
+    },
+    {
+      "name": "12-02-all-tasks-archive",
+      "task": {
+        "id": "all-tasks-archive",
+        "name": "all-tasks-archive",
+        "title": "全部任务归档与项目知识总结",
+        "description": "汇总14个活动任务与52个历史归档，保存归档前状态和来源证据，更新规范导航并归档全部任务。",
+        "status": "planning",
+        "dev_type": "docs",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": null,
+        "base_branch": "auto",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": null,
+        "relatedFiles": [],
+        "notes": "",
+        "meta": {
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "planning",
+            "preArchiveParent": null,
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-all-tasks-archive/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "64f147f8e63737db018ecb4aeb7e594d022029005c2223f60cb1bd281123b75d"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "b5cd54fcea1203aeef198cdebc35d0706d808dd90796a00b6ac8a689855d4621"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "a7d9fcbe9949cc5f31b0f01f1bca10064a5e82e9a5b675fb76a5b98b24cd2840"
+        },
+        {
+          "path": "research/pre-archive-inventory.json",
+          "sha256": "1cbabfd4540a32a93e9482baf65f1e93c4a1930345f0415f43c03e9a8a3af76b"
+        },
+        {
+          "path": "research/relocation-manifest.json",
+          "sha256": "a938066b0a71b1a13d369fbf288ea593ff5a2a2baabed1fba1bdbae1f7badfb7"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "74ce7916abf2e9829fc40749bf0df3bb10c2526cc232de2368a8455f03123149"
+        },
+        {
+          "path": "task.json",
+          "sha256": "ae47f2bfdaa9711fc4ca74bc1942a8a18d2e8693476c4047f55f441a88a326cd"
+        }
+      ]
+    },
+    {
+      "name": "12-02-attention-center",
+      "task": {
+        "id": "attention-center",
+        "name": "attention-center",
+        "title": "统一需要处理入口",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": "security",
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": "12-02-usability-automation",
+        "relatedFiles": [],
+        "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+        "meta": {
+          "acceptanceEvidence": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md",
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": "12-02-usability-automation",
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-attention-center/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "prd.md",
+          "sha256": "bb0a1b94bd38483861847288afe81ed4b9f8709dbf46d2d98a1a9ade819b7037"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "48196000b104aa6748f7e0cc53a3caaebb04e7486b614ca00c61cd26f86b5ee4"
+        },
+        {
+          "path": "task.json",
+          "sha256": "aff4db0d16220c5d79f2a5267c48c4e975e3bc09a70504d33f3de4fe8381340f"
+        }
+      ]
+    },
+    {
+      "name": "12-02-capability-settings",
+      "task": {
+        "id": "capability-settings",
+        "name": "capability-settings",
+        "title": "统一能力设置",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": "security",
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": "12-02-usability-automation",
+        "relatedFiles": [],
+        "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+        "meta": {
+          "acceptanceEvidence": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md",
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": "12-02-usability-automation",
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-capability-settings/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "prd.md",
+          "sha256": "c070028e11e1859702ed72ba640a6f6cbe28402f3ce0aaa452f3413160b07bd1"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "0d05c837712f3e00cbf113ced964c5ab93df95c70a1beb0aab1838321241d459"
+        },
+        {
+          "path": "task.json",
+          "sha256": "ae3de91a3b463cb7bb021370cf724524101cbec5da37d9cdffc573bb81d886e4"
+        }
+      ]
+    },
+    {
+      "name": "12-02-external-auto-import",
+      "task": {
+        "id": "external-auto-import",
+        "name": "external-auto-import",
+        "title": "外部成品自动入库",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": "security",
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": "12-02-usability-automation",
+        "relatedFiles": [],
+        "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+        "meta": {
+          "acceptanceEvidence": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md",
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": "12-02-usability-automation",
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-external-auto-import/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "prd.md",
+          "sha256": "be58488fd1cfbf638582f4f9cf96035367c62a0d13052570e114a01ee8115e75"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "df355e477890727de91f97e69f8415c906c684ba6bcf27410491453d3637bda0"
+        },
+        {
+          "path": "task.json",
+          "sha256": "09275611ae1882e2891e7017628706b5900b739e54e97500074978f6c83665b8"
+        }
+      ]
+    },
+    {
+      "name": "12-02-subscription-templates",
+      "task": {
+        "id": "subscription-templates",
+        "name": "subscription-templates",
+        "title": "订阅模板",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": "security",
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": "12-02-usability-automation",
+        "relatedFiles": [],
+        "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+        "meta": {
+          "acceptanceEvidence": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md",
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": "12-02-usability-automation",
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-subscription-templates/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "prd.md",
+          "sha256": "bfb09e1fec9ca5e78ac1e000e879211b64dc88d86e97817485e6447b1f7732b6"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "bb3a597380eb4b2faddbecc6d765c05b319dab777ef5d96260af25a8df73a34a"
+        },
+        {
+          "path": "task.json",
+          "sha256": "3c782ee84b64b7f2efb829231b20ebf2ea4c418dc3c8984bcc2067ed2bd1b45e"
+        }
+      ]
+    },
+    {
+      "name": "12-02-target-preferences",
+      "task": {
+        "id": "target-preferences",
+        "name": "target-preferences",
+        "title": "记住入库目标",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": "security",
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [],
+        "parent": "12-02-usability-automation",
+        "relatedFiles": [],
+        "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+        "meta": {
+          "acceptanceEvidence": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md",
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": "12-02-usability-automation",
+            "preArchiveChildren": [],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-target-preferences/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "prd.md",
+          "sha256": "ecedf5980cad45f3a3fd50c397ba479b31370b136ca12e5cae2e5f48641d5d8a"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "38b0431cab8da83724e995e64653ee42282876d5e0640e8d2ac0fd91e808fc2d"
+        },
+        {
+          "path": "task.json",
+          "sha256": "b69fac0ff58cd6905a299d5cf40026622594c63a770c7904b966693b9cb9e2e3"
+        }
+      ]
+    },
+    {
+      "name": "12-02-usability-automation",
+      "task": {
+        "id": "usability-automation",
+        "name": "usability-automation",
+        "title": "统一能力设置与内容自动化闭环",
+        "description": "",
+        "status": "review",
+        "dev_type": "fullstack",
+        "scope": null,
+        "package": null,
+        "priority": "P2",
+        "creator": "zdf",
+        "assignee": "zdf",
+        "createdAt": "2026-12-02",
+        "completedAt": null,
+        "branch": "security",
+        "base_branch": "security",
+        "worktree_path": null,
+        "commit": null,
+        "pr_url": null,
+        "subtasks": [],
+        "children": [
+          "12-02-capability-settings",
+          "12-02-target-preferences",
+          "12-02-attention-center",
+          "12-02-subscription-templates",
+          "12-02-external-auto-import"
+        ],
+        "parent": "12-01-usability-automation-plan",
+        "relatedFiles": [],
+        "notes": "五项交付与本地验收完成，见父任务最终验证及summary；保留目标环境边界，不自动提交或归档。",
+        "meta": {
+          "acceptanceEvidence": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md",
+          "archiveRetrospective": {
+            "date": "2026-12-02",
+            "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+            "preArchiveStatus": "review",
+            "preArchiveParent": "12-01-usability-automation-plan",
+            "preArchiveChildren": [
+              "12-02-capability-settings",
+              "12-02-target-preferences",
+              "12-02-attention-center",
+              "12-02-subscription-templates",
+              "12-02-external-auto-import"
+            ],
+            "summary": ".trellis/tasks/archive/2026-12/12-02-usability-automation/summary.md",
+            "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "check.jsonl",
+          "sha256": "2d70140bba2ea59ff2f57bcecea49c5a0e8ef6b57b8b62a673ad6c1f72c3741c"
+        },
+        {
+          "path": "implement.jsonl",
+          "sha256": "5f8e1f5c4c1c51e5206d3e2c9f1fa80fffdb1448f2d170bd29f1f57250a711a4"
+        },
+        {
+          "path": "info.md",
+          "sha256": "15b6d0c86fb5dac676e1aea438718bde21be8a864f5e3a8e61f059569c1a4dfd"
+        },
+        {
+          "path": "prd.md",
+          "sha256": "58e8f3840e3c0f86b98e0107fc14ca38a9e7b71a9f9f1521cf22a33e5443608e"
+        },
+        {
+          "path": "research/automation-implementation.md",
+          "sha256": "fc0980a984074c52f157095dd29addb7a4fdf4311c05ddabaabcad3bd5d1b48a"
+        },
+        {
+          "path": "research/capability-settings-backend.md",
+          "sha256": "4c1b2b0a037772ef1c74daa065caa163c7ca3b09139e095b05a4be3f530aa5e2"
+        },
+        {
+          "path": "research/capability-settings-design.md",
+          "sha256": "27be45d7b52b1b612ed3f82899e30f8e3bb82552eb61a898c3d89261430155a4"
+        },
+        {
+          "path": "research/final-backend-review.md",
+          "sha256": "ce1ff3cdf1504dc4fccb399c18ed401df8b77a9d05c226acf2f7463d94c6da7d"
+        },
+        {
+          "path": "research/final-validation.md",
+          "sha256": "fe16581335b6fa97f1eadef10b43de16d6fd4dc16a188f9f4d7f59634a83276a"
+        },
+        {
+          "path": "research/frontend-implementation.md",
+          "sha256": "8cc6b20fb90b8c4037768747011fb06fb0856fafc68c2a7fb579b0e11b9b798f"
+        },
+        {
+          "path": "research/persistence-and-import-design.md",
+          "sha256": "f1137885c425ef0efaac1c137ecd2b3ccf8f2b075aad5edc3d7fb85610a3dcef"
+        },
+        {
+          "path": "summary.md",
+          "sha256": "f7e0823dd0a5bafecfb4661a55770d0501b3358b83ed28d23de6b6b621b832d0"
+        },
+        {
+          "path": "task.json",
+          "sha256": "3b5e09fd16a053fd246e80488c253eddf21437910b659d5f8f741a2fffba5b5f"
+        }
+      ]
+    }
+  ]
+}

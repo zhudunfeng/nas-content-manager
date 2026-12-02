@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/proposal.md", "reason": "核对建议与实际实现区分及跨层边界"}
+{"file": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/research/user-journeys.md", "reason": "核对现有流程与引用证据"}
+{"file": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/research/automation-foundations.md", "reason": "核对现有自动化与待补齐能力"}

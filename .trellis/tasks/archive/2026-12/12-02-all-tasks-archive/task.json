@@ -1,0 +1,36 @@
+{
+  "id": "all-tasks-archive",
+  "name": "all-tasks-archive",
+  "title": "全部任务归档与项目知识总结",
+  "description": "汇总14个活动任务与52个历史归档，保存归档前状态和来源证据，更新规范导航并归档全部任务。",
+  "status": "completed",
+  "dev_type": "docs",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-02",
+  "completedAt": "2026-12-02",
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "archiveRetrospective": {
+      "date": "2026-12-02",
+      "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+      "preArchiveStatus": "planning",
+      "preArchiveParent": null,
+      "preArchiveChildren": [],
+      "summary": ".trellis/tasks/archive/2026-12/12-02-all-tasks-archive/summary.md",
+      "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+    }
+  }
+}

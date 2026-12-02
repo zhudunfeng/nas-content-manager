@@ -1,0 +1,46 @@
+{
+  "id": "jmcomic-download-error-diagnostics",
+  "name": "jmcomic-download-error-diagnostics",
+  "title": "同步修复 JMComic 下载错误诊断",
+  "description": "",
+  "status": "completed",
+  "dev_type": "backend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-01",
+  "completedAt": "2026-12-02",
+  "branch": null,
+  "base_branch": "security",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "internal/collectionworker/jmcomic_bridge.py",
+    "internal/collectionworker/jmcomic.go",
+    "internal/collectionworker/service.go",
+    "internal/app/collection_worker.go",
+    "internal/app/collection_runtime.go",
+    "scripts/verify_jmcomic.py",
+    "scripts/verify_jmcomic_bridge.py",
+    ".trellis/spec/backend/jmcomic-contract.md",
+    "docs/verification.md"
+  ],
+  "notes": "实现与独立审查完成。最终JMComic集成73项、选章144项、原收集27项、核心44项、发布131项及真实固定依赖离线桥接通过；临时单元测试与验证服务已清理。证据见verification.md和research/quality-review.md。未执行实时站点、Docker、Linux运行或NAS验收；未自动提交、部署或归档。",
+  "meta": {
+    "archiveRetrospective": {
+      "date": "2026-12-02",
+      "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+      "preArchiveStatus": "review",
+      "preArchiveParent": null,
+      "preArchiveChildren": [],
+      "summary": ".trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/summary.md",
+      "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+    }
+  }
+}

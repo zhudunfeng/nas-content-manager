@@ -1,0 +1,36 @@
+{
+  "id": "uav-video-preview-resource-error",
+  "name": "uav-video-preview-resource-error",
+  "title": "修复 UAV 视频选择预览执行端资源错误",
+  "description": "",
+  "status": "completed",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-01",
+  "completedAt": "2026-12-02",
+  "branch": null,
+  "base_branch": "security",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "archiveRetrospective": {
+      "date": "2026-12-02",
+      "reason": "用户明确要求归档并总结全部任务；历史notes和文档中的不归档说明属于原操作时点。",
+      "preArchiveStatus": "planning",
+      "preArchiveParent": null,
+      "preArchiveChildren": [],
+      "summary": ".trellis/tasks/archive/2026-12/12-01-uav-video-preview-resource-error/summary.md",
+      "batchSummary": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md"
+    }
+  }
+}

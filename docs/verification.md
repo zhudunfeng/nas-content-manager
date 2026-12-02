@@ -4,7 +4,7 @@
 
 ## 统一能力设置与五项自动化（2026-12-02）
 
-完成统一能力设置、按账号与来源记住入库目标、持久“需要处理”入口、SxxExx订阅模板和外部成品自动入库。新增schema8持久域，继续使用原下载、发布、只读登记、实际扫描与权限门禁。用法见[获取与自动化](automation.md)，逐项来源、精确产物和保留的失败记录见[本轮验收](../.trellis/tasks/12-02-usability-automation/research/final-validation.md)。
+完成统一能力设置、按账号与来源记住入库目标、持久“需要处理”入口、SxxExx订阅模板和外部成品自动入库。新增schema8持久域，继续使用原下载、发布、只读登记、实际扫描与权限门禁。用法见[获取与自动化](automation.md)，逐项来源、精确产物和保留的失败记录见[本轮验收](../.trellis/tasks/archive/2026-12/12-02-usability-automation/research/final-validation.md)。
 
 | 实际验证 | 结果与范围 |
 | --- | --- |
@@ -21,7 +21,7 @@
 
 ## UAV 搜索、会话认证与线路完整整合（2026-12-01）
 
-五站搜索与单视频链接、20个上游兼容链接适配器已接入原收集任务和视频入库；可选择匿名、保存的精确域名浏览器会话或自动模式，以及镜像、SupJav七条播放线路和画质。手动选择失败不替换，已接受任务冻结会话与选项，来源编辑或重启不改变重试意图。认证指 `cf_clearance` 与匹配 User-Agent，没有账号密码登录接口。使用见 [UAV说明](uav.md)，版本矩阵与完整本地证据见[最终验证记录](../.trellis/tasks/12-01-uav-full-integration/research/final-validation.md)，独立复核见[质量记录](../.trellis/tasks/12-01-uav-full-integration/research/quality-review.md)。
+五站搜索与单视频链接、20个上游兼容链接适配器已接入原收集任务和视频入库；可选择匿名、保存的精确域名浏览器会话或自动模式，以及镜像、SupJav七条播放线路和画质。手动选择失败不替换，已接受任务冻结会话与选项，来源编辑或重启不改变重试意图。认证指 `cf_clearance` 与匹配 User-Agent，没有账号密码登录接口。使用见 [UAV说明](uav.md)，版本矩阵与完整本地证据见[最终验证记录](../.trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/final-validation.md)，独立复核见[质量记录](../.trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/quality-review.md)。
 
 | 实际检查 | 结果与范围 |
 | --- | --- |
@@ -37,7 +37,7 @@
 
 ## 家庭共享与多用户隔离（2026-11-30）
 
-管理员在「设置 → 家庭共享」创建、编辑、停用账号，设置 `admin/viewer` 和显式媒体库授权，或重置密码。只读成员可以消费授权内容及维护自己的收藏、标签和进度，保留本人改密与会话管理。服务端默认拒绝成员管理路由，所有内容和衍生资源检查库权限；网页按角色提供导航，换号清理旧状态。使用见[账号说明](accounts.md)，接口见[API](api.md)，详细产物和证据见[最终验证记录](../.trellis/tasks/11-30-family-sharing/research/final-validation.md)，独立审阅见[质量记录](../.trellis/tasks/11-30-family-sharing/research/quality.md)。
+管理员在「设置 → 家庭共享」创建、编辑、停用账号，设置 `admin/viewer` 和显式媒体库授权，或重置密码。只读成员可以消费授权内容及维护自己的收藏、标签和进度，保留本人改密与会话管理。服务端默认拒绝成员管理路由，所有内容和衍生资源检查库权限；网页按角色提供导航，换号清理旧状态。使用见[账号说明](accounts.md)，接口见[API](api.md)，详细产物和证据见[最终验证记录](../.trellis/tasks/archive/2026-12/11-30-family-sharing/research/final-validation.md)，独立审阅见[质量记录](../.trellis/tasks/archive/2026-12/11-30-family-sharing/research/quality.md)。
 
 所有后端最终回归使用同一 Windows 程序 `.runtime/bin/nas-family.exe`，21,748,736 字节，SHA-256 为 `fb9b5bca7eb4fa0f9f830e25dbec3adf0cbbce07e7a5c6b5473c1b2df7a08eb8`。
 
@@ -61,7 +61,7 @@ Go空测试套件只计编译，另有3项已执行的临时Go行为测试，源
 
 ## Windows JMComic 与 UAV 启用策略一致（2026-11-27）
 
-Windows x64 原生托管模式明确开启 JMComic、且未指定自定义 Python 时，与 UAV 一样优先复用有效随包/profile 依赖，缺失时自动准备固定材料、在最终目录真实探针成功后原子发布，并受控载入。漫画有独立解释器和库存，仅开启漫画不安装视频工具。双插件按漫画→视频准备，普通失败互不阻断，本轮最多统一载入一次。使用见 [Windows 漫画说明](jmcomic-windows.md)，完整命令、产物摘要及边界见[主线证据](../.trellis/tasks/11-27-jmcomic-enable-runtime/research/final-validation.md)，审查见[质量记录](../.trellis/tasks/11-27-jmcomic-enable-runtime/research/quality-review.md)。
+Windows x64 原生托管模式明确开启 JMComic、且未指定自定义 Python 时，与 UAV 一样优先复用有效随包/profile 依赖，缺失时自动准备固定材料、在最终目录真实探针成功后原子发布，并受控载入。漫画有独立解释器和库存，仅开启漫画不安装视频工具。双插件按漫画→视频准备，普通失败互不阻断，本轮最多统一载入一次。使用见 [Windows 漫画说明](jmcomic-windows.md)，完整命令、产物摘要及边界见[主线证据](../.trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/research/final-validation.md)，审查见[质量记录](../.trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/research/quality-review.md)。
 
 - 最终程序真实联网/离线验收 **7 组通过**；只读程序 ACL、中文空格 profile、异 CWD、System32-only PATH、污染 Python 环境下，漫画九份材料、真实 JMComic 2.7.12 worker、认证 API 和图像/AES/CA 探针通过。单漫画准备 28.167 秒，双插件 108.820 秒；双插件仅一次自动载入，离线全部 SHA/mtime/current 原字节不变。
 - false/disabled/external/错误显式 Python 零初始化；下载失败保留基础媒体 ready、无半成品和无限重试；主动重检、实际下载中停用/退出清理、无迟到激活与映像释放通过。最终程序 UAV 自动准备 **7 组**回归通过，含真实 H.264 编码、ffprobe 1.0 秒及解码。
@@ -75,11 +75,11 @@ Windows x64 原生托管模式明确开启 JMComic、且未指定自定义 Pytho
 
 ## Windows UAV 开启后自动初始化（2026-11-27）
 
-Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python 时，缺少依赖会在基础媒体就绪后后台准备固定 Python、UAV、yt-dlp 与 FFmpeg。优先复用有效随包/profile依赖，完整库存和最终位置真实 worker 探针通过后才原子发布，再串行短暂重启载入。使用见[Windows视频说明](uav-windows.md)，实际命令、产物摘要和边界见[主线验证](../.trellis/tasks/11-27-windows-uav-auto-init/research/final-validation.md)，独立检查见[质量审查](../.trellis/tasks/11-27-windows-uav-auto-init/research/quality-review.md)。
+Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python 时，缺少依赖会在基础媒体就绪后后台准备固定 Python、UAV、yt-dlp 与 FFmpeg。优先复用有效随包/profile依赖，完整库存和最终位置真实 worker 探针通过后才原子发布，再串行短暂重启载入。使用见[Windows视频说明](uav-windows.md)，实际命令、产物摘要和边界见[主线验证](../.trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/research/final-validation.md)，独立检查见[质量审查](../.trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/research/quality-review.md)。
 
 - 最终带内嵌网页的开发包，实际仅复制两个EXE到只读程序目录，在中文空格profile、异cwd、System32-only PATH及污染Python环境下完成 **7组**长期脚本验收。20份真实固定物料联网还原，实际UAV能力ready；整轮102.676秒，成功联网准备65.732秒。随后真实H.264编码、ffprobe时长1.0秒及解码通过，退出全部原生映像可独占访问。
 - 错误代理下载失败仍保持媒体ready，无半成品、无无限重试；停用和退出等待取消清理，无迟到激活。false/disabled/external/错误显式Python均零初始化。断网重启复用原代次，所有文件摘要、mtime和current原字节完全不变。
-- 修复集成发现的Windows原生DLL路径问题：旧stage真实探针通过不代表改名后的路径可加载。固定物料在本机251–260个UTF-16单元失败；最终目录缩短为`gen-<32hex>`、预算248单元，并在最终位置探测后发布。独立完整Initialize故障/取消注入确认旧选择保留、候选精确清理，见[根因记录](../.trellis/tasks/11-27-windows-uav-auto-init/research/native-path-analysis.md)。
+- 修复集成发现的Windows原生DLL路径问题：旧stage真实探针通过不代表改名后的路径可加载。固定物料在本机251–260个UTF-16单元失败；最终目录缩短为`gen-<32hex>`、预算248单元，并在最终位置探测后发布。独立完整Initialize故障/取消注入确认旧选择保留、候选精确清理，见[根因记录](../.trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/research/native-path-analysis.md)。
 - 最终包.env配置 **11项**通过；主桌面生命周期、内嵌网页、真实托盘及10尺寸图标检查通过，退出0.081秒/0.027秒，含5GiB稀疏慢流中断、原位替换和配置账号保留。原生运行时和桌面针对性临时行为测试均有独立证据，新增临时Go测试源码已删除；空`go test ./...`只计编译检查。
 - 最终包双插件真实私有运行时矩阵 **25项**通过，观察漫画26个、视频25个原生映像；只读ACL、自定义解释器优先级、双向部分失败隔离、IPC启停/重检、父强杀、启动取消、嵌套Job回收、独立哨兵保留、映像替换及同profile立即重启均通过。
 - 最终Go vet/test、Windows包构建、Linux amd64/arm64 core+worker共4次交叉构建、5个Python脚本AST和资源逐字节`--check`通过。发布边界 **131项**及最终ZIP **24文件**校验通过；开发包保留原发行身份，首次初始化需要网络。
@@ -88,7 +88,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 
 ## Windows 原生 BT 搜索与下载（2026-11-26）
 
-原生桌面新增独立 `bt.json`，持久连接已有 qBittorrent 与 Jackett／Prowlarr；修复 Windows 引擎盘符、大小写、反斜杠与尾分隔符等价比较，以及 PowerShell UTF-8 BOM、Windows 非法种子文件名。搜索结果继续经过原文件选择、完成发布和五媒体入库门禁。使用方法见 [Windows BT 说明](bt-windows.md)，详细证据见[后端验证](../.trellis/tasks/11-26-bt-windows-native/research/backend-validation.md)、[独立配置复核](../.trellis/tasks/11-26-bt-windows-native/research/quality-review.md)及[主线验证](../.trellis/tasks/11-26-bt-windows-native/research/final-validation.md)。
+原生桌面新增独立 `bt.json`，持久连接已有 qBittorrent 与 Jackett／Prowlarr；修复 Windows 引擎盘符、大小写、反斜杠与尾分隔符等价比较，以及 PowerShell UTF-8 BOM、Windows 非法种子文件名。搜索结果继续经过原文件选择、完成发布和五媒体入库门禁。使用方法见 [Windows BT 说明](bt-windows.md)，详细证据见[后端验证](../.trellis/tasks/archive/2026-11/11-26-bt-windows-native/research/backend-validation.md)、[独立配置复核](../.trellis/tasks/archive/2026-11/11-26-bt-windows-native/research/quality-review.md)及[主线验证](../.trellis/tasks/archive/2026-11/11-26-bt-windows-native/research/final-validation.md)。
 
 - 真实 Windows 桌面 EXE 配合受控 Torznab／qB 完成 **12 项**端到端断言：中文空格 profile、独立启动目录、BOM、profile 相对私密文件、搜索转种子、先选集后传输、移动发布、原字节读取、重启幂等、独立停用与历史访问；退出不停止外接服务，日志不泄露凭据或私密地址。最后 null／非法 UTF-8 修复后已重建并复跑。
 - Windows 引擎路径完整下载 **36 项**通过；最终代码 POSIX 映射完整下载 **42 项**通过，后者含新增六类非法文件名负例。两轮覆盖五媒体、v1/v2/hybrid、丢失添加响应恢复、拒绝外部任务、移除保留载荷与发布门禁。搜种 **43 项**、引擎接入 **35 项**通过；受控服务不等同真实 Peer。
@@ -101,12 +101,12 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 
 ## Windows 原生 UAV 五站运行与分发（2026-11-26）
 
-新增 UAV 独立 embedded Python、`--check-uav`、桌面单 worker 多插件能力、固定下载器材料装配及 release schema 3；Jable、MissAV、Hanime1、黄果和 SupJav 沿用原搜索、发布和播放流程。使用与排错见 [Windows 原生视频](uav-windows.md)，构建材料见 [发布流程](release.md)，详细本机证据见[实施验证记录](../.trellis/tasks/11-26-uav-windows-native/research/implementation-validation.md)与[独立复核记录](../.trellis/tasks/11-26-uav-windows-native/research/quality-review.md)。
+新增 UAV 独立 embedded Python、`--check-uav`、桌面单 worker 多插件能力、固定下载器材料装配及 release schema 3；Jable、MissAV、Hanime1、黄果和 SupJav 沿用原搜索、发布和播放流程。使用与排错见 [Windows 原生视频](uav-windows.md)，构建材料见 [发布流程](release.md)，详细本机证据见[实施验证记录](../.trellis/tasks/archive/2026-11/11-26-uav-windows-native/research/implementation-validation.md)与[独立复核记录](../.trellis/tasks/archive/2026-11/11-26-uav-windows-native/research/quality-review.md)。
 
 - 实际离线装配 Windows x64 CPython **3.14.4**、UAV **3.8.4** 固定源码，784 份运行时/许可文件。UAV Python/Go 交叉校验及真实 embedded probe **70 项**通过，含五站模块、AES、CA、空 PATH、污染 Python 环境与中文空格迁移；共享辅助改动后原 JMComic 真实运行时回归 **49 项**通过。
 - 真正私有 Python、固定官方 **yt-dlp.exe 2026.10.26** 和本机真实 FFmpeg 完成离线解析/HLS：五站搜索与解析、SupJav 七类 provider/十项回退，有限 HLS 与 AES-128 均成功解码；缺片、不支持的加密按预期失败，无 FFmpeg 网络回退。站点传输使用受控样例，未证明公网可用。
 - 最终候选主服务/worker 完成 UAV **102** 项协议、core **44**、collection **27** 项回归；本轮原 JMComic 协议 **66** 项通过。协议 fixture 与上条真实依赖验证分开记录。原生桌面 **17 类**及真实托盘十尺寸图标、退出后即时文件释放检查通过。
-- 真实私有运行时的 JMComic-only **14 项**、UAV-only **20 项**、双插件组合 **24 项**桌面矩阵通过，组合实际观察漫画 26 个、视频 25 个原生映像；含只读 ACL、双向部分故障隔离、取消/父强杀、嵌套 Job、独立哨兵保留、映像替换和同 profile 重启。矩阵与最终候选的154份生产输入一致，构建选项与摘要差异有记录，详见[桌面验证](../.trellis/tasks/11-26-uav-windows-native/research/worker-desktop-validation.md)。
+- 真实私有运行时的 JMComic-only **14 项**、UAV-only **20 项**、双插件组合 **24 项**桌面矩阵通过，组合实际观察漫画 26 个、视频 25 个原生映像；含只读 ACL、双向部分故障隔离、取消/父强杀、嵌套 Job、独立哨兵保留、映像替换和同 profile 重启。矩阵与最终候选的154份生产输入一致，构建选项与摘要差异有记录，详见[桌面验证](../.trellis/tasks/archive/2026-11/11-26-uav-windows-native/research/worker-desktop-validation.md)。
 - 独立复核修复下载器版本门槛及旧 schema 1/2 合法工具包兼容。发布边界自测 **131 项**、下载器材料自测 **36 项**通过；真实 UAV 785 成员专项归档正例及三类重算摘要负例通过。真实基础开发包构建并通过17文件归档核验，明确缺工具和可选插件，未作为完整视频包。
 - 全仓 Go vet/包编译、Windows 三入口、Vue 严格类型与 Vite 构建通过；PowerShell 5.1/7 实际解析及中文空格参数透传通过。Linux amd64/arm64 为交叉编译证据，未在 Linux 执行。临时单元测试源码已清除，保留可重复集成脚本；空 Go 测试集只计编译。
 
@@ -114,7 +114,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 
 ## Windows 原生 JMComic 运行与分发（2026-11-26）
 
-实现随包私有 Python、桌面托管 worker、`disabled|managed|external` 三模式、桌面配置 v1→v2 原字节备份迁移、私有控制管道、Windows Job 所有权和故障降级；原搜索、选章、批量、发布、阅读及数据库 schema 6 保持原契约。使用与故障处理见 [Windows 原生漫画说明](jmcomic-windows.md)，详细结果见[主线验收报告](../.trellis/tasks/11-26-jmcomic-windows-native/research/final-validation.md)。
+实现随包私有 Python、桌面托管 worker、`disabled|managed|external` 三模式、桌面配置 v1→v2 原字节备份迁移、私有控制管道、Windows Job 所有权和故障降级；原搜索、选章、批量、发布、阅读及数据库 schema 6 保持原契约。使用与故障处理见 [Windows 原生漫画说明](jmcomic-windows.md)，详细结果见[主线验收报告](../.trellis/tasks/archive/2026-11/11-26-jmcomic-windows-native/research/final-validation.md)。
 
 - 真实装配 Windows x64 CPython **3.14.4**、JMComic **2.7.12**；运行时 620 份成员、50,123,069 字节，包含本机扩展、标准库、CA、元数据和许可。Python／实际 Go 加载器的完整性及污染环境交叉验证 **49 项**通过；禁用网络入口的缓存重建清单一致。真实私有解释器执行固定桥接离线套件 **22 个检查点**通过，网络调用为 0，不代表真实站点搜索下载。
 - 最终统一候选位于 `.runtime/verify/jmwindows-final-20261126-2/`，19 条命令全部退出 0；由同一实际发行包解压的应用／worker 完成原漫画 **66**、高级漫画 **144**、UAV **102** 项协议回归，以及核心媒体 **44**、资源收集 **27**、发行边界自检 **91** 项。上游使用协议 fixture；媒体检查使用真实 FFmpeg 和生成样本，其余未选择的 baseline 组不计通过。
@@ -135,7 +135,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 - 独立 Trellis 复核修复来源表单隐藏字段残留、第1000页越界导航、布尔配置范围不符，并通过输入边界、历史 JSON 字节快照和身份摘要绑定三组临时行为回归。生成的临时单元测试已清除；保留可重复的集成脚本。最终空套件 `go test ./...` 只计编译。
 - Go vet、包编译、Windows 主服务与 worker 构建、Vue 严格 typecheck 和 Vite 生产构建通过；无 CGO 的 Linux amd64／arm64 主服务与 worker 交叉编译通过。Linux CPython 3.11 两种架构的依赖 wheel 解析与完整哈希下载通过，未在 Linux 运行依赖或二进制。最终 Windows 二进制的原回归 **core 52／collection 27／release 83 项**全部通过；core 包含 5 GiB 稀疏文件的偏移协议检查，不能代表真实性能。结果清单在 `.runtime/verify/baseline-20261125T011700441856Z-12dba1/run-manifest.json`。初次基线因缺少显式 FFmpeg 路径被标记 blocked，补齐参数后重新执行，没有把该次阻塞当作通过。
 
-使用与启用步骤见 [JMComic 部署说明](jmcomic.md)。依赖与桥接证据、独立审查及浏览器复现见[后端验证](../.trellis/tasks/11-25-jmcomic-plugin/research/backend-validation.md)、[质量报告](../.trellis/tasks/11-25-jmcomic-plugin/research/quality-check.md)和[页面验收](../.trellis/tasks/11-25-jmcomic-plugin/research/browser-validation.md)。真实站点可访问性、接口变化、Docker 镜像构建／启动、NAS 权限与存储网络仍待目标环境验收。隔离浏览器与样例服务已关闭，不自动提交或归档。
+使用与启用步骤见 [JMComic 部署说明](jmcomic.md)。依赖与桥接证据、独立审查及浏览器复现见[后端验证](../.trellis/tasks/archive/2026-11/11-25-jmcomic-plugin/research/backend-validation.md)、[质量报告](../.trellis/tasks/archive/2026-11/11-25-jmcomic-plugin/research/quality-check.md)和[页面验收](../.trellis/tasks/archive/2026-11/11-25-jmcomic-plugin/research/browser-validation.md)。真实站点可访问性、接口变化、Docker 镜像构建／启动、NAS 权限与存储网络仍待目标环境验收。隔离浏览器与样例服务已关闭，不自动提交或归档。
 
 ## 搜种扩展验证（2026-11-18）
 
@@ -150,7 +150,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 - 针对复核发现的标题截断、无身份同名、可用来源替换及 hybrid 桥接／冲突，临时后端行为回归合计 **9 个顶层测试、30 个子用例通过**，执行后已按 AGENTS.md 清除。最终无测试文件的 `go test` 只计编译检查。
 - 同一最终二进制重跑原 `scripts/verify_downloads.py`，**36 项断言通过**；原 `scripts/verify.py --large-file` **52 项断言通过**，保留五类内容、音乐、收藏进度、备份，以及 5,368,709,243 B 稀疏样本的大偏移 Range／HEAD／suffix／416／304。该稀疏样本仅证明协议。
 
-可重复运行命令、隔离结果和边界见[搜种运行时验收](../.trellis/tasks/11-18-torrent-search/research/search-runtime-validation.md)，独立代码复核见[质量报告](../.trellis/tasks/11-18-torrent-search/research/search-quality-check.md)。
+可重复运行命令、隔离结果和边界见[搜种运行时验收](../.trellis/tasks/archive/2026-11/11-18-torrent-search/research/search-runtime-validation.md)，独立代码复核见[质量报告](../.trellis/tasks/archive/2026-11/11-18-torrent-search/research/search-quality-check.md)。
 
 ### 页面、构建与部署资料
 
@@ -162,7 +162,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 - Trellis implement／check 引用与最终 diff 检查通过，CodeGraph 已同步，任务进入 review；本轮新增临时 Go 单测文件已清除。
 - 部署提供已有索引服务接入及可选 LinuxServer Jackett 覆盖文件；镜像固定版本／多架构摘要仅经注册表 HTTP 元数据核验。来源配置字段、密钥权限、反向代理、故障与停用步骤见[搜种部署文档](torrent-search.md)。
 
-页面记录与截图位置见[真实页面验收](../.trellis/tasks/11-18-torrent-search/research/search-browser-acceptance.md)和[前端专项](../.trellis/tasks/11-18-torrent-search/research/search-frontend-validation.md)。
+页面记录与截图位置见[真实页面验收](../.trellis/tasks/archive/2026-11/11-18-torrent-search/research/search-browser-acceptance.md)和[前端专项](../.trellis/tasks/archive/2026-11/11-18-torrent-search/research/search-frontend-validation.md)。
 
 ### 本轮手动验收边界
 
@@ -182,7 +182,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 - 未选篇的 priority 为 0，API progress 曾为 0.5，仍未入库。独立 2 MiB 协议探针也观察到未选文件分片进度；这印证了必须按锁定清单发布，不能把目录里所有实体都开放。
 - 独立协议探针还验证停止添加种子、移动结束与 `deleteFiles=false` 保留文件移除。首次不收敛的探针如实保留失败记录，未放松完成判据。
 
-真实应用结果见 [qb-5.2.4-app-probe.json](../.trellis/tasks/11-17-bt-download/research/qb-5.2.4-app-probe.json)，来源、重现步骤及协议样本见[实施探针](../.trellis/tasks/11-17-bt-download/research/bt-implementation-probes.md)。该实测限 v1 BT；纯 v2／hybrid 只完成解析与身份编排验证。独立官方 Linux 镜像已固定版本和摘要，但没有拉取或运行容器。
+真实应用结果见 [qb-5.2.4-app-probe.json](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/qb-5.2.4-app-probe.json)，来源、重现步骤及协议样本见[实施探针](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-implementation-probes.md)。该实测限 v1 BT；纯 v2／hybrid 只完成解析与身份编排验证。独立官方 Linux 镜像已固定版本和摘要，但没有拉取或运行容器。
 
 ### 编排、门禁与旧功能
 
@@ -192,14 +192,14 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 - 用最终 Cookie 修复后的 Windows 构建重启原隔离数据目录，`scripts/verify.py --large-file` 再次 **52 项全通过**。包括五类媒体、真实音乐格式／时长／封面、收藏进度、TXT／CBZ／EPUB、备份、鉴权和 5,368,709,243 B 稀疏样本的大偏移 Range／HEAD／suffix／416／304。
 - 备份独立查询为 `user_version=2`、`integrity_check=ok`，含 `downloads`、`download_files`、`download_operations`。临时迁移回归两次打开旧库后保留原音乐及个人状态；降级需还原匹配的 v1 快照。
 
-可重复的原媒体回归命令与临测范围见[运行时回归记录](../.trellis/tasks/11-17-bt-download/research/bt-runtime-validation.md)，独立复核见[质量报告](../.trellis/tasks/11-17-bt-download/research/bt-quality-check.md)。按项目要求，新增临时 Go 单测已清除；最终 `go test ./...` 的空套件结果仅计编译，不计行为覆盖。
+可重复的原媒体回归命令与临测范围见[运行时回归记录](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-runtime-validation.md)，独立复核见[质量报告](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-quality-check.md)。按项目要求，新增临时 Go 单测已清除；最终 `go test ./...` 的空套件结果仅计编译，不计行为覆盖。
 
 ### 页面与构建
 
 - 前端可控接口验收：20,000 文件／200 页完整加载后才可确认；非连续实际索引提交为 114,541 B，低于 256 KiB；检查幂等重试、版本过期、轮询无重叠、隐藏页暂停、搜索竞态、上传 boundary 与焦点恢复。
 - 实际 Go 页面验收：磁力添加、只选第一章及锁定、任务限速、暂停、离线历史／未知速率、恢复连接；已入库小说跳入原 TXT 阅读器并恢复 12/20 进度。
 - 修复并复验未登录直接 `/#downloads`：完整刷新只请求 `/api/status` 200，无过早私有请求和 401；登录后恢复下载页。关闭模块时仍读取历史任务，写操作禁用。
-- 375／768／1024／1440 px、两种主题无横向溢出；手机底栏五项，下载中心位于“更多”。最终页面控制台错误／警告为 0。浏览器证据及截图位置见[页面验收](../.trellis/tasks/11-17-bt-download/research/bt-browser-acceptance.md)。
+- 375／768／1024／1440 px、两种主题无横向溢出；手机底栏五项，下载中心位于“更多”。最终页面控制台错误／警告为 0。浏览器证据及截图位置见[页面验收](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-browser-acceptance.md)。
 - 最终源码通过 `gofmt`、`go vet ./...`、`go test ./...`、Windows 构建及无 CGO 的 Linux amd64／arm64 交叉编译；前端 strict vue-tsc 与 Vite 生产构建通过。
 - Python 验证／真实探针脚本语法、三份 YAML 的 PyYAML 语法解析、Trellis implement／check 引用及 `git diff --check` 通过，CodeGraph 已同步。YAML 解析不等于 Compose 合并或容器启动。
 
@@ -409,7 +409,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 
 本轮三目标成品为明确标识的development验证包，缺少经过再分发审核的固定FFmpeg材料；不是完整离线发行版。本机用于真实媒体验证的工具是现有移动版本，不将它改名伪装为固定发布版本。正式工具清单、各架构动态依赖及许可证/源码审核仍由发行维护者提供。干净Windows11普通用户完整离线五媒体、完整Docker Desktop部署、ARM64实际运行和目标NAS性能均未完成验收。
 
-最终全量质量与归档执行记录见`.trellis/tasks/11-18-windows-one-click/research/quality-review.md`和`research/implementation-result.md`。离线`docker compose config`仅证明模板可解析，不能代替部署验证。
+最终全量质量与归档执行记录见`.trellis/tasks/archive/2026-11/11-18-windows-one-click/research/quality-review.md`和`research/implementation-result.md`。离线`docker compose config`仅证明模板可解析，不能代替部署验证。
 
 ## 2026-11-18 管理员密码规则首轮验收（后续已收紧字符范围）
 
@@ -425,7 +425,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 - 使用本机已有 FFmpeg 执行 `python -X utf8 scripts/verify.py --large-file`，隔离五媒体/音乐/备份/5 GiB 稀疏 Range 回归 52 项通过。首次以系统 GBK 重定向输出时验证脚本在打印勾号处停止，指定 UTF-8 后完整通过；不涉及产品密码行为失败。
 - Go 格式、vet、行为测试和构建，Vue 严格类型检查和生产构建，五个 Python 脚本语法检查均通过。本轮未执行 Docker 部署；稀疏文件仍仅证明 HTTP 偏移语义。隔离应用已停止，临时样本、数据库和凭据已清理。
 
-详细复核记录见 `.trellis/tasks/11-18-password-policy/research/quality-review.md` 与 `research/implementation-result.md`。
+详细复核记录见 `.trellis/tasks/archive/2026-11/11-18-password-policy/research/quality-review.md` 与 `research/implementation-result.md`。
 
 ## 2026-11-18 禁止中文密码追加验收
 
@@ -437,7 +437,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 - 浏览器实际连接隔离 CLI 与生产页面：中文/全角/表情在提交前被拦截，绕过前端直接提交中文返回 400 且仍需首次设置，合法 ASCII 创建 201、退出后原密码登录 200、再次退出 200，登录页没有新建复杂度提示。375/768/1024/1440 × 深浅主题 8 组无密码提示横向溢出，提示可访问关联正确；375 深色截图已人工查看。
 - 浏览器已关闭，隔离实例已停止，数据库、锁及临时实例目录已删除；核验测试进程和 11774 监听均为 0。只保留忽略目录内矩阵、脱敏日志和截图。本轮未执行 Docker，也未重复首轮五媒体/5 GiB 稀疏 Range 的 52 项回归；不能将首轮结果记为此次重跑。
 
-本轮详细记录见 `.trellis/tasks/11-18-password-policy/research/ascii-implementation-result.md` 与 `research/ascii-quality-review.md`。
+本轮详细记录见 `.trellis/tasks/archive/2026-11/11-18-password-policy/research/ascii-implementation-result.md` 与 `research/ascii-quality-review.md`。
 
 ## 2026-11-18 Windows 会话缓存清理脚本验收
 
@@ -449,7 +449,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 - 独立复核修复了 PowerShell 将 `File.Replace` 的 `$null` 备份参数绑定为空字符串的问题，以及仓库路径子串误匹配同名前缀兄弟项目的问题。临时验证源已通过 E 盘精确单文件删除清除，隔离 fixture 与临时 JSON 发布文件均无残留。
 - 本轮维护脚本没有改动 Go/Vue 应用和密码逻辑，未运行 Docker、全应用构建或 PSScriptAnalyzer；解析器检查不等于 PSScriptAnalyzer。README、专门用法文档和跨平台维护契约已同步。
 
-先前真实 C 盘递归删除命令被工具自动审批拒绝，本轮没有改用脚本或其他 API 重试真实 C 盘删除。现有缓存仍保留；预览的 1.62 GiB 不是已回收空间。用户可审阅清单、关闭相关构建/测试浏览器后手动执行。详细实现和独立复核记录位于 `.trellis/tasks/11-18-session-temp-cleanup/research/`。
+先前真实 C 盘递归删除命令被工具自动审批拒绝，本轮没有改用脚本或其他 API 重试真实 C 盘删除。现有缓存仍保留；预览的 1.62 GiB 不是已回收空间。用户可审阅清单、关闭相关构建/测试浏览器后手动执行。详细实现和独立复核记录位于 `.trellis/tasks/archive/2026-11/11-18-session-temp-cleanup/research/`。
 
 ## 2026-11-18 项目内构建环境验收
 
@@ -461,7 +461,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 - 修复后的发布边界回归 68 项通过；真实生成 Windows amd64、Linux amd64/arm64 三份开发归档并逐一通过架构、结构和内外摘要核验。归档在 `.runtime/project-env-validation/releases/`，复用已构建网页且不携带 FFmpeg，不能作为完整离线发行版。本轮 Linux 目标为交叉构建与归档核验，没有在 Linux/ARM 实机执行，也没有运行 Docker。
 - Git Bash 的 Shell 解析、外部工作目录调用和相对参数保真检查通过，未扩大为 Linux 实机证据。CodeGraph 已同步，Trellis 上下文与 Git 空白检查通过；发布锁和嵌入暂存已清理。
 
-配置只影响初始化进程及其后续子进程，不更改用户/系统环境，不迁移或清理旧 C 盘缓存。已启动的 IDE/MCP 需在配置后重新启动；Go 工具遥测、操作系统、安装器、Docker/WSL 存储和显式外部输出不在绝对隔离承诺内。具体用法见 `docs/project-build-environment.md`，实现和复核证据见 `.trellis/tasks/11-18-project-local-runtime/research/`。
+配置只影响初始化进程及其后续子进程，不更改用户/系统环境，不迁移或清理旧 C 盘缓存。已启动的 IDE/MCP 需在配置后重新启动；Go 工具遥测、操作系统、安装器、Docker/WSL 存储和显式外部输出不在绝对隔离承诺内。具体用法见 `docs/project-build-environment.md`，实现和复核证据见 `.trellis/tasks/archive/2026-11/11-18-project-local-runtime/research/`。
 
 ## 2026-11-18 Windows 完整退出与程序文件释放验收
 
@@ -473,7 +473,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 - 最终 GUI EXE 重跑五媒体/音乐/快照/大偏移 Range **52 项**通过，随后 `quit` 有序退出码为 0、耗时 **0.274 秒**，主 EXE 与全部源文件等 **25 项**独占检查通过。下载编排 **36 项**、搜种 **43 项**、托管接入 **35 项**亦通过；这三组使用受控回环协议替身，不代表真实站点、BT 载荷或 Docker 部署验证。
 - 独立 Windows 文件 fixture **24 项**、gofmt、vet、完整临时 Go 行为测试、Windows 构建及 Linux amd64/arm64 交叉构建通过。新增三个临时 Go 测试源执行后已删除；删后空测试套件仅作为编译证据。Trellis 校验、CodeGraph 同步通过。Race detector 因本机缺少 GCC 未执行，Linux 本轮没有实机运行。
 
-修复前故障、中间失败、fixture 本身的 PID 发布/启动预算修正和最终通过记录均保留在 `.trellis/tasks/11-18-windows-complete-exit/research/`；最终集成命令及边界见 `integration-validation.md`。本轮没有物理鼠标点击系统托盘，也未用完整发行包验证第三方共享 DLL 加载/卸载；普通附加文件和工具 fixture 不能替代这一验收。稀疏文件不代表真实超大影片解码或吞吐性能。
+修复前故障、中间失败、fixture 本身的 PID 发布/启动预算修正和最终通过记录均保留在 `.trellis/tasks/archive/2026-11/11-18-windows-complete-exit/research/`；最终集成命令及边界见 `integration-validation.md`。本轮没有物理鼠标点击系统托盘，也未用完整发行包验证第三方共享 DLL 加载/卸载；普通附加文件和工具 fixture 不能替代这一验收。稀疏文件不代表真实超大影片解码或吞吐性能。
 
 只读枚举确认本轮隔离应用进程为 0，桌面脚本临时目录正常回收，新增临时 Go 测试源已清除。样本目录 `E:\vscodeProjects\nas-content-manager\.runtime\windows-exit\verify` 的递归删除被工具自动审批策略拒绝，未改用其他方式重试；该忽略目录仍含本轮自建样本、数据库/profile 和随机测试凭据，不能记为清理完成。脱敏日志和 JSON 结果已另存至其父目录。
 
@@ -493,7 +493,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 python -B scripts/project_env.py -- python -B scripts/verify_desktop.py --binary 'path/to/栖库.exe' --with-tray
 ```
 
-本轮没有物理鼠标点击或 Explorer 截图验收，没有重启 Explorer/清理图标缓存，没有执行 GitHub 云端 Actions、Docker 或 Linux 实机测试。开发包复用已有网页且不含 FFmpeg，不能称为完整离线工具包。详细命令、产物摘要与边界见 `.trellis/tasks/11-19-windows-desktop-icon/research/implementation-validation.md`；本轮未处理上节记录的旧样本残留。
+本轮没有物理鼠标点击或 Explorer 截图验收，没有重启 Explorer/清理图标缓存，没有执行 GitHub 云端 Actions、Docker 或 Linux 实机测试。开发包复用已有网页且不含 FFmpeg，不能称为完整离线工具包。详细命令、产物摘要与边界见 `.trellis/tasks/archive/2026-11/11-19-windows-desktop-icon/research/implementation-validation.md`；本轮未处理上节记录的旧样本残留。
 
 ## 2026-11-20 多来源资源收集实施验收
 
@@ -507,7 +507,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_desktop.py --binary
 
 真实Compose CLI规范化、固定v1/v2清单和实际inspect数据校验矩阵通过；当前Docker daemon不可用，没有构建/运行worker镜像、三容器完整停止、目标NAS权限/跨卷/网络卷、真实云盘账号或公网BT载荷验收。公网样例DNS返回`198.18.1.164`保留地址，正确被代理拒绝；固定容器yt-dlp 2026.10.26仍待目标环境验证。Linux是交叉编译证据，未在Linux内核上执行进程组和权限测试。
 
-详细命令、证据路径、最终修订及未覆盖条件保存在 `.trellis/tasks/11-19-resource-collection-plan/research/runtime-validation.md`、`browser-acceptance.md`、`backend-verification.md`、`worker-tool-versions.md`、`quality-review.md`。没有连接真实用户来源、部署、提交或归档任务。
+详细命令、证据路径、最终修订及未覆盖条件保存在 `.trellis/tasks/archive/2026-11/11-19-resource-collection-plan/research/runtime-validation.md`、`browser-acceptance.md`、`backend-verification.md`、`worker-tool-versions.md`、`quality-review.md`。没有连接真实用户来源、部署、提交或归档任务。
 
 ## 2026-11-20 外部自动化与 MoviePilot 六项能力验收
 
@@ -525,7 +525,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_desktop.py --binary
 python -B scripts/project_env.py -- python -B scripts/verify_external.py --binary .runtime/verify/nas-external-final.exe --root .runtime/verify/external-new-run --workflow
 ```
 
-本轮没有连接真实用户实例、安装第三方套件或改动真实媒体。MoviePilot六阶段能力限定已核实的精确3.2.8版本，未知版本不会推断开放。索引刷新是从已配置媒体服务器同步到MoviePilot，不代表触发Emby/Plex扫盘；目标媒体服务器、插件和NAS权限仍需真实部署验收。Linux仅交叉构建，未运行Linux/Docker；稀疏Range不证明解码或吞吐性能。详细协议依据和质量记录位于 `.trellis/tasks/11-20-collection-external-api/research/`。
+本轮没有连接真实用户实例、安装第三方套件或改动真实媒体。MoviePilot六阶段能力限定已核实的精确3.2.8版本，未知版本不会推断开放。索引刷新是从已配置媒体服务器同步到MoviePilot，不代表触发Emby/Plex扫盘；目标媒体服务器、插件和NAS权限仍需真实部署验收。Linux仅交叉构建，未运行Linux/Docker；稀疏Range不证明解码或吞吐性能。详细协议依据和质量记录位于 `.trellis/tasks/archive/2026-11/11-20-collection-external-api/research/`。
 
 ## 2026-11-20 密码显示与隐藏验收
 
@@ -533,7 +533,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_external.py --binar
 
 - 真实Vue组件浏览器矩阵24场景通过：三类页面×375/768/1024/1440宽度×明暗主题，覆盖反复切换、原值与原生属性保持、独立状态、键盘和可见焦点、44px按钮、禁用、清空/重挂载、准确标签及提示关联、无溢出与无意外提交。
 - 最终创建账户间距复验8组合通过，规则至确认标签间距均为22px；外部服务空值/非空值切换复验另8组合通过。独立375px登录抽样通过，最终手机浅色及桌面深色截图已目视检查。
-- 最终 `python -B scripts/project_env.py -- npm --prefix web run build` 通过，包含严格Vue类型检查与Vite生产构建。临时测试源码已删除，浏览器已关闭；结果和截图位于 `.runtime/verify/password-visibility/`，详细记录位于 `.trellis/tasks/11-20-password-visibility/research/`。
+- 最终 `python -B scripts/project_env.py -- npm --prefix web run build` 通过，包含严格Vue类型检查与Vite生产构建。临时测试源码已删除，浏览器已关闭；结果和截图位于 `.runtime/verify/password-visibility/`，详细记录位于 `.trellis/tasks/archive/2026-11/11-20-password-visibility/research/`。
 
 上述浏览器检查在独立context拦截全部API，仅验证真实前端组件、原密码策略及提交值；没有向用户后端创建账户、登录或保存外部凭据，也不构成真实后端认证通过的证据。
 
@@ -549,11 +549,11 @@ python -B scripts/project_env.py -- python -B scripts/verify_external.py --binar
 - 本轮原功能回归：MoviePilot等外部API含六阶段 **83项**、收集app+worker **27项**、下载 **36项**、搜种 **43项**、托管接入 **35项**、五媒体/音乐/备份/5GiB稀疏Range **52项**全部通过。真实rclone、公网站点和BT载荷未在本轮重跑。
 - 最终审查修复后的Go vet、清理单测后的全包编译、前端严格类型检查与生产构建通过；重新完成Windows amd64应用/桌面/助手，以及Linux amd64、arm64应用/助手交叉构建。CodeGraph同步成功。最终独立审查及补充质量检查见任务的 `research/quality-review.md`，最终协议55项证据为 `.runtime/verify/cmp-final/result.json`。
 
-本轮未拉取或运行四个真实产品镜像、连接用户账号或修改真实媒体。Linux文件权限、Docker Desktop实际卷、首次初始化、目标NAS网络/UID/ACL、真实媒体服务器和掉电恢复仍需目标环境验收；交叉编译和协议fixture不能替代这些证据。详细命令及结果位于 `.trellis/tasks/11-20-collection-component-install/research/runtime-validation.md`。
+本轮未拉取或运行四个真实产品镜像、连接用户账号或修改真实媒体。Linux文件权限、Docker Desktop实际卷、首次初始化、目标NAS网络/UID/ACL、真实媒体服务器和掉电恢复仍需目标环境验收；交叉编译和协议fixture不能替代这些证据。详细命令及结果位于 `.trellis/tasks/archive/2026-11/11-20-collection-component-install/research/runtime-validation.md`。
 
 ## 2026-11-23 S01 可重放回归基线
 
-新增有界编排 `scripts/verify_baseline.py`、长期编排自检、脚本矩阵及真实NAS验收档案模板。业务API、数据库和原有验证器在本步骤未改。使用方式见 [基线说明](baseline.md)，实际命令与产物见 `.trellis/tasks/11-23-nas-validation-baseline/implementation.md`。
+新增有界编排 `scripts/verify_baseline.py`、长期编排自检、脚本矩阵及真实NAS验收档案模板。业务API、数据库和原有验证器在本步骤未改。使用方式见 [基线说明](baseline.md)，实际命令与产物见 `.trellis/tasks/archive/2026-11/11-23-nas-validation-baseline/implementation.md`。
 
 - Windows本机使用同一构建实际运行两次core，各 **52项**通过，分别使用独立目录和端口；覆盖鉴权、五媒体、扫描/收藏标签进度、SQLite快照与5GiB稀疏Range。证据 `.runtime/verify/s01-core-1/`、`s01-core-2/`。稀疏文件只证明HTTP偏移，不能作为真实解码/吞吐/目标性能成绩。
 - 实际领域组合 `.runtime/verify/s01-domain/run-manifest.json` 全部passed：下载 **36项**、固定外部协议与工作流 **83项**、发布边界 **83项**。前两项是实际应用与本地协议fixture；发布为既有self-test，不能冒充真实BT、第三方产品或正式发行归档验收。本次未选search/engines/components/collection，保留not_run，历史结果不并入本轮计数。
@@ -565,7 +565,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_external.py --binar
 
 ## 2026-11-23 S02.1 账号迁移与凭据快照防线
 
-S02仍在实施。本片增加schema5的账号修订、独立公开会话编号与有限客户端类别，兼容原密码/旧Cookie；登录使用bcrypt验证前的hash/revision快照条件建会话，避免旧验证线程在凭据更新后补建有效会话。在线改密、会话管理页面和离线重置尚未交付。实际设计和证据见 `.trellis/tasks/11-23-nas-account-lifecycle/`。
+S02仍在实施。本片增加schema5的账号修订、独立公开会话编号与有限客户端类别，兼容原密码/旧Cookie；登录使用bcrypt验证前的hash/revision快照条件建会话，避免旧验证线程在凭据更新后补建有效会话。在线改密、会话管理页面和离线重置尚未交付。实际设计和证据见 `.trellis/tasks/archive/2026-11/11-23-nas-account-lifecycle/`。
 
 - 7个顶层临时Go行为测试通过，包含真正schema1/3/4增量迁移保留性、旧Cookie/重启、hash-only/revision-only/both确定性竞态、精确到期/同秒可变小数/纳秒时间、数据库约束、迁移失败回滚、新schema拒绝及单连接事务内会话重验。日志`.runtime/verify/s02-1-go-checks.log`，新增临时单测源已清除。
 - 最终本机产物`.runtime/bin/s02-1-stable/nas.exe`（SHA256 `be86e7447505884e18ebacbc66d6f6fb3a85759e4f1a3970b5d3424e77a742f6`）完成账号 **43项**、受控外部API与真实schema3迁移 **84项**、核心五媒体/SQLite快照/5GiB稀疏Range **52项**回归。证据分别为`s02-1-account-final3`、`s02-1-external-4`、`s02-1-core-4`；外部协议fixture不代表真实产品实例，稀疏文件只证明HTTP偏移。
@@ -589,7 +589,7 @@ S02仍在实施。本片增加schema5的账号修订、独立公开会话编号�
 
 ## 2026-11-23 S02.3 停机离线重置与账号最终本机验收
 
-新增显式`nas account reset-password --data-dir <已有目录> [--password-stdin]`。维护分派先于正常配置/服务初始化；仅受支持schema5、原数据目录独占锁和唯一有效管理员可进入，短事务只更新hash/revision并删除旧会话。真实终端两次无回显确认，重定向必须显式旗标，错误/取消不启动业务。用法见[账号说明](accounts.md)，完整独立报告为`.trellis/tasks/11-23-nas-account-lifecycle/research/quality-review-s02-3.md`。
+新增显式`nas account reset-password --data-dir <已有目录> [--password-stdin]`。维护分派先于正常配置/服务初始化；仅受支持schema5、原数据目录独占锁和唯一有效管理员可进入，短事务只更新hash/revision并删除旧会话。真实终端两次无回显确认，重定向必须显式旗标，错误/取消不启动业务。用法见[账号说明](accounts.md)，完整独立报告为`.trellis/tasks/archive/2026-11/11-23-nas-account-lifecycle/research/quality-review-s02-3.md`。
 
 - 最终Windows产物`.runtime/bin/s02-3-review-http-final/nas.exe`，21,447,680字节，SHA256 `8bc6a1a144d86bd0a65e38bafc9f1388b21bf2545c9a29168d92ebdf0dbf135a`。同一产物独立账号**157项=在线83+离线74**、核心媒体**52项**通过，根分别为`s02-3-account-review-http-final`与`s02-3-core-review-http-final`。核心含五媒体、真实FFmpeg、状态/SQLite快照和5GiB稀疏Range；稀疏文件仅证明HTTP偏移，进程Job回收不是正常停服证明。
 - 主线最后真实执行统一baseline的account组合，`.runtime/verify/s02-3-baseline-account-review-http-final/run-manifest.json`为passed；实际子结果157=83+74、offline requested/passed与覆盖标记均真、子进程正常exit0、相同产物SHA/大小，其余8组not_run。此轮重复账号不叠加到独立157项。编排自检44项、72个覆盖负例与变异检查见账号任务`research/baseline-account-integration.md`，不把负例重复计入44项。
@@ -602,7 +602,7 @@ S02按`local_complete_target_pending`记录本机完成。真实Linux/NAS锁、�
 
 ## 2026-11-23 S03.1 共用快照与独立只读检查
 
-旧`GET /api/backup`已复用唯一快照租约：一次带context的VACUUM INTO、受限临时目录、精确成员与文件身份检查、只读SQLite结构/页长/完整性/外键核验及固定64KiB流式摘要，校验后使用同一只读句柄下载。GET/HEAD、原响应头及竞争409保持；schema仍为5，没有交付定时持久备份、恢复CLI或UI。正式契约见`.trellis/spec/backend/backup-contract.md`，完整独立报告为`.trellis/tasks/11-23-nas-backup-recovery/research/quality-review-s03-1.md`。
+旧`GET /api/backup`已复用唯一快照租约：一次带context的VACUUM INTO、受限临时目录、精确成员与文件身份检查、只读SQLite结构/页长/完整性/外键核验及固定64KiB流式摘要，校验后使用同一只读句柄下载。GET/HEAD、原响应头及竞争409保持；schema仍为5，没有交付定时持久备份、恢复CLI或UI。正式契约见`.trellis/spec/backend/backup-contract.md`，完整独立报告为`.trellis/tasks/archive/2026-11/11-23-nas-backup-recovery/research/quality-review-s03-1.md`。
 
 - 独立复核修复未知目录的无界`ReadDir(-1)`，改成最多读取两项。真实2048未知成员反例检查实测39次分配，清理拒绝后2049成员完整保留、锁释放；39不是跨平台固定承诺。最终临时Go行为测试**8顶层组/22子场景**通过，覆盖并发Close/竞争、身份替换、权限/Sync/Close/删除/空间故障、真实SQLite反例、预算与取消、64MiB真实生成中取消及Windows实际DACL/只读检查。30个pass事件不计为30条独立断言；两份本轮临时源码已精确删除，详细证据`s03-1-review-behavior-final`。
 - 最终新Windows产物`.runtime/bin/s03-1-review-final/nas.exe`为**21,551,616字节**，SHA256 `49754b278cfb26c3725efbcf2f45d462fbda72617eb7442859f5a21e0b40e790`。该同一产物在全新隔离根独立完成备份**38项**、账号**157=在线83+离线74项**、核心媒体大文件**52项**。证据依次为`s03-1-review-backup-final/result.json`、`s03-1-review-account-final/result.json`、`s03-1-review-core-final/run-manifest.json`；core完成时间为原始UTC `2026-11-23T04:23:33.947+00:00`，其余8组not_run。实施者旧SHA `6915b06f8ab0f46bd4be43218fe1208f2e81e148471b2f4479ac4e4d35c815d7`的自查保留为历史，不与新SHA累加通过数。
@@ -613,7 +613,7 @@ S03.1按`local_complete_target_pending`记账，S03整体仍实施中。真实Li
 
 ## 2026-11-23 S03.2.1 备份存储与离线维护兼容
 
-正常启动新增 raw schemaV6 五张 STRICT 表及默认关闭的策略/未绑定store单例，同笔事务推进头版本6；重启保留storeId。没有创建持久备份根、启用策略或新增API、执行器、调度、轮转。当前快照checker只接受6；离线账号支持显式集合{5,6}，并要求事务实际user_version与预检完全相等。正式契约见`.trellis/spec/backend/backup-storage-contract.md`，独立报告为`.trellis/tasks/11-23-nas-backup-recovery/research/quality-review-s03-2-1.md`，SHA256 `0506957e6e2e1a461fc4e7362dbf40fda52c6fb9d27e80812f912b3e3211dded`。
+正常启动新增 raw schemaV6 五张 STRICT 表及默认关闭的策略/未绑定store单例，同笔事务推进头版本6；重启保留storeId。没有创建持久备份根、启用策略或新增API、执行器、调度、轮转。当前快照checker只接受6；离线账号支持显式集合{5,6}，并要求事务实际user_version与预检完全相等。正式契约见`.trellis/spec/backend/backup-storage-contract.md`，独立报告为`.trellis/tasks/archive/2026-11/11-23-nas-backup-recovery/research/quality-review-s03-2-1.md`，SHA256 `0506957e6e2e1a461fc4e7362dbf40fda52c6fb9d27e80812f912b3e3211dded`。
 
 - 独立检查用真实伪6快照复现隐藏生成列漏检，将`pragma_table_info`修为`pragma_table_xinfo`并逐列要求hidden=0、精确字段名/声明类型，保留STRICT和两单例检查。该探针不证明全部DDL约束/索引语义。最终Go行为**8顶层组、653通过叶子子场景、0失败**；658个带斜线pass事件含5个嵌套容器，不记为叶子或断言。证据`s0321-review-behavior-final`含实际事件与计数审计、原始秘密扫描通过；临时源按SHA核对后精确删除。
 - fresh Windows产物`.runtime/bin/s0321-review-final-pass/nas.exe`，**21,581,824字节**，SHA256 `18a0a77fe0c10256e7eb406d0b07f64210901b8320012a78f2b02fc810a188cd`。同一产物完成storage **17项**、backup **38项**、account `--offline` **162=在线83+离线79项**、core `--large-file` **52项**；对应证据根为`s0321-review-storage-final`、`s0321-review-backup-final`、`s0321-review-account-final`、`s0321-review-core-final`。不与实施者自查或旧片相加。
@@ -653,7 +653,7 @@ S03.1按`local_complete_target_pending`记账，S03整体仍实施中。真实Li
 
 ## 2026-11-25 UAV 四站视频搜索下载插件
 
-新增可选 `uav` 来源，固定适配 Jable、MissAV、Hanime1、Huangguo（黄果）。黄果按实际单集搜索和下载；预览、稳定请求编号、取消/重试、发布与视频扫描沿用原收集链路，SQLite 保持 schema 6。配置与使用见 [uav.md](uav.md)，正式契约见 `.trellis/spec/backend/uav-contract.md`；最终报告位于 `.trellis/tasks/11-25-uav-downloader-plugin/research/mainline-verification.md`。
+新增可选 `uav` 来源，固定适配 Jable、MissAV、Hanime1、Huangguo（黄果）。黄果按实际单集搜索和下载；预览、稳定请求编号、取消/重试、发布与视频扫描沿用原收集链路，SQLite 保持 schema 6。配置与使用见 [uav.md](uav.md)，正式契约见 `.trellis/spec/backend/uav-contract.md`；最终报告位于 `.trellis/tasks/archive/2026-11/11-25-uav-downloader-plugin/research/mainline-verification.md`。
 
 - 最终 Windows 主服务/worker 位于 `.runtime/bin/uav-final-20261125-2/`。同批产物通过四站协议集成 **77 项**、浏览器 **42 项**、JMComic 回归 **66 项**；统一 baseline 的核心媒体 **44 项**、资源收集 **27 项**、发布边界自检 **83 项**通过。证据分别为 `.runtime/verify/uav-final-{protocol,browser,jmcomic,baseline}-20261125-1/`，浏览器子目录为 `browser-111932`。协议集成使用真实应用/worker/FFmpeg及离线桥接/下载器替身，不代表真实站点传输。发布自检也不代表已生成发行归档。
 - 独立质量复核最终 **13 个测试函数、22 个真实 yt-dlp 下载场景**通过：5 个成功、17 个预期拒绝。覆盖生产认证代理、真实 TLS、CDN 逐跳作用域、AES 密钥、缺片、截断、Range 和 chunked 正常/短/长响应；另以真实 8 秒 TS 和约 1.96 秒可解码截尾反例核验时长门禁。初期另有 9 个跨层契约/处理器测试函数通过，两个阶段分开记账。证据 `.runtime/verify/uav-independent-quality-20261125/`；全部生成的临时单元测试源码已删除，保留非编译文本与日志供复验。
@@ -673,11 +673,11 @@ HLS 解码时长下界容差为 `max(0.5 秒, EXTINF 总时长的 2%)`，只能�
 - 独立复核 **18 个顶层测试、68 个子场景**通过，其中 **44 个真实下载器场景**分为 SupJav **22** 和原 relay **22**。真实生产获取链路覆盖普通/PNG 包装 TS、AES 显式/默认 IV、轮换密钥、损坏尾包、短传输、缺片及原 Range/CDN 范围；修复并复测 TS 适配字段长度的三个结构反例。日志、非编译源码文本与摘要见 `.runtime/verify/supjav-quality-20261125-1/`。进程回收失败传播仅静态追踪，未做实际故障注入。
 - 前端严格类型检查与生产构建、清理单元测试后的全仓 Go vet/编译及 6 个 Windows/Linux amd64/arm64 主服务/worker 构建均通过；Linux 仅交叉编译。工程门禁分别为 `.runtime/verify/supjav-{frontend,build}-20261125-1/`，最终格式、AST、Trellis 上下文、源码/产物摘要和进程清理审计见 `.runtime/verify/supjav-final-audit-20261125-1/`。新增临时单元测试源码已删除，保留可复验文本。
 
-固定下载器不逐字节验证 AES 的 PKCS#7 填充；若改变填充后仍得到相同 TS 明文，后续结构与解码校验无法识别。仍未执行真实公网站点/CDN 搜索下载、Docker、Linux 运行或物理 NAS 验收。完整本轮报告为 `.trellis/tasks/11-25-uav-downloader-plugin/research/supjav-mainline-verification.md`，任务保留 review；未自动提交、部署或归档。
+固定下载器不逐字节验证 AES 的 PKCS#7 填充；若改变填充后仍得到相同 TS 明文，后续结构与解码校验无法识别。仍未执行真实公网站点/CDN 搜索下载、Docker、Linux 运行或物理 NAS 验收。完整本轮报告为 `.trellis/tasks/archive/2026-11/11-25-uav-downloader-plugin/research/supjav-mainline-verification.md`，任务保留 review；未自动提交、部署或归档。
 
 ## 2026-11-25 JMComic 高级搜索与下载扩展
 
-在原可选漫画插件上新增四种排序、四种时间范围、全本／选章预览与下载、最多十本独立批量、逐页进度和显式失败后的可信页面复用。进度字节包含复用图片，不是网络流量；恢复以完整图片页为单位，不是 HTTP 字节断点续传。固定依赖仍为 `jmcomic==2.7.12`，schema 仍为 6。使用与同步升级要求见 [jmcomic.md](jmcomic.md)，最终报告为 `.trellis/tasks/11-25-jmcomic-advanced/research/final-validation.md`。
+在原可选漫画插件上新增四种排序、四种时间范围、全本／选章预览与下载、最多十本独立批量、逐页进度和显式失败后的可信页面复用。进度字节包含复用图片，不是网络流量；恢复以完整图片页为单位，不是 HTTP 字节断点续传。固定依赖仍为 `jmcomic==2.7.12`，schema 仍为 6。使用与同步升级要求见 [jmcomic.md](jmcomic.md)，最终报告为 `.trellis/tasks/archive/2026-11/11-25-jmcomic-advanced/research/final-validation.md`。
 
 - 独立检查后统一构建 `.runtime/bin/jmcomic-advanced-final/`：高级应用／worker 协议 **144 项**、高级浏览器 **50 项**、原漫画协议 **66 项**、原漫画浏览器 **38 项**、UAV 五站协议 **102 项**全部通过；同批产物的核心媒体 **44 项**、资源收集 **27 项**、发布边界自检 **83 项**通过。协议和浏览器使用实际应用、worker、媒体发布／扫描／阅读与离线上游协议 fixture，不代表真实站点传输。高级协议另覆盖总页数不变但分章从 2+2 变为 1+3 的拒绝场景。
 - 固定真实 JMComic 依赖离线桥接 **22 个检查点**通过，执行真实客户端、下载器、图片解码及筛选／选章钩子，禁止真实网络。实际验证三页可信复用、仅一页新传输，以及损坏页重新获取、元信息／请求绑定／页面来源漂移、硬链接／额外文件和总预算拒绝。证据 `.runtime/verify/jmcomic-real-bridge-b2944294a242457a83df76bbfb410107/report.json`，与协议 fixture 分开记账。
@@ -694,7 +694,7 @@ Windows 桌面现在读取真实 `栖库.exe` 同级的可选 UTF-8 `.env`。明
 - 临时 Go 行为测试 5 组（含 24 个解析子用例）通过，覆盖有界解析、空值/大小写优先、快照独立、app 与 v1 迁移、worker 允许项和路径边界。测试源码已精确删除；清理后全包 Go test/编译和 vet 通过。独立复核重复 vet/test、gofmt 和 Python AST，并独立重跑新 `.env` 集成 11 组全部通过。
 - 真实 Windows `.env` 集成 11 组通过：EXE/CWD/profile 定位、BOM/CRLF/中文路径、CLI/环境/文件优先、变量不展开、格式/编码/大小/文件锁错误、不泄露值、实际 app 参数、真实视频 worker 开关与配额、固定路径保护、内部快照和坏文件 status/quit。`true` 的本地缺依赖状态与 `false`/空值被区别验证，不将缺依赖宣称为视频已就绪。
 - 同批内嵌桌面 EXE 通过原桌面 20 类回归及 10 种图标，原托管 worker 11 类回归；发布边界 131 项及实际开发归档 24 份文件校验通过。原生慢流/空闲退出 0.112/0.028 秒。Windows 示例字节与源码一致、归档不含真实 `.env`；两脚本 AST 及 Linux amd64/arm64 的主服务、worker、桌面占位入口共 6 个交叉构建和桌面包编译通过。
-- 证据目录 `.runtime/verify/windows-dotenv/`；设计、实现和独立检查报告在 `.trellis/tasks/11-26-windows-dotenv/research/`。仅验证离线 Windows 应用/worker 与配置，不包含完整私有 Python/FFmpeg 依赖、真实站点、Docker 部署、Linux 实际运行或干净 VM 验收。未自动提交、部署或归档。
+- 证据目录 `.runtime/verify/windows-dotenv/`；设计、实现和独立检查报告在 `.trellis/tasks/archive/2026-11/11-26-windows-dotenv/research/`。仅验证离线 Windows 应用/worker 与配置，不包含完整私有 Python/FFmpeg 依赖、真实站点、Docker 部署、Linux 实际运行或干净 VM 验收。未自动提交、部署或归档。
 
 ## 2026-11-26 Windows 程序同级用户配置目录
 
@@ -702,7 +702,7 @@ Windows 桌面默认 profile 改为真实 `栖库.exe` 旁的 `qiku-data/profile
 
 - 最终真实内嵌 GUI 产物完成 20 类桌面回归及 10 种图标检查，实际 worker 完成 11 类托管回归，包含不传 `--profile` 的实际默认布局。实际 Windows DACL 拒写、无回退、显式可写目录启动通过；稀疏慢流/空闲退出 0.090/0.048 秒，包含 EXE 原位更新与配置/账号重启保留。
 - 临时 Go 行为 3 顶层组/5 子场景、gofmt、全包 vet、清源包编译、Python AST、Vue 严格类型/生产构建、发行边界 131 项和实际归档 23 文件校验通过。临时单元测试已删除。Linux amd64/arm64 CLI、worker、桌面占位入口共 6 个产物仅交叉编译，未运行 Linux。
-- 最终 EXE SHA-256：`b34ae1803ba0b505717e37fe9fa178b5cd36945cc49711c28ded9dd3f3b258b1`；归档 `.runtime\releases\windows-portable-profile\qiku-0.1.0-windows-amd64-development.zip` 为未附 FFmpeg/可选 Python 的开发验证包。原始总报告 `.runtime/verify/windows-portable-profile/final-result.json`，完整说明 `.trellis/tasks/11-26-windows-portable-profile/research/final-validation.md`，独立审查同目录 `quality-review.md`。
+- 最终 EXE SHA-256：`b34ae1803ba0b505717e37fe9fa178b5cd36945cc49711c28ded9dd3f3b258b1`；归档 `.runtime\releases\windows-portable-profile\qiku-0.1.0-windows-amd64-development.zip` 为未附 FFmpeg/可选 Python 的开发验证包。原始总报告 `.runtime/verify/windows-portable-profile/final-result.json`，完整说明 `.trellis/tasks/archive/2026-11/11-26-windows-portable-profile/research/final-validation.md`，独立审查同目录 `quality-review.md`。
 - 初轮整根 LOCALAPPDATA 哨兵因默认浏览器的 Chrome Crashpad 缓存误报，已保存成员证据、修正为栖库专属目录断言后重跑通过。干净 Windows VM、完整离线工具/插件包、真实公网站点、Docker 部署及真实 Linux 未实测；未自动提交、部署或归档。
 
 ## 2026-12-01 UAV 视频搜索/预览诊断
@@ -721,6 +721,6 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 - 最终真实应用/worker 协议集成 **73 项**通过，覆盖 operation/task/event 原因一致、两端日志脱敏、安全回退、失败不发布和显式重试；证据 `.runtime/verify/jmcomic-diagnostic-review-integration/result.json`。该工具 fixture 不执行 Python 桥接。独立审查用实际 subprocess 复现并修复三种字段覆盖问题，13 个 worker 场景和 21 条 app 不安全消息样本通过；临时单元测试已删除，报告及构建摘要见任务研究目录和 `.runtime/verify/jmcomic-diagnostic-review/`。
 - 仓库私有 Python 环境安装锁定哈希的 `jmcomic==2.7.12` 及依赖后，真实客户端、下载器、解码、缓存/预算和异常类型离线验证通过，网络调用为零；证据 `.runtime/verify/jmcomic-real-bridge-15be5c46cbe7486e909048ac1a68ea2a/report.json`。域名发现、元数据、搜索及图片传输均被明确替代，不能作为实时站点证据。
-- 原高级漫画 **144 项**、原收集 **27 项**、核心基线 **44 项**和发布边界自检 **131 项**通过；Go 全包 test/vet、主服务/worker 构建、Vue 严格类型与生产构建、格式检查通过。最终严格信封源码已重建 worker 并重跑受影响的 73 项集成；其他回归在本轮前一批源码/产物上执行，精确路径和边界见任务 [verification.md](../.trellis/tasks/12-01-jmcomic-download-error-diagnostics/verification.md)。
+- 原高级漫画 **144 项**、原收集 **27 项**、核心基线 **44 项**和发布边界自检 **131 项**通过；Go 全包 test/vet、主服务/worker 构建、Vue 严格类型与生产构建、格式检查通过。最终严格信封源码已重建 worker 并重跑受影响的 73 项集成；其他回归在本轮前一批源码/产物上执行，精确路径和边界见任务 [verification.md](../.trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/verification.md)。
 
-本轮没有前端改动或新增浏览器验收，没有实时漫画站点、Docker、Linux 运行或目标 NAS 验收；所有隔离服务均随验证退出。任务记录见 `.trellis/tasks/12-01-jmcomic-download-error-diagnostics/`，未自动提交、部署或归档。
+本轮没有前端改动或新增浏览器验收，没有实时漫画站点、Docker、Linux 运行或目标 NAS 验收；所有隔离服务均随验证退出。任务记录见 `.trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/`，未自动提交、部署或归档。

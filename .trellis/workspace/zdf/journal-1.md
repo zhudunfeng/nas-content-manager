@@ -56,12 +56,12 @@
 
 ### Summary
 
-完成Windows x64托管UAV固定依赖后台准备、最终路径探针和原子发布，修复Windows DLL路径预算及构建下载临时所有权。最终包在线/离线7组、环境11项、双插件25项、主桌面与真实托盘、发布边界131项通过；Go及Linux双架构交叉构建通过。详见.trellis/tasks/11-27-windows-uav-auto-init/summary.md和research/final-validation.md。任务review未提交未归档；干净Windows、真实站点和正式发行审查另验。
+完成Windows x64托管UAV固定依赖后台准备、最终路径探针和原子发布，修复Windows DLL路径预算及构建下载临时所有权。最终包在线/离线7组、环境11项、双插件25项、主桌面与真实托盘、发布边界131项通过；Go及Linux双架构交叉构建通过。详见.trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/summary.md和research/final-validation.md。任务review未提交未归档；干净Windows、真实站点和正式发行审查另验。
 
 ### Main Changes
 
 - 新增internal/uavbootstrap固定材料还原与最终位置真实探针；接入桌面后台进度、取消、原子选择和串行激活。
-- 新增确定性资源生成及长期在线/离线集成脚本，同步用户说明与三份长期spec；任务总结见`.trellis/tasks/11-27-windows-uav-auto-init/summary.md`。
+- 新增确定性资源生成及长期在线/离线集成脚本，同步用户说明与三份长期spec；任务总结见`.trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/summary.md`。
 
 ### Git Commits
 
@@ -90,7 +90,7 @@
 
 ### Summary
 
-完成共享安全初始化内核、漫画独立固定依赖、双插件串行批次和一次激活；最终程序7+7组自动准备、11项环境、25项真实运行时矩阵、托盘/生命周期及131项发布自测通过。来源：.trellis/tasks/11-27-jmcomic-enable-runtime/summary.md 和 research/final-validation.md；保留真实站点/干净Windows/正式分发边界，未提交或归档。
+完成共享安全初始化内核、漫画独立固定依赖、双插件串行批次和一次激活；最终程序7+7组自动准备、11项环境、25项真实运行时矩阵、托盘/生命周期及131项发布自测通过。来源：.trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/summary.md 和 research/final-validation.md；保留真实站点/干净Windows/正式分发边界，未提交或归档。
 
 ### Main Changes
 
@@ -121,11 +121,11 @@
 
 ### Summary
 
-实现admin/viewer、设置内家庭账号管理、显式库授权、个人收藏标签进度隔离；schema7保留旧账号会话数据，快照与离线5/6/7兼容。最终同程序后端554+core44通过，最终网页家庭80/账号138浏览器断言通过，真实与受控证据分列。Go/Vue/AST/交叉构建通过，临时单测源码已清。任务review，未提交归档；实体NAS/Linux/Docker/ARM运行与性能待验。详见 .trellis/tasks/11-30-family-sharing/summary.md 和 research/final-validation.md；长期规则已同步家庭/账号/备份/frontend spec。
+实现admin/viewer、设置内家庭账号管理、显式库授权、个人收藏标签进度隔离；schema7保留旧账号会话数据，快照与离线5/6/7兼容。最终同程序后端554+core44通过，最终网页家庭80/账号138浏览器断言通过，真实与受控证据分列。Go/Vue/AST/交叉构建通过，临时单测源码已清。任务review，未提交归档；实体NAS/Linux/Docker/ARM运行与性能待验。详见 .trellis/tasks/archive/2026-12/11-30-family-sharing/summary.md 和 research/final-validation.md；长期规则已同步家庭/账号/备份/frontend spec。
 
 ### Main Changes
 
-- 交付与可复用决策：`.trellis/tasks/11-30-family-sharing/summary.md`；API/迁移/授权/状态/换号均已实现。
+- 交付与可复用决策：`.trellis/tasks/archive/2026-12/11-30-family-sharing/summary.md`；API/迁移/授权/状态/换号均已实现。
 - 长期契约：`.trellis/spec/backend/family-sharing-contract.md`、`frontend/app-contract.md`及账号/备份契约。
 
 ### Git Commits
@@ -144,3 +144,61 @@
 ### Next Steps
 
 - 审阅并由用户决定提交；目标NAS/Linux/Docker/ARM运行、实际挂载ACL、升级和性能待相应环境验收。
+
+
+## Session 5: 全部任务归档与项目复盘
+
+**Date**: 2026-12-02
+**Task**: 全部任务归档与项目复盘
+**Branch**: `auto`
+
+### Summary
+
+归档14个原活动任务及维护任务，67项总索引齐备；原状态/关系和证据保留，历史437份原文件不变，105条上下文及982链接审计无新增断链。入口：.trellis/tasks/archive/ARCHIVE-SUMMARY.md；业务待办与目标验收继续保留，本轮未跑产品测试、未提交。
+
+### Main Changes
+
+### Main Changes
+
+- 按用户明确指令归档14个原活动任务和本维护任务，已有52个历史归档原材料保留；总计67项全部进入索引。
+- 总入口：`.trellis/tasks/archive/ARCHIVE-SUMMARY.md`；逐项索引：`.trellis/tasks/archive/TASK-INDEX.md`；本批复盘：`.trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY.md`。
+- 补齐8份原任务summary，保留原有6份总结的历史交付记录；保存归档前原状态、父子关系、指针、源码基线与文件摘要，引用变更单独登记。
+- 沉淀真实目标CAS/授权代际、能力保存/应用/就绪、家庭权限、私有运行时最终探针及真实验证边界；长期规则链接已有spec，归档清单补充批量关系快照。
+
+### Git Commits
+
+本轮没有提交或暂存；HEAD保持04a0f0bbd859c56b8e6453df61b450d7a35222ce。所有归档和日志命令均使用--no-commit，变更由用户审阅后提交。
+
+### Testing
+
+- 文档审计通过：67项覆盖、15份本批独立总结、443份Markdown/982条本地链接、105条JSONL引用；9个带上下文任务的Trellis validate全部通过。
+- 52项历史任务437份文件保持原字节；111份冻结的非元数据材料移动后不变。15次归档命令全部退出0，活动任务0、当前指针清除。
+- 原失效链接候选61条减少为37条，无新增断链；剩余为模板例子、上游未随附文档及保留原字节的旧归档内部引用，清单留在审计报告。
+- git diff --check通过；产品目录差异为空，未运行产品/浏览器/真实站点/NAS测试，未生成单测类。
+- 证据：`.trellis/tasks/archive/2026-12/12-02-all-tasks-archive/research/archive-verification.json`及`quality-review.md`。
+
+### Status
+
+本次归档与总结维护完成。业务未完成项没有因completed元数据被改写成已交付。
+
+### Next Steps
+
+- 实体NAS/Linux/Docker/ARM、实际外部服务、挂载ACL、长期负载和升级仍待验；备份执行/调度/轮转/恢复、离站通知、首次向导、容量维护和作品组织等继续按总览推进。
+- 用户审阅总结和归档差异后提交；后续恢复任务先核对当前spec和真实目标环境。
+
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

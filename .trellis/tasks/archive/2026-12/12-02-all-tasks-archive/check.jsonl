@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/guides/archive-retrospective-guide.md", "reason": "检查全部任务覆盖、原材料完整性及来源有效性"}
+{"file": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md", "reason": "核对全项目实际交付与长期未完成事项"}

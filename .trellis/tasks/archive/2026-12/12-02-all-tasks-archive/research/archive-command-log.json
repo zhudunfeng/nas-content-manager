@@ -1,0 +1,272 @@
+[
+  {
+    "task": "12-02-attention-center",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-attention-center",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-attention-center\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-attention-center -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-02-capability-settings",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-capability-settings",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-capability-settings\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-capability-settings -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-02-external-auto-import",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-external-auto-import",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-external-auto-import\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-external-auto-import -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-02-subscription-templates",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-subscription-templates",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-subscription-templates\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-subscription-templates -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-02-target-preferences",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-target-preferences",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-target-preferences\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-target-preferences -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-02-usability-automation",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-usability-automation",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-usability-automation\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-usability-automation -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "11-27-jmcomic-enable-runtime",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "11-27-jmcomic-enable-runtime",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 11-27-jmcomic-enable-runtime -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "11-27-windows-uav-auto-init",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "11-27-windows-uav-auto-init",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 11-27-windows-uav-auto-init -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "11-30-family-sharing",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "11-30-family-sharing",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/11-30-family-sharing\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 11-30-family-sharing -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "11-30-nas-capability-gap-assessment",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "11-30-nas-capability-gap-assessment",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 11-30-nas-capability-gap-assessment -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-01-jmcomic-download-error-diagnostics",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-01-jmcomic-download-error-diagnostics",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-01-jmcomic-download-error-diagnostics -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-01-uav-full-integration",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-01-uav-full-integration",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-01-uav-full-integration -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-01-uav-video-preview-resource-error",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-01-uav-video-preview-resource-error",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-01-uav-video-preview-resource-error\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-01-uav-video-preview-resource-error -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-01-usability-automation-plan",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-01-usability-automation-plan",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-01-usability-automation-plan -> archive/2026-12/\u001b[0m\n"
+  },
+  {
+    "task": "12-02-all-tasks-archive",
+    "command": [
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\scripts\\project_env.py",
+      "--",
+      "D:\\adunsoftware\\python\\python3.14.4\\python.EXE",
+      "-B",
+      "E:\\vscodeProjects\\nas-content-manager\\.trellis\\scripts\\task.py",
+      "archive",
+      "12-02-all-tasks-archive",
+      "--no-commit"
+    ],
+    "exitCode": 0,
+    "stdout": ".trellis/tasks/archive/2026-12/12-02-all-tasks-archive\n",
+    "stderr": "构建缓存与临时目录已限定在项目内：E:\\vscodeProjects\\nas-content-manager\\.runtime\n\u001b[0;32mArchived: 12-02-all-tasks-archive -> archive/2026-12/\u001b[0m\n"
+  }
+]

@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-02",
+  "changed": [
+    {
+      "source": ".trellis/spec/backend/backup-publish-contract.md",
+      "destination": ".trellis/spec/backend/backup-publish-contract.md",
+      "before": "c67e856e2e3b11750e3e57eabc77854b678e39de84209cd3e0d4e97cb6374a7d",
+      "after": "c1403ca89cfd54f24b5057eb6922d359b96711093486de4dfbfaca0723a289e0"
+    },
+    {
+      "source": ".trellis/spec/backend/collection-contract.md",
+      "destination": ".trellis/spec/backend/collection-contract.md",
+      "before": "1969c3c9d47dc9f991397a35e26557d0fbf6c7ccdf6134c8f84de77167f71cc9",
+      "after": "2c114734626dcdd090b2846e0ee71821ee5509b80858da27acb011b1a2470c21"
+    },
+    {
+      "source": ".trellis/spec/backend/external-collection-contract.md",
+      "destination": ".trellis/spec/backend/external-collection-contract.md",
+      "before": "f7fb8e79716a264f683271f40286b6bbe91942403dffe92e120f9f47ac583fbe",
+      "after": "f0abbf31e7233dd1bf9d5328f69e976ed3f598e673ae76bf342d901a672c0b43"
+    },
+    {
+      "source": ".trellis/tasks/11-27-jmcomic-enable-runtime/prd.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/prd.md",
+      "before": "c42d3478d084da813d9b2dfdf4adc6d1897f52a8624ad94d8be4c4e2f8d9bc76",
+      "after": "b0c6e1ceec3652da3f4d0f81bfc8ebe712169b281901d7594a697ac81569180c"
+    },
+    {
+      "source": ".trellis/tasks/11-27-jmcomic-enable-runtime/research/runtime-implementation.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/research/runtime-implementation.md",
+      "before": "524b634763154e175dc68b1a2ff371c6af7030618dccbbbf460494c487bb3542",
+      "after": "d93669c7db3bde979c78410f24eace557ce8836d5c72e8fe0a7d24b24b313556"
+    },
+    {
+      "source": ".trellis/tasks/11-27-jmcomic-enable-runtime/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-27-jmcomic-enable-runtime/summary.md",
+      "before": "6cc44cbfe5105ec09f5efc315c1cade28d551cafeee96e8ac9f341ecbfc39f86",
+      "after": "38a51889c904745421884a0ef89a0f99e6ad2d9c17b46b99b3f35903db21e0db"
+    },
+    {
+      "source": ".trellis/tasks/11-27-windows-uav-auto-init/research/native-path-analysis.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/research/native-path-analysis.md",
+      "before": "a041850ecce459d1a36fcd9f4f55d9c9230561239a0881bab1d33017183a05f6",
+      "after": "186f8695726619516f14ee8a49b1d8b943ff776df06391116a780aa7dab26612"
+    },
+    {
+      "source": ".trellis/tasks/11-27-windows-uav-auto-init/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-27-windows-uav-auto-init/summary.md",
+      "before": "206d414e3846d9e1b1da1b8daea2c57326da999f088280a0f72c8e06fdf9510e",
+      "after": "842df5b5581e81a129770dbe18006f9b44594b4c86886b663a3b8d206da49a10"
+    },
+    {
+      "source": ".trellis/tasks/11-30-family-sharing/prd.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-30-family-sharing/prd.md",
+      "before": "f51f3b8ac9af3589dfb9c8bb2f7137983ebb12901fce98c0019e99a1e4e35e3d",
+      "after": "73f8a721aa34d9e692cd845e317190a8a19924a5d07214dc351c6df5f3d689d1"
+    },
+    {
+      "source": ".trellis/tasks/11-30-family-sharing/research/final-validation.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-30-family-sharing/research/final-validation.md",
+      "before": "dda94c46de9dcc82b97f3c1b98b5d72e5caa12c78b4397321bb6d383d1032c85",
+      "after": "307fea3aef17dc15b52bc8438e8eab6809749d434941c66ec7f6724befc87960"
+    },
+    {
+      "source": ".trellis/tasks/11-30-family-sharing/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-30-family-sharing/summary.md",
+      "before": "ba98c33088a26b2c983fcfd544d4688cdb80da64e56408352d3b41afc671a613",
+      "after": "9ec7a7fe1096f4ea6d34e8d8e0f6d54288d687daf2b0d20bbcc4b59f7b21dd96"
+    },
+    {
+      "source": ".trellis/tasks/11-30-nas-capability-gap-assessment/research/security-operations.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/research/security-operations.md",
+      "before": "a2d6f2e0da08b6b58407ca654f61cef525e0aa8abd0516d9271c66a1f5e8fb3d",
+      "after": "85184fda4630b835f4b239ec681439d06d50b6e1f022400bf91206ef5dc2199c"
+    },
+    {
+      "source": ".trellis/tasks/11-30-nas-capability-gap-assessment/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/summary.md",
+      "before": "e76d801187520106947cb0bb41671b4e51adafe900a0efbc234e7c1078694ce8",
+      "after": "e5f10ccffb3da84ff0eedfb1fd9a654cd97bcb29d2e416890c94634cd0ff70f9"
+    },
+    {
+      "source": ".trellis/tasks/11-30-nas-capability-gap-assessment/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/11-30-nas-capability-gap-assessment/task.json",
+      "before": "f3ed07c33e3313c14865f8b59c4a982b9cc7492d9ab4940007c87973872e4e3b",
+      "after": "1900e8d2d3ee5d0d5dd9f20f0e97339302372d24c6914c13c368ce7b634b7e01"
+    },
+    {
+      "source": ".trellis/tasks/12-01-jmcomic-download-error-diagnostics/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/summary.md",
+      "before": "099ef29f09c4d0caa13036469def20e035d8de89380a10818bc530d73eef8816",
+      "after": "0b2209de9a846b4fcd147e8f7214dabac06ba6b7e94b33379eac38eca1c05916"
+    },
+    {
+      "source": ".trellis/tasks/12-01-uav-full-integration/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/summary.md",
+      "before": "ad6ace5eb225f1724ec657c7b57b55f621fb8068bbd940878f812554d030ca58",
+      "after": "2c6db127ca9fe9f95cb714db516e8e5b243359af4e00daa3ec23084444f6d364"
+    },
+    {
+      "source": ".trellis/tasks/12-01-uav-video-preview-resource-error/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-uav-video-preview-resource-error/summary.md",
+      "before": "d4bb441a588ece2d9aba9a9eaf27ef7ee95b02f25a1c5c2806e4fd95075cdffe",
+      "after": "22e9afe9300bf1a4c1cf1e60b84d5c9fec8d9e6836b64aa61a1e8cbe9f6c7d6a"
+    },
+    {
+      "source": ".trellis/tasks/12-01-usability-automation-plan/check.jsonl",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/check.jsonl",
+      "before": "304102032543802026bdf396e82161182832aea9036eb5dd25789903f9143a3a",
+      "after": "2f07581d7f2782d93e1df4cf150c3ec28a72bdd586d27a5e0384e87c5bf5f467"
+    },
+    {
+      "source": ".trellis/tasks/12-01-usability-automation-plan/implement.jsonl",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/implement.jsonl",
+      "before": "1b99cff3741f44eb9e6fa745d0e5e37ee32d667d6307dfd6d29888c44b65cdc3",
+      "after": "da20ce02d9ab24b1cbcd200af0488d01378ee673c7f0215193451b9760e16422"
+    },
+    {
+      "source": ".trellis/tasks/12-01-usability-automation-plan/proposal.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/proposal.md",
+      "before": "78f5fb6f30d09c425eb88900aae6f5ede2e0fd48141d36b6ed9a5982e1948f8b",
+      "after": "f2a39fd7c8d6c8b68248978bcee6f0ac4139d73db6c45a5bb71dab4b1575cc62"
+    },
+    {
+      "source": ".trellis/tasks/12-01-usability-automation-plan/research/user-journeys.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/research/user-journeys.md",
+      "before": "3533133d29805f322976dcd24b5a33abf36a59dee068b6f4d32b1de2aafa66d6",
+      "after": "1cf3fa6d16a8becab929b96c922f6bd93273ddc1454936888a6ae5396d88f83e"
+    },
+    {
+      "source": ".trellis/tasks/12-01-usability-automation-plan/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/summary.md",
+      "before": "82e2db6cb11065a3ac3b6b2a5d45d851cd9391ee857f229c98796d99645a68ec",
+      "after": "9917b11787c7ac81f0f1dd414ac9ee1c8548f3f8b21801657d2cd6b2bee84523"
+    },
+    {
+      "source": ".trellis/tasks/12-01-usability-automation-plan/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-01-usability-automation-plan/task.json",
+      "before": "d31eab0b7d374b46e2534c0cfaf6defa6021662ed9eeb1ff35fc1e322ddce59e",
+      "after": "28dcb11ebc51826639e264127b3c7d32b87352e8f8df8f34b89c9448f133d84a"
+    },
+    {
+      "source": ".trellis/tasks/12-02-all-tasks-archive/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-all-tasks-archive/summary.md",
+      "before": "3a6bbf2f4172dd405c396222bdc5f67e83e47d5e5dd1ccadc4a8d70f70e752b3",
+      "after": "74ce7916abf2e9829fc40749bf0df3bb10c2526cc232de2368a8455f03123149"
+    },
+    {
+      "source": ".trellis/tasks/12-02-attention-center/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-attention-center/summary.md",
+      "before": "f4323592593db12ca28f5b4f7776c6c25768c34475be4814717c647ecc868785",
+      "after": "48196000b104aa6748f7e0cc53a3caaebb04e7486b614ca00c61cd26f86b5ee4"
+    },
+    {
+      "source": ".trellis/tasks/12-02-attention-center/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-attention-center/task.json",
+      "before": "16e6e6457ff69b6a0088192a32605fccc58fed640df9436a21984c39ac1308cd",
+      "after": "aff4db0d16220c5d79f2a5267c48c4e975e3bc09a70504d33f3de4fe8381340f"
+    },
+    {
+      "source": ".trellis/tasks/12-02-capability-settings/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-capability-settings/summary.md",
+      "before": "3c7abe170e2cff4468f4d76e028e4272fecf380fe6739d1b4099ea6b83ee30f6",
+      "after": "0d05c837712f3e00cbf113ced964c5ab93df95c70a1beb0aab1838321241d459"
+    },
+    {
+      "source": ".trellis/tasks/12-02-capability-settings/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-capability-settings/task.json",
+      "before": "7874973a1e533b06fc6082be2083402b05762d8b0420d6ae44195ffa57d7c63d",
+      "after": "ae3de91a3b463cb7bb021370cf724524101cbec5da37d9cdffc573bb81d886e4"
+    },
+    {
+      "source": ".trellis/tasks/12-02-external-auto-import/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-external-auto-import/summary.md",
+      "before": "4ad5a95a89ca372d696f6f961126ab70e2763d0c60df7f14ec6126df0c16b045",
+      "after": "df355e477890727de91f97e69f8415c906c684ba6bcf27410491453d3637bda0"
+    },
+    {
+      "source": ".trellis/tasks/12-02-external-auto-import/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-external-auto-import/task.json",
+      "before": "e0d2c74ee80c03049e1a8c5da17219d19a27aceebd1575cd288c216498d60984",
+      "after": "09275611ae1882e2891e7017628706b5900b739e54e97500074978f6c83665b8"
+    },
+    {
+      "source": ".trellis/tasks/12-02-subscription-templates/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-subscription-templates/summary.md",
+      "before": "444ce6d2719df3158fe2fc50a96bf86664dd0456f38b39578247846977ee221c",
+      "after": "bb3a597380eb4b2faddbecc6d765c05b319dab777ef5d96260af25a8df73a34a"
+    },
+    {
+      "source": ".trellis/tasks/12-02-subscription-templates/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-subscription-templates/task.json",
+      "before": "b6129e6a3c324310e2273cfb2c31a3701c7f45a2ecc4f7b14f55e875b1739488",
+      "after": "3c782ee84b64b7f2efb829231b20ebf2ea4c418dc3c8984bcc2067ed2bd1b45e"
+    },
+    {
+      "source": ".trellis/tasks/12-02-target-preferences/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-target-preferences/summary.md",
+      "before": "cc7e36512f58325054e864183ecff6fd6aa2f9a12ffa4274b407f3665420247e",
+      "after": "38b0431cab8da83724e995e64653ee42282876d5e0640e8d2ac0fd91e808fc2d"
+    },
+    {
+      "source": ".trellis/tasks/12-02-target-preferences/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-target-preferences/task.json",
+      "before": "9c9409386ba6fee74ad09dfe43a4c91b6127c06b0d534b68546452d8306d8d02",
+      "after": "b69fac0ff58cd6905a299d5cf40026622594c63a770c7904b966693b9cb9e2e3"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/check.jsonl",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/check.jsonl",
+      "before": "b00a9db6852437da1b8cca46f6502a33e747f96c0ff3f0c8a5c4a71d52d4d3d5",
+      "after": "2d70140bba2ea59ff2f57bcecea49c5a0e8ef6b57b8b62a673ad6c1f72c3741c"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/implement.jsonl",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/implement.jsonl",
+      "before": "0183a992e7a347c9ecc6bb67415de202cb405a95b0a961bbecaf65c248189292",
+      "after": "5f8e1f5c4c1c51e5206d3e2c9f1fa80fffdb1448f2d170bd29f1f57250a711a4"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/research/capability-settings-backend.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/capability-settings-backend.md",
+      "before": "6b991336f526c4e9e022fbc19da18949b2dfa0a7a617fd56fe54cc20f51502b7",
+      "after": "4c1b2b0a037772ef1c74daa065caa163c7ca3b09139e095b05a4be3f530aa5e2"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/research/frontend-implementation.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/frontend-implementation.md",
+      "before": "5e6663628a5ce71f81861699d311ef7c56ce547b612ec7d71e227cc4649f88be",
+      "after": "8cc6b20fb90b8c4037768747011fb06fb0856fafc68c2a7fb579b0e11b9b798f"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/research/persistence-and-import-design.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/research/persistence-and-import-design.md",
+      "before": "ef7793245329a1573f834803b6b73f18ef6e7ac11bab32bb0e73dfe62b135f98",
+      "after": "f1137885c425ef0efaac1c137ecd2b3ccf8f2b075aad5edc3d7fb85610a3dcef"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/summary.md",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/summary.md",
+      "before": "291708435359ca5abd1076c2ac2fda9db999816e7bcc58fe1e42ab3d505a3662",
+      "after": "f7e0823dd0a5bafecfb4661a55770d0501b3358b83ed28d23de6b6b621b832d0"
+    },
+    {
+      "source": ".trellis/tasks/12-02-usability-automation/task.json",
+      "destination": ".trellis/tasks/archive/2026-12/12-02-usability-automation/task.json",
+      "before": "7ffa2d5ca07c2453e877e852cfdf372e9af88fa26a289d4969484442207edf85",
+      "after": "3b5e09fd16a053fd246e80488c253eddf21437910b659d5f8f741a2fffba5b5f"
+    },
+    {
+      "source": ".trellis/workspace/zdf/journal-1.md",
+      "destination": ".trellis/workspace/zdf/journal-1.md",
+      "before": "27e30bd5742139af1848113174b3f7c02471b92e60f13d03b847c7ec993dae6d",
+      "after": "4c2c0e4317e992b0927b70ed03c6bb7f5bfbf4305bc23555154c1a1e4a8710f2"
+    },
+    {
+      "source": "docs/api.md",
+      "destination": "docs/api.md",
+      "before": "253923bc9b9853f8a60ac7e3afb5971637d21300b5b3055af212bbb05be495a7",
+      "after": "06d7a276e26467ea065315acae543aeddb7430428c490ff5eceffe589ee29f45"
+    },
+    {
+      "source": "docs/downloads.md",
+      "destination": "docs/downloads.md",
+      "before": "30ad591c9539b0f94d40b875657eaad565e9ec3afc15cdb66022e825f3a27c66",
+      "after": "fc199cae5b8beff75869c95848aa5811c3394a68120ae9d05fc6844cf560578e"
+    },
+    {
+      "source": "docs/torrent-search.md",
+      "destination": "docs/torrent-search.md",
+      "before": "a157fb44fd6bb3b7487d6857b720ddeeeb67848ec3ab809732c48298bf4247db",
+      "after": "2ab1cd4e9d6dfb3e90a28d33fe23e47a4c99b87edfc46b25e7faacd23ad44a55"
+    },
+    {
+      "source": "docs/verification.md",
+      "destination": "docs/verification.md",
+      "before": "21f4e9a6df46b265e7636794fac351c34fbc978ac0761763209f1d5164fd29bd",
+      "after": "e3504b2f7defe1cdb0e4ef04c7272c61cac6b975d285e0481b3d483357bfb46c"
+    }
+  ]
+}

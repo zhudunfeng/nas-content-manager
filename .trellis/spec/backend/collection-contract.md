@@ -17,7 +17,7 @@ Applies to `internal/app/collection_*`, `internal/collectioncontract`, `internal
 
 ### Browser ↔ application
 
-Authoritative wire fields: `.trellis/tasks/11-19-resource-collection-plan/api-contract.md`; user-facing deployment: `docs/collection.md`.
+Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collection-plan/api-contract.md`; user-facing deployment: `docs/collection.md`.
 
 - Authenticated base `/api/collection`; same-origin protection, strict 64KiB JSON. Arrays must be `[]`, never null. Existing error shape `{error:string}` remains.
 - `GET /capabilities`; source list/create/full PATCH, source test and RSS refresh; subscription list/create/full PATCH, preview and run; candidate pagination/ignore/acquire; preview/create task; task pagination/detail/events/actions.
