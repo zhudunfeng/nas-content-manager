@@ -1,6 +1,40 @@
 # 功能验证记录
 
-最新验证日期：**2026-12-02（Asia/Shanghai）**。各章节保留相应实施日期和历史结果。本记录区分已经执行的检查与目标设备待验事项，不将编译成功、稀疏文件或短视频样本视为完整 NAS 性能验收。
+最新验证日期：**2026-12-07（Asia/Shanghai）**。各章节保留相应实施日期和历史结果。本记录区分已经执行的检查与目标设备待验事项，不将编译成功、稀疏文件或短视频样本视为完整 NAS 性能验收。
+
+## Instabox 实际 Docker 部署（2026-12-07）
+
+MoviePilot固定3.2.8组件已通过50项目标部署检查，用户自行初始化并保存来源API连接。后续资源搜索故障修复已实际构建并只更新主应用，保留其余6容器及账号/来源/业务数量，公网健康为ok。外部API等待覆盖RSS的8/12秒限制并共享原45秒总预算；真实取消、超时和固定版本无资源响应分别给安全中文提示。
+
+本地慢网络回归88项、最终完整外部工作流88项、独立core44项通过；前两份重叠不累加。生产适配器使用已保存连接重新Probe并搜索《超凡蜘蛛侠2》（2014），11秒后得到准确无资源提示；MoviePilot日志报告站点用户未认证/无有效站点。没有提交下载、整理或入库。浏览器自动化无法可靠识别Chrome当前URL而停止，未宣称真实点击验收。完整证据与限制见 [MoviePilot验证记录](../.trellis/tasks/12-07-remote-moviepilot/verification.md)。
+
+已在用户指定的远端 Linux amd64 Docker 主机部署主应用、私有引擎助手和采集执行端。源码、应用数据、默认媒体、引擎状态、采集产物与秘密目录均位于 /data/home/software/nas；实际业务挂载使用该目录下的 bind，不导入本机数据库。维护与挂载说明见 [Instabox 部署](instabox-deployment.md)。
+
+| 实际检查 | 结果与范围 |
+| --- | --- |
+| 目标 Docker 构建 | 三个镜像实际构建成功，包含 Vue 严格类型/生产构建与 Linux Go 编译 |
+| 运行与映射 | 更新后 62 项只读检查通过：三个服务运行、无异常重启、主应用 healthy、目录/只读边界/端口/恢复策略、显式公网来源、助手与四组件入口 |
+| 采集执行端 | 经真实令牌认证的生产 /v1/capabilities 报告 local、web、jmcomic 2.7.12、uav 3.8.4 可用；未配置 rclone 远程来源 |
+| 数据库 | 现有 SQLite 只读 quick_check 为 ok、schema8、users=0；首次管理员由用户自行创建 |
+| HTTPS 公网与浏览器 | 真实 Edge 158、1440×1000 和 390×844；健康接口、首次设置页面和静态资源正常；原生 fetch 的空 setup JSON 返回 400 用户名参数错误；无 pageerror 或失败静态资源 |
+| 公网写请求边界 | 实际 HTTPS 入口 15 场景、32 断言通过：同源进入参数校验，外站/错误协议端口/非法或空来源/伪造代理头返回 403，无 Cookie 写入且 setup 状态不变 |
+| 本机工程检查 | Go vet、构建、全包 go test 通过；临时来源行为检查 61 项、独立语法检查 3 项、真实隔离来源验证 32 项、原五媒体核心回归 44 项通过；临时单测已删除，最终无保留单元测试的 go test 仅计包编译 |
+
+目标构建暴露并修正两项镜像问题：采集 Go 构建遗漏内部包；虚拟环境 Python 符号链接经工具规范化后脱离依赖环境。Dockerfile 现复制完整 internal 源码闭包，并以 --copies 创建独立解释器。固定桥接直接运行只用于诊断，最终以未改动的生产执行端实际能力接口验收。可复用约束已回写 collection-contract。
+
+随后用户实际提交 setup 暴露了此前 GET/页面验证遗漏的代理边界：平台把 Host 改为 `127.0.0.1:8090`，原后端直接比较 Origin.Host 造成误拦截。新增严格 `NAS_PUBLIC_ORIGIN` 并通过 Compose 显式指定 HTTPS 入口，不自动信任代理头，跨站保护保留。修复后重建并替换主应用，助手及执行端保持原容器，原镜像保留 `instabox-20261207-before-origin` 回退标记。行为约束已写入 runtime-contract 与 API 文档。
+
+脱敏目标证据见 [deployment-evidence.json](../.trellis/tasks/12-07-remote-docker-deploy/deployment-evidence.json)，公网来源边界见 [public-origin-evidence.json](../.trellis/tasks/12-07-remote-docker-deploy/public-origin-evidence.json)，真实浏览器见 [public-browser-evidence.json](../.trellis/tasks/12-07-remote-docker-deploy/public-browser-evidence.json)。本次没有创建管理员、配置真实站点、安装动态 BT/外部资源实例或执行载荷下载；容器/依赖就绪不代表实际站点、账号授权、BT 传输或大影片性能验收。此前各章节的“未部署”表述保留其历史环境含义。
+
+## Instabox BT 初始化补充验收（2026-12-07）
+
+在上节部署交付后，用户已自行创建管理员，并明确接受 qBittorrent 首次使用告知。本轮通过既有私有助手初始化固定摘要 qBittorrent 5.2.4-1 与 Jackett v0.24.3065-ls36；原任务 `7309cf4ae06aa063c1320be98bc1c204` 最终 completed、revision35，qB attempt1、Jackett attempt2。
+
+- 远端 **54 项检查通过**：实际镜像摘要/归属/网络/安全选项/映射与端口、永久凭据真实登录（HTTP204和有效会话）、v5.2.4版本、主应用生产适配器接入日志及持久身份、Jackett认证发现、目录权限、健康与数据库保留。主应用、执行端、nginx和两引擎均保持原容器；仅助手因必要修复而更新。证据：[bt-verification.json](../.trellis/tasks/12-07-remote-bt-initialize/bt-verification.json)。
+- 首次 Jackett 超时原因是助手将32字符密钥错误限制为hex，认证HTTP接口本身正常。按固定上游实际字符集改为32位ASCII字母数字；现有密钥和配置未重置。保留[首次失败](../.trellis/tasks/12-07-remote-bt-initialize/bt-first-attempt.json)，修复后只重试失败步骤。
+- 真实文件读取临时行为测试：Windows 28通过、2符号链接能力skip；相同测试在WSL Linux执行30子场景全过。helper vet/构建/gofmt/diff、清理后包编译及独立复核通过；新增单测源码已删除。详见[行为证据](../.trellis/tasks/12-07-remote-bt-initialize/research/key-validation.md)与[复核](../.trellis/tasks/12-07-remote-bt-initialize/research/quality-review.md)。本次未改前端，未重复网页或五媒体全套回归。
+
+当前数据库 schema8、users=1、admins=1、downloads=0、quick_check=ok，公网 setupRequired=false；本轮未创建、重置或登录主应用管理员。Jackett 已安装但配置站点为0，搜索仍为 `configuration_required`；须通过[部署说明中的 SSH 隧道](instabox-deployment.md)配置自己的站点并同步来源。未执行关键词搜索、真实Peer传输、载荷下载或大影片性能验收。
 
 ## 统一能力设置与五项自动化（2026-12-02）
 

@@ -4,13 +4,15 @@ import { assertCurrentSession, sessionGeneration, sessionUserID } from './sessio
 export class ApiError extends Error {
   /** HTTP 状态码。 */ status: number
   /** 服务端建议至少等待的秒数；缺失或不合法时不提供。 */ retryAfterSeconds?: number
+  /** 重复收集资源指向的原任务编号；不表示新请求已经受理。 */ existingTaskId?: string
 
   /** 创建请求错误，保留可供会话过期处理的状态码。 */
-  constructor(message: string, status: number, retryAfterSeconds?: number) {
+  constructor(message: string, status: number, retryAfterSeconds?: number, existingTaskId?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.retryAfterSeconds = retryAfterSeconds
+    this.existingTaskId = existingTaskId
   }
 }
 
@@ -31,11 +33,12 @@ export async function api<T>(path: string, method: string = 'GET', body?: unknow
     })
     assertCurrentSession(generation)
     if (!response.ok) {
-      const failure = await response.json().catch((): { error: string } => ({ error: '服务暂时不可用，请稍后重试' })) as { error?: string }
+      const failure = await response.json().catch((): { error: string } => ({ error: '服务暂时不可用，请稍后重试' })) as { error?: string; existingTaskId?: unknown }
       assertCurrentSession(generation)
       if (response.status === 401 && path !== '/login' && path !== '/setup') window.dispatchEvent(new Event('session-expired'))
       const retry: number = Number(response.headers.get('Retry-After'))
-      throw new ApiError(failure.error || `请求失败（${response.status}）`, response.status, Number.isInteger(retry) && retry > 0 && retry <= 300 ? retry : undefined)
+      const existingTaskId: string | undefined = response.status === 409 && typeof failure.existingTaskId === 'string' && failure.existingTaskId.length === 36 && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(failure.existingTaskId) ? failure.existingTaskId : undefined
+      throw new ApiError(failure.error || `请求失败（${response.status}）`, response.status, Number.isInteger(retry) && retry > 0 && retry <= 300 ? retry : undefined, existingTaskId)
     }
     const result: T = await response.json() as T
     assertCurrentSession(generation)

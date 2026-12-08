@@ -1,0 +1,38 @@
+# Instabox 完整部署覆盖：与根目录的基础、托管引擎和采集配置共同使用。
+services:
+  # 主应用通过 HTTPS 公网入口提供网页、API 与已授权的媒体。
+  nas:
+    # 本次部署单独标记镜像，便于核对构建身份。
+    image: nas-content-manager:instabox-20261208-duplicate-resource
+    volumes:
+      # SQLite、缓存和私密业务状态全部落在指定宿主目录。
+      - /data/home/software/nas/data:/data
+      # 已有媒体只读，应用扫描不会改写原文件。
+      - /data/home/software/nas/media:/media:ro
+      # 私有控制 socket 也映射到指定目录，不使用命名卷。
+      - /data/home/software/nas/run/engine-helper:/run/nas-engine-helper:ro
+      # 采集完成产物由主应用只读校验、发布和入库。
+      - /data/home/software/nas/collection/data:/collection:ro
+      # 采集凭据由执行端创建，主应用只读使用。
+      - /data/home/software/nas/collection/secrets:/run/nas-collection:ro
+    environment:
+      # 四类根同时保留，避免 Compose 叠加时采集配置覆盖下载媒体根。
+      NAS_MEDIA_ROOTS: /media:/downloads/complete:/collection-media/library:/collection/complete
+      # 公网入口为 HTTPS，登录 Cookie 仅通过安全连接发送。
+      NAS_COOKIE_SECURE: "true"
+  # 引擎助手仅通过私有 Unix socket 接收固定模板操作。
+  nas-engine-helper:
+    # 与本次部署主应用配套的助手镜像。
+    image: nas-engine-helper:instabox-20261207
+    volumes:
+      # 与主应用共享受权限保护的 socket 目录。
+      - /data/home/software/nas/run/engine-helper:/ipc
+  # 独立采集执行端内置网页获取、漫画和视频插件依赖。
+  nas-collection-worker:
+    # 与本次部署主应用配套的采集执行端镜像。
+    image: nas-collection-worker:instabox-20261208-jmcomic-space
+    volumes:
+      # 状态、暂存和完成产物集中持久化，只有执行端可写。
+      - /data/home/software/nas/collection/data:/collection
+      # 令牌和可选来源配置独立保存，宿主目录权限为 0700。
+      - /data/home/software/nas/collection/secrets:/run/nas-collection

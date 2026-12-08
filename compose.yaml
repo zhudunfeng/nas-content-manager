@@ -27,6 +27,8 @@ services:
       NAS_WORKERS: ${WORKERS:-1}
       # 直接 HTTP 访问保持 false，使用 HTTPS 反向代理时设为 true。
       NAS_COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # 代理改写 Host 时指定浏览器的完整公网来源；留空使用直连 Host 校验。
+      NAS_PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
     # 给予扫描与媒体子进程正常停止的时间。
     stop_grace_period: 30s
     # 阻止容器进程通过 setuid 等机制提升权限。

@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "health": {
+    "status": "ok"
+  },
+  "status": {
+    "setupRequired": true,
+    "user": null,
+    "version": "0.1.0"
+  },
+  "title": "栖库 · 你的私人内容空间",
+  "browser": "158.0.4370.61",
+  "pageErrors": [],
+  "failedResponses": [],
+  "browserEmptySetup": {
+    "status": 400,
+    "body": {
+      "error": "用户名需为 2–40 字"
+    }
+  },
+  "administratorCreated": false,
+  "viewports": [
+    "1440x1000",
+    "390x844"
+  ]
+}

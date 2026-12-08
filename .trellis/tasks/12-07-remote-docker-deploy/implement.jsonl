@@ -1,0 +1,4 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "验证容器监听、数据目录和健康接口"}
+{"file": ".trellis/spec/backend/baseline-contract.md", "reason": "记录目标 NAS 部署验收证据与边界"}

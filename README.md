@@ -204,6 +204,7 @@ python -B scripts/project_env.py -- npm --prefix web run build
 | `NAS_MIN_FREE_MB` | `512` | 缓存与数据库快照工作的最低余量基线，单位 MiB；具体操作另加所需空间，不代表已预留容量 |
 | `NAS_WORKERS` | `1` | 后台任务并发数，支持 1–4，低配置 NAS 使用 1 |
 | `NAS_COOKIE_SECURE` | `false` | HTTPS 反向代理访问时设 `true`，直接 HTTP 使用 `false` |
+| `NAS_PUBLIC_ORIGIN` | 空 | 代理改写 Host 时指定完整公网来源，如 `https://nas.example.com`；不含路径、查询或片段，Compose 对应 `PUBLIC_ORIGIN`；留空使用直连 Host 校验 |
 
 下载参数以 `NAS_DOWNLOAD_` 开头，默认 `NAS_DOWNLOAD_ENABLED=false`；完整中文说明见 `.env.downloads.example` 和 `docs/downloads.md`。不要将 qB 密码写入前端、URL、Git 或日志。
 

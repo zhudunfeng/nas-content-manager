@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "fileCount": 349,
+  "sourceCommit": "d1cab50ac99caf7a434ea0f93592565f314b578c",
+  "archiveSHA256": "cd7e723c5790d21b0aa776e4c3a5e2002d6f7cf8396daafc9164c51d8847c4a9",
+  "mismatches": [],
+  "activeEnvironmentMatchesTemplate": true
+}

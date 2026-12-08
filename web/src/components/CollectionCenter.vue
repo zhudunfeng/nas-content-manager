@@ -288,7 +288,7 @@ async function taskCreated(task: CollectionTask): Promise<void> {
   await nextTick()
   if (disposed) return
   selectedTask.value = task
-  feedback.value = '收集任务已受理，获取与入库将分别更新。'
+  feedback.value = '已打开收集任务，获取与入库状态将分别更新。'
   restart(true)
 }
 /** 详情刷新后将较新版本同步到当前列表。 */

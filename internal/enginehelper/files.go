@@ -253,13 +253,16 @@ func (s *Service) readJackettKey() (string, error) {
 		return "", err
 	}
 	defer f.Close()
-	var cfg struct{ APIKey string }
+	var cfg struct {
+		APIKey string // Jackett自行生成的固定32位ASCII字母数字密钥。
+	}
 	dec := json.NewDecoder(io.LimitReader(f, 64*1024+1))
 	if dec.Decode(&cfg) != nil || len(cfg.APIKey) != 32 {
 		return "", errors.New("Jackett尚未生成有效密钥")
 	}
+	// 固定版本默认密钥含g-z；保留原密钥并兼容既有大小写十六进制配置。
 	for _, r := range cfg.APIKey {
-		if !strings.ContainsRune("abcdefABCDEF0123456789", r) {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9') {
 			return "", errors.New("Jackett密钥格式无效")
 		}
 	}

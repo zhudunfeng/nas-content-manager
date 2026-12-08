@@ -1,0 +1,91 @@
+# Instabox Docker 部署
+
+本次部署根为 `/data/home/software/nas`，源码、Compose、数据和默认媒体均位于此目录。公网 8090 入口为 https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech 。管理员由使用者首次打开网页自行创建，部署过程不导入本机开发账号或数据库。
+
+## 服务与目录
+
+基础、托管引擎、采集三个 Compose 文件叠加 `deploy/compose.instabox.yaml`。主应用、引擎助手和采集执行端分别构建；采集镜像包含固定漫画/视频插件依赖。2026-12-07 已按用户确认初始化 qBittorrent 和 Jackett，并部署 MoviePilot；其余三种外部资源组件仍保留网页主动部署入口。搜索及外部来源需配置自己的站点或凭据。
+
+| 宿主相对目录 | 容器位置 | 用途与权限 |
+| --- | --- | --- |
+| data | 主应用 /data | SQLite、缓存和私密业务状态，UID/GID 1000:1000 读写 |
+| media | 主应用 /media | 默认媒体根，主应用只读 |
+| engines | 助手 /managed | 安装身份、状态库、下载和连接配置，助手受控写入 |
+| engines/downloads | 主应用 /downloads | 只读读取，仅 complete 子树允许入库 |
+| engines/collection-media | 主应用 /collection-media | 资源组件输出，只授权 library 子树 |
+| run/engine-helper | 助手 /ipc、主应用 /run/nas-engine-helper | 权限受保护的 Unix socket，主应用只读 |
+| collection/data | 执行端及主应用 /collection | 状态、暂存、完成产物；主应用只读 |
+| collection/secrets | 两服务 /run/nas-collection | 执行端创建私密令牌，主应用只读，宿主目录 0700 |
+| .runtime/deploy | 不挂载进业务容器 | 源码摘要、构建和验证记录 |
+
+主应用发布宿主 8090；HTTPS 由既有 Instabox 入口终止，应用启用 Secure Cookie。BT peer 固定发布 TCP/UDP 6881，qB WebUI 不发布宿主端口；Jackett 管理仅绑定 `127.0.0.1:19117`。助手使用私有 Unix socket，采集控制端口不发布到宿主。引擎助手独占 Docker socket 管理权限。
+
+Instabox 转发后应用收到的 Host 为 `127.0.0.1:8090`。部署 `.env` 的 `PUBLIC_ORIGIN` 显式指定上述 HTTPS 公网来源，并传入 `NAS_PUBLIC_ORIGIN`，使网页写请求通过完整来源校验；其他来源和 `Sec-Fetch-Site: cross-site` 仍返回 403。应用不依据客户端可伪造的代理头放行请求。域名变更时修改此参数并重建主应用容器。
+
+## BT 初始化与搜索来源（2026-12-07）
+
+qBittorrent 使用固定 5.2.4-1 镜像，真实永久凭据认证、v5.2.4 版本及主应用生产适配器接入已验证。Jackett 使用固定 v0.24.3065-ls36 镜像，API Key 认证发现通过。凭据由助手私有管理，不需要手工填到网页，也不纳入部署证据。配置、下载分别保存在 `engines/qbittorrent`、`engines/jackett` 与 `engines/downloads`；只有 `downloads/complete` 可以登记入库。
+
+Jackett 当前配置站点数为 0，搜索仍为 `configuration_required`。在本机终端保持以下 SSH 隧道运行：
+
+    ssh -p 2222 -N -L 19117:127.0.0.1:19117 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh
+
+随后打开 `http://127.0.0.1:19117`，先设置 Jackett 管理密码，再添加自己有权使用的站点。回到栖库引擎设置点击“同步来源”；超过 8 个候选时按界面选择最多 8 个。平台公网 8090 地址提供主应用，不直接提供 Jackett 管理页。
+
+首次 Jackett 检查暴露助手错误限定 API Key 为十六进制；固定上游实际生成 32 位小写字母数字。已修正为固定 32 位 ASCII 字母数字并只更新助手，保留现有密钥、安装身份和两引擎容器；原任务只重试 Jackett。原助手镜像保留 `instabox-20261207-before-key-fix` 标签用于诊断回退，旧版本仍有此校验问题。
+
+最终远端 54 项检查通过，已有管理员保留，下载任务为 0；未执行关键词搜索、真实 BT 载荷或 Peer 传输验收。脱敏证据位于 `.trellis/tasks/12-07-remote-bt-initialize/bt-verification.json`，远端原件为 `.runtime/deploy/bt-verification.json`。
+
+## MoviePilot 部署与资源搜索（2026-12-07）
+
+MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb`。容器 `nas-engine-6194ed049645-moviepilot` 位于既有 `nas_instabox_engines` 网络，栖库连接地址为内部 `http://nas-engine-6194ed049645-moviepilot:3000`。用户已自行初始化并保存 API 连接；容器健康、API 连接和站点用户认证分别验收。
+
+| 持久位置 | MoviePilot 容器位置 | 用途 |
+| --- | --- | --- |
+| `/data/home/software/nas/engines/downloads` | `/downloads` | 与受管下载器共享的下载目录 |
+| `/data/home/software/nas/engines/collection-media` | `/data` | 独立资源输出，建议复制到 `/data/library/moviepilot` |
+| `nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config` | `/config` | 助手拥有的专用 Docker 命名卷 |
+| `nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache` | `/moviepilot/.cache` | 助手拥有的专用 Docker 命名卷 |
+
+后两个卷由 Docker 存储管理，不是部署根内的 bind 目录。栖库继续只读挂载资源完成区；外部下载、复制整理与栖库登记入库分别进行。跨独立挂载采用复制，不能依赖硬链接或原子移动。
+
+管理端口仅发布到宿主 `127.0.0.1:19130`。本机保持以下转发后访问 `http://127.0.0.1:19130`：
+
+    ssh -p 2222 -N -L 19130:127.0.0.1:19130 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh
+
+栖库路径为“资源收集 → 来源 → MoviePilot → 管理 → 搜索获取”。先搜索影片资料，确认片名及年份，再“查找下载资源”。2026-12-07 修复外部 API 误用 RSS 的 8 秒响应头/12 秒请求时限问题，版本、认证和资源读取共享原 45 秒总预算；真实超时有独立提示。固定版本返回“未搜索到任何资源”时，页面提示“MoviePilot 未找到可下载资源，请检查用户认证、启用站点及筛选条件”，保持失败，不伪装成成功空列表。
+
+当前 MoviePilot 日志报告用户未认证、未开启有效站点。这与栖库管理员登录、MoviePilot 独立管理员登录和 API Key 认证不同。需在 MoviePilot 完成自己的站点用户认证并启用有权使用的资源站点；已有 Jackett 不会自动成为 MoviePilot 站点。下载器和目录配置需独立核对，不以部署健康检查代替。
+
+## 维护
+
+先通过用户指定的 SSH 连接登录，再进入部署根：
+
+    ssh -p 2222 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh
+    cd /data/home/software/nas
+
+部署根的 `.env` 从 `deploy/instabox.env.example` 创建，含固定项目名和完整 Compose 文件组合，各参数带中文解释。因此后续可直接执行：
+
+    python3 -B scripts/project_env.py -- docker compose config --quiet
+    python3 -B scripts/project_env.py -- docker compose ps
+    python3 -B scripts/project_env.py -- docker compose logs --tail=100
+    python3 -B scripts/project_env.py -- docker compose up -d --build
+
+来源边界验收可以重复运行，脚本只发送空 JSON，不创建账号：
+
+    python3 -B scripts/project_env.py -- python3 -B scripts/verify_origin.py --base-url https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech --public-origin https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech --output .runtime/deploy/public-origin-evidence.json
+
+需要停止完整部署时，先停止助手拥有的动态引擎和组件，等待命令成功，再停止三个 Compose 服务：
+
+    python3 -B scripts/project_env.py -- docker compose exec -T nas-engine-helper /nas-engine-helper stop-all
+    python3 -B scripts/project_env.py -- docker compose stop
+
+重新启动 Compose 后，已手动停止的动态引擎仍使用网页中的“启动”动作恢复。不要删除数据目录或执行带 `-v` 的 down 命令。
+
+## 媒体与备份
+
+将自己的媒体放入宿主 `media` 目录，在网页添加媒体库时选择 `/media` 或其子目录。原文件只读；下载和采集完成区继续受发布及入库门禁控制。未提供的外部目录不会自动挂载。
+
+网页数据库备份不包含媒体、载荷、引擎配置及采集令牌。升级前保存镜像身份和一致性数据库快照；整栈备份须在所有写入方停止后保存上述持久目录。回滚需要对应版本的镜像与数据，不能假设旧程序能读取未来 schema。
+
+构建和部署证据以当前 Trellis 任务的 summary 及远端 `.runtime/deploy` 为准；工具依赖探测与容器健康不证明真实站点搜索、BT 载荷或大影片性能已经通过。

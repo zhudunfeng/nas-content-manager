@@ -36,6 +36,7 @@ func (c *Client) callMP(ctx context.Context, method string, route string, query 
 	var envelope struct {
 		Success *bool           `json:"success"` // 业务成功标记。
 		Data    json.RawMessage `json:"data"`    // 仅在服务端按窄模型解码的数据。
+		Message json.RawMessage `json:"message"` // 仅识别已核实的固定无资源响应，绝不回传原文。
 	}
 	if err := c.call(ctx, method, route, query, input, &envelope); err != nil {
 		return err
@@ -44,6 +45,12 @@ func (c *Client) callMP(ctx context.Context, method string, route string, query 
 		return &Fault{Message: "MoviePilot 响应缺少 v3 业务信封，请核对版本"}
 	}
 	if !*envelope.Success {
+		var message string
+		releasePrefix := c.prefix + "/search/media/"
+		// 只解释已核实版本的固定只读搜索响应，写接口与未知消息仍保留通用拒绝。
+		if c.info.Supported && strings.TrimPrefix(c.info.Version, "v") == "3.2.8" && method == "GET" && strings.HasPrefix(route, releasePrefix) && positiveID(strings.TrimPrefix(route, releasePrefix)) && string(envelope.Data) == "null" && json.Unmarshal(envelope.Message, &message) == nil && message == "未搜索到任何资源" {
+			return &Fault{Message: "MoviePilot 未找到可下载资源，请检查用户认证、启用站点及筛选条件", Rejected: true}
+		}
 		return &Fault{Message: "MoviePilot 未接受此业务请求，请在外部应用核实权限和目标", Rejected: true}
 	}
 	if output != nil && (len(envelope.Data) == 0 || string(envelope.Data) == "null" || json.Unmarshal(envelope.Data, output) != nil) {

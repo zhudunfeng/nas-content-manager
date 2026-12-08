@@ -1,0 +1,362 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-07T00:47:08.887342+00:00",
+  "assertionCount": 62,
+  "checks": [
+    "合并配置包含且仅包含三个基础服务",
+    "nas 正在运行",
+    "nas 无异常重启",
+    "nas 保留自动恢复策略",
+    "nas /collection 使用明确目录映射",
+    "nas /collection 映射范围正确",
+    "nas /collection-media 使用明确目录映射",
+    "nas /collection-media 映射范围正确",
+    "nas /data 使用明确目录映射",
+    "nas /data 映射范围正确",
+    "nas /downloads 使用明确目录映射",
+    "nas /downloads 映射范围正确",
+    "nas /media 使用明确目录映射",
+    "nas /media 映射范围正确",
+    "nas /run/nas-collection 使用明确目录映射",
+    "nas /run/nas-collection 映射范围正确",
+    "nas /run/nas-engine-helper 使用明确目录映射",
+    "nas /run/nas-engine-helper 映射范围正确",
+    "nas /run/nas-engines 使用明确目录映射",
+    "nas /run/nas-engines 映射范围正确",
+    "nas-engine-helper 正在运行",
+    "nas-engine-helper 无异常重启",
+    "nas-engine-helper 保留自动恢复策略",
+    "nas-engine-helper /ipc 使用明确目录映射",
+    "nas-engine-helper /ipc 映射范围正确",
+    "nas-engine-helper /managed 使用明确目录映射",
+    "nas-engine-helper /managed 映射范围正确",
+    "nas-engine-helper /var/run/docker.sock 使用明确目录映射",
+    "nas-engine-helper /var/run/docker.sock 映射范围正确",
+    "nas-collection-worker 正在运行",
+    "nas-collection-worker 无异常重启",
+    "nas-collection-worker 保留自动恢复策略",
+    "nas-collection-worker /collection 使用明确目录映射",
+    "nas-collection-worker /collection 映射范围正确",
+    "nas-collection-worker /run/nas-collection 使用明确目录映射",
+    "nas-collection-worker /run/nas-collection 映射范围正确",
+    "主应用 Docker 健康检查通过",
+    "主应用以 1000:1000 运行",
+    "HTTPS 安全会话 Cookie 已启用",
+    "公网来源已显式配置，不信任任意代理头",
+    "应用数据写入指定 data 目录",
+    "默认媒体挂载只读",
+    "主应用全部外部数据和连接挂载只读",
+    "主应用不持有 Docker socket",
+    "宿主 8090 已正确发布",
+    "nas-engine-helper 未发布宿主控制端口",
+    "nas-collection-worker 未发布宿主控制端口",
+    "四类媒体授权根合并后保持完整",
+    "宿主应用健康接口通过",
+    "首次管理员仍由用户自行创建",
+    "私有引擎助手实际报告 ready",
+    "BT 和搜索引擎保留用户主动初始化入口",
+    "四种资源组件部署入口可用",
+    "内部采集健康接口通过",
+    "采集 local 实际能力探测通过",
+    "采集 web 实际能力探测通过",
+    "采集 jmcomic 实际能力探测通过",
+    "采集 uav 实际能力探测通过",
+    "采集私密目录权限为 0700",
+    "采集令牌权限为 0600",
+    "现有数据库 schema8 完整且未创建账号",
+    "既有 nginx 容器仍在运行"
+  ],
+  "containers": [
+    {
+      "service": "nas",
+      "containerId": "cdb48af90a282817c39106aa784569ec41f0e188ad87b605801f610b6c8e6e5d",
+      "image": "nas-content-manager:instabox-20261207",
+      "imageId": "sha256:de4b902bd536820de477ebfaa9e9dacb5216d5ff1a8ab08a6b11224a196faf0d",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/collection-media",
+          "Destination": "/collection-media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/data",
+          "Destination": "/data",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/media",
+          "Destination": "/media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/run/nas-engine-helper",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/connections",
+          "Destination": "/run/nas-engines",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "restartCount": 0
+    },
+    {
+      "service": "nas-engine-helper",
+      "containerId": "326481678b8df18235d4b8bd0832d9bbd582ad953ad357d55713157fb4760c1a",
+      "image": "nas-engine-helper:instabox-20261207",
+      "imageId": "sha256:e5a7b36e4a3ec03a64085284fa30f46c6e7406d694df4f650143c77addfa482e",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/ipc",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines",
+          "Destination": "/managed",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Destination": "/var/run/docker.sock",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "restartCount": 0
+    },
+    {
+      "service": "nas-collection-worker",
+      "containerId": "37122ad41e5d7227661017dbdaa562c71e97a28299d4c92cfee2ad37d9a40382",
+      "image": "nas-collection-worker:instabox-20261207",
+      "imageId": "sha256:5e61758daf0246cfa60ed7b33ad54a772da3c638c51dc038373d4f63ab8a8301",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "restartCount": 0
+    }
+  ],
+  "appHealth": {
+    "status": "ok"
+  },
+  "appStatus": {
+    "setupRequired": true,
+    "user": null,
+    "version": "0.1.0"
+  },
+  "engineStatus": {
+    "helper": "ready",
+    "message": "部署助手可用",
+    "components": [
+      {
+        "id": "qbittorrent",
+        "mode": "managed",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "引擎未安装，等待用户初始化",
+        "revision": 1,
+        "canInitialize": true,
+        "canStart": false
+      },
+      {
+        "id": "jackett",
+        "mode": "managed",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "引擎未安装，等待用户初始化",
+        "revision": 1,
+        "canInitialize": true,
+        "canStart": false
+      }
+    ],
+    "activeTaskId": "",
+    "noticeVersion": "qbittorrent-5.2.4-v1",
+    "noticeText": "qBittorrent 是文件共享程序。您分享的内容可能受版权保护；请确认您拥有下载与分享权限。阅读并接受 qBittorrent 首次使用告知后才能启动下载引擎。",
+    "setupPort": 19117
+  },
+  "collectionComponents": {
+    "helper": "ready",
+    "message": "部署助手可用；容器运行与API接入分别检测",
+    "templateVersion": "collection-2026-11-20.1",
+    "noticeVersion": "collection-storage-v1",
+    "noticeText": "部署将创建固定组件容器及独立配置卷，并允许组件读写受管下载目录 /downloads 和独立资源目录 /data。请在组件中自行完成账号、站点、下载器及整理目录配置；平台不会自动接管原下载任务。跨目录整理请选择复制。",
+    "activeTaskId": "",
+    "components": [
+      {
+        "id": "moviepilot",
+        "name": "MoviePilot",
+        "version": "3.2.8",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19130,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      },
+      {
+        "id": "autobangumi",
+        "name": "AutoBangumi",
+        "version": "4.0.0",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19132,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      },
+      {
+        "id": "sonarr",
+        "name": "Sonarr",
+        "version": "4.0.20.3014",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19133,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      },
+      {
+        "id": "radarr",
+        "name": "Radarr",
+        "version": "7.0.3.10918",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19134,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      }
+    ]
+  },
+  "workerCapabilities": {
+    "version": 1,
+    "instanceId": "YCWB6W4IPZCYA62OZL6JSN5HAF",
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "sources": [],
+    "maxBytes": 21474836480,
+    "maxFiles": 1000
+  },
+  "database": {
+    "schema": 8,
+    "users": 0,
+    "quickCheck": "ok"
+  },
+  "limitations": [
+    "未登录或创建管理员",
+    "未下载真实 BT 或访问插件站点",
+    "未配置 rclone 远程来源",
+    "未执行真实大影片性能验收"
+  ]
+}

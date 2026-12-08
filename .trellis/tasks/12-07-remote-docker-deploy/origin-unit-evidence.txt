@@ -1,0 +1,127 @@
+构建缓存与临时目录已限定在项目内：E:\vscodeProjects\nas-content-manager\.runtime
+=== RUN   TestTemporaryPublicOriginConfig
+=== RUN   TestTemporaryPublicOriginConfig/valid_
+=== RUN   TestTemporaryPublicOriginConfig/valid_https://public.example
+=== RUN   TestTemporaryPublicOriginConfig/valid_http://localhost:8090
+=== RUN   TestTemporaryPublicOriginConfig/valid_http://127.0.0.1:8090
+=== RUN   TestTemporaryPublicOriginConfig/valid_https://[::1]:8443
+=== RUN   TestTemporaryPublicOriginConfig/invalid_null
+=== RUN   TestTemporaryPublicOriginConfig/invalid_*
+=== RUN   TestTemporaryPublicOriginConfig/invalid_//public.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid_ftp://public.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example/
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example/path
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example?
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example?key=value
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example#
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example#section
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://name:probe-secret@public.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://@public.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid__https://public.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example_
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example,https://other.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example_https://other.example
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example:
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example:65536
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example:0
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://public.example:abc
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://[not-an-address]
+=== RUN   TestTemporaryPublicOriginConfig/invalid_https://:8090
+--- PASS: TestTemporaryPublicOriginConfig (0.01s)
+    --- PASS: TestTemporaryPublicOriginConfig/valid_ (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/valid_https://public.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/valid_http://localhost:8090 (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/valid_http://127.0.0.1:8090 (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/valid_https://[::1]:8443 (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_null (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_* (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_//public.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_ftp://public.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https:// (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example/ (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example/path (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example? (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example?key=value (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example# (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example#section (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://name:probe-secret@public.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://@public.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid__https://public.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example_ (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example,https://other.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example_https://other.example (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example: (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example:65536 (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example:0 (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://public.example:abc (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://[not-an-address] (0.00s)
+    --- PASS: TestTemporaryPublicOriginConfig/invalid_https://:8090 (0.00s)
+=== RUN   TestTemporaryPublicOriginMiddleware
+=== RUN   TestTemporaryPublicOriginMiddleware/public_proxy_host_rewrite
+=== RUN   TestTemporaryPublicOriginMiddleware/public_same_origin_fetch
+=== RUN   TestTemporaryPublicOriginMiddleware/public_foreign_origin
+=== RUN   TestTemporaryPublicOriginMiddleware/public_scheme_exact
+=== RUN   TestTemporaryPublicOriginMiddleware/public_port_exact
+=== RUN   TestTemporaryPublicOriginMiddleware/public_internal_host_disallowed
+=== RUN   TestTemporaryPublicOriginMiddleware/public_cross_site_always_denied
+=== RUN   TestTemporaryPublicOriginMiddleware/public_cross_site_without_origin
+=== RUN   TestTemporaryPublicOriginMiddleware/public_forwarded_cannot_override
+=== RUN   TestTemporaryPublicOriginMiddleware/public_cli_compatible
+=== RUN   TestTemporaryPublicOriginMiddleware/public_empty_explicit_origin
+=== RUN   TestTemporaryPublicOriginMiddleware/public_null_origin
+=== RUN   TestTemporaryPublicOriginMiddleware/public_duplicate_origins
+=== RUN   TestTemporaryPublicOriginMiddleware/public_joined_origins
+=== RUN   TestTemporaryPublicOriginMiddleware/public_path_invalid
+=== RUN   TestTemporaryPublicOriginMiddleware/public_query_invalid
+=== RUN   TestTemporaryPublicOriginMiddleware/public_fragment_invalid
+=== RUN   TestTemporaryPublicOriginMiddleware/public_userinfo_invalid
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_http
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_https_compatibility
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_cli
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_foreign
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_forwarded_not_trusted
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_spoofed_fetch_site
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_cross_site
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_userinfo_invalid
+=== RUN   TestTemporaryPublicOriginMiddleware/direct_path_invalid
+=== RUN   TestTemporaryPublicOriginMiddleware/safe_get_unchanged
+=== RUN   TestTemporaryPublicOriginMiddleware/safe_head_unchanged
+=== RUN   TestTemporaryPublicOriginMiddleware/safe_options_unchanged
+=== RUN   TestTemporaryPublicOriginMiddleware/patch_foreign_denied
+=== RUN   TestTemporaryPublicOriginMiddleware/delete_public_allowed
+--- PASS: TestTemporaryPublicOriginMiddleware (0.03s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_proxy_host_rewrite (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_same_origin_fetch (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_foreign_origin (0.03s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_scheme_exact (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_port_exact (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_internal_host_disallowed (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_cross_site_always_denied (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_cross_site_without_origin (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_forwarded_cannot_override (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_cli_compatible (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_empty_explicit_origin (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_null_origin (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_duplicate_origins (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_joined_origins (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_path_invalid (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_query_invalid (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_fragment_invalid (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/public_userinfo_invalid (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_http (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_https_compatibility (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_cli (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_foreign (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_forwarded_not_trusted (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_spoofed_fetch_site (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_cross_site (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_userinfo_invalid (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/direct_path_invalid (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/safe_get_unchanged (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/safe_head_unchanged (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/safe_options_unchanged (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/patch_foreign_denied (0.00s)
+    --- PASS: TestTemporaryPublicOriginMiddleware/delete_public_allowed (0.00s)
+PASS
+ok  	nas-content-manager/internal/app	1.567s

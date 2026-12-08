@@ -23,7 +23,7 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 - `GET /capabilities`; source list/create/full PATCH, source test and RSS refresh; subscription list/create/full PATCH, preview and run; candidate pagination/ignore/acquire; preview/create task; task pagination/detail/events/actions.
 - Source types `rss|web|local|remote|external`. RSS URL is write-only and stored in private files. Empty URL on edit retains the existing value. Public external entry accepts HTTP(S) without credentials/query/fragment.
 - `POST /previews`: `{sourceId,url,path,profile:'video'|'audio',mode:'register'|'copy'}`. Returned preview binds source revision and input snapshot with expiry. Paths are root-relative, never arbitrary command arguments.
-- `POST /tasks`: `{requestId,previewId,contentType,createLibrary,libraryId}`. Persist the same UUID across uncertain retries. Identical accepted input under the original UUID returns the original task; conflicting intent or a duplicate fingerprint under a new UUID returns409. Never accept an unpersisted request alias.
+- `POST /tasks`: `{requestId,previewId,contentType,createLibrary,libraryId}`. Persist the same UUID across uncertain retries. Identical accepted input under the original UUID returns the original task; a duplicate fingerprint under a new UUID returns `409` with `{error,existingTaskId}` so the client can read the already persisted task. This field is emitted only for a real fingerprint conflict and is never an alias for the new request. Conflicting intent, expired previews and other `409` responses omit `existingTaskId`.
 - Candidate acquire carries current candidate revision and target authorization; original qB flow still owns actual transmission and selection.
 - Task actions `cancel|retry|retry_import` carry `revision`. `retry_import` reuses published data; BT control redirects to existing download workflow.
 
@@ -39,6 +39,9 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 
 ### Configuration and boundaries
 
+- Docker worker builds must copy the complete internal source dependency closure. The current Dockerfile copies internal/ as a whole; collectioncontrol, jmcomicruntime, uavruntime and privateruntime are required in addition to collectionworker and collectioncontract. A native Go build cannot validate an incomplete container COPY list.
+- toolPath(value string) string deliberately resolves symlinks before running a configured tool. Create Docker Python environments with python3 -m venv --copies for /opt/collection, /opt/jmcomic and /opt/uav. A symlinked environment interpreter resolves to the base Python and loses the environment package prefix; do not weaken path validation or copy packages into system Python to hide this packaging failure.
+- When managed-engine and collection overlays are combined, preserve all authorized completed roots: /media, /downloads/complete, /collection-media/library and /collection/complete. A later NAS_MEDIA_ROOTS assignment replaces the earlier value; a successful Compose parse alone does not prove all roots survived. The Instabox bind example and maintenance commands are documented in [Instabox deployment](../../../docs/instabox-deployment.md).
 - App keys: `NAS_COLLECTION_WORKER_URL`, `NAS_COLLECTION_WORKER_TOKEN_FILE`, `NAS_COLLECTION_READ_ROOT` are an all-or-none group; paths absolute. HTTPS by default; `NAS_COLLECTION_WORKER_ALLOW_HTTP=true` explicitly permits only restricted private/loopback/Compose endpoints. `NAS_COLLECTION_MAX_BYTES=21474836480`, `NAS_COLLECTION_MAX_FILES=1000` bound each plan.
 - Worker keys and exact defaults are documented in `docs/collection.md` and `collectionworker.Config` Chinese comments. Data root is exclusive, locked, separate from input/secret roots. Token is generated only if missing, never overwritten. POSIX uses private modes; Windows must apply its actual supported permission model.
 - Local register uses already authorized media roots, defaults to read-only. Local copy uses worker-configured root IDs. Remote uses configured named rclone remotes and fixed copy only. Inputs retain source names/tags/content.
@@ -56,8 +59,10 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 | --- | --- |
 | No session / wrong worker token | 401; no source or operation exposure |
 | Unknown field, traversal, malformed profile/URL | 400; no task execution |
-| Stale revision, expired/changed preview, conflicting ID | 409; preserve original operation |
+| Stale revision, expired/changed preview, conflicting ID | 409; preserve original operation; omit `existingTaskId` |
+| New request UUID conflicts with an existing fingerprint | 409 with the original public task UUID; do not insert or alias the new request |
 | Missing worker/tool/shared-root mismatch | Explicit unavailable capability or safe error; do not fake empty success |
+| Docker virtualenv interpreter resolves to base Python | Plugin remains unavailable; rebuild environments with interpreter copies and verify actual worker capabilities |
 | Source disabled | No new acquisition/scheduled fetch |
 | Private webpage/redirect/subrequest | Denied at connection policy, no bypass through downloader choice |
 | Source file/link/version changed | Reject preview execution or publication; preserve source |
@@ -73,6 +78,7 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 
 ## 6. Tests Required
 
+- Container packaging changes require a real Dockerfile build plus the running worker's authenticated /v1/capabilities: web, jmcomic and uav must report available when their fixed dependencies are included. Directly invoking /opt/.../bin/python on the bridge is diagnostic evidence only; it bypasses toolPath canonicalization and cannot replace the production worker check. Keep build failures and plugin-disabled startup evidence separate from the corrected final image.
 - Meaningful temporary unit tests: migration preservation, revision/idempotency conflicts, path/link boundaries, private network policy, publication/recovery, cancel/process ownership; remove only new temporary tests after execution.
 - `scripts/verify_collection.py`: real app+worker+files, RSS baseline/conditional/dedup, controlled qB bridge and manual selection, local register/copy, exact imported file Range, secret separation, current schema integrity with preserved v3 collection data, both services restart, worker outage preserving already published media. `scripts/verify_external.py --workflow` separately verifies a genuine v3 database through the external/account/backup increments to the current runtime head and external business semantics. A later schema slice records its actual executed suite selection separately.
 - Optional real CLI modes: named local/alias remote with real rclone; public small video/audio with real yt-dlp+FFmpeg. Clearly separate fixture/CLI evidence from real cloud/BT/NAS acceptance.
@@ -80,6 +86,8 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 - Frontend: typecheck/build; desktop and mobile, both themes, keyboard dialogs, independent query errors, batch partial failure and uncertain-submit key preservation. Run existing search/download/media regression harnesses.
 
 ## 7. Wrong vs Correct
+
+Wrong: a virtualenv symlink imports packages when invoked directly, therefore the worker plugin is ready. Correct: build interpreter copies, run the normal worker unchanged, and assert its authenticated capability reports the fixed plugin version as available.
 
 Wrong: `state='downloaded'; importState='imported'` immediately after successful copy.
 

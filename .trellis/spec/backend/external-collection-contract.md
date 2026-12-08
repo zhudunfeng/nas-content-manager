@@ -27,7 +27,8 @@ Applies to `internal/externalapi`, `internal/app/collection_external_*`, `collec
 
 - Inject the existing DNS/connect policy, no environment proxy/cookie jar, reject all redirects, normal TLS verification. Explicit private consent remains required. HTTP credentials may only connect to actual private or loopback addresses, never public HTTP through DNS rebinding.
 - Reject base URL userinfo/query/fragment/control characters, escaped separators, backslashes and traversal. Upstream errors use fixed Chinese messages, never raw response text.
-- Per-operation app-linked timeout 45 seconds, four network slots, 4 MiB response maximum. No source mutex held across I/O. Bound every array and pagination; do not silently fake empty results on failure.
+- Per-operation app-linked timeout 45 seconds, four network slots, 4 MiB response maximum. The external API client and response-header wait also use 45 seconds, while probe/authentication/business calls share the original operation context. Override the reused RSS client's 8-second header and 12-second request limits only for external APIs; RSS keeps those limits. No source mutex held across I/O. Bound every array and pagination; do not silently fake empty results on failure.
+- Map cancellation and actual timeout errors to distinct fixed Chinese messages, including failures while reading the body. Never reveal the upstream URL, transport error or response text. A known MoviePilot no-resource reply is a business failure, not a connection-policy failure or a fabricated successful empty list.
 
 ### Version-specific business facts
 
@@ -38,6 +39,7 @@ Applies to `internal/externalapi`, `internal/app/collection_external_*`, `collec
 ### MoviePilot six-stage workflow
 
 - Search metadata → select exact media → search releases → explicit download. Private media/torrent snapshots are not browser-controlled. A direct download receipt does not mean local import.
+- Only after a supported exact 3.2.8 probe, a GET to `/api/v1/search/media/<canonical-positive-ID>` with `success:false`, `data:null` and exact message `未搜索到任何资源` maps to the fixed rejected fault `MoviePilot 未找到可下载资源，请检查用户认证、启用站点及筛选条件`. Other versions/routes/messages and all writes retain their ordinary failure/uncertain semantics. API ping, an administrator login and MoviePilot site-user authentication are separate facts; do not probe authentication by writing `/site/auth` or reading the full secret environment.
 - Choices expire after 15 minutes, at most 100 per result, 600 active per source and 60 KiB private payload per choice. Consume a selected write snapshot once; keep a separate immutable action payload for recovery after choice expiry.
 - Download start/stop binds both actual downloader and hash. Re-read task identity. No downloader-wide operation and no qB takeover.
 - Only configured local download/library roots and observed one-level descendants are browsable. Canonicalize remote POSIX/drive paths, reject traversal, UNC and out-of-root entries. Remote storage choices do not grant this application's own filesystem access. MoviePilot remains responsible for resolving remote local-storage links.
@@ -58,6 +60,9 @@ Applies to `internal/externalapi`, `internal/app/collection_external_*`, `collec
 | Connection changed before reconciliation | 409 until original connection is restored |
 | Unknown service version | No inferred write capability |
 | Redirect, metadata/reserved IP, unauthorized private network | Reject before forwarding credentials |
+| Synchronous resource search takes 13 seconds | May succeed within the shared 45-second budget; RSS's shorter limits must not truncate it |
+| Exact known MoviePilot no-resource failure | Fixed configuration guidance; retain failure and private raw message |
+| Actual cancellation / timeout | Distinct fixed safe messages; never return a successful empty result |
 | Target overwrite policy is not never / ambiguous configured roots | Reject organization before dispatch |
 | File changed or path escapes configured root | Reject and request fresh selection |
 | External download or organization accepted | Describe receipt only, never mark local imported |
@@ -70,7 +75,7 @@ Applies to `internal/externalapi`, `internal/app/collection_external_*`, `collec
 
 ## 6. Tests Required
 
-- `scripts/verify_external.py`: real application + four local protocol fixtures, auth/header/body, version gates, genuine v3→v4→v5→v6 preservation, idempotency/revision, uncertain writes and restart, read-only reconciliation/manual acknowledgement, secrets absent from DTO/DB/backup/log, redirects/private policy and complete MoviePilot workflow. Historical fixtures must have the actual old columns, not merely a downgraded `user_version` on the latest schema. Current storage compatibility is defined by the [runtime](runtime-contract.md) and [backup storage](backup-storage-contract.md) contracts; fixture support does not by itself claim this entire suite was rerun for every later slice.
+- `scripts/verify_external.py`: real application + four local protocol fixtures, auth/header/body, version gates, genuine v3→v4→v5→v6 preservation, idempotency/revision, uncertain writes and restart, read-only reconciliation/manual acknowledgement, secrets absent from DTO/DB/backup/log, redirects/private policy and complete MoviePilot workflow. `--workflow` distinguishes exact no-resource failures from unknown private messages, other read routes and write receipts; `--network-budget` additionally checks real 13-second candidate/empty responses and the shared 45-second deadline without business writes. Historical fixtures must have the actual old columns, not merely a downgraded `user_version` on the latest schema. Current storage compatibility is defined by the [runtime](runtime-contract.md) and [backup storage](backup-storage-contract.md) contracts; fixture support does not by itself claim this entire suite was rerun for every later slice.
 - Temporary Go tests cover nontrivial path/version/envelope/partial-failure and snapshot boundaries, execute then remove per repository instructions. `go test` after removal is compilation evidence only.
 - Real browser: one native management dialog, 375/768/1024/1440 and both themes, keyboard focus/Escape, three-step connection, six workflows, directory eligibility, separate empty/offline errors and stable UUID after lost response. Fixture-only UI evidence and real application-backed browser evidence must be distinguished.
 - Run collection/download/search/media regressions after schema and app routing changes. Cross-build does not establish Linux runtime, Docker, real NAS storage or actual user service behavior.

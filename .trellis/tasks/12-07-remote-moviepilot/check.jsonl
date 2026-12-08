@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-component-contract.md", "reason": "核对MoviePilot固定模板和容器与认证边界"}
+{"file": ".trellis/spec/backend/external-collection-contract.md", "reason": "验证慢响应、失败分类、站点认证与业务写入隔离"}

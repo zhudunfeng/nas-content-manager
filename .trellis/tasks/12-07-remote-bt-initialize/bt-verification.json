@@ -1,0 +1,499 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-07T01:09:36.337217+00:00",
+  "assertionCount": 54,
+  "checks": [
+    "nas-nas-1 仍在运行",
+    "nas-nas-1 容器身份未变",
+    "nas-nas-collection-worker-1 仍在运行",
+    "nas-nas-collection-worker-1 容器身份未变",
+    "nas-nas-engine-helper-1 仍在运行",
+    "nginx 仍在运行",
+    "nginx 容器身份未变",
+    "原双引擎初始化任务已完成",
+    "仅Jackett失败步骤重试，qB成功步骤保留",
+    "助手恢复ready",
+    "两引擎实际存在且运行",
+    "两个私有连接版本已原子发布",
+    "qbittorrent 保留首次失败后的原引擎容器",
+    "qbittorrent 运行且无异常重启",
+    "qbittorrent 归属和模板标签匹配",
+    "qbittorrent 实际镜像与固定摘要一致",
+    "qbittorrent 仅加入固定网络",
+    "qbittorrent 恢复策略正确且无特权",
+    "qbittorrent 保留默认安全策略",
+    "qbittorrent 只挂载固定配置和下载目录",
+    "qbittorrent 私有连接权限为0600或0640",
+    "jackett 保留首次失败后的原引擎容器",
+    "jackett 运行且无异常重启",
+    "jackett 归属和模板标签匹配",
+    "jackett 实际镜像与固定摘要一致",
+    "jackett 仅加入固定网络",
+    "jackett 恢复策略正确且无特权",
+    "jackett 保留默认安全策略",
+    "jackett 只挂载固定配置和下载目录",
+    "jackett 私有连接权限为0600或0640",
+    "qB WebUI没有发布宿主端口",
+    "qB peer tcp端口固定为6881",
+    "qB peer udp端口固定为6881",
+    "qB tmpfs保留64MiB和禁止执行约束",
+    "Jackett管理端口仅宿主回环19117",
+    "qB永久凭据实际登录通过",
+    "qB返回真实认证会话",
+    "qB实际版本为5.2.4",
+    "qB无载荷下载任务",
+    "主应用生产适配器认证接入得到真实日志验证",
+    "主应用持久下载身份绑定匹配",
+    "Jackett API Key认证发现通过",
+    "Jackett当前未配置站点，搜索仍待配置",
+    "主应用Docker健康正常",
+    "主应用下载根保持只读",
+    "四类媒体授权根保持完整",
+    "engines/downloads/staging 为1000:1000",
+    "engines/downloads/complete 为1000:1000",
+    "qB助手永久凭据文件为root所有且0600",
+    "用户已有管理员保留、数据库完整且无下载任务",
+    "宿主和公网HTTPS健康通过",
+    "公网已完成管理员创建且匿名无用户会话",
+    "本轮诊断容器已自动清理",
+    "脱敏证据不含引擎密码或API Key"
+  ],
+  "task": {
+    "task": {
+      "id": "7309cf4ae06aa063c1320be98bc1c204",
+      "action": "initialize",
+      "state": "completed",
+      "revision": 35,
+      "components": [
+        "qbittorrent",
+        "jackett"
+      ],
+      "steps": [
+        {
+          "component": "qbittorrent",
+          "phase": "completed",
+          "state": "completed",
+          "attempt": 1,
+          "message": "部署与私有连接发布完成，等待应用接入",
+          "layers": [
+            {
+              "id": "1ba15a57477b",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            },
+            {
+              "id": "25aa48ce49fa",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            },
+            {
+              "id": "2f290d0f5d0c",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            },
+            {
+              "id": "3adccde2ebe6",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            },
+            {
+              "id": "3aff7d9636df",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            },
+            {
+              "id": "7a43b127e044",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            },
+            {
+              "id": "e2de96513ba9",
+              "status": "已就绪",
+              "current": 0,
+              "total": 0
+            }
+          ]
+        },
+        {
+          "component": "jackett",
+          "phase": "completed",
+          "state": "completed",
+          "attempt": 2,
+          "message": "部署与私有连接发布完成，等待应用接入",
+          "layers": []
+        }
+      ],
+      "createdAt": "2026-12-07T00:55:28.929784559Z",
+      "updatedAt": "2026-12-07T01:06:47.96890428Z",
+      "message": "引擎部署完成，应用将自动验证接入；搜索仍需配置站点来源"
+    },
+    "events": [
+      {
+        "sequence": 1,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在检查本机Docker、网络与专用目录",
+        "createdAt": "2026-12-07T00:55:28.932201531Z"
+      },
+      {
+        "sequence": 2,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在拉取固定摘要镜像；下方仅显示真实镜像层进度",
+        "createdAt": "2026-12-07T00:55:28.942136488Z"
+      },
+      {
+        "sequence": 3,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在验证配置归属与目标UID读写权限",
+        "createdAt": "2026-12-07T00:55:31.49841664Z"
+      },
+      {
+        "sequence": 4,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在创建固定模板容器，已保存可恢复意图",
+        "createdAt": "2026-12-07T00:55:31.5484Z"
+      },
+      {
+        "sequence": 5,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在启动已核对归属的原受管容器",
+        "createdAt": "2026-12-07T00:55:31.755928104Z"
+      },
+      {
+        "sequence": 6,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在读取本安装私有凭据，不读取或传递容器日志",
+        "createdAt": "2026-12-07T00:55:31.877464804Z"
+      },
+      {
+        "sequence": 7,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在验证引擎认证、版本与固定接口就绪状态",
+        "createdAt": "2026-12-07T00:55:31.87850045Z"
+      },
+      {
+        "sequence": 8,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "正在原子发布私有连接，应用将独立验证并接入",
+        "createdAt": "2026-12-07T00:55:33.926482808Z"
+      },
+      {
+        "sequence": 9,
+        "component": "qbittorrent",
+        "level": "info",
+        "message": "部署与私有连接发布完成，等待应用接入",
+        "createdAt": "2026-12-07T00:55:33.928076273Z"
+      },
+      {
+        "sequence": 10,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在检查本机Docker、网络与专用目录",
+        "createdAt": "2026-12-07T00:55:33.928665738Z"
+      },
+      {
+        "sequence": 11,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在拉取固定摘要镜像；下方仅显示真实镜像层进度",
+        "createdAt": "2026-12-07T00:55:33.942601327Z"
+      },
+      {
+        "sequence": 12,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在验证配置归属与目标UID读写权限",
+        "createdAt": "2026-12-07T00:55:39.274101459Z"
+      },
+      {
+        "sequence": 13,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在创建固定模板容器，已保存可恢复意图",
+        "createdAt": "2026-12-07T00:55:39.275828785Z"
+      },
+      {
+        "sequence": 14,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在启动已核对归属的原受管容器",
+        "createdAt": "2026-12-07T00:55:39.485748321Z"
+      },
+      {
+        "sequence": 15,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在读取本安装私有凭据，不读取或传递容器日志",
+        "createdAt": "2026-12-07T00:55:39.604596512Z"
+      },
+      {
+        "sequence": 16,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在验证引擎认证、版本与固定接口就绪状态",
+        "createdAt": "2026-12-07T00:55:39.605954432Z"
+      },
+      {
+        "sequence": 17,
+        "component": "jackett",
+        "level": "error",
+        "message": "Jackett固定配置或接口就绪检查超时，请保留配置后重试",
+        "createdAt": "2026-12-07T00:57:39.608978061Z"
+      },
+      {
+        "sequence": 18,
+        "component": "",
+        "level": "info",
+        "message": "部分引擎初始化失败，成功组件已保留，可重试失败部分",
+        "createdAt": "2026-12-07T00:57:39.609675749Z"
+      },
+      {
+        "sequence": 19,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在检查本机Docker、网络与专用目录",
+        "createdAt": "2026-12-07T01:06:47.917254676Z"
+      },
+      {
+        "sequence": 20,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在验证配置归属与目标UID读写权限",
+        "createdAt": "2026-12-07T01:06:47.94638251Z"
+      },
+      {
+        "sequence": 21,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在读取本安装私有凭据，不读取或传递容器日志",
+        "createdAt": "2026-12-07T01:06:47.947494772Z"
+      },
+      {
+        "sequence": 22,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在验证引擎认证、版本与固定接口就绪状态",
+        "createdAt": "2026-12-07T01:06:47.948277197Z"
+      },
+      {
+        "sequence": 23,
+        "component": "jackett",
+        "level": "info",
+        "message": "正在原子发布私有连接，应用将独立验证并接入",
+        "createdAt": "2026-12-07T01:06:47.966663253Z"
+      },
+      {
+        "sequence": 24,
+        "component": "jackett",
+        "level": "info",
+        "message": "部署与私有连接发布完成，等待应用接入",
+        "createdAt": "2026-12-07T01:06:47.968584209Z"
+      },
+      {
+        "sequence": 25,
+        "component": "",
+        "level": "info",
+        "message": "引擎部署完成，应用将自动验证接入；搜索仍需配置站点来源",
+        "createdAt": "2026-12-07T01:06:47.969322819Z"
+      }
+    ],
+    "nextSequence": 25,
+    "reloadRequired": false
+  },
+  "engineStatus": {
+    "helper": "ready",
+    "message": "部署助手可用",
+    "components": [
+      {
+        "id": "qbittorrent",
+        "mode": "managed",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "connecting",
+        "message": "引擎已运行，等待应用验证连接",
+        "revision": 3,
+        "canInitialize": false,
+        "canStart": false
+      },
+      {
+        "id": "jackett",
+        "mode": "managed",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "connecting",
+        "message": "引擎已运行，等待应用验证连接",
+        "revision": 3,
+        "canInitialize": false,
+        "canStart": false
+      }
+    ],
+    "activeTaskId": "",
+    "noticeVersion": "qbittorrent-5.2.4-v1",
+    "noticeText": "qBittorrent 是文件共享程序。您分享的内容可能受版权保护；请确认您拥有下载与分享权限。阅读并接受 qBittorrent 首次使用告知后才能启动下载引擎。",
+    "setupPort": 19117
+  },
+  "manifest": {
+    "version": 1,
+    "installationId": "6194ed049645bc33f43dcf687856adcb",
+    "generation": 2,
+    "qbGeneration": 1,
+    "jackettGeneration": 2
+  },
+  "engines": [
+    {
+      "component": "qbittorrent",
+      "containerId": "fa160370eba62155413f64d906a840e14414578380b054b7c3fe191ac77ee18e",
+      "imageId": "sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "pinnedImage": "qbittorrentofficial/qbittorrent-nox:5.2.4-1@sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "labels": {
+        "nas.engines.component": "qbittorrent",
+        "nas.engines.installation": "6194ed049645bc33f43dcf687856adcb",
+        "nas.engines.template": "2026-11-18.1"
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/qbittorrent",
+          "Destination": "/config",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "6881/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "6881/udp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "8080/tcp": null
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "tmpfs": {
+        "/tmp": "rw,noexec,nosuid,size=64m"
+      },
+      "connectionMode": "0o640",
+      "networks": [
+        "nas_instabox_engines"
+      ]
+    },
+    {
+      "component": "jackett",
+      "containerId": "14665e893b126a23019c99dbcb7eaf973e1c689930cc138e0b35656e24f8a847",
+      "imageId": "sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "pinnedImage": "ghcr.io/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "labels": {
+        "nas.engines.component": "jackett",
+        "nas.engines.installation": "6194ed049645bc33f43dcf687856adcb",
+        "nas.engines.template": "2026-11-18.1"
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/jackett",
+          "Destination": "/config",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "9117/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19117"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "tmpfs": null,
+      "connectionMode": "0o640",
+      "networks": [
+        "nas_instabox_engines"
+      ]
+    }
+  ],
+  "appDownloadIdentity": {
+    "installationId": "6194ed049645bc33f43dcf687856adcb",
+    "containerId": "fa160370eba62155413f64d906a840e14414578380b054b7c3fe191ac77ee18e",
+    "root": "/downloads"
+  },
+  "appActivationLogs": [
+    {
+      "time": "2026-12-07T00:55:38.839134426Z",
+      "level": "INFO",
+      "msg": "托管下载引擎已通过生产适配器并接入",
+      "version": "v5.2.4"
+    }
+  ],
+  "qbVersion": "v5.2.4",
+  "qbTorrentCount": 0,
+  "jackettIndexerCount": 0,
+  "searchState": "configuration_required",
+  "database": {
+    "schema": 8,
+    "users": 1,
+    "admins": 1,
+    "downloads": 0,
+    "quickCheck": "ok"
+  },
+  "publicHealth": {
+    "status": "ok"
+  },
+  "publicSetupRequired": false,
+  "baselinePreserved": [
+    "nas-nas-1",
+    "nas-nas-collection-worker-1",
+    "nginx"
+  ],
+  "helperContainer": {
+    "id": "251d76d3bf69498872a5f86882a4517644641225c106044afc8a8e669219f65e",
+    "imageId": "sha256:7070b095153b32e6242c6fa3b62dafd511d2ec75e01e95ebfdc20b0cf89e5bd8"
+  },
+  "limitations": [
+    "未配置站点或执行关键词搜索",
+    "未添加BT载荷任务或验证Peer传输",
+    "未做真实大影片性能验收"
+  ],
+  "qbLoginStatus": 204
+}

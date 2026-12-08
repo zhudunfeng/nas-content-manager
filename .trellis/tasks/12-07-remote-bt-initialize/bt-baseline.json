@@ -1,0 +1,60 @@
+{
+  "engineStatus": {
+    "helper": "ready",
+    "message": "部署助手可用",
+    "components": [
+      {
+        "id": "qbittorrent",
+        "mode": "managed",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "引擎未安装，等待用户初始化",
+        "revision": 1,
+        "canInitialize": true,
+        "canStart": false
+      },
+      {
+        "id": "jackett",
+        "mode": "managed",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "引擎未安装，等待用户初始化",
+        "revision": 1,
+        "canInitialize": true,
+        "canStart": false
+      }
+    ],
+    "activeTaskId": "",
+    "noticeVersion": "qbittorrent-5.2.4-v1",
+    "noticeText": "qBittorrent 是文件共享程序。您分享的内容可能受版权保护；请确认您拥有下载与分享权限。阅读并接受 qBittorrent 首次使用告知后才能启动下载引擎。",
+    "setupPort": 19117
+  },
+  "containers": [
+    {
+      "ID": "cdb48af90a28",
+      "Names": "nas-nas-1",
+      "Image": "nas-content-manager:instabox-20261207",
+      "Ports": "0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp"
+    },
+    {
+      "ID": "37122ad41e5d",
+      "Names": "nas-nas-collection-worker-1",
+      "Image": "nas-collection-worker:instabox-20261207",
+      "Ports": ""
+    },
+    {
+      "ID": "326481678b8d",
+      "Names": "nas-nas-engine-helper-1",
+      "Image": "nas-engine-helper:instabox-20261207",
+      "Ports": ""
+    },
+    {
+      "ID": "4fa7e02256c0",
+      "Names": "nginx",
+      "Image": "8eb04fe3b385",
+      "Ports": "0.0.0.0:8888->80/tcp, [::]:8888->80/tcp"
+    }
+  ]
+}

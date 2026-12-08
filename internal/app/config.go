@@ -26,6 +26,7 @@ type Config struct {
 	CacheMaxBytes       int64               // 封面缓存容量字节数，NAS_CACHE_MAX_MB，默认 1024 MiB。
 	MinFreeBytes        uint64              // 生成衍生物前要求的剩余空间，NAS_MIN_FREE_MB，默认 512 MiB。
 	CookieSecure        bool                // 是否仅通过 HTTPS 发送会话，NAS_COOKIE_SECURE，默认 false。
+	PublicOrigin        string              // NAS_PUBLIC_ORIGIN，代理后的唯一公网来源（协议和域名，可含端口）；空值按请求 Host 校验。
 	Workers             int                 // 受控后台任务并发数，NAS_WORKERS，默认 1，范围 1–4。
 	Downloads           DownloadConfig      // 独立下载模块配置；默认关闭，不影响原媒体挂载。
 	TorrentSearch       TorrentSearchConfig // 独立 Torznab 搜种配置；默认关闭，不影响原 BT 和媒体接口。
@@ -41,6 +42,12 @@ func LoadConfig() (Config, error) {
 func LoadConfigWithLookup(lookup func(string) string) (Config, error) {
 	source := newConfigSource(lookup)
 	c := Config{Addr: source.value("NAS_ADDR", ":8090"), DataDir: source.value("NAS_DATA_DIR", "data"), WebDir: source.value("NAS_WEB_DIR", "web/dist"), WebDirExplicit: source.lookup("NAS_WEB_DIR") != "", FFmpegPath: source.lookup("NAS_FFMPEG_PATH"), FFprobePath: source.lookup("NAS_FFPROBE_PATH")}
+	c.PublicOrigin = source.lookup("NAS_PUBLIC_ORIGIN")
+	if c.PublicOrigin != "" {
+		if _, valid := parseHTTPOrigin(c.PublicOrigin); !valid {
+			return c, fmt.Errorf("NAS_PUBLIC_ORIGIN 必须为不含凭据、路径、查询或片段的单个 HTTP(S) 来源")
+		}
+	}
 	var err error
 	for key, value := range map[string]string{"NAS_FFMPEG_PATH": c.FFmpegPath, "NAS_FFPROBE_PATH": c.FFprobePath} {
 		if value != "" && !filepath.IsAbs(value) {

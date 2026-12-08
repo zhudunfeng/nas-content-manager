@@ -1,0 +1,279 @@
+{
+  "task": {
+    "id": "7309cf4ae06aa063c1320be98bc1c204",
+    "action": "initialize",
+    "state": "failed",
+    "revision": 27,
+    "components": [
+      "qbittorrent",
+      "jackett"
+    ],
+    "steps": [
+      {
+        "component": "qbittorrent",
+        "phase": "completed",
+        "state": "completed",
+        "attempt": 1,
+        "message": "部署与私有连接发布完成，等待应用接入",
+        "layers": [
+          {
+            "id": "1ba15a57477b",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "25aa48ce49fa",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "2f290d0f5d0c",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "3adccde2ebe6",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "3aff7d9636df",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "7a43b127e044",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "e2de96513ba9",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "component": "jackett",
+        "phase": "healthcheck",
+        "state": "failed",
+        "attempt": 1,
+        "message": "Jackett固定配置或接口就绪检查超时，请保留配置后重试",
+        "layers": [
+          {
+            "id": "01dcaa168b62",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "23b6a4730181",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "4335df42d1a7",
+            "status": "下载完成",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "44136fa355b3",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "7970ef2aa55e",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "994c92472439",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "c088386bb823",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "cbf19d6def3e",
+            "status": "下载完成",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "d3ae61b552ec",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "e2a4e0d6c6f8",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "efc1a479174c",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "f6a4c3e338ed",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          }
+        ]
+      }
+    ],
+    "createdAt": "2026-12-07T00:55:28.929784559Z",
+    "updatedAt": "2026-12-07T00:57:39.609305733Z",
+    "message": "部分引擎初始化失败，成功组件已保留，可重试失败部分"
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在检查本机Docker、网络与专用目录",
+      "createdAt": "2026-12-07T00:55:28.932201531Z"
+    },
+    {
+      "sequence": 2,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在拉取固定摘要镜像；下方仅显示真实镜像层进度",
+      "createdAt": "2026-12-07T00:55:28.942136488Z"
+    },
+    {
+      "sequence": 3,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在验证配置归属与目标UID读写权限",
+      "createdAt": "2026-12-07T00:55:31.49841664Z"
+    },
+    {
+      "sequence": 4,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在创建固定模板容器，已保存可恢复意图",
+      "createdAt": "2026-12-07T00:55:31.5484Z"
+    },
+    {
+      "sequence": 5,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在启动已核对归属的原受管容器",
+      "createdAt": "2026-12-07T00:55:31.755928104Z"
+    },
+    {
+      "sequence": 6,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在读取本安装私有凭据，不读取或传递容器日志",
+      "createdAt": "2026-12-07T00:55:31.877464804Z"
+    },
+    {
+      "sequence": 7,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在验证引擎认证、版本与固定接口就绪状态",
+      "createdAt": "2026-12-07T00:55:31.87850045Z"
+    },
+    {
+      "sequence": 8,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "正在原子发布私有连接，应用将独立验证并接入",
+      "createdAt": "2026-12-07T00:55:33.926482808Z"
+    },
+    {
+      "sequence": 9,
+      "component": "qbittorrent",
+      "level": "info",
+      "message": "部署与私有连接发布完成，等待应用接入",
+      "createdAt": "2026-12-07T00:55:33.928076273Z"
+    },
+    {
+      "sequence": 10,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在检查本机Docker、网络与专用目录",
+      "createdAt": "2026-12-07T00:55:33.928665738Z"
+    },
+    {
+      "sequence": 11,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在拉取固定摘要镜像；下方仅显示真实镜像层进度",
+      "createdAt": "2026-12-07T00:55:33.942601327Z"
+    },
+    {
+      "sequence": 12,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在验证配置归属与目标UID读写权限",
+      "createdAt": "2026-12-07T00:55:39.274101459Z"
+    },
+    {
+      "sequence": 13,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在创建固定模板容器，已保存可恢复意图",
+      "createdAt": "2026-12-07T00:55:39.275828785Z"
+    },
+    {
+      "sequence": 14,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在启动已核对归属的原受管容器",
+      "createdAt": "2026-12-07T00:55:39.485748321Z"
+    },
+    {
+      "sequence": 15,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在读取本安装私有凭据，不读取或传递容器日志",
+      "createdAt": "2026-12-07T00:55:39.604596512Z"
+    },
+    {
+      "sequence": 16,
+      "component": "jackett",
+      "level": "info",
+      "message": "正在验证引擎认证、版本与固定接口就绪状态",
+      "createdAt": "2026-12-07T00:55:39.605954432Z"
+    },
+    {
+      "sequence": 17,
+      "component": "jackett",
+      "level": "error",
+      "message": "Jackett固定配置或接口就绪检查超时，请保留配置后重试",
+      "createdAt": "2026-12-07T00:57:39.608978061Z"
+    },
+    {
+      "sequence": 18,
+      "component": "",
+      "level": "info",
+      "message": "部分引擎初始化失败，成功组件已保留，可重试失败部分",
+      "createdAt": "2026-12-07T00:57:39.609675749Z"
+    }
+  ],
+  "nextSequence": 18,
+  "reloadRequired": false
+}

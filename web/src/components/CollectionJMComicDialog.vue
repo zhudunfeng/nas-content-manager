@@ -26,10 +26,11 @@ interface TaskInput {
 interface BatchRow {
   /** 规范漫画编号。 */ albumId: string
   /** 当前绑定的全本预览。 */ preview: CollectionPreview | null
-  /** 当前条目的处理状态。 */ state: 'waiting' | 'previewing' | 'ready' | 'preview_failed' | 'submitting' | 'submitted' | 'submit_failed'
+  /** 当前条目的处理状态。 */ state: 'waiting' | 'previewing' | 'ready' | 'preview_failed' | 'submitting' | 'submitted' | 'submit_failed' | 'existing'
   /** 此条目的安全错误说明。 */ error: string
   /** 首次提交后冻结的完整请求体。 */ input: TaskInput | null
   /** 已经确认受理的持久任务。 */ task: CollectionTask | null
+  /** 明确重复资源对应的原任务编号，读取失败仍保留。 */ existingTaskId: string
 }
 const props = defineProps<Props>()
 const emit = defineEmits<{ close: []; created: [task: CollectionTask]; 'open-task': [task: CollectionTask] }>()
@@ -53,6 +54,7 @@ const preferenceLoading = ref<boolean>(false)
 const createLibrary = ref<boolean>(true)
 const libraryId = ref<number>(0)
 const input = ref<TaskInput | null>(null)
+const existingTaskId = ref<string>('')
 const now = ref<number>(Date.now())
 const controller: AbortController = new AbortController()
 let searchController: AbortController | null = null
@@ -65,6 +67,7 @@ const noChapters = computed<boolean>((): boolean => !!preview.value?.jmcomic && 
 const targetMissing = computed<boolean>((): boolean => !createLibrary.value && !libraryId.value)
 const batchSubmittable = computed<BatchRow[]>((): BatchRow[] => rows.value.filter(canSubmitRow))
 const batchSubmitted = computed<number>((): number => rows.value.filter((row: BatchRow): boolean => row.state === 'submitted').length)
+const batchExisting = computed<number>((): number => rows.value.filter((row: BatchRow): boolean => row.state === 'existing').length)
 const unavailableReason = computed<string>((): string => {
   if (!sourceId.value) return '还没有启用的 JMComic 来源，请先添加或启用漫画来源。'
   if (!props.capabilities) return '平台能力尚未读取成功，请关闭弹窗并刷新状态。'
@@ -147,7 +150,17 @@ async function loadPreview(): Promise<void> {
   } catch (failure: unknown) { if (!isAbort(failure)) error.value = comicErrorMessage(failure) }
   finally { busy.value = false }
 }
-/** 下载与入库沿用原任务协议，未知结果始终复用同一请求。 */
+/** 只读取冲突响应明确指定的原任务，保留现有鉴权和任务版本。 */
+async function readOriginalTask(id: string): Promise<CollectionTask> {
+  const response = await api<{ task: CollectionTask }>(`/collection/tasks/${encodeURIComponent(id)}`, 'GET', undefined, controller.signal)
+  return response.task
+}
+/** 打开原任务详情，由详情中的正常任务操作恢复获取或入库。 */
+async function openOriginalTask(): Promise<void> {
+  const task: CollectionTask = await readOriginalTask(existingTaskId.value)
+  if (!controller.signal.aborted) { console.info('已定位原有漫画收集任务'); emit('open-task', task) }
+}
+/** 下载与入库沿用原任务协议，明确去重冲突转入原任务，未知结果仍复用原请求。 */
 async function submit(): Promise<void> {
   if (busy.value || preferenceLoading.value || !preview.value || (!input.value && (expired.value || unavailableReason.value || chapterSelectionChanged.value || noChapters.value || preview.value.jmcomic?.overBudget))) return
   if (!input.value && !createLibrary.value && !libraryId.value) { error.value = '请选择漫画库或创建独立媒体库。'; return }
@@ -156,12 +169,19 @@ async function submit(): Promise<void> {
   error.value = ''
   clearSearch()
   try {
+    if (existingTaskId.value) { await openOriginalTask(); return }
     const response = await api<{ task: CollectionTask }>('/collection/tasks', 'POST', input.value, controller.signal)
     if (controller.signal.aborted) return
     console.info('漫画收集任务已受理')
     emit('created', response.task)
     emit('open-task', response.task)
-  } catch (failure: unknown) { if (!isAbort(failure)) error.value = comicErrorMessage(failure) }
+  } catch (failure: unknown) {
+    if (controller.signal.aborted || isAbort(failure)) return
+    if (failure instanceof ApiError && failure.existingTaskId) {
+      existingTaskId.value = failure.existingTaskId
+      try { await openOriginalTask() } catch (readFailure: unknown) { if (!isAbort(readFailure)) error.value = comicErrorMessage(readFailure) }
+    } else error.value = comicErrorMessage(failure)
+  }
   finally { busy.value = false }
 }
 /** 编号批次只接受有界的不同正整数，不静默丢弃重复输入。 */
@@ -189,7 +209,7 @@ async function previewBatch(): Promise<void> {
   if (busy.value || locked.value || unavailableReason.value) return
   const values: string[] | null = parseBatch()
   if (!values) return
-  rows.value = values.map((value: string): BatchRow => rows.value.find((row: BatchRow): boolean => row.albumId === value) || { albumId: value, preview: null, state: 'waiting', error: '', input: null, task: null })
+  rows.value = values.map((value: string): BatchRow => rows.value.find((row: BatchRow): boolean => row.albumId === value) || { albumId: value, preview: null, state: 'waiting', error: '', input: null, task: null, existingTaskId: '' })
   busy.value = true
   error.value = ''
   stopSearch()
@@ -209,6 +229,21 @@ async function retryBatchPreview(row: BatchRow): Promise<void> {
 /** 未知响应可以在原预览过期后核对原请求，已受理条目永不重发。 */
 function canSubmitRow(row: BatchRow): boolean {
   return !!row.preview && ['ready', 'submit_failed'].includes(row.state) && (!!row.input || (!previewExpired(row.preview) && !row.preview.jmcomic?.overBudget && !unavailableReason.value))
+}
+/** 重复条目只读取原任务，读取失败也不再提交未受理的新计划。 */
+async function readBatchOriginal(row: BatchRow): Promise<void> {
+  row.state = 'existing'
+  row.error = ''
+  try {
+    const task: CollectionTask = await readOriginalTask(row.existingTaskId)
+    if (!controller.signal.aborted) row.task = task
+  } catch (failure: unknown) { if (!isAbort(failure)) row.error = comicErrorMessage(failure) }
+}
+/** 单独重读已有批量任务，不重发其他条目。 */
+async function retryBatchOriginal(row: BatchRow): Promise<void> {
+  if (busy.value || !row.existingTaskId) return
+  busy.value = true
+  try { await readBatchOriginal(row) } finally { busy.value = false }
 }
 /** 逐本持久化提交身份，部分失败时只保留未受理条目的原请求重试。 */
 async function submitBatch(): Promise<void> {
@@ -233,7 +268,13 @@ async function submitBatch(): Promise<void> {
         row.state = 'submitted'
         emit('created', response.task)
         console.info('批量漫画收集条目已受理')
-      } catch (failure: unknown) { if (!isAbort(failure)) { row.state = 'submit_failed'; row.error = comicErrorMessage(failure) } }
+      } catch (failure: unknown) {
+        if (controller.signal.aborted || isAbort(failure)) return
+        if (failure instanceof ApiError && failure.existingTaskId) {
+          row.existingTaskId = failure.existingTaskId
+          await readBatchOriginal(row)
+        } else { row.state = 'submit_failed'; row.error = comicErrorMessage(failure) }
+      }
     }
   } finally { busy.value = false }
 }
@@ -241,7 +282,7 @@ async function submitBatch(): Promise<void> {
 function batchStateLabel(row: BatchRow): string {
   if (row.state === 'ready' && row.preview?.jmcomic?.overBudget) return '超出页数预算，请切换单本选章'
   if (row.state === 'ready' && row.preview && previewExpired(row.preview)) return '预览已过期，请重新预览此本'
-  const labels: Record<BatchRow['state'], string> = { waiting: '等待预览', previewing: '正在预览…', ready: '预览就绪，待确认', preview_failed: '预览失败', submitting: '正在提交…', submitted: '任务已受理', submit_failed: '提交未确认，可重试原请求' }
+  const labels: Record<BatchRow['state'], string> = { waiting: '等待预览', previewing: '正在预览…', ready: '预览就绪，待确认', preview_failed: '预览失败', submitting: '正在提交…', submitted: '任务已受理', submit_failed: '提交未确认，可重试原请求', existing: '已有收集任务，请查看原任务；获取失败时可在原任务中重试' }
   return labels[row.state]
 }
 watch([query, orderBy, time], clearSearch)
@@ -316,7 +357,7 @@ onBeforeUnmount((): void => { clearSearch(); controller.abort(); clearInterval(e
       <template v-else>
         <label for="jmcomic-batch">批量漫画编号<textarea id="jmcomic-batch" v-model="batchText" rows="4" maxlength="1500" :disabled="busy || locked" placeholder="每行一个漫画编号，也可用空格或逗号分隔" aria-describedby="jmcomic-batch-hint" /><span id="jmcomic-batch-hint" class="field-hint">每批 1–{{ collectionBatchLimit }} 本，不允许重复编号。批量只下载全本，需要选章时请使用“搜索与选章”。</span></label>
         <button class="secondary-button collection-self-start" type="button" :disabled="busy || locked || !batchText.trim() || !!unavailableReason" @click="previewBatch">{{ busy && !locked ? '正在预览批次…' : '预览批次' }}</button>
-        <p v-if="rows.length" class="field-hint" role="status">本批 {{ rows.length }} 本 · 已受理 {{ batchSubmitted }} 本 · 当前可提交 {{ batchSubmittable.length }} 本</p>
+        <p v-if="rows.length" class="field-hint" role="status">本批 {{ rows.length }} 本 · 已受理 {{ batchSubmitted }} 本 · 已有任务 {{ batchExisting }} 本 · 当前可提交 {{ batchSubmittable.length }} 本</p>
         <div v-if="rows.length" class="jmcomic-batch-list">
           <article v-for="row in rows" :key="row.albumId" class="collection-preview-row" :data-album-id="row.albumId">
             <strong>{{ row.preview?.title || `漫画编号 ${row.albumId}` }}</strong><p class="field-hint">编号 {{ row.albumId }} · {{ batchStateLabel(row) }}</p>
@@ -324,19 +365,20 @@ onBeforeUnmount((): void => { clearSearch(); controller.abort(); clearInterval(e
             <p v-if="row.preview" class="field-hint">预览有效至 {{ collectionTime(row.preview.expiresAt) }}</p>
             <p v-for="(warning, index) in row.preview?.warnings || []" :key="index" class="collection-warning">{{ warning }}</p>
             <p v-if="row.preview?.jmcomic?.overBudget" class="collection-warning">此本超过页数预算，不能整本提交；请切换“搜索与选章”减少章节后下载。</p>
-            <p v-if="row.error" class="error-box" role="alert">{{ row.error }}<span v-if="row.input"> 重试只核对本条目的原请求，不会重发已受理条目。</span></p>
+            <p v-if="row.error" class="error-box" role="alert">{{ row.error }}<span v-if="row.input && row.state !== 'existing'"> 重试只核对本条目的原请求，不会重发已受理条目。</span></p>
             <button v-if="row.task" class="text-button collection-self-start" type="button" :disabled="busy" @click="emit('open-task', row.task)">查看收集任务<Icon name="arrow" :size="16" /></button>
+            <button v-else-if="row.existingTaskId" class="text-button collection-self-start" type="button" :disabled="busy" @click="retryBatchOriginal(row)">重新读取原任务</button>
             <button v-else-if="!row.input" class="text-button collection-self-start" type="button" :disabled="busy || !!unavailableReason" @click="retryBatchPreview(row)">重新预览此本</button>
           </article>
         </div>
         <p v-if="rows.length" class="field-hint">创建独立媒体库时每本各建一个库；选择已有漫画库时，本批使用同一目标库。</p>
       </template>
       <CollectionTargetFields v-if="mode === 'single' ? !!preview : !!rows.length" content-type="comic" v-model:create-library="createLibrary" v-model:library-id="libraryId" :libraries="libraries" @preference-loading="preferenceLoading = $event" :preference-source-id="sourceId" preference-mode="acquire" :preference-preview-id="preview?.id" :disabled="busy || locked" fixed-type fixed-type-hint="漫画插件固定导入漫画库，可在入库后使用现有漫画阅读器。" />
-      <p v-if="error" class="error-box" role="alert">{{ error }}<span v-if="locked"> 重试会核对原请求；请保留此窗口，避免重复提交。</span></p>
+      <p v-if="error" class="error-box" role="alert">{{ error }}<span v-if="existingTaskId"> 原任务暂未读取成功，请点击“查看原任务”重新读取。</span><span v-else-if="locked"> 重试会核对原请求；请保留此窗口，避免重复提交。</span></p>
       <p v-if="locked" class="field-hint">提交意图已锁定。关闭会停止本窗口后续提交，已受理任务仍会继续；关闭前请核对结果，也可在收集任务列表查看。</p>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" @click="emit('close')">关闭</button>
-        <button v-if="mode === 'single' && preview" class="primary-button" type="button" :disabled="busy || preferenceLoading || (!input && (expired || !!unavailableReason || targetMissing || chapterSelectionChanged || noChapters || preview.jmcomic?.overBudget))" @click="submit"><Icon name="download" />{{ busy && input ? '正在提交…' : input ? '重试原请求' : '确认下载并入库' }}</button>
+        <button v-if="mode === 'single' && preview" class="primary-button" type="button" :disabled="busy || preferenceLoading || (!input && (expired || !!unavailableReason || targetMissing || chapterSelectionChanged || noChapters || preview.jmcomic?.overBudget))" @click="submit"><Icon name="download" />{{ existingTaskId ? busy ? '正在读取原任务…' : '查看原任务' : busy && input ? '正在提交…' : input ? '重试原请求' : '确认下载并入库' }}</button>
         <button v-if="mode === 'batch' && batchSubmittable.length" class="primary-button" type="button" :disabled="busy || preferenceLoading || targetMissing" @click="submitBatch"><Icon name="download" />{{ busy ? '正在逐本提交…' : locked ? `重试未受理条目 ${batchSubmittable.length} 本` : `确认下载 ${batchSubmittable.length} 本` }}</button>
       </div>
     </div>

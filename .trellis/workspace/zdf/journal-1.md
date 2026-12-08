@@ -202,3 +202,129 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 6: Instabox Docker 部署与公网来源修复
+
+**Date**: 2026-12-07
+**Task**: Instabox Docker 部署与公网来源修复
+**Branch**: `auto`
+
+### Summary
+
+实际部署主应用/私有助手/采集执行端至 /data/home/software/nas；修复采集镜像依赖闭包和venv符号链接，增加显式NAS_PUBLIC_ORIGIN解决代理Host改写。62项目标检查、32项公网来源断言、真实Edge空POST及44项五媒体回归通过，349文件最终源码摘要一致；未创建管理员，用户网页自行初始化。交付/经验/边界见 .trellis/tasks/12-07-remote-docker-deploy/summary.md，长期规则回写runtime和collection spec。任务review，未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 7: Instabox BT初始化与Jackett密钥兼容修复
+
+**Date**: 2026-12-07
+**Task**: Instabox BT初始化与Jackett密钥兼容修复
+**Branch**: `auto`
+
+### Summary
+
+已获首次使用告知确认，通过私有助手完成固定摘要qBittorrent5.2.4与Jackett初始化。修复readJackettKey误限hex，仅更新助手并按原task/revision重试Jackett。目标54项验收及349文件来源核对通过；Windows28+Linux30真实文件读取行为证据保留，临时单测已删。管理员/主应用/worker/nginx及两引擎身份保留，Jackett0站点待用户配置，未做Peer载荷。来源 .trellis/tasks/12-07-remote-bt-initialize/summary.md；任务review，未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 8: MoviePilot部署接入及资源搜索超时修复
+
+**Date**: 2026-12-07
+**Task**: MoviePilot部署接入及资源搜索超时修复
+**Branch**: `auto`
+
+### Summary
+
+固定MoviePilot3.2.8部署50项目标检查通过；用户初始化及API接入确认。修复RSS短时限截断外部API搜索和无资源误报，Trellis检查与88项外部/44项core通过。只更新Instabox主应用，保留其余6容器和业务数量；生产适配器11秒搜索返回准确无资源提示。站点用户认证和有效站点待配置，未下载/整理/入库。浏览器因URL识别安全检查停止，未声称点击通过。证据与约束见 .trellis/tasks/12-07-remote-moviepilot/summary.md 和 verification.md；未提交归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 9: 修复重复资源原任务恢复
+
+**Date**: 2026-12-08
+**Task**: 修复重复资源原任务恢复
+**Branch**: `auto`
+
+### Summary
+
+完成 existingTaskId 原任务导航修复；真实 app+worker JMComic 隔离验证75项；前端构建、go vet/test、远端公网健康检查通过；生产真实UI重复提交未执行，证据见 .trellis/tasks/12-08-remote-jmcomic-space/verification.md
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `uncommitted` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

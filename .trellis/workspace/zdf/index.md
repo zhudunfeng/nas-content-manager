@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 5
-- **Last Active**: 2026-12-02
+- **Total Sessions**: 9
+- **Last Active**: 2026-12-08
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~204 | Active |
+| `journal-1.md` | ~330 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,10 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 9 | 2026-12-08 | 修复重复资源原任务恢复 | uncommitted | `auto` |
+| 8 | 2026-12-07 | MoviePilot部署接入及资源搜索超时修复 | - | `auto` |
+| 7 | 2026-12-07 | Instabox BT初始化与Jackett密钥兼容修复 | - | `auto` |
+| 6 | 2026-12-07 | Instabox Docker 部署与公网来源修复 | - | `auto` |
 | 5 | 2026-12-02 | 全部任务归档与项目复盘 | - | `auto` |
 | 4 | 2026-11-30 | 家庭共享：多用户、库授权与状态隔离交付 | - | `security` |
 | 3 | 2026-11-27 | JMComic 与 UAV 启用策略对齐 | - | `main` |

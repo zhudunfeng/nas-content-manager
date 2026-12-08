@@ -1,0 +1,67 @@
+构建缓存与临时目录已限定在项目内：E:\vscodeProjects\nas-content-manager\.runtime
+=== RUN   TestReadJackettKeyDeploymentRegression
+=== RUN   TestReadJackettKeyDeploymentRegression/default_nonhex_alphanumeric
+=== RUN   TestReadJackettKeyDeploymentRegression/legacy_lower_hex
+=== RUN   TestReadJackettKeyDeploymentRegression/legacy_upper_hex
+=== RUN   TestReadJackettKeyDeploymentRegression/mixed_ascii_letters
+=== RUN   TestReadJackettKeyDeploymentRegression/digits
+=== RUN   TestReadJackettKeyDeploymentRegression/empty
+=== RUN   TestReadJackettKeyDeploymentRegression/short
+=== RUN   TestReadJackettKeyDeploymentRegression/long
+=== RUN   TestReadJackettKeyDeploymentRegression/leading_space
+=== RUN   TestReadJackettKeyDeploymentRegression/trailing_space
+=== RUN   TestReadJackettKeyDeploymentRegression/tab
+=== RUN   TestReadJackettKeyDeploymentRegression/newline
+=== RUN   TestReadJackettKeyDeploymentRegression/nul
+=== RUN   TestReadJackettKeyDeploymentRegression/hyphen
+=== RUN   TestReadJackettKeyDeploymentRegression/underscore
+=== RUN   TestReadJackettKeyDeploymentRegression/slash
+=== RUN   TestReadJackettKeyDeploymentRegression/query_separator
+=== RUN   TestReadJackettKeyDeploymentRegression/chinese_same_byte_length
+=== RUN   TestReadJackettKeyDeploymentRegression/fullwidth_same_byte_length
+=== RUN   TestReadJackettKeyDeploymentRegression/unicode_letter_same_byte_length
+=== RUN   TestReadJackettKeyDeploymentRegression/malformed_json
+=== RUN   TestReadJackettKeyDeploymentRegression/wrong_field_type
+=== RUN   TestReadJackettKeyDeploymentRegression/null_key
+=== RUN   TestReadJackettKeyDeploymentRegression/missing_key
+=== RUN   TestReadJackettKeyDeploymentRegression/config_at_limit
+=== RUN   TestReadJackettKeyDeploymentRegression/oversized_config
+=== RUN   TestReadJackettKeyDeploymentRegression/missing_config
+=== RUN   TestReadJackettKeyDeploymentRegression/config_is_directory
+=== RUN   TestReadJackettKeyDeploymentRegression/config_is_symlink
+    jackett_key_deployment_test.go:143: 当前平台未授予创建符号链接能力
+=== RUN   TestReadJackettKeyDeploymentRegression/parent_is_symlink
+    jackett_key_deployment_test.go:157: 当前平台未授予创建符号链接能力
+--- PASS: TestReadJackettKeyDeploymentRegression (0.37s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/default_nonhex_alphanumeric (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/legacy_lower_hex (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/legacy_upper_hex (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/mixed_ascii_letters (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/digits (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/empty (0.02s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/short (0.02s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/long (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/leading_space (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/trailing_space (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/tab (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/newline (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/nul (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/hyphen (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/underscore (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/slash (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/query_separator (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/chinese_same_byte_length (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/fullwidth_same_byte_length (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/unicode_letter_same_byte_length (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/malformed_json (0.00s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/wrong_field_type (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/null_key (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/missing_key (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/config_at_limit (0.02s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/oversized_config (0.01s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/missing_config (0.00s)
+    --- PASS: TestReadJackettKeyDeploymentRegression/config_is_directory (0.00s)
+    --- SKIP: TestReadJackettKeyDeploymentRegression/config_is_symlink (0.01s)
+    --- SKIP: TestReadJackettKeyDeploymentRegression/parent_is_symlink (0.00s)
+PASS
+ok  	nas-content-manager/internal/enginehelper	3.704s

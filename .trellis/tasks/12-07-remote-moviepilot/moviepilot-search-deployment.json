@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-07T08:02:06.199028+00:00",
+  "rollbackImage": "nas-content-manager:instabox-before-moviepilot-search-20261207",
+  "before": {
+    "nas-engine-6194ed049645-moviepilot": {
+      "id": "557313d5550c4279a303f2c3bc83e05c2149afd8cbd8fbc13d8dad8b5b947882",
+      "image": "sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb"
+    },
+    "nas-nas-engine-helper-1": {
+      "id": "251d76d3bf69498872a5f86882a4517644641225c106044afc8a8e669219f65e",
+      "image": "sha256:7070b095153b32e6242c6fa3b62dafd511d2ec75e01e95ebfdc20b0cf89e5bd8"
+    },
+    "nas-engine-6194ed049645-jackett": {
+      "id": "14665e893b126a23019c99dbcb7eaf973e1c689930cc138e0b35656e24f8a847",
+      "image": "sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d"
+    },
+    "nas-engine-6194ed049645-qbittorrent": {
+      "id": "fa160370eba62155413f64d906a840e14414578380b054b7c3fe191ac77ee18e",
+      "image": "sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f"
+    },
+    "nas-nas-1": {
+      "id": "cdb48af90a282817c39106aa784569ec41f0e188ad87b605801f610b6c8e6e5d",
+      "image": "sha256:de4b902bd536820de477ebfaa9e9dacb5216d5ff1a8ab08a6b11224a196faf0d"
+    },
+    "nas-nas-collection-worker-1": {
+      "id": "37122ad41e5d7227661017dbdaa562c71e97a28299d4c92cfee2ad37d9a40382",
+      "image": "sha256:5e61758daf0246cfa60ed7b33ad54a772da3c638c51dc038373d4f63ab8a8301"
+    },
+    "nginx": {
+      "id": "4fa7e02256c0580595bab563a2db712809fb5d1fe4896f1294b0bac81dc5cd4c",
+      "image": "sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3"
+    }
+  },
+  "after": {
+    "nas-nas-1": {
+      "id": "2b9b23330ce09bc54577d2748badee55710191f14612c8568c3ff235bd63d2d6",
+      "image": "sha256:9c2629580a60e245551652ee0445d0a78a75831941d9508f44d541fae59a2f08"
+    },
+    "nas-engine-6194ed049645-moviepilot": {
+      "id": "557313d5550c4279a303f2c3bc83e05c2149afd8cbd8fbc13d8dad8b5b947882",
+      "image": "sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb"
+    },
+    "nas-nas-engine-helper-1": {
+      "id": "251d76d3bf69498872a5f86882a4517644641225c106044afc8a8e669219f65e",
+      "image": "sha256:7070b095153b32e6242c6fa3b62dafd511d2ec75e01e95ebfdc20b0cf89e5bd8"
+    },
+    "nas-engine-6194ed049645-jackett": {
+      "id": "14665e893b126a23019c99dbcb7eaf973e1c689930cc138e0b35656e24f8a847",
+      "image": "sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d"
+    },
+    "nas-engine-6194ed049645-qbittorrent": {
+      "id": "fa160370eba62155413f64d906a840e14414578380b054b7c3fe191ac77ee18e",
+      "image": "sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f"
+    },
+    "nas-nas-collection-worker-1": {
+      "id": "37122ad41e5d7227661017dbdaa562c71e97a28299d4c92cfee2ad37d9a40382",
+      "image": "sha256:5e61758daf0246cfa60ed7b33ad54a772da3c638c51dc038373d4f63ab8a8301"
+    },
+    "nginx": {
+      "id": "4fa7e02256c0580595bab563a2db712809fb5d1fe4896f1294b0bac81dc5cd4c",
+      "image": "sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3"
+    }
+  },
+  "databaseCounts": {
+    "users": 1,
+    "downloads": 5,
+    "collection_sources": 3,
+    "collection_tasks": 0,
+    "collection_external_actions": 0
+  },
+  "sourceSHA256": {
+    "internal/app/collection_external_store.go": "310fabcccb04e99e1864a78115c3962889149c402e1d1fb2c0b7cb4f50010ae6",
+    "internal/externalapi/client.go": "daf33c211d5943ca30ebb15469fa0a98f4ba27be0f363be5e47a9ad1f4023e55",
+    "internal/externalapi/moviepilot.go": "f0ee4302bf9e0d6706cc7e2541c7dc05fde333ae6b424657c130f9127ce9b431"
+  },
+  "publicHealth": "ok",
+  "scope": "main-application-only"
+}

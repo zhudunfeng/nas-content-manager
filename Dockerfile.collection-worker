@@ -5,8 +5,8 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd/nas-collection-worker ./cmd/nas-collection-worker
-COPY internal/collectioncontract ./internal/collectioncontract
-COPY internal/collectionworker ./internal/collectionworker
+# 保留完整内部源码依赖闭包，避免新增控制协议或私有运行时后容器构建漏包。
+COPY internal/ ./internal/
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nas-collection-worker ./cmd/nas-collection-worker
 
 # UAV上游声明Python>=3.12，使用独立同发行版解释器，保留系统Python与既有漫画环境。
@@ -14,7 +14,8 @@ FROM python:3.12-slim-bookworm AS uav-builder
 COPY deploy/uav-requirements.txt deploy/uav-build-requirements.txt /tmp/
 # 固定提交和原始源码摘要，构建时安装，服务运行时不下载代码。
 ADD --checksum=sha256:88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41 https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939 /tmp/uav.tar.gz
-RUN python3 -m venv /opt/uav \
+# 工具解析会规范化符号链接，解释器必须复制到虚拟环境内以保留其依赖前缀。
+RUN python3 -m venv --copies /opt/uav \
     && /opt/uav/bin/pip install --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r /tmp/uav-build-requirements.txt -r /tmp/uav-requirements.txt \
     && /opt/uav/bin/pip install --no-cache-dir --no-build-isolation --no-deps /tmp/uav.tar.gz
 
@@ -22,7 +23,7 @@ RUN python3 -m venv /opt/uav \
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates python3 python3-venv ffmpeg rclone tini \
     && rm -rf /var/lib/apt/lists/* \
-    && python3 -m venv /opt/collection \
+    && python3 -m venv --copies /opt/collection \
     && groupadd --gid 1000 nas && useradd --uid 1000 --gid nas --no-create-home nas \
     && mkdir -p /collection /run/nas-collection /app \
     && chown nas:nas /collection /run/nas-collection \
@@ -30,7 +31,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 COPY deploy/collection-requirements.txt /app/collection-requirements.txt
 COPY deploy/jmcomic-requirements.txt /app/jmcomic-requirements.txt
 # 漫画适配器使用独立环境和完整哈希锁，仅安装基础依赖，不安装上游插件扩展。
-RUN python3 -m venv /opt/jmcomic \
+# 使用实际解释器副本，避免解析链接后退回没有漫画依赖的系统Python。
+RUN python3 -m venv --copies /opt/jmcomic \
     && /opt/jmcomic/bin/pip install --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r /app/jmcomic-requirements.txt \
     && /opt/jmcomic/bin/pip check
 RUN /opt/collection/bin/pip install --no-cache-dir --no-deps --require-hashes -r /app/collection-requirements.txt \

@@ -61,6 +61,9 @@ class ExternalFixture:
         self.mp_version: str = 'v3.2.8'  # 精确工作流版本，可切换以验证能力禁用。
         self.mp_file_size: int = 1048576  # 可变化文件版本，用于执行前重复校验。
         self.mp_large_releases: bool = False  # 控制超过1000项的上游资源响应。
+        self.mp_release_delay: float = 0.0  # 延迟资源搜索响应，验证外部 API 独立于 RSS 的等待预算。
+        self.mp_empty_releases: bool = False  # 返回真实成功空数组，与超时或协议失败分开。
+        self.mp_failure_response: tuple[str, str, str] | None = None  # 对指定方法和路由返回固定失败信封，原始消息不离开fixture内存。
         self.mp_outside_file: bool = False  # 控制越界目录条目响应。
         self.mp_media: dict[str, Any] = {'media_source': 'themoviedb', 'media_id': '42', 'tmdb_id': 42, 'type': '电影', 'title': '隔离电影', 'year': '2025', 'overview': '受控元数据'}  # 固定TMDB身份。
         self.mp_torrent: dict[str, Any] = {'title': '隔离电影.1080p', 'description': '受控候选', 'site': 1, 'site_name': '受控站点', 'site_cookie': self.mp_secret, 'site_ua': 'Fixture', 'enclosure': 'https://torrent.invalid/file?passkey=' + self.mp_secret, 'seeders': 12, 'size': 1048576}  # 完整上下文只在私密快照流转。
@@ -97,7 +100,11 @@ class ExternalFixture:
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Content-Length', str(len(data)))
                 self.end_headers()
-                self.wfile.write(data)
+                try:
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    # 总预算或主动取消后客户端已关闭连接，fixture 不输出包含请求路径的异常。
+                    self.close_connection = True
 
             def handle_request(self) -> None:
                 """验证认证后记录真实协议，并按需模拟响应丢失。"""
@@ -186,6 +193,8 @@ class ExternalFixture:
         if service in ('sonarr', 'radarr'):
             return self.servarr(service, method, route, query, body)
         if service == 'moviepilot':
+            if self.mp_failure_response is not None and (method, route) == self.mp_failure_response[:2]:
+                return 200, {'success': False, 'message': self.mp_failure_response[2], 'data': None}
             status, result = self.moviepilot(method, route, query, body)
             if self.mp_partial_next == route and method != 'GET':
                 self.mp_partial_next = ''
@@ -278,6 +287,9 @@ class ExternalFixture:
             return 200, self.mp_media
         if route == prefix + '/search/media/42' and method == 'GET':
             assert query.get('media_source') == ['themoviedb'] and query.get('mtype') == ['电影']
+            time.sleep(self.mp_release_delay)
+            if self.mp_empty_releases:
+                return 200, []
             context = {'media_info': self.mp_media, 'torrent_info': self.mp_torrent, 'meta_info': {'name': '隔离电影'}, 'resource_source': 'search', 'candidate_recognized': True}
             return 200, [context] * (1001 if self.mp_large_releases else 1)
         if route == prefix + '/download/' and method == 'POST':
@@ -526,6 +538,23 @@ class ExternalHarness(Harness):
         self.client.check(len(media) == 1 and media[0]['externalId'] == '42' and media[0]['kind'] == 'media', 'MP：集成资料搜索返回准确TMDB身份和不透明选择')
         releases = self.mp_choices('releases', {'selectionId': media[0]['id']})
         self.client.check(len(releases) == 1 and len(self.external.mutations('moviepilot')) == count, 'MP：查找资源只读取候选，确认前没有创建下载')
+        try:
+            self.external.mp_failure_response = ('GET', '/api/v1/search/media/42', '未搜索到任何资源')
+            failure: dict[str, Any] = self.api(self.endpoint(source, 'moviepilot/releases'), 'POST', {'revision': source['revision'], 'selectionId': media[0]['id']}, expected=502)
+            self.client.check(failure == {'error': 'MoviePilot 未找到可下载资源，请检查用户认证、启用站点及筛选条件'}, 'MP：固定版本的已知无资源拒绝明确提示认证、站点与筛选，不伪装成成功空数组')
+            self.external.mp_failure_response = ('GET', '/api/v1/search/media/42', self.external.mp_secret)
+            failure = self.api(self.endpoint(source, 'moviepilot/releases'), 'POST', {'revision': source['revision'], 'selectionId': media[0]['id']}, expected=502)
+            self.client.check(failure == {'error': 'MoviePilot 未接受此业务请求，请在外部应用核实权限和目标'}, 'MP：未知上游私密错误仍返回固定通用拒绝，不泄露原始消息')
+            self.external.mp_failure_response = ('GET', '/api/v1/download/', '未搜索到任何资源')
+            failure = self.api(self.endpoint(source, 'moviepilot/downloads'), expected=502)
+            self.client.check(failure == {'error': 'MoviePilot 未接受此业务请求，请在外部应用核实权限和目标'}, 'MP：其它读取接口不因相同上游消息误报为资源搜索无结果')
+            self.external.mp_failure_response = ('POST', '/api/v1/download/', '未搜索到任何资源')
+            _, rejected_download = self.action(source, 'download', selectionId=releases[0]['id'])
+            self.client.check(rejected_download['state'] == 'uncertain' and rejected_download['message'] == '提交结果尚未确认，请先核对状态，系统不会自动重复提交', 'MP：下载写接口即使返回相同消息，也不误报无资源并保留已发送写入的不确定状态')
+            self.api(self.endpoint(source, 'actions/' + rejected_download['id'] + '/acknowledge'), 'POST', {'checkedExternally': True})
+        finally:
+            self.external.mp_failure_response = None
+        releases = self.mp_choices('releases', {'selectionId': media[0]['id']})
         body, downloaded = self.action(source, 'download', selectionId=releases[0]['id'])
         count = len(self.external.mutations('moviepilot'))
         repeated = self.api(endpoint, 'POST', body)['action']
@@ -622,6 +651,32 @@ class ExternalHarness(Harness):
         self.external.mp_version = 'v3.2.8'
         self.client.check(not self.external.errors, 'MP：全部真实HTTP载荷符合固定官方接口，不含伪造overwrite参数')
 
+    def verify_network_budget(self) -> None:
+        """用真实同步资源搜索验证短RSS预算不截断API，超时也不能伪装成空结果。"""
+        source: dict[str, Any] = self.sources['moviepilot']
+        media: list[dict[str, Any]] = self.mp_choices('search', {'query': '隔离电影', 'mediaType': 'movie'})
+        count: int = len(self.external.mutations('moviepilot'))
+        try:
+            self.external.mp_release_delay = 13.0
+            started: float = time.monotonic()
+            releases: list[dict[str, Any]] = self.mp_choices('releases', {'selectionId': media[0]['id']})
+            elapsed: float = time.monotonic() - started
+            self.client.check(len(releases) == 1 and 12 < elapsed < 45, 'MP：真实同步搜索超过12秒仍返回候选，未被RSS的8秒响应头或12秒客户端限制截断')
+            self.external.mp_empty_releases = True
+            started = time.monotonic()
+            releases = self.mp_choices('releases', {'selectionId': media[0]['id']})
+            elapsed = time.monotonic() - started
+            self.client.check(releases == [] and 12 < elapsed < 45, 'MP：慢搜索的成功空数组保留为空结果，与连接失败区分')
+            self.external.mp_release_delay = 46.0
+            started = time.monotonic()
+            result: dict[str, Any] = self.api(self.endpoint(source, 'moviepilot/releases'), 'POST', {'revision': source['revision'], 'selectionId': media[0]['id']}, expected=502)
+            elapsed = time.monotonic() - started
+            self.client.check(43 < elapsed < 49 and result == {'error': '外部服务响应超时，请稍后重新读取，或在外部应用检查任务和站点状态'}, 'MP：版本检测与资源搜索共享45秒总预算，超时给出固定提示而不返回空结果')
+        finally:
+            self.external.mp_release_delay = 0.0
+            self.external.mp_empty_releases = False
+        self.client.check(len(self.external.mutations('moviepilot')) == count, 'MP：慢响应和超时验证均未提交下载或其它业务写入')
+
     def verify_recovery(self) -> None:
         """验证接受后断线、只读对账、连接修订和重启恢复。"""
         source = self.sources['sonarr']
@@ -701,12 +756,14 @@ class ExternalHarness(Harness):
         self.client.check(bool(private_files) and any(self.external.keys['autobangumi'].encode() in path.read_bytes() for path in private_files), '秘密只存入独立collection-secrets快照')
         self.client.check(not self.external.errors, '完整验证未出现协议载荷或认证错误')
 
-    def run(self, workflow: bool = False) -> None:
+    def run(self, workflow: bool = False, network_budget: bool = False) -> None:
         """执行基础四协议、持久恢复和秘密边界的完整回归。"""
         self.prepare()
         self.verify_protocols()
         if workflow:
             self.verify_moviepilot_workflow()
+        if network_budget:
+            self.verify_network_budget()
         self.verify_recovery()
         self.verify_boundaries()
 
@@ -735,6 +792,8 @@ def main() -> None:
     # 保留本机HTTP fixture和应用，用stop文件结束，不把准备阶段算完整自动通过。
     parser.add_argument('--serve', action='store_true', help='保留本地浏览器验收环境，创建根目录stop文件后结束')
     parser.add_argument('--workflow', action='store_true', help='额外验证MoviePilot六阶段完整工作流及安全边界')
+    # 额外等待13秒候选、13秒空结果和45秒总预算，验证真实同步搜索超时边界。
+    parser.add_argument('--network-budget', action='store_true', help='额外验证慢资源搜索和45秒外部API总预算，约增加72秒')
     args = parser.parse_args()
     root = args.root.resolve()
     if not args.binary.is_file():
@@ -748,12 +807,12 @@ def main() -> None:
         if args.serve:
             harness.serve_external()
         else:
-            harness.run(args.workflow)
+            harness.run(args.workflow, args.network_budget)
             completed = True
     finally:
         harness.close()
         if not args.serve:
-            result = {'passed': completed, 'assertions': harness.client.passed, 'moviePilotWorkflow': args.workflow, 'realApplication': True, 'controlledExternalHTTP': ['Sonarr4', 'Radarr7', 'MoviePilot3.2.8', 'AutoBangumi4'], 'realExternalInstances': False, 'realMediaChanged': False, 'thirdPartyToolsInstalled': False}
+            result = {'passed': completed, 'assertions': harness.client.passed, 'moviePilotWorkflow': args.workflow, 'networkBudget': args.network_budget, 'realApplication': True, 'controlledExternalHTTP': ['Sonarr4', 'Radarr7', 'MoviePilot3.2.8', 'AutoBangumi4'], 'realExternalInstances': False, 'realMediaChanged': False, 'thirdPartyToolsInstalled': False}
             (root / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
 
 

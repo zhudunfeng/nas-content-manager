@@ -415,8 +415,16 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 	defer deadlineCancel()
 	ctx, cancelCause := context.WithCancelCause(deadlineCtx)
 	defer cancelCause(nil)
-	if err := s.reserveSpace(input.MaxBytes); err != nil {
+	spaceBudget := input.MaxBytes
+	if input.Kind == "jmcomic" {
+		// 漫画预览只有页数，没有总字节；上限不是实际用量，运行中继续检查硬预算与保留余量。
+		spaceBudget = 0
+	}
+	if err := s.reserveSpace(spaceBudget); err != nil {
 		return nil, err
+	}
+	if input.Kind == "jmcomic" {
+		s.logger.Info("漫画下载按实际写入检查磁盘余量", "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.config.MinFreeMB)
 	}
 	target := filepath.Join(s.config.DataDir, "staging", input.ID)
 	if err := os.Mkdir(target, 0700); err != nil {
@@ -516,6 +524,10 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 		}
 	default:
 		return nil, errors.New("获取类型不受支持")
+	}
+	// 快速下载也必须通过最终余量检查，不能依赖定时监控恰好触发。
+	if err := s.checkWriteBudget(target, input.MaxBytes, input.MaxFiles); err != nil {
+		return nil, err
 	}
 	return inspectFiles(ctx, target, input.MaxBytes, input.MaxFiles)
 }

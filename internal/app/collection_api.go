@@ -49,7 +49,12 @@ func (a *App) collectionRoutes(mux *http.ServeMux) {
 func collectionFail(w http.ResponseWriter, err error) {
 	var e collectionFailure
 	if errors.As(err, &e) {
-		fail(w, e.Status, e.Message)
+		if e.Status == http.StatusConflict && validDownloadUUID(e.ExistingTaskID) {
+			// 仅公开已存在任务的导航编号，不建立新请求别名，也不自动恢复任务。
+			respond(w, e.Status, map[string]any{"error": e.Message, "existingTaskId": e.ExistingTaskID})
+		} else {
+			fail(w, e.Status, e.Message)
+		}
 	} else {
 		fail(w, 500, "资源收集操作失败，请稍后重试")
 	}

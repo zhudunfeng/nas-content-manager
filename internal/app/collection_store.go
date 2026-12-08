@@ -47,8 +47,9 @@ type collectionPlan struct {
 
 // collectionFailure 携带可以向客户端公开的中文失败和 HTTP 状态。
 type collectionFailure struct {
-	Status  int    // HTTP 失败状态。
-	Message string // 已脱敏的中文消息。
+	Status         int    // HTTP 失败状态。
+	Message        string // 已脱敏的中文消息。
+	ExistingTaskID string // 仅重复资源冲突提供原任务的公开编号，不代表当前请求已受理。
 }
 
 // Error 返回已经脱敏的错误文本。
@@ -296,7 +297,8 @@ func (a *App) insertCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		return old, err
 	}
 	if old, err := scanCollectionTask(a.db.QueryRowContext(ctx, collectionSelect+" WHERE fingerprint=?", t.Fingerprint)); err == nil {
-		return old, collectionProblem(409, "相同资源已有收集计划，请查看原任务并沿用原请求编号")
+		a.logger.Info("重复收集资源已定位原任务", "taskId", old.ID)
+		return old, collectionFailure{Status: 409, Message: "相同资源已有收集计划，请打开原任务；获取失败时可在原任务中重试", ExistingTaskID: old.ID}
 	} else if err != sql.ErrNoRows {
 		return old, err
 	}

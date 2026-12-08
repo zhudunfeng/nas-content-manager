@@ -134,7 +134,9 @@ func (a *App) collectionExternalOpen(ctx context.Context, source CollectionSourc
 	default:
 		return nil, ctx, nil, collectionProblem(429, "外部服务请求较多，请稍后重试")
 	}
-	requestCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	// 版本检测、认证和业务读取共享总预算，不能沿用 RSS 的短等待截断同步资源搜索。
+	const operationTimeout = 45 * time.Second // 单次外部 API 操作的总时限。
+	requestCtx, cancel := context.WithTimeout(ctx, operationTimeout)
 	stop := context.AfterFunc(a.ctx, cancel)
 	origin, err := url.Parse(config.BaseURL)
 	if err != nil {
@@ -144,9 +146,11 @@ func (a *App) collectionExternalOpen(ctx context.Context, source CollectionSourc
 		return nil, ctx, nil, collectionProblem(400, "外部地址无效")
 	}
 	httpClient := collectionRSSClient(origin, source.AllowPrivate)
+	transport := httpClient.Transport.(*http.Transport)
+	httpClient.Timeout = operationTimeout
+	transport.ResponseHeaderTimeout = operationTimeout
 	if origin.Scheme == "http" {
 		// 明文凭据只允许明确授权的真实内网，DNS 再绑定也不能转发到公网。
-		transport := httpClient.Transport.(*http.Transport)
 		transport.DialContext = func(dialCtx context.Context, network string, address string) (net.Conn, error) {
 			host, port, splitErr := net.SplitHostPort(address)
 			if splitErr != nil || !strings.EqualFold(host, origin.Hostname()) || !source.AllowPrivate {

@@ -13,7 +13,6 @@ import (
 	"mime"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -292,13 +291,9 @@ func (a *App) security(next http.Handler) http.Handler {
 			w.Header().Set("Cache-Control", "no-store")
 		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
-			origin := r.Header.Get("Origin")
-			foreign := r.Header.Get("Sec-Fetch-Site") == "cross-site"
-			if origin != "" {
-				parsed, err := url.Parse(origin)
-				foreign = foreign || err != nil || parsed.Host != r.Host || (parsed.Scheme != "http" && parsed.Scheme != "https")
-			}
-			if foreign {
+			if !a.sameOriginRequest(r) {
+				// 拒绝日志只保留动作类型，不记录来源原文、Cookie 或请求正文。
+				a.logger.Warn("已拒绝跨站修改请求", "method", r.Method)
 				fail(w, 403, "不允许跨站修改请求")
 				return
 			}

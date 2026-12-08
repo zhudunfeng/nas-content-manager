@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"path"
@@ -93,7 +95,7 @@ func (c *Client) call(ctx context.Context, method string, route string, query ur
 	}
 	response, err := httpClient.Do(req)
 	if err != nil {
-		return &Fault{Message: "服务连接失败、超时或目标不符合网络策略，请检查地址和私网授权"}
+		return connectionFault(err)
 	}
 	defer response.Body.Close()
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
@@ -108,7 +110,17 @@ func (c *Client) call(ctx context.Context, method string, route string, query ur
 		return &Fault{Message: message, Rejected: response.StatusCode < 500 && response.StatusCode != 408 && response.StatusCode != 429}
 	}
 	data, err := io.ReadAll(io.LimitReader(response.Body, (4<<20)+1))
-	if err != nil || len(data) > 4<<20 {
+	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return connectionFault(err)
+		}
+		var timeout net.Error
+		if errors.As(err, &timeout) && timeout.Timeout() {
+			return connectionFault(err)
+		}
+		return &Fault{Message: "外部服务响应不完整或超过 4 MiB，请在外部应用查看"}
+	}
+	if len(data) > 4<<20 {
 		return &Fault{Message: "外部服务响应不完整或超过 4 MiB，请在外部应用查看"}
 	}
 	if len(data) == 0 && output == nil {
@@ -118,6 +130,18 @@ func (c *Client) call(ctx context.Context, method string, route string, query ur
 		return &Fault{Message: "外部服务响应格式不兼容，请检查实例版本"}
 	}
 	return nil
+}
+
+// connectionFault 将取消、超时与其它网络失败分别转换为固定中文提示，不包含私密地址或原始错误。
+func connectionFault(err error) *Fault {
+	if errors.Is(err, context.Canceled) {
+		return &Fault{Message: "外部服务请求已取消，请重新读取"}
+	}
+	var timeout net.Error
+	if errors.Is(err, context.DeadlineExceeded) || errors.As(err, &timeout) && timeout.Timeout() {
+		return &Fault{Message: "外部服务响应超时，请稍后重新读取，或在外部应用检查任务和站点状态"}
+	}
+	return &Fault{Message: "服务连接失败或目标不符合网络策略，请检查地址和私网授权"}
 }
 
 // Probe 检测真实版本和认证，不修改外部业务配置。

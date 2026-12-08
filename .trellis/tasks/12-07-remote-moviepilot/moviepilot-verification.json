@@ -1,0 +1,431 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-07T07:53:52.855011+00:00",
+  "assertionCount": 50,
+  "checks": [
+    "nas-nas-engine-helper-1 原容器身份保留且仍运行",
+    "nas-engine-6194ed049645-jackett 原容器身份保留且仍运行",
+    "nas-engine-6194ed049645-qbittorrent 原容器身份保留且仍运行",
+    "nas-nas-1 原容器身份保留且仍运行",
+    "nas-nas-collection-worker-1 原容器身份保留且仍运行",
+    "nginx 原容器身份保留且仍运行",
+    "运行列表仅新增本次MoviePilot容器",
+    "原MoviePilot持久任务单次部署完成",
+    "助手及固定模板就绪且无遗留活动任务",
+    "助手只报告组件可访问及待配置，不冒充API认证通过",
+    "其余三种资源组件没有部署",
+    "组件内部服务地址与回环配置端口正确",
+    "容器引用和实际镜像ID均符合固定摘要",
+    "容器安装身份、组件和模板标签匹配",
+    "MoviePilot实际运行且无异常重启",
+    "MoviePilot仅加入固定受管网络",
+    "管理端口仅发布宿主回环19130",
+    "组件无特权、额外能力或设备授权",
+    "组件保留固定隔离和安全选项",
+    "端口发布、根文件系统和自动删除选项符合模板",
+    "组件重启策略为unless-stopped",
+    "组件日志使用local驱动且轮转10m乘3",
+    "启动环境严格匹配上游镜像及固定受管覆盖项",
+    "启动命令、入口和用户保留固定镜像默认值",
+    "组件恰有固定四个挂载且没有Docker控制socket",
+    "config为独立本地读写命名卷",
+    "config持久卷授权文件身份和root0600权限正确",
+    "config卷精确匹配持久授权nonce及归属且无驱动选项",
+    "config卷启用NoCopy且来源固定",
+    "cache为独立本地读写命名卷",
+    "cache持久卷授权文件身份和root0600权限正确",
+    "cache卷精确匹配持久授权nonce及归属且无驱动选项",
+    "cache卷启用NoCopy且来源固定",
+    "/downloads映射部署根内固定目录并允许组件读写",
+    "/data映射部署根内固定目录并允许组件读写",
+    "原有Docker卷保留且仅新增MoviePilot配置和缓存卷",
+    "本组件媒体完成目录为1000:1000普通目录且权限0755",
+    "主应用Docker健康状态正常",
+    "主应用/downloads固定映射保持只读",
+    "主应用/collection-media固定映射保持只读",
+    "主应用/media固定映射保持只读",
+    "主应用保持原媒体授权边界且仅允许collection-media的library子树",
+    "真实MoviePilot首次初始化接口可访问且状态格式有效",
+    "MoviePilot真实匿名前端返回HTML页面",
+    "宿主主应用与用户提供的公网HTTPS健康检查通过",
+    "公网主应用已初始化且匿名请求无用户会话",
+    "主应用数据库schema8且quick_check为ok",
+    "已有账号数量未减少且首位管理员保持启用",
+    "NAS下载和采集任务数量与部署前一致",
+    "脱敏证据没有卷nonce字段"
+  ],
+  "task": {
+    "id": "a655aaf9f56c2aeb2dcb9dcd9a3293ad",
+    "state": "completed",
+    "revision": 34,
+    "message": "组件部署完成，待首次配置；请打开组件设置账号后回到平台输入API凭据",
+    "steps": [
+      {
+        "component": "moviepilot",
+        "phase": "completed",
+        "state": "completed",
+        "attempt": 1,
+        "message": "组件已运行且HTTP检查通过，待首次配置和API连接",
+        "layers": [
+          {
+            "id": "060bcfd19d9c",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "1b95237dfc3f",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "3c6d3a60d014",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "44136fa355b3",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "44abfa20e908",
+            "status": "下载完成",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "4e0b5b2fe994",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "4e1a80b3cf88",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "4f435f3061d7",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "5c21337b2448",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "5f316a4adf4c",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "6286cf1a71b7",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "6569bc8cad9a",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "6ad034cb37ca",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "6b37362b3da7",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "8def98961a31",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "981ed03f9391",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "9a357d010413",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "ad232412d02e",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "b42df2d00c50",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "d06d856e8eaf",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "d47087aaa50a",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "e806717a0ed2",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          },
+          {
+            "id": "fa0604299e56",
+            "status": "已就绪",
+            "current": 0,
+            "total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "componentStatus": {
+    "helper": "ready",
+    "message": "部署助手可用；容器运行与API接入分别检测",
+    "templateVersion": "collection-2026-11-20.1",
+    "noticeVersion": "collection-storage-v1",
+    "noticeText": "部署将创建固定组件容器及独立配置卷，并允许组件读写受管下载目录 /downloads 和独立资源目录 /data。请在组件中自行完成账号、站点、下载器及整理目录配置；平台不会自动接管原下载任务。跨目录整理请选择复制。",
+    "activeTaskId": "",
+    "components": [
+      {
+        "id": "moviepilot",
+        "name": "MoviePilot",
+        "version": "3.2.8",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "configuration_required",
+        "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+        "revision": 4775247980900107,
+        "canDeploy": false,
+        "canStart": false,
+        "setupPort": 19130,
+        "serviceUrl": "http://nas-engine-6194ed049645-moviepilot:3000",
+        "latestTaskId": "a655aaf9f56c2aeb2dcb9dcd9a3293ad"
+      },
+      {
+        "id": "autobangumi",
+        "name": "AutoBangumi",
+        "version": "4.0.0",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19132,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      },
+      {
+        "id": "sonarr",
+        "name": "Sonarr",
+        "version": "4.0.20.3014",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19133,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      },
+      {
+        "id": "radarr",
+        "name": "Radarr",
+        "version": "7.0.3.10918",
+        "presence": "missing",
+        "runtime": "unknown",
+        "readiness": "not_configured",
+        "message": "尚未部署，可创建固定组件及独立配置卷",
+        "revision": 4759648158134757,
+        "canDeploy": true,
+        "canStart": false,
+        "setupPort": 19134,
+        "serviceUrl": "",
+        "latestTaskId": ""
+      }
+    ]
+  },
+  "container": {
+    "id": "557313d5550c4279a303f2c3bc83e05c2149afd8cbd8fbc13d8dad8b5b947882",
+    "name": "nas-engine-6194ed049645-moviepilot",
+    "pinnedImage": "jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+    "imageId": "sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+    "networks": [
+      "nas_instabox_engines"
+    ],
+    "ports": {
+      "3000/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "19130"
+        }
+      ]
+    },
+    "labels": {
+      "nas.engines.installation": "6194ed049645bc33f43dcf687856adcb",
+      "nas.engines.component": "moviepilot",
+      "nas.engines.template": "collection-2026-11-20.1"
+    },
+    "fixedEnvironment": {
+      "PUID": "1000",
+      "PGID": "1000",
+      "TZ": "Asia/Shanghai",
+      "UMASK": "022",
+      "MOVIEPILOT_AUTO_UPDATE": "false",
+      "MOVIEPILOT_UPDATE_DEV": "false"
+    },
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config",
+        "Destination": "/config",
+        "Driver": "local",
+        "RW": true
+      },
+      {
+        "Type": "bind",
+        "Source": "/data/home/software/nas/engines/collection-media",
+        "Destination": "/data",
+        "RW": true
+      },
+      {
+        "Type": "bind",
+        "Source": "/data/home/software/nas/engines/downloads",
+        "Destination": "/downloads",
+        "RW": true
+      },
+      {
+        "Type": "volume",
+        "Name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache",
+        "Destination": "/moviepilot/.cache",
+        "Driver": "local",
+        "RW": true
+      }
+    ],
+    "restartPolicy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "securityOpt": [
+      "no-new-privileges:true"
+    ],
+    "logConfig": {
+      "Type": "local",
+      "Config": {
+        "max-file": "3",
+        "max-size": "10m"
+      }
+    }
+  },
+  "volumes": [
+    {
+      "name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config",
+      "destination": "/config",
+      "driver": "local",
+      "scope": "local",
+      "labels": {
+        "nas.engines.component": "moviepilot",
+        "nas.engines.installation": "6194ed049645bc33f43dcf687856adcb",
+        "nas.engines.role": "config",
+        "nas.engines.template": "collection-2026-11-20.1"
+      },
+      "authorizationMetadata": {
+        "uid": 0,
+        "gid": 0,
+        "mode": 384
+      },
+      "persistentAuthorizationMatched": true,
+      "noCopy": true
+    },
+    {
+      "name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache",
+      "destination": "/moviepilot/.cache",
+      "driver": "local",
+      "scope": "local",
+      "labels": {
+        "nas.engines.component": "moviepilot",
+        "nas.engines.installation": "6194ed049645bc33f43dcf687856adcb",
+        "nas.engines.role": "cache",
+        "nas.engines.template": "collection-2026-11-20.1"
+      },
+      "authorizationMetadata": {
+        "uid": 0,
+        "gid": 0,
+        "mode": 384
+      },
+      "persistentAuthorizationMatched": true,
+      "noCopy": true
+    }
+  ],
+  "baselinePreserved": [
+    "nas-engine-6194ed049645-jackett",
+    "nas-engine-6194ed049645-qbittorrent",
+    "nas-nas-1",
+    "nas-nas-collection-worker-1",
+    "nas-nas-engine-helper-1",
+    "nginx"
+  ],
+  "database": {
+    "schema": 8,
+    "quickCheck": "ok",
+    "primaryAdminEnabled": true,
+    "baselineCounts": {
+      "users": 1,
+      "downloads": 5,
+      "collection_sources": 2,
+      "collection_tasks": 0
+    },
+    "currentCounts": {
+      "users": 1,
+      "downloads": 5,
+      "collection_sources": 3,
+      "collection_tasks": 0
+    }
+  },
+  "moviepilotInitialized": true,
+  "frontendHTTPStatus": 200,
+  "publicHealth": {
+    "status": "ok"
+  },
+  "publicSetupRequired": false,
+  "authenticatedIntegration": "pending",
+  "limitations": [
+    "匿名HTTP可访问不代表API认证接入完成",
+    "未提交首次管理员初始化、来源连接或下载器配置",
+    "未搜索站点、下载载荷、自动整理或验证媒体入库"
+  ]
+}
