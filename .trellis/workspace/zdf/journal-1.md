@@ -472,3 +472,36 @@
 ### Next Steps
 
 - 用户审阅并提交，按原流程部署后进行目标NAS验收。
+
+
+## Session 13: Instabox部署91681dc及schema9升级验收
+
+**Date**: 2026-12-08
+**Task**: Instabox部署91681dc及schema9升级验收
+**Branch**: `auto`
+
+### Summary
+
+三个自有服务已部署instabox-20261208-91681dc；schema8到9隔离迁移和生产数据保留、公网资源、32项来源校验及qB/Jackett/JMComic/UAV验收通过。系统盘空间问题以核验运行时复用和单个旧镜像归档解决。证据见.trellis/tasks/12-08-instabox-latest-deploy/summary.md，任务保留review。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `91681dc` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

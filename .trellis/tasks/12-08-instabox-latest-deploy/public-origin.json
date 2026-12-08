@@ -1,0 +1,125 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-08T09:53:54.827591+00:00",
+  "baseURL": "https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech",
+  "publicOrigin": "https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech",
+  "assertionCount": 32,
+  "checks": [
+    {
+      "name": "公网同源空请求进入业务参数校验",
+      "status": 400,
+      "response": {
+        "error": "用户名需为 2–40 字"
+      }
+    },
+    {
+      "name": "省略 Fetch Metadata 的同源请求兼容",
+      "status": 400,
+      "response": {
+        "error": "用户名需为 2–40 字"
+      }
+    },
+    {
+      "name": "无 Origin 的命令行请求保持兼容",
+      "status": 400,
+      "response": {
+        "error": "用户名需为 2–40 字"
+      }
+    },
+    {
+      "name": "外站来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "相同域名错误协议被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "相同域名错误端口被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "含用户信息的来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "显式空来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "带路径的来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "带查询的来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "带片段的来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "空安全来源被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "多来源文本被拒绝",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "跨站标记不能被合法来源覆盖",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    },
+    {
+      "name": "伪造代理头不能放行外站",
+      "status": 403,
+      "response": {
+        "error": "不允许跨站修改请求"
+      }
+    }
+  ],
+  "statusBefore": {
+    "setupRequired": false,
+    "user": null,
+    "version": "0.1.0"
+  },
+  "statusAfter": {
+    "setupRequired": false,
+    "user": null,
+    "version": "0.1.0"
+  },
+  "administratorCreated": false
+}

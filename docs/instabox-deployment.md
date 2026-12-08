@@ -59,6 +59,10 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 ## 维护
 
+2026-12-08已将源码`91681dc`部署到三个自有服务，镜像标签统一为`instabox-20261208-91681dc`，数据库为schema9，原账号/会话/媒体和任务保留。完整部署、回退入口与证据见[最新部署验收](../.trellis/tasks/12-08-instabox-latest-deploy/summary.md)。当前`/media`继续只读，物理回收仍受原文件写权限和受管媒体保护规则限制。
+
+Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用空间不同。本次复用原生产工具/依赖层发布，有效Dockerfile保存在`.runtime/deploy/latest-20261208-91681dc/`。以后全量重建前分别检查`df -h /var/lib/docker /var/lib/containerd /data`，预留基础层解包空间。未使用旧执行端镜像`instabox-20261208-uav-space-fix`已完整保存为该目录下`rollback-uav-space-fix.tar`，需要时可用`docker image load -i`恢复；直接回退版本仍保留在Docker中。
+
 先通过用户指定的 SSH 连接登录，再进入部署根：
 
     ssh -p 2222 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh

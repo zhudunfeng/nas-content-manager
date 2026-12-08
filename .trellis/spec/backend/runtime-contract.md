@@ -107,3 +107,36 @@ Do not use `io.ReadAll` for video. Bounded reads for TXT or one comic page are s
 Password rule example: wrong — use `unicode.IsPunct` (or any non-alphanumeric rune), trim password input, or invoke the new policy in `login`; correct — check explicit ASCII ranges and UTF-8 byte length in `setup`, then hash the original input and preserve legacy login behavior.
 
 Proxy rule example: wrong — trust every `X-Forwarded-Host`, disable CSRF checks, or treat a working GET as proof of mutation delivery; correct — configure one complete `NAS_PUBLIC_ORIGIN`, preserve cross-site rejection, and verify a harmless empty POST through the real HTTPS entry.
+
+## Scenario: Instabox upgrades on a constrained system disk
+
+### 1. Scope / Trigger
+
+Applies when updating the three owned Docker services or migrating the production database on Instabox. The Docker/containerd root filesystem is separate from `/data`.
+
+### 2. Signatures
+
+Use `df -h /var/lib/docker /var/lib/containerd /data` before building. Freeze source inputs and image revision labels. Switch with `docker compose up -d --no-build --pull never --wait --wait-timeout 120` after validation.
+
+### 3. Contracts
+
+Back up live WAL databases through SQLite backup semantics. Validate migration first using a snapshot in a uniquely owned `--network none` container with no published ports. Preserve users/sessions/personal state, Compose environment, existing mounts and private connections. Keep immediately preceding production images and the pre-migration snapshot. Reusing production tool layers requires dependency-lock equality, recompiling all changed owned binaries/assets, and recording effective Dockerfiles plus base identities; this is an incremental release.
+
+### 4. Validation & Error Matrix
+
+- Docker filesystem ENOSPC → leave production running while resolving build storage; data-disk free space is insufficient evidence.
+- Lock or migration failure → do not switch production.
+- Dependency locks differ → do not claim the old runtime supplies the new dependencies.
+- Newer schema with older application → require an explicit compatible snapshot restore; never assume a downgrade.
+
+### 5. Good / Base / Bad Cases
+
+Good: test schema8→9 on an isolated current snapshot, then verify original production identity and state. Base: publish new binaries on verified unchanged production tool layers. Bad: copy only the live WAL main file, prune all images, or report a failed full-base build as successful.
+
+### 6. Tests Required
+
+Record actual image IDs/revisions, database quick_check/head, account/session/personal-state digests and business counts, unchanged external component container IDs, helper/worker readiness, public health and byte-identical deployed JS/CSS. Existing source-origin verification remains required. Do not inflate prior browser checks into new production interaction coverage.
+
+### 7. Wrong vs Correct
+
+Wrong: `/data` has14GiB free, so unpacking a new runtime on the16GiB system filesystem must succeed. Correct: measure both filesystems, retain rollback materials, and truthfully document verified runtime reuse or individually archived unused image removal. No global prune is authorized by an upgrade alone.

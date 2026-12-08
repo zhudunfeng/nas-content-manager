@@ -1,0 +1,15 @@
+{
+  "reason": "Docker根文件系统16GiB已满，复用既有系统工具基底避免重复解包；所有自有程序从冻结源码重编译",
+  "dependencyLocksUnchanged": {
+    "collection-requirements.txt": true,
+    "jmcomic-requirements.txt": true,
+    "uav-requirements.txt": true,
+    "uav-build-requirements.txt": true
+  },
+  "mainBase": "nas-content-manager:instabox-20261208-duplicate-resource",
+  "workerBase": "nas-collection-worker:instabox-20261208-jmcomic-directory",
+  "overrides": {
+    "Dockerfile.main.from-production": "7425dbcd54bf4c1357baf1bd1a5ff3b8c21c5f960143e00a68e298c8b1adb3a3",
+    "Dockerfile.worker.from-production": "6f6dc5a8237f73b701a7351789e6a7b56fddc63d50faef8726cbd3a0a2ea7db6"
+  }
+}

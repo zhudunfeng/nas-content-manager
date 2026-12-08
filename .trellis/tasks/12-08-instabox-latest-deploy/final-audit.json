@@ -1,0 +1,24 @@
+{
+  "privateConfigurationFilesPreserved": [
+    "engine-download-identity.json",
+    "engine-search-sources.json",
+    "collection-secrets/c163b86d-1c36-404e-996a-4f5bb21562b9.json",
+    "collection-secrets/13c6186c-cebb-4518-bc50-211c45b1361c.json",
+    "collection-secrets/a0367805-b6b4-48a9-a960-1b5ca8c78bce.json",
+    "collection-secrets/4c451f7b-5d70-4966-92ca-59eb6d457170.json",
+    "collection-secrets/c38aff6d-12a7-4c60-bc5e-703bf36a8609.json",
+    "collection-secrets/662266a4-64e1-40f0-a149-5f6995ca41b6.json",
+    "collection-secrets/fe4d82a5-6282-4bdc-b839-6065d43cb6e8.json",
+    "collection-secrets/bc8ed863-08fe-4290-b2be-1d980cf16e25.json",
+    "collection-secrets/4b8691c0-81d4-4110-ba79-703257ae0863.json",
+    "collection-secrets/67d53f88-e433-4c1f-b086-51cd88b0ad2e.json",
+    "collection-secrets/7a05c43f-d0c7-47fb-b1ff-7df4a519e4ba.json",
+    "collection-secrets/7ed695cb-447e-42b1-ad5d-b4f266864431.json",
+    "collection-secrets/fcaff45a-f629-4c10-b0e3-b14500139ea3.json",
+    "collection-secrets/d3c6ac32-11dc-4a4f-ad19-c195a6674a5b.json",
+    "collection-secrets/bcc8e602-40e1-4713-8795-2b0a743ff4da.json",
+    "collection-secrets/5429e2ac-a9fb-4bc4-9a1c-25a6094a9658.json"
+  ],
+  "systemDiskFreeBytes": 1240473600,
+  "dataDiskFreeBytes": 14178070528
+}
