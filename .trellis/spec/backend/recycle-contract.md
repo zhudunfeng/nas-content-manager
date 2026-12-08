@@ -1,0 +1,62 @@
+# Content recycle contract
+
+## 1. Scope / Trigger
+
+Applies to physical content removal, recycle settings, schema9, scan/media gates, and filesystem cleanup. Administrators move indexed ordinary media into a same-volume reserved directory. Download/collection engine ownership remains protected. Removing a library still removes only its index.
+
+## 2. Signatures
+
+- `DELETE /api/items/{id}` → `{ok:true}` moves the indexed entity; the client never supplies a filesystem path.
+- `GET /api/recycle-bin?page=1` → `{entries:RecycleEntry[],total:number,page:number,pageSize:50,retentionDays:number}`.
+- `POST /api/recycle-bin/{id}/restore` → `{ok:true}` restores only to the original path without overwrite.
+- `POST /api/recycle-bin/clear` with `{confirm:true}` → `{removed:number,failed:number}` attempts the initial record range across all pages.
+- `GET /api/recycle-bin/settings` and `PUT /api/recycle-bin/settings` use `{retentionDays:number,revision:number}`.
+- `(*App).recycleMove(ctx context.Context, actor int64, itemID int64) error`, `recycleRestore(ctx context.Context, actor int64, id int64) error` and `recycleSweep(ctx context.Context, all bool) (int,int,error)` own filesystem transitions.
+- `schemaV9` adds STRICT `recycle_entries` and singleton STRICT `recycle_settings`. Current head is9; offline account maintenance explicitly supports5/6/7/8/9 and checks the recycle structure at9.
+
+## 3. Contracts
+
+- Settings seed is `(id=1,retention_days=30,revision=1)`. Accept integer days1..3650 and positive int64 revision below MaxInt64; a successful CAS increments revision. Missing/invalid persistent settings block deletion. Settings require no environment variable or service restart. Only future deletions use the new value; stored `expires_ms` never changes on settings save.
+- Settings writes use the strict family JSON decoder: exact required keys, no duplicate/escaped duplicate/unknown/null/wrong-type/trailing fields. Conflict or unknown browser write outcomes trigger GET reconciliation, never automatic PUT replay. Cancel and discard account-stale requests.
+- Entries expose only ID/title/libraryName/relativePath/size/deletedAt/expiresAt/state and optional safe error. Absolute paths, random payload tokens and filesystem identities remain server-only.
+- Move under the original parent into `.qiku-recycle-bin/<server-random-token>` with platform no-overwrite semantics. Persist `moving` before rename, reconcile to `ready`; restore persists `restoring`; cleanup persists `purging` before deletion. The hourly worker also reconciles at startup. Reconciliation of `moving`/`restoring` must validate the full stored payload manifest before making content visible or finalizing the transition. A partial purge can never become restorable.
+- Keep original items and personal state until permanent purge. Hide every active recycle entry from list/search/stats/detail/media/cover/reader and scan missing cleanup. Coordinate scans and library mutations with `recycleMu`; close SQLite cursors before nested queries or file operations.
+- Reject symlinks/reparse points, mount points, nonlocal paths, changed parent/bin/payload identity, protected data/backup/download/collection roots, and overlapping libraries/items. Ordinary files require recorded identity/size/mtime. Flat comic directories contain1..10000 direct supported image files only, with no links/subdirectories/unknown files. Persist each page's name/identity/size/mtime in `manifest`; restore requires the full set, partial purge retry permits only missing original pages and rejects added/replaced/modified pages.
+- Never recursively delete a recycled directory. Delete validated direct pages and then remove the empty directory. Retain failed records and log Chinese diagnostics. Unknown or disconnected storage is a failure, never an inferred successful purge. No background real-NAS acceptance is implied by local fixtures.
+- Base Compose and Instabox overlay use `MEDIA_ACCESS_MODE=ro` by default; explicit `rw` enables ordinary `/media` moves if host permissions allow. This OS mount prerequisite is separate from frontend retention settings. Managed download/collection mounts retain their existing protection.
+- Schema9 snapshot validation checks23 real core tables, exact nonhidden columns and STRICT status for both recycle tables, plus the valid singleton. Historical DDL remains frozen; future-version refusal fixtures use10. A database-only snapshot cannot restore moved or purged media.
+
+## 4. Validation & Error Matrix
+
+| Condition | Result |
+| --- | --- |
+| No session / viewer / foreign write Origin | 401 / 403 / 403 |
+| Invalid ID, page or settings body/range | 400; no mutation |
+| Missing item or entry | 404 |
+| Stale settings revision, busy scan/mutation, protected/changed source | 409 with Chinese explanation |
+| Restore target exists, expired/purging entry, unregistered original library | 409; preserve existing content and record |
+| Invalid settings storage / unexpected SQL or filesystem failure | Safe500; internal Chinese log |
+| Clear without explicit true confirmation | 400 |
+| One clear entry fails | Count in `failed`, retain record; other entries may succeed |
+| Startup migration collision or future head | Refuse without adopting unknown objects |
+
+## 5. Good / Base / Bad Cases
+
+- Good: save14 days on the settings page, delete an indexed TXT, observe an expiry14 days later, restore the same item ID and personal state.
+- Base: default30, then save1 or3650; restart preserves the saved value; earlier entries retain their expiry.
+- Bad: replace an image inside a recycled comic, add an unknown file, disconnect its parent, introduce a restore conflict, or access engine-owned content. Preserve the changed/unknown content and report failure.
+
+## 6. Tests Required
+
+- `scripts/verify_recycle.py --binary <artifact> [--browser <Chromium-executable>]` uses a fresh `.runtime/verify` root and actual isolated service: settings boundaries/CAS/origin/viewer admission, exact moved bytes, hidden reads/scans/stats, personal-state restoration, conflict, failed clear/retry, comic restore, restart expiry and snapshot.
+- Browser coverage: actual save/reload/CAS, invalid inputs/read failure, empty/nonempty states, delete confirmation/Escape/focus, restore conflict/retry, clear cancellation/partial failure/retry, viewer navigation;375/768/1024/1440 and both themes. Launch the browser through the project environment.
+- Temporary Go behavior tests must cover identities, page manifest replacement/addition, partial-purge retry, overlap/managed roots/links, persisted interruption states and schema/snapshot/offline compatibility. Execute and remove the newly generated test sources per AGENTS.md.
+- Run core media regression with real FFmpeg and5GiB sparse Range, backup storage and multiuser/offline migration verifiers, Go format/test/vet/build and frontend typecheck/build. Record executed results and target limitations in task summary and `docs/verification.md`.
+
+## 7. Wrong vs Correct
+
+Wrong: re-enumerate a comic at purge time and delete whatever images currently exist. Correct: compare every current file with the immutable stored manifest, reject new or changed objects, and allow absent original pages only after `purging` was persisted.
+
+Wrong: save retention through an environment variable or silently recalculate old expiries. Correct: administrator frontend → strict revisioned API → SQLite; new deletions sample the setting once, and existing expiry timestamps remain stable.
+
+Wrong: call a missing recycle token successful after storage disappears. Correct: verify parent/bin identities and the persisted operation state before considering a missing payload proof of completion.

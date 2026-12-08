@@ -14,7 +14,8 @@ services:
     # 默认使用本机命名卷存储 SQLite，媒体目录只读挂载。
     volumes:
       - nas_data:/data
-      - ${MEDIA_PATH:-./media}:/media:ro
+      # 普通媒体默认只读；启用回收站文件移动时在 .env 设置 MEDIA_ACCESS_MODE=rw。
+      - ${MEDIA_PATH:-./media}:/media:${MEDIA_ACCESS_MODE:-ro}
     # 高级参数可保持默认，每项的含义与单位在此说明。
     environment:
       # 定期重新扫描间隔，单位分钟。

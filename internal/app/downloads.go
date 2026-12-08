@@ -717,7 +717,7 @@ func (a *App) downloadItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	prefix := d.ID + "/"
-	where := " WHERE i.library_id=? AND i.missing=0 AND (i.relative_path=? OR substr(i.relative_path,1,?)=?)"
+	where := " WHERE i.library_id=? AND i.missing=0 AND (i.relative_path=? OR substr(i.relative_path,1,?)=?) AND " + activeRecycleItem("i")
 	if a.db.QueryRowContext(r.Context(), "SELECT count(*) FROM items i"+where, *d.LibraryID, d.ID, len(prefix), prefix).Scan(&total) != nil {
 		fail(w, 500, "入库内容计数失败")
 		return

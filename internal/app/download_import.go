@@ -170,6 +170,8 @@ func downloadImportTargets(d downloadRecord, files []DownloadFile) map[string]in
 
 // ensureDownloadLibrary 只进行首次显式授权创建，曾绑定后被删除的目标始终要求用户处理。
 func (m *downloadManager) ensureDownloadLibrary(ctx context.Context, d downloadRecord) (int64, error) {
+	m.app.recycleMu.Lock()
+	defer m.app.recycleMu.Unlock()
 	expected := filepath.Join(d.LocalRoot, "complete", d.ContentType)
 	if d.LibraryID != nil {
 		tx, err := m.app.db.BeginTx(ctx, nil)
@@ -324,7 +326,7 @@ func (m *downloadManager) importCovered(ctx context.Context, library int64, targ
 		}
 		break
 	}
-	rows, err := m.app.db.QueryContext(ctx, "SELECT relative_path,size FROM items WHERE library_id=? AND missing=0 AND (relative_path=? OR substr(relative_path,1,?)=?)", library, prefix, len(prefix)+1, prefix+"/")
+	rows, err := m.app.db.QueryContext(ctx, "SELECT relative_path,size FROM items WHERE library_id=? AND missing=0 AND (relative_path=? OR substr(relative_path,1,?)=?) AND "+activeRecycleItem("items"), library, prefix, len(prefix)+1, prefix+"/")
 	if err != nil {
 		return false, err
 	}

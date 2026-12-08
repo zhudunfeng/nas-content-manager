@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 9
+- **Total Sessions**: 10
 - **Last Active**: 2026-12-08
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~330 | Active |
+| `journal-1.md` | ~361 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 10 | 2026-12-08 | NAS回收站与前端保留期配置 | - | `auto` |
 | 9 | 2026-12-08 | 修复重复资源原任务恢复 | uncommitted | `auto` |
 | 8 | 2026-12-07 | MoviePilot部署接入及资源搜索超时修复 | - | `auto` |
 | 7 | 2026-12-07 | Instabox BT初始化与Jackett密钥兼容修复 | - | `auto` |

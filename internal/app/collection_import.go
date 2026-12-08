@@ -73,6 +73,8 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 
 // ensureCollectionLibrary 仅使用已授权目标，已删除的绑定库不能静默重建。
 func (a *App) ensureCollectionLibrary(ctx context.Context, t *collectionTaskRecord) (Library, error) {
+	a.recycleMu.Lock()
+	defer a.recycleMu.Unlock()
 	if t.LibraryID > 0 {
 		library, err := a.libraryByID(t.LibraryID)
 		if err != nil || library.Type != t.ContentType || !within(library.Path, t.FinalPath) {
@@ -165,7 +167,7 @@ func (a *App) collectionCovered(ctx context.Context, library int64, targets map[
 	}
 	for path, size := range targets {
 		var id, actual, modTime int64
-		err := a.db.QueryRowContext(ctx, "SELECT id,size,mod_time FROM items WHERE library_id=? AND relative_path=? AND missing=0", library, path).Scan(&id, &actual, &modTime)
+		err := a.db.QueryRowContext(ctx, "SELECT id,size,mod_time FROM items WHERE library_id=? AND relative_path=? AND missing=0 AND "+activeRecycleItem("items"), library, path).Scan(&id, &actual, &modTime)
 		if err == sql.ErrNoRows || err == nil && (actual != size || len(versions) > 0 && modTime != versions[0][path]) {
 			return ids, false, nil
 		}

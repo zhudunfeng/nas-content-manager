@@ -758,3 +758,16 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 - 原高级漫画 **144 项**、原收集 **27 项**、核心基线 **44 项**和发布边界自检 **131 项**通过；Go 全包 test/vet、主服务/worker 构建、Vue 严格类型与生产构建、格式检查通过。最终严格信封源码已重建 worker 并重跑受影响的 73 项集成；其他回归在本轮前一批源码/产物上执行，精确路径和边界见任务 [verification.md](../.trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/verification.md)。
 
 本轮没有前端改动或新增浏览器验收，没有实时漫画站点、Docker、Linux 运行或目标 NAS 验收；所有隔离服务均随验证退出。任务记录见 `.trellis/tasks/archive/2026-12/12-01-jmcomic-download-error-diagnostics/`，未自动提交、部署或归档。
+
+## 2026-12-08 NAS 内容回收站与页面保留期设置
+
+管理员现在可从详情将普通媒体实体移入同卷回收目录，在回收站恢复或确认永久清空。设置页及回收站页提供 **1–3650 天**的保留期配置，默认 **30 天**，保存至 SQLite 后立即作用于新删除条目；旧条目到期时间不变。schema 头升为9，快照和离线维护同步兼容；使用与权限说明见 [回收站](recycle-bin.md)，完整来源与后续范围见 [任务交付记录](../.trellis/tasks/12-08-nas-content-recycle-bin/summary.md)。
+
+- 最终主服务 `.runtime/bin/recycle-final/nas.exe` 配合真实 Edge 通过 **44 项**隔离接口/页面验证，覆盖实际保存/刷新/409读回、非法输入、普通成员拒绝、字节移动/恢复、读取扫描统计隔离、个人状态、清空失败重试及启动到期清理。375/768/1024/1440 与明暗主题均无水平溢出，已实际回读手机、平板和桌面截图。最终证据 `.runtime/verify/recycle-20261208T080747972617Z-50ae46/`；SHA256 `7c853052a9abba7284402c47125782ac986c99978e9cfedcda909a3820630b17`。
+- Windows 文件安全 Go 专项 **16 个叶子场景**通过，包含真实 junction、同尺寸同mtime替换页、额外文件、bin身份变化、部分purging重试以及moving/restoring数据库重开。修复清理和中断对账必须核对完整持久manifest的问题；证据 `.runtime/verify/recycle-storage-review.txt`。设置与持久兼容专项覆盖 **25 组非法 JSON**、边界/CAS/重开、**15 种快照结构**（1有效、14损坏）、真实schema8→9/冲突回滚及offline改密保留非空回收数据，见 `.runtime/verify/recycle-backend-review.txt`。
+- 本轮前一批产物 `.runtime/bin/recycle/nas.exe` 通过核心媒体 **52 项**（真实FFmpeg及5GiB稀疏Range）、备份存储迁移 **18 项**、家庭权限/离线维护 **329 项**、快照传输/停服 **38 项**、自动化 **55 项**。证据分别为 `.runtime/verify/baseline-20261208T075344843108Z-01a800/`、`backup-store-20261208T075346839791Z-4947ae/`、`family-20261208T075425974044Z-829179/`、`backup-20261208T075811976930Z-460c4d/`、`automation-20261208T075811249356Z-66c25d/`。这些回归早于最后的完整manifest启动对账修复，后者由最终专项及44项集成覆盖。
+- 最终gofmt、全包Go test/vet、Windows主服务及Linux amd64/arm64交叉构建通过，见 `.runtime/verify/recycle-final-checks/`；Vue严格类型/生产构建通过，见 `.runtime/verify/recycle-frontend-review.txt`。本任务临时单元测试源已精确清理，保留 `scripts/verify_recycle.py`；清源后Go test仅是编译证据。
+
+首轮夹具把异步扫描状态误期望为200、实际为202，失败根 `.runtime/verify/recycle-20261208T075308042083Z-0fc192/` 保留并排除通过计数。符号链接权限失败后以真实junction完成拒绝测试；最终审计首次工具PATH失败也已记录，均非产品通过证据。所有新建浏览器和临时命令继承项目`.runtime/`环境，自有进程已回收。
+
+仅验证Windows隔离实例，未部署或操作真实NAS；Linux仅交叉编译。实际只读/rw挂载、应用账号ACL、目标文件系统、断电/拔盘/FULL与性能仍待实机验收。启动到期通过设置夹具到期时间触发，未等待真实30天；5GiB sparse仅证明HTTP偏移。快照专项3次Console正常停服、0强制回收，其他AccountHarness进程回收不作为优雅停服证据。任务保持review，未自动提交或归档。

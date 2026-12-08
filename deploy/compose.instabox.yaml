@@ -7,8 +7,8 @@ services:
     volumes:
       # SQLite、缓存和私密业务状态全部落在指定宿主目录。
       - /data/home/software/nas/data:/data
-      # 已有媒体只读，应用扫描不会改写原文件。
-      - /data/home/software/nas/media:/media:ro
+      # 普通媒体默认只读；需使用回收站时显式设置 MEDIA_ACCESS_MODE=rw。
+      - /data/home/software/nas/media:/media:${MEDIA_ACCESS_MODE:-ro}
       # 私有控制 socket 也映射到指定目录，不使用命名卷。
       - /data/home/software/nas/run/engine-helper:/run/nas-engine-helper:ro
       # 采集完成产物由主应用只读校验、发布和入库。

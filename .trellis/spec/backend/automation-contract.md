@@ -6,7 +6,7 @@ Applies to `automation*.go`, collection/download targets, subscription templates
 
 ## 2. Signatures
 
-- Incremental schema8 adds `acquisition_target_preferences`, `attention_items`, `collection_import_mappings`, `collection_import_observations`. Keep historical1–7 definitions fixed. Runtime/snapshot head8 requires21 core tables; offline reset explicitly accepts5/6/7/8, rejects9.
+- Incremental schema8 adds `acquisition_target_preferences`, `attention_items`, `collection_import_mappings`, `collection_import_observations`. Keep historical1–7 definitions fixed. Current runtime/snapshot head9 requires23 core tables under [Content recycle](./recycle-contract.md); offline reset explicitly accepts5/6/7/8/9, rejects10.
 - `GET /api/automation/target-preferences?sourceId&mode&contentType[&previewId]` returns `{preference:TargetPreference|null}`. `PUT` accepts the key plus `createLibrary:bool,libraryId:int64,revision:int64,previewId?:string`, returns `{preference}`.
 - `GET /api/automation/attention?state=open|resolved|all&page&pageSize` returns `{items:AttentionItem[],total:int,lastRefreshedAt:string,stale:bool}`. `POST /attention/{id}/acknowledge {revision:int64}` returns `{item}`.
 - `GET /api/automation/import-mappings` returns `{mappings:ImportMapping[]}`. `POST` creates and `PATCH /{id}` edits. `POST /{id}/run {revision:int64}` returns202 `{mapping}`; it requests observation without skipping gates.

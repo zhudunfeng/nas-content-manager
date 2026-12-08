@@ -162,7 +162,7 @@ class FullUAVHarness(UAVHarness):
         log_text: str = "".join(path.read_text(encoding="utf-8", errors="replace") for path in self.root.glob("*.log"))
         with sqlite3.connect(self.root / "data/library.db") as database:
             stored: str = "".join(str(row) for row in database.execute("SELECT body FROM collection_sources"))
-            client.check(database.execute("PRAGMA user_version").fetchone()[0] == 8 and database.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "会话扩展保持schema8并通过实际数据库完整性检查")
+            client.check(database.execute("PRAGMA user_version").fetchone()[0] == 9 and database.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "会话扩展保持schema9并通过实际数据库完整性检查")
         client.check(all(item["cookie"] not in public + stored + log_text and item["userAgent"] not in public + stored + log_text for item in auth), "公开API、普通数据库与日志不回显会话或浏览器标识")
 
 

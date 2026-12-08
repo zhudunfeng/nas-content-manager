@@ -18,6 +18,8 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 6. For family accounts, grants, member navigation or account switching, also read [Family sharing contract](../backend/family-sharing-contract.md); verify server ACL as well as UI admission, per-account async generations and shared-Cookie binding.
 7. For capabilities, remembered targets, attention, subscription templates or completed-directory mappings, read [Automation contract](../backend/automation-contract.md) and [Capability settings](../backend/capability-settings-contract.md). Preserve frozen submission identities, write-only secrets and actual runtime/import facts.
 
+8. For content deletion, recycle management or retention settings, read [Content recycle contract](../backend/recycle-contract.md).
+
 ## Quality Check
 
 Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/reader changes, check real endpoints in a browser at 375/768/1024/1440 widths, both themes, error/empty states, keyboard/dialog behavior, and reader progress. See `docs/verification.md` for actual executed coverage.

@@ -30,11 +30,11 @@ COPY --from=frontend /src/web/dist /app/web/dist
 ENV NAS_ADDR=0.0.0.0:8090
 # SQLite、缓存和临时备份写入此持久目录。
 ENV NAS_DATA_DIR=/data
-# 网页允许浏览和登记的媒体根目录，由 Compose 只读挂载。
+# 网页允许浏览和登记的媒体根目录，Compose 默认只读，可显式允许回收站写入。
 ENV NAS_MEDIA_ROOTS=/media
 # 镜像中已构建的前端静态资源目录。
 ENV NAS_WEB_DIR=/app/web/dist
-# 使用非 root 用户，媒体宿主目录必须授予 UID/GID 1000 读取权限。
+# 使用非 root 用户，媒体宿主目录须允许 UID/GID 1000 读取；回收功能另须写权限。
 USER 1000:1000
 # HTTP 服务端口，由 Compose 映射到 NAS 宿主机。
 EXPOSE 8090

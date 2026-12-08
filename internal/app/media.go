@@ -19,6 +19,10 @@ func (a *App) openSource(item Item) (*os.File, error) {
 	if err = a.checkDownloadPath(filepath.Join(canonical, filepath.FromSlash(item.RelativePath)), item.IsDir); err != nil {
 		return nil, err
 	}
+	// 旧索引及媒体根内的别名也不能读取已进入回收站的实体。
+	if resolved, resolveErr := filepath.EvalSymlinks(filepath.Join(canonical, filepath.FromSlash(item.RelativePath))); resolveErr == nil && recyclePathReserved(resolved) {
+		return nil, errRecycleUnsafe
+	}
 	root, err := os.OpenRoot(canonical)
 	if err != nil {
 		return nil, fmt.Errorf("媒体目录离线或无读取权限")

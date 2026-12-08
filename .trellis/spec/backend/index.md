@@ -33,6 +33,8 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 21. For unified capability settings, private desktop preferences, save/apply activation or configuration source display, read [Capability settings contract](./capability-settings-contract.md).
 22. For target preferences, attention, subscription templates, schema8 or completed-directory observations, read [Automation contract](./automation-contract.md).
 
+23. For physical content removal, retention settings or recycle filesystem state, read [Content recycle contract](./recycle-contract.md).
+
 ## Quality Check
 
 Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scripts/verify.py` workflow when API/storage/media behavior changes. See the runtime contract for boundary assertions. Remove only newly generated temporary unit-test files after execution per AGENTS.md; preserve the reusable integration harness.
@@ -43,6 +45,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [Content recycle contract](./recycle-contract.md) | Schema9, admin physical removal, frontend retention settings and same-volume recovery | Implemented locally; target pending |
 | [Runtime contract](./runtime-contract.md) | Actual API, SQLite, jobs, path boundaries, streaming and resource rules | Implemented |
 | [Download contract](./download-contract.md) | Optional qB coordinator, v2 migration, selected publication gate and deployment boundaries | Implemented |
 | [Torrent search contract](./torrent-search-contract.md) | Optional bounded Torznab aggregation, private result cache and original managed-download handoff | Implemented |
@@ -61,7 +64,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [Component deployment contract](./collection-component-contract.md) | Fixed Docker components, private volume ownership, persistent deployment and desktop v3 | Implemented |
 | [Regression baseline contract](./baseline-contract.md) | Isolated verifier orchestration, truthful evidence and target acceptance boundaries | Implemented |
 | [Family sharing contract](./family-sharing-contract.md) | Schema7, admin/viewer, library ACL, isolated state and browser account binding | Implemented locally; target pending |
-| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5/6/7/8 | Implemented locally; target pending |
+| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5/6/7/8/9 | Implemented locally; target pending |
 | [Database snapshot contract](./backup-contract.md) | Shared temporary lease, read-only SQLite verification, bounded cleanup and compatible download | Implemented locally; target pending |
 | [Backup storage contract](./backup-storage-contract.md) | Schema 6 five-table storage, disabled defaults, exact current-head probes and offline compatibility | Implemented locally; target pending |
 | [Backup root and publication contract](./backup-publish-contract.md) | Dedicated root, strict metadata, path/ACL identity and platform publication certainty; package-internal only | Implemented locally; target pending |

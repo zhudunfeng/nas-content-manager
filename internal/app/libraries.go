@@ -31,6 +31,9 @@ func within(root string, target string) bool {
 
 // allowedPath 解析软链接后验证媒体根目录边界。
 func (a *App) allowedPath(path string) (string, error) {
+	if recyclePathReserved(path) {
+		return "", fmt.Errorf("系统回收目录不能作为媒体目录")
+	}
 	resolved, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		return "", fmt.Errorf("目录不存在或暂不可访问")
@@ -38,6 +41,9 @@ func (a *App) allowedPath(path string) (string, error) {
 	resolved, err = filepath.Abs(resolved)
 	if err != nil {
 		return "", err
+	}
+	if recyclePathReserved(resolved) {
+		return "", fmt.Errorf("系统回收目录不能作为媒体目录")
 	}
 	for _, root := range a.config.MediaRoots {
 		canonical, rootErr := filepath.EvalSymlinks(root)
@@ -151,7 +157,7 @@ func (a *App) browse(w http.ResponseWriter, r *http.Request) {
 
 // queryLibraries 读取媒体库与项目数，不执行文件系统扫描。
 func (a *App) queryLibraries() ([]Library, error) {
-	rows, err := a.db.QueryContext(a.ctx, "SELECT l.id,l.name,l.type,l.path,l.status,l.last_scanned_at,(SELECT count(*) FROM items i WHERE i.library_id=l.id) FROM libraries l ORDER BY l.id")
+	rows, err := a.db.QueryContext(a.ctx, "SELECT l.id,l.name,l.type,l.path,l.status,l.last_scanned_at,(SELECT count(*) FROM items i WHERE i.library_id=l.id AND "+activeRecycleItem("i")+") FROM libraries l ORDER BY l.id")
 	if err != nil {
 		return nil, err
 	}
@@ -170,7 +176,7 @@ func (a *App) queryLibraries() ([]Library, error) {
 // listLibraries 只返回当前账号获授权的媒体库，成员不接收宿主挂载路径。
 func (a *App) listLibraries(w http.ResponseWriter, r *http.Request) {
 	user := currentUser(r)
-	rows, err := a.db.QueryContext(r.Context(), "SELECT l.id,l.name,l.type,l.path,l.status,l.last_scanned_at,(SELECT count(*) FROM items i WHERE i.library_id=l.id) FROM libraries l WHERE "+libraryAccessCondition("l.id")+" ORDER BY l.id", user.ID)
+	rows, err := a.db.QueryContext(r.Context(), "SELECT l.id,l.name,l.type,l.path,l.status,l.last_scanned_at,(SELECT count(*) FROM items i WHERE i.library_id=l.id AND "+activeRecycleItem("i")+") FROM libraries l WHERE "+libraryAccessCondition("l.id")+" ORDER BY l.id", user.ID)
 	if err != nil {
 		fail(w, 500, "无法读取媒体库")
 		return
@@ -198,7 +204,7 @@ func (a *App) listLibraries(w http.ResponseWriter, r *http.Request) {
 // libraryByID 查询单个媒体库，包括索引计数。
 func (a *App) libraryByID(id int64) (Library, error) {
 	var library Library
-	err := a.db.QueryRowContext(a.ctx, "SELECT id,name,type,path,status,last_scanned_at,(SELECT count(*) FROM items WHERE library_id=libraries.id) FROM libraries WHERE id=?", id).Scan(&library.ID, &library.Name, &library.Type, &library.Path, &library.Status, &library.LastScannedAt, &library.ItemCount)
+	err := a.db.QueryRowContext(a.ctx, "SELECT id,name,type,path,status,last_scanned_at,(SELECT count(*) FROM items i WHERE i.library_id=libraries.id AND "+activeRecycleItem("i")+") FROM libraries WHERE id=?", id).Scan(&library.ID, &library.Name, &library.Type, &library.Path, &library.Status, &library.LastScannedAt, &library.ItemCount)
 	return library, err
 }
 
@@ -217,6 +223,8 @@ func (a *App) createLibrary(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "请填写媒体库名称并选择有效类型")
 		return
 	}
+	a.recycleMu.Lock()
+	defer a.recycleMu.Unlock()
 	path, err := a.readableDirectory(input.Path)
 	if err != nil {
 		fail(w, 400, err.Error())
@@ -263,6 +271,8 @@ func (a *App) deleteLibrary(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	a.recycleMu.RLock()
+	defer a.recycleMu.RUnlock()
 	rows, err := a.db.QueryContext(r.Context(), "SELECT id FROM jobs WHERE library_id=? AND status='running'", id)
 	if err != nil {
 		fail(w, 500, "删除媒体库失败")

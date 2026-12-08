@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/recycle-contract.md", "reason": "Schema9回收、页面配置和文件身份契约"}
+{"file": ".trellis/spec/backend/backup-contract.md", "reason": "当前快照结构与版本兼容"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "会话隔离与实际页面验证"}

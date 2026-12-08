@@ -273,6 +273,13 @@ func (g *downloadGate) allow(path string, isDir bool) (bool, error) {
 		return false, fmt.Errorf("下载路径无法解析")
 	}
 	path = filepath.Clean(path)
+	if recyclePathReserved(path) {
+		return false, nil
+	}
+	_, physicalPath := downloadPhysicalPath(g.mounts, path)
+	if recyclePathReserved(physicalPath) {
+		return false, nil
+	}
 	allowed, managed, err := g.allowLogical(path, isDir)
 	if err != nil || !allowed || managed || len(g.anchors) == 0 {
 		return allowed, err

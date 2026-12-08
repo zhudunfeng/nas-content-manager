@@ -220,6 +220,9 @@ func (a *App) retryJob(w http.ResponseWriter, r *http.Request) {
 
 // runScan 轻量登记文件，扫描完全成功后才更新缺失标记。
 func (a *App) runScan(ctx context.Context, job Job) error {
+	// 扫描完整持有共享锁，防止旧目录快照在移入回收站之后重新写入索引。
+	a.recycleMu.RLock()
+	defer a.recycleMu.RUnlock()
 	library, err := a.libraryByID(job.LibraryID)
 	if err != nil {
 		return fmt.Errorf("媒体库已移除")
@@ -340,7 +343,7 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 // markScanMissing 分批清理未见索引，门禁阻止的下载不能被误判为源文件已删除。
 func (a *App) markScanMissing(ctx context.Context, library Library, token string, gate *downloadGate) error {
 	if !gate.blockedUnder(library.Path) {
-		_, err := a.db.ExecContext(ctx, "UPDATE items SET missing=1 WHERE library_id=? AND scan_token<>?", library.ID, token)
+		_, err := a.db.ExecContext(ctx, "UPDATE items SET missing=1 WHERE library_id=? AND scan_token<>? AND "+activeRecycleItem("items"), library.ID, token)
 		return err
 	}
 	// 再取一次快照，覆盖遍历期间刚进入移动或冻结状态的下载任务。
@@ -350,7 +353,7 @@ func (a *App) markScanMissing(ctx context.Context, library Library, token string
 	}
 	var after int64
 	for {
-		rows, queryErr := a.db.QueryContext(ctx, "SELECT id,relative_path,is_dir FROM items WHERE library_id=? AND scan_token<>? AND id>? ORDER BY id LIMIT 200", library.ID, token, after)
+		rows, queryErr := a.db.QueryContext(ctx, "SELECT id,relative_path,is_dir FROM items WHERE library_id=? AND scan_token<>? AND id>? AND "+activeRecycleItem("items")+" ORDER BY id LIMIT 200", library.ID, token, after)
 		if queryErr != nil {
 			return queryErr
 		}
@@ -412,7 +415,7 @@ func (a *App) indexItem(ctx context.Context, library Library, path string, size 
 		contentMime = "application/x-comic-directory"
 	}
 	_, err = a.db.ExecContext(ctx, `INSERT INTO items(library_id,title,type,relative_path,size,mime,added_at,updated_at,mod_time,is_dir,scan_token) VALUES(?,?,?,?,?,?,?,?,?,?,?)
-ON CONFLICT(library_id,relative_path) DO UPDATE SET size=excluded.size,mod_time=excluded.mod_time,updated_at=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN excluded.updated_at ELSE items.updated_at END,missing=0,scan_token=excluded.scan_token,enrich_state=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 'pending' ELSE items.enrich_state END,duration=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.duration END,width=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.width END,height=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.height END`, library.ID, title, library.Type, filepath.ToSlash(relative), size, contentMime, now(), now(), modTime, isDir, token)
+ON CONFLICT(library_id,relative_path) DO UPDATE SET size=excluded.size,mod_time=excluded.mod_time,updated_at=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN excluded.updated_at ELSE items.updated_at END,missing=0,scan_token=excluded.scan_token,enrich_state=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 'pending' ELSE items.enrich_state END,duration=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.duration END,width=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.width END,height=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.height END WHERE `+activeRecycleItem("items"), library.ID, title, library.Type, filepath.ToSlash(relative), size, contentMime, now(), now(), modTime, isDir, token)
 	if err != nil {
 		return fmt.Errorf("写入媒体索引失败: %w", err)
 	}
@@ -420,7 +423,9 @@ ON CONFLICT(library_id,relative_path) DO UPDATE SET size=excluded.size,mod_time=
 	if library.Type != "novel" {
 		var itemID int64
 		var enrichState string
-		if queryErr := a.db.QueryRowContext(ctx, "SELECT id,enrich_state FROM items WHERE library_id=? AND relative_path=?", library.ID, filepath.ToSlash(relative)).Scan(&itemID, &enrichState); queryErr != nil {
+		if queryErr := a.db.QueryRowContext(ctx, "SELECT id,enrich_state FROM items WHERE library_id=? AND relative_path=? AND "+activeRecycleItem("items"), library.ID, filepath.ToSlash(relative)).Scan(&itemID, &enrichState); queryErr == sql.ErrNoRows {
+			return nil // 被占用的原路径要等回收站处理结束，不能将替换文件绑定到旧收藏。
+		} else if queryErr != nil {
 			return queryErr
 		}
 		if enrichState == "done" {
@@ -431,7 +436,7 @@ ON CONFLICT(library_id,relative_path) DO UPDATE SET size=excluded.size,mod_time=
 			}
 		}
 	}
-	_, err = a.db.ExecContext(ctx, "INSERT OR IGNORE INTO jobs(library_id,item_id,kind,created_at,updated_at) SELECT library_id,id,'enrich',?,? FROM items WHERE library_id=? AND relative_path=? AND enrich_state='pending'", now(), now(), library.ID, filepath.ToSlash(relative))
+	_, err = a.db.ExecContext(ctx, "INSERT OR IGNORE INTO jobs(library_id,item_id,kind,created_at,updated_at) SELECT library_id,id,'enrich',?,? FROM items WHERE library_id=? AND relative_path=? AND enrich_state='pending' AND "+activeRecycleItem("items"), now(), now(), library.ID, filepath.ToSlash(relative))
 	return err
 }
 

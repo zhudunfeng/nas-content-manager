@@ -179,12 +179,12 @@ class FamilyChecks:
         old_token: str = self.legacy(harness)
         harness.start()
         code, _, raw = harness.client.request('/api/status', headers={'Cookie': 'nas_session=' + old_token})
-        self.check(code == 200 and json.loads(raw)['user']['role'] == 'admin', '真实schema6升8后旧Cookie继续属于原管理员')
+        self.check(code == 200 and json.loads(raw)['user']['role'] == 'admin', '真实schema6升9后旧Cookie继续属于原管理员')
         self.login(harness.client, 'family-primary', LEGACY_PASSWORDS[0][1], 'admin')
         item = self.request(harness.client, '/api/items/1')['item']
         self.check(item['favorite'] and item['tags'] == ['原管理员标签'] and item['progress']['position'] == 2, '迁移保留管理员原收藏标签进度且不改项目编号')
         with closing(harness.database()) as database:
-            self.check(database.execute('PRAGMA user_version').fetchone() == (8,) and database.execute('PRAGMA integrity_check').fetchone() == ('ok',) and database.execute('PRAGMA foreign_key_check').fetchone() is None, '真实迁移达到schema8且外键和完整性一致')
+            self.check(database.execute('PRAGMA user_version').fetchone() == (9,) and database.execute('PRAGMA integrity_check').fetchone() == ('ok',) and database.execute('PRAGMA foreign_key_check').fetchone() is None, '真实迁移达到schema9且外键和完整性一致')
             self.check(database.execute('SELECT password_hash,auth_revision,role,disabled FROM users WHERE id=1').fetchone() == (LEGACY_PASSWORDS[0][2], 5, 'admin', 0), '迁移不重置旧密码和凭据修订')
         image_id, image = self.library(harness, '图片家庭库', 'image', 'family.png')
         comic_id, comic = self.library(harness, '漫画家庭库', 'comic', 'family.cbz')
@@ -333,7 +333,7 @@ class FamilyChecks:
         backup_path: Path = self.root / 'family-snapshot.db'
         backup_path.write_bytes(backup)
         with closing(sqlite3.connect(backup_path.as_uri() + '?mode=ro&immutable=1', uri=True)) as database:
-            self.check(database.execute('PRAGMA user_version').fetchone() == (8,) and database.execute('SELECT count(*) FROM library_grants').fetchone()[0] > 0 and database.execute('PRAGMA foreign_key_check').fetchone() is None, '快照保留schema8家庭账号授权与完整外键')
+            self.check(database.execute('PRAGMA user_version').fetchone() == (9,) and database.execute('SELECT count(*) FROM library_grants').fetchone()[0] > 0 and database.execute('PRAGMA foreign_key_check').fetchone() is None, '快照保留schema9家庭账号授权与完整外键')
         harness.stop()
         before = snapshot(harness.root / 'data/library.db')
         new_primary: str = generate_password()
@@ -344,7 +344,7 @@ class FamilyChecks:
         after_members = [row for row in after[2]['users'] if row[0] != 1]
         before_sessions = [row for row in before[2]['sessions'] if row[1] != 1]
         after_sessions = [row for row in after[2]['sessions'] if row[1] != 1]
-        self.check(code == 0 and before_members == after_members and before_sessions == after_sessions and all(before[2][table] == after[2][table] for table in before[2] if table not in ('users', 'sessions')), 'schema8多用户离线找回仅变更主管理员并保留其他成员会话与状态')
+        self.check(code == 0 and before_members == after_members and before_sessions == after_sessions and all(before[2][table] == after[2][table] for table in before[2] if table not in ('users', 'sessions')), 'schema9多用户离线找回仅变更主管理员并保留其他成员会话与状态')
         harness.start()
         viewer.base = manager.base = harness.client.base
         self.check(viewer.request('/api/items/1')[0] == 200 and manager.request('/api/users')[0] == 200, '离线主管理员重置后其他成员和管理员原Cookie继续有效')
@@ -374,7 +374,7 @@ def main() -> None:
             except Exception:
                 cleanup.append('隔离应用进程收尾失败')
         write_json(root / 'assertions.json', checks.assertions)
-        write_json(root / 'result.json', {'passed': passed and not cleanup, 'assertions': len(checks.assertions), 'stage': checks.stage, 'artifact': file_identity(binary), 'schemaVersion': 8, 'coverage': ['real-http', 'true-schema6-migration', 'library-authorization', 'read-only-role', 'personal-state-isolation', 'old-tab-account-binding', 'self-account-binding', 'private-resource-no-store', 'session-revocation', 'restart', 'snapshot', 'multiuser-offline-primary-reset'], 'applicationStarts': sum(harness.starts for harness in checks.harnesses), 'cleanupFailures': cleanup, 'targetNAS': False, 'limits': ['Windows本机隔离应用证据，不代表真实NAS/Linux验收', '视频仅验证字节Range协议，不代表解码或吞吐', 'AccountHarness使用自有进程回收，不作为正常优雅停服或原始日志秘密扫描证据']})
+        write_json(root / 'result.json', {'passed': passed and not cleanup, 'assertions': len(checks.assertions), 'stage': checks.stage, 'artifact': file_identity(binary), 'schemaVersion': 9, 'coverage': ['real-http', 'true-schema6-migration', 'library-authorization', 'read-only-role', 'personal-state-isolation', 'old-tab-account-binding', 'self-account-binding', 'private-resource-no-store', 'session-revocation', 'restart', 'snapshot', 'multiuser-offline-primary-reset'], 'applicationStarts': sum(harness.starts for harness in checks.harnesses), 'cleanupFailures': cleanup, 'targetNAS': False, 'limits': ['Windows本机隔离应用证据，不代表真实NAS/Linux验收', '视频仅验证字节Range协议，不代表解码或吞吐', 'AccountHarness使用自有进程回收，不作为正常优雅停服或原始日志秘密扫描证据']})
         if cleanup:
             raise AssertionError('家庭共享验证收尾失败')
     print('家庭共享集成验证通过：' + str(len(checks.assertions)) + ' 项断言', flush=True)

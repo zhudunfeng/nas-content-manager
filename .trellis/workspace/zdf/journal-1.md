@@ -328,3 +328,34 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 10: NAS回收站与前端保留期配置
+
+**Date**: 2026-12-08
+**Task**: NAS回收站与前端保留期配置
+**Branch**: `auto`
+
+### Summary
+
+已实现管理员物理回收/恢复/清空与前端1–3650天SQLite配置，默认30天；最终Windows+Edge44项、存储16场景、设置/schema专项及原回归通过。长期manifest/启动核对/修订CAS契约已回写spec；实际证据与NAS权限/挂载待验边界见.trellis/tasks/12-08-nas-content-recycle-bin/summary.md。临时Go测试清理，任务review，未提交/部署/归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

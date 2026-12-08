@@ -40,6 +40,7 @@ type App struct {
 	cacheMu        sync.Mutex                   // 保证缓存预算检查与发布串行。
 	cleanupErr     error                        // 由 mu 保护的资源收尾错误，退出时必须如实返回。
 	backupMu       sync.Mutex                   // 共用快照生成、校验、下载、关闭和清理的唯一互斥。
+	recycleMu      sync.RWMutex                 // 协调媒体扫描、媒体库变更和回收动作。
 	streams        chan struct{}                // 限制并发大文件流数量。
 	readerSlots    chan struct{}                // 限制同时解压漫画或解析文本的请求数。
 	downloads      *downloadManager             // 独立下载协调器，不占用媒体扫描执行器。
@@ -122,6 +123,7 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	a.startWorkers()
 	a.startCollections()
 	a.startAutomation()
+	a.startRecycleCleanup()
 	defer a.collections.client.CloseIdleConnections()
 	readyToken := rand.Text()
 	routes := a.routes()
@@ -267,6 +269,7 @@ func (a *App) routes() http.Handler {
 	a.familyRoutes(mux)
 	a.capabilityRoutes(mux)
 	a.automationRoutes(mux)
+	a.recycleRoutes(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, http.StatusNotFound, "接口不存在") })
 	mux.HandleFunc("/", a.static)
 	return a.security(mux)
