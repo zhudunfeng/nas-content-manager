@@ -239,6 +239,7 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 	a.logger.Info("媒体扫描开始", "libraryId", library.ID, "jobId", job.ID)
 	token := now()
 	var processed int64
+	var namedComics int64
 	err = filepath.WalkDir(library.Path, func(path string, entry fs.DirEntry, walkErr error) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -293,8 +294,12 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 			if count == 0 {
 				return nil
 			}
-			if err := a.indexItem(ctx, library, path, size, newest, true, token); err != nil {
+			comicTitle := gate.collectionComicTitle(path)
+			if err := a.indexItem(ctx, library, path, size, newest, true, token, comicTitle); err != nil {
 				return err
+			}
+			if comicTitle != "" {
+				namedComics++
 			}
 			processed++
 		} else {
@@ -308,7 +313,7 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 			if !info.Mode().IsRegular() {
 				return nil
 			}
-			if err := a.indexItem(ctx, library, path, info.Size(), info.ModTime().UnixNano(), false, token); err != nil {
+			if err := a.indexItem(ctx, library, path, info.Size(), info.ModTime().UnixNano(), false, token, ""); err != nil {
 				return err
 			}
 			processed++
@@ -336,6 +341,9 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 	}
 	_, _ = a.db.ExecContext(ctx, "UPDATE jobs SET processed=?,updated_at=? WHERE id=?", processed, now(), job.ID)
 	a.logger.Info("媒体扫描完成", "libraryId", library.ID, "processed", processed)
+	if namedComics > 0 {
+		a.logger.Info("漫画扫描已使用获取名称", "libraryId", library.ID, "count", namedComics)
+	}
 	a.notifyWorkers()
 	return nil
 }
@@ -401,7 +409,7 @@ func (a *App) markScanMissing(ctx context.Context, library Library, token string
 }
 
 // indexItem 增量更新文件元数据，用户标签、收藏和进度不随扫描覆盖。
-func (a *App) indexItem(ctx context.Context, library Library, path string, size int64, modTime int64, isDir bool, token string) error {
+func (a *App) indexItem(ctx context.Context, library Library, path string, size int64, modTime int64, isDir bool, token string, comicTitle string) error {
 	relative, err := filepath.Rel(library.Path, path)
 	if err != nil {
 		return err
@@ -410,12 +418,18 @@ func (a *App) indexItem(ctx context.Context, library Library, path string, size 
 	if isDir {
 		title = filepath.Base(path)
 	}
+	// 仅明确属于已发布漫画的目录采用来源标题，普通媒体保留既有命名规则。
+	if isDir && library.Type == "comic" && comicTitle != "" {
+		title = comicTitle
+	} else {
+		comicTitle = ""
+	}
 	contentMime := fileMIME(path)
 	if isDir {
 		contentMime = "application/x-comic-directory"
 	}
 	_, err = a.db.ExecContext(ctx, `INSERT INTO items(library_id,title,type,relative_path,size,mime,added_at,updated_at,mod_time,is_dir,scan_token) VALUES(?,?,?,?,?,?,?,?,?,?,?)
-ON CONFLICT(library_id,relative_path) DO UPDATE SET size=excluded.size,mod_time=excluded.mod_time,updated_at=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN excluded.updated_at ELSE items.updated_at END,missing=0,scan_token=excluded.scan_token,enrich_state=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 'pending' ELSE items.enrich_state END,duration=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.duration END,width=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.width END,height=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.height END WHERE `+activeRecycleItem("items"), library.ID, title, library.Type, filepath.ToSlash(relative), size, contentMime, now(), now(), modTime, isDir, token)
+ON CONFLICT(library_id,relative_path) DO UPDATE SET title=CASE WHEN ?<>'' THEN excluded.title ELSE items.title END,size=excluded.size,mod_time=excluded.mod_time,updated_at=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time OR (?<>'' AND items.title<>excluded.title) THEN excluded.updated_at ELSE items.updated_at END,missing=0,scan_token=excluded.scan_token,enrich_state=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 'pending' ELSE items.enrich_state END,duration=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.duration END,width=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.width END,height=CASE WHEN items.size<>excluded.size OR items.mod_time<>excluded.mod_time THEN 0 ELSE items.height END WHERE `+activeRecycleItem("items"), library.ID, title, library.Type, filepath.ToSlash(relative), size, contentMime, now(), now(), modTime, isDir, token, comicTitle, comicTitle)
 	if err != nil {
 		return fmt.Errorf("写入媒体索引失败: %w", err)
 	}

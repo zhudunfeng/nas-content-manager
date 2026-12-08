@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "扫描入库覆盖、发布门禁和历史兼容"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "漫画名称与获取标题一致"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "用户状态与回收边界兼容"}

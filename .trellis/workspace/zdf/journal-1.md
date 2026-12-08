@@ -359,3 +359,38 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 11: 修复JMComic入库名称一致性
+
+**Date**: 2026-12-08
+**Task**: 修复JMComic入库名称一致性
+**Branch**: `auto`
+
+### Summary
+
+入库各章原样使用持久任务主标题，保持数字路径和用户状态；重扫、入库重试与有界历史复核原地纠正旧名。基础97项、选章148项、核心52项、收集27项、发布自检131项及实现24/独立6个临时Go场景通过，临时测试已清理；全包vet/test、构建与前端检查通过。一次前置连接重置保留失败证据，未改业务代码完整复验通过。长期规则回写jmcomic-contract；来源.trellis/tasks/12-08-jmcomic-import-title/summary.md、verification.md与research/check-report.md。仅Windows离线协议验证，未真实站点或NAS部署；任务review，未提交或归档。
+
+### Main Changes
+
+- 扫描使用已发布 JMComic 任务的精确主标题；数字目录路径保持稳定，原条目标题原地修正。
+- 已覆盖目录的入库重试与既有有界发布复核补齐历史名称修复，保留收藏、标签和阅读进度。
+- 合约已回写 `.trellis/spec/backend/jmcomic-contract.md`；交付与边界见 `.trellis/tasks/12-08-jmcomic-import-title/summary.md`。
+
+### Git Commits
+
+未提交；本轮已完成代码实现和独立审查。
+
+### Testing
+
+- [OK] 最终基础 97 项、选章与进度 148 项、核心 52 项、收集 27 项、发布边界 131 项通过。
+- [OK] 实现专项 24 个、独立补验 6 个临时 Go 叶子场景通过，源已清理；全包 vet/清源编译、构建与前端检查通过。
+- 失败复现、一次前置连接重置及成功完整复验分开记录，来源 `.trellis/tasks/12-08-jmcomic-import-title/verification.md`；未运行真实站点或目标 NAS。
+
+### Status
+
+[OK] 开发与独立质量检查完成，任务保持 **review**，未自动提交、部署或归档。
+
+### Next Steps
+
+- 用户审阅后提交并更新应用；目标环境验收及历史名称修复需在更新后进行。

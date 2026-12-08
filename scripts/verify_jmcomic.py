@@ -65,6 +65,7 @@ type chapterInfo struct {
 
 // chapters 返回本地确定性目录，不读取任何真实漫画内容。
 func chapters(albumID string) []chapterInfo {
+    if albumID == "1017" { return []chapterInfo{{"21","与漫画主标题不同的单章名",2}} }
     if albumID == "1010" { return []chapterInfo{{"11","第一章：两页样例",2},{"12","第二章：三页样例",3},{"13","第三章：进度样例",3}} }
     if albumID == "1011" { return []chapterInfo{{"11","可下载的小章节",2},{"12","超预算的大章节",100}} }
     return []chapterInfo{{"11","第一章：隔离样例",2},{"12","第二章：隔离样例",2}}
@@ -143,6 +144,7 @@ func main() {
         for _, chapter := range details { for _, id := range selection { if id == chapter.ID { selectedPages += chapter.PageCount } } }
         title := "本地样例漫画 " + input.AlbumID
         if input.AlbumID == "1001" { title = "本地样例漫画：多章顺序与中文标题" }
+        if input.AlbumID == "1017" { title = "单章样例 / 原名: [中文]？" }
         files := 0
         if input.Action == "download" {
             if input.AlbumID == "1013" {
@@ -283,6 +285,7 @@ class JMComicHarness(CollectionHarness):
         for item_id in task['itemIds']:
             item = client.json(f'/api/items/{item_id}')['item']
             client.check(item['type'] == 'comic', '入库项目保持漫画分类')
+            client.check(item['title'] == task['title'], '入库漫画名称与获取标题完全一致，不使用数字目录或拼接章节名')
             manifest = client.json(f'/api/items/{item_id}/comic')['pages']
             client.check([page['index'] for page in manifest] == list(range(len(manifest))), '漫画页码连续并从零开始')
             for page in manifest:
@@ -291,6 +294,49 @@ class JMComicHarness(CollectionHarness):
                 client.check(Client(self.base).request(page['url'])[0] == 401, '漫画原图继续要求会话鉴权')
             pages += len(manifest)
         client.check(pages == expected_pages, f'所选{expected_pages}张图片均有实际漫画索引覆盖')
+
+    def legacy_titles(self, task: dict[str, Any]) -> None:
+        """仅在本次隔离数据库模拟旧版本遗留的数字目录标题。"""
+        with sqlite3.connect(self.root / 'data/library.db') as database:
+            for item_id in task['itemIds']:
+                database.execute("UPDATE items SET title='00001' WHERE id=? AND library_id=?", (item_id, task['libraryId']))
+
+    def verify_title_rescan(self, task: dict[str, Any]) -> dict[str, Any]:
+        """通过真实重扫修复旧标题，并核对条目身份、路径和个人状态。"""
+        item_id: int = task['itemIds'][0]  # 固定验证一个已实际覆盖的章节条目。
+        endpoint: str = f'/api/items/{item_id}'  # 现有已鉴权媒体接口。
+        self.client.json(endpoint + '/favorite', 'POST', {'favorite': True})
+        self.client.json(endpoint + '/tags', 'PUT', {'tags': ['名称回归']})
+        self.client.json(endpoint + '/progress', 'PUT', {'position': 1, 'total': 2, 'locator': 'title-regression'})
+        before: dict[str, Any] = self.client.json(endpoint)['item']  # 记录原ID、路径及媒体版本事实。
+        self.legacy_titles(task)
+        job = self.client.json(f'/api/libraries/{task["libraryId"]}/scan', 'POST', {})['job']
+        deadline: float = time.monotonic() + 30  # 只等待本轮扫描，不等待无关衍生任务。
+        current: dict[str, Any] = {}  # 最后读到的本轮持久任务。
+        while time.monotonic() < deadline:
+            jobs = self.client.json('/api/jobs')['jobs']
+            current = next((entry for entry in jobs if entry['id'] == job['id']), {})
+            if current.get('status') in ('completed', 'failed', 'cancelled'):
+                break
+            time.sleep(.1)
+        self.client.check(current.get('status') == 'completed', '旧数字标题的修复通过真实扫描完成')
+        items: list[dict[str, Any]] = [self.client.json(f'/api/items/{current_id}')['item'] for current_id in task['itemIds']]  # 按原ID读取，拒绝用新建条目代替。
+        self.client.check(all(item['title'] == task['title'] for item in items), '重复扫描将全部章节名称恢复为获取的漫画主标题')
+        after: dict[str, Any] = self.client.json(endpoint)['item']  # 重新读取用户状态及原文件元数据。
+        fields: tuple[str, ...] = ('id', 'libraryId', 'relativePath', 'size', 'addedAt', 'favorite', 'tags', 'progress')  # 改名不改变这些持久事实。
+        self.client.check(all(after[field] == before[field] for field in fields), '名称修复保留条目ID、路径、大小、收藏、标签和阅读进度')
+        self.client.check(self.download_count('1001') == 1, '重扫修复名称无需再次下载漫画')
+        # 模拟旧任务已发布但入库失败的持久事实，再通过正式动作重试已覆盖的目录。
+        self.legacy_titles(task)
+        with sqlite3.connect(self.root / 'data/library.db') as database:
+            database.execute("UPDATE collection_tasks SET state='importing',import_state='failed',revision=revision+1 WHERE id=?", (task['id'],))
+        failed = self.client.json('/api/collection/tasks/' + task['id'])['task']
+        self.client.json('/api/collection/tasks/' + task['id'] + '/actions', 'POST', {'action': 'retry_import', 'revision': failed['revision']})
+        retried = self.wait_collection(task['id'], lambda entry: entry['importState'] in ('imported', 'failed'))
+        self.client.check(retried['importState'] == 'imported' and set(retried['itemIds']) == set(task['itemIds']), '独立重试入库复用已覆盖的原漫画条目')
+        retried_items = [self.client.json(f'/api/items/{current_id}')['item'] for current_id in retried['itemIds']]
+        self.client.check(all(item['title'] == task['title'] for item in retried_items) and self.download_count('1001') == 1, '已覆盖目录的入库重试同步旧名称且不重新获取漫画')
+        return after
 
     def run_jmcomic(self) -> None:
         """验证搜索、预览、幂等、失败隔离、取消、重启和原收集兼容。"""
@@ -318,6 +364,7 @@ class JMComicHarness(CollectionHarness):
             client.check(client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'albumId': album_id})[0] == 400, '漫画预览仅接受一至十二位无前导零的正整数编号')
         preview = self.preview(source, '1001')
         client.check(preview['kind'] == 'jmcomic' and preview['profile'] == 'comic' and preview['files'] == [], '漫画预览只读取元数据，固定漫画分类且不宣称已有图片')
+        client.check(preview['title'] == first['items'][0]['title'], '搜索与漫画详情预览保留相同的漫画名称')
         body = {'requestId': str(uuid.uuid4()), 'previewId': preview['id'], 'contentType': 'video', 'createLibrary': True, 'libraryId': 0}
         client.check(client.request('/api/collection/tasks', 'POST', body)[0] == 400, '漫画预览不能改用视频分类绕过入库约束')
         source = self.set_source_enabled(source, False)
@@ -343,6 +390,13 @@ class JMComicHarness(CollectionHarness):
         client.check(changed_status == 409 and 'existingTaskId' not in changed_payload, '同一请求编号的冲突意图不暴露原任务导航字段')
         imported = self.wait_collection(task['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
         self.verify_reader(imported)
+        preserved = self.verify_title_rescan(imported)
+        single, _ = self.create(source, '1017')
+        single = self.wait_collection(single['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
+        self.verify_reader(single, 2)
+        client.check(single['title'] == '单章样例 / 原名: [中文]？' and len(single['itemIds']) == 1, '单章漫画原样保留中文、空格及路径特殊字符的展示名称')
+        single_item = client.json(f'/api/items/{single["itemIds"][0]}')['item']
+        client.check(single_item['relativePath'] == single['id'] + '/00001', '名称中的分隔符和冒号不进入实际发布路径')
         client.check(self.download_count('1001') == 1, '幂等重试只触发一次实际协议获取')
         client.check(bool(client.json('/api/collection/tasks/' + task['id'] + '/events')['events']), '漫画任务使用原有持久中文事件流')
         for album_id in ('1006', '1007'):
@@ -392,12 +446,22 @@ class JMComicHarness(CollectionHarness):
         with sqlite3.connect(self.root / 'data/library.db') as database:
             client.check(database.execute('PRAGMA user_version').fetchone()[0] == 9 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '新增插件保持schema 9并通过数据库完整性检查')
         self.stop()
+        self.legacy_titles(imported)
         self.stop_worker()
         self.start_worker()
         self.start()
         client.json('/api/login', 'POST', self.credentials)
         restored = client.json('/api/collection/tasks/' + task['id'])['task']
-        client.check(restored['itemIds'] == imported['itemIds'] and restored['importState'] == 'imported', '主服务与worker重启后漫画发布和入库关联保留')
+        client.check(set(restored['itemIds']) == set(imported['itemIds']) and restored['importState'] == 'imported', '主服务与worker重启后漫画发布和入库关联保留')
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            repaired = [client.json(f'/api/items/{item_id}')['item'] for item_id in restored['itemIds']]
+            if all(item['title'] == restored['title'] for item in repaired):
+                break
+            time.sleep(.1)
+        client.check(all(item['title'] == restored['title'] for item in repaired), '已完成任务在重启后的发布复核中自动修复旧漫画名，无需重下载或手动重扫')
+        repaired_first = client.json(f'/api/items/{preserved["id"]}')['item']
+        client.check(all(repaired_first[field] == preserved[field] for field in ('id', 'relativePath', 'size', 'favorite', 'tags', 'progress')), '历史名称自动修复继续保留个人收藏、标签和阅读进度')
         client.check(client.json('/api/collection/tasks', 'POST', accepted)['task']['id'] == task['id'] and self.download_count('1001') == 1, '重启后重试已受理请求不会再次下载漫画')
         client.check(client.json('/api/collection/tasks/' + original['id'])['task']['importState'] == 'imported', '旧本地来源入库任务在插件加入及重启后仍有效')
         self.stop_worker()

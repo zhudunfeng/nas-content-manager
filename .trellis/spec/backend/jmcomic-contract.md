@@ -64,6 +64,21 @@ the empty value must not change hashes for historical operations.
   exact import coverage and read authentication. For comic image directories,
   image pages must survive collection type filtering; scanner aggregation then
   creates ordered chapter comics. Do not change global image classification.
+- Each imported chapter comic uses the persisted collection task's `title`
+  exactly as obtained from the accepted preview. Numeric chapter directories
+  (`00001`, `00002`, etc.) remain storage identities, never display names. Do
+  not append chapter names or feed upstream titles into filesystem paths.
+- Scan title overrides apply only to a matching published `jmcomic` / `comic`
+  task with a valid nonempty title. Existing numeric titles are updated in place;
+  preserve item IDs, paths, media versions and user favorites/tags/progress.
+  Ordinary sources and missing/invalid titles retain their previous behavior.
+- Historical completed tasks are eligible for title repair during the existing
+  bounded publication verification pass after their files are revalidated.
+  Repair only active directory items in the bound compatible library whose
+  exact path, summed size and latest page mtime match the published manifest.
+  Changed/unpublished files, recycled items and incompatible libraries are
+  ineligible. This repair uses persisted task facts without refetching metadata,
+  changing scan coverage or requiring an unexpired preview.
 
 ### Worker environment and bridge
 
@@ -187,6 +202,9 @@ renders the durable message and requires no JMComic-specific error surface.
 | Three failed attempts with the old catalogue diagnostic and no output or checkpoints | One explicit retry of the original JMComic operation; reject a fifth attempt or any unsafe staging |
 | Unsafe/malformed JMComic bridge error envelope, repeated `error`, or `error`/`Error` aliases | Fixed safe diagnostic; no raw content in logs, task state or events |
 | Partial pages, corrupt/non-image output, changed identity, exceeded budget | Failed operation, no published/imported item |
+| Valid published comic with numeric chapter directory | Item title equals the accepted task title; path remains numeric |
+| Historical active item with exact manifest coverage and old numeric title | Repair title in place during rescan or bounded publication verification |
+| Empty/invalid task title, changed files, wrong library or recycled item | No title override or historical title repair |
 | Over-budget catalogue | Read-only preview; task/operation creation 422; acquisition rejected |
 | Untrusted checkpoint or metadata drift on retry | Reject reuse or safely reacquire; never publish partial output |
 | Cancellation | Stop owned process tree; no staging publication |
@@ -214,7 +232,9 @@ renders the durable message and requires no JMComic-specific error surface.
   task compatibility. Assert that accepted download diagnostics match across
   operation/task/event and both Chinese failure logs; an unsafe or malformed
   error envelope, duplicate keys and case aliases must fall back and cannot
-  publish. This fixture does **not**
+  publish. Assert exact task/item title equality for single/multiple chapters,
+  display punctuation without path renaming, rescan correction and automatic
+  historical repair after restart, preserving IDs and personal state. This fixture does **not**
   execute the Python bridge.
 - `scripts/verify_jmcomic_bridge.py`: exercise the embedded bridge with the installed pinned upstream package and
   controlled offline transport: real search entities, downloader hooks, image
@@ -250,6 +270,12 @@ downloader's return value as complete, and import every file in staging.
 Correct: accept a validated album ID, run the fixed isolated bridge through the
 controlled proxy, compare preview identity and all page counts, independently
 validate actual raster files, and use the original durable publication gate.
+
+Wrong: derive a JMComic display name from `filepath.Base(chapterPath)`, rename
+the chapter directory with upstream text, or update every comic item globally.
+
+Correct: use the accepted task title only for its validated published directory
+items; retain numeric paths and update existing titles without replacing rows.
 
 Wrong: return a traceback or arbitrary exception text, or replace every failed
 operation message with a generic app hint after the worker has classified it.

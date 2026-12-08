@@ -29,17 +29,18 @@ type downloadMount struct {
 
 // downloadPublication 保存受管任务的最终路径及确认选集。
 type downloadPublication struct {
-	root    string                      // 应用侧下载根路径。
-	final   string                      // 发布目标目录。
-	staging string                      // 暂存目录。
-	ready   bool                        // 是否已经过发布验证。
-	version int64                       // 发布清单版本。
-	files   map[string]downloadGateFile // 仅已选文件的精确清单。
-	dirs    map[string]bool             // 已选文件所需的目录前缀。
-	app     *App                        // 按访问任务延迟读取清单，避免每个 Range 请求装入全库选集。
-	ctx     context.Context             // 当前扫描或读取的取消上下文。
-	id      string                      // 持久化任务编号。
-	loaded  bool                        // 当前任务清单是否已经载入快照。
+	root       string                      // 应用侧下载根路径。
+	final      string                      // 发布目标目录。
+	staging    string                      // 暂存目录。
+	ready      bool                        // 是否已经过发布验证。
+	version    int64                       // 发布清单版本。
+	files      map[string]downloadGateFile // 仅已选文件的精确清单。
+	dirs       map[string]bool             // 已选文件所需的目录前缀。
+	app        *App                        // 按访问任务延迟读取清单，避免每个 Range 请求装入全库选集。
+	ctx        context.Context             // 当前扫描或读取的取消上下文。
+	id         string                      // 持久化任务编号。
+	loaded     bool                        // 当前任务清单是否已经载入快照。
+	comicTitle string                      // 已获取漫画的展示主标题，不参与路径或发布授权。
 }
 
 // downloadGateFile 是发布时核对过的文件版本，不包含文件内容。
@@ -61,6 +62,33 @@ func downloadPathKey(path string) string {
 		return strings.ToLower(path)
 	}
 	return path
+}
+
+// collectionComicTitle 在扫描已通过门禁后取得漫画主标题，目录别名只用于展示映射。
+func (g *downloadGate) collectionComicTitle(path string) string {
+	logical := filepath.Clean(path)
+	for attempt := 0; attempt < 2; attempt++ {
+		for ancestor := logical; ; ancestor = filepath.Dir(ancestor) {
+			if publication, exists := g.finals[downloadPathKey(ancestor)]; exists {
+				relative, err := filepath.Rel(publication.final, logical)
+				if err == nil && publication.ready && publication.dirs[downloadPathKey(relative)] {
+					return publication.comicTitle
+				}
+				return ""
+			}
+			if filepath.Dir(ancestor) == ancestor {
+				break
+			}
+		}
+		if attempt == 0 {
+			var alias bool
+			logical, alias = g.resolveAlias(path)
+			if !alias {
+				break
+			}
+		}
+	}
+	return ""
 }
 
 // loadDownloadGate 先关闭查询再处理文件系统，避免单连接数据库嵌套读取死锁。

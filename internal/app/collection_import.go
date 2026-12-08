@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 // collectionHistoricalRoots 在查询关闭后返回历史发布根，保留停用后的只读媒体可用性。
@@ -34,15 +35,15 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 	if a.config.Collection.ReadRoot != "" {
 		roots[a.config.Collection.ReadRoot] = true
 	}
-	rows, err := a.db.QueryContext(ctx, "SELECT id,local_root,final_path,ready,files FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'")
+	rows, err := a.db.QueryContext(ctx, "SELECT id,local_root,final_path,ready,files,kind,content_type,title FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'")
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var id, root, final, body string
+		var id, root, final, body, kind, contentType, title string
 		var ready bool
-		if err = rows.Scan(&id, &root, &final, &ready, &body); err != nil {
+		if err = rows.Scan(&id, &root, &final, &ready, &body, &kind, &contentType, &title); err != nil {
 			return err
 		}
 		if !filepath.IsAbs(root) || final != filepath.Join(root, "complete", id) || !validDownloadUUID(id) {
@@ -53,6 +54,7 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 			return fmt.Errorf("收集发布清单异常")
 		}
 		p := &downloadPublication{root: root, final: final, staging: filepath.Join(root, "staging", id), ready: ready, files: map[string]downloadGateFile{}, dirs: map[string]bool{}, loaded: true, ctx: ctx, app: a, id: "collection-" + id}
+		p.comicTitle = collectionJMComicTitle(kind, contentType, title)
 		for _, file := range files {
 			if _, e := collectionRelative(file.Path); e != nil || file.Path == "" {
 				return fmt.Errorf("收集发布文件路径异常")
@@ -69,6 +71,77 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 		gate.finals[downloadPathKey(final)] = p
 	}
 	return rows.Err()
+}
+
+// collectionJMComicTitle 保留获取时的有效主标题，异常历史记录回退到原有目录命名。
+func collectionJMComicTitle(kind string, contentType string, title string) string {
+	if kind != "jmcomic" || contentType != "comic" || !utf8.ValidString(title) || len(title) > 512 || strings.TrimSpace(title) == "" || strings.Contains(title, "://") {
+		return ""
+	}
+	for _, character := range title {
+		if character < 32 || character == 127 {
+			return ""
+		}
+	}
+	return title
+}
+
+// syncCollectionJMComicTitles 仅修正已验证发布清单实际覆盖的漫画名称，保留条目和用户状态。
+func (a *App) syncCollectionJMComicTitles(ctx context.Context, task collectionTaskRecord) error {
+	title := collectionJMComicTitle(task.Kind, task.ContentType, task.Title)
+	if title == "" || !task.Ready || task.LibraryID <= 0 || task.FinalPath != filepath.Join(task.LocalRoot, "complete", task.ID) {
+		return nil
+	}
+	a.recycleMu.RLock()
+	defer a.recycleMu.RUnlock()
+	library, err := a.libraryByID(task.LibraryID)
+	if err != nil || library.Type != "comic" || !within(library.Path, task.FinalPath) {
+		return nil
+	}
+	targets := collectionImportTargets(task, library)
+	versions := map[string]int64{}
+	for _, file := range task.Files {
+		if !isImage(file.Path) {
+			continue
+		}
+		relative, pathErr := filepath.Rel(library.Path, filepath.Join(task.FinalPath, filepath.FromSlash(file.Path)))
+		if pathErr != nil {
+			return pathErr
+		}
+		directory := filepath.ToSlash(filepath.Dir(relative))
+		if file.ModTime > versions[directory] {
+			versions[directory] = file.ModTime
+		}
+	}
+	_, covered, err := a.collectionCovered(ctx, library.ID, targets, versions)
+	if err != nil || !covered {
+		return err
+	}
+	// 只在短事务内改标题；路径、版本和回收状态再次匹配，防止旧快照覆盖新事实。
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var changed int64
+	for relative, size := range targets {
+		result, updateErr := tx.ExecContext(ctx, `UPDATE items SET title=?,updated_at=? WHERE library_id=? AND relative_path=? AND size=? AND mod_time=? AND type='comic' AND is_dir=1 AND missing=0 AND title<>? AND `+activeRecycleItem("items")+` AND EXISTS(SELECT 1 FROM collection_tasks WHERE id=? AND revision=? AND ready=1 AND library_id=? AND title=?)`, title, now(), library.ID, relative, size, versions[relative], title, task.ID, task.Revision, library.ID, title)
+		if updateErr != nil {
+			return updateErr
+		}
+		count, countErr := result.RowsAffected()
+		if countErr != nil {
+			return countErr
+		}
+		changed += count
+	}
+	if err = tx.Commit(); err != nil {
+		return err
+	}
+	if changed > 0 {
+		a.logger.Info("漫画入库名称已按获取标题同步", "task", task.ID, "libraryId", library.ID, "count", changed)
+	}
+	return nil
 }
 
 // ensureCollectionLibrary 仅使用已授权目标，已删除的绑定库不能静默重建。
@@ -220,6 +293,9 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		return
 	}
 	if covered {
+		if err = a.syncCollectionJMComicTitles(ctx, t); err != nil {
+			return
+		}
 		t.ItemIDs = ids
 		_ = a.collectionSetState(ctx, &t, "completed", "imported", "获取与媒体入库均已确认完成")
 		return

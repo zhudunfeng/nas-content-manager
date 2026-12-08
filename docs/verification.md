@@ -771,3 +771,14 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 首轮夹具把异步扫描状态误期望为200、实际为202，失败根 `.runtime/verify/recycle-20261208T075308042083Z-0fc192/` 保留并排除通过计数。符号链接权限失败后以真实junction完成拒绝测试；最终审计首次工具PATH失败也已记录，均非产品通过证据。所有新建浏览器和临时命令继承项目`.runtime/`环境，自有进程已回收。
 
 仅验证Windows隔离实例，未部署或操作真实NAS；Linux仅交叉编译。实际只读/rw挂载、应用账号ACL、目标文件系统、断电/拔盘/FULL与性能仍待实机验收。启动到期通过设置夹具到期时间触发，未等待真实30天；5GiB sparse仅证明HTTP偏移。快照专项3次Console正常停服、0强制回收，其他AccountHarness进程回收不作为优雅停服证据。任务保持review，未自动提交或归档。
+
+## 2026-12-08 JMComic 入库漫画名称一致性
+
+修复扫描将数字章节目录当作漫画名、重扫也不更新名称的问题。各章节条目现在使用已获取并保存的漫画主标题，保持数字路径和原条目身份；已完成任务在原有界发布复核或重扫时修复历史数字标题，收藏、标签和阅读进度保留。具体实现、构建摘要及证据见 [任务验证记录](../.trellis/tasks/12-08-jmcomic-import-title/verification.md)。
+
+- 修复前真实主服务/worker 在首次入库的精确名称断言失败，34 项前置检查通过，失败证据保留于 `.runtime/verify/jmcomic-title-before/`。
+- 修复后基础漫画最终 **97 项**、高级选章/进度 **148 项**通过，证据分别在 `.runtime/verify/jmcomic-title-final-recheck/`、`.runtime/verify/jmcomic-title-advanced/`。覆盖单章/多章/选章主标题、特殊字符与固定路径、真实重扫、实际入库重试、重启自动修复及个人状态保留；早期基础 95 项不重复累计。
+- 实现阶段临时 Go 专项 **24 个叶子场景**、独立审查补验 **6 个叶子场景**通过，包含非法/缺失标题与其他来源隔离、发布/版本/回收/库和 revision 边界、全章覆盖与已识别目录别名边界；临时测试文件已删除。独立审查未发现需额外修复的问题，报告在任务 `research/check-report.md`。原核心媒体 **52 项**（真实 FFmpeg、5GiB sparse Range）、原收集 **27 项**、发布边界自检 **131 项**通过，证据 `.runtime/verify/jmcomic-title-baseline/run-manifest.json`。
+- Go 全包 vet、主服务与 worker 构建、Vue 严格类型/生产构建、脚本 AST 和空白检查通过。清理后的 Go test 仅为包编译证据。
+
+补充基础验证 `.runtime/verify/jmcomic-title-final/` 在 2 条前置断言后发生 Windows 连接重置，尚未执行标题行为，失败记录保留；未改业务代码的完整复验通过上述 97 项，中断不计入通过证据。以上为 Windows 隔离实例与固定上游协议样例验证；未运行真实漫画站点、Python 上游桥接、Docker、Linux 真实绑定挂载或真实 NAS 部署。5GiB sparse 只证明 HTTP 偏移。任务保持 review，未自动提交或归档。
