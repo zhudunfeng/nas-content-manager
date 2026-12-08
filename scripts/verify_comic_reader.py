@@ -1,0 +1,321 @@
+"""以隔离真实服务和本地漫画图片检查阅读分组、页码布局与进度，不访问外部站点。"""
+
+from __future__ import annotations
+
+import sys
+
+if __name__ == '__main__':
+    sys.dont_write_bytecode = True
+
+import argparse
+from pathlib import Path
+import secrets
+import shutil
+import time
+from typing import Any
+
+from playwright.sync_api import Locator, Page, Response, expect, sync_playwright
+
+from project_env import ROOT, run_cli
+from verify import make_png
+from verify_account import AccountHarness
+from verify_account_browser import frontend_identity
+from verify_baseline import file_identity, new_run_root, write_json
+
+
+def main() -> int:
+    """启动只读构建副本和自有媒体夹具，记录实际断言后回收全部自有进程。"""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--binary', required=True, type=Path, help='已构建主服务路径，仅启动独立回环实例')
+    parser.add_argument('--web-dir', type=Path, default=ROOT / 'web/dist', help='本次代码的前端生产构建目录')
+    parser.add_argument('--browser', type=Path, default=Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), help='本机已安装 Chromium 兼容浏览器，不自动下载')
+    parser.add_argument('--root', help='仓库 .runtime/verify 内尚不存在的证据目录')
+    args = parser.parse_args()
+    binary: Path = args.binary.resolve()
+    web: Path = args.web_dir.resolve()
+    root: Path = new_run_root(args.root, 'comic-reader')
+    assertions: list[str] = []  # 仅保留实际通过的中文断言。
+    screenshots: list[str] = []  # 无登录凭据的阅读页截图。
+    errors: list[str] = []  # 浏览器未处理异常，仅用于判定，不持久化原始异常。
+    image_http_failures: dict[str, int] = {}  # 仅统计页图失败状态码，不保存 URL 或凭据。
+    harness = AccountHarness(binary, root / 'application', assertions)
+    artifact: dict[str, Any] = file_identity(binary)
+    frontend: dict[str, Any] = frontend_identity(web)
+    script: dict[str, Any] = file_identity(Path(__file__).resolve())
+    shutil.copyfile(Path(__file__), root / 'verify_comic_reader.py')
+    stage: str = 'prepare'  # 失败时记录已到达的固定阶段。
+    passed: bool = False
+    cleanup_failed: bool = False  # 自有服务回收失败不得被记作验证通过。
+    failure: str | None = None
+
+    def check(value: bool, description: str) -> None:
+        """遇到失败立即停止，不能把尚未执行的场景标为通过。"""
+        if not value:
+            raise AssertionError(description)
+        assertions.append(description)
+        print('  ✓ ' + description, flush=True)
+
+    def paint(page: Page) -> None:
+        """等待两帧布局完成，避免截图和几何测量读取旧视口。"""
+        page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+
+    def open_reader(page: Page, navigate: bool = True) -> None:
+        """通过真实内容列表和详情进入既有阅读器。"""
+        if navigate:
+            page.goto(harness.client.base + '/#comic')
+        page.get_by_role('button', name='打开漫画：阅读分组验证', exact=True).first.click()
+        page.get_by_role('button', name='开始阅读', exact=True).or_(page.get_by_role('button', name='继续阅读', exact=True)).click()
+        expect(page.locator('.comic-pages img').first).to_be_visible()
+        page.wait_for_function('() => {const image = document.querySelector(".comic-pages img"); return image && image.complete && image.naturalWidth > 0}')
+
+    def mode(page: Page, value: str) -> None:
+        """从真实工具栏切换阅读模式。"""
+        page.get_by_label('阅读模式').select_option(value)
+        paint(page)
+
+    def group(page: Page, start: int, count: int, description: str) -> None:
+        """断言分组内完整连续页序，页码仍使用全书索引。"""
+        expect(page.locator('.comic-pages figure')).to_have_count(count)
+        actual: list[int] = page.locator('.comic-pages figure').evaluate_all('(figures) => figures.map(figure => Number(figure.dataset.index))')
+        check(actual == list(range(start, start + count)), description)
+
+    def jump(page: Page, index: int) -> None:
+        """选择全书页码并等待当前页稳定。"""
+        page.get_by_label('页码').select_option(str(index))
+        expect(page.locator('.reader-footer > span')).to_have_text(f'{index + 1} / 605 页')
+        paint(page)
+
+    def set_size(page: Page, value: str) -> None:
+        """通过带标签的数字输入提交分组设置。"""
+        field = page.get_by_label('每组页数', exact=True)
+        field.fill(value)
+        field.press('Tab')
+        paint(page)
+
+    def record_image_response(response: Response) -> None:
+        """统计真实页图错误状态，避免把未加载图片当作成功阅读证据。"""
+        if '/pages/' in response.url and response.status >= 400:
+            status: str = str(response.status)
+            image_http_failures[status] = image_http_failures.get(status, 0) + 1
+
+    try:
+        shutil.copytree(web, harness.root / 'web', dirs_exist_ok=True)
+        check(frontend_identity(harness.root / 'web') == frontend, '实际服务前端与输入构建资产摘要一致')
+        comic: Path = harness.root / 'media/comic/阅读分组验证'
+        comic.mkdir(parents=True)
+        samples: list[bytes] = []  # 三种真实图片比例，检查页码不能落到双页槽的空白。
+        for number, size in enumerate(((120, 180), (180, 80), (80, 240))):
+            sample = root / f'sample-{number}.png'
+            make_png(sample, number, *size)
+            samples.append(sample.read_bytes())
+        for index in range(605):
+            (comic / f'{index + 1:04d}.png').write_bytes(samples[index % len(samples)])
+        harness.start()
+        harness.client.json('/api/setup', 'POST', {'username': 'comic-reader', 'password': 'Aa1!' + secrets.token_hex(18)})
+        library = harness.client.json('/api/libraries', 'POST', {'name': '阅读验证漫画库', 'type': 'comic', 'path': str(comic.parent)})['library']
+        harness.client.json(f'/api/libraries/{library["id"]}/scan', 'POST', {})
+        deadline: float = time.monotonic() + 90
+        while any(job['status'] in ('queued', 'running') for job in harness.client.json('/api/jobs')['jobs']):
+            if time.monotonic() > deadline:
+                raise TimeoutError('隔离漫画扫描超时')
+            time.sleep(0.2)
+        item = harness.client.json('/api/items?type=comic')['items'][0]
+        item_id: int = item['id']
+        check(len(harness.client.json(f'/api/items/{item_id}/comic')['pages']) == 605, '真实扫描及鉴权漫画接口提供605页')
+        stage = 'browser'
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=str(args.browser), headless=True)
+            try:
+                context = browser.new_context(viewport={'width': 1440, 'height': 1000}, reduced_motion='reduce')
+                context.add_cookies([{'name': cookie.name, 'value': cookie.value, 'url': harness.client.base} for cookie in harness.client.cookies])
+                page = context.new_page()
+                page.on('pageerror', lambda error: errors.append(type(error).__name__))
+                page.on('response', record_image_response)
+                open_reader(page)
+                check(page.locator('.comic-pages figure').count() == 1, '单页模式沿用原默认行为')
+                page.locator('.reader-header h2').click()
+                page.keyboard.press('ArrowRight')
+                expect(page.locator('.reader-footer > span')).to_have_text('2 / 605 页')
+                page.keyboard.press('ArrowLeft')
+                expect(page.locator('.reader-footer > span')).to_have_text('1 / 605 页')
+                page.keyboard.press('ArrowLeft')
+                expect(page.locator('.reader-footer > span')).to_have_text('1 / 605 页')
+                check(True, '单页键盘前后翻页和首边界保持有效')
+                mode(page, 'continuous')
+                expect(page.get_by_label('每组页数', exact=True)).to_have_value('300')
+                group(page, 0, 300, '连续阅读未配置时默认完整展示第1至300页')
+                check(page.get_by_role('button', name='上一组', exact=True).is_disabled(), '首组禁用上一组')
+                distant: Locator = page.locator('.comic-pages img').nth(299)
+                check(distant.get_attribute('loading') == 'lazy' and distant.get_attribute('src') is None, '远离视口的漫画图片保持懒加载且不提前发起请求')
+                jump(page, 50)
+                page.locator('.reader-body').hover()
+                page.mouse.wheel(0, 4500)
+                page.wait_for_function('() => Number(document.querySelector(".reader-footer > span").textContent.split(" / ")[0]) > 51')
+                check(True, '显式跳页后真实鼠标滚动仍会更新当前阅读页')
+                jump(page, 299)
+                page.get_by_role('button', name='下一组', exact=True).click()
+                group(page, 300, 300, '从组末点击下一组仍进入第301至600页')
+                jump(page, 450)
+                page.get_by_role('button', name='上一组', exact=True).click()
+                group(page, 0, 300, '在组中间点击上一组仍按组边界回到第1组')
+                jump(page, 604)
+                group(page, 600, 5, '跨组跳至末页只挂载最后5页且全书页码不变')
+                check(page.get_by_role('button', name='下一组', exact=True).is_disabled(), '末组禁用下一组')
+                jump(page, 600)
+                page.locator('.reader-body').hover()
+                page.mouse.wheel(0, 50000)
+                expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
+                check(True, '真实滚动到组尾也可记录未进入顶部观察带的横图短页')
+                set_size(page, '250')
+                group(page, 500, 105, '修改每组250页后保留第605页并重算末组')
+                expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
+                key: str = page.evaluate('() => Object.keys(localStorage).find(key => key.includes("comic") && localStorage.getItem(key) === "250")')
+                check(bool(key), '合法分组设置已保存到设备偏好')
+                for invalid in ('0', '-1', '1001', '2.5', ''):
+                    set_size(page, invalid)
+                    check(page.get_by_label('每组页数', exact=True).get_attribute('aria-invalid') == 'true', f'非法分组输入 {invalid or "空值"} 显示字段错误')
+                    check(page.evaluate('(key) => localStorage.getItem(key)', key) == '250', '非法输入不会覆盖最后合法配置')
+                    group(page, 500, 105, '非法输入不会改变已生效分组')
+                set_size(page, '1')
+                group(page, 604, 1, '每组1页的下边界生效并保留当前页')
+                set_size(page, '1000')
+                group(page, 0, 605, '每组1000页的上边界可展示不足一组的全书')
+                set_size(page, '250')
+                page.get_by_role('button', name='关闭阅读器', exact=True).click()
+                expect(page.locator('.reader-shell')).to_have_count(0)
+                check(harness.client.json(f'/api/items/{item_id}')['item']['progress']['position'] == 604, '关闭阅读器后真实服务保留零起始604页进度')
+                open_reader(page)
+                mode(page, 'continuous')
+                expect(page.get_by_label('每组页数', exact=True)).to_have_value('250')
+                group(page, 500, 105, '重新打开按持久配置恢复第605页所在组')
+                expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
+                page.reload()
+                open_reader(page)
+                mode(page, 'continuous')
+                expect(page.get_by_label('每组页数', exact=True)).to_have_value('250')
+                check(True, '刷新页面后仍恢复每组250页设置')
+                stage = 'layout'
+                for width in (375, 768, 1024, 1440):
+                    page.set_viewport_size({'width': width, 'height': 1000})
+                    for theme in ('light', 'dark'):
+                        page.evaluate('(theme) => document.documentElement.dataset.theme = theme', theme)
+                        for reading_mode in ('single', 'double', 'continuous'):
+                            mode(page, reading_mode)
+                            jump(page, 0)
+                            if reading_mode == 'continuous':
+                                set_size(page, '300')
+                            page.wait_for_function('() => [...document.querySelectorAll(".comic-pages img")].slice(0,2).every(image => image.complete && image.naturalWidth > 0)')
+                            paint(page)
+                            geometry = page.evaluate('''() => {
+                              const shell = document.querySelector('.reader-shell');
+                              const pages = [...document.querySelectorAll('.comic-pages figure')].slice(0, 2);
+                              return {overflow: shell.scrollWidth > innerWidth + 1, badges: pages.map(figure => {
+                                const image = figure.querySelector('img').getBoundingClientRect();
+                                const badge = figure.querySelector('figcaption, .comic-page-number').getBoundingClientRect();
+                                return {inside: badge.right <= image.right + 1 && badge.bottom <= image.bottom + 1 && badge.left >= image.left - 1 && badge.top >= image.top - 1, rightGap: image.right-badge.right, bottomGap: image.bottom-badge.bottom};
+                              })};
+                            }''')
+                            check(not geometry['overflow'] and all(badge['inside'] and 0 <= badge['rightGap'] <= 16 and 0 <= badge['bottomGap'] <= 16 for badge in geometry['badges']), f'{width}px {theme} {reading_mode} 页码位于对应图片右下角且无横向溢出')
+                        mode(page, 'double')
+                        page.get_by_label('方向').select_option('rtl')
+                        paint(page)
+                        check(page.locator('.comic-pages img').evaluate_all('(images) => images[0].getBoundingClientRect().left > images[1].getBoundingClientRect().left'), f'{width}px {theme} 双页从右到左保持原页序方向')
+                        page.get_by_label('方向').select_option('ltr')
+                        mode(page, 'continuous')
+                        jump(page, 1)
+                        page.wait_for_function('() => {const image = [...document.querySelectorAll(".comic-pages figure")].find(figure => figure.dataset.index === "1")?.querySelector("img"); return image && image.complete && image.naturalWidth > 0}')
+                        paint(page)
+                        shot: str = f'reader-{width}-{theme}.png'
+                        page.screenshot(path=str(root / shot))
+                        screenshots.append(shot)
+                page.set_viewport_size({'width': 844, 'height': 390})
+                paint(page)
+                jump(page, 0)
+                check(page.locator('.reader-body').bounding_box()['height'] > 80, '横屏小高度仍保留可阅读内容区域')
+                page.get_by_label('每组页数', exact=True).focus()
+                page.keyboard.press('ArrowRight')
+                expect(page.locator('.reader-footer > span')).to_have_text('1 / 605 页')
+                check(True, '编辑数字输入时方向键不会触发漫画翻组')
+                page.get_by_role('button', name='关闭阅读器', exact=True).click()
+                page.evaluate('(key) => localStorage.setItem(key, "invalid")', key)
+                open_reader(page)
+                mode(page, 'continuous')
+                expect(page.get_by_label('每组页数', exact=True)).to_have_value('300')
+                group(page, 0, 300, '损坏的设备配置恢复默认300页')
+                page.evaluate('''(key) => {
+                  const original = Storage.prototype.setItem;
+                  window.restoreComicStorage = () => { Storage.prototype.setItem = original; };
+                  Storage.prototype.setItem = function(name, value) { if(name === key) throw new DOMException('fixture', 'QuotaExceededError'); return original.call(this, name, value); };
+                }''', key)
+                set_size(page, '200')
+                group(page, 0, 200, '设备存储写入失败时设置仍可用于当前阅读')
+                page.evaluate('() => window.restoreComicStorage()')
+                page.keyboard.press('Escape')
+                expect(page.locator('.reader-shell')).to_have_count(0)
+                check(page.evaluate('() => document.activeElement !== document.body && !document.activeElement.closest(".reader-shell")'), '关闭阅读器后恢复页面焦点')
+                page.evaluate('''() => {
+                  const original = Storage.prototype.getItem;
+                  window.restoreComicStorageRead = () => { Storage.prototype.getItem = original; };
+                  Storage.prototype.getItem = function(name) { if(name.startsWith('reader-')) throw new DOMException('fixture', 'SecurityError'); return original.call(this, name); };
+                }''')
+                open_reader(page, False)
+                mode(page, 'continuous')
+                expect(page.get_by_label('每组页数', exact=True)).to_have_value('300')
+                group(page, 0, 300, '阅读偏好存储读取被拒绝时仍可打开漫画并使用默认300页')
+                page.evaluate('() => window.restoreComicStorageRead()')
+                check(not image_http_failures, '正常切组跳页全流程无页图HTTP错误或503并发拒绝')
+                page.set_viewport_size({'width': 844, 'height': 390})
+                unavailable: Path = comic / '0605.png'  # 只让本次隔离夹具的最后一页暂时缺失。
+                unavailable.unlink()
+                try:
+                    jump(page, 604)
+                    expect(page.locator('.reader-error')).to_contain_text('部分页面无法读取')
+                    check(page.locator('.reader-body').bounding_box()['height'] > 80, '真实末页缺失错误态在横屏小高度仍保留可读区域和重试入口')
+                    check(page.get_by_role('button', name='重试', exact=True).is_visible(), '真实页图错误显示中文提示和重试入口')
+                    page.screenshot(path=str(root / 'reader-landscape-error.png'))
+                    screenshots.append('reader-landscape-error.png')
+                finally:
+                    unavailable.write_bytes(samples[604 % len(samples)])
+                page.get_by_role('button', name='重试', exact=True).click()
+                page.wait_for_function('() => {const image = [...document.querySelectorAll(".comic-pages figure")].find(figure => figure.dataset.index === "604")?.querySelector("img"); return image && image.complete && image.naturalWidth > 0}')
+                expect(page.locator('.reader-error')).to_have_count(0)
+                expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
+                check(True, '真实缺页恢复后重试重新读取图片并保留当前全书页码')
+                page.keyboard.press('Escape')
+                expect(page.locator('.reader-shell')).to_have_count(0)
+                check(set(image_http_failures) == {'422'}, '仅隔离夹具主动缺页触发预期422且未发生503')
+                check(not errors, '全流程无浏览器未处理异常且Escape可关闭阅读器')
+                check(frontend_identity(harness.root / 'web') == frontend, '验证前后隔离前端构建资产摘要一致')
+                passed = True
+            except BaseException:
+                if 'page' in locals() and not page.is_closed():
+                    page.screenshot(path=str(root / 'reader-failure.png'))
+                    write_json(root / 'reader-failure-state.json', page.evaluate('''() => ({
+                      footer: document.querySelector('.reader-footer')?.textContent,
+                      groupSize: document.querySelector('#comic-group-size')?.value,
+                      groupMode: document.querySelector('.reader-toolbar select')?.selectedOptions[0]?.textContent,
+                      scrollTop: document.querySelector('.reader-body')?.scrollTop,
+                      bodyHeight: document.querySelector('.reader-body')?.clientHeight,
+                      imageFailures: [...document.querySelectorAll('.comic-pages img')].filter(image => image.complete && !image.naturalWidth).length,
+                      figures: [...document.querySelectorAll('.comic-pages figure')].slice(0,3).map(figure => ({index: figure.dataset.index, box: figure.getBoundingClientRect().toJSON()}))
+                    })'''))
+                raise
+            finally:
+                browser.close()
+    except BaseException as error:
+        failure = type(error).__name__ + ': ' + str(error)[:800]
+        print('阅读器验证失败：' + failure, flush=True)
+    finally:
+        try:
+            harness.stop()
+        except BaseException:
+            cleanup_failed = True
+            passed = False
+        write_json(root / 'assertions.json', assertions)
+        write_json(root / 'result.json', {'passed': passed, 'assertions': len(assertions), 'stage': stage, 'failure': failure, 'cleanupFailed': cleanup_failed, 'artifact': artifact, 'frontend': frontend, 'script': script, 'screenshots': screenshots, 'imageHttpFailures': image_http_failures, 'unhandledErrors': len(errors), 'realApplication': True, 'pages': 605, 'networkFixture': False, 'targetNAS': False})
+    print(f'漫画阅读器验证{"通过" if passed else "失败"}：{len(assertions)}项；证据：{root}', flush=True)
+    return 0 if passed else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(run_cli(main))

@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "阅读器进度、设备偏好与响应式验收"}
+{"file": ".trellis/tasks/12-08-comic-reader-groups/prd.md", "reason": "默认300页、前端配置与对应图片右下角页码需求"}

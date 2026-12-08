@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 11
+- **Total Sessions**: 12
 - **Last Active**: 2026-12-08
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~392 | Active |
+| `journal-1.md` | ~474 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 12 | 2026-12-08 | 优化漫画阅读分组与页码位置 | - | `auto` |
 | 11 | 2026-12-08 | 修复JMComic入库名称一致性 | - | `auto` |
 | 10 | 2026-12-08 | NAS回收站与前端保留期配置 | - | `auto` |
 | 9 | 2026-12-08 | 修复重复资源原任务恢复 | uncommitted | `auto` |

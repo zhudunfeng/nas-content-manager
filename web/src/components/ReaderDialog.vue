@@ -9,6 +9,7 @@ import { assertCurrentSession, sessionGeneration, sessionUserID } from '../sessi
 import { fetchEpub, sanitizeEpubSection } from '../epub-safety'
 import { extension, formatDuration, formatSize, isTimeMedia, typeLabels } from '../format'
 import type { ComicPage, Item, TextBook } from '../types'
+import ComicPageImage from './ComicPageImage.vue'
 import DialogShell from './DialogShell.vue'
 import Icon from './Icon.vue'
 
@@ -28,13 +29,27 @@ const artworkFailed = ref<boolean>(false)
 const pages = ref<ComicPage[]>([])
 const pageIndex = ref<number>(Math.max(0, Math.floor(props.item.progress?.position || 0)))
 const comicMode = ref<'single' | 'double' | 'continuous'>('single')
+/** 连续阅读未设置时每组挂载的页数。 */
+const defaultComicGroupSize: number = 300
+/** 每组至少包含一页，避免产生空组。 */
+const minComicGroupSize: number = 1
+/** 限制单组挂载数量，避免自定义值无限扩大页面节点。 */
+const maxComicGroupSize: number = 1000
+/** 仅存储设备阅读偏好，不包含账号或漫画业务状态。 */
+const comicGroupSizeKey: string = 'reader-comic-group-size'
+/** 当前已校验并生效的连续阅读分组页数。 */
+const comicGroupSize = ref<number>(readComicGroupSize())
+/** 与已生效配置分离的输入草稿，非法值不能改变当前分组。 */
+const comicGroupSizeDraft = ref<string>(String(comicGroupSize.value))
+/** 分组配置的就近校验提示。 */
+const comicGroupSizeError = ref<string>('')
 const direction = ref<'ltr' | 'rtl'>('ltr')
 const textBook = ref<TextBook | null>(null)
 const paragraphIndex = ref<number>(Math.max(0, Math.floor(props.item.progress?.position || 0)))
 const encoding = ref<string>('')
-const fontSize = ref<number>(Number(localStorage.getItem('reader-font-size')) || 20)
-const lineHeight = ref<string>(localStorage.getItem('reader-line-height') || '1.9')
-const paper = ref<boolean>(localStorage.getItem('reader-paper') === 'true')
+const fontSize = ref<number>(Number(readReaderPreference('reader-font-size')) || 20)
+const lineHeight = ref<string>(readReaderPreference('reader-line-height') || '1.9')
+const paper = ref<boolean>(readReaderPreference('reader-paper') === 'true')
 const imageZoom = ref<number>(1)
 const showInfo = ref<boolean>(false)
 const showChapters = ref<boolean>(false)
@@ -48,6 +63,14 @@ let rendition: Rendition | null = null
 let currentLocator: string = props.item.progress?.locator || ''
 let controller: AbortController = new AbortController()
 let observer: IntersectionObserver | null = null
+/** 每次重绑观察器都递增，丢弃旧节点迟到的可见性回调。 */
+let observationGeneration: number = 0
+/** 每次漫画跳页都递增，快速连续跳页时仅最后一次安排滚动与保存。 */
+let comicNavigation: number = 0
+/** 显式跳页目标保持到用户滚动，避免懒加载和组尾裁切覆盖目标进度。 */
+let comicAnchor: number | null = null
+/** 同一帧合并图片重排后的对齐或可见页计算。 */
+let comicViewportFrame: number | null = null
 let savedAt: number = 0
 let closed: boolean = false
 let mediaRestored: boolean = false
@@ -62,16 +85,139 @@ const openingUserID: number | null = sessionUserID()
 /** 账号退出时立即取消在途进度，不影响正常关闭的最终保存。 */
 const progressController: AbortController = new AbortController()
 const textStart = ref<number>(textBase)
-const comicStart = ref<number>(Math.floor(pageIndex.value / 12) * 12)
+const comicStart = ref<number>(Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value)
 const isEpub = computed<boolean>((): boolean => extension(props.item.relativePath) === 'EPUB')
 const isPlayback = computed<boolean>((): boolean => isTimeMedia(props.item))
 const media = computed<HTMLMediaElement | null>((): HTMLMediaElement | null => props.item.type === 'music' ? audio.value : video.value)
 const fileUrl = computed<string>((): string => `/api/items/${props.item.id}/file`)
-const displayedPages = computed<ComicPage[]>((): ComicPage[] => comicMode.value === 'continuous' ? pages.value.slice(comicStart.value, comicStart.value + 12) : pages.value.slice(pageIndex.value, pageIndex.value + (comicMode.value === 'double' ? 2 : 1)))
+const displayedPages = computed<ComicPage[]>((): ComicPage[] => comicMode.value === 'continuous' ? pages.value.slice(comicStart.value, comicStart.value + comicGroupSize.value) : pages.value.slice(pageIndex.value, pageIndex.value + (comicMode.value === 'double' ? 2 : 1)))
+/** 连续翻组按组起点判断边界，滚动中的当前页不会提前禁用下一组。 */
+const hasPreviousComicPage = computed<boolean>((): boolean => comicMode.value === 'continuous' ? comicStart.value > 0 : pageIndex.value > 0)
+/** 单双页沿用当前页步长，连续阅读仅允许进入实际存在的下一组。 */
+const hasNextComicPage = computed<boolean>((): boolean => comicMode.value === 'continuous' ? comicStart.value + comicGroupSize.value < pages.value.length : pageIndex.value + (comicMode.value === 'double' ? 2 : 1) < pages.value.length)
 const displayedParagraphs = computed<string[]>((): string[] => textBook.value?.paragraphs.slice(textStart.value, textStart.value + 80) || [])
 const currentPosition = computed<number>((): number => props.item.type === 'comic' ? pageIndex.value : isEpub.value ? epubPosition.value : paragraphIndex.value)
 const totalPosition = computed<number>((): number => props.item.type === 'comic' ? pages.value.length : isEpub.value ? epubTotal.value : textBook.value?.paragraphs.length || 0)
 const imageIndex = computed<number>((): number => props.imageItems?.findIndex((item: Item): boolean => item.id === props.item.id) ?? -1)
+
+/** 解析有界整数页数，空值、小数与越界值均不能成为分组配置。 */
+function parseComicGroupSize(value: string | null): number | null {
+  if (value === null || value.trim() === '') return null
+  const size: number = Number(value)
+  return Number.isInteger(size) && size >= minComicGroupSize && size <= maxComicGroupSize ? size : null
+}
+
+/** 安全读取设备阅读偏好，存储整体不可用时也不得阻断阅读器初始化。 */
+function readReaderPreference(key: string): string | null {
+  try { return localStorage.getItem(key) }
+  catch (error: unknown) {
+    console.warn('阅读偏好暂不可读取，本次使用默认设置')
+    return null
+  }
+}
+
+/** 读取设备分组偏好，损坏配置或存储不可用时仍可正常阅读。 */
+function readComicGroupSize(): number {
+  return parseComicGroupSize(readReaderPreference(comicGroupSizeKey)) ?? defaultComicGroupSize
+}
+
+/** 显式保留原生数字输入的字符串草稿，避免 Vue 数字转换破坏校验契约。 */
+function updateComicGroupSizeDraft(event: Event): void {
+  if (event.target instanceof HTMLInputElement) comicGroupSizeDraft.value = event.target.value
+}
+
+/** 应用合法分组配置并保持当前全书页码，存储失败只影响下次记忆。 */
+function applyComicGroupSize(): void {
+  const size: number | null = parseComicGroupSize(comicGroupSizeDraft.value)
+  if (size === null) {
+    comicGroupSizeError.value = `请输入 ${minComicGroupSize}–${maxComicGroupSize} 的整数页数。`
+    return
+  }
+  comicGroupSizeError.value = ''
+  comicGroupSizeDraft.value = String(size)
+  if (size === comicGroupSize.value) return
+  const target: number = pageIndex.value
+  // 重排之前停用旧节点观察，避免旧回调把保留的页码改回上一组。
+  disconnectProgressObserver()
+  comicGroupSize.value = size
+  try { localStorage.setItem(comicGroupSizeKey, String(size)) }
+  catch (error: unknown) { console.warn('漫画分组偏好暂未保存，本次阅读设置已生效') }
+  console.info('漫画连续阅读每组页数已更新', { pagesPerGroup: size })
+  void jumpPage(target)
+}
+
+/** 释放观察器并使已经排队的旧回调失效。 */
+function disconnectProgressObserver(): void {
+  observationGeneration++
+  observer?.disconnect()
+  observer = null
+}
+
+/** 标记真实图片已到达，让横图页码紧贴实际图像而非占位留白。 */
+function comicPageLoaded(): void {
+  scheduleComicViewportUpdate()
+}
+
+/** 清理当前跳页锚点及尚未执行的布局更新。 */
+function clearComicAnchor(): void {
+  comicAnchor = null
+  if (comicViewportFrame !== null) cancelAnimationFrame(comicViewportFrame)
+  comicViewportFrame = null
+}
+
+/** 图片布局更新后恢复显式目标，用户滚动后则更新实际可见进度。 */
+function scheduleComicViewportUpdate(): void {
+  const navigation: number = comicNavigation
+  void nextTick((): void => {
+    if (closed || navigation !== comicNavigation || openingGeneration !== sessionGeneration() || props.item.type !== 'comic' || comicMode.value !== 'continuous' || comicViewportFrame !== null) return
+    comicViewportFrame = requestAnimationFrame((): void => {
+      comicViewportFrame = null
+      if (closed || navigation !== comicNavigation || openingGeneration !== sessionGeneration() || comicMode.value !== 'continuous') return
+      if (comicAnchor !== null) readerBody.value?.querySelector(`[data-index="${comicAnchor}"]`)?.scrollIntoView({ block: 'start' })
+      else updateComicProgress()
+    })
+  })
+}
+
+/** 按真实视口确定当前漫画页，滚到组尾时也能保存未进入顶部观察带的短页。 */
+function updateComicProgress(): void {
+  const body: HTMLElement | null = readerBody.value
+  if (!body || busy.value || comicAnchor !== null || comicMode.value !== 'continuous') return
+  const figures: NodeListOf<HTMLElement> = body.querySelectorAll<HTMLElement>('[data-index]')
+  if (!figures.length) return
+  const bounds: DOMRect = body.getBoundingClientRect()
+  const readingLine: number = bounds.top + body.clientTop + body.clientHeight * 0.08
+  // 到达滚动末端时，最后一页可能因高度较短而永远无法进入顶部观察带。
+  const atEnd: boolean = body.scrollTop + body.clientHeight >= body.scrollHeight - 2
+  const visible: HTMLElement | undefined = atEnd ? figures[figures.length - 1] : Array.from(figures).find((figure: HTMLElement): boolean => figure.getBoundingClientRect().bottom > readingLine)
+  if (!visible) return
+  const index: number = Number(visible.dataset.index)
+  if (!Number.isInteger(index) || index === pageIndex.value) return
+  pageIndex.value = index
+  void saveProgress()
+}
+
+/** 程序滚动只维持跳页锚点，真实滚动后的可见页按帧合并计算。 */
+function onReaderScroll(): void {
+  if (comicAnchor === null) scheduleComicViewportUpdate()
+}
+
+/** 真实滚轮或触摸滚动解除显式定位，不把脚本产生的 scroll 事件当成用户操作。 */
+function onComicScrollIntent(event: Event): void {
+  if (!event.isTrusted || props.item.type !== 'comic' || comicMode.value !== 'continuous') return
+  if (event instanceof WheelEvent && (event.ctrlKey || event.deltaY === 0)) return
+  clearComicAnchor()
+  scheduleComicViewportUpdate()
+}
+
+/** 鼠标操作阅读区原生滚动条时解除定位，兼容覆盖式滚动条。 */
+function onReaderPointerDown(event: PointerEvent): void {
+  const body: HTMLElement | null = readerBody.value
+  if (!body || event.target !== body || event.pointerType !== 'mouse' || event.button !== 0) return
+  const bounds: DOMRect = body.getBoundingClientRect()
+  const scrollbarWidth: number = Math.max(16, body.offsetWidth - body.clientWidth)
+  if (event.clientX >= bounds.right - scrollbarWidth) onComicScrollIntent(event)
+}
 
 /** 已完成恢复的播放或阅读进度快照。 */
 interface ProgressSnapshot {
@@ -184,7 +330,9 @@ function stopForSessionChange(): void {
 /** 释放播放器、电子书和读取中的网络请求。 */
 function releaseMedia(): void {
   controller.abort()
-  observer?.disconnect()
+  comicNavigation++
+  clearComicAnchor()
+  disconnectProgressObserver()
   if (video.value) { video.value.pause(); video.value.removeAttribute('src'); video.value.load() }
   if (audio.value) { audio.value.pause(); audio.value.removeAttribute('src'); audio.value.load() }
   rendition?.destroy()
@@ -199,7 +347,9 @@ async function loadReadingData(): Promise<void> {
   controller.abort()
   controller = new AbortController()
   const signal: AbortSignal = controller.signal
-  observer?.disconnect()
+  comicNavigation++
+  clearComicAnchor()
+  disconnectProgressObserver()
   rendition?.destroy()
   epubBook?.destroy()
   rendition = null
@@ -212,7 +362,7 @@ async function loadReadingData(): Promise<void> {
       if (signal.aborted) return
       pages.value = result.pages
       pageIndex.value = Math.min(pageIndex.value, Math.max(0, pages.value.length - 1))
-      comicStart.value = Math.floor(pageIndex.value / 12) * 12
+      comicStart.value = Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value
       if (!pages.value.length) throw new Error('此漫画还没有可读取的图片页面')
     } else if (props.item.type === 'novel' && !isEpub.value) {
       const result: TextBook = await api<TextBook>(`/items/${props.item.id}/text?encoding=${encodeURIComponent(encoding.value)}`, 'GET', undefined, signal)
@@ -224,7 +374,8 @@ async function loadReadingData(): Promise<void> {
     if (signal.aborted) return
     await nextTick()
     if (closed || signal.aborted || loadId !== readingLoad || openingGeneration !== sessionGeneration()) return
-    observeProgress()
+    if (props.item.type === 'comic' && comicMode.value === 'continuous') await jumpPage(pageIndex.value)
+    else observeProgress()
     if (props.item.type === 'novel' && !isEpub.value) scrollToParagraph(paragraphIndex.value)
   } catch (error: unknown) { if (!isAbort(error) && loadId === readingLoad) failure.value = errorMessage(error) }
   finally { if (loadId === readingLoad) busy.value = false }
@@ -295,28 +446,39 @@ function applyEpubTheme(): void {
 
 /** 监听当前可见文本段落或漫画页，保存稳定位置。 */
 function observeProgress(): void {
-  observer?.disconnect()
+  disconnectProgressObserver()
   if (!readerBody.value) return
+  const generation: number = observationGeneration
   observer = new IntersectionObserver((entries: IntersectionObserverEntry[]): void => {
+    if (closed || generation !== observationGeneration || openingGeneration !== sessionGeneration()) return
+    if (props.item.type === 'comic') {
+      if (comicAnchor === null) scheduleComicViewportUpdate()
+      return
+    }
     const visible: IntersectionObserverEntry | undefined = entries.filter((entry: IntersectionObserverEntry): boolean => entry.isIntersecting).sort((a: IntersectionObserverEntry, b: IntersectionObserverEntry): number => a.boundingClientRect.top - b.boundingClientRect.top)[0]
     if (!visible) return
     const index: number = Number((visible.target as HTMLElement).dataset.index)
-    if (props.item.type === 'comic') pageIndex.value = index
-    else paragraphIndex.value = index
+    paragraphIndex.value = index
     void saveProgress()
   }, { root: readerBody.value, rootMargin: '-8% 0px -65% 0px', threshold: 0 })
   readerBody.value.querySelectorAll('[data-index]').forEach((element: Element): void => observer?.observe(element))
 }
 
-/** 漫画跳转到指定页；连续模式只挂载当前十二页，限制长漫画内存。 */
+/** 漫画跳转到指定全书页码；连续模式仅挂载当前配置分组。 */
 async function jumpPage(target: number): Promise<void> {
-  pageIndex.value = Math.max(0, Math.min(pages.value.length - 1, target))
-  comicStart.value = Math.floor(pageIndex.value / 12) * 12
+  if (!Number.isFinite(target) || !pages.value.length || closed) return
+  const navigation: number = ++comicNavigation
+  clearComicAnchor()
+  disconnectProgressObserver()
+  pageIndex.value = Math.max(0, Math.min(pages.value.length - 1, Math.floor(target)))
+  comicStart.value = Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value
+  // 显式目标优先于组尾裁切或图片加载触发的可见性变化，直到用户主动滚动。
+  if (comicMode.value === 'continuous') comicAnchor = pageIndex.value
   await nextTick()
-  if (closed || openingGeneration !== sessionGeneration()) return
+  if (closed || navigation !== comicNavigation || openingGeneration !== sessionGeneration()) return
   if (comicMode.value === 'continuous') {
-    observeProgress()
     readerBody.value?.querySelector(`[data-index="${pageIndex.value}"]`)?.scrollIntoView({ block: 'start' })
+    observeProgress()
   } else readerBody.value?.scrollTo({ top: 0 })
   void saveProgress(true)
 }
@@ -351,7 +513,12 @@ async function turnPage(delta: number): Promise<void> {
   if (isEpub.value) {
     try { if (delta > 0) await rendition?.next(); else await rendition?.prev(); void saveProgress(true) }
     catch (error: unknown) { failure.value = errorMessage(error) }
-  } else if (props.item.type === 'comic') await jumpPage(pageIndex.value + delta * (comicMode.value === 'double' ? 2 : comicMode.value === 'continuous' ? 12 : 1))
+  } else if (props.item.type === 'comic') {
+    if (busy.value || (delta < 0 ? !hasPreviousComicPage.value : !hasNextComicPage.value)) return
+    // 连续阅读从分组边界移动，当前可见页仅用于真实阅读进度。
+    const target: number = comicMode.value === 'continuous' ? comicStart.value + delta * comicGroupSize.value : pageIndex.value + delta * (comicMode.value === 'double' ? 2 : 1)
+    await jumpPage(target)
+  }
   else await jumpParagraph(textStart.value + delta * 80)
 }
 
@@ -394,6 +561,7 @@ function adjacentImage(delta: number): void {
 function onKey(event: KeyboardEvent): void {
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement || event.altKey || event.ctrlKey || event.metaKey) return
   if (isPlayback.value) return
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) onComicScrollIntent(event)
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault()
     const delta: number = event.key === 'ArrowRight' ? 1 : -1
@@ -403,9 +571,11 @@ function onKey(event: KeyboardEvent): void {
 }
 
 watch([fontSize, lineHeight, paper], (): void => {
-  localStorage.setItem('reader-font-size', String(fontSize.value))
-  localStorage.setItem('reader-line-height', lineHeight.value)
-  localStorage.setItem('reader-paper', String(paper.value))
+  try {
+    localStorage.setItem('reader-font-size', String(fontSize.value))
+    localStorage.setItem('reader-line-height', lineHeight.value)
+    localStorage.setItem('reader-paper', String(paper.value))
+  } catch (error: unknown) { console.warn('阅读偏好暂未保存，本次阅读设置已生效') }
   applyEpubTheme()
 })
 watch(comicMode, (): void => { void jumpPage(pageIndex.value) })
@@ -443,20 +613,29 @@ onBeforeUnmount((): void => {
       </template>
       <template v-else>
         <div class="reader-toolbar">
-          <template v-if="item.type === 'comic'"><label>阅读模式<select v-model="comicMode"><option value="single">单页</option><option value="double">双页</option><option value="continuous">连续滚动（每组 12 页）</option></select></label><label>方向<select v-model="direction"><option value="ltr">从左到右</option><option value="rtl">从右到左</option></select></label><label>页码<select :value="pageIndex" @change="jumpPage(Number(($event.target as HTMLSelectElement).value))"><option v-for="page in pages" :key="page.index" :value="page.index">{{ page.index + 1 }} / {{ pages.length }} · {{ page.name }}</option></select></label></template>
+          <template v-if="item.type === 'comic'">
+            <label>阅读模式<select v-model="comicMode"><option value="single">单页</option><option value="double">双页</option><option value="continuous">连续滚动（每组 {{ comicGroupSize }} 页）</option></select></label>
+            <div v-if="comicMode === 'continuous'" class="comic-group-setting">
+              <label for="comic-group-size">每组页数<input id="comic-group-size" :value="comicGroupSizeDraft" type="number" :min="minComicGroupSize" :max="maxComicGroupSize" step="1" inputmode="numeric" :aria-invalid="comicGroupSizeError ? 'true' : undefined" :aria-describedby="comicGroupSizeError ? 'comic-group-hint comic-group-error' : 'comic-group-hint'" @input="updateComicGroupSizeDraft" @change="applyComicGroupSize" @blur="applyComicGroupSize" /></label>
+              <p id="comic-group-hint" class="comic-group-hint">默认 {{ defaultComicGroupSize }} 页，支持 {{ minComicGroupSize }}–{{ maxComicGroupSize }} 页；在此设备记住。</p>
+              <p v-if="comicGroupSizeError" id="comic-group-error" class="comic-group-error" role="alert">{{ comicGroupSizeError }}</p>
+            </div>
+            <label>方向<select v-model="direction"><option value="ltr">从左到右</option><option value="rtl">从右到左</option></select></label>
+            <label>页码<select :value="pageIndex" @change="jumpPage(Number(($event.target as HTMLSelectElement).value))"><option v-for="page in pages" :key="page.index" :value="page.index">{{ page.index + 1 }} / {{ pages.length }} · {{ page.name }}</option></select></label>
+          </template>
           <template v-else><button class="secondary-button" :aria-expanded="showChapters" @click="showChapters = !showChapters"><Icon name="list" />目录</button><label>字号<select v-model.number="fontSize"><option v-for="size in [16, 18, 20, 22, 24, 28, 32]" :key="size" :value="size">{{ size }}</option></select></label><label>行距<select v-model="lineHeight"><option value="1.6">紧凑</option><option value="1.9">舒适</option><option value="2.2">宽松</option></select></label><button class="secondary-button" :aria-pressed="paper" @click="paper = !paper">{{ paper ? '应用主题' : '纸色阅读' }}</button><label v-if="!isEpub">编码<select v-model="encoding" @change="loadReadingData"><option value="">自动</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option></select></label></template>
         </div>
         <div v-if="showChapters && item.type === 'novel'" class="chapter-panel"><h3>目录</h3><template v-if="isEpub"><button v-for="chapter in epubNavigation" :key="chapter.id + chapter.href" @click="jumpEpub(chapter.href)">{{ chapter.label }}</button><p v-if="!epubNavigation.length" class="muted">书籍未提供目录，可以使用翻页按钮。</p></template><template v-else><button v-for="chapter in textBook?.chapters || []" :key="chapter.index" @click="jumpParagraph(chapter.index)">{{ chapter.title }}</button><button v-if="!textBook?.chapters.length" @click="jumpParagraph(0)">全文开始</button></template></div>
-        <div ref="readerBody" class="reader-body" :style="{ '--reader-font-size': `${fontSize}px`, '--reader-line-height': lineHeight }" :aria-busy="busy">
+        <div ref="readerBody" class="reader-body" :style="{ '--reader-font-size': `${fontSize}px`, '--reader-line-height': lineHeight }" :aria-busy="busy" @scroll.passive="onReaderScroll" @wheel.passive="onComicScrollIntent" @touchmove.passive="onComicScrollIntent" @pointerdown="onReaderPointerDown">
           <p v-if="busy" class="reader-loading" role="status">正在准备{{ isEpub ? '电子书' : typeLabels[item.type] }}…</p>
           <!-- 电子书宿主独立挂载，加载提示绝不影响 renderTo 的 DOM 与尺寸。 -->
           <div v-if="item.type === 'novel' && isEpub" ref="bookHost" class="epub-host" />
           <div v-if="item.type === 'comic'" class="comic-pages" :class="[`comic-${comicMode}`, { 'comic-rtl': direction === 'rtl' }]">
-            <figure v-for="page in displayedPages" :key="page.index" :data-index="comicMode === 'continuous' ? page.index : undefined"><img :src="page.url" :alt="`第 ${page.index + 1} 页：${page.name}`" :loading="page.index === pageIndex ? 'eager' : 'lazy'" decoding="async" @error="failure = '部分页面无法读取，请检查漫画文件是否完整。'" /><figcaption>{{ page.index + 1 }} / {{ pages.length }}</figcaption></figure>
+            <figure v-for="page in displayedPages" :key="page.index" :data-index="comicMode === 'continuous' ? page.index : undefined"><ComicPageImage :page="page" :total="pages.length" :eager="page.index === pageIndex" @loaded="comicPageLoaded" @failed="failure = '部分页面无法读取，请检查漫画文件是否完整。'" /></figure>
           </div>
           <article v-else-if="textBook && !isEpub" class="text-page"><p v-if="textBook.truncated" class="error-box">文本超过读取限额，仅展示部分内容，请拆分为较小文件。</p><p v-for="(paragraph, index) in displayedParagraphs" :key="textStart + index" :data-index="textStart + index">{{ paragraph }}</p><p v-if="!textBook.paragraphs.length" class="muted">此文件没有可读取的正文。</p></article>
         </div>
-        <footer class="reader-footer"><button class="secondary-button" :disabled="busy || (!isEpub && (item.type === 'comic' ? pageIndex <= 0 : textStart <= 0))" @click="turnPage(-1)"><Icon name="back" />上一{{ item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}</button><span>{{ item.type === 'comic' ? `${Math.min(pageIndex + 1, pages.length)} / ${pages.length} 页` : isEpub ? `第 ${Math.min(Math.floor(epubPosition) + 1, epubTotal)} / ${epubTotal} 节` : `${Math.min(paragraphIndex + 1, totalPosition)} / ${totalPosition} 段` }}</span><button class="secondary-button" :disabled="busy || (!isEpub && (item.type === 'comic' ? pageIndex + (comicMode === 'double' ? 2 : comicMode === 'continuous' ? 12 : 1) >= pages.length : textStart + 80 >= totalPosition))" @click="turnPage(1)">下一{{ item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}<Icon name="chevron" /></button></footer>
+        <footer class="reader-footer"><button class="secondary-button" :disabled="busy || (!isEpub && (item.type === 'comic' ? !hasPreviousComicPage : textStart <= 0))" @click="turnPage(-1)"><Icon name="back" />上一{{ item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}</button><span>{{ item.type === 'comic' ? `${Math.min(pageIndex + 1, pages.length)} / ${pages.length} 页` : isEpub ? `第 ${Math.min(Math.floor(epubPosition) + 1, epubTotal)} / ${epubTotal} 节` : `${Math.min(paragraphIndex + 1, totalPosition)} / ${totalPosition} 段` }}</span><button class="secondary-button" :disabled="busy || (!isEpub && (item.type === 'comic' ? !hasNextComicPage : textStart + 80 >= totalPosition))" @click="turnPage(1)">下一{{ item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}<Icon name="chevron" /></button></footer>
       </template>
     </div>
   </DialogShell>
