@@ -71,6 +71,15 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
     python3 -B scripts/project_env.py -- docker compose logs --tail=100
     python3 -B scripts/project_env.py -- docker compose up -d --build
 
+清理本地旧镜像时，先在部署根运行预览，核对后再执行删除：
+
+    bash scripts/prune-instabox-images.sh
+    bash scripts/prune-instabox-images.sh --apply
+
+脚本按镜像创建时间为每个仓库保留最新的一个镜像 ID；同一 ID 的标签别名不占额外版本。运行中和已停止的容器、当前 Compose 配置引用的镜像，以及其他仓库仍需保留的共享镜像都会受到保护，因此个别仓库可能仍有多个版本。脚本也会清理无引用的悬空镜像，仅操作本地 Docker 镜像，不会删除容器、卷或构建缓存。
+
+执行时请避开其他清理操作、镜像构建、拉取、重新打标签和部署。未被引用的旧版本可能是回滚镜像；如仍需要，先用 `docker image save` 导出到有足够空间的存储，再执行清理。如果 Docker 清单、Compose 配置或镜像引用无法确认，脚本会报错并停止后续删除。
+
 来源边界验收可以重复运行，脚本只发送空 JSON，不创建账号：
 
     python3 -B scripts/project_env.py -- python3 -B scripts/verify_origin.py --base-url https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech --public-origin https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech --output .runtime/deploy/public-origin-evidence.json

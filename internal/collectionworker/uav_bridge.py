@@ -448,7 +448,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
     return {"site": site, "query": query, "page": page, "hasNext": has_next and page < 1000, "items": result}
 
 
-def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, ts_only: bool = False, resolution: str = "highest") -> tuple[str, str]:
+def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str], Any] | None = None, ts_only: bool = False, resolution: str = "highest", huangguo_ts: bool = False) -> tuple[str, str]:
     """按明确画质选择最多三层HLS变体，拒绝直播、外部音轨和不完整清单。"""
     import requests
     import m3u8
@@ -456,6 +456,8 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, t
         if urlsplit(http_url(url)).scheme != "https":
             raise ValueError("HLS仅支持HTTPS清单与资源")
         response = media_get(http_url(url)) if media_get is not None else requests.get(http_url(url), headers=headers)
+        if response.status_code in {401, 403}:
+            raise ValueError(f"媒体清单请求被来源拒绝（HTTP {response.status_code}），请检查站点或镜像是否可用")
         if response.status_code != 200 or len(response.content) > MAX_MANIFEST or urlsplit(http_url(str(response.url))).scheme != "https":
             raise ValueError("媒体清单不可用")
         text = response.content.decode("utf-8-sig", errors="strict")
@@ -493,7 +495,7 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Any = None, t
             if segment.init_section:
                 if urlsplit(http_url(segment.init_section.absolute_uri)).scheme != "https":
                     raise ValueError("HLS仅支持HTTPS清单与资源")
-            if media_get is not None and (segment.init_section or urlsplit(segment.absolute_uri).path.lower().endswith((".m4s", ".mp4"))):
+            if huangguo_ts and (segment.init_section or urlsplit(segment.absolute_uri).path.lower().endswith((".m4s", ".mp4"))):
                 raise ValueError("黄果仅支持普通MPEG-TS有限HLS")
             if ts_only and (segment.init_section or segment.byterange or urlsplit(segment.absolute_uri).path.lower().endswith((".m4s", ".mp4"))):
                 raise ValueError("SupJav仅支持无字节范围的普通MPEG-TS有限HLS")
@@ -584,7 +586,11 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
         headers["Origin"] = "https://huangguoai.com"
     manifest = ""
     if not direct_url or ".m3u8" in urlsplit(media_url).path.lower():
-        media_url, manifest = resolve_manifest(media_url, headers, crawler._media_get if site == "huangguo" else None, resolution=options["resolution"])
+        # Jable CDN 拒绝普通 Python 客户端；沿用固定上游浏览器传输，仍执行清单和代理核验。
+        if site == "jable":
+            crawler._extra_headers = headers
+        media_get = crawler._media_get if site in {"jable", "huangguo"} else None
+        media_url, manifest = resolve_manifest(media_url, headers, media_get, resolution=options["resolution"], huangguo_ts=site == "huangguo")
     result = {"site": site, "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": media_url, "headers": headers, "manifest": manifest}
     if site == "huangguo" and crawler._cdn:
         result["cdn"] = {"origin": "https://" + crawler._media_origin[0] + (":" + str(crawler._media_origin[1]) if crawler._media_origin[1] != 443 else ""), **crawler._cdn}

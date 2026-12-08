@@ -1,6 +1,7 @@
 package collectionworker
 
 import (
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -28,10 +29,6 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 409, "只有已确认停止的失败或取消操作能够重试")
 		return
 	}
-	if saved.Attempts >= 3 {
-		failJSON(w, 409, "此操作已达到三次执行上限，需要重新预览并明确新意图")
-		return
-	}
 	base := filepath.Join(s.config.DataDir, "staging")
 	target := filepath.Join(base, saved.Operation.ID)
 	absolute, err := filepath.Abs(target)
@@ -41,6 +38,10 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, err = os.Lstat(filepath.Join(s.config.DataDir, "complete", saved.Operation.ID)); !os.IsNotExist(err) {
 		failJSON(w, 409, "操作存在发布目录，必须先核对结果")
+		return
+	}
+	if saved.Attempts >= 3 && !s.canRetryJMComicCatalogue(saved, absolute) {
+		failJSON(w, 409, "此操作已达到三次执行上限，需要重新预览并明确新意图")
 		return
 	}
 	if info, e := os.Lstat(target); e == nil {
@@ -73,6 +74,38 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.ops[saved.Operation.ID] = saved
+	if saved.Attempts == 4 {
+		s.logger.Info("旧版漫画目录失败任务已使用一次恢复重试", "operation", saved.Operation.ID)
+	}
 	s.logger.Info("资源获取任务已明确重试", "operation", saved.Operation.ID, "attempt", saved.Attempts)
 	writeJSON(w, 202, saved.Operation)
+}
+
+// canRetryJMComicCatalogue 允许旧版目录误判耗尽次数且未开始写入的原漫画任务额外重试一次。
+func (s *Service) canRetryJMComicCatalogue(saved savedOperation, target string) bool {
+	if saved.Attempts != 3 || saved.Request.Kind != "jmcomic" || saved.Operation.State != "failed" || saved.Operation.Message != jmcomicInvalidCatalogue || saved.Preview.JMComic == nil || saved.Operation.JMComicProgress != nil || len(saved.Operation.Files) != 0 || saved.Operation.Bytes != 0 {
+		return false
+	}
+	// 旧任务必须没有任何检查点及阶段产物；只读取一个目录项就足以拒绝复用该例外。
+	if _, err := os.Lstat(filepath.Join(s.config.DataDir, "private-state", "jmcomic", saved.Operation.ID)); !os.IsNotExist(err) {
+		return false
+	}
+	info, err := os.Lstat(target)
+	if os.IsNotExist(err) {
+		return true
+	}
+	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return false
+	}
+	canonical, err := filepath.EvalSymlinks(target)
+	if err != nil || !sameNativePath(target, canonical) {
+		return false
+	}
+	dir, err := os.Open(target)
+	if err != nil {
+		return false
+	}
+	defer dir.Close()
+	_, err = dir.Readdirnames(1)
+	return err == io.EOF
 }

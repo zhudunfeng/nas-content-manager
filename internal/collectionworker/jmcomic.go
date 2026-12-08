@@ -57,11 +57,14 @@ type jmcomicBridgeFailure struct {
 // jmcomicDiagnosticFallback 是桥接错误缺失、异常或不在白名单时的固定提示。
 const jmcomicDiagnosticFallback = "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"
 
+// jmcomicInvalidCatalogue 是桥接目录校验错误，也用于识别未写入数据的旧版失败记录。
+const jmcomicInvalidCatalogue = "漫画目录信息无效，请重新预览后重试"
+
 // safeJMComicBridgeDiagnostic 只接受与固定桥接器一致的错误文案白名单。
 func safeJMComicBridgeDiagnostic(message string) string {
 	switch message {
 	case "漫画请求参数无效，请重新预览后重试",
-		"漫画目录信息无效，请重新预览后重试",
+		jmcomicInvalidCatalogue,
 		"漫画下载超过已确认的页面或文件预算，请缩小选择后重试",
 		"漫画下载未完整，请检查来源或重新选择章节后重试",
 		"漫画来源连接超时，请稍后重试",

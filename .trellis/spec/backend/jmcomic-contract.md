@@ -102,6 +102,14 @@ The worker creates an authenticated loopback public-network proxy and explicitly
 sets it for upstream bootstrap, API and image traffic; inherited environment
 proxy exclusions cannot grant private-network access.
 
+The fixed synchronous API client treats a successful `/chapter` response with
+an empty `images` array as a transient node failure. It may call the original
+client up to four times for that chapter and records a failed response node only
+if it belongs to the original client's candidates. The same authenticated proxy,
+upstream transport and caller timeout apply. Persistent empty lists report the
+fixed source-response error. A nonempty directory still has to match all chapter
+and album counts; do not invent pages from the album total or retry a count mismatch.
+
 Album output retains `{albumId,title,pageCount,chapters:string[],files:int}` and
 adds `chapterDetails:[{id,title,pageCount}],selectedChapterIds`. Bridge `pageCount`
 remains the full-album total for legacy identity; public metadata uses the selected
@@ -137,6 +145,12 @@ publication. Partial success, extra non-images and identity drift cannot publish
   Preserve active-process, cancellation and recovery-required rules. Retaining
   staging requires consistent handling in both retry cleanup and acquire setup;
   other source kinds keep their original empty-directory behavior.
+- `POST /v1/operations/{id}/retry` allows one extra explicit recovery after
+  the standard three attempts for JMComic only: the operation must be failed
+  with the old fixed directory error, have a frozen catalogue, and have no
+  progress, output files, bytes, published directory, checkpoint directory or
+  staging entries. The fourth attempt keeps the original request and preview
+  and passes normal acquisition checks. A fifth attempt is never allowed.
 - Checkpoints bind immutable request, album/chapter/page identity and fixed paths,
   size and SHA256. Before reuse, verify current metadata and reopen ordinary
   raster files with original path/link/root checks. Existence alone is not trust.
@@ -169,6 +183,8 @@ renders the durable message and requires no JMComic-specific error surface.
 | Worker search concurrency exhausted | 429 |
 | Plugin disabled or dependency unavailable | 503, other worker capabilities remain available |
 | Failed/malformed upstream response | 502, never a successful empty result |
+| Upstream chapter repeatedly returns an empty image list | Fixed source-response diagnostic; no preview or acquisition from the empty list |
+| Three failed attempts with the old catalogue diagnostic and no output or checkpoints | One explicit retry of the original JMComic operation; reject a fifth attempt or any unsafe staging |
 | Unsafe/malformed JMComic bridge error envelope, repeated `error`, or `error`/`Error` aliases | Fixed safe diagnostic; no raw content in logs, task state or events |
 | Partial pages, corrupt/non-image output, changed identity, exceeded budget | Failed operation, no published/imported item |
 | Over-budget catalogue | Read-only preview; task/operation creation 422; acquisition rejected |
@@ -203,6 +219,8 @@ renders the durable message and requires no JMComic-specific error surface.
 - `scripts/verify_jmcomic_bridge.py`: exercise the embedded bridge with the installed pinned upstream package and
   controlled offline transport: real search entities, downloader hooks, image
   conversion, partial failure, budgets and fixed path ordering. Assert fixed
+  chapter-node failover for transient empty arrays, bounded exhaustion and
+  rejection of a nonempty count mismatch without further node retries. Assert fixed
   exception categories using actual dependency exception types, a single safe
   error JSON response, and no raw exception content on stdout/stderr. Record precisely
   where transport is substituted. Probe/import alone is insufficient.

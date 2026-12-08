@@ -118,6 +118,8 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
         body = json.dumps({"code": 200, "data": data})
         if MODE == "playback-redirect":
             status, headers["Location"] = 302, "https://media.example.com/forbidden-playback-redirect"
+    elif MODE in {"jable-cdn-browser", "jable-cdn-refused"} and parsed.hostname == "media.example.com" and (not kwargs.get("content_callback") or MODE == "jable-cdn-refused"):
+        status, body = 403, "forbidden"
     elif parsed.hostname in {"media.example.com", "variant.example.com"}:
         if "master" in parsed.path:
             variant = 'https://variant.example.com/media.m3u8' if parsed.path.startswith('/hg-') else 'media.m3u8'
@@ -459,6 +461,25 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
         namespace["resolve"]({"site": "jable", "videoId": "test-123", "uavOptions": options}, modules)
         assert all(urlsplit(call["url"]).hostname != "jable.tv" for call in CALLS)
         counts["mirror"] += 2
+
+        options = {"accessMode": "authenticated", "mirror": "fs1.app", "auth": [session_entry]}
+        MODE = "jable-cdn-browser"
+        install("jable", options)
+        result = namespace["resolve"]({"site": "jable", "videoId": "test-123", "uavOptions": options}, modules)
+        assert "#EXT-X-ENDLIST" in result["manifest"] and set(result["headers"]) == {"Referer"}
+        calls = [call for call in CALLS if urlsplit(call["url"]).hostname == "media.example.com"]
+        assert len(calls) == 2 and all(call["headers"].get("Referer") == "https://fs1.app/videos/test-123/" and "PRIVATE-FIXTURE" not in str(call["headers"]) + str(call["sessionHeaders"]) for call in calls)
+        MODE = "jable-cdn-refused"
+        install("jable", options)
+        try:
+            namespace["resolve"]({"site": "jable", "videoId": "test-123", "uavOptions": options}, modules)
+            raise AssertionError("Jable CDN 拒绝访问时不应返回成功预览")
+        except ValueError as error:
+            diagnostic = namespace["safe_bridge_error"](error)
+            assert "HTTP 403" in diagnostic and "media.example.com" not in diagnostic
+        counts["jableCDN"] = 2
+        MODE = "normal"
+
         options = {"accessMode": "authenticated", "auth": [{**session_entry, "host": "www.hanime1.me"}]}
         install("hanime1", options)
         namespace["resolve"]({"site": "hanime1", "videoId": "123", "uavOptions": options}, modules)

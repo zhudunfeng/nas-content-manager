@@ -26,6 +26,7 @@ PROXIES: list[dict[str, str]] = []  # 实际客户端获得的代理配置。
 NETWORK_CALLS: list[str] = []  # 任何意外真实传输尝试均记录并失败。
 IMAGE_CALLS: list[str] = []  # 真实下载器每次取得离线图片传输响应的记录。
 SEARCH_CALLS: list[str] = []  # 真实API客户端实际生成的查询，用于断言筛选透传。
+CHAPTER_NODES: list[str] = []  # 空章节场景中按顺序访问的离线候选节点。
 
 
 def deny_network(*args: Any, **kwargs: Any) -> Any:
@@ -49,6 +50,13 @@ def get_album(self: Any, value: str) -> jm.JmAlbumDetail:
 def get_photo(self: Any, value: str, *args: Any, **kwargs: Any) -> jm.JmPhotoDetail:
     """返回实际章节实体，让真实 check_photo 补全页数组与图片编号。"""
     assert value in ("101", "102")
+    if value == "101" and MODE in ("empty-on-first-node", "empty-on-all-nodes", "wrong-nonempty-count"):
+        # 用真实固定依赖的章节解析构造实体，只替换 API 返回内容。
+        payload: dict[str, Any] = self.req_api(f"/chapter?id={value}").res_data
+        photo: jm.JmPhotoDetail = jm.JmApiAdaptTool.parse_entity(payload, jm.JmPhotoDetail)
+        photo.scramble_id = "0"  # 代替独立的上游解码参数请求。
+        photo.data_original_domain = "fixture.invalid"
+        return photo
     return jm.JmPhotoDetail(value, "../unsafe", "100", "10" if value == "101" else "20", scramble_id="1" if MODE == "metadata-drift" else "0",
                             page_arr=["00001.png", "00002.gif" if value == "101" else "00002.png"],
                             data_original_domain="fixture.invalid")
@@ -65,7 +73,16 @@ def image_response(self: Any, url: str) -> jm.JmImageResp:
 
 
 def api_response(self: Any, url: str, *args: Any, **kwargs: Any) -> Any:
-    """只替换搜索 API 的传输结果，保留真实搜索分页和数字重定向处理。"""
+    """替换搜索和章节 API 的离线响应，保留真实搜索解析与章节节点选择。"""
+    if url == "/chapter?id=101":
+        node: str = self._pick_domain(self.domain_list)
+        CHAPTER_NODES.append(node)
+        if MODE == "empty-on-all-nodes" or MODE == "empty-on-first-node" and node == "fixture.invalid":
+            images: list[str] = []
+        else:
+            images = ["00001.png"] if MODE == "wrong-nonempty-count" else ["00001.png", "00002.gif"]
+        return SimpleNamespace(encoded_data="fixture", res_data={"name": "../unsafe", "series_id": "100", "tags": "", "id": "101", "images": images, "series": []},
+                               resp=SimpleNamespace(request=SimpleNamespace(url=f"https://{node}{url}")))
     if url == "/setting":
         return SimpleNamespace(model_data=jm.AdvancedDict({"jm3_version": jm.JmMagicConstants.APP_VERSION}),
                                resp=SimpleNamespace(cookies={"fixture": "offline"}))
@@ -91,7 +108,7 @@ def capture_client(self: Any, *args: Any, **kwargs: Any) -> Any:
 
 def fixed_domains(self: Any, client_key: str) -> list[str]:
     """省略公网域名发现，确保此脚本不联系真实来源。"""
-    return ["fixture.invalid"]
+    return ["fixture.invalid", "backup.invalid"]
 
 
 def count_decode(cls: Any, count: int, picture: Any, name: str) -> None:
@@ -211,6 +228,27 @@ def main() -> None:
     preview: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "album")
     assert preview["chapters"] == ["101", "102"] and preview["pageCount"] == 4
     assert [chapter["pageCount"] for chapter in preview["chapterDetails"]] == [2, 2]
+    # 空节点不产生错误预览，也不能跳过校验；切换后下载仍须完整通过。
+    MODE = "empty-on-first-node"
+    CHAPTER_NODES.clear()
+    recovered: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "album-failover")
+    assert recovered == preview and CHAPTER_NODES == ["fixture.invalid", "backup.invalid"]
+    CHAPTER_NODES.clear()
+    recovered_download: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "download-failover")
+    assert recovered_download["files"] == 4 and CHAPTER_NODES == ["fixture.invalid", "backup.invalid"]
+    MODE = "empty-on-all-nodes"
+    CHAPTER_NODES.clear()
+    try:
+        action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "incomplete-upstream-chapter")
+        raise AssertionError("empty upstream chapter was accepted")
+    except ValueError as error:
+        assert namespace["safe_error"](error) == "漫画来源响应无法解析，请稍后重试"
+    assert CHAPTER_NODES == ["fixture.invalid", "backup.invalid", "fixture.invalid", "backup.invalid"]
+    MODE = "wrong-nonempty-count"
+    CHAPTER_NODES.clear()
+    expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "wrong-nonempty-pages"))
+    assert CHAPTER_NODES == ["fixture.invalid"]
+    MODE = "normal"
     selected: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "chapterIds": ["102"], "maxBytes": 1048576, "maxFiles": 2, "proxy": proxy}, "selected")
     assert selected["files"] == 2 and selected["selectedChapterIds"] == ["102"]
     assert sorted(path.relative_to(Path.cwd()).as_posix() for path in Path.cwd().rglob("*.*")) == ["00002/00001.jpg", "00002/00002.jpg"]
@@ -336,7 +374,7 @@ def main() -> None:
     verify_atomic_replacement(namespace)
     report: dict[str, Any] = {"dependency": "jmcomic==2.7.12", "realDownloader": True, "isolatedSubprocessProbe": True,
         "realClientConstruction": True, "networkOverridden": ["domain discovery", "album/photo metadata", "search response", "image response"],
-        "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search pagination and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
+        "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search pagination and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "empty chapter failover, exhausted retry and nonempty mismatch", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
     (BASE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     print("真实桥接离线核验通过，证据：" + str(BASE / "report.json"))

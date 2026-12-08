@@ -1,0 +1,5 @@
+{"file": ".claude/commands/trellis/finish-work.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Codex 的代码质量检查流程"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "UAV 预览、媒体与权限边界"}
+{"file": ".trellis/spec/backend/uav-access-contract.md", "reason": "UAV 预览、媒体与权限边界"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "UAV 预览、媒体与权限边界"}

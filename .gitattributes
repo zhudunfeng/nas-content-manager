@@ -3,3 +3,5 @@
 /internal/uavbootstrap/assets/*.zip -text
 /internal/jmcomicbootstrap/assets/*.json text eol=lf
 /internal/jmcomicbootstrap/assets/*.zip -text
+# Instabox 维护脚本在 Linux 执行，Windows 检出也保留 LF。
+/scripts/prune-instabox-images.sh text eol=lf

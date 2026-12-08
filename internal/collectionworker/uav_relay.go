@@ -16,12 +16,16 @@ import (
 // uavRelayResource 只将一次已解析的固定HLS资源映射到不可猜测路径。
 type uavRelayResource struct {
 	URL      string            // 原始资源地址，不暴露给下载进程。
+	Site     string            // 已校验的固定站点，仅用于受信传输策略。
 	Headers  map[string]string // 固定Referer和Origin，不包含CDN访问值。
 	CDN      *uavCDN           // 原始CDN作用域，仅在每跳匹配后注入。
 	Context  context.Context   // 所属操作生命周期，取消立即撤销网络访问。
 	MaxBytes int64             // 单响应上限，实际暂存另有总预算监测。
 	Key      bool              // 普通AES-128密钥必须完整且恰为16字节。
 }
+
+// uavJableMediaAgent 是 Jable 媒体中继的固定浏览器标识，不使用管理员保存的 User-Agent。
+const uavJableMediaAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 // uavManifestURI 仅识别受上游m3u8解析验证过的双引号URI属性。
 var uavManifestURI = regexp.MustCompile(`URI="([^"\r\n]*)"`)
@@ -89,6 +93,10 @@ func uavMediaHeaders(resource uavRelayResource, target *url.URL) http.Header {
 		headers.Set(key, value)
 	}
 	headers.Set("User-Agent", "NAS-Collection-UAV/1")
+	if resource.Site == "jable" {
+		// 清单可用后，分片和密钥仍经同一公网校验，并用固定兼容标识访问 Jable CDN。
+		headers.Set("User-Agent", uavJableMediaAgent)
+	}
 	if resource.CDN == nil {
 		return headers
 	}
@@ -144,7 +152,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 			return ""
 		}
 		resourcePath := scope + strconv.Itoa(len(routes))
-		routes[resourcePath] = uavRelayResource{URL: target.String(), Headers: media.Headers, CDN: media.CDN, Context: ctx, MaxBytes: maxBytes, Key: key}
+		routes[resourcePath] = uavRelayResource{URL: target.String(), Site: media.Site, Headers: media.Headers, CDN: media.CDN, Context: ctx, MaxBytes: maxBytes, Key: key}
 		relayURL := "http://uav-media.invalid" + resourcePath
 		seen[target.String()] = relayURL
 		return relayURL

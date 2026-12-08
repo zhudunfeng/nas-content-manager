@@ -22,6 +22,7 @@ import warnings
 VERSION: str = "2.7.12"  # 唯一通过固定适配协议核验的上游版本。
 MAX_FILES: int = 10000  # 执行端允许的绝对图片数上限。
 MAX_PIXELS: int = 40000000  # 单张图片的最大像素数，限制异常解码开销。
+CHAPTER_ATTEMPTS: int = 4  # 章节接口返回空图片列表时，最多调用原客户端四次。
 ATOMIC_RETRIES: int = 20  # Windows短暂只读句柄竞争时的原子替换重试次数。
 ATOMIC_RETRY_SECONDS: float = 0.01  # 每次原子替换竞争等待10毫秒，最多等待200毫秒。
 ALBUM_ID: re.Pattern[str] = re.compile(r"[1-9][0-9]{0,11}\Z")  # 严格正整数编号。
@@ -134,6 +135,30 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("invalid probe")
         return {"version": VERSION, "protocolVersion": 1}
 
+    class FixedApiClient(jmcomic.JmApiClient):
+        """沿用固定 API 客户端，在真实章节返回空目录时有限切换节点。"""
+
+        def req_api(self, url: str, get: bool = True, require_success: bool = True, **kwargs: Any) -> jmcomic.JmApiResp:
+            """仅重试成功响应中的空章节，不重试或掩盖不匹配的非空目录。"""
+            if urlsplit(url).path != self.API_CHAPTER or not get or not require_success:
+                return super().req_api(url, get, require_success, **kwargs)
+            for attempt in range(CHAPTER_ATTEMPTS):
+                response: jmcomic.JmApiResp = super().req_api(url, get, require_success, **kwargs)
+                if not response.encoded_data:
+                    return response  # 保留上游的缺失章节诊断。
+                payload: Any = response.res_data
+                images: object = payload.get("images") if isinstance(payload, dict) else None
+                if images != []:
+                    return response
+                # 只对上游既有候选记一次失败，让下次请求沿用原客户端的节点选择与受控代理。
+                if attempt + 1 < CHAPTER_ATTEMPTS:
+                    node: str = urlsplit(response.resp.request.url).netloc
+                    if node in self.domain_list:
+                        self._record_domain_failure(node)
+            raise ValueError("empty chapter pages")
+
+    # 仅替换此独立桥接进程内固定 api 实现，保留上游类型、认证和域名发现行为。
+    jmcomic.JmModuleConfig.register_client(FixedApiClient)
     proxy: str = proxy_address(request.get("proxy"))
     # 初始化域名发现与实际 API、图床请求都显式绑定同一受控代理。
     proxies: dict[str, str] = {"http": proxy, "https": proxy}
@@ -448,6 +473,8 @@ def safe_error(error: BaseException) -> str:
         return "漫画下载超过已确认的页面或文件预算，请缩小选择后重试"
     if reason in {"incomplete download", "incomplete checkpoint request"}:
         return "漫画下载未完整，请检查来源或重新选择章节后重试"
+    if reason == "empty chapter pages":
+        return "漫画来源响应无法解析，请稍后重试"
     if reason in {"invalid album", "invalid number", "invalid chapters", "invalid selection", "inconsistent chapter pages", "invalid expected pages", "album alias forbidden", "checkpoint identity drift", "unexpected checkpoint page", "unselected image", "duplicate chapter", "duplicate expected page", "duplicate image", "duplicate completion"}:
         return "漫画目录信息无效，请重新预览后重试"
     if reason == "invalid proxy":
