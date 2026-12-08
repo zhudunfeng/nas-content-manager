@@ -416,15 +416,20 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 	ctx, cancelCause := context.WithCancelCause(deadlineCtx)
 	defer cancelCause(nil)
 	spaceBudget := input.MaxBytes
-	if input.Kind == "jmcomic" {
-		// 漫画预览只有页数，没有总字节；上限不是实际用量，运行中继续检查硬预算与保留余量。
+	if input.Kind == "jmcomic" || input.Kind == "uav" {
+		// 漫画和视频预览都没有可信总字节；上限不是实际用量，运行中继续检查硬预算与保留余量。
 		spaceBudget = 0
 	}
 	if err := s.reserveSpace(spaceBudget); err != nil {
 		return nil, err
 	}
-	if input.Kind == "jmcomic" {
-		s.logger.Info("漫画下载按实际写入检查磁盘余量", "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.config.MinFreeMB)
+	if input.Kind == "jmcomic" || input.Kind == "uav" {
+		// 记录未知总大小适配器采用实际写入门禁，便于定位卷空间误判。
+		message := "漫画下载按实际写入检查磁盘余量"
+		if input.Kind == "uav" {
+			message = "UAV视频下载按实际写入检查磁盘余量"
+		}
+		s.logger.Info(message, "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.config.MinFreeMB)
 	}
 	target := filepath.Join(s.config.DataDir, "staging", input.ID)
 	if err := os.Mkdir(target, 0700); err != nil {

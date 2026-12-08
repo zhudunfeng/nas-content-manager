@@ -1,0 +1,4 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "UAV acquisition, fallback and publication rules"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "UAV worker acquisition and disk budget contract"}

@@ -228,6 +228,10 @@ class UAVHarness(CollectionHarness):
             'NAS_COLLECTION_WORKER_UAV_ENABLED': 'true',  # 显式开启本次固定视频样例。
             'NAS_COLLECTION_WORKER_UAV_PYTHON': str(self.fixture_binary),  # 受信协议替身，不执行Python或联网。
         })
+        # 用远超隔离卷余量的硬上限复现生产条件，确认小视频不被未知总大小预留拒绝。
+        uav_budget: str = str(1 << 40)  # 1 TiB 仅作为单任务硬上限，不代表样例实际写入量。
+        self.worker_env['NAS_COLLECTION_WORKER_MAX_BYTES'] = uav_budget
+        self.env['NAS_COLLECTION_MAX_BYTES'] = uav_budget
         self.credentials: dict[str, str] = {'username': 'uav-verify', 'password': generate_password()}  # 仅保存到本次私有文件供浏览器登录。
 
     def initialize(self) -> dict[str, Any]:
@@ -369,6 +373,7 @@ class UAVHarness(CollectionHarness):
         client.check(client.request('/api/collection/tasks', 'POST', dict(accepted, requestId=str(uuid.uuid4())))[0] == 409, '同一视频的新请求明确冲突')
         imported = self.wait_collection(task['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
         self.verify_video(imported)
+        client.check(imported['importState'] == 'imported', '视频实际体积小于硬上限时不因暂存卷低于上限而误判空间不足')
         client.check(self.download_count('1001') == 1, '重复提交只启动一次下载器')
         client.check(bool(client.json('/api/collection/tasks/' + task['id'] + '/events')['events']), 'UAV沿用原任务中文持久事件流')
         huangguo_task, _ = self.create(source, 'huangguo-42-ep-1', 'huangguo')

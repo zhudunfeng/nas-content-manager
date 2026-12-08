@@ -113,6 +113,8 @@ worker可用`go build ./cmd/nas-collection-worker`单独构建。使用固定路
 | `NAS_COLLECTION_WORKER_MAX_FILES` | `1000`；执行端单任务文件上限 |
 | `NAS_COLLECTION_WORKER_MAX_CONCURRENT` | `2`；执行并发数，允许1–4 |
 
+漫画和 UAV 视频在预览阶段没有可信的总字节数，因此不会把 `NAS_COLLECTION_WORKER_MAX_BYTES` 当作一次性磁盘预留量；执行端只先检查 `NAS_COLLECTION_WORKER_MIN_FREE_MB`，再在写入过程中持续检查实际字节、文件数和剩余空间。`NAS_COLLECTION_WORKER_MAX_BYTES` 仍是不可突破的硬上限，SupJav 自动换线路也沿用这套门禁。
+
 授权来源文件示例；下面路径须根据真实部署修改，配置每一项含义如下：`id`为公开安全编号，`kind`为local/remote，`name`为显示名称，`path`为只在执行端保留的授权根。
 
 ```json

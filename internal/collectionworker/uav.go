@@ -423,7 +423,8 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if cleanErr := cleanUAVCandidate(target); cleanErr != nil {
 			return cleanErr
 		}
-		if reserveErr := s.reserveSpace(input.MaxBytes); reserveErr != nil {
+		// 视频清单只提供有限媒体而没有可信总字节，换线路前继续只要求最低保留空间。
+		if reserveErr := s.reserveSpace(0); reserveErr != nil {
 			return reserveErr
 		}
 		s.logger.Warn("SupJav播放线路未通过获取校验，正在尝试下一线路", "operation", input.ID, "sourceIndex", media.SourceIndex)

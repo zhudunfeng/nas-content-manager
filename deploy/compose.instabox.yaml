@@ -30,7 +30,7 @@ services:
   # 独立采集执行端内置网页获取、漫画和视频插件依赖。
   nas-collection-worker:
     # 与本次部署主应用配套的采集执行端镜像。
-    image: nas-collection-worker:instabox-20261208-jmcomic-space
+    image: nas-collection-worker:instabox-20261208-uav-space-fix
     volumes:
       # 状态、暂存和完成产物集中持久化，只有执行端可写。
       - /data/home/software/nas/collection/data:/collection
