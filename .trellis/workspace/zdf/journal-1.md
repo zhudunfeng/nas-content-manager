@@ -605,3 +605,34 @@ UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试�
 ### Next Steps
 
 - 用户审阅提交后再归档；目标部署后需验证真实来源搜索、多选下载、名称及阅读。
+
+
+## Session 16: UAV搜索结果多选下载入库
+
+**Date**: 2026-12-09
+**Task**: UAV搜索结果多选下载入库
+**Branch**: `auto`
+
+### Summary
+
+UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body、部分失败恢复和来源变更隔离。86项浏览器、12项实际入库协议及47项独立Vue状态断言通过，类型和生产构建通过；详见.trellis/tasks/12-09-uav-batch-download/summary.md与verification.md。Windows离线协议样例，未验证实时站点或NAS；任务review，未提交、部署或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

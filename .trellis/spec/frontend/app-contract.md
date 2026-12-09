@@ -113,6 +113,25 @@ download/publish/import states, abort/poll lifecycle and optional-worker fallbac
 Test real application flows separately from intercepted UI-only failure/expiry
 responses, at 375/768/1024/1440 widths in both themes.
 
+### UAV search batches
+
+`CollectionUAVDialog` uses the same `collectionBatchLimit` (10) for in-memory
+cross-page search selection. Keep canonical episode/video IDs under one source,
+site and option set; titles in the selection are display summaries, while accepted
+preview/task titles remain authoritative. Preserve same-query refresh/pagination,
+clear unsubmitted selections on query/source/site/mode/access/mirror/route/quality
+changes, and never silently truncate a select-page action that exceeds the limit.
+
+Preview selected videos sequentially without creating tasks, then explicitly
+confirm one shared video target and submit each row through the existing APIs.
+Keep the dialog open on `created`; only `open-task` navigates to durable details.
+Each row freezes its complete request and UUID before sending; accepted rows never
+resubmit, uncertain rows retry the same body even after expiry, and explicit 409
+duplicates only read the original task. Source refresh must reject late preview
+success/error and stop obsolete loops while retaining frozen rows and their
+results; invalidate only the remaining unsent previews. Preserve single-video
+search and URL entry, existing session guards, exact options and native modal.
+
 ## 4. Validation & Error Matrix
 
 Collection adds overview/sources/subscriptions/candidates/tasks without adding a sixth mobile navigation entry. Keep query failures independent from successful empty data. Show actual worker/tool readiness; registration roots and worker copy roots are distinct. RSS secrets are write-only. Automatic subscriptions require explicit authorization and complete deterministic rules. Web batches contain at most ten independent sequential previews/submissions; retain each accepted task and retry only failed entries with their original immutable plan and UUID. Never accept tool arguments or cookies in the UI.
@@ -131,6 +150,10 @@ Collection acquisition and import states remain separate; only server item IDs e
 | Obsolete aborted request | Ignore its error, do not overwrite current data |
 | JMComic empty search selection / full 10-album selection | Disable preview when empty; at the cap still allow deselecting existing entries |
 | JMComic source revision/availability changes during preview | Clear selection and unsubmitted preview; ignore late success/error and stop obsolete preview loops; preserve frozen task input |
+| UAV empty selection / 10-video cap / page exceeds remaining slots | Disable empty preview and additional selections; keep deselection available; reject whole-page selection without silently truncating |
+| UAV row preview fails or expires before its first submission | Keep other rows usable; require a fresh preview only for that unsent row |
+| UAV batch response is lost after server acceptance | Retain the complete `CollectionTaskInput` and UUID; retry only uncertain rows, including after preview expiry |
+| UAV duplicate returns explicit 409 `existingTaskId`, but reading that task fails | Retain the original task ID and offer read retry; never POST the unaccepted new plan again |
 | Wrong current password on account mutation | Keep the actual login on HTTP400, show its field error and clear all temporary password inputs after the request |
 | Account credential conflict409 | Clear secrets and refresh only read state; do not automatically repeat a sensitive write |
 | Account reauthentication429 | Show bounded `Retry-After` seconds when present; no automatic retry or persistent secret timer |
@@ -151,6 +174,7 @@ Collection acquisition and import states remain separate; only server item IDs e
 - Comic base: a 605-page book uses groups 0..299, 300..599 and 600..604. Changing size to250 at page604 retains page604 and displays group500..604. Bad: derive the next group from visible page299 plus300, accept fractional size2.5, or let lazy layout move an explicit page299 jump to page297.
 - Base: browse/search/filter/favorite/tag in either theme at all target widths without horizontal overflow.
 - JMComic base: select one result on each of two pages, preview the same two IDs, confirm once and observe two durable tasks/imported comics. Bad: pagination clears selection, a source refresh revives an obsolete preview, or a lost submit response causes a new UUID.
+- UAV base: select two canonical video IDs across pages, preview each under the same options, confirm once and observe two tasks/imported videos whose titles equal the accepted previews. Good: one failed preview leaves the other actionable. Bad: treating Huangguo episodes as one series or using a search-summary title as the import title.
 - Development proxy base: same-origin POST/PUT/PATCH/DELETE to an intentionally absent `/api/...` route returns the backend's 404, proving the request passed source validation without changing real data. Bad: replacing Origin with a foreign origin or setting Sec-Fetch-Site=cross-site still returns 403.
 - Password cases: `Aa1!abcdef` meets the 10-byte minimum; `Aa1!中文` fails even though it is 10 UTF-8 bytes and contains all classes; an existing weak or Chinese password must reach `/api/login` without a setup-policy error.
 - Reveal base: password and confirmation remain independent, repeated mouse/Enter/Space toggles preserve the original string, and clearing/reopening returns to `type=password`. Disabled API credentials have a disabled toggle; no reveal action creates a network mutation.
@@ -165,6 +189,7 @@ Collection acquisition and import states remain separate; only server item IDs e
 - Proxy configuration changes require real Vite-to-Go HTTP checks for same-origin mutations, foreign-Origin rejection, same-host/different-port rejection, cross-site fetch rejection, API reads and healthz. Use intentionally absent API routes on existing user instances to avoid data mutations; an isolated Vite/upstream fixture must additionally assert unchanged Host, Origin, Sec-Fetch-Site, cookie and body for both proxy prefixes. Keep generated fixtures under `.runtime/verify/`, stop only owned processes and remove temporary test sources after recording results.
 - Collection browser coverage includes real source create/edit, local preview→task→actual imported item, RSS candidate→original BT detail, empty/error/partial states, fixed request retries, four widths and both themes, modal focus/Escape and five mobile bottom entries. Controlled route responses test presentation only and must not be reported as real webpage acquisition.
 - JMComic search-selection checks cover cross-page retention/removal, same-condition refresh, condition/source invalidation, empty/10-item limits, whole-page overflow, keyboard labels and preview-only admission. Confirm two real independent tasks/imported comics with canonical titles and readable images; drop an actual accepted response and assert same-body/UUID retry with exactly one download per album. Delay preview success/error across a real source revision refresh and assert stale metadata/error suppression and stopped obsolete batch loops. Keep manual IDs and chapter selection regressions.
+- UAV search-batch checks use `scripts/verify_uav_search_batch.py`: cover the same bounded selection and source-race matrix, partial previews, per-row duplicate read recovery, shared access/mirror/route/quality options and unmount cleanup. Confirm two actual independent tasks, exact imported titles, authenticated Range and playback; lose an accepted response and verify one download per ID after an expired-preview retry. Retain single-video, five-site and compatibility-URL regressions; label upstream protocol and controlled UI fixtures separately.
 - Collection dialogs retain body padding matching the existing library form (26px desktop,18px mobile). An overflow assertion alone does not catch edge-flush fields or buttons; inspect actual screenshots after modal layout changes.
 - External browser coverage includes all six MoviePilot workflows, three-step connection, four-service capability differences, stable UUID recovery, stale revision/plan invalidation, offline recovery and single-modal focus/Escape. Test 375/768/1024/1440 in both themes. Distinguish route-intercepted presentation fixtures from real application→adapter→local protocol fixture evidence; neither proves a real user instance.
 - Password rules use the same boundary/category matrix as Go, including all ASCII punctuation and invalid Chinese/supplementary Han/fullwidth/whitespace/control/emoji additions, especially trailing LF and CRLF. Browser checks must show weak and Chinese setup blocked without a POST, valid ASCII setup returning201, logout/login preserving input, no setup hint on login, accessible hint association and no hint overflow at all target widths/themes.
@@ -182,6 +207,11 @@ Collection acquisition and import states remain separate; only server item IDs e
 Record executed evidence and remaining device limitations in `docs/verification.md`. Browser checks are not a substitute for real NAS throughput measurements.
 
 ## 7. Wrong vs Correct
+
+UAV batches: wrong — emit `open-task` for the first accepted row, recreate an
+uncertain row's input, or POST again after an explicit duplicate. Correct — emit
+`created` to refresh the list while keeping the batch mounted, retry the same
+frozen `CollectionTaskInput`, and only GET the returned `existingTaskId`.
 
 JMComic selection: wrong — call `invalidateSearch()` on every page change, or
 refresh an unknown task's preview/UUID after its response is lost. Correct —
