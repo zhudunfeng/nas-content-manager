@@ -270,6 +270,7 @@ func (a *App) routes() http.Handler {
 	a.capabilityRoutes(mux)
 	a.automationRoutes(mux)
 	a.recycleRoutes(mux)
+	a.mediaAlbumRoutes(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, http.StatusNotFound, "接口不存在") })
 	mux.HandleFunc("/", a.static)
 	return a.security(mux)

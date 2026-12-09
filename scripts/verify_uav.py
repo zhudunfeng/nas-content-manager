@@ -465,7 +465,7 @@ class UAVHarness(CollectionHarness):
         local_root = next(item['id'] for item in caps['roots'] if Path(item['path']).resolve() == (self.root / 'media').resolve())
         original = self.collect(self.source('local', '原本地收集兼容样例', rootId=local_root, path='music'))
         with sqlite3.connect(self.root / 'data/library.db') as database:
-            client.check(database.execute('PRAGMA user_version').fetchone()[0] == 9 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'UAV保持schema 9且数据库完整')
+            client.check(database.execute('PRAGMA user_version').fetchone()[0] == 10 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'UAV保持schema 10且数据库完整')
         self.stop()
         self.legacy_title(imported)
         self.legacy_title(long_imported)

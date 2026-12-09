@@ -12,7 +12,7 @@ Applies to physical content removal, recycle settings, schema9, scan/media gates
 - `POST /api/recycle-bin/clear` with `{confirm:true}` → `{removed:number,failed:number}` attempts the initial record range across all pages.
 - `GET /api/recycle-bin/settings` and `PUT /api/recycle-bin/settings` use `{retentionDays:number,revision:number}`.
 - `(*App).recycleMove(ctx context.Context, actor int64, itemID int64) error`, `recycleRestore(ctx context.Context, actor int64, id int64) error` and `recycleSweep(ctx context.Context, all bool) (int,int,error)` own filesystem transitions.
-- `schemaV9` adds STRICT `recycle_entries` and singleton STRICT `recycle_settings`. Current head is9; offline account maintenance explicitly supports5/6/7/8/9 and checks the recycle structure at9.
+- `schemaV9` adds STRICT `recycle_entries` and singleton STRICT `recycle_settings`. Current head is10; offline account maintenance explicitly supports5/6/7/8/9/10 and checks the recycle structure at9/10 plus album structure at10.
 
 ## 3. Contracts
 
@@ -24,7 +24,7 @@ Applies to physical content removal, recycle settings, schema9, scan/media gates
 - Reject symlinks/reparse points, mount points, nonlocal paths, changed parent/bin/payload identity, protected data/backup/download/collection roots, and overlapping libraries/items. Ordinary files require recorded identity/size/mtime. Flat comic directories contain1..10000 direct supported image files only, with no links/subdirectories/unknown files. Persist each page's name/identity/size/mtime in `manifest`; restore requires the full set, partial purge retry permits only missing original pages and rejects added/replaced/modified pages.
 - Never recursively delete a recycled directory. Delete validated direct pages and then remove the empty directory. Retain failed records and log Chinese diagnostics. Unknown or disconnected storage is a failure, never an inferred successful purge. No background real-NAS acceptance is implied by local fixtures.
 - Base Compose and Instabox overlay use `MEDIA_ACCESS_MODE=ro` by default; explicit `rw` enables ordinary `/media` moves if host permissions allow. This OS mount prerequisite is separate from frontend retention settings. Managed download/collection mounts retain their existing protection.
-- Schema9 snapshot validation checks23 real core tables, exact nonhidden columns and STRICT status for both recycle tables, plus the valid singleton. Historical DDL remains frozen; future-version refusal fixtures use10. A database-only snapshot cannot restore moved or purged media.
+- Current schema10 snapshot validation checks25 real core tables, exact nonhidden columns and STRICT status for both recycle tables, plus the valid singleton and exact album structure. Historical DDL remains frozen; future-version refusal fixtures use11. Album membership survives recycling/restoration, is hidden while recycled and cascades only on permanent item removal. A database-only snapshot cannot restore moved or purged media.
 
 ## 4. Validation & Error Matrix
 

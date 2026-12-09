@@ -73,6 +73,23 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 	userID := currentUser(r).ID
 	args := []any{userID, userID, userID}
 	conditions := []string{activeRecycleItem("i"), libraryAccessCondition("i.library_id")}
+	if values, exists := query["albumId"]; exists {
+		if len(values) != 1 {
+			fail(w, 400, "合集编号无效")
+			return
+		}
+		albumID, valid := mediaAlbumID(w, values[0], "合集")
+		if !valid {
+			return
+		}
+		if _, err := readMediaAlbum(r.Context(), a.db, userID, albumID); err != nil {
+			a.mediaAlbumError(w, err)
+			return
+		}
+		// 列表与计数共享本人合集关系条件，回收和实时库授权仍由原媒体条件统一过滤。
+		conditions = append(conditions, "EXISTS(SELECT 1 FROM media_album_items album_member JOIN media_albums album_owner ON album_owner.id=album_member.album_id WHERE album_member.item_id=i.id AND album_owner.id=? AND album_owner.user_id=? AND album_owner.type=i.type)")
+		args = append(args, albumID, userID)
+	}
 	if kind := query.Get("type"); kind != "" {
 		if !validType(kind) {
 			fail(w, 400, "内容类型无效")

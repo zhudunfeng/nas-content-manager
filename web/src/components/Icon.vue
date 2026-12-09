@@ -45,6 +45,10 @@ const paths: Record<string, string> = {
   user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-3a8 8 0 0 1 16 0v3',
   storage: 'M4 3h16v7H4z M4 14h16v7H4z M16 6h.01 M16 17h.01',
   collection: 'M3 4h7l2 3h9v14H3z M8 12h8 M12 8v8 m-3-3 3 3 3-3',
+  // 手动媒体合集使用叠放画框，区别于资源收集下载入口。
+  albums: 'M7 3h14v14 M3 7h14v14H3z M3 16l4-4 4 4 2-2 4 4 M7 10h.01',
+  // 合集改名操作使用本地编辑图标。
+  edit: 'm15 4 5 5 M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z',
   rss: 'M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M4 20h.01',
   external: 'M14 3h7v7 M21 3 11 13 M10 3H4v17h16v-6',
 }

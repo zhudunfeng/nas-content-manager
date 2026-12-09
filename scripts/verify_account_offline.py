@@ -605,7 +605,7 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
 
         # 每个畸形数据库均由一致副本单独改造，失败不能污染原账号或旁支夹具。
         invalid_sql: list[tuple[str, str]] = [
-            ('future', 'PRAGMA user_version=10'),
+            ('future', 'PRAGMA user_version=11'),
             ('missing-column', 'ALTER TABLE users DROP COLUMN auth_revision'),
             ('no-admin', 'DELETE FROM sessions; DELETE FROM users'),
             ('other-id', 'PRAGMA ignore_check_constraints=ON; DELETE FROM sessions; UPDATE users SET id=2'),

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api, ApiError, errorMessage, isAbort } from './api'
+import { isAlbumType } from './albums'
 import type { AttentionAction } from './automation'
 import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from './format'
 import { newPasswordHint, validNewPassword } from './password'
@@ -32,6 +33,9 @@ const RecycleSettings = defineAsyncComponent((): Promise<typeof import('./compon
 const AccountSecurity = defineAsyncComponent((): Promise<typeof import('./components/AccountSecurity.vue')> => import('./components/AccountSecurity.vue'))
 // 家庭账号管理仅为管理员设置页加载。
 const FamilySharing = defineAsyncComponent((): Promise<typeof import('./components/FamilySharing.vue')> => import('./components/FamilySharing.vue'))
+// 个人合集页面与详情选择器按需加载，普通媒体列表不提前读取合集。
+const MediaAlbums = defineAsyncComponent((): Promise<typeof import('./components/MediaAlbums.vue')> => import('./components/MediaAlbums.vue'))
+const ItemAlbumPicker = defineAsyncComponent((): Promise<typeof import('./components/ItemAlbumPicker.vue')> => import('./components/ItemAlbumPicker.vue'))
 /** 首次启动状态。 */
 interface Status { /** 是否需要创建管理员。 */ setupRequired: boolean; /** 当前会话。 */ user: User | null; /** 应用版本。 */ version: string }
 /** 导航项定义。 */
@@ -39,7 +43,7 @@ interface Navigation { /** 页面标识。 */ id: ViewName; /** 显示名称。 
 const primaryNav: Navigation[] = [{ id: 'home', label: '首页', icon: 'home' }, { id: 'video', label: '视频', icon: 'video' }, { id: 'music', label: '音乐', icon: 'music' }, { id: 'image', label: '图片', icon: 'image' }, { id: 'comic', label: '漫画', icon: 'comic' }, { id: 'novel', label: '小说', icon: 'novel' }]
 /** 手机底栏保留四个常用入口，其余通过原生对话框访问。 */
 const mobileNav: Navigation[] = primaryNav.filter((entry: Navigation): boolean => ['home', 'video', 'music', 'image'].includes(entry.id))
-const secondaryNav: Navigation[] = [{ id: 'favorites', label: '我的收藏', icon: 'heart' }, { id: 'libraries', label: '媒体库', icon: 'folder' }, { id: 'recycle-bin', label: '回收站', icon: 'trash' }, { id: 'collection', label: '资源收集', icon: 'collection' }, { id: 'downloads', label: '下载中心', icon: 'download' }, { id: 'attention', label: '需要处理', icon: 'warning' }, { id: 'auto-import', label: '自动入库', icon: 'folder' }, { id: 'capabilities', label: '能力设置', icon: 'settings' }, { id: 'jobs', label: '后台任务', icon: 'jobs' }]
+const secondaryNav: Navigation[] = [{ id: 'favorites', label: '我的收藏', icon: 'heart' }, { id: 'albums', label: '我的合集', icon: 'albums' }, { id: 'libraries', label: '媒体库', icon: 'folder' }, { id: 'recycle-bin', label: '回收站', icon: 'trash' }, { id: 'collection', label: '资源收集', icon: 'collection' }, { id: 'downloads', label: '下载中心', icon: 'download' }, { id: 'attention', label: '需要处理', icon: 'warning' }, { id: 'auto-import', label: '自动入库', icon: 'folder' }, { id: 'capabilities', label: '能力设置', icon: 'settings' }, { id: 'jobs', label: '后台任务', icon: 'jobs' }]
 const allNavigation: Navigation[] = [...primaryNav, ...secondaryNav, { id: 'settings', label: '设置', icon: 'settings' }]
 const status = ref<Status>({ setupRequired: false, user: null, version: '' })
 const starting = ref<boolean>(true)
@@ -74,6 +78,10 @@ const showLibraryDialog = ref<boolean>(false)
 const showMoreNavigation = ref<boolean>(false)
 const selected = ref<Item | null>(null)
 const reading = ref<Item | null>(null)
+/** 当前合集成员页，供图片阅读器维持原合集上下文。 */
+const albumImageItems = ref<Item[]>([])
+/** 当前账号内内容变更后刷新合集页面，不重置已打开的合集。 */
+const albumRefreshKey = ref<number>(0)
 const tagsText = ref<string>('')
 const tagsBusy = ref<boolean>(false)
 const detailError = ref<string>('')
@@ -101,17 +109,17 @@ const activeJobs = computed<Job[]>((): Job[] => jobs.value.filter((job: Job): bo
 const filteredLibraries = computed<Library[]>((): Library[] => libraries.value.filter((library: Library): boolean => !(view.value in typeLabels) || library.type === view.value))
 const pageTitle = computed<string>((): string => view.value === 'home' ? (debouncedSearch.value ? '搜索你的内容' : '欢迎回到栖库') : allNavigation.find((entry: Navigation): boolean => entry.id === view.value)?.label || '内容库')
 const pageDescription = computed<string>((): string => {
-  const descriptions: Record<ViewName, string> = { home: '喜欢的影像、音乐与文字，都在这里。', video: '把好故事，留给属于自己的时间。', image: '那些值得留下的日常，随时重温。', comic: '翻开下一页，走进另一个世界。', novel: '让文字慢下来，让阅读继续。', music: '让熟悉的旋律，陪伴此刻的日常。', favorites: '不必再找，喜欢的都收在这里。', libraries: '连接你的内容目录，其余交给栖库。', collection: '发现、获取与入库，让每一份喜欢都有来处。', downloads: '从下载到收藏，让喜欢的内容有序归位。', jobs: '索引与封面在后台处理，浏览不必等待。', settings: '你的内容空间，由你掌握。', capabilities: '一次配置，查看实际能力与生效状态。', attention: '将阻塞、确认和恢复，放在同一个入口。', 'auto-import': '完成目录持续观察，成品核验后自动归位。', 'recycle-bin': '在保留期内恢复文件，或清空回收站以释放空间。' }
+  const descriptions: Record<ViewName, string> = { home: '喜欢的影像、音乐与文字，都在这里。', video: '把好故事，留给属于自己的时间。', image: '那些值得留下的日常，随时重温。', comic: '翻开下一页，走进另一个世界。', novel: '让文字慢下来，让阅读继续。', music: '让熟悉的旋律，陪伴此刻的日常。', favorites: '不必再找，喜欢的都收在这里。', albums: '把相关的漫画、视频与图片，按自己的习惯放在一起。', libraries: '连接你的内容目录，其余交给栖库。', collection: '发现、获取与入库，让每一份喜欢都有来处。', downloads: '从下载到收藏，让喜欢的内容有序归位。', jobs: '索引与封面在后台处理，浏览不必等待。', settings: '你的内容空间，由你掌握。', capabilities: '一次配置，查看实际能力与生效状态。', attention: '将阻塞、确认和恢复，放在同一个入口。', 'auto-import': '完成目录持续观察，成品核验后自动归位。', 'recycle-bin': '在保留期内恢复文件，或清空回收站以释放空间。' }
   return descriptions[view.value]
 })
 const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1)
-const imageItems = computed<Item[]>((): Item[] => items.value.filter((item: Item): boolean => item.type === 'image'))
+const imageItems = computed<Item[]>((): Item[] => (view.value === 'albums' ? albumImageItems.value : items.value).filter((item: Item): boolean => item.type === 'image'))
 const isAdmin = computed<boolean>((): boolean => status.value.user?.role === 'admin')
-const visibleSecondaryNav = computed<Navigation[]>((): Navigation[] => secondaryNav.filter((entry: Navigation): boolean => isAdmin.value || entry.id === 'favorites'))
+const visibleSecondaryNav = computed<Navigation[]>((): Navigation[] => secondaryNav.filter((entry: Navigation): boolean => isAdmin.value || entry.id === 'favorites' || entry.id === 'albums'))
 
 /** 依据实际服务端角色验证导航，手工输入管理哈希也不能挂载管理组件。 */
 function canNavigate(target: ViewName): boolean {
-  return isAdmin.value || !secondaryNav.some((entry: Navigation): boolean => entry.id === target && entry.id !== 'favorites')
+  return isAdmin.value || !secondaryNav.some((entry: Navigation): boolean => entry.id === target && entry.id !== 'favorites' && entry.id !== 'albums')
 }
 
 /** 弹出简短操作反馈，避免阻断连续浏览。 */
@@ -300,6 +308,7 @@ async function toggleFavorite(item: Item): Promise<void> {
     if (selected.value?.id === item.id) selected.value.favorite = next
     notify(next ? '已加入收藏' : '已取消收藏')
     if (view.value === 'favorites') void loadItems(true)
+    if (view.value === 'albums') albumRefreshKey.value++
   } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
@@ -311,6 +320,17 @@ function openDetails(item: Item): void {
   confirmingRecycle.value = false
   recycleError.value = ''
   recycleUncertain.value = false
+}
+
+/** 合集成员沿用内容详情，并把该成员页作为图片翻阅范围。 */
+function openAlbumItem(item: Item, context: Item[]): void {
+  albumImageItems.value = context.filter((entry: Item): boolean => entry.type === 'image')
+  openDetails(item)
+}
+
+/** 内容详情变更合集关系后刷新合集统计和当前成员页。 */
+function albumsChanged(): void {
+  albumRefreshKey.value++
 }
 
 /** 在同一个原生弹窗内确认移动文件，焦点优先落在安全操作上。 */
@@ -342,6 +362,7 @@ function closeDetails(): void {
 
 /** 内容变更后重新读取索引、各分类统计及库内数量。 */
 async function refreshAfterRecycle(): Promise<void> {
+  albumRefreshKey.value++
   await Promise.all([refreshMetadata(), loadItems(true)])
 }
 
@@ -401,6 +422,7 @@ async function saveTags(): Promise<void> {
     await api(`/items/${target.id}/tags`, 'PUT', { tags })
     if (selected.value?.id === target.id) selected.value.tags = tags
     for (const item of [...items.value, ...continuing.value]) if (item.id === target.id) item.tags = tags
+    if (view.value === 'albums') albumRefreshKey.value++
     notify('标签已保存')
   } catch (error: unknown) { if (!isAbort(error)) detailError.value = errorMessage(error) }
   finally { if (generation === sessionGeneration()) tagsBusy.value = false }
@@ -427,6 +449,7 @@ async function stopReading(): Promise<void> {
   await nextTick()
   if (generation !== sessionGeneration() || !status.value.user) return
   window.scrollTo({ top: savedListScroll })
+  if (view.value === 'albums') albumRefreshKey.value++
   await loadItems(true)
 }
 
@@ -514,6 +537,8 @@ function expireSession(): void {
   continuing.value = []
   selected.value = null
   reading.value = null
+  albumImageItems.value = []
+  albumRefreshKey.value = 0
   libraries.value = []
   jobs.value = []
   settings.value = null
@@ -640,6 +665,7 @@ onBeforeUnmount((): void => {
           <div v-else-if="items.length" class="media-grid" :class="{ 'photo-grid': view === 'image', 'music-grid': view === 'music', 'book-grid': view === 'novel' || view === 'comic' }" :aria-busy="loading"><MediaCard v-for="item in items" :key="item.id" :item="item" @open="openDetails" @favorite="toggleFavorite" /></div>
           <div v-if="total > 48" class="pagination"><button class="secondary-button" :disabled="page <= 1 || loading" @click="changePage(-1)"><Icon name="back" />上一页</button><span>第 {{ page }} / {{ Math.ceil(total / 48) }} 页</span><button class="secondary-button" :disabled="page * 48 >= total || loading" @click="changePage(1)">下一页<Icon name="chevron" /></button></div>
         </template>
+        <MediaAlbums v-else-if="view === 'albums'" :key="status.user.id" :refresh-key="albumRefreshKey" @open-item="openAlbumItem" />
         <DownloadCenter v-else-if="isAdmin && view === 'downloads'" :initial-download-id="requestedDownloadId" @open-item="openDetails" @opened-download="requestedDownloadId = ''" />
         <CollectionCenter v-else-if="isAdmin && view === 'collection'" :initial-task-id="requestedCollectionTaskId" :initial-source-id="requestedSourceId" @opened-target="requestedCollectionTaskId = ''; requestedSourceId = ''" @open-item="openDetails" @open-downloads="openCollectionDownload" />
         <CapabilitySettings v-else-if="isAdmin && view === 'capabilities'" @open-sources="navigate('collection')" @open-imports="navigate('auto-import')" />
@@ -687,6 +713,7 @@ onBeforeUnmount((): void => {
           <button class="icon-button" :class="{ selected: selected.favorite }" :aria-label="selected.favorite ? '取消收藏' : '收藏'" :aria-pressed="selected.favorite" @click="toggleFavorite(selected)"><Icon name="heart" /></button>
         </div>
         <form class="tags-form" @submit.prevent="saveTags"><label>标签<input v-model="tagsText" maxlength="1000" placeholder="用逗号分隔，例如：旅行，想重看" /></label><p v-if="detailError" class="error-box" role="alert">{{ detailError }}</p><button class="secondary-button" type="submit" :disabled="tagsBusy">{{ tagsBusy ? '保存中…' : '保存标签' }}</button></form>
+        <ItemAlbumPicker v-if="isAlbumType(selected.type)" :key="`${status.user?.id}-${selected.id}`" :item="selected" :disabled="tagsBusy || recycleBusy" @changed="albumsChanged" />
         <div v-if="isAdmin && !selected.missing" class="recycle-detail-entry">
           <button ref="recycleTrigger" type="button" class="secondary-button danger-text" :disabled="recycleBusy || tagsBusy" @click="showRecycleConfirmation"><Icon name="trash" :size="16" />移入回收站</button>
         </div>

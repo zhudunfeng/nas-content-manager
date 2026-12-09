@@ -672,3 +672,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 - 用户审阅并自行提交；当前任务未归档或部署。
 - 真实公网站点、Docker/Linux运行及目标NAS验收另行进行；本轮本地样例不代表这些环境。
+
+
+## Session 18: 漫画视频图片个人合集
+
+**Date**: 2026-12-09
+**Task**: 漫画视频图片个人合集
+**Branch**: `auto`
+
+### Summary
+
+交付按类型个人合集CRUD、成员与原读播入口，schema10/快照/离线兼容。接口34、最终浏览器50及核心/账号/备份/家庭/回收回归通过；审查修复名称控制字符校验。证据与边界见 .trellis/tasks/12-09-media-albums/verification.md 和 summary.md；未提交、部署或归档，NAS待验。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

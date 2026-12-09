@@ -21,6 +21,8 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 
 ## 3. Contracts
 
+- Personal comic/video/image albums follow [Media album contract](../backend/media-album-contract.md). `MediaAlbums.vue` owns `#albums` list/member/single-modal flows; `ItemAlbumPicker.vue` embeds same-type selection and inline creation in existing item details. Both roles retain this personal navigation. Bind requests to the account generation and cancel superseded requests; uncertain writes require read reconciliation. Reuse `DialogShell`, `MediaCard` and `ReaderDialog`, and pass the current album page to image previous/next. Do not substitute the main library results or nest native modals.
+
 - Administrator content deletion, `RecycleBin.vue` and `RecycleSettings.vue` follow [Content recycle](../backend/recycle-contract.md). Settings mount on both administrator settings and recycle pages, persist revisioned days1..3650 through SQLite, explain new-entry-only expiry, and read back conflict/unknown outcomes before another edit. The settings card is the authoritative retention display; delayed list responses must not overwrite it with older days. Preserve session cancellation, native confirmations, safe cancel focus and per-item clear-failure reporting.
 
 - Use Vue composition state and computed values; no extra global state framework in v1. Keep server state authoritative, requery after mutation, and persist personal state through APIs.

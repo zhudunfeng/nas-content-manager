@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/media-album-contract.md", "reason": "合集跨层接口、权限和schema10核对"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "合集页面、详情与图片上下文交互核对"}

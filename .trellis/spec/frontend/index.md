@@ -19,6 +19,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 7. For capabilities, remembered targets, attention, subscription templates or completed-directory mappings, read [Automation contract](../backend/automation-contract.md) and [Capability settings](../backend/capability-settings-contract.md). Preserve frozen submission identities, write-only secrets and actual runtime/import facts.
 
 8. For content deletion, recycle management or retention settings, read [Content recycle contract](../backend/recycle-contract.md).
+9. For personal comic/video/image albums, read [Media album contract](../backend/media-album-contract.md), including owner/session isolation and image page context.
 
 ## Quality Check
 
@@ -30,6 +31,7 @@ Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/re
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [Media album contract](../backend/media-album-contract.md) | Personal same-type album views, details picker and original readers | Implemented locally; target pending |
 | [Application contract](./app-contract.md) | Actual state, API, readers, safety, responsive interaction | Implemented |
 | [Automation contract](../backend/automation-contract.md) | Capabilities, target preferences, attention, templates and completed-directory import | Implemented locally; target pending |
 | [Directory Structure](./directory-structure.md) | Module organization and file layout | To fill |

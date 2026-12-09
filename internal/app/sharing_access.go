@@ -25,7 +25,9 @@ func memberRouteAllowed(pattern string) bool {
 	case "POST /api/logout", "GET /api/libraries", "GET /api/items", "GET /api/items/{id}",
 		"POST /api/items/{id}/favorite", "PUT /api/items/{id}/tags", "PUT /api/items/{id}/progress",
 		"GET /api/stats", "GET /api/items/{id}/file", "GET /api/items/{id}/cover",
-		"GET /api/items/{id}/comic", "GET /api/items/{id}/pages/{index}", "GET /api/items/{id}/text":
+		"GET /api/items/{id}/comic", "GET /api/items/{id}/pages/{index}", "GET /api/items/{id}/text",
+		"GET /api/albums", "POST /api/albums", "PATCH /api/albums/{id}", "DELETE /api/albums/{id}",
+		"PUT /api/albums/{id}/items/{itemId}", "DELETE /api/albums/{id}/items/{itemId}":
 		return true
 	default:
 		return false
