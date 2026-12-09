@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 13
-- **Last Active**: 2026-12-08
+- **Total Sessions**: 14
+- **Last Active**: 2026-12-09
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~507 | Active |
+| `journal-1.md` | ~538 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 14 | 2026-12-09 | 修复 UAV 下载入库视频名称一致性 | - | `auto` |
 | 13 | 2026-12-08 | Instabox部署91681dc及schema9升级验收 | `91681dc` | `auto` |
 | 12 | 2026-12-08 | 优化漫画阅读分组与页码位置 | - | `auto` |
 | 11 | 2026-12-08 | 修复JMComic入库名称一致性 | - | `auto` |

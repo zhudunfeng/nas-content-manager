@@ -54,7 +54,8 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 			return fmt.Errorf("收集发布清单异常")
 		}
 		p := &downloadPublication{root: root, final: final, staging: filepath.Join(root, "staging", id), ready: ready, files: map[string]downloadGateFile{}, dirs: map[string]bool{}, loaded: true, ctx: ctx, app: a, id: "collection-" + id}
-		p.comicTitle = collectionJMComicTitle(kind, contentType, title)
+		p.sourceTitle = collectionAcquiredTitle(kind, contentType, title)
+		p.titleType = contentType
 		for _, file := range files {
 			if _, e := collectionRelative(file.Path); e != nil || file.Path == "" {
 				return fmt.Errorf("收集发布文件路径异常")
@@ -73,9 +74,15 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 	return rows.Err()
 }
 
-// collectionJMComicTitle 保留获取时的有效主标题，异常历史记录回退到原有目录命名。
-func collectionJMComicTitle(kind string, contentType string, title string) string {
-	if kind != "jmcomic" || contentType != "comic" || !utf8.ValidString(title) || len(title) > 512 || strings.TrimSpace(title) == "" || strings.Contains(title, "://") {
+// collectionAcquiredTitle 保留固定插件获取时的有效主标题，异常历史记录回退到原有文件命名。
+func collectionAcquiredTitle(kind string, contentType string, title string) string {
+	limit := 512
+	if kind == "uav" && contentType == "video" {
+		limit = 1200
+	} else if kind != "jmcomic" || contentType != "comic" {
+		return ""
+	}
+	if !utf8.ValidString(title) || len(title) > limit || strings.TrimSpace(title) == "" || strings.Contains(title, "://") {
 		return ""
 	}
 	for _, character := range title {
@@ -86,31 +93,34 @@ func collectionJMComicTitle(kind string, contentType string, title string) strin
 	return title
 }
 
-// syncCollectionJMComicTitles 仅修正已验证发布清单实际覆盖的漫画名称，保留条目和用户状态。
-func (a *App) syncCollectionJMComicTitles(ctx context.Context, task collectionTaskRecord) error {
-	title := collectionJMComicTitle(task.Kind, task.ContentType, task.Title)
+// syncCollectionTitles 仅修正已验证发布清单实际覆盖的插件作品名称，保留条目和用户状态。
+func (a *App) syncCollectionTitles(ctx context.Context, task collectionTaskRecord) error {
+	title := collectionAcquiredTitle(task.Kind, task.ContentType, task.Title)
 	if title == "" || !task.Ready || task.LibraryID <= 0 || task.FinalPath != filepath.Join(task.LocalRoot, "complete", task.ID) {
 		return nil
 	}
 	a.recycleMu.RLock()
 	defer a.recycleMu.RUnlock()
 	library, err := a.libraryByID(task.LibraryID)
-	if err != nil || library.Type != "comic" || !within(library.Path, task.FinalPath) {
+	if err != nil || library.Type != task.ContentType || !within(library.Path, task.FinalPath) {
 		return nil
 	}
 	targets := collectionImportTargets(task, library)
 	versions := map[string]int64{}
 	for _, file := range task.Files {
-		if !isImage(file.Path) {
+		if task.ContentType == "comic" && !isImage(file.Path) || task.ContentType == "video" && !matchesType("video", file.Path) {
 			continue
 		}
 		relative, pathErr := filepath.Rel(library.Path, filepath.Join(task.FinalPath, filepath.FromSlash(file.Path)))
 		if pathErr != nil {
 			return pathErr
 		}
-		directory := filepath.ToSlash(filepath.Dir(relative))
-		if file.ModTime > versions[directory] {
-			versions[directory] = file.ModTime
+		if task.ContentType == "comic" {
+			relative = filepath.Dir(relative)
+		}
+		relative = filepath.ToSlash(relative)
+		if file.ModTime > versions[relative] {
+			versions[relative] = file.ModTime
 		}
 	}
 	_, covered, err := a.collectionCovered(ctx, library.ID, targets, versions)
@@ -125,7 +135,7 @@ func (a *App) syncCollectionJMComicTitles(ctx context.Context, task collectionTa
 	defer tx.Rollback()
 	var changed int64
 	for relative, size := range targets {
-		result, updateErr := tx.ExecContext(ctx, `UPDATE items SET title=?,updated_at=? WHERE library_id=? AND relative_path=? AND size=? AND mod_time=? AND type='comic' AND is_dir=1 AND missing=0 AND title<>? AND `+activeRecycleItem("items")+` AND EXISTS(SELECT 1 FROM collection_tasks WHERE id=? AND revision=? AND ready=1 AND library_id=? AND title=?)`, title, now(), library.ID, relative, size, versions[relative], title, task.ID, task.Revision, library.ID, title)
+		result, updateErr := tx.ExecContext(ctx, `UPDATE items SET title=?,updated_at=? WHERE library_id=? AND relative_path=? AND size=? AND mod_time=? AND type=? AND is_dir=? AND missing=0 AND title<>? AND `+activeRecycleItem("items")+` AND EXISTS(SELECT 1 FROM collection_tasks WHERE id=? AND revision=? AND ready=1 AND library_id=? AND title=? AND kind=? AND content_type=? AND final_path=? AND local_root=?)`, title, now(), library.ID, relative, size, versions[relative], task.ContentType, task.ContentType == "comic", title, task.ID, task.Revision, library.ID, title, task.Kind, task.ContentType, task.FinalPath, task.LocalRoot)
 		if updateErr != nil {
 			return updateErr
 		}
@@ -139,7 +149,7 @@ func (a *App) syncCollectionJMComicTitles(ctx context.Context, task collectionTa
 		return err
 	}
 	if changed > 0 {
-		a.logger.Info("漫画入库名称已按获取标题同步", "task", task.ID, "libraryId", library.ID, "count", changed)
+		a.logger.Info("收集入库名称已按获取标题同步", "task", task.ID, "kind", task.Kind, "libraryId", library.ID, "count", changed)
 	}
 	return nil
 }
@@ -293,7 +303,7 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		return
 	}
 	if covered {
-		if err = a.syncCollectionJMComicTitles(ctx, t); err != nil {
+		if err = a.syncCollectionTitles(ctx, t); err != nil {
 			return
 		}
 		t.ItemIDs = ids

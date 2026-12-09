@@ -1,0 +1,8 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "UAV 标题长度与持久任务、发布约束"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "持久任务和发布、精确入库覆盖"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "扫描幂等与条目、用户状态保留"}
+{"file": ".trellis/spec/backend/download-contract.md", "reason": "发布版本、受控路径和别名门禁"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "复用标题机制并保持漫画行为"}
+{"file": ".trellis/tasks/12-09-uav-import-title/research/title-flow.md", "reason": "完整标题链路与历史纠正边界"}

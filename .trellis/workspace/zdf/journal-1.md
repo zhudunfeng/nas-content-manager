@@ -505,3 +505,34 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 14: 修复 UAV 下载入库视频名称一致性
+
+**Date**: 2026-12-09
+**Task**: 修复 UAV 下载入库视频名称一致性
+**Branch**: `auto`
+
+### Summary
+
+UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试及有界发布复核可原地修正历史名称，保留条目身份和个人状态。最终 UAV132、会话线路101、JMComic97、核心52、收集27、发布131 项通过；实施40与独立审查34个临时 Go 场景通过并清源。规则回写 uav-contract.md，证据与限制见 .trellis/tasks/12-09-uav-import-title/verification.md、summary.md 及 research/check-report.md。任务 review；未部署、提交或归档，真实上游与目标 NAS 未验收。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

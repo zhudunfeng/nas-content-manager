@@ -158,7 +158,7 @@ func main() {
         if input.Query == "slow" { time.Sleep(3*time.Second) }
         items := []map[string]any{}
         if input.Query != "empty" && input.Page == 1 {
-            items = append(items,map[string]any{"videoId":"1001","title":"本地样例视频：搜索下载与中文标题","duration":"00:02"})
+            items = append(items,map[string]any{"videoId":"1001","title":"本地样例视频：搜索 / 下载 [中文标题]","duration":"00:02"})
             items = append(items,map[string]any{"videoId":"1002","title":"第二部样例视频","duration":""})
         } else if input.Query != "empty" && input.Page == 2 { items = append(items,map[string]any{"videoId":"1003","title":"后续页样例视频","duration":"00:02"}) }
         if input.Site == "huangguo" { for _, item := range items { item["videoId"] = "huangguo-42-ep-" + map[string]string{"1001":"1","1002":"2","1003":"3"}[item["videoId"].(string)] } }
@@ -175,6 +175,7 @@ func main() {
             return
         }
         output = map[string]any{"site":input.Site,"videoId":input.VideoID,"title":"本地样例视频 "+input.VideoID,"mediaUrl":"https://example.com/uav/"+input.VideoID+".mp4","headers":map[string]string{},"manifest":""}
+        if input.VideoID == "1001" { output.(map[string]any)["title"] = "本地样例视频：搜索 / 下载 [中文标题]" }
         if input.VideoID == "1010" { output.(map[string]any)["title"] = strings.Repeat("中",200) }
         if input.Site == "huangguo" {
             output.(map[string]any)["mediaUrl"] = "https://example.com/uav/fixture.m3u8"
@@ -281,14 +282,54 @@ class UAVHarness(CollectionHarness):
         return sum(item['action'] == 'download' and item['videoId'] == video_id for item in calls)
 
     def verify_video(self, task: dict[str, Any]) -> None:
-        """确认真实视频产物入库，继续使用鉴权Range读取。"""
+        """确认真实视频以获取标题入库，继续使用鉴权Range读取。"""
         client = self.client
         client.check(task['importState'] == 'imported' and len(task['itemIds']) == 1, '实际视频校验、发布和扫描后才关联一个入库项目')
         item_id = task['itemIds'][0]
-        client.check(client.json(f'/api/items/{item_id}')['item']['type'] == 'video', 'UAV产物固定导入视频库')
+        item: dict[str, Any] = client.json(f'/api/items/{item_id}')['item']  # 读取实际扫描条目，不以任务标题代替入库证据。
+        client.check(item['type'] == 'video', 'UAV产物固定导入视频库')
+        client.check(item['title'] == task['title'], '入库视频名称严格等于插件获取并持久化的标题')
+        client.check(Path(item['relativePath']).name == 'media.mp4', '视频展示名称独立于固定安全磁盘文件名')
         status, headers, body = client.request(f'/api/items/{item_id}/file', headers={'Range': 'bytes=0-31'})
         client.check(status == 206 and len(body) == 32 and b'ftyp' in body and headers['Content-Range'].startswith('bytes 0-31/'), '真实后处理MP4通过现有Range播放接口读取')
         client.check(Client(self.base).request(f'/api/items/{item_id}/file')[0] == 401, '已发布视频继续要求会话鉴权')
+
+    def legacy_title(self, task: dict[str, Any]) -> None:
+        """仅在本次隔离数据库模拟修复前按文件名入库的历史标题。"""
+        with sqlite3.connect(self.root / 'data/library.db') as database:
+            database.execute("UPDATE items SET title='media' WHERE id=? AND library_id=?", (task['itemIds'][0], task['libraryId']))
+
+    def verify_title_rescan(self, task: dict[str, Any]) -> dict[str, Any]:
+        """核验真实重扫与独立入库重试纠正标题并保留条目和用户状态。"""
+        endpoint: str = f'/api/items/{task["itemIds"][0]}'  # 原视频条目的鉴权接口。
+        self.client.json(endpoint + '/favorite', 'POST', {'favorite': True})
+        self.client.json(endpoint + '/tags', 'PUT', {'tags': ['视频名称回归']})
+        self.client.json(endpoint + '/progress', 'PUT', {'position': 1, 'total': 2, 'locator': 'uav-title-regression'})
+        before: dict[str, Any] = self.client.json(endpoint)['item']  # 保存改名前条目和个人状态。
+        self.legacy_title(task)
+        job: dict[str, Any] = self.client.json(f'/api/libraries/{task["libraryId"]}/scan', 'POST', {})['job']  # 正式扫描任务。
+        deadline: float = time.monotonic() + 30  # 等待本次扫描的时间上限。
+        current: dict[str, Any] = {}  # 最后读取的扫描状态。
+        while time.monotonic() < deadline:
+            current = next((entry for entry in self.client.json('/api/jobs')['jobs'] if entry['id'] == job['id']), {})
+            if current.get('status') in ('completed', 'failed', 'cancelled'):
+                break
+            time.sleep(.1)
+        self.client.check(current.get('status') == 'completed', '旧文件名标题的修复通过真实视频扫描完成')
+        after: dict[str, Any] = self.client.json(endpoint)['item']  # 按原ID读取扫描结果。
+        fields: tuple[str, ...] = ('id', 'libraryId', 'relativePath', 'size', 'addedAt', 'favorite', 'tags', 'progress')  # 标题变更不应影响的字段。
+        self.client.check(after['title'] == task['title'] and all(after[field] == before[field] for field in fields), '重扫纠正名称并保留原条目、路径、收藏、标签和播放进度')
+        # 模拟原产物仍发布、入库失败的旧记录，通过正式动作覆盖无需补扫的早返回分支。
+        self.legacy_title(task)
+        with sqlite3.connect(self.root / 'data/library.db') as database:
+            database.execute("UPDATE collection_tasks SET state='importing',import_state='failed',revision=revision+1 WHERE id=?", (task['id'],))
+        failed: dict[str, Any] = self.client.json('/api/collection/tasks/' + task['id'])['task']  # 重试使用真实最新修订。
+        self.client.json('/api/collection/tasks/' + task['id'] + '/actions', 'POST', {'action': 'retry_import', 'revision': failed['revision']})
+        retried: dict[str, Any] = self.wait_collection(task['id'], lambda entry: entry['importState'] in ('imported', 'failed'))  # 已发布文件独立入库重试。
+        repaired: dict[str, Any] = self.client.json(endpoint)['item']  # 原条目必须原地纠正。
+        self.client.check(retried['importState'] == 'imported' and retried['itemIds'] == task['itemIds'] and repaired['title'] == task['title'], '已覆盖视频的独立入库重试恢复获取名称并保留原ID')
+        self.client.check(all(repaired[field] == before[field] for field in fields) and self.download_count('1001') == 1, '名称修复不重新下载视频且用户状态保持不变')
+        return before
 
     def run_uav(self) -> None:
         """覆盖五站搜索、黄果单集、SupJav导入、严格参数和持久任务恢复。"""
@@ -358,6 +399,7 @@ class UAVHarness(CollectionHarness):
             client.check(client.request('/api/collection/sources', 'POST', body)[0] == 400, '固定插件来源拒绝网址、私网权限和目录等隐藏参数')
         preview = self.preview(source, '1001')
         client.check(preview['kind'] == 'uav' and preview['profile'] == 'video' and preview['files'] == [] and self.download_count('1001') == 0, '预览固定视频类型，只取元数据且不下载媒体')
+        client.check(preview['title'] == client.json(endpoint, 'POST', search)['items'][0]['title'], '中文标点与路径字符样例在搜索和预览中保留相同获取名称')
         client.check(self.preview(source, '1010')['title'] == '中' * 200, '合法长中文视频标题在搜索与预览边界保持兼容')
         huangguo_preview = self.preview(source, 'huangguo-42-ep-1', 'huangguo')
         client.check(huangguo_preview['files'] == [] and self.download_count('huangguo-42-ep-1') == 0 and 'mediaUrl' not in huangguo_preview and 'cdn' not in huangguo_preview, '黄果预览不获取媒体，不向浏览器暴露CDN资料')
@@ -373,6 +415,11 @@ class UAVHarness(CollectionHarness):
         client.check(client.request('/api/collection/tasks', 'POST', dict(accepted, requestId=str(uuid.uuid4())))[0] == 409, '同一视频的新请求明确冲突')
         imported = self.wait_collection(task['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
         self.verify_video(imported)
+        preserved: dict[str, Any] = self.verify_title_rescan(imported)  # 后续重启继续核对相同用户状态。
+        long_task, _ = self.create(source, '1010')
+        long_imported: dict[str, Any] = self.wait_collection(long_task['id'], lambda item: item['importState'] in ('imported', 'failed'))  # 超过旧512字节限制的真实视频下载入库。
+        self.verify_video(long_imported)
+        client.check(long_imported['title'] == '中' * 200, '600字节中文视频名称在实际下载入库后完整保留')
         client.check(imported['importState'] == 'imported', '视频实际体积小于硬上限时不因暂存卷低于上限而误判空间不足')
         client.check(self.download_count('1001') == 1, '重复提交只启动一次下载器')
         client.check(bool(client.json('/api/collection/tasks/' + task['id'] + '/events')['events']), 'UAV沿用原任务中文持久事件流')
@@ -420,12 +467,23 @@ class UAVHarness(CollectionHarness):
         with sqlite3.connect(self.root / 'data/library.db') as database:
             client.check(database.execute('PRAGMA user_version').fetchone()[0] == 9 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'UAV保持schema 9且数据库完整')
         self.stop()
+        self.legacy_title(imported)
+        self.legacy_title(long_imported)
         self.stop_worker()
         self.start_worker()
         self.start()
         client.json('/api/login', 'POST', self.credentials)
         restored = client.json('/api/collection/tasks/' + task['id'])['task']
         client.check(restored['itemIds'] == imported['itemIds'] and restored['importState'] == 'imported', '主服务与worker重启后视频任务关联仍保留')
+        deadline = time.monotonic() + 15
+        repaired_items: list[dict[str, Any]] = []  # 同时核对普通标题和长中文标题的历史纠正。
+        while time.monotonic() < deadline:
+            repaired_items = [client.json(f'/api/items/{entry["itemIds"][0]}')['item'] for entry in (restored, long_imported)]
+            if all(item['title'] == entry['title'] for item, entry in zip(repaired_items, (restored, long_imported))):
+                break
+            time.sleep(.1)
+        client.check(all(item['title'] == entry['title'] for item, entry in zip(repaired_items, (restored, long_imported))), '发布复核自动纠正历史视频与长中文名称，无需重新下载或手动扫描')
+        client.check(all(repaired_items[0][field] == preserved[field] for field in ('id', 'relativePath', 'size', 'favorite', 'tags', 'progress')), '历史视频名称修正保持个人收藏、标签和播放进度')
         client.check(client.json('/api/collection/tasks', 'POST', accepted)['task']['id'] == task['id'] and self.download_count('1001') == 1, '重启后原请求不会再次下载')
         client.check(client.json('/api/collection/tasks', 'POST', supjav_accepted)['task']['id'] == supjav_task['id'] and self.download_count('1101') == 1 and client.json('/api/collection/tasks/' + supjav_task['id'])['task']['itemIds'] == supjav_imported['itemIds'], 'SupJav重启后保留原任务和入库关联且不重复获取')
         client.check(client.json('/api/collection/tasks/' + original['id'])['task']['importState'] == 'imported', '旧本地收集任务重启后保持兼容')
@@ -487,7 +545,7 @@ def main() -> None:
     finally:
         harness.close()
         if not args.serve:
-            result: dict[str, Any] = {'passed': passed, 'assertions': harness.client.passed, 'sites': ['jable', 'missav', 'hanime1', 'huangguo', 'supjav'], 'realApplication': True, 'realWorker': True, 'realFFmpeg': True, 'pythonBridgeExecuted': False, 'realYtdlpExecuted': False, 'upstreamProtocolFixture': True, 'relayRegistrationExecuted': True, 'realRelayTransferExecuted': False, 'realSiteSearch': False, 'realSiteDownload': False, 'dockerExecuted': False}
+            result: dict[str, Any] = {'passed': passed, 'assertions': harness.client.passed, 'sites': ['jable', 'missav', 'hanime1', 'huangguo', 'supjav'], 'videoTitleConsistency': passed, 'historicalVideoTitleRepair': passed, 'realApplication': True, 'realWorker': True, 'realFFmpeg': True, 'pythonBridgeExecuted': False, 'realYtdlpExecuted': False, 'upstreamProtocolFixture': True, 'relayRegistrationExecuted': True, 'realRelayTransferExecuted': False, 'realSiteSearch': False, 'realSiteDownload': False, 'dockerExecuted': False}
             (root / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
 
 

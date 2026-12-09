@@ -73,6 +73,14 @@ Only video targets are accepted. An accepted UUID must resolve before checking p
 
 Private request/snapshot structs carry `uavSite,omitempty` and `videoId,omitempty` through preview to operation. The `omitempty` and field placement preserve old source kinds' serialized request bytes and hashes. Cross-kind selectors (e.g. `albumId` on UAV, UAV fields on web) are rejected. No media link or CDN access value enters durable task metadata.
 
+### Imported video titles
+
+- `collectionAcquiredTitle(kind string, contentType string, title string) string` accepts the persisted title only for UAV/video or JMComic/comic. UAV retains its 1200-byte UTF-8 title budget; JMComic retains 512 bytes. Preserve a valid title exactly, without adding an ID, stripping display punctuation or reusing the shorter message sanitizer. Empty/invalid/control-bearing/URL-like historical titles fall back to ordinary file naming.
+- `downloadGate.collectionTitle(path string, contentType string, isDir bool) string` supplies a display title only after the scanner's existing publication gate passes. UAV titles require a ready publication and the exact selected file; comic titles retain selected-directory semantics. File alias lookup resolves the parent directory and preserves the basename. A title must never authorize additional files or change size/mtime checks.
+- `indexItem` uses this explicit source title for UAV video files, including conflict updates. The fixed output remains `media.mp4`; never rename source media to display titles. Ordinary video sources retain existing naming behavior. Title-only changes preserve item IDs, paths, size/mtime, enrichment facts, favorites, tags and playback progress.
+- `syncCollectionTitles(ctx context.Context, task collectionTaskRecord) error` runs after independently validating published files, both before an already-covered import completes and in the existing rowid-cursor verification window (at most256 tasks per round). It corrects old `media` titles using the accepted task snapshot without re-downloading or requiring a preview. Require actual library/path/size/mtime/type/directory/missing/recycle coverage; the short update transaction rechecks the task revision, ready state, title, kind and publication binding. Changed files, recycled items, deleted libraries or stale task snapshots are not repair candidates.
+- Chinese scan/sync logs identify the task/kind/library/count without copying video titles, search queries or upstream addresses.
+
 ### Private bridge and acquisition
 
 - Probe returns `{version:"3.8.4",commit:"d40f09457fbd38dd7dc94580637242afafaf3939",protocolVersion:1}` after checking the trusted environment; it does not contact a site.
@@ -138,6 +146,8 @@ multi-plugin desktop status and release schema 3 additionally follow the
 | Unregistered relay path, extra query/method, ended scope | Denied without arbitrary outbound request |
 | Private/rebinding/invalid port, unsupported manifest or redirect | Fail acquisition; never relax proxy rules |
 | Missing/damaged/oversized/canceled media or remux/decode failure | No complete publication or media import |
+| Valid published UAV title and exact active item version | Display the accepted task title; repair historical names in place |
+| Missing/invalid title, changed/unpublished version, recycled item or stale task revision | Preserve existing naming/state; do not authorize access or restore an item |
 
 ## 5. Good / Base / Bad Cases
 
@@ -146,6 +156,8 @@ multi-plugin desktop status and release schema 3 additionally follow the
 - **Bad:** Treat a series as an episode, silently truncate expanded results, pass dynamic headers globally to yt-dlp, expose signed URLs to the browser, rename raw TS to MP4 after FFmpeg failure, or resubmit unknown outcomes with a new UUID. All violate this contract.
 - **Good diagnostic:** A controlled bridge error `视频站点拒绝了当前视频编号` appears unchanged in the 422 API error and structured worker/application `reason` fields; site and video ID remain available for diagnosis.
 - **Bad diagnostic:** Forward an exception string containing a URL, local path, credential, control character or traceback. Replace it with the fixed fallback and keep the unsafe value out of logs and browser responses.
+- **Good title:** A 600-byte Chinese task title becomes the actual imported video title while the selected path stays `<UUID>/media.mp4`; rescan and historical repair preserve the same item and playback progress.
+- **Bad title:** Display `media`, use the search cache instead of the accepted task title, truncate valid UAV Chinese titles to the comic budget, or rename files to fix metadata.
 
 ## 6. Tests Required
 
@@ -156,6 +168,7 @@ multi-plugin desktop status and release schema 3 additionally follow the
 5. In `scripts/verify_uav.py`, assert a safe bridge diagnostic survives the worker and application API, both structured logs record the same `reason` with site/page or site/video ID, the search query is absent, and unsafe path/credential data is replaced. Call `safe_bridge_error` without optional upstream imports to cover safe Chinese `ValueError`, timeout mapping, paths/secrets and control characters.
 6. `scripts/verify_uav_browser.py`: real isolated app endpoints, five-site selection, Huangguo and SupJav task/player, 375/768/1024/1440 widths, both themes, no overflow, keyboard/focus, stale response isolation and explicitly labeled controlled 422 diagnostic display, expiry/unknown-submission cases. Real locked downloader/production relay must separately cover plain/wrapped TS and AES, explicit/default IV and key changes; normalizer must reject unknown/internal corruption, >8000-byte wrappers, insufficient sync and partial tails. Distinguish downloader, protocol-fixture and UI evidence.
 7. Go vet/build, frontend strict typecheck/build, collection/JMComic and core/release regression. Linux cross-compilation or wheel hash selection must not be described as Docker/NAS runtime validation. Live-site access, Docker and target NAS require separate evidence.
+8. `scripts/verify_uav.py` must assert actual `Item.title == task.title` with the fixed `media.mp4` path, Chinese punctuation and a 600-byte Chinese title, real rescan/retry_import, and automatic historical correction after restart. Preserve original item IDs and personal state and prove no extra download. Temporary Go cases cover ordinary/invalid titles, selection/alias boundaries, unpublished or changed versions, recycled/missing entries and stale task revisions. Keep the JMComic title regression passing when changing shared title helpers.
 
 Run tools through `python -B scripts/project_env.py -- ...`; browser processes inherit the project environment before startup. Delete newly generated temporary unit tests after executing them per AGENTS.md, retain reusable integration harnesses and truthful evidence under `.runtime/verify`.
 
@@ -172,6 +185,10 @@ Run tools through `python -B scripts/project_env.py -- ...`; browser processes i
 **Wrong:** Add always-present `uavSite:""`/`videoId:""` to every persisted operation, changing historical hashes; check expiry before looking up an already accepted request ID.
 
 **Correct:** Use `omitempty`, propagate selected site/ID through private snapshots, preserve old JSON bytes, and resolve original accepted UUIDs before requiring a fresh preview.
+
+**Wrong:** Derive an imported UAV title from `filepath.Base(path)` or rename `media.mp4` to an upstream title.
+
+**Correct:** After publication validation, pass the persisted task title through `collectionTitle` to `indexItem`. Repair only exact active published items through `syncCollectionTitles` while preserving paths and personal state.
 
 **Wrong:** `logger.Warn("UAV preview failed", "error", err)` or return a raw bridge exception. This can discard the actionable cause or expose a URL, path, credential, control character or upstream response.
 

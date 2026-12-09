@@ -347,8 +347,8 @@ func (a *App) verifyCollectionPublished(ctx context.Context) {
 		if _, e := a.collectionValidateFiles(t.LocalRoot, relative, t.Files, t.ContentType); e != nil {
 			t.Ready = false
 			_ = a.collectionSetState(ctx, &t, "reconciliation_required", "failed", "已发布文件发生变化，读取权限已冻结，请检查执行端产物")
-		} else if e := a.syncCollectionJMComicTitles(ctx, t); e != nil {
-			a.logger.Warn("漫画入库名称同步暂未完成", "task", t.ID)
+		} else if e := a.syncCollectionTitles(ctx, t); e != nil {
+			a.logger.Warn("收集入库名称同步暂未完成", "task", t.ID, "kind", t.Kind)
 		}
 	}
 }

@@ -798,3 +798,15 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 - 中间数字输入、组尾定位、横屏布局及原生lazy并发缺陷的失败证据均保留；此前79项完整运行不与最终80项累计。脚本AST、空白和Trellis上下文检查通过，未留临时单元测试源，保留集成回归脚本`scripts/verify_comic_reader.py`。
 
 本次未部署到真实NAS，未验收慢网络或多用户容量；单请求队列的吞吐及浏览器网络停滞边界见任务记录。任务保持review，未自动提交或归档。
+
+## 2026-12-09 UAV 下载入库视频名称一致性
+
+修复扫描将固定产物 `media.mp4` 命名为 `media` 的断点。视频条目使用已接受预览的持久任务标题，中文标点和合法长标题原样保留；重扫、独立入库重试和既有有界发布复核原地纠正历史名称，保留 ID、路径、媒体版本及收藏、标签、播放进度。规则已回写 `.trellis/spec/backend/uav-contract.md`，完整命令、产物摘要与边界见[任务验证记录](../.trellis/tasks/12-09-uav-import-title/verification.md)。
+
+- 修复前真实隔离下载/发布/扫描后名称断言失败，68 项前置通过；证据 `.runtime/verify/uav-title-before/result.json`，保留为失败复现。
+- 最终 UAV **132 项**、UAV 会话线路及链接 **101 项**、JMComic **97 项**通过；覆盖 600 字节中文标题实际入库、真实重扫/retry_import、重启历史纠正及个人状态保留。最终证据分别为 `.runtime/verify/uav-title-final-recheck/result.json`、`.runtime/verify/uav-title-full/result.json`、`.runtime/verify/uav-title-jmcomic-final/result.json`。
+- 实施阶段临时 Go 行为专项 **40 个叶子场景**通过并清源；核心 **52 项**、原收集 **27 项**、发布自检 **131 项**通过。基线证据 `.runtime/verify/uav-title-baseline-final/run-manifest.json` 与 `uav-title-baseline/run-manifest.json`。
+- 独立审查 **34 个边界场景**通过并清源，未发现需修复问题；覆盖 1200 字节边界、双目标全量覆盖、同修订绑定变化和精确文件/目录别名/挂载快照。见[独立审查报告](../.trellis/tasks/12-09-uav-import-title/research/check-report.md)，挂载快照不代表真实 NAS 验收。
+- Go 全包 vet/test、主服务/worker 构建、Vue 严格类型及生产构建、Python AST 和 Trellis 上下文检查通过。清源后 Go test 仅为编译证据。
+
+以上为 Windows 隔离真实应用/worker/FFmpeg 与固定上游协议样例；未验证真实站点、Python 上游、Docker、真实 Linux 挂载或 NAS 部署。5GiB sparse 仅证明 HTTP 偏移；未自动提交或归档。

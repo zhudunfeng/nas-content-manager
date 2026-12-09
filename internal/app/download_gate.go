@@ -29,18 +29,19 @@ type downloadMount struct {
 
 // downloadPublication 保存受管任务的最终路径及确认选集。
 type downloadPublication struct {
-	root       string                      // 应用侧下载根路径。
-	final      string                      // 发布目标目录。
-	staging    string                      // 暂存目录。
-	ready      bool                        // 是否已经过发布验证。
-	version    int64                       // 发布清单版本。
-	files      map[string]downloadGateFile // 仅已选文件的精确清单。
-	dirs       map[string]bool             // 已选文件所需的目录前缀。
-	app        *App                        // 按访问任务延迟读取清单，避免每个 Range 请求装入全库选集。
-	ctx        context.Context             // 当前扫描或读取的取消上下文。
-	id         string                      // 持久化任务编号。
-	loaded     bool                        // 当前任务清单是否已经载入快照。
-	comicTitle string                      // 已获取漫画的展示主标题，不参与路径或发布授权。
+	root        string                      // 应用侧下载根路径。
+	final       string                      // 发布目标目录。
+	staging     string                      // 暂存目录。
+	ready       bool                        // 是否已经过发布验证。
+	version     int64                       // 发布清单版本。
+	files       map[string]downloadGateFile // 仅已选文件的精确清单。
+	dirs        map[string]bool             // 已选文件所需的目录前缀。
+	app         *App                        // 按访问任务延迟读取清单，避免每个 Range 请求装入全库选集。
+	ctx         context.Context             // 当前扫描或读取的取消上下文。
+	id          string                      // 持久化任务编号。
+	loaded      bool                        // 当前任务清单是否已经载入快照。
+	sourceTitle string                      // 固定插件已获取的展示主标题，不参与路径或发布授权。
+	titleType   string                      // 展示主标题适用的媒体类型，防止跨类型误命名。
 }
 
 // downloadGateFile 是发布时核对过的文件版本，不包含文件内容。
@@ -64,28 +65,52 @@ func downloadPathKey(path string) string {
 	return path
 }
 
-// collectionComicTitle 在扫描已通过门禁后取得漫画主标题，目录别名只用于展示映射。
-func (g *downloadGate) collectionComicTitle(path string) string {
-	logical := filepath.Clean(path)
-	for attempt := 0; attempt < 2; attempt++ {
-		for ancestor := logical; ; ancestor = filepath.Dir(ancestor) {
-			if publication, exists := g.finals[downloadPathKey(ancestor)]; exists {
-				relative, err := filepath.Rel(publication.final, logical)
-				if err == nil && publication.ready && publication.dirs[downloadPathKey(relative)] {
-					return publication.comicTitle
-				}
-				return ""
-			}
-			if filepath.Dir(ancestor) == ancestor {
-				break
+// collectionTitle 在扫描已通过门禁后取得固定插件主标题，目录别名只用于展示映射。
+func (g *downloadGate) collectionTitle(path string, contentType string, isDir bool) string {
+	path = filepath.Clean(path)
+	if title := g.collectionLogicalTitle(path, contentType, isDir); title != "" {
+		return title
+	}
+	device, physical := downloadPhysicalPath(g.mounts, path)
+	for _, root := range g.roots {
+		rootDevice, physicalRoot := downloadPhysicalPath(g.mounts, root)
+		if device != "" && device == rootDevice && within(physicalRoot, physical) {
+			relative, _ := filepath.Rel(physicalRoot, physical)
+			if title := g.collectionLogicalTitle(filepath.Join(root, relative), contentType, isDir); title != "" {
+				return title
 			}
 		}
-		if attempt == 0 {
-			var alias bool
-			logical, alias = g.resolveAlias(path)
-			if !alias {
-				break
+	}
+	// 文件与门禁共用父目录的身份别名，避免将普通文件误当目录缓存。
+	directory := path
+	if !isDir {
+		directory = filepath.Dir(path)
+	}
+	if logical, alias := g.resolveAlias(directory); alias {
+		if !isDir {
+			logical = filepath.Join(logical, filepath.Base(path))
+		}
+		return g.collectionLogicalTitle(logical, contentType, isDir)
+	}
+	return ""
+}
+
+// collectionLogicalTitle 按已发布清单精确区分漫画目录与视频文件的展示标题。
+func (g *downloadGate) collectionLogicalTitle(path string, contentType string, isDir bool) string {
+	for ancestor := path; ; ancestor = filepath.Dir(ancestor) {
+		if publication, exists := g.finals[downloadPathKey(ancestor)]; exists {
+			relative, err := filepath.Rel(publication.final, path)
+			if err == nil && publication.ready && publication.titleType == contentType {
+				// 漫画必须对应清单目录，视频必须对应清单中的单个文件，不能由祖先目录泛化授权。
+				_, selectedFile := publication.files[downloadPathKey(relative)]
+				if isDir && contentType == "comic" && publication.dirs[downloadPathKey(relative)] || !isDir && contentType == "video" && selectedFile {
+					return publication.sourceTitle
+				}
 			}
+			return ""
+		}
+		if filepath.Dir(ancestor) == ancestor {
+			break
 		}
 	}
 	return ""
