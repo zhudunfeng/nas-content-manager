@@ -810,3 +810,14 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 - Go 全包 vet/test、主服务/worker 构建、Vue 严格类型及生产构建、Python AST 和 Trellis 上下文检查通过。清源后 Go test 仅为编译证据。
 
 以上为 Windows 隔离真实应用/worker/FFmpeg 与固定上游协议样例；未验证真实站点、Python 上游、Docker、真实 Linux 挂载或 NAS 部署。5GiB sparse 仅证明 HTTP 偏移；未自动提交或归档。
+
+## 2026-12-09 JMComic 搜索结果多选下载入库
+
+搜索结果增加最多10本的跨页多选、全选本页、清空和逐本取消摘要；通过“预览已选 N 本”接入原全本批量预览，确认目标后逐本创建原持久任务。来源修订会清理未提交状态并隔离迟到预览，冻结UUID/body及已受理任务保留。规则回写`.trellis/spec/frontend/app-contract.md`，完整范围与命令见[任务验证记录](../.trellis/tasks/12-09-jmcomic-batch-download/verification.md)。
+
+- 严格Vue类型与生产构建通过（212模块），真实Vue setup受控状态回归25项通过，未留临时测试源。最终资产浏览器**71项通过**，未处理页面异常0，清理成功；证据`.runtime/verify/jmcomic-search-batch-final-recheck/result.json`，前端集合SHA256为`fa21afde4de002c0d3f634f588c3394d9d060711131cdef08b0744c107f686cd`。
+- 真实主服务及worker执行跨页选两本→逐本预览→一次确认→独立任务→图片发布扫描→准确标题入库→原阅读器翻页。正式服务已接受第二本后仅中断浏览器响应，过期后仍以相同UUID和完整body返回原任务，每本只下载一次；重复资源定位原任务。
+- 正式来源PATCH/刷新与受控迟到预览成功/错误组合验证失效隔离；受控搜索列表验证10本上限、375/768/1024/1440双主题、44px、键盘和原生模态，代表截图已人工回读。原单本选章、进度及手工编号批次回归通过。受控UI证据与正式下载入库分开标注。
+- 初轮布局联合断言及新增竞争测试100ms等待不足的失败记录均保留，按既有两帧布局规范和实际请求就绪条件修正验证后完整通过；旧65项与失败轮不累计。AST、空白、Trellis上下文及当前脚本/前端身份检查通过，保留集成入口`scripts/verify_jmcomic_search_batch.py`。
+
+以上为Windows隔离真实应用/worker及固定上游协议样例，未执行真实Python桥接、真实站点、Docker、容量或目标NAS验收。业务只改前端组件，无新API或迁移，未重新运行Go全包测试；任务保持review，未自动提交、部署或归档。

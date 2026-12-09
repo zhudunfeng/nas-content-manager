@@ -76,6 +76,18 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 and `time` enums from the backend contract; filter changes abort old requests and
 clear results. Retain legacy query/page defaults. Do not expose ignored categories.
 
+Search uses native labeled checkboxes and an in-memory selection of at most
+`collectionBatchLimit` (10) albums, deduplicated by album ID. Pagination and a
+same-condition refresh preserve selection. Keyword/filter/source changes clear
+it; source revision changes or disabling/removing the selected source also
+invalidate unsubmitted state. Closing/account unmount clears it without storage.
+Show count, select-page, clear and a bounded cross-page summary with per-item
+removal. Disable select-page with an explanation if all remaining page entries
+would exceed the limit; never silently truncate. Keep 44px controls and text-only
+long titles. `previewSearchSelection(): Promise<void>` sends only selected IDs
+through existing `previewBatch()`; it does not create tasks. Keep single-album
+chapter selection available independently.
+
 Preview metadata includes chapter IDs/titles/counts and selected total. Any chapter
 change invalidates the confirmation preview and requires another server preview.
 Show an over-budget catalogue read-only and disable task submission; selecting a
@@ -88,6 +100,12 @@ and UUID before each submit; unknown transport/5xx outcomes retain that body and
 lock source/target/mode. Retry it even if preview expired before refreshing any
 preview. Keep accepted tasks visible without immediately closing the whole batch,
 and never resubmit them. Closing tells users to reconcile in the durable task list.
+
+Source invalidation advances a separate preview generation. Both late success
+and late error must be ignored, and an obsolete sequential preview loop must
+stop. In a partially frozen batch, invalidate only rows without a frozen input;
+preserve original body/UUID and accepted/existing task navigation. Do not abort
+or rewrite uncertain task submissions when source metadata refreshes.
 
 Task detail may show a native `<progress>` with verified pages, bytes including
 reuse and reused-page count. No invented network speed or ETA. Preserve existing
@@ -111,6 +129,8 @@ Collection acquisition and import states remain separate; only server item IDs e
 | Same-origin mutation through the Vite development proxy | Preserve browser Host and Origin; return the backend route's normal status, without a false cross-site 403 |
 | Foreign Origin, another frontend port in Origin, or Sec-Fetch-Site=cross-site through the proxy | Preserve rejection: backend returns 403 with the Chinese cross-site error |
 | Obsolete aborted request | Ignore its error, do not overwrite current data |
+| JMComic empty search selection / full 10-album selection | Disable preview when empty; at the cap still allow deselecting existing entries |
+| JMComic source revision/availability changes during preview | Clear selection and unsubmitted preview; ignore late success/error and stop obsolete preview loops; preserve frozen task input |
 | Wrong current password on account mutation | Keep the actual login on HTTP400, show its field error and clear all temporary password inputs after the request |
 | Account credential conflict409 | Clear secrets and refresh only read state; do not automatically repeat a sensitive write |
 | Account reauthentication429 | Show bounded `Retry-After` seconds when present; no automatic retry or persistent secret timer |
@@ -130,6 +150,7 @@ Collection acquisition and import states remain separate; only server item IDs e
 - Good: create account, add real directory, open scanned comic, switch direction/mode, close, reopen at saved page.
 - Comic base: a 605-page book uses groups 0..299, 300..599 and 600..604. Changing size to250 at page604 retains page604 and displays group500..604. Bad: derive the next group from visible page299 plus300, accept fractional size2.5, or let lazy layout move an explicit page299 jump to page297.
 - Base: browse/search/filter/favorite/tag in either theme at all target widths without horizontal overflow.
+- JMComic base: select one result on each of two pages, preview the same two IDs, confirm once and observe two durable tasks/imported comics. Bad: pagination clears selection, a source refresh revives an obsolete preview, or a lost submit response causes a new UUID.
 - Development proxy base: same-origin POST/PUT/PATCH/DELETE to an intentionally absent `/api/...` route returns the backend's 404, proving the request passed source validation without changing real data. Bad: replacing Origin with a foreign origin or setting Sec-Fetch-Site=cross-site still returns 403.
 - Password cases: `Aa1!abcdef` meets the 10-byte minimum; `Aa1!中文` fails even though it is 10 UTF-8 bytes and contains all classes; an existing weak or Chinese password must reach `/api/login` without a setup-policy error.
 - Reveal base: password and confirmation remain independent, repeated mouse/Enter/Space toggles preserve the original string, and clearing/reopening returns to `type=password`. Disabled API credentials have a disabled toggle; no reveal action creates a network mutation.
@@ -143,6 +164,7 @@ Collection acquisition and import states remain separate; only server item IDs e
 - Password input changes require browser checks of login/setup/confirmation and the real external-source dialog at 375/768/1024/1440 in both themes. Assert initial mask, independent reversible toggles, unchanged value/attributes, clear/remount reset, service-switch reset for empty and nonempty revealed credentials, disabled, exact label/hint associations, keyboard focus and activation, 44px targets, reserved text padding, no overflow and no unintended submission. API fixtures may safely inspect original submission values and retained setup validation without modifying user data; report them as UI evidence rather than real authentication/backend success. Remove temporary test sources after recording results.
 - Proxy configuration changes require real Vite-to-Go HTTP checks for same-origin mutations, foreign-Origin rejection, same-host/different-port rejection, cross-site fetch rejection, API reads and healthz. Use intentionally absent API routes on existing user instances to avoid data mutations; an isolated Vite/upstream fixture must additionally assert unchanged Host, Origin, Sec-Fetch-Site, cookie and body for both proxy prefixes. Keep generated fixtures under `.runtime/verify/`, stop only owned processes and remove temporary test sources after recording results.
 - Collection browser coverage includes real source create/edit, local preview→task→actual imported item, RSS candidate→original BT detail, empty/error/partial states, fixed request retries, four widths and both themes, modal focus/Escape and five mobile bottom entries. Controlled route responses test presentation only and must not be reported as real webpage acquisition.
+- JMComic search-selection checks cover cross-page retention/removal, same-condition refresh, condition/source invalidation, empty/10-item limits, whole-page overflow, keyboard labels and preview-only admission. Confirm two real independent tasks/imported comics with canonical titles and readable images; drop an actual accepted response and assert same-body/UUID retry with exactly one download per album. Delay preview success/error across a real source revision refresh and assert stale metadata/error suppression and stopped obsolete batch loops. Keep manual IDs and chapter selection regressions.
 - Collection dialogs retain body padding matching the existing library form (26px desktop,18px mobile). An overflow assertion alone does not catch edge-flush fields or buttons; inspect actual screenshots after modal layout changes.
 - External browser coverage includes all six MoviePilot workflows, three-step connection, four-service capability differences, stable UUID recovery, stale revision/plan invalidation, offline recovery and single-modal focus/Escape. Test 375/768/1024/1440 in both themes. Distinguish route-intercepted presentation fixtures from real application→adapter→local protocol fixture evidence; neither proves a real user instance.
 - Password rules use the same boundary/category matrix as Go, including all ASCII punctuation and invalid Chinese/supplementary Han/fullwidth/whitespace/control/emoji additions, especially trailing LF and CRLF. Browser checks must show weak and Chinese setup blocked without a POST, valid ASCII setup returning201, logout/login preserving input, no setup hint on login, accessible hint association and no hint overflow at all target widths/themes.
@@ -160,6 +182,13 @@ Collection acquisition and import states remain separate; only server item IDs e
 Record executed evidence and remaining device limitations in `docs/verification.md`. Browser checks are not a substitute for real NAS throughput measurements.
 
 ## 7. Wrong vs Correct
+
+JMComic selection: wrong — call `invalidateSearch()` on every page change, or
+refresh an unknown task's preview/UUID after its response is lost. Correct —
+call `clearSearch()` for pagination while retaining the bounded selection, and
+retry the frozen original task input. Source refresh uses a preview generation
+for success/catch/loop guards; it invalidates unsent rows without changing frozen
+requests.
 
 Comic groups: wrong — use `v-model` on a number input while assuming its runtime draft is always a string, navigate from `visiblePage + groupSize`, or give all 300 images `src` and assume native lazy loading guarantees four-reader compatibility. Correct — read `input.value` explicitly, navigate from `comicStart + delta * groupSize`, and admit direct native image requests through the near-screen single-slot queue.
 

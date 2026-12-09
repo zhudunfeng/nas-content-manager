@@ -1,0 +1,6 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "前端异步状态、原生弹窗及可访问性契约"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "漫画全本批次、预览、幂等和真实入库契约"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "持久任务、去重、目标库及发布入库边界"}
+{"file": "docs/api.md", "reason": "现有漫画搜索与任务API，禁止扩展未经需要的后端协议"}

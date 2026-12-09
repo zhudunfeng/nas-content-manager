@@ -22,6 +22,11 @@ interface TaskInput {
   /** 是否创建独立媒体库。 */ createLibrary: boolean
   /** 现有目标库。 */ libraryId: number
 }
+/** 同一搜索条件下跨页保留的有界漫画选择，不保存账号业务缓存。 */
+interface SearchSelection {
+  /** 用于去重并生成全本预览的规范漫画编号。 */ albumId: string
+  /** 仅用于已选摘要展示，最终下载标题以服务端预览为准。 */ title: string
+}
 /** 批量条目独立保存预览、提交身份和实际受理结果。 */
 interface BatchRow {
   /** 规范漫画编号。 */ albumId: string
@@ -36,11 +41,15 @@ const props = defineProps<Props>()
 const emit = defineEmits<{ close: []; created: [task: CollectionTask]; 'open-task': [task: CollectionTask] }>()
 const sources = computed<CollectionSource[]>((): CollectionSource[] => props.sources.filter((source: CollectionSource): boolean => source.kind === 'jmcomic' && source.enabled))
 const sourceId = ref<string>(sources.value.find((source: CollectionSource): boolean => source.id === props.initialSourceId)?.id || sources.value[0]?.id || '')
+/** 来源刷新后仍需确认所选来源存在且启用，不能只信任旧编号。 */
+const selectedSource = computed<CollectionSource | undefined>((): CollectionSource | undefined => sources.value.find((source: CollectionSource): boolean => source.id === sourceId.value))
 const mode = ref<'single' | 'batch'>('single')
 const query = ref<string>('')
 const orderBy = ref<CollectionJMComicOrder>('mr')
 const time = ref<CollectionJMComicTime>('a')
 const result = ref<CollectionJMComicPage | null>(null)
+/** 当前搜索跨页选择，最多沿用统一批次上限，不在设备存储中持久化。 */
+const searchSelection = ref<SearchSelection[]>([])
 const searchError = ref<string>('')
 const searching = ref<boolean>(false)
 const albumId = ref<string>('')
@@ -58,6 +67,8 @@ const existingTaskId = ref<string>('')
 const now = ref<number>(Date.now())
 const controller: AbortController = new AbortController()
 let searchController: AbortController | null = null
+/** 来源修订隔离预览响应，不改变已冻结任务的请求身份。 */
+let previewGeneration: number = 0
 const locked = computed<boolean>((): boolean => input.value !== null || rows.value.some((row: BatchRow): boolean => row.input !== null))
 /** 每秒只更新预览失效判断，关闭弹窗时释放计时器。 */
 const expiryTimer: ReturnType<typeof setInterval> = setInterval((): void => { now.value = Date.now() }, 1000)
@@ -68,8 +79,15 @@ const targetMissing = computed<boolean>((): boolean => !createLibrary.value && !
 const batchSubmittable = computed<BatchRow[]>((): BatchRow[] => rows.value.filter(canSubmitRow))
 const batchSubmitted = computed<number>((): number => rows.value.filter((row: BatchRow): boolean => row.state === 'submitted').length)
 const batchExisting = computed<number>((): number => rows.value.filter((row: BatchRow): boolean => row.state === 'existing').length)
+/** 搜索选择按漫画编号去重，翻页后使用同一集合恢复复选状态。 */
+const selectedSearchIds = computed<Set<string>>((): Set<string> => new Set<string>(searchSelection.value.map((item: SearchSelection): string => item.albumId)))
+/** 当前页尚未勾选的不同漫画，不将重复搜索条目重复加入批次。 */
+const unselectedPageItems = computed<CollectionJMComicItem[]>((): CollectionJMComicItem[] => [...new Map<string, CollectionJMComicItem>((result.value?.items || []).filter((item: CollectionJMComicItem): boolean => !selectedSearchIds.value.has(item.albumId)).map((item: CollectionJMComicItem): [string, CollectionJMComicItem] => [item.albumId, item])).values()])
+/** 整页选择必须全部容纳，禁止静默只勾选前几本。 */
+const pageSelectionOverLimit = computed<boolean>((): boolean => searchSelection.value.length + unselectedPageItems.value.length > collectionBatchLimit)
 const unavailableReason = computed<string>((): string => {
   if (!sourceId.value) return '还没有启用的 JMComic 来源，请先添加或启用漫画来源。'
+  if (!selectedSource.value) return '所选漫画来源已停用或不存在，请重新选择可用来源。'
   if (!props.capabilities) return '平台能力尚未读取成功，请关闭弹窗并刷新状态。'
   if (!props.capabilities.workerReady) return props.capabilities.workerReason || '获取执行端尚未连接。'
   const capability = props.capabilities.capabilities.find((entry): boolean => entry.kind === 'jmcomic')
@@ -82,11 +100,49 @@ function stopSearch(): void {
   searchController = null
   searching.value = false
 }
-/** 查询条件改变时清除旧结果，不将失败显示为空结果。 */
+/** 清除当前页查询响应；翻页和同条件重搜保留跨页勾选。 */
 function clearSearch(): void {
   stopSearch()
   result.value = null
   searchError.value = ''
+}
+/** 关键词、筛选或来源改变时同时清空跨页选择，隔离旧查询意图。 */
+function invalidateSearch(): void {
+  clearSearch()
+  searchSelection.value = []
+}
+/** 勾选或取消一本搜索漫画，达到统一批次上限后仍允许取消。 */
+function toggleSearchAlbum(item: CollectionJMComicItem, event: Event): void {
+  if (busy.value || locked.value || searching.value || unavailableReason.value) return
+  const checkbox: HTMLInputElement = event.target as HTMLInputElement
+  if (!checkbox.checked) { removeSearchAlbum(item.albumId); return }
+  if (selectedSearchIds.value.has(item.albumId)) return
+  if (searchSelection.value.length >= collectionBatchLimit) { checkbox.checked = false; return }
+  searchSelection.value = [...searchSelection.value, { albumId: item.albumId, title: item.title }]
+}
+/** 跨页摘要提供单本取消，不必返回该漫画所在页。 */
+function removeSearchAlbum(id: string): void {
+  if (busy.value || locked.value || searching.value || unavailableReason.value) return
+  searchSelection.value = searchSelection.value.filter((item: SearchSelection): boolean => item.albumId !== id)
+}
+/** 清空当前搜索勾选，不改变关键词、当前页或单本预览。 */
+function clearSearchSelection(): void {
+  if (busy.value || locked.value || searching.value || unavailableReason.value) return
+  searchSelection.value = []
+}
+/** 一次勾选当前页全部剩余条目，超出名额时保持原选择。 */
+function selectSearchPage(): void {
+  if (busy.value || locked.value || searching.value || unavailableReason.value || pageSelectionOverLimit.value) return
+  searchSelection.value = [...searchSelection.value, ...unselectedPageItems.value.map((item: CollectionJMComicItem): SearchSelection => ({ albumId: item.albumId, title: item.title }))]
+}
+/** 将已选编号送入现有全本批次；这里只预览，仍需单独确认下载。 */
+async function previewSearchSelection(): Promise<void> {
+  if (busy.value || locked.value || searching.value || unavailableReason.value || !searchSelection.value.length) return
+  // 仅传递漫画编号，沿用批次预览、目标选择和逐本冻结提交协议。
+  batchText.value = searchSelection.value.map((item: SearchSelection): string => item.albumId).join('\n')
+  mode.value = 'batch'
+  console.info('已将搜索选择带入漫画批量预览', { count: searchSelection.value.length })
+  await previewBatch()
 }
 /** 保留服务端中文错误，为浏览器网络或解码异常提供本入口的中文恢复提示。 */
 function comicErrorMessage(failure: unknown): string {
@@ -94,6 +150,8 @@ function comicErrorMessage(failure: unknown): string {
 }
 /** 按本地时钟禁用已失效的新提交，不改变未知提交的重试身份。 */
 function previewExpired(value: CollectionPreview): boolean { return !Number.isFinite(Date.parse(value.expiresAt)) || Date.parse(value.expiresAt) <= now.value }
+/** 预览只允许当前来源修订的响应修改界面，关闭后同样丢弃结果。 */
+function currentPreviewGeneration(generation: number): boolean { return !controller.signal.aborted && generation === previewGeneration }
 /** 按服务端目录顺序规范选择，忽略用户点击先后。 */
 function orderedChapterIds(): string[] {
   const selected: Set<string> = new Set<string>(chapterIds.value)
@@ -141,13 +199,14 @@ async function loadPreview(): Promise<void> {
   if (noChapters.value) { error.value = '请至少选择一个章节后更新预览。'; return }
   const selected: string[] = orderedChapterIds()
   const chapterSelection: string[] | undefined = preview.value?.jmcomic && selected.length < preview.value.jmcomic.chapters.length ? selected : undefined
+  const generation: number = previewGeneration
   busy.value = true
   error.value = ''
   stopSearch()
   try {
     const response = await api<{ preview: CollectionPreview }>('/collection/previews', 'POST', { sourceId: sourceId.value, albumId: albumId.value, ...(chapterSelection ? { chapterIds: chapterSelection } : {}) }, controller.signal)
-    if (!controller.signal.aborted) { preview.value = response.preview; chapterIds.value = [...(response.preview.jmcomic?.selectedChapterIds || [])] }
-  } catch (failure: unknown) { if (!isAbort(failure)) error.value = comicErrorMessage(failure) }
+    if (currentPreviewGeneration(generation)) { preview.value = response.preview; chapterIds.value = [...(response.preview.jmcomic?.selectedChapterIds || [])] }
+  } catch (failure: unknown) { if (currentPreviewGeneration(generation) && !isAbort(failure)) error.value = comicErrorMessage(failure) }
   finally { busy.value = false }
 }
 /** 只读取冲突响应明确指定的原任务，保留现有鉴权和任务版本。 */
@@ -193,30 +252,31 @@ function parseBatch(): string[] | null {
   return values
 }
 /** 单本预览失败不影响其他结果，已开始提交的条目不能换预览。 */
-async function readBatchPreview(row: BatchRow): Promise<void> {
-  if (row.input || controller.signal.aborted) return
+async function readBatchPreview(row: BatchRow, generation: number = previewGeneration): Promise<void> {
+  if (row.input || !currentPreviewGeneration(generation)) return
   row.state = 'previewing'
   row.error = ''
   try {
     const response = await api<{ preview: CollectionPreview }>('/collection/previews', 'POST', { sourceId: sourceId.value, albumId: row.albumId }, controller.signal)
-    if (controller.signal.aborted) return
+    if (!currentPreviewGeneration(generation)) return
     row.preview = response.preview
     row.state = 'ready'
-  } catch (failure: unknown) { if (!isAbort(failure)) { row.state = 'preview_failed'; row.error = comicErrorMessage(failure) } }
+  } catch (failure: unknown) { if (currentPreviewGeneration(generation) && !isAbort(failure)) { row.state = 'preview_failed'; row.error = comicErrorMessage(failure) } }
 }
 /** 顺序读取新条目或失效条目，保留已成功的有效预览。 */
 async function previewBatch(): Promise<void> {
   if (busy.value || locked.value || unavailableReason.value) return
   const values: string[] | null = parseBatch()
   if (!values) return
+  const generation: number = previewGeneration
   rows.value = values.map((value: string): BatchRow => rows.value.find((row: BatchRow): boolean => row.albumId === value) || { albumId: value, preview: null, state: 'waiting', error: '', input: null, task: null, existingTaskId: '' })
   busy.value = true
   error.value = ''
   stopSearch()
   try {
     for (const row of rows.value) {
-      if (controller.signal.aborted) break
-      if (!row.preview || previewExpired(row.preview) || row.state === 'preview_failed') await readBatchPreview(row)
+      if (!currentPreviewGeneration(generation)) break
+      if (!row.preview || previewExpired(row.preview) || row.state === 'preview_failed') await readBatchPreview(row, generation)
     }
   } finally { busy.value = false }
 }
@@ -285,17 +345,29 @@ function batchStateLabel(row: BatchRow): string {
   const labels: Record<BatchRow['state'], string> = { waiting: '等待预览', previewing: '正在预览…', ready: '预览就绪，待确认', preview_failed: '预览失败', submitting: '正在提交…', submitted: '任务已受理', submit_failed: '提交未确认，可重试原请求', existing: '已有收集任务，请查看原任务；获取失败时可在原任务中重试' }
   return labels[row.state]
 }
-watch([query, orderBy, time], clearSearch)
+watch([query, orderBy, time], invalidateSearch, { flush: 'sync' })
 watch(albumId, invalidatePreview, { flush: 'sync' })
 watch(batchText, (): void => { if (!locked.value) { rows.value = []; error.value = '' } }, { flush: 'sync' })
-watch(sourceId, (): void => { clearSearch(); albumId.value = ''; preview.value = null; chapterIds.value = []; rows.value = []; error.value = '' }, { flush: 'sync' })
-onBeforeUnmount((): void => { clearSearch(); controller.abort(); clearInterval(expiryTimer) })
+watch((): string => `${sourceId.value}:${selectedSource.value?.revision ?? 'missing'}`, (): void => {
+  previewGeneration += 1
+  invalidateSearch()
+  // 来源刷新不能丢弃已发出的未知请求；未提交的预览和批次则必须重新确认。
+  if (locked.value) {
+    for (const row of rows.value) {
+      if (row.input) continue
+      row.preview = null; row.state = 'preview_failed'; row.error = '漫画来源已变更，请重新预览此本后再确认下载。'
+    }
+    return
+  }
+  albumId.value = ''; preview.value = null; chapterIds.value = []; rows.value = []; error.value = ''
+}, { flush: 'sync' })
+onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInterval(expiryTimer) })
 </script>
 
 <template>
   <DialogShell title="JMComic 漫画搜索与下载" @close="emit('close')">
     <div class="collection-form">
-      <p class="muted">搜索后预览漫画，确认章节和目标漫画库；也可以批量填写漫画编号。</p>
+      <p class="muted">搜索后可多选漫画批量下载全本，或单本预览选章；也可以批量填写漫画编号。</p>
       <label for="jmcomic-source">漫画来源<select id="jmcomic-source" v-model="sourceId" :disabled="busy || locked"><option value="" disabled>选择已启用的漫画来源</option><option v-for="source in sources" :key="source.id" :value="source.id">{{ source.name }}</option></select></label>
       <p v-if="unavailableReason" class="error-box" role="alert">{{ unavailableReason }}</p>
       <div class="collection-tabs" role="group" aria-label="漫画下载方式">
@@ -319,12 +391,28 @@ onBeforeUnmount((): void => { clearSearch(); controller.abort(); clearInterval(e
         </details>
         <p v-if="searching" role="status" class="field-hint">正在搜索漫画…</p>
         <p v-if="searchError" class="error-box" role="alert">{{ searchError }}</p>
+        <section v-if="result || searchSelection.length" class="jmcomic-selection" aria-label="搜索多选下载">
+          <div class="collection-section-heading"><h3>批量选择</h3><span class="field-hint" role="status">已选 {{ searchSelection.length }} / {{ collectionBatchLimit }} 本</span></div>
+          <p id="jmcomic-selection-hint" class="field-hint">同一搜索翻页保留选择，最多 {{ collectionBatchLimit }} 本；修改关键词、筛选或来源会清空。批量下载全本，需要选章时请使用“选择并预览”。</p>
+          <div class="collection-actions">
+            <button class="secondary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !unselectedPageItems.length || pageSelectionOverLimit" aria-describedby="jmcomic-selection-hint jmcomic-page-selection-hint" @click="selectSearchPage">全选本页</button>
+            <button class="text-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length" @click="clearSearchSelection">清空已选</button>
+            <button class="primary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length" @click="previewSearchSelection"><Icon name="download" />预览已选 {{ searchSelection.length }} 本</button>
+          </div>
+          <p id="jmcomic-page-selection-hint" class="field-hint" :role="pageSelectionOverLimit ? 'status' : undefined">{{ pageSelectionOverLimit ? `本页未选漫画超过剩余 ${collectionBatchLimit - searchSelection.length} 个名额，请逐本勾选或先取消已选。` : '勾选和预览不会开始下载，确认目标漫画库后才提交任务。' }}</p>
+          <details v-if="searchSelection.length" class="jmcomic-selected-summary">
+            <summary>查看已选漫画（{{ searchSelection.length }} 本）</summary>
+            <ul>
+              <li v-for="item in searchSelection" :key="item.albumId"><span><strong>{{ item.title }}</strong><span class="field-hint">编号 {{ item.albumId }}</span></span><button class="text-button" type="button" :disabled="busy || locked || searching || !!unavailableReason" :aria-label="`取消选择漫画 ${item.albumId}`" @click="removeSearchAlbum(item.albumId)">取消选择</button></li>
+            </ul>
+          </details>
+        </section>
         <template v-if="result">
           <div class="collection-section-heading"><h3>搜索结果</h3><span class="field-hint">第 {{ result.page }} 页 · 共 {{ result.total }} 项</span></div>
           <p v-if="!result.items.length" class="section-note" role="status">没有找到匹配的漫画，请更换关键词。</p>
           <div v-else class="jmcomic-results">
-            <article v-for="item in result.items" :key="item.albumId" class="collection-preview-row">
-              <strong>{{ item.title }}</strong><p class="field-hint">编号 {{ item.albumId }}<span v-if="item.tags.length"> · {{ item.tags.join('、') }}</span></p>
+            <article v-for="item in result.items" :key="item.albumId" class="collection-preview-row" :data-search-album-id="item.albumId">
+              <label class="collection-check jmcomic-result-choice"><input type="checkbox" :value="item.albumId" :checked="selectedSearchIds.has(item.albumId)" :disabled="busy || locked || searching || !!unavailableReason || (!selectedSearchIds.has(item.albumId) && searchSelection.length >= collectionBatchLimit)" :aria-label="`选择漫画 ${item.title}（编号 ${item.albumId}）`" aria-describedby="jmcomic-selection-hint" @change="toggleSearchAlbum(item, $event)" /><span><strong>{{ item.title }}</strong><span class="field-hint">编号 {{ item.albumId }}<span v-if="item.tags.length"> · {{ item.tags.join('、') }}</span></span></span></label>
               <button class="text-button collection-self-start" type="button" :disabled="busy || locked" @click="selectAlbum(item)">选择并预览<Icon name="arrow" :size="16" /></button>
             </article>
           </div>
@@ -391,6 +479,19 @@ onBeforeUnmount((): void => { clearSearch(); controller.abort(); clearInterval(e
 .jmcomic-search > label { flex: 1; min-width: 0; }
 .jmcomic-search > button { margin-top: 24px; flex-shrink: 0; }
 .jmcomic-results { display: flex; flex-direction: column; gap: 12px; max-height: 380px; overflow-y: auto; }
+.jmcomic-selection { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 15px; border: 1px solid var(--border); border-radius: 9px; }
+.jmcomic-selection p { margin: 0; }
+.jmcomic-selection .collection-actions > button { min-height: 44px; }
+.jmcomic-result-choice { min-height: 44px; cursor: pointer; }
+.jmcomic-result-choice:has(input:disabled) { cursor: default; }
+.jmcomic-result-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.jmcomic-selected-summary { min-width: 0; }
+.jmcomic-selected-summary summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; }
+.jmcomic-selected-summary ul { list-style: none; display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 8px 0 0; max-height: 240px; overflow-y: auto; }
+.jmcomic-selected-summary li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.jmcomic-selected-summary li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.jmcomic-selected-summary .field-hint { display: block; }
+.jmcomic-selected-summary button { flex-shrink: 0; min-height: 44px; }
 .jmcomic-chapters { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 9px; }
 .jmcomic-chapters legend { font-size: 13px; padding: 0 6px; }
 .jmcomic-chapters .collection-actions { align-items: center; }
