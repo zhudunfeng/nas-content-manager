@@ -124,6 +124,17 @@ type JMComicProgress struct {
 	ReusedPages    int   `json:"reusedPages"`    // 本次从安全检查点复用并重新校验的页面数。
 }
 
+// UAVProgress 保存当前线路的传输观测值，不能替代最终产物和入库事实。
+type UAVProgress struct {
+	Stage              string `json:"stage"`              // resolving/downloading/remuxing/validating/ready，分别表示解析、传输、封装、校验和等待发布。
+	Attempt            int    `json:"attempt"`            // 本次执行的线路尝试序号，从1开始，最多7次。
+	DownloadedBytes    int64  `json:"downloadedBytes"`    // 当前线路已下载字节数，不包含旧线路和重试流量。
+	TotalBytes         int64  `json:"totalBytes"`         // 下载器报告的精确总字节数，未知为0，不使用估算值。
+	CompletedFragments int    `json:"completedFragments"` // 当前线路已完成的HLS分片数，未知为0。
+	TotalFragments     int    `json:"totalFragments"`     // 当前线路有限HLS分片总数，未知为0。
+	UpdatedAt          string `json:"updatedAt"`          // UTC观测时间，重启或终态后仅为历史快照。
+}
+
 // JMComicSearchItem 是不含远程链接和凭据的漫画搜索结果。
 type JMComicSearchItem struct {
 	AlbumID string   `json:"albumId"` // 上游漫画正整数编号。
@@ -153,6 +164,7 @@ type Operation struct {
 	Bytes           int64            `json:"bytes"`                     // 已验证产物字节数。
 	RequestHash     string           `json:"requestHash"`               // 不可变意图摘要，用于冲突识别。
 	JMComicProgress *JMComicProgress `json:"jmcomicProgress,omitempty"` // 漫画获取中的有界页面进度。
+	UAVProgress     *UAVProgress     `json:"uavProgress,omitempty"`     // 视频当前线路的有界传输和离线处理进度。
 }
 
 // Probe 返回目录映射挑战，不接触用户媒体。

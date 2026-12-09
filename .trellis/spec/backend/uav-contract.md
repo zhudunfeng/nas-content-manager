@@ -30,6 +30,7 @@ The private Python bridge diagnostic helper is `safe_bridge_error(error: BaseExc
 - Existing preview endpoint: `POST /api/collection/previews`.
 - Existing durable submission endpoint: `POST /api/collection/tasks`.
 - Existing task detail/events/actions, library scan and authenticated file Range endpoints remain authoritative.
+- `GET /v1/operations/{id}` and `GET /api/collection/tasks/{id}` may include `uavProgress:UAVProgress`; this additive observation does not change request serialization, protocol version, database schema or task revision.
 - The embedded Python bridge accepts one bounded JSON input on stdin with action `probe`, `search` or `resolve`; only the trusted interpreter is executable. It runs with `-I -B -X utf8 -c <fixed compressed bootstrap>` derived solely from embedded source, within the Windows command-line budget described in the access contract.
 
 ## 3. Contracts
@@ -127,6 +128,24 @@ Windows private distribution, explicit interpreter precedence, local diagnostics
 multi-plugin desktop status and release schema 3 additionally follow the
 [Windows UAV contract](uav-windows-contract.md).
 
+### UAV task progress
+
+`collectionAttachUAVProgress(ctx context.Context, task *collectionTaskRecord)` reads the bound worker operation with a 2-second deadline and verifies ID, kind and the immutable request hash. Worker unavailability leaves the durable task detail available without progress. Lists read database facts without one worker request per row. A task awaiting explicit retry reconciliation does not attach the previous attempt's snapshot.
+
+```json
+{"uavProgress":{"stage":"downloading","attempt":1,"downloadedBytes":524288,"totalBytes":2097152,"completedFragments":0,"totalFragments":0,"updatedAt":"2026-12-09T07:00:00Z"}}
+```
+
+All numeric fields are present, including zero. `stage` is one of `resolving/downloading/remuxing/validating/ready`; `attempt` is the current acquire's candidate attempt, 1..7. `downloadedBytes` and `totalBytes` are nonnegative int64 values within half the request's byte budget. Zero total means unknown. Only downloader `total_bytes` is an exact byte denominator; ignore estimates. Fragment counters are integers within 0..20000, completed ≤ total. Counts cannot regress within an attempt; known denominators stay fixed. Candidate fallback must increment attempt and first reset all counts in resolving. Explicit retry clears the entire snapshot and begins again at attempt1.
+
+The fixed yt-dlp stdout template is `download:UAV_PROGRESS\t%(progress.status)s\t%(progress.downloaded_bytes|0)s\t%(progress.total_bytes|0)s\t%(progress.fragment_index|0)s\t%(progress.fragment_count|0)s`, with actual tab characters in argv. UAV overrides `--no-progress` with `--progress --newline --progress-delta 1`; generic web remains unchanged. Accept only the six-column marker, downloading/finished status and strict nonnegative decimal integers. Finished is an observation, never publication/import authority.
+
+`uavProgressOutput` consumes arbitrary stdout chunks with a 4096-byte line limit; marked malformed or overlong lines are discarded until newline and do not enter the ordinary output buffer. Consumed progress does not count toward the original cumulative64KiB stdout bound. stderr remains the original private64KiB diagnostic buffer. `runToolOutput` must retain the same owned process, cancellation, WaitDelay, cleanup and fixed storage-error classification as `runTool`; never bypass the Windows Job/POSIX process owner.
+
+Save stage changes and first positive byte/fragment observation immediately in `private-state/<id>.json`; subsequent ongoing reports save at most once per second. Terminal saves retain the latest in-memory snapshot. Existing `saveLocked` serializes updates with cancel/publication under the same lock: lock-free old snapshot writes must not overwrite newer task states. Reboot retains historical progress and the existing recovery requirement, without restarting a download. Validate progress time as nonzero RFC3339Nano and reject values more than one minute in the future.
+
+`ready` follows offline remux, complete decoding and exact output cleanup. Final acquire budget/manifest validation, publication and scanning still decide task success. `Operation.Bytes` and task `bytes` remain final validated product sizes; they never hold live download traffic.
+
 ## 4. Validation & Error Matrix
 
 | Condition | Required behavior |
@@ -148,6 +167,10 @@ multi-plugin desktop status and release schema 3 additionally follow the
 | Missing/damaged/oversized/canceled media or remux/decode failure | No complete publication or media import |
 | Valid published UAV title and exact active item version | Display the accepted task title; repair historical names in place |
 | Missing/invalid title, changed/unpublished version, recycled item or stale task revision | Preserve existing naming/state; do not authorize access or restore an item |
+| Invalid progress marker/status/number, overflow, negative or inconsistent counters | Consume marked record without publishing it; never invent a percentage or expose raw text |
+| Ordinary stdout/stderr exceeds its existing bound, process cleanup/storage failure | Preserve existing acquisition failure classification and publication gates |
+| Matching progress absent or worker unavailable | Return normal durable task detail without progress; do not fan out list requests |
+| First positive byte/fragment report followed by a stalled transfer | First nonzero snapshot is already durable; do not synthesize further progress |
 
 ## 5. Good / Base / Bad Cases
 
@@ -158,6 +181,8 @@ multi-plugin desktop status and release schema 3 additionally follow the
 - **Bad diagnostic:** Forward an exception string containing a URL, local path, credential, control character or traceback. Replace it with the fixed fallback and keep the unsafe value out of logs and browser responses.
 - **Good title:** A 600-byte Chinese task title becomes the actual imported video title while the selected path stays `<UUID>/media.mp4`; rescan and historical repair preserve the same item and playback progress.
 - **Bad title:** Display `media`, use the search cache instead of the accepted task title, truncate valid UAV Chinese titles to the comic budget, or rename files to fix metadata.
+- **Good progress:** A finite HLS download with no exact byte total shows completed/total fragments plus downloaded bytes, then separately shows remux/validation/publication/import. A transfer with no denominator shows bytes only.
+- **Bad progress:** Use `total_bytes_estimate`, final task `bytes`, elapsed time or a stale `ready` snapshot to claim a percentage of total import completion.
 
 ## 6. Tests Required
 
@@ -169,6 +194,7 @@ multi-plugin desktop status and release schema 3 additionally follow the
 6. `scripts/verify_uav_browser.py`: real isolated app endpoints, five-site selection, Huangguo and SupJav task/player, 375/768/1024/1440 widths, both themes, no overflow, keyboard/focus, stale response isolation and explicitly labeled controlled 422 diagnostic display, expiry/unknown-submission cases. Real locked downloader/production relay must separately cover plain/wrapped TS and AES, explicit/default IV and key changes; normalizer must reject unknown/internal corruption, >8000-byte wrappers, insufficient sync and partial tails. Distinguish downloader, protocol-fixture and UI evidence.
 7. Go vet/build, frontend strict typecheck/build, collection/JMComic and core/release regression. Linux cross-compilation or wheel hash selection must not be described as Docker/NAS runtime validation. Live-site access, Docker and target NAS require separate evidence.
 8. `scripts/verify_uav.py` must assert actual `Item.title == task.title` with the fixed `media.mp4` path, Chinese punctuation and a 600-byte Chinese title, real rescan/retry_import, and automatic historical correction after restart. Preserve original item IDs and personal state and prove no extra download. Temporary Go cases cover ordinary/invalid titles, selection/alias boundaries, unpublished or changed versions, recycled/missing entries and stale task revisions. Keep the JMComic title regression passing when changing shared title helpers.
+9. `scripts/verify_uav_progress.py`: actual fixed official yt-dlp on local HTTP for known/unknown direct downloads and finite HLS stdout TSV; separately label slow protocol fixtures through real app/worker/FFmpeg. Observe independent partial task progress, first-data persistence, >64KiB consumed progress, exact titles/Range/import, fragment/unknown meters, close/reopen/reload, worker offline/restart recovery, cancel, candidate reset and explicit retry. Temporary Go checks cover chunk splits/EOF/long lines/numeric bounds/ordinary overflow/monotonicity/fixed totals/API binding; remove temporary sources after execution.
 
 Run tools through `python -B scripts/project_env.py -- ...`; browser processes inherit the project environment before startup. Delete newly generated temporary unit tests after executing them per AGENTS.md, retain reusable integration harnesses and truthful evidence under `.runtime/verify`.
 
@@ -193,3 +219,7 @@ Run tools through `python -B scripts/project_env.py -- ...`; browser processes i
 **Wrong:** `logger.Warn("UAV preview failed", "error", err)` or return a raw bridge exception. This can discard the actionable cause or expose a URL, path, credential, control character or upstream response.
 
 **Correct:** Convert the bridge exception to a bounded Chinese `{error}` diagnostic, validate it at each trust boundary, log only `site`/`page` or `site`/`videoId` plus `reason`, and return the same safe message for the frontend alert. Fall back to fixed Chinese text when validation fails.
+
+**Wrong:** Enable ordinary progress and keep appending every line to a64KiB response buffer, or mark the task imported when yt-dlp prints finished.
+
+**Correct:** Consume the fixed bounded numeric stdout protocol, persist observational snapshots with bounded frequency, and preserve independent artifact validation, publication and import state.

@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, api, errorMessage, isAbort } from '../api'
 import { collectionCanCancel, collectionCanRetry, collectionCanRetryImport, collectionImportLabel, collectionStateLabel, collectionTime } from '../collection'
 import { formatSize, typeLabels } from '../format'
-import type { CollectionEvent, CollectionJMComicProgress, CollectionTask, Item } from '../types'
+import type { CollectionEvent, CollectionJMComicProgress, CollectionTask, CollectionUAVProgress, CollectionUAVProgressStage, Item } from '../types'
 import DialogShell from './DialogShell.vue'
 import Icon from './Icon.vue'
 
@@ -34,6 +34,40 @@ const jmcomicProgress = computed<CollectionJMComicProgress | null>((): Collectio
   if (task.value.kind !== 'jmcomic' || !progress) return null
   if (![progress.completedPages, progress.totalPages, progress.bytes, progress.reusedPages].every((value: number): boolean => Number.isSafeInteger(value) && value >= 0)) return null
   return progress.totalPages > 0 && progress.completedPages <= progress.totalPages && progress.reusedPages <= progress.completedPages ? progress : null
+})
+/** 视频进度只展示有限合法计数，未知总量保留零且不推算百分比。 */
+const uavProgress = computed<CollectionUAVProgress | null>((): CollectionUAVProgress | null => {
+  const progress: CollectionUAVProgress | undefined = task.value.uavProgress
+  if (task.value.kind !== 'uav' || !progress || ['queued', 'dispatching', 'retrying'].includes(task.value.state)) return null
+  if (!['resolving', 'downloading', 'remuxing', 'validating', 'ready'].includes(progress.stage)) return null
+  if (![progress.attempt, progress.downloadedBytes, progress.totalBytes, progress.completedFragments, progress.totalFragments].every((value: number): boolean => Number.isSafeInteger(value) && value >= 0)) return null
+  if (progress.attempt < 1 || progress.attempt > 7 || progress.totalFragments > 20000 || progress.completedFragments > progress.totalFragments) return null
+  if (progress.totalBytes > 0 && progress.downloadedBytes > progress.totalBytes) return null
+  if (typeof progress.updatedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(progress.updatedAt) || !Number.isFinite(Date.parse(progress.updatedAt))) return null
+  return progress
+})
+/** 已知字节优先，其次使用分片数量；总量未知时没有确定进度值。 */
+const uavProgressPercent = computed<number | null>((): number | null => {
+  const progress: CollectionUAVProgress | null = uavProgress.value
+  if (!progress) return null
+  if (progress.totalBytes > 0) return Math.floor(progress.downloadedBytes / progress.totalBytes * 1000) / 10
+  if (progress.totalFragments > 0) return Math.floor(progress.completedFragments / progress.totalFragments * 1000) / 10
+  return null
+})
+/** 主任务事实优先于最后一次下载快照，失败、取消与入库不会继续显示为下载中。 */
+const uavStageLabel = computed<string>((): string => {
+  if (task.value.state !== 'acquiring') return collectionStateLabel(task.value.state)
+  const labels: Record<CollectionUAVProgressStage, string> = { resolving: '正在解析视频', downloading: '正在下载视频', remuxing: '正在封装视频', validating: '正在完整性校验', ready: '校验完成，等待发布' }
+  return uavProgress.value ? labels[uavProgress.value.stage] : '等待进度同步'
+})
+/** 只有成功读取的活动下载允许不确定进度条，终态和失联快照保持静止。 */
+const uavIndeterminate = computed<boolean>((): boolean => task.value.state === 'acquiring' && uavProgress.value?.stage === 'downloading' && uavProgressPercent.value === null && !queryingError.value)
+/** 未提供进度时明确区分排队与执行端暂未报告，不借用最终产物字节制造进度。 */
+const uavUnavailableHint = computed<string>((): string => {
+  if (loading.value) return '正在读取视频下载进度…'
+  if (task.value.state === 'queued') return '任务排队中，开始下载后显示进度。'
+  if (['dispatching', 'retrying'].includes(task.value.state)) return '正在核对获取任务，等待新的下载进度。'
+  return '视频下载进度暂不可用，执行端可能离线或尚未报告；获取与入库状态以上方记录为准。'
 })
 
 /** 详情只在前台、无请求时安排下一次同步。 */
@@ -120,6 +154,19 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
         <progress class="download-progress" :max="jmcomicProgress.totalPages" :value="jmcomicProgress.completedPages" aria-label="漫画图片获取进度" />
         <p class="field-hint">已校验 {{ formatSize(jmcomicProgress.bytes) }} · 复用 {{ jmcomicProgress.reusedPages }} 页</p>
         <p class="field-hint">字节数包含已校验的复用页面；图片获取完成后仍需校验、发布和扫描入库。{{ queryingError ? '当前显示上次成功读取的进度快照。' : '' }}</p>
+      </div>
+      <div v-if="task.kind === 'uav'" class="collection-callout" aria-label="视频下载进度">
+        <strong>视频下载：{{ uavStageLabel }}</strong>
+        <template v-if="uavProgress">
+          <p v-if="uavProgress.totalBytes > 0" class="field-hint">已下载 {{ formatSize(uavProgress.downloadedBytes) }} / {{ formatSize(uavProgress.totalBytes) }} · {{ uavProgressPercent }}%</p>
+          <p v-else-if="uavProgress.totalFragments > 0" class="field-hint">已下载 {{ uavProgress.completedFragments }} / {{ uavProgress.totalFragments }} 个分片 · {{ uavProgressPercent }}% · {{ formatSize(uavProgress.downloadedBytes) }}</p>
+          <p v-else class="field-hint">已下载 {{ formatSize(uavProgress.downloadedBytes) }} · 总量未知</p>
+          <progress v-if="uavProgressPercent !== null" class="download-progress" :max="100" :value="uavProgressPercent" :aria-label="uavProgress.totalBytes > 0 ? '视频字节下载进度' : '视频分片下载进度'" />
+          <progress v-else-if="uavIndeterminate" class="download-progress" aria-label="视频下载进行中，总量未知" />
+          <p class="field-hint">{{ uavProgress.attempt > 1 ? `第 ${uavProgress.attempt} 次线路尝试 · ` : '' }}进度更新：{{ collectionTime(uavProgress.updatedAt) }}{{ queryingError ? '（上次成功读取的快照）' : task.state !== 'acquiring' ? '（最后一次下载统计）' : '' }}</p>
+          <p class="field-hint">下载进度仅表示当前线路的传输情况，完成后仍需封装、完整性校验、发布和扫描入库。</p>
+        </template>
+        <p v-else class="field-hint">{{ uavUnavailableHint }}</p>
       </div>
       <p>{{ task.message || '任务已保存，等待后续处理。' }}</p>
       <p class="field-hint">最近更新：{{ collectionTime(task.updatedAt) }}{{ queryingError ? '（当前显示上次成功读取的快照）' : '' }}</p>

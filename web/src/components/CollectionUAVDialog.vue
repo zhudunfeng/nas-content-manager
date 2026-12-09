@@ -460,7 +460,7 @@ onBeforeUnmount((): void => { clearSearch(); previewController?.abort(); control
       <section v-if="batchActive" class="uav-batch" aria-label="视频批量下载预览">
         <div class="collection-section-heading"><h3>批量下载预览</h3><button class="text-button" type="button" :disabled="busy || locked" @click="leaveBatch">返回搜索选择</button></div>
         <p class="field-hint" role="status">本批 {{ rows.length }} 条 · 已受理 {{ batchSubmitted }} 条 · 已有任务 {{ batchExisting }} 条 · 当前可提交 {{ batchSubmittable.length }} 条</p>
-        <p class="field-hint">本批沿用当前站点、访问方式、镜像、线路和画质。实际文件校验完成并发布后才会扫描入库。</p>
+        <p class="field-hint">本批沿用当前站点、访问方式、镜像、线路和画质。点击每条“查看任务”可查看下载进度；实际文件校验完成并发布后才会扫描入库。</p>
         <div class="uav-batch-list">
           <article v-for="row in rows" :key="row.videoId" class="collection-preview-row" :data-video-id="row.videoId">
             <strong>{{ row.preview?.title || row.title }}</strong><p class="field-hint">编号 {{ row.videoId }} · {{ batchStateLabel(row) }}</p>

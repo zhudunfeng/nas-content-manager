@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 16
+- **Total Sessions**: 17
 - **Last Active**: 2026-12-09
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~638 | Active |
+| `journal-1.md` | ~669 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 17 | 2026-12-09 | UAV下载任务真实进度查看 | - | `auto` |
 | 16 | 2026-12-09 | UAV搜索结果多选下载入库 | - | `auto` |
 | 15 | 2026-12-09 | JMComic搜索多选下载入库 | - | `auto` |
 | 14 | 2026-12-09 | 修复 UAV 下载入库视频名称一致性 | - | `auto` |

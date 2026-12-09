@@ -636,3 +636,39 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 17: UAV下载任务真实进度查看
+
+**Date**: 2026-12-09
+**Task**: UAV下载任务真实进度查看
+**Branch**: `auto`
+
+### Summary
+
+完成真实字节/分片/未知总量与阶段详情、线路重置和快照持久化；最终40项接口+15项浏览器、原UAV132项、多选86项页面+12项入库、独立44项Vue和9项API通过。经验：固定stdout TSV有界消费、首个有效进度立即落盘、两帧布局就绪检查。证据与局限见.trellis/tasks/12-09-uav-download-progress/verification.md，交付决策见summary.md，长期规则已回写UAV及前端spec；临时测试源已清理，任务review，未提交、归档、部署或验收真实NAS。
+
+### Main Changes
+
+- UAV固定stdout TSV流式进度接入worker、任务详情与前端，字节/分片/未知总量、阶段、线路重置和持久化已交付。
+- 首个有效计数立即保存，后续节流；列表不增加逐行worker轮询，终态及恢复对账仍由原任务事实决定。
+- 长期规则回写UAV与前端spec，完整交付与证据见 `.trellis/tasks/12-09-uav-download-progress/{summary,verification}.md`。
+
+### Git Commits
+
+(No commits - implementation awaiting review)
+
+### Testing
+
+- 进度40项接口+15项浏览器、原UAV132项、多选86项页面+12项实际入库检查通过。
+- 独立Vue状态44项和正式API绑定9场景通过；固定官方yt-dlp在本地已知/未知/HLS传输上验证模板。
+- 构建/类型/vet/格式/AST及清源编译通过，临时Go/CJS源已删除；最终身份和私密连接审计通过。
+
+### Status
+
+[OK] **Implementation verified; task remains review**
+
+### Next Steps
+
+- 用户审阅并自行提交；当前任务未归档或部署。
+- 真实公网站点、Docker/Linux运行及目标NAS验收另行进行；本轮本地样例不代表这些环境。

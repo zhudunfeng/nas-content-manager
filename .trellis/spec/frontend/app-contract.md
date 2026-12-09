@@ -132,6 +132,28 @@ success/error and stop obsolete loops while retaining frozen rows and their
 results; invalidate only the remaining unsent previews. Preserve single-video
 search and URL entry, existing session guards, exact options and native modal.
 
+### UAV task progress
+
+`CollectionTask.uavProgress?:CollectionUAVProgress` is a detail observation with
+`stage`, `attempt`, `downloadedBytes`, `totalBytes`, `completedFragments`,
+`totalFragments`, `updatedAt`; see the backend UAV contract for field bounds.
+Keep final task bytes separate. Use the existing batch “查看任务” and task-list row
+to open the same detail; do not start a poll for every list/batch row.
+
+Validate safe nonnegative integer counters, attempt1..7, fragments≤20000,
+completed≤total, downloaded≤known total, fixed stage and a finite UTC ISO timestamp.
+Prefer exact byte percentage, then exact fragment percentage; if both totals are
+zero show downloaded bytes and unknown total. A native indeterminate progress is
+allowed only during acquiring/downloading with a healthy query. Existing task
+state always overrides the observed stage; terminal/recovery/publish/import states
+retain static last statistics and never claim the task was imported from100%.
+Hide old progress during queued/dispatching/retrying states.
+
+Reuse existing single-flight foreground polling (active3s, terminal10s), hidden
+pause, abort/unmount cleanup and revision guard. Query failure keeps a clearly
+marked previous snapshot; successful200 without progress removes the old meter
+and explains that progress is unavailable. Preserve JMComic and BT controls.
+
 ## 4. Validation & Error Matrix
 
 Collection adds overview/sources/subscriptions/candidates/tasks without adding a sixth mobile navigation entry. Keep query failures independent from successful empty data. Show actual worker/tool readiness; registration roots and worker copy roots are distinct. RSS secrets are write-only. Automatic subscriptions require explicit authorization and complete deterministic rules. Web batches contain at most ten independent sequential previews/submissions; retain each accepted task and retry only failed entries with their original immutable plan and UUID. Never accept tool arguments or cookies in the UI.
@@ -154,6 +176,8 @@ Collection acquisition and import states remain separate; only server item IDs e
 | UAV row preview fails or expires before its first submission | Keep other rows usable; require a fresh preview only for that unsent row |
 | UAV batch response is lost after server acceptance | Retain the complete `CollectionTaskInput` and UUID; retry only uncertain rows, including after preview expiry |
 | UAV duplicate returns explicit 409 `existingTaskId`, but reading that task fails | Retain the original task ID and offer read retry; never POST the unaccepted new plan again |
+| UAV totals unknown / only fragment total known | Show bytes and indeterminate meter / labeled fragment percentage; never use estimated byte totals |
+| UAV detail query fails / succeeds without progress | Mark prior snapshot / remove old meter and explain unavailability |
 | Wrong current password on account mutation | Keep the actual login on HTTP400, show its field error and clear all temporary password inputs after the request |
 | Account credential conflict409 | Clear secrets and refresh only read state; do not automatically repeat a sensitive write |
 | Account reauthentication429 | Show bounded `Retry-After` seconds when present; no automatic retry or persistent secret timer |
@@ -190,6 +214,7 @@ Collection acquisition and import states remain separate; only server item IDs e
 - Collection browser coverage includes real source create/edit, local preview→task→actual imported item, RSS candidate→original BT detail, empty/error/partial states, fixed request retries, four widths and both themes, modal focus/Escape and five mobile bottom entries. Controlled route responses test presentation only and must not be reported as real webpage acquisition.
 - JMComic search-selection checks cover cross-page retention/removal, same-condition refresh, condition/source invalidation, empty/10-item limits, whole-page overflow, keyboard labels and preview-only admission. Confirm two real independent tasks/imported comics with canonical titles and readable images; drop an actual accepted response and assert same-body/UUID retry with exactly one download per album. Delay preview success/error across a real source revision refresh and assert stale metadata/error suppression and stopped obsolete batch loops. Keep manual IDs and chapter selection regressions.
 - UAV search-batch checks use `scripts/verify_uav_search_batch.py`: cover the same bounded selection and source-race matrix, partial previews, per-row duplicate read recovery, shared access/mirror/route/quality options and unmount cleanup. Confirm two actual independent tasks, exact imported titles, authenticated Range and playback; lose an accepted response and verify one download per ID after an expired-preview retry. Retain single-video, five-site and compatibility-URL regressions; label upstream protocol and controlled UI fixtures separately.
+- UAV progress checks use `scripts/verify_uav_progress.py`: real detail polling, known bytes/fragments/unknown total, reopen/reload, worker disconnect, four widths and both themes. Independently test setup computations for invalid data, terminal/recovery precedence, stale revision, absent200 snapshot, failed query and unchanged polling intervals. Keep protocol fixture and actual official downloader evidence separate.
 - Collection dialogs retain body padding matching the existing library form (26px desktop,18px mobile). An overflow assertion alone does not catch edge-flush fields or buttons; inspect actual screenshots after modal layout changes.
 - External browser coverage includes all six MoviePilot workflows, three-step connection, four-service capability differences, stable UUID recovery, stale revision/plan invalidation, offline recovery and single-modal focus/Escape. Test 375/768/1024/1440 in both themes. Distinguish route-intercepted presentation fixtures from real application→adapter→local protocol fixture evidence; neither proves a real user instance.
 - Password rules use the same boundary/category matrix as Go, including all ASCII punctuation and invalid Chinese/supplementary Han/fullwidth/whitespace/control/emoji additions, especially trailing LF and CRLF. Browser checks must show weak and Chinese setup blocked without a POST, valid ASCII setup returning201, logout/login preserving input, no setup hint on login, accessible hint association and no hint overflow at all target widths/themes.

@@ -103,30 +103,39 @@ func (s *Service) toolEnvironment(web bool) []string {
 
 // runTool 仅启动预先解析的固定工具，不经过shell，不保存或回显工具错误原文。
 func (s *Service) runTool(ctx context.Context, executable string, args []string, dir string, input io.Reader, limit int, web bool) ([]byte, error) {
+	stdout := &limitedOutput{limit: limit}
+	err := s.runToolOutput(ctx, executable, args, dir, input, stdout, web)
+	if err != nil {
+		return nil, err
+	}
+	return stdout.data.Bytes(), nil
+}
+
+// runToolOutput 复用受管进程归属和错误分类，允许固定视频下载器流式消费进度。
+func (s *Service) runToolOutput(ctx context.Context, executable string, args []string, dir string, input io.Reader, stdout io.Writer, web bool) error {
 	command := exec.CommandContext(ctx, executable, args...)
 	command.Dir = dir
 	command.Env = s.toolEnvironment(web)
 	command.Stdin = input
 	command.WaitDelay = 3 * time.Second
 	configureWorkerProcess(command)
-	stdout := &limitedOutput{limit: limit}
 	stderr := &limitedOutput{limit: 64 << 10}
 	command.Stdout = stdout
 	command.Stderr = stderr
 	runErr, cleanupErr := runWorkerProcess(command)
 	if cleanupErr != nil {
-		return nil, errUAVProcess
+		return errUAVProcess
 	}
 	if ctx.Err() != nil {
-		return nil, ctx.Err()
+		return ctx.Err()
 	}
 	if runErr != nil {
 		if (executable == s.ytdlp || executable == s.ffmpeg) && uavToolStorageFailure(stderr.data.Bytes()) {
-			return nil, errUAVStorage
+			return errUAVStorage
 		}
-		return nil, errors.New("获取工具执行失败，来源可能不支持、需要认证或网络不可用")
+		return errors.New("获取工具执行失败，来源可能不支持、需要认证或网络不可用")
 	}
-	return stdout.data.Bytes(), nil
+	return nil
 }
 
 // validateRequest 规范化固定业务输入并确认来源预算，不执行下载或复制。

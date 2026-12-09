@@ -68,6 +68,8 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 	saved.Operation.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
 	saved.Operation.Bytes = 0
 	saved.Operation.JMComicProgress = nil
+	saved.Operation.UAVProgress = nil
+	saved.uavProgressSavedAt = time.Time{}
 	saved.Operation.Files = saved.Operation.Files[:0]
 	if err = s.saveLocked(&saved); err != nil {
 		failJSON(w, 500, err.Error())

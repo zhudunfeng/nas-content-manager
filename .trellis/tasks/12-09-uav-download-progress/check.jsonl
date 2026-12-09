@@ -1,0 +1,10 @@
+{"file": ".claude/commands/trellis/finish-work.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "UAV progress contract and lifecycle"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "UAV progress contract and lifecycle"}
+{"file": ".trellis/spec/backend/uav-access-contract.md", "reason": "UAV progress contract and lifecycle"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "UAV progress contract and lifecycle"}
+{"file": ".trellis/spec/backend/baseline-contract.md", "reason": "UAV progress contract and lifecycle"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "UAV progress contract and lifecycle"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "UAV progress contract and lifecycle"}
+

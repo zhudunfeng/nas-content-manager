@@ -422,6 +422,18 @@ export interface CollectionJMComicProgress {
   /** 已校验页面的累计字节数，含安全复用页。 */ bytes: number
   /** 从已校验恢复记录复用的页数。 */ reusedPages: number
 }
+/** UAV 视频获取进度阶段，独立于最终发布和入库状态。 */
+export type CollectionUAVProgressStage = 'resolving' | 'downloading' | 'remuxing' | 'validating' | 'ready'
+/** UAV 下载器提供的真实字节或分片进度快照。 */
+export interface CollectionUAVProgress {
+  /** 当前视频获取阶段。 */ stage: CollectionUAVProgressStage
+  /** 当前候选播放线路尝试次数。 */ attempt: number
+  /** 下载器已报告的字节数，不能替代任务最终产物字节。 */ downloadedBytes: number
+  /** 只有下载器报告精确总量时填写，未知为零。 */ totalBytes: number
+  /** 已完成的分片编号计数，未知为零。 */ completedFragments: number
+  /** 下载器报告的分片总数，未知为零。 */ totalFragments: number
+  /** 本次快照的UTC时间。 */ updatedAt: string
+}
 /** JMComic 每次只返回当前页，不在浏览器无限积累结果。 */
 export interface CollectionJMComicPage {
   /** 本次实际查询。 */ query: string
@@ -669,6 +681,7 @@ export interface CollectionTask {
   /** 创建时间。 */ createdAt: string
   /** 最近更新时间。 */ updatedAt: string
   /** 任务详情读取的漫画获取进度快照，独立于持久产物字节数。 */ jmcomicProgress?: CollectionJMComicProgress
+  /** 任务详情读取的UAV获取进度快照，独立于持久产物字节数。 */ uavProgress?: CollectionUAVProgress
 }
 /** 脱敏的中文任务事件。 */
 export interface CollectionEvent {

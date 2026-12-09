@@ -148,6 +148,7 @@ type CollectionTask struct {
 	CreatedAt       string                              `json:"createdAt"`                 // 创建时间。
 	UpdatedAt       string                              `json:"updatedAt"`                 // 更新时间。
 	JMComicProgress *collectioncontract.JMComicProgress `json:"jmcomicProgress,omitempty"` // 执行端动态验证进度，不新增数据库列。
+	UAVProgress     *collectioncontract.UAVProgress     `json:"uavProgress,omitempty"`     // 执行端动态传输和处理快照，不替代最终产物字节数。
 }
 
 // collectionTaskRecord 附加后台恢复和不可变计划字段。

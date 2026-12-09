@@ -689,6 +689,7 @@ func (a *App) collectionGetTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.collectionAttachJMComicProgress(r.Context(), &t)
+	a.collectionAttachUAVProgress(r.Context(), &t)
 	respond(w, 200, map[string]any{"task": t.CollectionTask})
 }
 

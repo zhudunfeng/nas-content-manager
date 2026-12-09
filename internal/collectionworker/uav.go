@@ -397,10 +397,14 @@ func (s *Service) previewUAV(ctx context.Context, input contract.PreviewRequest)
 
 // fetchUAV 原生获取后离线封装和全程解码，任何失败均不发布。
 func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest, target string, identity string) error {
+	attempt := 0
 	for offset := 0; offset <= 6; {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		attempt++
+		// 每次换线路清空观测值，旧线路的部分字节不能累计到新线路百分比。
+		s.updateUAVProgress(input.ID, contract.UAVProgress{Stage: "resolving", Attempt: attempt})
 		media, err := s.resolveUAVSelection(ctx, input.UAVSite, input.VideoID, input.UAVURL, input.UAVOptions, offset)
 		if err != nil {
 			return err
@@ -408,7 +412,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if uavIdentity(media) != identity {
 			return errors.New("视频身份已改变，请重新预览")
 		}
-		err = s.fetchUAVMedia(ctx, input, target, media)
+		err = s.fetchUAVMedia(ctx, input, target, media, attempt)
 		if err == nil {
 			return nil
 		}
@@ -434,7 +438,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 }
 
 // fetchUAVMedia 仅下载和验证一个已解析线路，每次失败均保留受控错误分类。
-func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationRequest, target string, media uavMedia) error {
+func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationRequest, target string, media uavMedia, attempt int) error {
 	var err error
 	expectedSeconds, durationErr := uavHLSSeconds(media.Manifest)
 	if durationErr != nil {
@@ -467,7 +471,17 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	args = args[:len(args)-2]
 	// 禁用下载器发现FFmpeg，任何原生HLS不支持特性都不能回退为联网进程。
 	args = append(args, "--load-info-json", "-", "--output", "media.download", "--fixup", "never", "--ffmpeg-location", filepath.Join(target, ".no-network-ffmpeg"), "--no-overwrites", "--no-continue", "--concurrent-fragments", "1", "--max-filesize", fmt.Sprint(input.MaxBytes/2), "--no-write-info-json", "--no-write-thumbnail", "--no-write-subs")
-	if _, err = s.runTool(ctx, s.ytdlp, args, target, bytes.NewReader(data), 64<<10, true); err != nil {
+	args = append(args, "--progress", "--newline", "--progress-delta", "1", "--progress-template", uavProgressTemplate)
+	s.uavProgressStage(input.ID, attempt, "downloading", 0)
+	progressOutput := &uavProgressOutput{ordinary: &limitedOutput{limit: 64 << 10}, maxBytes: input.MaxBytes / 2, consume: func(progress contract.UAVProgress) {
+		progress.Attempt = attempt
+		s.updateUAVProgress(input.ID, progress)
+	}}
+	err = s.runToolOutput(ctx, s.ytdlp, args, target, bytes.NewReader(data), progressOutput, true)
+	if finishErr := progressOutput.finish(); err == nil {
+		err = finishErr
+	}
+	if err != nil {
 		if ctx.Err() != nil || errors.Is(err, errUAVStorage) || errors.Is(err, errUAVProcess) {
 			return err
 		}
@@ -488,6 +502,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	if stat.Size() < 1 {
 		return fmt.Errorf("%w：视频下载产物为空", errUAVCandidate)
 	}
+	s.uavProgressStage(input.ID, attempt, "remuxing", stat.Size())
 	if input.UAVSite == "supjav" && media.Manifest != "" {
 		stripped, normalizeErr := normalizeSupJavTS(ctx, source)
 		if normalizeErr != nil {
@@ -504,6 +519,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 		return fmt.Errorf("%w：视频离线封装失败，拒绝发布", errUAVCandidate)
 	}
 	decode := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-stats_period", "86400", "-xerror", "-err_detect", "explode", "-protocol_whitelist", "file,pipe,crypto,data", "-i", destination, "-map", "0:v:0", "-map", "0:a?", "-f", "null", "-"}
+	s.uavProgressStage(input.ID, attempt, "validating", 0)
 	decoded, decodeErr := s.runTool(ctx, s.ffmpeg, decode, target, nil, 4096, false)
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -521,6 +537,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	if err != nil || len(entries) != 1 || entries[0].Name() != "media.mp4" {
 		return errors.New("视频下载留下非预期产物，拒绝发布")
 	}
+	s.uavProgressStage(input.ID, attempt, "ready", 0)
 	s.logger.Info("视频已通过离线完整性校验，等待独立发布", "operation", input.ID, "site", input.UAVSite)
 	return nil
 }

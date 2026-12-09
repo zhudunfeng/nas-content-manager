@@ -832,3 +832,14 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 - 首轮验证器因来源列表排序假设失败，按创建后的实际来源ID选择后完整通过；失败记录保留，不累计通过数。AST、空白、Trellis上下文及当前产物/脚本身份核对通过；保留 `scripts/verify_uav_search_batch.py`，清理临时测试源。
 
 以上为Windows隔离真实应用/worker/FFmpeg与固定离线上游协议样例；未执行真实Python桥接、yt-dlp、实时站点、Docker、Linux或目标NAS验收。业务仅改Vue组件，无新接口或迁移，未重跑Go全包测试；未自动提交、部署或归档。
+
+## 2026-12-09 UAV 下载任务进度
+
+视频任务详情现在显示真实已下载字节、精确总量/百分比或HLS分片进度，未知总量不估算；解析、下载、封装、校验与发布/入库分开显示。单条任务列表与多选批次“查看任务”共用入口，活动详情前台每3秒更新。worker断连降级、查询失败快照提示、重试/线路重置及重启恢复门禁保持明确，最终产物bytes和任务revision语义不变。契约回写后端UAV及前端规范，完整证据见[任务验证记录](../.trellis/tasks/12-09-uav-download-progress/verification.md)。
+
+- 最终真实隔离app/worker/FFmpeg及Edge专项 **40项接口、15项浏览器断言通过**，覆盖部分传输持久化、超过64KiB进度流、精确名称/Range、已知/未知/分片、重开刷新、断连/重启/取消/线路回退/重试；四宽度双主题无溢出，代表截图已回读。证据 `.runtime/verify/uav-progress-20261209T080223705797Z-71a447/result.json`，清理成功、页面异常0。
+- 固定官方yt-dlp `2026.10.26` 在本地HTTP已知总量、未知总量与HLS实际下载分别产生 **6/6/13条**合法stdout进度记录，验证真实tab、参数覆盖和分片字段；该证据与慢速上游协议样例明确区分，不声称公网站点已下载。
+- 最终产物原UAV **132项**、多选 **86项页面+12项入库**通过，证据 `.runtime/verify/uav-20261209T074508565796Z-d3ce16/`、`.runtime/verify/uav-search-batch-20261209T075226806433Z-162b31/`。独立真实Vue setup **44项**、正式API绑定 **9场景**通过，报告见任务 `research/check-report.md`。前一批worker的核心44、原收集27及漫画148回归通过；发布边界131项通过。
+- 全包Go vet、主服务/worker构建、Vue严格类型及生产构建（212模块）、gofmt、AST、空白与Trellis上下文检查通过。临时Go/CJS测试源已清理，清源后Go test仅为编译证据，保留 `scripts/verify_uav_progress.py`。最终审计 `.runtime/verify/uav-progress-final-checks/result.json` 核对当前产物/脚本身份、源码摘要与私密连接记录边界。
+
+首个有效计数被一秒节流延迟落盘的缺陷已修复并完整复验；布局检查读取旧尺寸的失败按字体/两帧布局规则修正验证器，失败证据保留且不累计。上述是Windows隔离验收，未运行真实站点、UAV Python网络、Docker、Linux或目标NAS；任务保持review，未自动提交、部署或归档。

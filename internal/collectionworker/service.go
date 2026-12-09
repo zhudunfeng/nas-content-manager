@@ -26,10 +26,11 @@ import (
 
 // savedOperation 私密持久记录将请求和公开响应一起原子写入专用目录。
 type savedOperation struct {
-	Request   contract.OperationRequest `json:"request"`   // 不公开的获准请求。
-	Operation contract.Operation        `json:"operation"` // 可回显的脱敏状态。
-	Preview   contract.Preview          `json:"preview"`   // 提交时锁定的来源版本与内容身份。
-	Attempts  int                       `json:"attempts"`  // 本意图已明确启动的执行次数，最多三次。
+	Request            contract.OperationRequest `json:"request"`   // 不公开的获准请求。
+	Operation          contract.Operation        `json:"operation"` // 可回显的脱敏状态。
+	Preview            contract.Preview          `json:"preview"`   // 提交时锁定的来源版本与内容身份。
+	Attempts           int                       `json:"attempts"`  // 本意图已明确启动的执行次数，最多三次。
+	uavProgressSavedAt time.Time                 // 视频进度上次尝试持久化的时间，只用于本次进程节流。
 }
 
 // savedPreview 保存有效预览及其绑定输入，服务退出后需要重新预览。
