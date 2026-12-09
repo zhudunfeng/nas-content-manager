@@ -2,6 +2,8 @@
 
 本次部署根为 `/data/home/software/nas`，源码、Compose、数据和默认媒体均位于此目录。公网 8090 入口为 https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech 。管理员由使用者首次打开网页自行创建，部署过程不导入本机开发账号或数据库。
 
+SSH 操作统一使用本机已有别名 `instabox`。真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`，由本机 SSH 配置解析；新工作副本需先向授权维护者取得本地连接配置。
+
 ## 服务与目录
 
 基础、托管引擎、采集三个 Compose 文件叠加 `deploy/compose.instabox.yaml`。主应用、引擎助手和采集执行端分别构建；采集镜像包含固定漫画/视频插件依赖。2026-12-07 已按用户确认初始化 qBittorrent 和 Jackett，并部署 MoviePilot；其余三种外部资源组件仍保留网页主动部署入口。搜索及外部来源需配置自己的站点或凭据。
@@ -28,7 +30,7 @@ qBittorrent 使用固定 5.2.4-1 镜像，真实永久凭据认证、v5.2.4 版�
 
 Jackett 当前配置站点数为 0，搜索仍为 `configuration_required`。在本机终端保持以下 SSH 隧道运行：
 
-    ssh -p 2222 -N -L 19117:127.0.0.1:19117 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh
+    ssh -N -L 19117:127.0.0.1:19117 instabox
 
 随后打开 `http://127.0.0.1:19117`，先设置 Jackett 管理密码，再添加自己有权使用的站点。回到栖库引擎设置点击“同步来源”；超过 8 个候选时按界面选择最多 8 个。平台公网 8090 地址提供主应用，不直接提供 Jackett 管理页。
 
@@ -51,7 +53,7 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 管理端口仅发布到宿主 `127.0.0.1:19130`。本机保持以下转发后访问 `http://127.0.0.1:19130`：
 
-    ssh -p 2222 -N -L 19130:127.0.0.1:19130 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh
+    ssh -N -L 19130:127.0.0.1:19130 instabox
 
 栖库路径为“资源收集 → 来源 → MoviePilot → 管理 → 搜索获取”。先搜索影片资料，确认片名及年份，再“查找下载资源”。2026-12-07 修复外部 API 误用 RSS 的 8 秒响应头/12 秒请求时限问题，版本、认证和资源读取共享原 45 秒总预算；真实超时有独立提示。固定版本返回“未搜索到任何资源”时，页面提示“MoviePilot 未找到可下载资源，请检查用户认证、启用站点及筛选条件”，保持失败，不伪装成成功空列表。
 
@@ -65,7 +67,7 @@ Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用�
 
 先通过用户指定的 SSH 连接登录，再进入部署根：
 
-    ssh -p 2222 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh
+    ssh instabox
     cd /data/home/software/nas
 
 部署根的 `.env` 从 `deploy/instabox.env.example` 创建，含固定项目名和完整 Compose 文件组合，各参数带中文解释。因此后续可直接执行：

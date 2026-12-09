@@ -24,6 +24,7 @@ These guides help you **ask the right questions before coding**.
 | [Code Reuse Thinking Guide](./code-reuse-thinking-guide.md) | Identify patterns and reduce duplication | When you notice repeated patterns |
 | [Cross-Layer Thinking Guide](./cross-layer-thinking-guide.md) | Think through data flow across layers | Features spanning multiple layers |
 | [Archive Retrospective Guide](./archive-retrospective-guide.md) | Preserve reusable decisions, evidence and unfinished work | Before any single-task or batch archive |
+| [Private Connection Records Guide](./private-connection-records-guide.md) | Keep real SSH connection values in ignored local records | Before writing PRDs, deployment records, summaries or commit descriptions |
 | [All-task Summary and Index](../../tasks/archive/ARCHIVE-SUMMARY.md) | Current delivery, reusable decisions and remaining work across all 67 tasks | Before resuming archived work or choosing the next iteration |
 | [December 2026 Archive Summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY.md) | Retrospectives for the 14 original active tasks and this archive's maintenance record | Before extending family sharing, private runtimes, capability settings or automation |
 | [November 2026 Archive Summary](../../tasks/archive/2026-11/ARCHIVE-SUMMARY.md) | Project lessons and evidence from the 50-task archive batch | Before extending existing runtime, collection, plugin or NAS work |

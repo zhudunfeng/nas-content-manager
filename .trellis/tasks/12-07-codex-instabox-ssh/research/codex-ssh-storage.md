@@ -37,14 +37,16 @@
 
 ### 手动主机记录的另一合法格式
 
+以下用户名、主机与端口仅用于说明字段格式，不代表实际目标。真实连接值仅见 Git 忽略的 `.trellis/local/instabox-connection.md`；实际操作使用已有 `instabox` 别名。
+
 ```json
 {
   "hostId": "remote-ssh-codex-managed:<uuid>",
   "displayName": "Instabox",
   "source": "codex-managed",
   "alias": null,
-  "hostname": "ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh",
-  "sshPort": 2222,
+  "hostname": "<ssh-user>@<ssh-host>",
+  "sshPort": 22,
   "identity": null
 }
 ```

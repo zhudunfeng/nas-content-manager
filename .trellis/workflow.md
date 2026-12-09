@@ -73,6 +73,8 @@ python3 ./.trellis/scripts/task.py create-pr [name] [--dry-run]
 
 **Before every archive**: write the project-useful retrospective described in the [Archive retrospective guide](./spec/guides/archive-retrospective-guide.md). This applies to explicit archive requests and bulk cleanup as well as normal completion. Preserve actual implementation/acceptance evidence and unresolved work before the CLI changes lifecycle metadata; its `completed` status is not proof of delivery. A batch summary must account for every archived task and link the reusable lessons to their sources and relevant specs.
 
+**Private connection records**: keep actual Instabox SSH connection values only in `.trellis/local/instabox-connection.md`, excluded by `.trellis/.gitignore`. Use `ssh instabox` and the local record path in PRDs, research, deployment instructions, verification evidence, journals, archive summaries, Git commit messages and PR descriptions. Never force-add or upload the private record. Follow the [Private connection records guide](./spec/guides/private-connection-records-guide.md) to check tracked, staged and unignored files; working-tree cleanup does not erase historical file versions.
+
 **Current-task mechanism**: `task.py start` writes the task path into `.trellis/.current-task`. Hook-capable platforms auto-inject this at session start, so the AI knows what you're working on without being told.
 
 ### Workspace System

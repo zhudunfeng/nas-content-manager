@@ -23,6 +23,7 @@ Keep this managed block so 'trellis update' can refresh the instructions.
 
 
 <!-- USER:START -->
+- Instabox 真实 SSH 主机、端口和用户名仅保存在 `.trellis/local/instabox-connection.md`，由 `.trellis/.gitignore` 忽略；PRD、研究、验收、日志摘录、任务总结、Git 提交说明和 PR 描述统一使用 `ssh instabox` 或该本地文件路径，不写入真实连接值，不强制加入 Git 或上传远程仓库。提交前按 `.trellis/spec/guides/private-connection-records-guide.md` 检查受跟踪、暂存和未忽略的新增文件。
 - 所有方法都需要有中文方法注释
 - 实体字段需要有中文字段注释
 - 业务逻辑关键方法需要有中文行注释

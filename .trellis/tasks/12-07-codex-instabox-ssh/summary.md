@@ -3,7 +3,7 @@
 ## 实际交付
 
 - 2026-12-07 在 `C:/Users/Administrator/.ssh/config` 追加 `instabox`，保留原有 `192.168.52.140` 条目；新增参数逐项提供中文注释。
-- 目标为 `ssh.instabox.sh:2222`，用户名沿用用户提供值；复用本机已存在且可用的密钥，无需新建或上传密钥。
+- 目标通过 SSH 别名 `instabox` 引用；真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`。复用本机已存在且可用的密钥，无需新建或上传密钥。
 - 在 `C:/Users/Administrator/.codex/.codex-global-state.sqlite` 的 `settings` 表，更新 `scope=global`、`key=codex-managed-remote-connections`，追加 Instabox 连接。
 - SSH 配置备份：`C:/Users/Administrator/.ssh/config.before-codex-instabox-20261207.bak`。
 - Codex 单项配置备份：`C:/Users/Administrator/.codex/instabox-ssh-before-20261207.json`。
@@ -32,7 +32,7 @@
 ## 验证证据
 
 - 原始 SSH 地址：`BatchMode=yes`、`StrictHostKeyChecking=yes`、`ConnectTimeout=15`，退出码 0，返回 `CODEX_SSH_OK`、`Linux x86_64`、`/data/home`。
-- `ssh -G instabox`：解析得到正确用户名、`hostname ssh.instabox.sh`、`port 2222`、保活 30 秒、失败阈值 3 次。
+- `ssh -G instabox`：历史核验确认主机、用户名和端口符合用户指定值，保活 30 秒、失败阈值 3 次；真实连接值按本地私有记录保存。
 - `ssh instabox` 使用相同非交互与严格主机校验，退出码 0，返回 `CODEX_ALIAS_OK`、`Linux x86_64`、`/data/home`。
 - 写入后通过独立只读 SQLite 连接核对所保存条目一致。
 - 本任务只修改本机连接配置与 Trellis 记录，无业务代码、数据库业务迁移或生成的单元测试类，项目 lint/typecheck 不适用于本次修改。
@@ -45,7 +45,7 @@
 
 - 原始需求：本聊天用户提供的 SSH 命令。
 - 精确存储格式、加载边界和安装版本证据：`research/codex-ssh-storage.md`。
-- 既有远端项目根与连接资料：`docs/instabox-deployment.md`。
+- 既有远端项目根与操作说明：`docs/instabox-deployment.md`；真实连接参数仅见本地 `.trellis/local/instabox-connection.md`。
 - 本次属于个人桌面客户端配置，不改变本项目可执行合同，因此不将特定客户端版本的内部存储结构写入项目 backend/frontend spec。若后续开发项目级远程运维能力，再建立对应合同。
 
 本任务未归档、未提交，不以生命周期状态替代验收证据。

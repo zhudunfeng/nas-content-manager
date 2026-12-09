@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-09",
+  "scope": "本地文档与 Git 忽略验证；未连接远端、未提交、未推送、未重写历史",
+  "private_record": ".trellis/local/instabox-connection.md",
+  "private_record_ignored": true,
+  "private_record_tracked": false,
+  "ignore_rule": ".trellis/.gitignore:8:/local/\t.trellis/local/instabox-connection.md",
+  "scanned_tracked_and_unignored_file_count": 1196,
+  "working_tree_hit_files": [],
+  "staged_changed_file_count": 0,
+  "staged_hit_files": [],
+  "reachable_commit_message_hit_commits": [],
+  "historical_head_hit_files": [
+    "docs/instabox-deployment.md",
+    ".trellis/tasks/12-07-codex-instabox-ssh/prd.md",
+    ".trellis/tasks/12-07-codex-instabox-ssh/summary.md",
+    ".trellis/tasks/12-07-codex-instabox-ssh/research/codex-ssh-storage.md",
+    ".trellis/tasks/12-07-remote-docker-deploy/prd.md"
+  ],
+  "historical_boundary": "HEAD 中上述旧文档仍含原连接值；本次工作区脱敏不清除旧提交文件内容。暂存检查只覆盖已暂存变更，没有将文档自动加入暂存区。",
+  "git_diff_check_exit_code": 0,
+  "application_checks": "仅文档与忽略规则变更，不运行产品构建或生成单元测试类"
+}

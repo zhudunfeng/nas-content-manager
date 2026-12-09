@@ -6,7 +6,7 @@
 
 ## 要求
 
-- 目标为 `ssh.instabox.sh:2222`，用户为 `ibssh_mgoyjqy662l52o3n7vyxoawqhe`。
+- 使用已有 SSH 别名 `instabox`；真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`，不写入 PRD 或提交说明。
 - 保留已有 SSH 主机配置，新增易用别名 `instabox`，每个新增参数带中文解释。
 - 保存 Codex 远程主机配置，核对实际持久格式，不凭猜测添加字段。
 - 验证 SSH 身份认证与远端基本信息；如应用必须重新加载，明确说明验证边界。

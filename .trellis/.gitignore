@@ -4,6 +4,9 @@
 # Current task pointer (each dev works on different task)
 .current-task
 
+# 本机私有连接记录仅保存在本地，禁止加入提交或上传远程仓库。
+/local/
+
 # Ralph Loop state file
 .ralph-state.json
 

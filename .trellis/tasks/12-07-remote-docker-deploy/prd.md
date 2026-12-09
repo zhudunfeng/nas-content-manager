@@ -6,7 +6,7 @@
 
 ## What I already know
 
-* 用户指定 SSH 目标：`ssh -p 2222 ibssh_mgoyjqy662l52o3n7vyxoawqhe@ssh.instabox.sh`。
+* 用户指定 SSH 目标通过 `ssh instabox` 访问；真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`，不写入 PRD 或提交说明。
 * 项目默认使用根目录 `compose.yaml` 构建单个 `nas` 容器，容器端口为 8090，运行用户为 UID/GID 1000:1000。
 * Dockerfile 会在镜像内构建 Vue 前端和 Go 后端，并内置 FFmpeg/ffprobe；不需要单独安装数据库或 Redis。
 * 默认 Compose 使用命名卷；本次需要用远程目录绑定挂载覆盖 `/data` 与 `/media`。
