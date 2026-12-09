@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "bridge": {
+    "diagnostic": 4,
+    "search": 5,
+    "resolve": 5,
+    "empty": 5,
+    "bad": 25,
+    "transportRedirect": 2,
+    "supjavProvider": 7,
+    "supjavFallback": 10,
+    "supjavPagination": 3,
+    "supjavInput": 16,
+    "huangguoResolve": {
+      "actualFailures": 18,
+      "stageDiagnostics": 10
+    },
+    "huangguoPagination": {
+      "boundedPages": 11,
+      "rejectedNextLinks": 9,
+      "budgets": 7,
+      "diagnostics": 27
+    },
+    "access": {
+      "scopedStacks": 5,
+      "anonymousStacks": 2,
+      "authenticatedSearch": 10,
+      "authenticatedResolve": 10,
+      "authRejected": 10,
+      "mirror": 5,
+      "manualRoute": 10,
+      "quality": 12,
+      "legacy": 20,
+      "legacyRejected": 80,
+      "optionRejected": 11,
+      "jableCDN": 2
+    },
+    "cookieScope": {
+      "requestsPreparedRequests": 5,
+      "curlJarScopes": 5,
+      "sourceRestored": 2,
+      "foreignPoisonRejected": 2,
+      "realNetwork": 0
+    }
+  },
+  "realPinnedParser": true,
+  "realSiteSearch": false,
+  "realSiteDownload": false,
+  "scope": "真实固定依赖及搜索与媒体解析，替代站点传输，禁止真实站点套接字；不包含HLS下载器复测"
+}

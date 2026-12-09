@@ -29,7 +29,7 @@ type UAVSearchResponse struct {
 	Site    string          `json:"site"`    // 原请求的固定站点。
 	Query   string          `json:"query"`   // 已规范化的关键词。
 	Page    int             `json:"page"`    // 当前结果页。
-	HasNext bool            `json:"hasNext"` // 上游分页是否含下一页。
+	HasNext bool            `json:"hasNext"` // 真实结果是否仍有后续；黄果为逻辑单集分页，其他站点为上游分页。
 	Items   []UAVSearchItem `json:"items"`   // 最多100个结果，空结果为数组。
 }
 

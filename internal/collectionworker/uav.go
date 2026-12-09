@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"math"
 	"net/http"
@@ -193,7 +192,10 @@ func CheckUAV(ctx context.Context, config Config, logger *slog.Logger) (capabili
 // uavBridgeProgram 压缩固定嵌入源码以适配Windows命令长度，不读取外部脚本。
 func uavBridgeProgram() (string, error) {
 	var packed bytes.Buffer
-	writer := zlib.NewWriter(&packed)
+	writer, err := zlib.NewWriterLevel(&packed, zlib.BestCompression)
+	if err != nil {
+		return "", errors.New("视频插件固定程序准备失败")
+	}
 	if _, err := writer.Write([]byte(uavBridge)); err != nil {
 		return "", errors.New("视频插件固定程序准备失败")
 	}
@@ -226,24 +228,9 @@ func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error
 	}
 	body, err := s.runTool(ctx, s.uavPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, filepath.Join(s.config.DataDir, "private-state"), bytes.NewReader(data), 1<<20, input.Action != "probe")
 	if err != nil {
-		return err
+		return uavBridgeProcessError(input, err)
 	}
-	var bridgeFailure struct {
-		Error string `json:"error"` // 仅允许经过Python桥接层筛选的安全错误说明。
-	}
-	if json.Unmarshal(body, &bridgeFailure) == nil && bridgeFailure.Error != "" {
-		return errors.New(safeExecutionError(errors.New(bridgeFailure.Error)))
-	}
-	decoder := json.NewDecoder(bytes.NewReader(body))
-	decoder.DisallowUnknownFields()
-	if decoder.Decode(output) != nil {
-		return errors.New("视频插件响应格式无效")
-	}
-	var extra any
-	if decoder.Decode(&extra) != io.EOF {
-		return errors.New("视频插件响应包含多余内容")
-	}
-	return nil
+	return decodeUAVBridgeOutput(input, body, output)
 }
 
 // uavSearchHTTP 在共享并发槽、生命周期和短超时内搜索，不执行下载。
@@ -283,7 +270,9 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = contract.ValidateUAVSearchResponse(input, output); err != nil {
-		failJSON(w, 502, err.Error())
+		reason := uavBridgeSearchValidationError(input, output, err).Error()
+		s.logger.Warn("视频搜索响应校验未通过", "site", input.Site, "page", input.Page, "reason", reason)
+		failJSON(w, 502, reason)
 		return
 	}
 	if output.Items == nil {
@@ -334,6 +323,11 @@ func (s *Service) resolveUAVSelection(ctx context.Context, site string, id strin
 	}
 	if err := s.callUAV(ctx, uavInput{Action: "resolve", Site: site, VideoID: id, SourceOffset: sourceOffset, UAVOptions: options, UAVURL: rawURL}, &media); err != nil {
 		return media, err
+	}
+	if site == "huangguo" {
+		if err := validateHuangguoMedia(id, media); err != nil {
+			return media, err
+		}
 	}
 	if media.Site != site || media.VideoID != id || len(media.Title) > 1200 || len(media.Manifest) > 512<<10 || !validUAVURL(media.MediaURL) || len(media.Headers) > 2 {
 		return media, errors.New("视频解析返回无效媒体信息")

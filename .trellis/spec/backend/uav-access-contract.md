@@ -41,7 +41,7 @@ The Python bridge must not call persistent upstream preference setters. Configur
 
 Jar isolation applies to every source-domain Cookie, including automatically created `PHPSESSID` and `XSRF-TOKEN`, not only the saved `cf_clearance`. Temporarily remove source-covering parent-domain entries around a foreign-host request, reject source-domain entries introduced by its response, then restore the original entries in `finally`. Preserve same-site bootstrap cookies for Hanime1 and media-domain cookies for subsequent media requests. Test Requests with its actual `PreparedRequest` construction; replacing `Session.request` alone skips automatic CookieJar header assembly and can conceal a leak. For curl-cffi, inspect the production-filtered underlying jar independently of explicit headers.
 
-The enlarged embedded bridge exceeds Windows' process command-line limit when passed verbatim to Python `-c`. Launch it with a fixed zlib/base64 decoding bootstrap generated only from the embedded trusted source. Keep request JSON on stdin, never interpolate user values into executable source, and do not write an executable script into a public or task download directory. Local verification must exercise the actual Windows child process, not only import the source file.
+The enlarged embedded bridge exceeds Windows' process command-line limit when passed verbatim to Python `-c`. Launch it with a fixed zlib/base64 decoding bootstrap generated only from the embedded trusted source. Use zlib best compression in Go and level9 in the Python verifier; retain the24000-character program guard after changes to diagnostics. Keep request JSON on stdin, never interpolate user values into executable source, and do not write an executable script into a public or task download directory. Local verification must exercise the actual Windows child process, not only import the source file; Python and Go compressors can produce different lengths, so the Go program guard requires its own check.
 
 ### Selection
 
@@ -57,6 +57,8 @@ Keep automatic SupJav provider order and cleanup/cancellation/budget rules from 
 ### Adapter inventory
 
 Five searchable adapters are `jable,missav,hanime1,huangguo,supjav`. Their URL inputs normalize to existing ID rules. Twenty URL-only adapters have SHA256 of their canonical URL as the stable video ID and no keyword search endpoint:
+
+Huangguo's unchanged public `page` denotes bounded logical episode pages under the [UAV contract](uav-contract.md#huangguo-logical-episode-pagination). Rebuilding actual listing and episode metadata must retain these exact-host session and controlled-proxy rules. Pagination must not reinterpret an episode alias as another series, reuse a foreign query/origin anchor or add any public cursor/session fields.
 
 | Key | Fixed host and page shape |
 | --- | --- |

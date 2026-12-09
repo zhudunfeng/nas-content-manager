@@ -1,0 +1,39 @@
+{
+  "status": 502,
+  "safeError": "视频资源无效或当前格式不受支持",
+  "isolatedOriginalWorker": true,
+  "seconds": 14.03,
+  "exception": {
+    "errorType": "ValueError",
+    "category": "expanded_page_limit",
+    "frames": [
+      {
+        "file": "python-wrapper",
+        "line": 15,
+        "function": "<module>"
+      },
+      {
+        "file": "uav_bridge.py",
+        "line": 657,
+        "function": "main"
+      },
+      {
+        "file": "uav_bridge.py",
+        "line": 415,
+        "function": "search"
+      },
+      {
+        "file": "huangguo.py",
+        "line": 682,
+        "function": "fetch_page"
+      },
+      {
+        "file": "huangguo.py",
+        "line": 695,
+        "function": "_fetch_page"
+      }
+    ]
+  },
+  "runsInsideExistingContainer": true,
+  "productionDataUsed": false
+}

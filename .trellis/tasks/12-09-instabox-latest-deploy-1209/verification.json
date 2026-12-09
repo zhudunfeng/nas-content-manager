@@ -1,0 +1,784 @@
+{
+  "passed": true,
+  "revision": "b7864e87ce4dfd40adb62c8b0f42e7efbdbfda94",
+  "tag": "instabox-20261209-b7864e8",
+  "containers": [
+    {
+      "name": "nas-nas-1",
+      "id": "9c527790359aeb175526155f09d4dcb8dd9dc0b1abccd656e208b34ec3c86f3e",
+      "image": "nas-content-manager:instabox-20261209-b7864e8",
+      "imageId": "sha256:8c495559f9c66320503394344b7cb6d76bfbdc367875edafe599eb4c7e184e95",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": "nas",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/collection-media",
+          "Destination": "/collection-media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/data",
+          "Destination": "/data",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/media",
+          "Destination": "/media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/run/nas-engine-helper",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/connections",
+          "Destination": "/run/nas-engines",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "8090/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "8090"
+          },
+          {
+            "HostIp": "::",
+            "HostPort": "8090"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nas-nas-collection-worker-1",
+      "id": "5c3af5b460233554576ca54b6aeca6bb11d3347ea829402c2b4d117c6054d872",
+      "image": "nas-collection-worker:instabox-20261209-b7864e8",
+      "imageId": "sha256:e79f8add767699170c6863013b41768ef095438d613f7b3fa2344801f3a4bff0",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": "nas-collection-worker",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {}
+    },
+    {
+      "name": "nas-nas-engine-helper-1",
+      "id": "b464c326623918175a6b056189a7da9db71b65b7632e5af081e6f65dd43361c1",
+      "image": "nas-engine-helper:instabox-20261209-b7864e8",
+      "imageId": "sha256:53c59dbf1a77c421203485079310463c4968b302cf5f5e0bb0914e271f41b0bb",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": "nas-engine-helper",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/ipc",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines",
+          "Destination": "/managed",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Destination": "/var/run/docker.sock",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {}
+    },
+    {
+      "name": "nas-engine-6194ed049645-moviepilot",
+      "id": "557313d5550c4279a303f2c3bc83e05c2149afd8cbd8fbc13d8dad8b5b947882",
+      "image": "jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+      "imageId": "sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": null,
+      "project": null,
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config",
+          "Source": "/var/lib/docker/volumes/nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config/_data",
+          "Destination": "/config",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/collection-media",
+          "Destination": "/data",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "volume",
+          "Name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache",
+          "Source": "/var/lib/docker/volumes/nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache/_data",
+          "Destination": "/moviepilot/.cache",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        }
+      ],
+      "ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19130"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nas-engine-6194ed049645-jackett",
+      "id": "14665e893b126a23019c99dbcb7eaf973e1c689930cc138e0b35656e24f8a847",
+      "image": "ghcr.io/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "imageId": "sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": null,
+      "project": null,
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/jackett",
+          "Destination": "/config",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "9117/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nas-engine-6194ed049645-qbittorrent",
+      "id": "fa160370eba62155413f64d906a840e14414578380b054b7c3fe191ac77ee18e",
+      "image": "qbittorrentofficial/qbittorrent-nox:5.2.4-1@sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "imageId": "sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": null,
+      "project": null,
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/qbittorrent",
+          "Destination": "/config",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "6881/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "6881/udp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "8080/tcp": null
+      }
+    },
+    {
+      "name": "nginx",
+      "id": "4fa7e02256c0580595bab563a2db712809fb5d1fe4896f1294b0bac81dc5cd4c",
+      "image": "nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
+      "imageId": "sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": "nginx",
+      "project": "nginx",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/conf.d",
+          "Destination": "/etc/nginx/conf.d",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/nginx.conf",
+          "Destination": "/etc/nginx/nginx.conf",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/logs",
+          "Destination": "/var/log/nginx",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/html",
+          "Destination": "/usr/share/nginx/html",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "80/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "8888"
+          },
+          {
+            "HostIp": "::",
+            "HostPort": "8888"
+          }
+        ]
+      }
+    }
+  ],
+  "unchangedContainers": [
+    "nas-engine-6194ed049645-moviepilot",
+    "nas-engine-6194ed049645-jackett",
+    "nas-engine-6194ed049645-qbittorrent",
+    "nginx"
+  ],
+  "databaseBefore": {
+    "schema": 9,
+    "foreignKeyViolations": 0,
+    "albumTables": {},
+    "quickCheck": "ok",
+    "counts": {
+      "acquisition_target_preferences": 6,
+      "attention_items": 14,
+      "backup_files": 0,
+      "backup_policy": 1,
+      "backup_request_keys": 0,
+      "backup_runs": 0,
+      "backup_store": 1,
+      "collection_candidates": 0,
+      "collection_external_actions": 0,
+      "collection_external_choices": 0,
+      "collection_external_connections": 1,
+      "collection_import_mappings": 0,
+      "collection_import_observations": 0,
+      "collection_previews": 43,
+      "collection_sources": 3,
+      "collection_subscriptions": 0,
+      "collection_task_events": 281,
+      "collection_tasks": 33,
+      "download_files": 3,
+      "download_operations": 17,
+      "downloads": 5,
+      "items": 57,
+      "jobs": 145,
+      "libraries": 2,
+      "library_grants": 0,
+      "progress": 12,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "sessions": 5,
+      "user_items": 2,
+      "users": 2
+    },
+    "protectedDigests": {
+      "users": "45619b342337d6704d451e31802ddd73661168dcfd7f237f222f16c23f6a18de",
+      "sessions": "322c85519e744903871f9a66b3e5f51e32f9ac50bd2a843d6cb7e655d13c7547",
+      "user_items": "4f65aebe8866ec966ea251f09773677aed8f6636b883b61837646c076d00f9f1",
+      "progress": "588a2b49db3d9034fb606e7c15625f9bac5d94b46fe33e2cd083e590e4bb49d2"
+    }
+  },
+  "databaseAfter": {
+    "schema": 10,
+    "foreignKeyViolations": 0,
+    "albumTables": {
+      "media_album_items": 1,
+      "media_albums": 1
+    },
+    "quickCheck": "ok",
+    "counts": {
+      "acquisition_target_preferences": 6,
+      "attention_items": 14,
+      "backup_files": 0,
+      "backup_policy": 1,
+      "backup_request_keys": 0,
+      "backup_runs": 0,
+      "backup_store": 1,
+      "collection_candidates": 0,
+      "collection_external_actions": 0,
+      "collection_external_choices": 0,
+      "collection_external_connections": 1,
+      "collection_import_mappings": 0,
+      "collection_import_observations": 0,
+      "collection_previews": 43,
+      "collection_sources": 3,
+      "collection_subscriptions": 0,
+      "collection_task_events": 281,
+      "collection_tasks": 33,
+      "download_files": 3,
+      "download_operations": 17,
+      "downloads": 5,
+      "items": 57,
+      "jobs": 145,
+      "libraries": 2,
+      "library_grants": 0,
+      "media_album_items": 0,
+      "media_albums": 0,
+      "progress": 12,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "sessions": 5,
+      "user_items": 2,
+      "users": 2
+    },
+    "protectedDigests": {
+      "users": "45619b342337d6704d451e31802ddd73661168dcfd7f237f222f16c23f6a18de",
+      "sessions": "322c85519e744903871f9a66b3e5f51e32f9ac50bd2a843d6cb7e655d13c7547",
+      "user_items": "4f65aebe8866ec966ea251f09773677aed8f6636b883b61837646c076d00f9f1",
+      "progress": "588a2b49db3d9034fb606e7c15625f9bac5d94b46fe33e2cd083e590e4bb49d2"
+    }
+  },
+  "privateConfigurationFileCount": 54,
+  "helper": {
+    "helper": "ready",
+    "message": "部署助手可用",
+    "components": [
+      {
+        "id": "qbittorrent",
+        "mode": "managed",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "connecting",
+        "message": "引擎已运行，等待应用验证连接",
+        "revision": 3,
+        "canInitialize": false,
+        "canStart": false
+      },
+      {
+        "id": "jackett",
+        "mode": "managed",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "connecting",
+        "message": "引擎已运行，等待应用验证连接",
+        "revision": 3,
+        "canInitialize": false,
+        "canStart": false
+      }
+    ],
+    "activeTaskId": "",
+    "noticeVersion": "qbittorrent-5.2.4-v1",
+    "noticeText": "qBittorrent 是文件共享程序。您分享的内容可能受版权保护；请确认您拥有下载与分享权限。阅读并接受 qBittorrent 首次使用告知后才能启动下载引擎。",
+    "setupPort": 19117
+  },
+  "engines": {
+    "qbittorrent": {
+      "authenticated": true,
+      "version": "v5.2.4"
+    },
+    "jackett": {
+      "authenticatedDiscovery": true
+    }
+  },
+  "moviepilot": {
+    "id": "moviepilot",
+    "runtime": "running",
+    "readiness": "configuration_required"
+  },
+  "workerCapabilities": {
+    "instanceId": "YCWB6W4IPZCYA62OZL6JSN5HAF",
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "maxBytes": 21474836480,
+    "maxFiles": 1000
+  },
+  "publicHealth": {
+    "status": "ok"
+  },
+  "setupRequired": false,
+  "publicAssets": [
+    {
+      "path": "/assets/CollectionCenter-BJUlG1nF.js",
+      "bytes": 184830,
+      "sha256": "c4bc3693ced789f86c3f0a8b9dbc346dc8dab471c782a5f26934c2084d3978c4"
+    },
+    {
+      "path": "/assets/CollectionCenter-CCJRnUGF.css",
+      "bytes": 8348,
+      "sha256": "5355b2304f6d528697c8745e5667bc46225d2830c3e26842bb37eced7ef3a3bd"
+    },
+    {
+      "path": "/assets/CollectionCenter-CbTntuMv.js",
+      "bytes": 204231,
+      "sha256": "7d695996af68bd45fdc94d510aadaa31ddf37f07b5ad07f112ba8b704d59e948"
+    },
+    {
+      "path": "/assets/CollectionCenter-CzpyM3jh.css",
+      "bytes": 5570,
+      "sha256": "00f862b49ba22af8fc7fd3ee9534b388600f742a2efd7dd1e8f5ceb11a2ec986"
+    },
+    {
+      "path": "/assets/CollectionCenter-DZYOXNJb.js",
+      "bytes": 186251,
+      "sha256": "6c2876a8894ac5d02f279b6594d5b77f643a2b638a13766c4648aa3946568161"
+    },
+    {
+      "path": "/assets/CollectionCenter-DeFR3uEU.css",
+      "bytes": 5570,
+      "sha256": "5cb1227a1a9c635420a744d3f60bab116fd48ad7e86c60f1ef00738c1f87fcce"
+    },
+    {
+      "path": "/assets/CollectionCenter-u7wisCZv.js",
+      "bytes": 186251,
+      "sha256": "c099f1568e0fd38832db67c941f2196a7f6056fe90d26f0753c0d0468a98e03d"
+    },
+    {
+      "path": "/assets/MediaAlbums-CC7271ak.css",
+      "bytes": 6222,
+      "sha256": "66b3654b4c3470367047e3970192b2b29bce3b38ed6dd62b56874ba372328316"
+    },
+    {
+      "path": "/assets/MediaAlbums-jB0ORipA.js",
+      "bytes": 18617,
+      "sha256": "3662412671f53ed0e8f5eba1f40b369d3f623d6fb46affc7eaf91e0981f36f6e"
+    },
+    {
+      "path": "/assets/ReaderDialog-BPi-epZm.js",
+      "bytes": 58626,
+      "sha256": "d157b70ef66ce6b5ee7e7a8c583560c96cf416c5bd480981f8f63877eb11fc45"
+    },
+    {
+      "path": "/assets/ReaderDialog-D-Yd39ip.js",
+      "bytes": 64428,
+      "sha256": "4eec433edf7a7a98c784dba5e2e65ea7e415af013c58ad5efba7aea0ac7b7db7"
+    },
+    {
+      "path": "/assets/ReaderDialog-DrYfMCqv.js",
+      "bytes": 64428,
+      "sha256": "fd907632543651014ce0f60b6086e6ccca7be4c3a4c0ea4ad43ccf1a77bd2319"
+    },
+    {
+      "path": "/assets/ReaderDialog-DycHAw7s.js",
+      "bytes": 58626,
+      "sha256": "009c5811c75f419ef6acea7d12c23b6835d3aac8a8dddb89982321c478bd1b61"
+    },
+    {
+      "path": "/assets/index-B1t55llt.css",
+      "bytes": 77073,
+      "sha256": "fe5a3928ca04b06a6025b4038c6ef453876ef794ab477f31b43801360e07a469"
+    },
+    {
+      "path": "/assets/index-CLM1O7Bf.js",
+      "bytes": 138623,
+      "sha256": "20d7235413f6f5b127f5fe113825292ea0408cf8a040e8b7af04e989db2b3a05"
+    }
+  ],
+  "operationStates": [
+    {
+      "id": "0558d028-5145-44d3-b039-9333398afb71",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "0b4aea44-eb80-482f-83a0-b4e617a2954d",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "0ecc533e-ef99-4b94-b1bc-7cc137e4d8cc",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "0fac3e20-cd04-42e1-ab0e-fcdedd7d84cc",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "1385785c-11cd-4356-b5d0-e3ace4de2a2c",
+      "state": "published",
+      "kind": "uav"
+    },
+    {
+      "id": "1626d871-59d0-4ada-8b74-d6ba0f389955",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "1fcf3426-d55f-4658-b030-270e1258c03d",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "36344b2a-376f-464e-a84c-6c9968c0ecbe",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "458eca86-e99a-4caf-94d5-136e4176debb",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "495c5963-2197-4c39-aed9-8be551be1a27",
+      "state": "failed",
+      "kind": "uav"
+    },
+    {
+      "id": "50b7daac-4672-4da8-9de4-c373c4956121",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "63d7ac92-361f-4d59-a528-ff7e0e51adb0",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "6544e2d6-836a-4003-8b25-3269751e1525",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "6fe558f9-5c89-4e91-ae77-42ee949c5a6c",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "7349b7c8-84f5-4c40-87a1-44c94db8e3f6",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "7bbd3192-118d-4f5d-82b6-f988b4a8db80",
+      "state": "published",
+      "kind": "uav"
+    },
+    {
+      "id": "7d3ebbc2-9e62-4ff2-aeae-ac261e10b257",
+      "state": "failed",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "81c1f67d-8a36-4ca0-adea-10504ff00be9",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "a436d764-df1e-4b45-8584-8bf1543ea127",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "a4625106-7597-4468-99fd-449c36e91a5d",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "a767b4be-c168-4442-8350-8cc0ad572bb0",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "c0ccf9c5-9ff0-4af5-b63e-f3a02aa921ff",
+      "state": "published",
+      "kind": "uav"
+    },
+    {
+      "id": "c476d6d1-be59-4f96-b551-071b95dc881f",
+      "state": "published",
+      "kind": "uav"
+    },
+    {
+      "id": "c6357675-326a-4e06-8cfe-0ec63651b24a",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "c6ef3616-27a9-44b3-b00d-000dbca56755",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "d332be80-8945-4dbb-8d15-fd4ccb222fe0",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "d66af499-80a8-4a57-9977-e13326a2feb1",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "d6be1365-19f4-470d-9e92-6a820bd2009e",
+      "state": "published",
+      "kind": "uav"
+    },
+    {
+      "id": "e343765e-5cd7-4e1d-9c0e-c8518f143017",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "e6988c27-da43-4c77-a790-2cc1981f8546",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "e89723aa-08ba-4489-8296-e5d056dea354",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "e8d6c23d-ba6f-47d0-8e6f-57d15fb78492",
+      "state": "published",
+      "kind": "jmcomic"
+    },
+    {
+      "id": "f4ccdbad-37a1-428c-b17b-4d156e9e126e",
+      "state": "published",
+      "kind": "jmcomic"
+    }
+  ]
+}

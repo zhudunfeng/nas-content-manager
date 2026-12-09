@@ -58,6 +58,8 @@ Applies to `media_album_*.go`, `listItems` album filters, schema10, and the `Med
 - Temporary Go checks: conflicting migration rollback, exact normal/hidden column rejection for both tables, name boundaries and concurrent199→200 capacity. Remove generated test sources after execution per AGENTS.md.
 - Run current-head backup/store, family/offline, recycle and original core media regression with actual FFmpeg and5GiB sparse Range; Go vet/compilation/build and Vue strict typecheck/production build. Sparse files prove protocol offsets only. Local evidence does not establish Linux/NAS deployment acceptance.
 
+Instabox deployment acceptance on2026-12-09 separately validated a real production schema9 snapshot in an isolated Docker container and then production head10, both STRICT album tables, no foreign-key violations and preserved accounts/sessions/personal state. See `.trellis/tasks/12-09-instabox-latest-deploy-1209/summary.md`. This deployment did not create production albums or repeat browser mutation acceptance; existing local behavior coverage and target rollout evidence remain separate.
+
 ## 7. Wrong vs Correct
 
 ```text

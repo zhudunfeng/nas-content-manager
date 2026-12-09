@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "tag": "instabox-20261209-huangguo-r1",
+  "binarySha256": "3aea2e941777a5ee6cf009f070df18aeef6e258e4f6e73431d15a41068c5135b",
+  "sourceDigest": "1b1bc347e4feb54fe4ab08345bb58725fe7b7a792748ef1a6879c7c45cd05c69",
+  "base": "nas-collection-worker:instabox-20261209-b7864e8",
+  "baseImageId": "sha256:e79f8add767699170c6863013b41768ef095438d613f7b3fa2344801f3a4bff0",
+  "dependencyLocks": [
+    {
+      "path": "collection-requirements.txt",
+      "sha256": "2cbf236bca68d024c0963f1b57eb1f47b4d22a84f60a173e16737df2b8844f04",
+      "unchanged": true
+    },
+    {
+      "path": "jmcomic-requirements.txt",
+      "sha256": "cc99fb14447c250549dbebb6f67021a369219dc370042d79be32c6f434403a3a",
+      "unchanged": true
+    },
+    {
+      "path": "uav-requirements.txt",
+      "sha256": "c0328d85ac7abffd46d4d72149648ae32cf21a5a696c2ec044cc2b2af9585b64",
+      "unchanged": true
+    },
+    {
+      "path": "uav-build-requirements.txt",
+      "sha256": "eac77bff3eefb63dbbb2bb3acdae6b5b9acdcd6dc33f7cba3cc432eb289e4309",
+      "unchanged": true
+    }
+  ],
+  "goVersion": "go version go1.27.4 windows/amd64",
+  "crossCompileTarget": "linux/amd64",
+  "productionChanged": false
+}

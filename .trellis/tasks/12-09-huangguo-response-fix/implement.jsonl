@@ -1,0 +1,5 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "Fixed bridge search identity, response bounds and diagnostics"}
+{"file": ".trellis/spec/backend/uav-access-contract.md", "reason": "Exact-host credentials and proxy transport boundaries"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "Worker lifecycle, preview and durable collection boundaries"}

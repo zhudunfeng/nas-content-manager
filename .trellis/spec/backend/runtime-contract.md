@@ -118,6 +118,8 @@ Applies when updating the three owned Docker services or migrating the productio
 
 Use `df -h /var/lib/docker /var/lib/containerd /data` before building. Freeze source inputs and image revision labels. Switch with `docker compose up -d --no-build --pull never --wait --wait-timeout 120` after validation.
 
+Health probes must match the actual service contract: the main app returns `{"status":"ok"}` at `/healthz`, while the collection worker returns `{"ok":true}`. The worker runtime does not include curl; use its existing `/usr/local/bin/python3` and urllib for candidate and post-switch checks. Capture both stdout and stderr when saving Docker startup logs. Verify probe prerequisites and the actual handler before declaring a candidate unhealthy.
+
 ### 3. Contracts
 
 Back up live WAL databases through SQLite backup semantics. Validate migration first using a snapshot in a uniquely owned `--network none` container with no published ports. Preserve users/sessions/personal state, Compose environment, existing mounts and private connections. Keep immediately preceding production images and the pre-migration snapshot. Reusing production tool layers requires dependency-lock equality, recompiling all changed owned binaries/assets, and recording effective Dockerfiles plus base identities; this is an incremental release.
@@ -136,6 +138,8 @@ Good: test schema8→9 on an isolated current snapshot, then verify original pro
 ### 6. Tests Required
 
 Record actual image IDs/revisions, database quick_check/head, account/session/personal-state digests and business counts, unchanged external component container IDs, helper/worker readiness, public health and byte-identical deployed JS/CSS. Existing source-origin verification remains required. Do not inflate prior browser checks into new production interaction coverage.
+
+When reusing a runtime image, copying a new `web/dist` directory merges it with old hashed assets. Count current frontend coverage by traversing references from the current `index.html` and its imported modules; do not treat every matching basename in the merged directory as part of the active build. Keep the effective Dockerfile and distinguish extra retained bytes from the current entry's dependency graph. Check disk space again after builds: BuildKit may reclaim intermediate cache automatically; an empty explicit cleanup plan means no cleanup command ran, not evidence of an explicit successful prune.
 
 ### 7. Wrong vs Correct
 

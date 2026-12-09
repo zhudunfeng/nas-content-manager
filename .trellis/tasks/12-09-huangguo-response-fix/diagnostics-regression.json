@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "specificDiagnosticCases": 10,
+  "otherSiteCompatibilityCases": 2,
+  "temporaryTestRemovedAfterRun": true
+}

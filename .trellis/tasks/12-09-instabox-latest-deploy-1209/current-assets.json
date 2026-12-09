@@ -1,0 +1,116 @@
+{
+  "passed": true,
+  "entryReachableOnly": true,
+  "reachableAssets": {
+    "/assets/index-B1t55llt.css": {
+      "bytes": 77073,
+      "sha256": "fe5a3928ca04b06a6025b4038c6ef453876ef794ab477f31b43801360e07a469"
+    },
+    "/assets/index-CLM1O7Bf.js": {
+      "bytes": 138623,
+      "sha256": "20d7235413f6f5b127f5fe113825292ea0408cf8a040e8b7af04e989db2b3a05"
+    },
+    "/assets/ItemAlbumPicker-CbxHTd3d.js": {
+      "bytes": 4879,
+      "sha256": "d135f2593f5041c36678037c2359eaf57c1cb81ad089b0e4eae83b32390635d6"
+    },
+    "/assets/MediaAlbums-jB0ORipA.js": {
+      "bytes": 18617,
+      "sha256": "3662412671f53ed0e8f5eba1f40b369d3f623d6fb46affc7eaf91e0981f36f6e"
+    },
+    "/assets/FamilySharing-Jw-7Shm4.js": {
+      "bytes": 9191,
+      "sha256": "2b40f301b445af5d23a040b72cfd79056c2c18c90d1fb604f6ed7b74ad158e78"
+    },
+    "/assets/AccountSecurity-CiVKZVua.js": {
+      "bytes": 9768,
+      "sha256": "a58c6f254d108207e45bdeed94e3bdc56b0797cf34c54d91589d0050b828654b"
+    },
+    "/assets/RecycleSettings-B5BJ_i9O.js": {
+      "bytes": 4378,
+      "sha256": "a6b3cf65ca1c15c591ae7ab15f0d023cd51980e64ab8dadd8d08a696d07dc02d"
+    },
+    "/assets/RecycleBin-CdpEGBSi.js": {
+      "bytes": 7182,
+      "sha256": "d5a24cc77afd448847de7fd0a1b2023c30149bbb2a230546d9f66bd23d1e3370"
+    },
+    "/assets/AutoImportCenter-C0Fc_-00.js": {
+      "bytes": 12477,
+      "sha256": "eaf361f56aa116bc0157d1a1e89ed58a2bc5d26abbff959817ef9dc7f88d2f6b"
+    },
+    "/assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-CMGGaF4R.js": {
+      "bytes": 3860,
+      "sha256": "83de53804fd460b0888e8438d9297897dc0714fc29b4d62859ac9154a6000826"
+    },
+    "/assets/AttentionCenter-AV8X_YX2.js": {
+      "bytes": 5300,
+      "sha256": "5be7f5147620c225d656f1e987f3dcfe30c273451c478fe00e29309ea9a51602"
+    },
+    "/assets/CapabilitySettings-BkZmO3ir.js": {
+      "bytes": 11274,
+      "sha256": "a15c56b4f892b43afde224786ce2624c076a159e06b2816ad173ed9bfed13412"
+    },
+    "/assets/engines-Gv2x8R28.js": {
+      "bytes": 2958,
+      "sha256": "4138b60691358e32cbf251a46d2425c03cf0b5f52dd2129abe355ceab64dae47"
+    },
+    "/assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-DSXBQ3O2.js": {
+      "bytes": 17746,
+      "sha256": "5b5b6d6986bac940be55e3b2b12da1012d950c9772b921e584f75f9bc093d004"
+    },
+    "/assets/CollectionCenter-CbTntuMv.js": {
+      "bytes": 204231,
+      "sha256": "7d695996af68bd45fdc94d510aadaa31ddf37f07b5ad07f112ba8b704d59e948"
+    },
+    "/assets/DownloadCenter-C97UO-Za.js": {
+      "bytes": 47795,
+      "sha256": "5753852d72e1c1687a9da4e92e8abe88b3e2e07704bbdd4bee1e95e630adc258"
+    },
+    "/assets/ReaderDialog-DrYfMCqv.js": {
+      "bytes": 64428,
+      "sha256": "fd907632543651014ce0f60b6086e6ccca7be4c3a4c0ea4ad43ccf1a77bd2319"
+    },
+    "/assets/src-DAfqqBj6.js": {
+      "bytes": 355462,
+      "sha256": "5436dc2a33a1c9513328123af49d46a18d82d0e11c5af6dcc5de8e212e4a6a90"
+    },
+    "/assets/ItemAlbumPicker-GT0GzKWt.css": {
+      "bytes": 1236,
+      "sha256": "32d616e6ff453337416aa42c85b67d7171c486bd09c0f2d2ed85998f112c0cb9"
+    },
+    "/assets/MediaAlbums-CC7271ak.css": {
+      "bytes": 6222,
+      "sha256": "66b3654b4c3470367047e3970192b2b29bce3b38ed6dd62b56874ba372328316"
+    },
+    "/assets/FamilySharing-CM7dRD8L.css": {
+      "bytes": 2142,
+      "sha256": "f88e0fe0e4b56a02c1d1cdbcc8662c937ba733e145de648e8dfdce66419d9617"
+    },
+    "/assets/AccountSecurity-BEXHRMVD.css": {
+      "bytes": 1564,
+      "sha256": "749a390a9708e9c2f274f8080cbb3e9df24e9af4bb22f424d0e3f5b792b429b4"
+    },
+    "/assets/RecycleBin-DeQETwxs.css": {
+      "bytes": 633,
+      "sha256": "9dba1e5776419eb431ebaed38cf29c8f78b1587405cfeb7c1cfcf623005c446f"
+    },
+    "/assets/RecycleSettings-BfJFCTgK.css": {
+      "bytes": 1080,
+      "sha256": "945ce57dd15142aaf2eab77da7bf6ac0050ed9caf46299fc31e6003f521b1415"
+    },
+    "/assets/collection-BEtmEhqU.css": {
+      "bytes": 10312,
+      "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+    },
+    "/assets/CollectionCenter-CCJRnUGF.css": {
+      "bytes": 8348,
+      "sha256": "5355b2304f6d528697c8745e5667bc46225d2830c3e26842bb37eced7ef3a3bd"
+    }
+  },
+  "currentModules": {
+    "MediaAlbums": "/assets/MediaAlbums-jB0ORipA.js",
+    "CollectionCenter": "/assets/CollectionCenter-CbTntuMv.js",
+    "ReaderDialog": "/assets/ReaderDialog-DrYfMCqv.js"
+  },
+  "albumsBatchAndProgressMarkersPresent": true
+}

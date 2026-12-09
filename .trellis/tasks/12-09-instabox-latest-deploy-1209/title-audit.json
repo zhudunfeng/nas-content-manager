@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "allItemIdsPreserved": true,
+  "itemCount": 57,
+  "changedItems": [
+    {
+      "itemId": 4,
+      "fields": [
+        "title",
+        "updated_at"
+      ],
+      "matchesPersistedUAVTitle": true,
+      "matchedTaskId": "d6be1365-19f4-470d-9e92-6a820bd2009e",
+      "exactLibraryPublishedFileSizeAndModTimeMatch": true
+    },
+    {
+      "itemId": 21,
+      "fields": [
+        "title",
+        "updated_at"
+      ],
+      "matchesPersistedUAVTitle": true,
+      "matchedTaskId": "c0ccf9c5-9ff0-4af5-b63e-f3a02aa921ff",
+      "exactLibraryPublishedFileSizeAndModTimeMatch": true
+    },
+    {
+      "itemId": 730,
+      "fields": [
+        "title",
+        "updated_at"
+      ],
+      "matchesPersistedUAVTitle": true,
+      "matchedTaskId": "1385785c-11cd-4356-b5d0-e3ace4de2a2c",
+      "exactLibraryPublishedFileSizeAndModTimeMatch": true
+    },
+    {
+      "itemId": 734,
+      "fields": [
+        "title",
+        "updated_at"
+      ],
+      "matchesPersistedUAVTitle": true,
+      "matchedTaskId": "7bbd3192-118d-4f5d-82b6-f988b4a8db80",
+      "exactLibraryPublishedFileSizeAndModTimeMatch": true
+    },
+    {
+      "itemId": 740,
+      "fields": [
+        "title",
+        "updated_at"
+      ],
+      "matchesPersistedUAVTitle": true,
+      "matchedTaskId": "c476d6d1-be59-4f96-b551-071b95dc881f",
+      "exactLibraryPublishedFileSizeAndModTimeMatch": true
+    }
+  ],
+  "onlyTitleAndUpdateTimeChanged": true,
+  "rollbackSnapshotExists": true
+}

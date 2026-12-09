@@ -3,7 +3,7 @@ services:
   # 主应用通过 HTTPS 公网入口提供网页、API 与已授权的媒体。
   nas:
     # 本次部署单独标记镜像，便于核对构建身份。
-    image: nas-content-manager:instabox-20261208-91681dc
+    image: nas-content-manager:instabox-20261209-b7864e8
     volumes:
       # SQLite、缓存和私密业务状态全部落在指定宿主目录。
       - /data/home/software/nas/data:/data
@@ -23,14 +23,14 @@ services:
   # 引擎助手仅通过私有 Unix socket 接收固定模板操作。
   nas-engine-helper:
     # 与本次部署主应用配套的助手镜像。
-    image: nas-engine-helper:instabox-20261208-91681dc
+    image: nas-engine-helper:instabox-20261209-b7864e8
     volumes:
       # 与主应用共享受权限保护的 socket 目录。
       - /data/home/software/nas/run/engine-helper:/ipc
   # 独立采集执行端内置网页获取、漫画和视频插件依赖。
   nas-collection-worker:
-    # 与本次部署主应用配套的采集执行端镜像。
-    image: nas-collection-worker:instabox-20261208-91681dc
+    # 黄果逻辑单集分页及分阶段诊断修复；主应用和助手沿用原版本。
+    image: nas-collection-worker:instabox-20261209-huangguo-r1
     volumes:
       # 状态、暂存和完成产物集中持久化，只有执行端可写。
       - /data/home/software/nas/collection/data:/collection

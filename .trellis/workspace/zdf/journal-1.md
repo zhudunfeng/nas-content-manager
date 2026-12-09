@@ -703,3 +703,36 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 19: Instabox部署b7864e8及schema10升级验收
+
+**Date**: 2026-12-09
+**Task**: Instabox部署b7864e8及schema10升级验收
+**Branch**: `auto`
+
+### Summary
+
+三个自有服务已部署，生产副本schema9→10预演及实际切换通过；两个账号/5会话/个人状态、54份私有配置保留，57媒体身份保留并修正5个UAV标题。公网32项来源与当前26个依赖资源验证通过，原四外部容器不变。运行时增量复用，构建器自动回收缓存，未删镜像或执行回退；证据与回退材料见 .trellis/tasks/12-09-instabox-latest-deploy-1209/summary.md。未做真实站点下载或生产浏览器写入，未自动提交归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `b7864e8` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

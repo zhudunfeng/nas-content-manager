@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "isolatedData": true,
+  "publishedPorts": false,
+  "overlappingIdentities": 0,
+  "pages": [
+    {
+      "status": 200,
+      "count": 100,
+      "hasNext": true,
+      "page": 1,
+      "seconds": 1.98,
+      "identityDigest": "4c075fae3d6d60fda015b9fcab38b0d6218b0f3819fccc8b7ad7a4a546273624",
+      "uniqueCount": 100
+    },
+    {
+      "status": 200,
+      "count": 89,
+      "hasNext": false,
+      "page": 2,
+      "seconds": 4.3,
+      "identityDigest": "725e68e6295a1d3727805e544ed2a48b89ddc38f87282600b46e5ef6856f4956",
+      "uniqueCount": 89
+    }
+  ],
+  "specificDiagnostic": {
+    "status": 502,
+    "error": "黄果搜索页数超过展开预算（HG-S026），请细化关键词后重试",
+    "seconds": 0.33
+  }
+}

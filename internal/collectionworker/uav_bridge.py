@@ -19,6 +19,12 @@ COMMIT = "d40f09457fbd38dd7dc94580637242afafaf3939"  # 构建时核验的源码�
 SOURCE_SHA256 = "88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41"  # 原始源码包摘要，探测时验证安装来源。
 MAX_RESPONSE = 4 << 20  # 单次站点响应硬上限，避免错误页撑满进程内存。
 MAX_MANIFEST = 512 << 10  # 允许返回私有协议的有限HLS清单上限。
+HUANGGUO_PAGE_SIZE = 100  # 黄果逻辑搜索页最多公开100条实际单集。
+HUANGGUO_MAX_LISTINGS = 10  # 单次逻辑分页重建最多读取10个真实作品列表页。
+HUANGGUO_MAX_SERIES = 100  # 单次重建最多展开100个去重作品，包含跳过的前页。
+HUANGGUO_MAX_EPISODES = 5000  # 单次重建最多检查5000条上游实际分集记录。
+HUANGGUO_SEARCH_SECONDS = 22  # 所有列表、详情与重试共享的搜索截止秒数。
+HUANGGUO_SEARCH_DEADLINE: float | None = None  # 黄果单请求截止时间，搜索结束恢复。
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,199}\Z")  # 不含路径的编号白名单。
 EMPTY_MARKERS = ("no results", "no videos found", "nothing found", "沒有找到", "没有找到", "未找到", "無搜尋結果", "没有搜索结果")  # 明确的站点空搜索文案。
 HLS_TAGS = frozenset({"#EXTM3U", "#EXTINF", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", "#EXT-X-MEDIA-SEQUENCE", "#EXT-X-DISCONTINUITY-SEQUENCE", "#EXT-X-PLAYLIST-TYPE", "#EXT-X-ENDLIST", "#EXT-X-KEY", "#EXT-X-MAP", "#EXT-X-BYTERANGE", "#EXT-X-DISCONTINUITY", "#EXT-X-PROGRAM-DATE-TIME", "#EXT-X-DATERANGE", "#EXT-X-INDEPENDENT-SEGMENTS", "#EXT-X-ALLOW-CACHE", "#EXT-X-STREAM-INF"})  # 仅允许已审查的有限完整HLS标签；增量、低延迟及未知扩展均拒绝。
@@ -165,6 +171,16 @@ def item_id(site: str, value: str) -> str:
     return video_id
 
 
+def huangguo_request_timeout() -> float:
+    """黄果搜索传输服从剩余时限。"""
+    if HUANGGUO_SEARCH_DEADLINE is None:
+        return 12.0
+    remaining: float = HUANGGUO_SEARCH_DEADLINE - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("黄果搜索展开超时")
+    return min(12.0, remaining)
+
+
 def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = None, site: str = "") -> list[Any]:
     """强制代理和响应预算，每跳重算精确域名会话，拒绝凭据跨域传播。"""
     import requests
@@ -244,7 +260,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         if mode != "anonymous" and urlsplit(url).hostname in entries:
             content = bytes(response.content[:3000]).lower()
             if int(response.status_code) in {401, 403} or "challenge" in str(response.headers.get("cf-mitigated", "")).lower() or b"cf_chl_" in content or b"cf-browser-verification" in content or b"just a moment" in content:
-                ACCESS_FAILURE = "保存的视频会话已失效或被站点拒绝，请更新当前域名的会话后重试"
+                ACCESS_FAILURE = "黄果站点会话已失效或被拒绝（HG-S031），请更新当前域名的会话后重试" if site == "huangguo" else "保存的视频会话已失效或被站点拒绝，请更新当前域名的会话后重试"
                 raise ValueError(ACCESS_FAILURE)
 
     def next_redirect(response: Any) -> str:
@@ -286,6 +302,8 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         kwargs.update(proxies=dict(proxies), timeout=12, stream=True, allow_redirects=False)
         url = selected_url(str(url))
         for _ in range(6):
+            # 保留黄果剩余时限。
+            kwargs["timeout"] = huangguo_request_timeout()
             restore_cookies = scoped_cookie_jar(session, str(url))
             try:
                 response = original_request(session, method, http_url(str(url)), **scoped_request(session, str(url), kwargs))
@@ -294,6 +312,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
             try:
                 content = bytearray()
                 for chunk in response.iter_content(65536):
+                    huangguo_request_timeout()
                     content.extend(chunk)
                     if len(content) > MAX_RESPONSE:
                         raise ValueError("站点响应超过限制")
@@ -364,6 +383,138 @@ def empty_page(response: Any, site: str) -> bool:
     return bool(soup.select_one(selectors[site])) and any(marker in soup.get_text(" ", strip=True).casefold() for marker in EMPTY_MARKERS)
 
 
+def huangguo_next_page(soup: Any, current_url: str, expected_url: str) -> str:
+    """仅承认同源同词的真实连续续页。"""
+    current = urlsplit(current_url)
+    expected = urlsplit(expected_url)
+    for anchor in soup.select("a[href]"):
+        try:
+            candidate = urlsplit(urljoin(current_url, str(anchor.get("href", ""))))
+            if candidate.scheme == "https" and candidate.hostname == current.hostname and candidate.port in {None, 443} and not candidate.username and not candidate.password and not candidate.query and not candidate.fragment and candidate.path == expected.path:
+                return candidate.geturl()
+        except ValueError:
+            # 坏端口不掩盖合法续页。
+            continue
+    return ""
+
+
+def huangguo_search_error(error: Exception, stage: str) -> str:
+    """黄果搜索异常仅映射固定诊断。"""
+    messages: dict[str, str] = {
+        "Huangguo listing layout is unrecognized": "黄果搜索列表结构已变化（HG-S001），请检查站点更新后重试",
+        "Huangguo listing exceeds the series safety limit": "黄果搜索作品数超过安全上限（HG-S002），请细化关键词后重试",
+        "Huangguo episode list exceeds the safety limit": "黄果单作品超过一千集安全上限（HG-S003），请改用所需单集链接预览",
+        "Huangguo public episode metadata is invalid": "黄果作品公开数据缺失或剧集身份不一致（HG-S004），请更换作品后重试",
+        "Huangguo has no public playable episode links": "黄果作品页没有公开可用单集（HG-S005），请更换作品后重试",
+        "Huangguo page exceeds metadata limit": "黄果页面超过四兆字节元数据上限（HG-S006），请细化关键词后重试",
+        "站点响应超过限制": "黄果页面超过四兆字节元数据上限（HG-S006），请细化关键词后重试",
+        "Huangguo requires a public HTTPS destination": "黄果请求目标不符合公共网络策略（HG-S007），请检查站点入口",
+        "Huangguo destination could not be verified": "黄果域名未解析到可验证的公网地址（HG-S008），请检查容器网络与域名解析",
+        "Huangguo TLS verification failed": "黄果站点证书验证失败（HG-S009），请检查容器时间和证书环境",
+        "Huangguo public request failed": "黄果站点请求未能完成（HG-S010），请检查容器网络后重试",
+        "Huangguo public access was refused (HTTP 403)": "黄果站点拒绝访问（HG-S030，HTTP 403），请检查站点访问状态及当前域名会话",
+        "Huangguo requires manual public-site verification": "黄果站点要求人工访问验证（HG-S011），请更新当前域名的浏览器会话",
+        "Unsupported Huangguo page redirect": "黄果页面跳转离开允许的搜索或作品路径（HG-S012），请检查站点入口变化",
+        "Huangguo returned an invalid redirect": "黄果站点返回了不完整跳转（HG-S013），请稍后重新搜索",
+        "Huangguo redirect limit exceeded": "黄果站点跳转超过安全次数（HG-S014），请检查站点访问状态",
+        "Unsupported Huangguo episode URL": "黄果作品链接不符合规范（HG-S015），请重新搜索后预览",
+    }
+    message: str = str(error)
+    if message in messages:
+        return messages[message]
+    if isinstance(error, ValueError) and message.startswith("黄果") and safe_bridge_error(error) == message:
+        return message
+    error_name: str = type(error).__name__.lower()
+    if isinstance(error, TimeoutError) or "timeout" in error_name or "deadline" in error_name:
+        return "黄果搜索展开超时（HG-S016），请细化关键词后重试"
+    if "connection" in error_name:
+        return "黄果搜索连接中断（HG-S017），请检查容器网络后重试"
+    if "jsondecode" in error_name or "decodeerror" in error_name:
+        return "黄果作品公开数据不是有效JSON（HG-S018），请检查站点访问状态"
+    status = getattr(error, "status_code", None)
+    match = re.fullmatch(r"Huangguo page unavailable \(HTTP ([1-5][0-9]{2})\)", message)
+    if match:
+        status = int(match[1])
+    if isinstance(status, int) and not isinstance(status, bool) and 100 <= status <= 599:
+        return f"黄果站点返回 HTTP {status}（HG-S019），请检查站点访问状态"
+    if "transient" in error_name:
+        return "黄果站点暂时无法连接（HG-S020），请检查容器网络后重试"
+    if "mirrorsblocked" in error_name:
+        return messages["Huangguo requires manual public-site verification"]
+    return {"listing": "黄果读取搜索列表时遇到未识别结构（HG-S021），请检查站点更新后重试", "episodes": "黄果展开作品单集时遇到未识别结构（HG-S022），请检查站点更新后重试", "pagination": "黄果核对连续分页链接时失败（HG-S023），请检查站点更新后重试"}[stage]
+
+
+def search_huangguo(query: str, page: int, module: Any, responses: list[Any]) -> dict[str, Any]:
+    """从真实单集有界重建逻辑页。"""
+    global HUANGGUO_SEARCH_DEADLINE
+    browser = module.HuangguoBrowser
+    base_url: str = browser.search_url(query)
+    current_url: str = browser.page_url(base_url, 1)
+    offset: int = (page - 1) * HUANGGUO_PAGE_SIZE
+    if offset >= HUANGGUO_MAX_EPISODES:
+        raise ValueError("黄果搜索页数超过展开预算（HG-S026），请细化关键词后重试")
+    deadline: float = time.monotonic() + HUANGGUO_SEARCH_SECONDS
+    previous_deadline: float | None = HUANGGUO_SEARCH_DEADLINE
+    HUANGGUO_SEARCH_DEADLINE = deadline
+    seen_series: set[str] = set()
+    seen_episodes: set[str] = set()
+    inspected_episodes: int = 0
+    result: list[dict[str, str]] = []
+    stage: str = "listing"
+    try:
+        # 列表、单集、重试共用时限。
+        with module._operation(deadline=deadline):
+            for listing_page in range(1, HUANGGUO_MAX_LISTINGS + 1):
+                stage = "listing"
+                module._check_control()
+                soup = module._page_soup(current_url)
+                matching: list[Any] = [response for response in responses if urlsplit(str(response.url)).path == urlsplit(current_url).path and int(response.status_code) == 200]
+                if not matching:
+                    raise ValueError("黄果搜索列表未取得匹配的成功响应（HG-S024），请检查站点跳转后重试")
+                actual_url: str = http_url(str(matching[-1].url))
+                actual = urlsplit(actual_url)
+                if actual.scheme != "https" or actual.hostname not in SITE_HOSTS["huangguo"] or actual.port not in {None, 443} or actual.query or actual.fragment:
+                    raise ValueError("黄果搜索列表跳转至未授权来源（HG-S025），请检查站点入口")
+                cards: list[dict[str, Any]] = module._parse_videos(soup, actual_url)
+                for card in cards:
+                    stage = "episodes"
+                    module._check_control()
+                    root: str = module.canonical_url(str(card.get("url", "")))
+                    # 单集别名归一作品根。
+                    root = re.sub(r"/ep-[1-9][0-9]*/$", "/", root)
+                    if not root or root in seen_series:
+                        continue
+                    seen_series.add(root)
+                    if len(seen_series) > HUANGGUO_MAX_SERIES:
+                        raise ValueError("黄果搜索作品过多（HG-S027），请细化关键词后重试")
+                    episodes: list[dict[str, Any]] = browser.fetch_episodes(root, deadline=deadline, revision=card.get("_series_revision") or None)
+                    inspected_episodes += len(episodes)
+                    if inspected_episodes > HUANGGUO_MAX_EPISODES:
+                        raise ValueError("黄果搜索分集超过展开预算（HG-S028），请细化关键词后重试")
+                    for item in episodes:
+                        module._check_control()
+                        video_id: str = item_id("huangguo", str(item.get("url", "")))
+                        if video_id in seen_episodes:
+                            continue
+                        seen_episodes.add(video_id)
+                        if len(seen_episodes) <= offset:
+                            continue
+                        if len(result) == HUANGGUO_PAGE_SIZE:
+                            # 额外实际单集证明更多页。
+                            return {"site": "huangguo", "query": query, "page": page, "hasNext": True, "items": result}
+                        result.append({"videoId": video_id, "title": clean_text(item.get("title")), "duration": clean_text(item.get("duration"), 20)})
+                stage = "pagination"
+                next_url: str = huangguo_next_page(soup, actual_url, browser.page_url(base_url, listing_page + 1))
+                if not next_url:
+                    return {"site": "huangguo", "query": query, "page": page, "hasNext": False, "items": result}
+                current_url = next_url
+            raise ValueError("黄果搜索列表页超过展开预算（HG-S029），请细化关键词后重试")
+    except Exception as error:
+        raise ValueError(huangguo_search_error(error, stage)) from None
+    finally:
+        HUANGGUO_SEARCH_DEADLINE = previous_deadline
+
+
 def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[Any]) -> dict[str, Any]:
     """调用真实上游搜索解析，区分坏页、异常与明确空结果。"""
     from bs4 import BeautifulSoup
@@ -373,6 +524,8 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
     if site not in modules or not 1 <= len(query) <= 120 or any(unicodedata.category(ch) == "Cc" for ch in query) or not isinstance(page, int) or isinstance(page, bool) or not 1 <= page <= 1000:
         raise ValueError("搜索参数无效")
     module = modules[site]
+    if site == "huangguo":
+        return search_huangguo(query, page, module, responses)
     if site in {"jable", "missav"}:
         original_fetch = module.fetch_with_mirrors
 
@@ -393,32 +546,8 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
     elif site == "supjav":
         browser = module.SupJavBrowser
         url = browser.page_url(browser.search_url(query), page)
-    else:
-        browser = module.HuangguoBrowser
-        url = browser.page_url(browser.search_url(query), page)
-    listing_response: list[Any] = []
-    if site == "huangguo":
-        # 按单集展示且严格执行协议100条上限，超限明确失败，不静默截断或批量下载。
-        module._MAX_EPISODES_PER_SERIES = 100
-        module._MAX_EPISODES_PER_PAGE = 100
-        original_page = module._page_soup
-
-        def page_soup(value: str) -> Any:
-            """保留搜索页的已验证响应，避免作品展开覆盖分页依据。"""
-            soup = original_page(value)
-            if urlsplit(value).path == urlsplit(url).path:
-                listing_response.extend(responses[-1:])
-            return soup
-
-        module._page_soup = page_soup
-        try:
-            items = browser.fetch_page(url, deadline=time.monotonic() + 22)
-        finally:
-            module._page_soup = original_page
-    else:
-        items = browser.fetch_page(url)
+    items = browser.fetch_page(url)
     candidates = [response for response in responses if urlsplit(str(response.url)).path == urlsplit(url).path and int(response.status_code) == 200]
-    candidates = listing_response or candidates
     if not candidates or not isinstance(items, list) or len(items) > 100:
         raise ValueError("站点搜索响应无效")
     response = candidates[-1]
@@ -440,8 +569,6 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
         next_value = params.get("from" if site == "jable" else "page", [""])[0]
         # 只承认同一搜索路径中下一页的真实链接，不能由条数猜测。
         if site != "supjav" and candidate.hostname == urlsplit(str(response.url)).hostname and candidate.path == urlsplit(url).path and next_value == str(page + 1):
-            has_next = True
-        if site == "huangguo" and candidate.hostname == "huangguoai.com" and candidate.path == urlsplit(browser.page_url(browser.search_url(query), page + 1)).path:
             has_next = True
         if site == "supjav" and candidate.scheme == "https" and candidate.hostname == "supjav.com" and candidate.path == urlsplit(browser.page_url(browser.search_url(query), page + 1)).path and params.get("s") == [query] and not candidate.fragment and not candidate.username and not candidate.password and candidate.port in {None, 443}:
             has_next = True
@@ -535,7 +662,81 @@ def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0, route: s
     raise ValueError("指定的SupJav播放线路当前不可用，请切换线路后重新预览" if route != "auto" else "SupJav目前没有可用的受支持播放线路")
 
 
+def huangguo_resolve_error(error: Exception, stage: str) -> str:
+    """黄果预览失败只输出固定阶段诊断。"""
+    messages: dict[str, str] = {
+        "Huangguo public episode metadata is invalid": "黄果单集公开数据缺失或身份不符（HG-R001），请重新搜索后预览",
+        "Huangguo private player sources are not supported": "黄果该单集使用未支持的私有播放器（HG-R002），请更换公开播放资源",
+        "Huangguo anonymous playback access was refused": "黄果匿名播放接口拒绝访问（HG-R003），请检查站点访问状态",
+        "Huangguo playback metadata exceeds size limit": "黄果播放接口数据超过安全上限（HG-R004），请检查站点更新后重试",
+        "Huangguo playback metadata is not valid JSON": "黄果播放接口返回非JSON内容（HG-R005），请检查站点访问状态",
+        "Huangguo anonymous playback metadata was refused": "黄果播放接口未授权该单集（HG-R006），请更换单集后重试",
+        "Huangguo playback metadata identity or format is invalid": "黄果播放数据的单集身份或字段不符（HG-R007），请重新搜索后预览",
+        "Huangguo playback metadata request failed": "黄果播放接口请求未完成（HG-R008），请检查容器网络后重试",
+        "Huangguo CDN flags are invalid": "黄果播放数据的CDN开关类型不符（HG-R009），请检查站点更新后重试",
+        "Huangguo has no public HTTPS HLS source": "黄果该单集没有公开HTTPS播放清单（HG-R010），请更换单集",
+        "Huangguo episode title is missing": "黄果单集标题字段缺失（HG-R011），请更换单集后重试",
+        "Huangguo CDN header metadata is invalid": "黄果CDN访问字段缺失或不符合安全约束（HG-R012），请重新预览或检查站点更新",
+        "Huangguo requires HTTPS media": "黄果媒体地址未使用允许的HTTPS来源（HG-R013），请更换资源",
+        "Huangguo episode identity is out of range": "黄果作品或集号超过支持范围（HG-R014），请重新搜索后预览",
+        "Huangguo episode parser rejected the target": "黄果单集解析器未接受当前入口（HG-R015），请重新搜索后预览",
+        "HLS仅支持HTTPS清单与资源": "黄果播放清单含非HTTPS资源（HG-R020），请更换单集后重试",
+        "媒体清单不可用": "黄果播放清单未返回可用成功响应（HG-R021），请稍后重新预览",
+        "媒体清单格式无效": "黄果播放清单不是有效HLS内容（HG-R022），请检查站点访问状态或更换单集",
+        "HLS包含未经支持的扩展或不完整清单特性": "黄果清单含未支持的扩展特性（HG-R023），请更换普通完整HLS资源",
+        "暂不支持分离音轨HLS": "黄果播放清单需要分离音轨（HG-R024），请更换普通完整HLS资源",
+        "仅支持有限完整HLS": "黄果清单未结束、无分片或分片数超限（HG-R025），请更换有限完整单集",
+        "HLS包含缺片或非完整片段": "黄果播放清单有缺片或无效时长（HG-R026），请更换单集后重试",
+        "HLS加密方式不支持": "黄果清单加密方式未受支持（HG-R027），请更换普通AES或未加密单集",
+        "HLS非普通AES密钥不支持": "黄果清单要求非普通AES密钥（HG-R028），请更换单集后重试",
+        "HLS普通AES密钥或IV无效": "黄果清单的AES密钥地址或IV无效（HG-R029），请更换单集后重试",
+        "黄果仅支持普通MPEG-TS有限HLS": "黄果该单集使用fMP4或初始化片段（HG-R030），请更换普通MPEG-TS单集",
+        "规范媒体清单超过限制": "黄果规范化播放清单超过安全上限（HG-R031），请更换较短单集",
+        "HLS嵌套层级超限": "黄果播放清单嵌套层级超过上限（HG-R032），请更换直接可用的单集",
+        "Huangguo temporarily unavailable (network timeout or connection error); retry later": "黄果预览连接暂时不可用（HG-R054），请检查容器网络后重试",
+    }
+    message: str = str(error)
+    if message in messages:
+        return messages[message]
+    shared: str = huangguo_search_error(error, "episodes")
+    if any(code in shared for code in ("HG-S006", "HG-S007", "HG-S008", "HG-S009", "HG-S010", "HG-S011", "HG-S012", "HG-S013", "HG-S014", "HG-S015", "HG-S030")):
+        # 复用固定站点诊断。
+        return shared
+    error_name: str = type(error).__name__.lower()
+    if isinstance(error, TimeoutError) or "timeout" in error_name or "deadline" in error_name:
+        return "黄果预览请求超时（HG-R035），请检查容器网络后重试"
+    if "connection" in error_name:
+        return "黄果预览连接中断（HG-R036），请检查容器网络后重试"
+    if isinstance(error, UnicodeError):
+        return "黄果播放数据文本编码无效（HG-R034），请检查站点更新后重试"
+    if "jsondecode" in error_name or "decodeerror" in error_name:
+        return messages["Huangguo playback metadata is not valid JSON"]
+    match = re.fullmatch(r"媒体清单请求被来源拒绝（HTTP (401|403)），请检查站点或镜像是否可用", message)
+    if match:
+        return f"黄果媒体清单拒绝访问（HG-R033，HTTP {match[1]}），请重新预览并检查站点访问状态"
+    match = re.fullmatch(r"Huangguo (?:(?:playback metadata|page) unavailable \(HTTP ([1-5][0-9]{2})\)|temporarily unavailable \(HTTP ([1-5][0-9]{2})\); retry later)", message)
+    status = int(match[1] or match[2]) if match else getattr(error, "status_code", None)
+    if isinstance(status, int) and not isinstance(status, bool) and 100 <= status <= 599:
+        return f"黄果预览站点返回 HTTP {status}（HG-R037），请检查站点访问状态"
+    if "transient" in error_name:
+        return messages["Huangguo temporarily unavailable (network timeout or connection error); retry later"]
+    if "mirrorsblocked" in error_name:
+        return huangguo_search_error(error, "episodes")
+    return {"preparing": "黄果预览入口或选项未通过校验（HG-R038），请重新选择实际单集", "metadata": "黄果读取单集数据时遇到未识别结构（HG-R039），请检查站点更新后重试", "manifest": "黄果解析播放清单时遇到未识别结构（HG-R040），请检查站点更新后重试", "result": "黄果整理预览字段时遇到未识别结构（HG-R041），请检查站点更新后重试"}[stage]
+
+
 def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, Any]:
+    """隔离黄果预览的具体失败阶段。"""
+    if input_data.get("site") != "huangguo":
+        return resolve_adapter(input_data, modules)
+    stage: list[str] = ["preparing"]
+    try:
+        return resolve_adapter(input_data, modules, stage)
+    except Exception as error:
+        raise ValueError(huangguo_resolve_error(error, stage[0])) from None
+
+
+def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huangguo_stage: list[str] | None = None) -> dict[str, Any]:
     """只实例化固定详情解析器，拒绝上游吞掉的解析失败或权限不足。"""
     site = str(input_data.get("site", ""))
     video_id = str(input_data.get("videoId", ""))
@@ -571,13 +772,23 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
                 return super()._resolve_server(scraper, name, link)
 
         classes[site] = SelectedSupJav
+    if huangguo_stage is not None:
+        huangguo_stage[0] = "metadata"
     crawler = classes[site](url, savepath=os.getcwd(), silence=True, max_workers=1, resolution=options["resolution"])
     if getattr(crawler, "_last_error", None) or not crawler.is_url_vaildate():
+        if site == "huangguo":
+            # 私有异常仅交给固定映射。
+            failure: Any = getattr(crawler, "_last_error", None)
+            if isinstance(failure, Exception):
+                raise failure
+            raise ValueError(str(failure or "Huangguo episode parser rejected the target"))
         if site == "supjav" and options["route"] != "auto":
             raise ValueError("指定的SupJav播放线路当前不可用，请切换线路后重新预览")
         raise ValueError("视频不可用或解析失败")
     if site == "supjav":
         return resolve_supjav(crawler, video_id, source_offset, options["route"], options["resolution"])
+    if huangguo_stage is not None:
+        huangguo_stage[0] = "manifest"
     direct_url = getattr(crawler, "_direct_url", None)
     media_url = http_url(str(direct_url or getattr(crawler, "_m3u8url", "")))
     headers = {key: http_url(str(value)) for key, value in dict(getattr(crawler, "_extra_headers", {}) or {}).items() if key in {"Referer", "Origin"}}
@@ -591,6 +802,8 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
             crawler._extra_headers = headers
         media_get = crawler._media_get if site in {"jable", "huangguo"} else None
         media_url, manifest = resolve_manifest(media_url, headers, media_get, resolution=options["resolution"], huangguo_ts=site == "huangguo")
+    if huangguo_stage is not None:
+        huangguo_stage[0] = "result"
     result = {"site": site, "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": media_url, "headers": headers, "manifest": manifest}
     if site == "huangguo" and crawler._cdn:
         result["cdn"] = {"origin": "https://" + crawler._media_origin[0] + (":" + str(crawler._media_origin[1]) if crawler._media_origin[1] != 443 else ""), **crawler._cdn}

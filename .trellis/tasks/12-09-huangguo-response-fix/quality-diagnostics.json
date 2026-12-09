@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "packages": [
+    {
+      "package": "./internal/collectionworker",
+      "passed": true
+    },
+    {
+      "package": "./internal/app",
+      "passed": true
+    }
+  ],
+  "fixedBridgeDiagnostics": 66,
+  "bridgeMessagesIncludingHTTP": 1068,
+  "applicationDiagnostics": 1127,
+  "httpStatusCases": 1002,
+  "programBytes": 23730,
+  "goCompressedBase64Bytes": 23668,
+  "actualFixedPythonProbe": true,
+  "generatedTestsRemoved": true
+}

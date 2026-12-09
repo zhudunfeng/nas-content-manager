@@ -41,12 +41,64 @@ def fixture_dns(host: str, port: int, *args: Any, **kwargs: Any) -> list[tuple[A
     return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", port))]
 
 
+def huangguo_fixture(path: str) -> str:
+    """构造真实固定解析器使用的作品列表与实际单集链接，不替代其解析逻辑。"""
+    if path.startswith("/search/video/"):
+        match = re.fullmatch(r"/search/video/(fixture|42)/(?:([1-9][0-9]*)/)?", path)
+        assert match, "黄果仅允许同关键词的连续搜索路径"
+        query: str = match[1]
+        listing: int = int(match[2] or 1)
+        series: list[int] = [42]
+        next_url: str = ""
+        if MODE == "huangguo-cross-series":
+            series = [42, 43]
+        elif MODE in {"huangguo-cross-listing", "huangguo-empty-next"}:
+            series = [42] if listing == 1 else [42, 43] if MODE == "huangguo-cross-listing" else []
+            next_url = f"/search/video/{query}/2/" if listing == 1 else ""
+        elif MODE == "huangguo-repeat-listings":
+            next_url = f"/search/video/{query}/{listing + 1}/"
+        elif MODE == "huangguo-series-budget":
+            series = list(range(1, 101)) if listing == 1 else [101]
+            next_url = f"/search/video/{query}/2/" if listing == 1 else ""
+        elif MODE.startswith("huangguo-invalid-next-"):
+            choice: str = MODE.removeprefix("huangguo-invalid-next-")
+            next_url = {"query": "/search/video/other/2/", "skip": f"/search/video/{query}/3/", "origin": f"https://foreign.example.com/search/video/{query}/2/", "http": f"http://huangguoai.com/search/video/{query}/2/", "fragment": f"/search/video/{query}/2/#private", "params": f"/search/video/{query}/2/?private=1", "port": f"https://huangguoai.com:8443/search/video/{query}/2/", "bad-port": f"https://huangguoai.com:bad/search/video/{query}/2/", "credentials": f"https://user:private@huangguoai.com/search/video/{query}/2/"}[choice]
+        cards: str = ''.join(f'<div class="hg-drama-card"><a class="hg-drama-card__cover-link" href="/video/{number}/' + ('ep-3/' if MODE == "huangguo-cross-listing" and listing == 2 and number == 42 else '') + '"></a><h3 class="hg-drama-card__title"><a>测试剧集</a></h3></div>' for number in series)
+        return '<main><section class="hg-list-page"><div class="hg-card-grid">' + cards + '</div>' + (f'<a href="{next_url}">next</a>' if next_url else '') + '</section></main>'
+    match = re.fullmatch(r"/video/([1-9][0-9]*)/(?:ep-([1-9][0-9]*)/)?", path)
+    assert match, "黄果详情只允许实际规范作品与集号"
+    series_id: int = int(match[1])
+    episode: int = int(match[2] or 1)
+    episodes: Any = (1, 3)
+    if MODE in {"huangguo-long-series", "oversized"}:
+        episodes = range(1, 151)
+    elif MODE in {"huangguo-cross-series", "huangguo-cross-listing"}:
+        episodes = range(1, 61)
+    elif MODE == "huangguo-empty-next":
+        episodes = range(1, 101)
+    elif MODE == "huangguo-series-budget":
+        episodes = (1,)
+    elif MODE == "huangguo-too-many-episodes":
+        episodes = range(1, 1002)
+    data: dict[str, Any] = {"id": str(series_id), "ep": episode, "title": "测试剧集", "videoSrc": "", "videoApi": "", "videoKey": "", "videoIv": ""}
+    if MODE == "huangguo-bad-episode-data":
+        data["ep"] = episode + 1
+    elif MODE == "huangguo-private-player":
+        data["videoApi"] = "unsupported-private-player"
+    elif MODE == "huangguo-empty-title":
+        data["title"] = ""
+    links: str = ''.join(f'<a class="hg-web-play__ep" data-ep-id="{number}" href="/video/{series_id}/' + (f'ep-{number}/' if number != 1 else '') + f'">{number}</a>' for number in episodes)
+    # 重复、跨作品和data-ep-id不一致锚点必须仍由真实上游解析器去重或拒绝。
+    links += f'<a class="hg-web-play__ep" data-ep-id="1" href="/video/{series_id}/">duplicate</a><a class="hg-web-play__ep" data-ep-id="2" href="/video/999/ep-2/">other series</a><a class="hg-web-play__ep" data-ep-id="4" href="/video/{series_id}/ep-9/">mismatch</a>'
+    return '<script id="videoInitialData" type="application/json">' + json.dumps(data) + '</script><div data-web-play>' + links + '</div>'
+
+
 def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     """仅替代底层HTTP传输，保留上游真实搜索、详情与m3u8解析。"""
     import requests
     assert kwargs["proxies"]["https"].startswith("http://worker:fixture@127.0.0.1:")
     assert kwargs["allow_redirects"] is False
-    CALLS.append({"url": url, "method": method.upper(), "headers": dict(kwargs.get("headers", {})), "sessionHeaders": dict(session.headers)})
+    CALLS.append({"url": url, "method": method.upper(), "headers": dict(kwargs.get("headers", {})), "sessionHeaders": dict(session.headers), "timeout": kwargs.get("timeout")})
     parsed = urlsplit(url)
     site = "jable" if parsed.hostname in {"jable.tv", "fs1.app"} else "missav" if str(parsed.hostname).startswith("missav") else "huangguo" if parsed.hostname == "huangguoai.com" else "supjav" if parsed.hostname == "supjav.com" else "hanime1"
     query = parse_qs(parsed.query)
@@ -115,7 +167,17 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
             data["ep"] = 1
         if MODE == "playback-flags":
             data["cdn"]["otherEnabled"] = "true"
+        if MODE == "playback-cdn-invalid":
+            data["cdn"]["authKey"] = "unsupported"
+        if MODE == "playback-no-hls":
+            data["streams"]["main"] = "https://media.example.com/direct.mp4"
         body = json.dumps({"code": 200, "data": data})
+        if MODE == "playback-invalid-json":
+            body = "upstream-non-json-private-body"
+        if MODE == "playback-refused":
+            status, body = 403, "upstream-private-refusal"
+        if MODE == "playback-state":
+            body = '{"code":400}'
         if MODE == "playback-redirect":
             status, headers["Location"] = 302, "https://media.example.com/forbidden-playback-redirect"
     elif MODE in {"jable-cdn-browser", "jable-cdn-refused"} and parsed.hostname == "media.example.com" and (not kwargs.get("content_callback") or MODE == "jable-cdn-refused"):
@@ -163,8 +225,7 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
         elif MODE == "supjav-fragment-page":
             body = body.replace('/page/3/?s=fixture', '/page/3/?s=fixture#other')
     elif search_page and site == "huangguo":
-        assert parsed.path == "/search/video/fixture/2/"
-        body = '<main><section class="hg-list-page"><div class="hg-card-grid"><div class="hg-drama-card"><a class="hg-drama-card__cover-link" href="/video/42/"></a><h3 class="hg-drama-card__title"><a>测试剧集</a></h3></div></div><a href="/search/video/fixture/3/">next</a></section></main>'
+        body = huangguo_fixture(parsed.path)
     elif search_page and site == "jable":
         assert query.get("from") == ["2"]
         body = '<div id="list_videos_common_videos_list"><div class="video-img-box"><div class="detail"><h6><a href="https://jable.tv/videos/test-123/">测试视频</a></h6></div><span class="label">01:02</span></div></div><a href="?q=fixture&from=3">next</a>'
@@ -180,11 +241,7 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
             names = ["EVS"]
         body = '<h1>测试视频</h1>' + ''.join(f'<a class="btn-server" data-link="{name}">{name}</a>' for name in names)
     elif site == "huangguo":
-        episode = int(re.search(r"/ep-([0-9]+)/", parsed.path)[1]) if "/ep-" in parsed.path else 1
-        data = {"id": "42", "ep": episode, "title": "测试剧集", "videoSrc": "", "videoApi": "", "videoKey": "", "videoIv": ""}
-        episodes = range(1, 102) if MODE == "oversized" else (1, 3)
-        links = ''.join(f'<a class="hg-web-play__ep" data-ep-id="{number}" href="/video/42/' + (f'ep-{number}/' if number != 1 else '') + f'">{number}</a>' for number in episodes)
-        body = '<script id="videoInitialData" type="application/json">' + json.dumps(data) + '</script><div data-web-play>' + links + '<a class="hg-web-play__ep" data-ep-id="2" href="/video/999/ep-2/">other series</a><a class="hg-web-play__ep" data-ep-id="4" href="/video/42/ep-9/">mismatch</a></div>'
+        body = huangguo_fixture(parsed.path)
     elif site == "hanime1" and parsed.path == "/":
         body = '<html><body>home</body></html>'
     elif site == "hanime1":
@@ -211,6 +268,158 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     return response
 
 
+def huangguo_pagination_checks(namespace: dict[str, Any], modules: dict[str, Any], responses: list[Any]) -> dict[str, int]:
+    """核验超过100集的可达分页、真实续页、工作预算和具体脱敏诊断。"""
+    global MODE
+    browser = modules["huangguo"].HuangguoBrowser
+    bridge_globals: dict[str, Any] = namespace["search_huangguo"].__globals__
+    counts: dict[str, int] = {"boundedPages": 0, "rejectedNextLinks": 0, "budgets": 0, "diagnostics": 0}
+    try:
+        for mode, expected in (("huangguo-long-series", [f"huangguo-42-ep-{number}" for number in range(1, 151)]), ("huangguo-cross-series", [f"huangguo-{series}-ep-{number}" for series in (42, 43) for number in range(1, 61)]), ("huangguo-cross-listing", [f"huangguo-{series}-ep-{number}" for series in (42, 43) for number in range(1, 61)])):
+            MODE = mode
+            selected: list[str] = []
+            for page in (1, 2, 3):
+                browser.clear_metadata_cache()
+                output: dict[str, Any] = namespace["search"]({"site": "huangguo", "query": "fixture", "page": page}, modules, responses)
+                assert output["page"] == page and len(output["items"]) <= 100
+                assert output["hasNext"] == (page == 1)
+                selected.extend(item["videoId"] for item in output["items"])
+                assert "://" not in json.dumps(output)
+                counts["boundedPages"] += 1
+            assert selected == expected and len(selected) == len(set(selected)), "后续实际单集不得重复或丢失"
+        MODE = "huangguo-cross-listing"
+        browser.clear_metadata_cache()
+        previous_series: int = bridge_globals["HUANGGUO_MAX_SERIES"]
+        bridge_globals["HUANGGUO_MAX_SERIES"] = 2
+        try:
+            numeric: dict[str, Any] = namespace["search"]({"site": "huangguo", "query": "42", "page": 2}, modules, responses)
+        finally:
+            bridge_globals["HUANGGUO_MAX_SERIES"] = previous_series
+        assert len(numeric["items"]) == 20 and not numeric["hasNext"], "数字关键词不能当作上游页码"
+        assert bridge_globals["HUANGGUO_SEARCH_DEADLINE"] is None, "搜索结束须恢复操作域截止时间"
+        counts["boundedPages"] += 1
+        MODE = "huangguo-empty-next"
+        browser.clear_metadata_cache()
+        exact: dict[str, Any] = namespace["search"]({"site": "huangguo", "query": "fixture", "page": 1}, modules, responses)
+        assert len(exact["items"]) == 100 and not exact["hasNext"], "恰100条不能由数量推测更多"
+        counts["boundedPages"] += 1
+        for choice in ("query", "skip", "origin", "http", "fragment", "params", "port", "bad-port", "credentials"):
+            MODE = "huangguo-invalid-next-" + choice
+            browser.clear_metadata_cache()
+            start: int = len(CALLS)
+            output = namespace["search"]({"site": "huangguo", "query": "fixture", "page": 1}, modules, responses)
+            assert len(output["items"]) == 2 and not output["hasNext"]
+            assert sum("/search/video/" in call["url"] for call in CALLS[start:]) == 1
+            counts["rejectedNextLinks"] += 1
+        for mode, marker in (("huangguo-repeat-listings", "列表页"), ("huangguo-series-budget", "作品过多"), ("huangguo-too-many-episodes", "一千集")):
+            MODE = mode
+            browser.clear_metadata_cache()
+            start = len(CALLS)
+            try:
+                namespace["search"]({"site": "huangguo", "query": "fixture", "page": 1}, modules, responses)
+                raise AssertionError("黄果搜索突破实际工作上限")
+            except ValueError as error:
+                assert marker in str(error) and "通用" not in str(error) and len(str(error).encode()) <= 240
+            if mode == "huangguo-repeat-listings":
+                assert sum("/search/video/" in call["url"] for call in CALLS[start:]) == 10
+                assert sum("/video/42/" in call["url"] for call in CALLS[start:]) == 1, "重复作品不能反复展开"
+            counts["budgets"] += 1
+        for key, value, mode, page, marker in (("HUANGGUO_MAX_EPISODES", 110, "huangguo-cross-series", 2, "分集超过"), ("HUANGGUO_SEARCH_SECONDS", -1, "normal", 1, "超时"), ("HUANGGUO_MAX_EPISODES", 5000, "normal", 51, "页数超过")):
+            previous: Any = bridge_globals[key]
+            bridge_globals[key] = value
+            MODE = mode
+            browser.clear_metadata_cache()
+            start = len(CALLS)
+            try:
+                try:
+                    namespace["search"]({"site": "huangguo", "query": "fixture", "page": page}, modules, responses)
+                    raise AssertionError("黄果预算或共享截止时间被忽略")
+                except ValueError as error:
+                    assert marker in str(error) and len(str(error).encode()) <= 240
+                if key == "HUANGGUO_SEARCH_SECONDS" or page == 51:
+                    assert len(CALLS) == start, "超时或过深页必须在联网前拒绝"
+                counts["budgets"] += 1
+            finally:
+                bridge_globals[key] = previous
+        MODE = "normal"
+        browser.clear_metadata_cache()
+        previous_seconds: int = bridge_globals["HUANGGUO_SEARCH_SECONDS"]
+        bridge_globals["HUANGGUO_SEARCH_SECONDS"] = 0.5
+        start = len(CALLS)
+        try:
+            output = namespace["search"]({"site": "huangguo", "query": "fixture", "page": 1}, modules, responses)
+            assert len(output["items"]) == 2
+            assert CALLS[start:] and all(0 < call["timeout"] <= 0.5 for call in CALLS[start:]), "传输必须保留更短的搜索截止余量"
+            assert bridge_globals["HUANGGUO_SEARCH_DEADLINE"] is None
+            counts["budgets"] += 1
+        finally:
+            bridge_globals["HUANGGUO_SEARCH_SECONDS"] = previous_seconds
+        errors: tuple[tuple[Exception, str], ...] = ((ValueError("Huangguo listing layout is unrecognized"), "HG-S001"), (ValueError("Huangguo listing exceeds the series safety limit"), "HG-S002"), (ValueError("Huangguo episode list exceeds the safety limit"), "HG-S003"), (ValueError("Huangguo public episode metadata is invalid"), "HG-S004"), (ValueError("Huangguo has no public playable episode links"), "HG-S005"), (ValueError("Huangguo page exceeds metadata limit"), "HG-S006"), (ValueError("Huangguo requires a public HTTPS destination"), "HG-S007"), (ValueError("Huangguo destination could not be verified"), "HG-S008"), (RuntimeError("Huangguo TLS verification failed"), "HG-S009"), (RuntimeError("Huangguo public request failed"), "HG-S010"), (RuntimeError("Huangguo public access was refused (HTTP 403)"), "HTTP 403"), (RuntimeError("Huangguo requires manual public-site verification"), "HG-S011"), (ValueError("Unsupported Huangguo page redirect"), "HG-S012"), (ValueError("Huangguo returned an invalid redirect"), "HG-S013"), (ValueError("Huangguo redirect limit exceeded"), "HG-S014"), (ValueError("Unsupported Huangguo episode URL"), "HG-S015"), (TimeoutError("private timeout"), "HG-S016"), (ConnectionError("https://private.example.com?token=secret"), "HG-S017"), (json.JSONDecodeError("private", "", 0), "HG-S018"), (ValueError("Huangguo page unavailable (HTTP 503)"), "HG-S019"), (ValueError("黄果路径 /private-state/token=secret"), "HG-S021"))
+        for error, marker in errors:
+            diagnostic: str = namespace["huangguo_search_error"](error, "listing")
+            assert marker in diagnostic and len(diagnostic.encode()) <= 240
+            assert namespace["safe_bridge_error"](ValueError(diagnostic)) == diagnostic
+            assert not any(private in diagnostic for private in ("private", "secret", "://", "返回格式不正确", "视频资源无效或当前格式不受支持"))
+            counts["diagnostics"] += 1
+        for error, stage, marker in ((modules["huangguo"].HuangguoTransientError(), "listing", "HG-S020"), (modules["huangguo"].HuangguoTransientError(429), "listing", "HTTP 429"), (RuntimeError("private"), "episodes", "HG-S022"), (RuntimeError("private"), "pagination", "HG-S023"), (ValueError("站点响应超过限制"), "listing", "HG-S006")):
+            diagnostic = namespace["huangguo_search_error"](error, stage)
+            assert marker in diagnostic and len(diagnostic.encode()) <= 240
+            assert namespace["safe_bridge_error"](ValueError(diagnostic)) == diagnostic
+            assert "private" not in diagnostic
+            counts["diagnostics"] += 1
+        previous_page: Any = modules["huangguo"]._page_soup
+
+        def unknown_page(url: str) -> Any:
+            """模拟未知结构并确认原异常正文不会穿透搜索诊断边界。"""
+            raise RuntimeError("https://private.example.com?token=secret")
+
+        modules["huangguo"]._page_soup = unknown_page
+        try:
+            try:
+                namespace["search"]({"site": "huangguo", "query": "fixture", "page": 1}, modules, responses)
+                raise AssertionError("未知错误未被搜索阶段隔离")
+            except ValueError as error:
+                assert "HG-S021" in str(error) and "private" not in str(error)
+                counts["diagnostics"] += 1
+        finally:
+            modules["huangguo"]._page_soup = previous_page
+        return counts
+    finally:
+        MODE = "normal"
+        browser.clear_metadata_cache()
+
+
+def huangguo_resolve_diagnostic_checks(namespace: dict[str, Any], modules: dict[str, Any]) -> dict[str, int]:
+    """经真实单集解析与媒体校验验证具体失败，并阻止未知异常正文泄漏。"""
+    global MODE
+    counts: dict[str, int] = {"actualFailures": 0, "stageDiagnostics": 0}
+    try:
+        for mode, marker in (("playback-redirect", "HG-R037"), ("playback-identity", "HG-R007"), ("playback-flags", "HG-R009"), ("playback-cdn-invalid", "HG-R012"), ("playback-no-hls", "HG-R010"), ("playback-invalid-json", "HG-R005"), ("playback-refused", "HG-R003"), ("playback-state", "HG-R006"), ("huangguo-bad-episode-data", "HG-R001"), ("huangguo-private-player", "HG-R002"), ("huangguo-empty-title", "HG-R011"), ("init", "HG-R030"), ("live", "HG-R025"), ("gap", "HG-R023"), ("skip", "HG-R023"), ("drm", "HG-R027"), ("keyformat", "HG-R028"), ("http-segment", "HG-R020")):
+            MODE = mode
+            try:
+                namespace["resolve"]({"site": "huangguo", "videoId": "huangguo-42-ep-3"}, modules)
+                raise AssertionError("黄果故障未能按实际解析分支拒绝：" + mode)
+            except ValueError as error:
+                diagnostic: str = str(error)
+                assert marker in diagnostic and len(diagnostic.encode()) <= 240, diagnostic
+                assert namespace["safe_bridge_error"](error) == diagnostic
+                assert not any(private in diagnostic for private in ("private", "://", "视频不可用或解析失败", "视频资源无效或当前格式不受支持"))
+                counts["actualFailures"] += 1
+        for stage, marker in (("preparing", "HG-R038"), ("metadata", "HG-R039"), ("manifest", "HG-R040"), ("result", "HG-R041")):
+            diagnostic = namespace["huangguo_resolve_error"](RuntimeError("https://private.example.com?token=secret"), stage)
+            assert marker in diagnostic and namespace["safe_bridge_error"](ValueError(diagnostic)) == diagnostic
+            assert len(diagnostic.encode()) <= 240 and "private" not in diagnostic
+            counts["stageDiagnostics"] += 1
+        for error, marker in ((TimeoutError("private"), "HG-R035"), (ConnectionError("private"), "HG-R036"), (UnicodeDecodeError("utf-8", b"\xff", 0, 1, "private"), "HG-R034"), (modules["huangguo"].HuangguoTransientError(), "HG-R054"), (modules["huangguo"].HuangguoTransientError(429), "HTTP 429"), (ValueError("媒体清单请求被来源拒绝（HTTP 403），请检查站点或镜像是否可用"), "HG-R033")):
+            diagnostic = namespace["huangguo_resolve_error"](error, "manifest")
+            assert marker in diagnostic and namespace["safe_bridge_error"](ValueError(diagnostic)) == diagnostic
+            assert len(diagnostic.encode()) <= 240 and "private" not in diagnostic
+            counts["stageDiagnostics"] += 1
+        return counts
+    finally:
+        MODE = "normal"
+
+
 def bridge_checks() -> dict[str, Any]:
     """核验真实隔离探测、五站搜索/详情、明确空结果与坏页失败。"""
     global MODE
@@ -220,7 +429,7 @@ def bridge_checks() -> dict[str, Any]:
     from uav_downloader.sites import jabletv, missav, hanime1, huangguo, supjav
 
     source = ROOT / "internal/collectionworker/uav_bridge.py"
-    program = "import base64,zlib;exec(zlib.decompress(base64.b64decode('" + base64.b64encode(zlib.compress(source.read_bytes())).decode("ascii") + "')))"
+    program = "import base64,zlib;exec(zlib.decompress(base64.b64decode('" + base64.b64encode(zlib.compress(source.read_bytes(), 9)).decode("ascii") + "')))"
     assert len(program) < 24000, "固定桥接程序必须为Windows命令行保留解释器路径空间"
     probe = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}', capture_output=True, cwd=BASE, timeout=20, check=True)
     assert json.loads(probe.stdout)["version"] == "3.8.4" and not probe.stderr
@@ -251,8 +460,8 @@ def bridge_checks() -> dict[str, Any]:
         for site in modules:
             MODE = "normal"
             huangguo.HuangguoBrowser.clear_metadata_cache()
-            result = namespace["search"]({"site": site, "query": "fixture", "page": 2}, modules, responses)
-            assert len(result["items"]) == (2 if site == "huangguo" else 1) and result["hasNext"] and "://" not in json.dumps(result, ensure_ascii=False)
+            result = namespace["search"]({"site": site, "query": "fixture", "page": 1 if site == "huangguo" else 2}, modules, responses)
+            assert len(result["items"]) == (2 if site == "huangguo" else 1) and result["hasNext"] == (site != "huangguo") and "://" not in json.dumps(result, ensure_ascii=False)
             if site == "huangguo":
                 assert [item["videoId"] for item in result["items"]] == ["huangguo-42-ep-1", "huangguo-42-ep-3"]
             counts["search"] += 1
@@ -338,20 +547,9 @@ def bridge_checks() -> dict[str, Any]:
                 raise AssertionError("不完整或非标准清单被错误接受：" + MODE)
             except ValueError:
                 counts["bad"] += 1
-        for MODE in ("playback-redirect", "playback-identity", "playback-flags", "init"):
-            try:
-                namespace["resolve"]({"site": "huangguo", "videoId": "huangguo-42-ep-3"}, modules)
-                raise AssertionError("黄果错误播放信息被接受：" + MODE)
-            except ValueError:
-                counts["bad"] += 1
+        counts["huangguoResolve"] = huangguo_resolve_diagnostic_checks(namespace, modules)
         assert not any("forbidden-playback-redirect" in call["url"] for call in CALLS)
-        MODE = "oversized"
-        huangguo.HuangguoBrowser.clear_metadata_cache()
-        try:
-            namespace["search"]({"site": "huangguo", "query": "fixture", "page": 2}, modules, responses)
-            raise AssertionError("超限分集被静默截断")
-        except ValueError:
-            counts["bad"] += 1
+        counts["huangguoPagination"] = huangguo_pagination_checks(namespace, modules, responses)
         MODE = "normal"
         for session in (requests.Session(), curl_requests.Session()):
             assert session.get("https://media.example.com/redirect-fixture").content == b"final-body-only"
@@ -497,7 +695,7 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
                 options = {"accessMode": mode, "auth": [{**session_entry, "host": namespace["SITE_HOSTS"][site][0]}]}
                 responses = install(site, options)
                 modules["huangguo"].HuangguoBrowser.clear_metadata_cache()
-                result = namespace["search"]({"site": site, "query": "fixture", "page": 2, "uavOptions": options}, modules, responses)
+                result = namespace["search"]({"site": site, "query": "fixture", "page": 1 if site == "huangguo" else 2, "uavOptions": options}, modules, responses)
                 assert result["items"]
                 counts["authenticatedSearch"] += 1
                 video_id = "huangguo-42-ep-3" if site == "huangguo" else "123" if site in {"hanime1", "supjav"} else "test-123"

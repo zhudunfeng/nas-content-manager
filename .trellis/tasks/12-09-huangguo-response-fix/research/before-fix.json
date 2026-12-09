@@ -1,0 +1,35 @@
+{
+  "expectedFailureReproduced": true,
+  "exception": "ValueError",
+  "diagnostic": "视频资源无效或当前格式不受支持",
+  "category": "单作品101集超过桥接100集限制",
+  "frames": [
+    {
+      "file": "huangguo.py",
+      "function": "_fetch_page",
+      "line": 690
+    },
+    {
+      "file": "huangguo.py",
+      "function": "fetch_episodes",
+      "line": 647
+    },
+    {
+      "file": "huangguo.py",
+      "function": "_metadata",
+      "line": 158
+    },
+    {
+      "file": "huangguo.py",
+      "function": "<lambda>",
+      "line": 647
+    },
+    {
+      "file": "huangguo.py",
+      "function": "_fetch_episodes_uncached",
+      "line": 666
+    }
+  ],
+  "realPinnedParser": true,
+  "realNetwork": false
+}

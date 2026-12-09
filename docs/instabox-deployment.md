@@ -61,9 +61,13 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 ## 维护
 
-2026-12-08已将源码`91681dc`部署到三个自有服务，镜像标签统一为`instabox-20261208-91681dc`，数据库为schema9，原账号/会话/媒体和任务保留。完整部署、回退入口与证据见[最新部署验收](../.trellis/tasks/12-08-instabox-latest-deploy/summary.md)。当前`/media`继续只读，物理回收仍受原文件写权限和受管媒体保护规则限制。
+2026-12-09已将源码`b7864e8`部署到三个自有服务，镜像标签统一为`instabox-20261209-b7864e8`，包含个人合集、漫画/视频多选下载、UAV进度与标题修复。数据库schema9→10先经生产副本隔离验证，再切换；原账号/会话/个人状态、54份私有配置及外部组件身份保留。完整部署、回退入口与证据见[最新部署验收](../.trellis/tasks/12-09-instabox-latest-deploy-1209/summary.md)；[上次验收](../.trellis/tasks/12-08-instabox-latest-deploy/summary.md)保留历史事实。当前`/media`继续只读，物理回收仍受原文件写权限和受管媒体保护规则限制。
 
-Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用空间不同。本次复用原生产工具/依赖层发布，有效Dockerfile保存在`.runtime/deploy/latest-20261208-91681dc/`。以后全量重建前分别检查`df -h /var/lib/docker /var/lib/containerd /data`，预留基础层解包空间。未使用旧执行端镜像`instabox-20261208-uav-space-fix`已完整保存为该目录下`rollback-uav-space-fix.tar`，需要时可用`docker image load -i`恢复；直接回退版本仍保留在Docker中。
+同日19:06（北京时间）仅将采集执行端更新为`nas-collection-worker:instabox-20261209-huangguo-r1`，修复黄果作品整页展开超过100集导致的笼统格式错误。黄果改用每页最多100集的有界逻辑分页，搜索与预览失败区分具体原因和HG诊断编号。候选真实搜索两页为100/89集、重叠0，生产第一页100集成功；原账号、数据库、任务及54份私有配置核对未变，其他六个容器身份保留。主应用与助手继续使用`instabox-20261209-b7864e8`。证据及限制见[黄果修复验收](../.trellis/tasks/12-09-huangguo-response-fix/verification.md)，回退材料位于`.runtime/deploy/huangguo-response-fix/`；其`release.py rollback`只恢复原文件和执行端，不覆盖上线后的数据库，执行前要求无活动采集任务。本轮未创建生产下载。
+
+Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用空间不同。上次复用原生产工具/依赖层发布，有效Dockerfile保存在`.runtime/deploy/latest-20261208-91681dc/`。以后全量重建前分别检查`df -h /var/lib/docker /var/lib/containerd /data`，预留基础层解包空间。上次移除的未使用旧执行端镜像`instabox-20261208-uav-space-fix`已完整保存为该目录下`rollback-uav-space-fix.tar`，需要时可用`docker image load -i`恢复；直接回退版本仍保留在Docker中。
+
+2026-12-09增量发布继续复用`instabox-20261208-91681dc`生产层，四份依赖锁与完整Dockerfile配方一致，三个程序及前端全部重编译；本次有效Dockerfile、源码摘要、迁移/公网验收和切换前备份位于`.runtime/deploy/latest-20261209-b7864e8/`。构建器自动回收中间缓存后，系统盘约1.7GiB、数据盘约12GiB可用；本次未执行镜像删除或显式缓存清理，上一版三个镜像仍保留。数据库回退入口为该目录的`deploy.py rollback`，本次没有执行回退；恢复前须评估上线后写入，旧schema9程序不能直接读取schema10。
 
 先通过用户指定的 SSH 连接登录，再进入部署根：
 
