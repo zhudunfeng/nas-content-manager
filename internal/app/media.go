@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 )
 
@@ -37,6 +38,14 @@ func (a *App) openSource(item Item) (*os.File, error) {
 
 // file 通过文件句柄提供 64 位 Range/HEAD，不全量读取或压缩媒体响应。
 func (a *App) file(w http.ResponseWriter, r *http.Request) {
+	// 原生下载不能携带自定义请求头，使用公开账号绑定拒绝旧标签页串用新 Cookie。
+	if values, present := r.URL.Query()["downloadUserId"]; present {
+		user := currentUser(r)
+		if user == nil || len(values) != 1 || values[0] != strconv.FormatInt(user.ID, 10) {
+			fail(w, 401, "登录账号已切换，请重新登录")
+			return
+		}
+	}
 	item, ok := a.requestItem(w, r)
 	if !ok {
 		return
@@ -63,14 +72,25 @@ func (a *App) file(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "原文件不存在或不是普通文件")
 		return
 	}
-	w.Header().Set("Content-Type", item.Mime)
-	// 元数据摘要只能作为弱验证器，不冒充经过整文件哈希的字节身份。
-	w.Header().Set("ETag", fmt.Sprintf("W/\"%x-%x\"", info.ModTime().UnixNano(), info.Size()))
+	// 分片版本仅比较当前文件的纳秒时间与长度，不将其冒充强字节哈希或 HTTP 强验证器。
+	version := fmt.Sprintf("%x-%x", info.ModTime().UnixNano(), info.Size())
 	w.Header().Set("Cache-Control", "private, no-store")
+	if versions := r.Header.Values("X-Qiku-File-Version"); len(versions) != 0 && (len(versions) != 1 || versions[0] != version) {
+		a.logger.Warn("原文件分片下载版本已变化，停止当前下载", "item_id", item.ID)
+		fail(w, 409, "原文件已变化，请重新下载")
+		return
+	}
+	w.Header().Set("Content-Type", item.Mime)
+	w.Header().Set("X-Qiku-File-Version", version)
+	// 元数据摘要只能作为弱验证器，不冒充经过整文件哈希的字节身份。
+	w.Header().Set("ETag", fmt.Sprintf("W/\"%s\"", version))
 	disposition := "inline"
 	if item.Type == "novel" || item.Type == "comic" {
 		disposition = "attachment"
 		w.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'")
+	}
+	if r.URL.Query().Get("download") == "1" {
+		disposition = "attachment"
 	}
 	w.Header().Set("Content-Disposition", mime.FormatMediaType(disposition, map[string]string{"filename": filepath.Base(item.RelativePath)}))
 	// ServeContent 使用 Seek 和流式拷贝；连接取消会中断传输并关闭文件。

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api, ApiError, errorMessage, isAbort } from './api'
+import { resetOriginalDownload } from './original-download'
 import { isAlbumType } from './albums'
 import type { AttentionAction } from './automation'
 import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from './format'
@@ -12,6 +13,8 @@ import PasswordInput from './components/PasswordInput.vue'
 import MediaCard from './components/MediaCard.vue'
 import LibraryDialog from './components/LibraryDialog.vue'
 import DialogShell from './components/DialogShell.vue'
+import OriginalDownloadButton from './components/OriginalDownloadButton.vue'
+import OriginalDownloadStatus from './components/OriginalDownloadStatus.vue'
 // 设置页也直接使用自动化入口布局，不能依赖用户先访问某个延迟加载页面。
 import './components/automation.css'
 
@@ -625,9 +628,12 @@ onMounted((): void => {
   window.addEventListener('hashchange', restoreHash)
   window.addEventListener('session-expired', expireSession)
   window.addEventListener('storage', crossTabSession)
+  window.addEventListener('session-changing', resetOriginalDownload)
+  window.addEventListener('pagehide', resetOriginalDownload)
   document.addEventListener('keydown', shortcut)
 })
 onBeforeUnmount((): void => {
+  resetOriginalDownload()
   clearInterval(pollTimer)
   clearTimeout(searchTimer)
   clearTimeout(toastTimer)
@@ -636,6 +642,8 @@ onBeforeUnmount((): void => {
   window.removeEventListener('hashchange', restoreHash)
   window.removeEventListener('session-expired', expireSession)
   window.removeEventListener('storage', crossTabSession)
+  window.removeEventListener('session-changing', resetOriginalDownload)
+  window.removeEventListener('pagehide', resetOriginalDownload)
   document.removeEventListener('keydown', shortcut)
 })
 </script>
@@ -683,6 +691,7 @@ onBeforeUnmount((): void => {
     </div>
     <nav class="bottom-nav" aria-label="手机主要导航"><button v-for="entry in mobileNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="21" /><span>{{ entry.label }}</span></button><button :class="{ active: moreNavigationActive }" aria-label="更多内容与管理" aria-haspopup="dialog" :aria-expanded="showMoreNavigation" @click="showMoreNavigation = true"><Icon name="more" :size="21" /><span>更多</span></button></nav>
   </div>
+  <div v-if="status.user && !reading && !selected" class="original-download-page"><OriginalDownloadStatus /></div>
   <div v-if="toast" class="toast" role="status"><Icon name="info" :size="18" />{{ toast }}</div>
   <DialogShell v-if="showMoreNavigation && status.user" title="浏览与管理" @close="showMoreNavigation = false">
     <nav class="more-navigation" aria-label="全部内容与管理导航"><div class="more-content-types"><button v-for="entry in primaryNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="24" /><span>{{ entry.label }}</span></button></div><div class="more-management"><button v-for="entry in visibleSecondaryNav" :key="entry.id" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" /></button><button @click="navigate('settings')"><Icon name="settings" /><span>设置</span><Icon name="chevron" :size="16" /></button></div></nav>
@@ -711,7 +720,9 @@ onBeforeUnmount((): void => {
         <div class="detail-actions">
           <button class="primary-button" :disabled="selected.missing" @click="startReading(selected)"><Icon :name="isTimeMedia(selected) ? 'play' : selected.type === 'image' ? 'zoom' : 'novel'" />{{ isTimeMedia(selected) ? (selected.progress ? '继续播放' : '开始播放') : selected.type === 'image' ? '查看大图' : selected.progress ? '继续阅读' : '开始阅读' }}</button>
           <button class="icon-button" :class="{ selected: selected.favorite }" :aria-label="selected.favorite ? '取消收藏' : '收藏'" :aria-pressed="selected.favorite" @click="toggleFavorite(selected)"><Icon name="heart" /></button>
+          <OriginalDownloadButton :item="selected" />
         </div>
+        <OriginalDownloadStatus compact />
         <form class="tags-form" @submit.prevent="saveTags"><label>标签<input v-model="tagsText" maxlength="1000" placeholder="用逗号分隔，例如：旅行，想重看" /></label><p v-if="detailError" class="error-box" role="alert">{{ detailError }}</p><button class="secondary-button" type="submit" :disabled="tagsBusy">{{ tagsBusy ? '保存中…' : '保存标签' }}</button></form>
         <ItemAlbumPicker v-if="isAlbumType(selected.type)" :key="`${status.user?.id}-${selected.id}`" :item="selected" :disabled="tagsBusy || recycleBusy" @changed="albumsChanged" />
         <div v-if="isAdmin && !selected.missing" class="recycle-detail-entry">
@@ -725,6 +736,8 @@ onBeforeUnmount((): void => {
 </template>
 
 <style scoped>
+.original-download-page { position: fixed; right: 24px; bottom: 20px; width: min(520px, calc(100vw - 48px)); z-index: 40; }
+@media (max-width: 700px) { .original-download-page { right: 12px; bottom: 82px; width: calc(100vw - 24px); } }
 .auth-password-field { display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; font-size: 13px; }
 /* 密码规则紧随输入框，并与下一项确认密码保留完整字段间距。 */
 .auth-password-field + .field-hint { margin: -10px 0 22px; }

@@ -1,0 +1,3 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/guides/archive-retrospective-guide.md", "reason": "批量归档前回顾、快照和移动后引用核验"}
+{"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "私有连接记录忽略及受跟踪/暂存扫描"}

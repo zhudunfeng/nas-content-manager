@@ -216,6 +216,44 @@ def verify_music(client: Client, anonymous: Client, root: Path) -> None:
     client.check((root / 'music' / track['relativePath']).read_bytes() == source, '音乐扫描与播放不改写源文件')
 
 
+def verify_original_download(client: Client, anonymous: Client, root: Path, item: dict[str, Any]) -> None:
+    """验证浏览器原文件下载的分片版本、精确拼接与原生账号绑定。"""
+    file_path: str = f'/api/items/{item["id"]}/file'
+    source_path: Path = root / item['type'] / item['relativePath']
+    source: bytes = source_path.read_bytes()
+    code, headers, body = client.request(file_path, 'HEAD')
+    version: str = headers.get('X-Qiku-File-Version', '')
+    client.check(code == 200 and not body and bool(version) and headers.get('ETag') == f'W/"{version}"' and headers.get('Cache-Control') == 'private, no-store', '原文件 HEAD 提供分片版本并保留弱 ETag 与私有禁缓存')
+    binding: str = str(client.json('/api/status')['user']['id'])
+    reconstructed: bytearray = bytearray()
+    chunk_size: int = 1024  # 使用小片覆盖普通文件的首片、中间片和不足一片的末尾。
+    for start in range(0, len(source), chunk_size):
+        end: int = min(start + chunk_size, len(source)) - 1
+        code, partial_headers, body = client.request(file_path, headers={'Range': f'bytes={start}-{end}', 'X-Qiku-File-Version': version, 'X-Qiku-User-ID': binding})
+        assert code == 206 and partial_headers.get('Content-Range') == f'bytes {start}-{end}/{len(source)}'
+        assert partial_headers.get('X-Qiku-File-Version') == version and int(partial_headers['Content-Length']) == end - start + 1
+        reconstructed.extend(body)
+    client.check(bytes(reconstructed) == source, '多个有版本约束的 Range 分片拼接后与源文件逐字节一致')
+    for invalid in ('stale-version', '', version + ', ' + version):
+        code, conflict_headers, body = client.request(file_path, headers={'Range': 'bytes=0-63', 'X-Qiku-File-Version': invalid})
+        client.check(code == 409 and 'Content-Range' not in conflict_headers and '原文件已变化' in json.loads(body)['error'], '错误、空白及合并分片版本均拒绝并且不输出原文件正文')
+    original: os.stat_result = source_path.stat()
+    try:
+        # 只改变纳秒时间且保持长度与秒级 Last-Modified 相同，验证自定义版本的必要性。
+        changed_ns: int = original.st_mtime_ns // 1_000_000_000 * 1_000_000_000 + (original.st_mtime_ns % 1_000_000_000 + 1_000_000) % 1_000_000_000
+        os.utime(source_path, ns=(original.st_atime_ns, changed_ns))
+        code, _, body = client.request(file_path, headers={'Range': 'bytes=0-63', 'X-Qiku-File-Version': version})
+        client.check(code == 409 and '原文件已变化' in json.loads(body)['error'], '同大小、同一秒内的实际文件变化使旧分片版本立即失效')
+    finally:
+        os.utime(source_path, ns=(original.st_atime_ns, original.st_mtime_ns))
+    code, download_headers, body = client.request(file_path + '?download=1&downloadUserId=' + binding)
+    client.check(code == 200 and body == source and download_headers.get('Content-Disposition', '').startswith('attachment;'), '原生下载回退绑定当前账号并强制附件保存')
+    for invalid in ('0', '0' + binding, binding + '&downloadUserId=' + binding, ''):
+        code, _, _ = client.request(file_path + '?download=1&downloadUserId=' + invalid, 'HEAD')
+        client.check(code == 401, '原生下载拒绝错误、非规范、重复或空的账号绑定')
+    client.check(anonymous.request(file_path, headers={'Range': 'bytes=0-63', 'X-Qiku-File-Version': version})[0] == 401, '分片版本不替代原文件会话鉴权')
+
+
 def verify(base: str, root: Path, username: str, password: str, large: bool) -> None:
     """执行账户、建库、扫描、阅读、备份及大偏移协议的集成验证。"""
     client = Client(base)
@@ -269,6 +307,7 @@ def verify(base: str, root: Path, username: str, password: str, large: bool) -> 
     epub = next(item for item in items if item['relativePath'].endswith('.epub'))
     client.check(client.request(f'/api/items/{epub["id"]}/file')[2].startswith(b'PK'), 'EPUB 原文可交给本地阅读器')
     verify_music(client, anonymous, root)
+    verify_original_download(client, anonymous, root, item)
     code, _, backup = client.request('/api/backup')
     client.check(code == 200 and backup.startswith(b'SQLite format 3\x00'), '下载一致性 SQLite 备份')
     (root.parent / 'verified-backup.db').write_bytes(backup)
@@ -284,8 +323,9 @@ def verify(base: str, root: Path, username: str, password: str, large: bool) -> 
         file_path = f'/api/items/{video["id"]}/file'
         code, headers, body = client.request(file_path, 'HEAD')
         client.check(code == 200 and int(headers['Content-Length']) == size and not body, 'HEAD 返回超过 4 GiB 的完整长度且无正文')
+        version: str = headers['X-Qiku-File-Version']
         for offset in (0, 4 * 1024 ** 3 + 17, size - 64):
-            code, headers, body = client.request(file_path, headers={'Range': f'bytes={offset}-{offset + 63}'})
+            code, headers, body = client.request(file_path, headers={'Range': f'bytes={offset}-{offset + 63}', 'X-Qiku-File-Version': version})
             client.check(code == 206 and headers['Content-Range'] == f'bytes {offset}-{offset + 63}/{size}' and body == bytes(range(64)), f'Range 大偏移 {offset} 字节精确匹配')
         code, headers, body = client.request(file_path, headers={'Range': 'bytes=-64'})
         client.check(code == 206 and body == bytes(range(64)), 'Suffix Range 正确读取片尾')

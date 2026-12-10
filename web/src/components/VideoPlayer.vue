@@ -5,6 +5,7 @@ import { extension, formatSize } from '../format'
 import { sessionGeneration, sessionUserID } from '../session'
 import type { Item } from '../types'
 import Icon from './Icon.vue'
+import OriginalDownloadButton from './OriginalDownloadButton.vue'
 
 /** 原有阅读器提供的已鉴权视频条目，不接收任意外部地址。 */
 interface Props {
@@ -538,7 +539,7 @@ defineExpose({ getMedia, release, retry })
     </div>
     <p class="video-player-status" role="status"><span :class="{ 'video-status-busy': waiting }"></span>{{ status }}<span class="video-mode-label">{{ modeLabel }}</span></p>
     <p v-if="sequential || unindexedFlv" class="video-player-hint">{{ sequential ? '此 TS 视频支持从头顺播，暂不支持跨区间跳转或断点续播；原有保存位置会保留。' : '此 FLV 暂无可用关键帧索引，支持顺播，暂不保存或恢复位置。' }}</p>
-    <div v-if="failure" class="video-player-error" role="alert"><Icon name="warning" :size="20" /><span>{{ failure }}</span><a :href="fileUrl" download class="text-button">下载原文件</a></div>
+    <div v-if="failure" class="video-player-error" role="alert"><Icon name="warning" :size="20" /><span>{{ failure }}</span><OriginalDownloadButton :item="item" /></div>
     <div v-else-if="notice" class="video-player-notice" role="status"><span>{{ notice }}</span></div>
     <dl v-if="showMetrics" class="video-player-metrics" aria-label="播放信息详情">
       <div><dt>格式</dt><dd>{{ format }} · {{ adapted ? '流式解封装' : '浏览器直放' }}</dd></div>

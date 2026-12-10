@@ -22,12 +22,14 @@ python -B scripts/project_env.py -- python -B .trellis/scripts/task.py list
 - Check the destination for collisions before moving. Preserve task materials and existing archived files.
 - Check that source links still resolve after the move. Use a spec/index entry to make consolidated lessons discoverable.
 - Resolve both source and target paths when moving Markdown links; also update repository paths in JSONL context and task evidence metadata. Preserve original upstream snapshots and distinguish missing upstream attachments or template examples from newly broken project links.
+- Capture unresolved references before moving, then compare again after moving. Fix newly broken project links without rewriting frozen source manifests or pre-archive snapshots; record historical paths and unavailable local/remote evidence separately from archive regressions. A root-relative `.trellis/tasks/<task>/...` reference and a relative Markdown target need different rebasing.
 - Verify the expected tasks are archived, summaries are present, and the current-task pointer is cleared when its task is archived. Preserve unrelated active tasks and user edits.
 - Report the useful lessons and unresolved acceptance work, as well as the archive result. Leave Git commits to the user.
 
 ## Useful starting points
 
-- [All-task summary and next steps](../../tasks/archive/ARCHIVE-SUMMARY.md) — current delivery map and unresolved work; [complete task index](../../tasks/archive/TASK-INDEX.md) covers all 67 tasks as of 2026-12-02.
+- [All-task summary and next steps](../../tasks/archive/ARCHIVE-SUMMARY.md) — current delivery map and unresolved work; [complete task index](../../tasks/archive/TASK-INDEX.md) covers all 93 tasks as of 2026-12-10.
+- [December 10 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md) — 25 original tasks plus archive maintenance, with production deployment evidence, planning-only work and unresolved acceptance kept distinct.
 - [December 2026 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY.md) — 14 original tasks plus the archive maintenance task, with original lifecycle/relationship evidence and local-versus-target validation boundaries.
 - [November 2026 archive summary](../../tasks/archive/2026-11/ARCHIVE-SUMMARY.md) — retrospective for the 50-task batch of 2026-11-27; preserves the distinction between archive status and delivery evidence.
 - [Regression baseline contract](../backend/baseline-contract.md) — evidence kinds and truthful target acceptance.

@@ -1,0 +1,41 @@
+{
+    "checkedAt":  "2026-12-10T03:35:08.9550593Z",
+    "passed":  true,
+    "targets":  [
+                    {
+                        "path":  ".runtime/verify/baseline-20261210T030434356403Z-66aff3",
+                        "action":  "removed",
+                        "absent":  true
+                    },
+                    {
+                        "path":  ".runtime/verify/browser-download-20261210T031038038002Z-ffd837",
+                        "action":  "removed",
+                        "absent":  true
+                    },
+                    {
+                        "path":  ".runtime/verify/browser-download-20261210T031433421771Z-bb5b73",
+                        "action":  "removed",
+                        "absent":  true
+                    },
+                    {
+                        "path":  ".runtime/verify/browser-download-review.cjs",
+                        "action":  "already-absent",
+                        "absent":  true
+                    },
+                    {
+                        "path":  ".runtime/verify/browser-download-review-result.json",
+                        "action":  "already-absent",
+                        "absent":  true
+                    }
+                ],
+    "ownedMatchingProcesses":  0,
+    "removedScope":  "本次生成的隔离媒体、5GiB稀疏样本、数据库、前端副本、日志、下载样本和临时测试文件",
+    "preserved":  [
+                      "本任务精简验证证据",
+                      "scripts/verify_browser_download.py",
+                      ".runtime/bin/nas.exe（既有常规构建输出）",
+                      "web/dist（既有常规构建输出）",
+                      "项目既有缓存及其他任务文件"
+                  ],
+    "note":  "独立临时传输测试已由审查者清理，本次复核不存在；既有.runtime/tmp/go为空，不清理其他既有临时日志。"
+}

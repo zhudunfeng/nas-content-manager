@@ -36,7 +36,7 @@ Jackett 当前配置站点数为 0，搜索仍为 `configuration_required`。在
 
 首次 Jackett 检查暴露助手错误限定 API Key 为十六进制；固定上游实际生成 32 位小写字母数字。已修正为固定 32 位 ASCII 字母数字并只更新助手，保留现有密钥、安装身份和两引擎容器；原任务只重试 Jackett。原助手镜像保留 `instabox-20261207-before-key-fix` 标签用于诊断回退，旧版本仍有此校验问题。
 
-最终远端 54 项检查通过，已有管理员保留，下载任务为 0；未执行关键词搜索、真实 BT 载荷或 Peer 传输验收。脱敏证据位于 `.trellis/tasks/12-07-remote-bt-initialize/bt-verification.json`，远端原件为 `.runtime/deploy/bt-verification.json`。
+最终远端 54 项检查通过，已有管理员保留，下载任务为 0；未执行关键词搜索、真实 BT 载荷或 Peer 传输验收。脱敏证据位于 `.trellis/tasks/archive/2026-12/12-07-remote-bt-initialize/bt-verification.json`，远端原件为 `.runtime/deploy/bt-verification.json`。
 
 ## MoviePilot 部署与资源搜索（2026-12-07）
 
@@ -61,11 +61,11 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 ## 维护
 
-2026-12-10 08:47（北京时间）将最新提交`2ca7f22`的主应用更新为`nas-content-manager:instabox-20261210-2ca7f22`，新增MP4续播/重连与播放控制、FLV及TS/M2TS流式解封装，并补齐FLV探测白名单。只切换主应用，其余六个容器身份保持；助手及黄果修复执行端继续使用原镜像。新前端按冻结锁文件完整安装构建，主程序交叉编译为Linux/amd64，复用已核对的原系统工具层。真实数据库副本先隔离验收；生产schema10、两个账号、五个会话、60条媒体及个人状态保留，60份私有配置一致。公网31个静态文件和当前入口依赖图、32项来源边界通过。完整证据与回退方式见[本次部署记录](../.trellis/tasks/12-10-instabox-latest-deploy-1210/summary.md)。回退材料在`.runtime/deploy/latest-20261210-2ca7f22/`，其`release.py rollback`仅恢复原源码及主应用，不恢复数据库；本次未执行回退。生产视频解码、长片吞吐及移动设备兼容性不计为本次验收。
+2026-12-10 08:47（北京时间）将最新提交`2ca7f22`的主应用更新为`nas-content-manager:instabox-20261210-2ca7f22`，新增MP4续播/重连与播放控制、FLV及TS/M2TS流式解封装，并补齐FLV探测白名单。只切换主应用，其余六个容器身份保持；助手及黄果修复执行端继续使用原镜像。新前端按冻结锁文件完整安装构建，主程序交叉编译为Linux/amd64，复用已核对的原系统工具层。真实数据库副本先隔离验收；生产schema10、两个账号、五个会话、60条媒体及个人状态保留，60份私有配置一致。公网31个静态文件和当前入口依赖图、32项来源边界通过。完整证据与回退方式见[本次部署记录](../.trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210/summary.md)。回退材料在`.runtime/deploy/latest-20261210-2ca7f22/`，其`release.py rollback`仅恢复原源码及主应用，不恢复数据库；本次未执行回退。生产视频解码、长片吞吐及移动设备兼容性不计为本次验收。
 
-2026-12-09已将源码`b7864e8`部署到三个自有服务，镜像标签统一为`instabox-20261209-b7864e8`，包含个人合集、漫画/视频多选下载、UAV进度与标题修复。数据库schema9→10先经生产副本隔离验证，再切换；原账号/会话/个人状态、54份私有配置及外部组件身份保留。完整部署、回退入口与证据见[最新部署验收](../.trellis/tasks/12-09-instabox-latest-deploy-1209/summary.md)；[上次验收](../.trellis/tasks/12-08-instabox-latest-deploy/summary.md)保留历史事实。当前`/media`继续只读，物理回收仍受原文件写权限和受管媒体保护规则限制。
+2026-12-09已将源码`b7864e8`部署到三个自有服务，镜像标签统一为`instabox-20261209-b7864e8`，包含个人合集、漫画/视频多选下载、UAV进度与标题修复。数据库schema9→10先经生产副本隔离验证，再切换；原账号/会话/个人状态、54份私有配置及外部组件身份保留。完整部署、回退入口与证据见[最新部署验收](../.trellis/tasks/archive/2026-12/12-09-instabox-latest-deploy-1209/summary.md)；[上次验收](../.trellis/tasks/archive/2026-12/12-08-instabox-latest-deploy/summary.md)保留历史事实。当前`/media`继续只读，物理回收仍受原文件写权限和受管媒体保护规则限制。
 
-同日19:06（北京时间）仅将采集执行端更新为`nas-collection-worker:instabox-20261209-huangguo-r1`，修复黄果作品整页展开超过100集导致的笼统格式错误。黄果改用每页最多100集的有界逻辑分页，搜索与预览失败区分具体原因和HG诊断编号。候选真实搜索两页为100/89集、重叠0，生产第一页100集成功；原账号、数据库、任务及54份私有配置核对未变，其他六个容器身份保留。主应用与助手继续使用`instabox-20261209-b7864e8`。证据及限制见[黄果修复验收](../.trellis/tasks/12-09-huangguo-response-fix/verification.md)，回退材料位于`.runtime/deploy/huangguo-response-fix/`；其`release.py rollback`只恢复原文件和执行端，不覆盖上线后的数据库，执行前要求无活动采集任务。本轮未创建生产下载。
+同日19:06（北京时间）仅将采集执行端更新为`nas-collection-worker:instabox-20261209-huangguo-r1`，修复黄果作品整页展开超过100集导致的笼统格式错误。黄果改用每页最多100集的有界逻辑分页，搜索与预览失败区分具体原因和HG诊断编号。候选真实搜索两页为100/89集、重叠0，生产第一页100集成功；原账号、数据库、任务及54份私有配置核对未变，其他六个容器身份保留。主应用与助手继续使用`instabox-20261209-b7864e8`。证据及限制见[黄果修复验收](../.trellis/tasks/archive/2026-12/12-09-huangguo-response-fix/verification.md)，回退材料位于`.runtime/deploy/huangguo-response-fix/`；其`release.py rollback`只恢复原文件和执行端，不覆盖上线后的数据库，执行前要求无活动采集任务。本轮未创建生产下载。
 
 Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用空间不同。上次复用原生产工具/依赖层发布，有效Dockerfile保存在`.runtime/deploy/latest-20261208-91681dc/`。以后全量重建前分别检查`df -h /var/lib/docker /var/lib/containerd /data`，预留基础层解包空间。上次移除的未使用旧执行端镜像`instabox-20261208-uav-space-fix`已完整保存为该目录下`rollback-uav-space-fix.tar`，需要时可用`docker image load -i`恢复；直接回退版本仍保留在Docker中。
 

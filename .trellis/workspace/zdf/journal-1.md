@@ -212,7 +212,7 @@
 
 ### Summary
 
-实际部署主应用/私有助手/采集执行端至 /data/home/software/nas；修复采集镜像依赖闭包和venv符号链接，增加显式NAS_PUBLIC_ORIGIN解决代理Host改写。62项目标检查、32项公网来源断言、真实Edge空POST及44项五媒体回归通过，349文件最终源码摘要一致；未创建管理员，用户网页自行初始化。交付/经验/边界见 .trellis/tasks/12-07-remote-docker-deploy/summary.md，长期规则回写runtime和collection spec。任务review，未提交或归档。
+实际部署主应用/私有助手/采集执行端至 /data/home/software/nas；修复采集镜像依赖闭包和venv符号链接，增加显式NAS_PUBLIC_ORIGIN解决代理Host改写。62项目标检查、32项公网来源断言、真实Edge空POST及44项五媒体回归通过，349文件最终源码摘要一致；未创建管理员，用户网页自行初始化。交付/经验/边界见 .trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/summary.md，长期规则回写runtime和collection spec。任务review，未提交或归档。
 
 ### Main Changes
 
@@ -243,7 +243,7 @@
 
 ### Summary
 
-已获首次使用告知确认，通过私有助手完成固定摘要qBittorrent5.2.4与Jackett初始化。修复readJackettKey误限hex，仅更新助手并按原task/revision重试Jackett。目标54项验收及349文件来源核对通过；Windows28+Linux30真实文件读取行为证据保留，临时单测已删。管理员/主应用/worker/nginx及两引擎身份保留，Jackett0站点待用户配置，未做Peer载荷。来源 .trellis/tasks/12-07-remote-bt-initialize/summary.md；任务review，未提交或归档。
+已获首次使用告知确认，通过私有助手完成固定摘要qBittorrent5.2.4与Jackett初始化。修复readJackettKey误限hex，仅更新助手并按原task/revision重试Jackett。目标54项验收及349文件来源核对通过；Windows28+Linux30真实文件读取行为证据保留，临时单测已删。管理员/主应用/worker/nginx及两引擎身份保留，Jackett0站点待用户配置，未做Peer载荷。来源 .trellis/tasks/archive/2026-12/12-07-remote-bt-initialize/summary.md；任务review，未提交或归档。
 
 ### Main Changes
 
@@ -274,7 +274,7 @@
 
 ### Summary
 
-固定MoviePilot3.2.8部署50项目标检查通过；用户初始化及API接入确认。修复RSS短时限截断外部API搜索和无资源误报，Trellis检查与88项外部/44项core通过。只更新Instabox主应用，保留其余6容器和业务数量；生产适配器11秒搜索返回准确无资源提示。站点用户认证和有效站点待配置，未下载/整理/入库。浏览器因URL识别安全检查停止，未声称点击通过。证据与约束见 .trellis/tasks/12-07-remote-moviepilot/summary.md 和 verification.md；未提交归档。
+固定MoviePilot3.2.8部署50项目标检查通过；用户初始化及API接入确认。修复RSS短时限截断外部API搜索和无资源误报，Trellis检查与88项外部/44项core通过。只更新Instabox主应用，保留其余6容器和业务数量；生产适配器11秒搜索返回准确无资源提示。站点用户认证和有效站点待配置，未下载/整理/入库。浏览器因URL识别安全检查停止，未声称点击通过。证据与约束见 .trellis/tasks/archive/2026-12/12-07-remote-moviepilot/summary.md 和 verification.md；未提交归档。
 
 ### Main Changes
 
@@ -305,7 +305,7 @@
 
 ### Summary
 
-完成 existingTaskId 原任务导航修复；真实 app+worker JMComic 隔离验证75项；前端构建、go vet/test、远端公网健康检查通过；生产真实UI重复提交未执行，证据见 .trellis/tasks/12-08-remote-jmcomic-space/verification.md
+完成 existingTaskId 原任务导航修复；真实 app+worker JMComic 隔离验证75项；前端构建、go vet/test、远端公网健康检查通过；生产真实UI重复提交未执行，证据见 .trellis/tasks/archive/2026-12/12-08-remote-jmcomic-space/verification.md
 
 ### Main Changes
 
@@ -338,7 +338,7 @@
 
 ### Summary
 
-已实现管理员物理回收/恢复/清空与前端1–3650天SQLite配置，默认30天；最终Windows+Edge44项、存储16场景、设置/schema专项及原回归通过。长期manifest/启动核对/修订CAS契约已回写spec；实际证据与NAS权限/挂载待验边界见.trellis/tasks/12-08-nas-content-recycle-bin/summary.md。临时Go测试清理，任务review，未提交/部署/归档。
+已实现管理员物理回收/恢复/清空与前端1–3650天SQLite配置，默认30天；最终Windows+Edge44项、存储16场景、设置/schema专项及原回归通过。长期manifest/启动核对/修订CAS契约已回写spec；实际证据与NAS权限/挂载待验边界见.trellis/tasks/archive/2026-12/12-08-nas-content-recycle-bin/summary.md。临时Go测试清理，任务review，未提交/部署/归档。
 
 ### Main Changes
 
@@ -369,13 +369,13 @@
 
 ### Summary
 
-入库各章原样使用持久任务主标题，保持数字路径和用户状态；重扫、入库重试与有界历史复核原地纠正旧名。基础97项、选章148项、核心52项、收集27项、发布自检131项及实现24/独立6个临时Go场景通过，临时测试已清理；全包vet/test、构建与前端检查通过。一次前置连接重置保留失败证据，未改业务代码完整复验通过。长期规则回写jmcomic-contract；来源.trellis/tasks/12-08-jmcomic-import-title/summary.md、verification.md与research/check-report.md。仅Windows离线协议验证，未真实站点或NAS部署；任务review，未提交或归档。
+入库各章原样使用持久任务主标题，保持数字路径和用户状态；重扫、入库重试与有界历史复核原地纠正旧名。基础97项、选章148项、核心52项、收集27项、发布自检131项及实现24/独立6个临时Go场景通过，临时测试已清理；全包vet/test、构建与前端检查通过。一次前置连接重置保留失败证据，未改业务代码完整复验通过。长期规则回写jmcomic-contract；来源.trellis/tasks/archive/2026-12/12-08-jmcomic-import-title/summary.md、verification.md与research/check-report.md。仅Windows离线协议验证，未真实站点或NAS部署；任务review，未提交或归档。
 
 ### Main Changes
 
 - 扫描使用已发布 JMComic 任务的精确主标题；数字目录路径保持稳定，原条目标题原地修正。
 - 已覆盖目录的入库重试与既有有界发布复核补齐历史名称修复，保留收藏、标签和阅读进度。
-- 合约已回写 `.trellis/spec/backend/jmcomic-contract.md`；交付与边界见 `.trellis/tasks/12-08-jmcomic-import-title/summary.md`。
+- 合约已回写 `.trellis/spec/backend/jmcomic-contract.md`；交付与边界见 `.trellis/tasks/archive/2026-12/12-08-jmcomic-import-title/summary.md`。
 
 ### Git Commits
 
@@ -385,7 +385,7 @@
 
 - [OK] 最终基础 97 项、选章与进度 148 项、核心 52 项、收集 27 项、发布边界 131 项通过。
 - [OK] 实现专项 24 个、独立补验 6 个临时 Go 叶子场景通过，源已清理；全包 vet/清源编译、构建与前端检查通过。
-- 失败复现、一次前置连接重置及成功完整复验分开记录，来源 `.trellis/tasks/12-08-jmcomic-import-title/verification.md`；未运行真实站点或目标 NAS。
+- 失败复现、一次前置连接重置及成功完整复验分开记录，来源 `.trellis/tasks/archive/2026-12/12-08-jmcomic-import-title/verification.md`；未运行真实站点或目标 NAS。
 
 ### Status
 
@@ -416,7 +416,7 @@
 - 组导航使用组起点；改页数、跨组跳页和重新打开保留全书零起始进度。显式目标在图片重排时保持，真实滚动后更新实际可见页，组尾短页也可记录。
 - 各模式的页码叠放在实际图片右下角，明暗主题及双页RTL采用同一定位规则。
 - 大组图片增加近屏有界直连加载，保留原鉴权与服务端预算；横屏小高度为漫画内容保留空间。
-- 实际验收状态与资产身份以[verification.md](../../tasks/12-08-comic-reader-groups/verification.md)为准；任务已进入review，未自动提交、部署或归档。
+- 实际验收状态与资产身份以[verification.md](../../tasks/archive/2026-12/12-08-comic-reader-groups/verification.md)为准；任务已进入review，未自动提交、部署或归档。
 
 ## 可复用决策
 
@@ -437,9 +437,9 @@
 
 ## 验证证据
 
-- [完整验收记录](../../tasks/12-08-comic-reader-groups/verification.md)：2026-12-08最终真实605页隔离服务/浏览器80项通过，`cleanupFailed=false`、脚本异常0、503为0；主动移除末页产生一次预期422，恢复后实际点击重试成功并保持第605页。结果位于`.runtime/verify/comic-reader-retry-final/result.json`，不累计此前79项运行。
+- [完整验收记录](../../tasks/archive/2026-12/12-08-comic-reader-groups/verification.md)：2026-12-08最终真实605页隔离服务/浏览器80项通过，`cleanupFailed=false`、脚本异常0、503为0；主动移除末页产生一次预期422，恢复后实际点击重试成功并保持第605页。结果位于`.runtime/verify/comic-reader-retry-final/result.json`，不累计此前79项运行。
 - 最终严格类型检查及生产构建通过（212模块）；前端集合SHA256 `610c1cb6ca9441751083897d8ddb66386ff14176cb67774ceeab9393dfe5ac20`。四宽度双主题及横屏错误态共9张截图，已人工回读代表原图并结合同构建拼图核对；全部资产、脚本和服务身份见完整验收记录。
-- [实现记录](../../tasks/12-08-comic-reader-groups/research/implementation.md)、[独立审查](../../tasks/12-08-comic-reader-groups/research/check-report.md)、[源码研究](../../tasks/12-08-comic-reader-groups/research/reader-groups.md)。初版实现记录中的待确认点由最终审查与完整验收收敛。
+- [实现记录](../../tasks/archive/2026-12/12-08-comic-reader-groups/research/implementation.md)、[独立审查](../../tasks/archive/2026-12/12-08-comic-reader-groups/research/check-report.md)、[源码研究](../../tasks/archive/2026-12/12-08-comic-reader-groups/research/reader-groups.md)。初版实现记录中的待确认点由最终审查与完整验收收敛。
 - 保留回归入口`scripts/verify_comic_reader.py`；新增临时单元测试源不留在仓库，检查过程中没有生成单元测试类。
 
 ## 未完成范围与下一步
@@ -450,7 +450,7 @@
 
 ## 来源路径
 
-- 需求：`.trellis/tasks/12-08-comic-reader-groups/prd.md`
+- 需求：`.trellis/tasks/archive/2026-12/12-08-comic-reader-groups/prd.md`
 - 实现：`web/src/components/ReaderDialog.vue`、`web/src/components/ComicPageImage.vue`、`web/src/comic-image-queue.ts`、`web/src/style.css`
 - 集成：`scripts/verify_comic_reader.py`
 - 长期规则：`.trellis/spec/frontend/app-contract.md`
@@ -482,7 +482,7 @@
 
 ### Summary
 
-三个自有服务已部署instabox-20261208-91681dc；schema8到9隔离迁移和生产数据保留、公网资源、32项来源校验及qB/Jackett/JMComic/UAV验收通过。系统盘空间问题以核验运行时复用和单个旧镜像归档解决。证据见.trellis/tasks/12-08-instabox-latest-deploy/summary.md，任务保留review。
+三个自有服务已部署instabox-20261208-91681dc；schema8到9隔离迁移和生产数据保留、公网资源、32项来源校验及qB/Jackett/JMComic/UAV验收通过。系统盘空间问题以核验运行时复用和单个旧镜像归档解决。证据见.trellis/tasks/archive/2026-12/12-08-instabox-latest-deploy/summary.md，任务保留review。
 
 ### Main Changes
 
@@ -515,7 +515,7 @@
 
 ### Summary
 
-UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试及有界发布复核可原地修正历史名称，保留条目身份和个人状态。最终 UAV132、会话线路101、JMComic97、核心52、收集27、发布131 项通过；实施40与独立审查34个临时 Go 场景通过并清源。规则回写 uav-contract.md，证据与限制见 .trellis/tasks/12-09-uav-import-title/verification.md、summary.md 及 research/check-report.md。任务 review；未部署、提交或归档，真实上游与目标 NAS 未验收。
+UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试及有界发布复核可原地修正历史名称，保留条目身份和个人状态。最终 UAV132、会话线路101、JMComic97、核心52、收集27、发布131 项通过；实施40与独立审查34个临时 Go 场景通过并清源。规则回写 uav-contract.md，证据与限制见 .trellis/tasks/archive/2026-12/12-09-uav-import-title/verification.md、summary.md 及 research/check-report.md。任务 review；未部署、提交或归档，真实上游与目标 NAS 未验收。
 
 ### Main Changes
 
@@ -573,7 +573,7 @@ UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试�
 
 - 严格类型和生产构建通过（212模块），真实Vue setup状态探针25项通过；最终浏览器71项通过，异常0、清理成功。包括正式跨页多选、两个独立任务、真实图片入库和阅读，以及服务已经接受后丢响应的同UUID/完整body恢复。
 - 四宽度双主题、44px、键盘/原生模态及长标题布局通过；代表最终截图已人工回读。前端集合SHA256为`fa21afde4de002c0d3f634f588c3394d9d060711131cdef08b0744c107f686cd`，脚本及前端当前内容均与result一致。
-- 完整命令、分层证据、失败记录和产物摘要见[验证记录](../../../.trellis/tasks/12-09-jmcomic-batch-download/verification.md)。独立审查见`.trellis/tasks/12-09-jmcomic-batch-download/research/check-report.md`。
+- 完整命令、分层证据、失败记录和产物摘要见[验证记录](../../tasks/archive/2026-12/12-09-jmcomic-batch-download/verification.md)。独立审查见`.trellis/tasks/archive/2026-12/12-09-jmcomic-batch-download/research/check-report.md`。
 - 未留临时单元测试源，保留`scripts/verify_jmcomic_search_batch.py`作为集成回归入口。
 
 ## 未完成事项与下一步
@@ -583,7 +583,7 @@ UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试�
 
 ## 来源路径
 
-- 需求与决策：`.trellis/tasks/12-09-jmcomic-batch-download/prd.md`。
+- 需求与决策：`.trellis/tasks/archive/2026-12/12-09-jmcomic-batch-download/prd.md`。
 - 研究、实现与复核：该任务`research/`。
 - 正式入库及阅读：`.runtime/verify/jmcomic-search-batch-final-recheck/result.json`及同目录截图；受控状态探针`.runtime/jmcomic-search-batch-review-state.json`。
 - 契约：`.trellis/spec/frontend/app-contract.md`、`.trellis/spec/backend/jmcomic-contract.md`、`.trellis/spec/backend/collection-contract.md`。
@@ -615,7 +615,7 @@ UAV 视频索引复用获取并持久化的合法标题，重扫、入库重试�
 
 ### Summary
 
-UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body、部分失败恢复和来源变更隔离。86项浏览器、12项实际入库协议及47项独立Vue状态断言通过，类型和生产构建通过；详见.trellis/tasks/12-09-uav-batch-download/summary.md与verification.md。Windows离线协议样例，未验证实时站点或NAS；任务review，未提交、部署或归档。
+UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body、部分失败恢复和来源变更隔离。86项浏览器、12项实际入库协议及47项独立Vue状态断言通过，类型和生产构建通过；详见.trellis/tasks/archive/2026-12/12-09-uav-batch-download/summary.md与verification.md。Windows离线协议样例，未验证实时站点或NAS；任务review，未提交、部署或归档。
 
 ### Main Changes
 
@@ -646,13 +646,13 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-完成真实字节/分片/未知总量与阶段详情、线路重置和快照持久化；最终40项接口+15项浏览器、原UAV132项、多选86项页面+12项入库、独立44项Vue和9项API通过。经验：固定stdout TSV有界消费、首个有效进度立即落盘、两帧布局就绪检查。证据与局限见.trellis/tasks/12-09-uav-download-progress/verification.md，交付决策见summary.md，长期规则已回写UAV及前端spec；临时测试源已清理，任务review，未提交、归档、部署或验收真实NAS。
+完成真实字节/分片/未知总量与阶段详情、线路重置和快照持久化；最终40项接口+15项浏览器、原UAV132项、多选86项页面+12项入库、独立44项Vue和9项API通过。经验：固定stdout TSV有界消费、首个有效进度立即落盘、两帧布局就绪检查。证据与局限见.trellis/tasks/archive/2026-12/12-09-uav-download-progress/verification.md，交付决策见summary.md，长期规则已回写UAV及前端spec；临时测试源已清理，任务review，未提交、归档、部署或验收真实NAS。
 
 ### Main Changes
 
 - UAV固定stdout TSV流式进度接入worker、任务详情与前端，字节/分片/未知总量、阶段、线路重置和持久化已交付。
 - 首个有效计数立即保存，后续节流；列表不增加逐行worker轮询，终态及恢复对账仍由原任务事实决定。
-- 长期规则回写UAV与前端spec，完整交付与证据见 `.trellis/tasks/12-09-uav-download-progress/{summary,verification}.md`。
+- 长期规则回写UAV与前端spec，完整交付与证据见 `.trellis/tasks/archive/2026-12/12-09-uav-download-progress/{summary,verification}.md`。
 
 ### Git Commits
 
@@ -682,7 +682,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-交付按类型个人合集CRUD、成员与原读播入口，schema10/快照/离线兼容。接口34、最终浏览器50及核心/账号/备份/家庭/回收回归通过；审查修复名称控制字符校验。证据与边界见 .trellis/tasks/12-09-media-albums/verification.md 和 summary.md；未提交、部署或归档，NAS待验。
+交付按类型个人合集CRUD、成员与原读播入口，schema10/快照/离线兼容。接口34、最终浏览器50及核心/账号/备份/家庭/回收回归通过；审查修复名称控制字符校验。证据与边界见 .trellis/tasks/archive/2026-12/12-09-media-albums/verification.md 和 summary.md；未提交、部署或归档，NAS待验。
 
 ### Main Changes
 
@@ -713,7 +713,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-三个自有服务已部署，生产副本schema9→10预演及实际切换通过；两个账号/5会话/个人状态、54份私有配置保留，57媒体身份保留并修正5个UAV标题。公网32项来源与当前26个依赖资源验证通过，原四外部容器不变。运行时增量复用，构建器自动回收缓存，未删镜像或执行回退；证据与回退材料见 .trellis/tasks/12-09-instabox-latest-deploy-1209/summary.md。未做真实站点下载或生产浏览器写入，未自动提交归档。
+三个自有服务已部署，生产副本schema9→10预演及实际切换通过；两个账号/5会话/个人状态、54份私有配置保留，57媒体身份保留并修正5个UAV标题。公网32项来源与当前26个依赖资源验证通过，原四外部容器不变。运行时增量复用，构建器自动回收缓存，未删镜像或执行回退；证据与回退材料见 .trellis/tasks/archive/2026-12/12-09-instabox-latest-deploy-1209/summary.md。未做真实站点下载或生产浏览器写入，未自动提交归档。
 
 ### Main Changes
 
@@ -746,7 +746,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-完成原生MP4 Range增强、按需FLV/TS/M2TS解封装及唯一进度队列整合。真实Edge专项40项/0页面异常，核心集成52项通过；独立审查修复迟到MSE与PiP/全屏回调，固定上游seek销毁补丁通过开发/生产验证。FLV扫描/MIME/双探测白名单联动及顺播进度约束已回写spec。交付、踩坑、限制及来源见.trellis/tasks/12-10-video-stream-player/summary.md和verification.md；目标NAS/Safari/物理移动端/长片性能未验收。未提交、未部署、未归档，任务review，原Huangguo任务未改。
+完成原生MP4 Range增强、按需FLV/TS/M2TS解封装及唯一进度队列整合。真实Edge专项40项/0页面异常，核心集成52项通过；独立审查修复迟到MSE与PiP/全屏回调，固定上游seek销毁补丁通过开发/生产验证。FLV扫描/MIME/双探测白名单联动及顺播进度约束已回写spec。交付、踩坑、限制及来源见.trellis/tasks/archive/2026-12/12-10-video-stream-player/summary.md和verification.md；目标NAS/Safari/物理移动端/长片性能未验收。未提交、未部署、未归档，任务review，原Huangguo任务未改。
 
 ### Main Changes
 
@@ -777,7 +777,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-已部署2ca7f22主应用镜像instabox-20261210-2ca7f22，其他六容器/60私有配置/账号会话及schema10保留。真实DB隔离候选、公网31文件、32来源校验及两宽度浏览器通过；生产播放与吞吐未验。证据与回退见.trellis/tasks/12-10-instabox-latest-deploy-1210/summary.md。未提交或归档。
+已部署2ca7f22主应用镜像instabox-20261210-2ca7f22，其他六容器/60私有配置/账号会话及schema10保留。真实DB隔离候选、公网31文件、32来源校验及两宽度浏览器通过；生产播放与吞吐未验。证据与回退见.trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210/summary.md。未提交或归档。
 
 ### Main Changes
 
@@ -808,7 +808,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-按来源显式授权、搜索后台注入和任务冻结；双认证代理逐连接校验全部DNS，保留地址/元数据拦截；修复黄果IPv6和Windows启动预算；本地接口/浏览器/真实代理及固定解析器通过。未部署、提交、归档；详见.trellis/tasks/12-10-plugin-nas-private-network/summary.md
+按来源显式授权、搜索后台注入和任务冻结；双认证代理逐连接校验全部DNS，保留地址/元数据拦截；修复黄果IPv6和Windows启动预算；本地接口/浏览器/真实代理及固定解析器通过。未部署、提交、归档；详见.trellis/tasks/archive/2026-12/12-10-plugin-nas-private-network/summary.md
 
 ### Main Changes
 
@@ -851,6 +851,70 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 本地实现和质量门已完成，保留未提交、未归档的review状态供检查。目标部署、Docker DNS/路由、真实NAS服务连通与真实站点搜索/下载尚未执行；如后续部署，应同步更新主应用前端与worker，再按来源开启授权并使用新预览验证。维护连接只使用 `ssh instabox` 和忽略文件 `.trellis/local/instabox-connection.md`，本任务材料不保存真实连接值。
 
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 23: 归档全部任务并整理93项项目知识
+
+**Date**: 2026-12-10
+**Task**: 归档全部任务并整理93项项目知识
+**Branch**: `auto`
+
+### Summary
+
+归档25项原活动任务及维护自身，保留67项历史任务，总93项且活动为0；总结交付、可复用决策、真实部署与未实施边界。保留原状态/关系/摘要，修复移动引用，Simular仍待实施、插件私网仍待部署。入口：.trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md；审计：.trellis/tasks/archive/2026-12/12-10-all-tasks-archive-1210/research/archive-verification.json。本轮只验文档与归档，未运行产品测试或操作远端。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 24: 浏览器大文件分片下载
+
+**Date**: 2026-12-10
+**Task**: 浏览器大文件分片下载
+**Branch**: `auto`
+
+### Summary
+
+64MiB以上采用8MiB有界分片；后端64项、最终Edge38项及独立传输13场景通过。临时测试和三个隔离目录已清理，保留精简证据。任务review，未部署或提交。
+
+### Main Changes
+
+实际交付、可复用决策、踩坑与约束、验证证据、后续目标验收见 .trellis/tasks/12-10-browser-chunk-download/summary.md 和 verification.md。
+长期规则见 .trellis/spec/frontend/browser-download-contract.md。
+系统保存选择器由真实OPFS句柄替代，未声称系统picker或真实NAS验收；现有常规构建输出和缓存保留。
 
 ### Git Commits
 

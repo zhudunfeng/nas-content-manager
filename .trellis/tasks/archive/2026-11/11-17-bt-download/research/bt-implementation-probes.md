@@ -96,7 +96,7 @@ python scripts/verify_downloads.py --binary .runtime/bt-probe/nas-downloads.exe 
 - 对照摘要的winget清单：<https://github.com/microsoft/winget-pkgs/blob/master/manifests/q/qBittorrent/qBittorrent/5.2.4/qBittorrent.qBittorrent.installer.yaml>。
 - 公开API及固定版本差异来源另见[引擎研究](bt-engine-options.md)。该文件是实施前研究，其“未启动引擎”说明只描述当时研究阶段，不覆盖本文后续实际探针。
 
-YAML语法使用Python PyYAML解析；这只证明语法可解析，不等于Compose合并、官方镜像首次启动、NAS卷权限或防火墙端口通过。部署步骤、密码文件1000:1000读取权限、原媒体只读、恢复和用户手动验收见 [`docs/downloads.md`](../../../../docs/downloads.md)。
+YAML语法使用Python PyYAML解析；这只证明语法可解析，不等于Compose合并、官方镜像首次启动、NAS卷权限或防火墙端口通过。部署步骤、密码文件1000:1000读取权限、原媒体只读、恢复和用户手动验收见 [`docs/downloads.md`](../../../../../../docs/downloads.md)。
 
 ## 5. 仍需实机验收
 

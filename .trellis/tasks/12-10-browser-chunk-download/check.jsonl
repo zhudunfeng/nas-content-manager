@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/family-sharing-contract.md", "reason": "逐片鉴权及会话隔离"}
+{"file": ".trellis/spec/frontend/browser-download-contract.md", "reason": "逐片验证与提交生命周期"}

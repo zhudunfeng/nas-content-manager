@@ -28,5 +28,5 @@
 
 - 实施交接：[implementation-s03-2-2.md](../implementation-s03-2-2.md)，保留历次失败轮次和最后自查，不与最终独立轮次累加。
 - 冻结根/发布契约：[root-publisher-contract.md](../root-publisher-contract.md)。
-- 正式规范：[backup-publish-contract.md](../../../spec/backend/backup-publish-contract.md)，包含具体签名、平台/权限/路径规则、错误矩阵及回归要求。
+- 正式规范：[backup-publish-contract.md](../../../../../spec/backend/backup-publish-contract.md)，包含具体签名、平台/权限/路径规则、错误矩阵及回归要求。
 - 最终独立报告：[quality-review-s03-2-2.md](quality-review-s03-2-2.md)，SHA256 `4baa31ee219316e75e2290f12f37201d97ca0f81a66d090386d81b069835bbdb`；主线读回证据为 `.runtime/verify/s0322-mainline-closeout/evidence-readback.json`。本复盘不与最终轮次重复计数。

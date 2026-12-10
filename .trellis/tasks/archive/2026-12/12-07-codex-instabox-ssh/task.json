@@ -1,0 +1,30 @@
+{
+  "id": "codex-instabox-ssh",
+  "name": "codex-instabox-ssh",
+  "title": "配置 Codex Instabox SSH 连接",
+  "description": "",
+  "status": "completed",
+  "dev_type": "docs",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-07",
+  "completedAt": "2026-12-10",
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    ".trellis/tasks/archive/2026-12/12-07-codex-instabox-ssh/prd.md",
+    ".trellis/tasks/archive/2026-12/12-07-codex-instabox-ssh/summary.md",
+    ".trellis/tasks/archive/2026-12/12-07-codex-instabox-ssh/research/codex-ssh-storage.md"
+  ],
+  "notes": "本机 SSH alias 与 Codex Instabox 持久配置已保存并备份，严格主机校验下登录成功；当前应用内存快照需本轮结束后重启加载，未声称远端 Codex 已连接。详见 summary.md 和 research/codex-ssh-storage.md。",
+  "meta": {}
+}

@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/guides/archive-retrospective-guide.md", "reason": "批量归档前回顾、快照和移动后引用核验"}
+{"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "私有连接记录忽略及受跟踪/暂存扫描"}

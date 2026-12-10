@@ -1,0 +1,28 @@
+{
+  "id": "remote-jmcomic-space",
+  "name": "remote-jmcomic-space",
+  "title": "修复 Instabox JMComic 暂存空间不足",
+  "description": "",
+  "status": "completed",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-08",
+  "completedAt": "2026-12-10",
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-08-remote-uav-download-space"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

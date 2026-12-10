@@ -22,6 +22,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 9. For personal comic/video/image albums, read [Media album contract](../backend/media-album-contract.md), including owner/session isolation and image page context.
 10. For video controls, FLV/TS/M2TS adapters, buffering or resume, read [Video playback contract](./video-playback-contract.md).
 11. For UAV/JMComic source NAS authorization, read [Plugin private network contract](../backend/plugin-private-network-contract.md); preserve explicit checkbox state, type-switch reset and server-only injection into searches/previews/tasks.
+12. For saving original files to the user's computer, read [Browser download contract](./browser-download-contract.md); preserve bounded chunks, destination commit, session binding and native compatibility.
 
 ## Quality Check
 
@@ -33,6 +34,7 @@ Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/re
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [Browser download contract](./browser-download-contract.md) | Bounded original-file chunks, local writes, session-safe native fallback and commit lifecycle | Implemented locally; target pending |
 | [Media album contract](../backend/media-album-contract.md) | Personal same-type album views, details picker and original readers | Implemented locally; target pending |
 | [Application contract](./app-contract.md) | Actual state, API, readers, safety, responsive interaction | Implemented |
 | [Video playback contract](./video-playback-contract.md) | Native Range, lazy MSE, sequential TS, retry/resume and cleanup | Implemented locally; target pending |

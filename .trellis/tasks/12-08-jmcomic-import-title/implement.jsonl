@@ -1,6 +1,0 @@
-{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
-{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
-{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "漫画插件标题与发布路径契约"}
-{"file": ".trellis/spec/backend/collection-contract.md", "reason": "精确入库覆盖与发布安全边界"}
-{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "扫描幂等、单连接与用户状态保留"}
-{"file": ".trellis/tasks/12-08-jmcomic-import-title/research/title-flow.md", "reason": "名称传递根因与修复范围"}

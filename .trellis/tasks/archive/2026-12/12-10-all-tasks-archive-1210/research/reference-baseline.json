@@ -1,0 +1,991 @@
+{
+  "date": "2026-12-10",
+  "note": "在新增总结后、任务移动前扫描；新总结的预期归档位置尚不存在，因此包含预期临时缺失。",
+  "missing": [
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-a>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.agents\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+    },
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-b>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.agents\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+    },
+    {
+      "source": ".claude/agents/trellis-research.md",
+      "target": "url",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\agents\\url"
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-a>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-b>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+    },
+    {
+      "source": ".cursor/agents/trellis-research.md",
+      "target": "url",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\agents\\url"
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-a>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-b>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+    },
+    {
+      "source": ".trellis/tasks/12-10-all-tasks-archive-1210/summary.md",
+      "target": "research/archive-verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\12-10-all-tasks-archive-1210\\research\\archive-verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-implementation-probes.md",
+      "target": "../../../../docs/downloads.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\docs\\downloads.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-20-collection-external-api/prd.md",
+      "target": "../../../docs/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\docs\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-23-nas-backup-recovery/research/root-publisher-debug-retrospective.md",
+      "target": "../../../spec/backend/backup-publish-contract.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\spec\\backend\\backup-publish-contract.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-23-nas-evolution-plan/roadmap.md",
+      "target": "../../../docs/usable-preview.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\docs\\usable-preview.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/clash-dns.md",
+      "target": "'PUT','/configs?force=true',{'path':str(m['RUNTIME']",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-11\\11-27-windows-uav-fake-ip-repair\\research\\'PUT','\\configs?force=true',{'path':str(m['RUNTIME']"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/transfer-cache.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\transfer-cache.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/maintenance/2026-11-15-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-15-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/maintenance/2026-11-10-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-10-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/hghub-review.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\hghub-review.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "MANUAL.th.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\MANUAL.th.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/docker-cli.md#nas-web-queue-opt-in",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/uav-browser.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-browser.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/uav-watcher.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-watcher.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/ai-subtitles.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\ai-subtitles.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/docker-cli.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/migration-to-uav.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\migration-to-uav.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./WINDOWS_SECURITY.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\WINDOWS_SECURITY.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/transfer-cache.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\transfer-cache.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/maintenance/2026-11-15-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-15-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/maintenance/2026-11-10-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-10-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/hghub-review.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\hghub-review.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "MANUAL.th.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\MANUAL.th.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/docker-cli.md#nas-web-queue-opt-in",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/uav-browser.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-browser.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/uav-watcher.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-watcher.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/ai-subtitles.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\ai-subtitles.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/docker-cli.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/migration-to-uav.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\migration-to-uav.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./WINDOWS_SECURITY.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\WINDOWS_SECURITY.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-all-tasks-archive-1210/research/pre-archive-inventory.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\research\\pre-archive-inventory.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-codex-instabox-ssh/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-codex-instabox-ssh\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-codex-instabox-ssh/research/codex-ssh-storage.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-codex-instabox-ssh\\research\\codex-ssh-storage.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-codex-instabox-ssh/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-codex-instabox-ssh\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-bt-initialize/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-bt-initialize/bt-verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\bt-verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-bt-initialize/research/key-validation.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\research\\key-validation.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-docker-deploy/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-docker-deploy\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-docker-deploy/deployment-evidence.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-docker-deploy\\deployment-evidence.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-docker-deploy/public-origin-evidence.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-docker-deploy\\public-origin-evidence.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-docker-deploy/research/origin-review.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-docker-deploy\\research\\origin-review.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-moviepilot/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-moviepilot/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-moviepilot/research/search-failure.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\research\\search-failure.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-comic-reader-groups/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-comic-reader-groups\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-comic-reader-groups/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-comic-reader-groups\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-comic-reader-groups/research/check-report.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-comic-reader-groups\\research\\check-report.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-image-retention/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-image-retention\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-image-retention/research/docker-image-retention.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-image-retention\\research\\docker-image-retention.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-jable-preview/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jable-preview\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-jable-preview/research/live-root-cause.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jable-preview\\research\\live-root-cause.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-jable-preview/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jable-preview\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-jmcomic-directory/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jmcomic-directory\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-jmcomic-directory/research/live-root-cause.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jmcomic-directory\\research\\live-root-cause.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-jmcomic-directory/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jmcomic-directory\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-latest-deploy/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-latest-deploy\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-latest-deploy/preflight.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-latest-deploy\\preflight.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-latest-deploy/verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-latest-deploy\\verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-instabox-latest-deploy/final-audit.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-latest-deploy\\final-audit.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-jmcomic-import-title/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-jmcomic-import-title\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-jmcomic-import-title/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-jmcomic-import-title\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-jmcomic-import-title/research/title-flow.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-jmcomic-import-title\\research\\title-flow.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-nas-content-recycle-bin/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-nas-content-recycle-bin/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-nas-content-recycle-bin/research/storage.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\research\\storage.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-jmcomic-space/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-jmcomic-space/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-jmcomic-space/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-uav-download-space/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-uav-download-space\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-uav-download-space/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-uav-download-space\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-simular-box-docker/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-simular-box-docker\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-simular-box-docker/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-simular-box-docker\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-huangguo-response-fix/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-huangguo-response-fix/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-huangguo-response-fix/production.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\production.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-huangguo-response-fix/research/protocol.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\research\\protocol.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-instabox-latest-deploy-1209/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-instabox-latest-deploy-1209/preflight.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\preflight.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-instabox-latest-deploy-1209/current-assets.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\current-assets.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-instabox-latest-deploy-1209/title-audit.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\title-audit.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-jmcomic-batch-download/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-jmcomic-batch-download\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-jmcomic-batch-download/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-jmcomic-batch-download\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-jmcomic-batch-download/research/jmcomic-batch.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-jmcomic-batch-download\\research\\jmcomic-batch.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-media-albums/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-media-albums\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-media-albums/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-media-albums\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-media-albums/research/architecture.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-media-albums\\research\\architecture.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-trellis-private-connections/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-trellis-private-connections\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-trellis-private-connections/verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-trellis-private-connections\\verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-batch-download/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-batch-download\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-batch-download/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-batch-download\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-batch-download/research/uav-batch.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-batch-download\\research\\uav-batch.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-download-progress/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-download-progress\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-download-progress/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-download-progress\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-download-progress/research/progress.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-download-progress\\research\\progress.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-import-title/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-import-title\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-import-title/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-import-title\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-09-uav-import-title/research/title-flow.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-import-title\\research\\title-flow.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-instabox-latest-deploy-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-instabox-latest-deploy-1210/preflight.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\preflight.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-instabox-latest-deploy-1210/verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-instabox-latest-deploy-1210/public-browser.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\public-browser.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-plugin-nas-private-network/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-plugin-nas-private-network/verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-plugin-nas-private-network/worker-network-verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\worker-network-verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-plugin-nas-private-network/research/bridge.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\research\\bridge.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-video-stream-player/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-video-stream-player/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-video-stream-player/research/player-design.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\research\\player-design.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-plugin-nas-private-network/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-bt-initialize/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-07-remote-moviepilot/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-jmcomic-space/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-remote-uav-download-space/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-uav-download-space\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-instabox-latest-deploy-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-simular-box-docker/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-simular-box-docker\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-08-nas-content-recycle-bin/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-video-stream-player/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-all-tasks-archive-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md",
+      "target": "12-10-all-tasks-archive-1210/research/archive-verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\research\\archive-verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-all-tasks-archive-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-all-tasks-archive-1210/research/pre-archive-inventory.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\research\\pre-archive-inventory.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-plugin-nas-private-network/verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-09-instabox-latest-deploy-1209/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-09-huangguo-response-fix/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-instabox-latest-deploy-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-09-uav-download-progress/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-download-progress\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-09-uav-import-title/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-import-title\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-plugin-nas-private-network/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-07-remote-bt-initialize/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-07-remote-moviepilot/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-08-remote-jmcomic-space/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-08-nas-content-recycle-bin/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-video-stream-player/verification.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\verification.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-instabox-latest-deploy-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-08-simular-box-docker/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-simular-box-docker\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/ARCHIVE-SUMMARY.md",
+      "target": "2026-12/12-10-all-tasks-archive-1210/research/archive-verification.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\research\\archive-verification.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-all-tasks-archive-1210/research/pre-archive-inventory.json",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\research\\pre-archive-inventory.json"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-codex-instabox-ssh/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-codex-instabox-ssh\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-codex-instabox-ssh/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-codex-instabox-ssh\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-remote-bt-initialize/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-remote-bt-initialize/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-bt-initialize\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-remote-docker-deploy/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-docker-deploy\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-remote-docker-deploy/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-docker-deploy\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-remote-moviepilot/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-07-remote-moviepilot/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-07-remote-moviepilot\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-comic-reader-groups/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-comic-reader-groups\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-comic-reader-groups/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-comic-reader-groups\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-image-retention/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-image-retention\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-image-retention/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-image-retention\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-jable-preview/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jable-preview\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-jable-preview/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jable-preview\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-jmcomic-directory/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jmcomic-directory\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-jmcomic-directory/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-jmcomic-directory\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-latest-deploy/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-latest-deploy\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-instabox-latest-deploy/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-instabox-latest-deploy\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-jmcomic-import-title/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-jmcomic-import-title\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-jmcomic-import-title/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-jmcomic-import-title\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-nas-content-recycle-bin/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-nas-content-recycle-bin/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-nas-content-recycle-bin\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-remote-jmcomic-space/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-remote-jmcomic-space/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-jmcomic-space\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-remote-uav-download-space/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-uav-download-space\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-remote-uav-download-space/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-remote-uav-download-space\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-simular-box-docker/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-simular-box-docker\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-08-simular-box-docker/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-08-simular-box-docker\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-huangguo-response-fix/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-huangguo-response-fix/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-huangguo-response-fix\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-instabox-latest-deploy-1209/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-instabox-latest-deploy-1209/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-instabox-latest-deploy-1209\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-jmcomic-batch-download/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-jmcomic-batch-download\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-jmcomic-batch-download/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-jmcomic-batch-download\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-media-albums/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-media-albums\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-media-albums/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-media-albums\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-trellis-private-connections/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-trellis-private-connections\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-trellis-private-connections/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-trellis-private-connections\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-uav-batch-download/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-batch-download\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-uav-batch-download/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-batch-download\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-uav-download-progress/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-download-progress\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-uav-download-progress/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-download-progress\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-uav-import-title/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-import-title\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-09-uav-import-title/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-09-uav-import-title\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-instabox-latest-deploy-1210/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-instabox-latest-deploy-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-instabox-latest-deploy-1210\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-plugin-nas-private-network/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-plugin-nas-private-network/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-plugin-nas-private-network\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-video-stream-player/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-video-stream-player/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-video-stream-player\\summary.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-all-tasks-archive-1210/prd.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\prd.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/TASK-INDEX.md",
+      "target": "2026-12/12-10-all-tasks-archive-1210/summary.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-10-all-tasks-archive-1210\\summary.md"
+    }
+  ]
+}

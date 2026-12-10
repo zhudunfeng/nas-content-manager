@@ -1,0 +1,94 @@
+{
+  "checkedAt": "2026-12-10T03:37:45.003953+00:00",
+  "passed": true,
+  "pythonAST": [
+    "scripts/verify.py",
+    "scripts/verify_browser_download.py"
+  ],
+  "backendArtifactMatchesVerifiedSHA256": true,
+  "frontendMatchesVerifiedIdentity": true,
+  "temporaryTargetsAbsent": true,
+  "privateConnectionAuditPassed": true,
+  "sources": [
+    {
+      "path": "internal/app/media.go",
+      "bytes": 4596,
+      "sha256": "b28c356662ac6d9a6c37082ab62aa13ef759664127a82eae489e0c70f7c2c33b"
+    },
+    {
+      "path": "scripts/verify.py",
+      "bytes": 28306,
+      "sha256": "39b8b6da1d43a9e7c1ec404efd348f470df5ba0fb9d3c14fd5f8677baf762407"
+    },
+    {
+      "path": "scripts/verify_browser_download.py",
+      "bytes": 21388,
+      "sha256": "b865cdfe0d7a94ef851c807670a6efda3e5874d83ae1bbea5be969b9a801b0c2"
+    },
+    {
+      "path": "web/src/browser-download.ts",
+      "bytes": 12559,
+      "sha256": "e4cebfdd158c4f3cf7f56c1ed8f38c996f0d4c4b073bad9409c43a46ec17bf39"
+    },
+    {
+      "path": "web/src/original-download.ts",
+      "bytes": 8352,
+      "sha256": "eef62246f43b1094ee161824e82bca346d9eb56fbba07bdf89c83b815e891d27"
+    },
+    {
+      "path": "web/src/components/OriginalDownloadButton.vue",
+      "bytes": 1491,
+      "sha256": "a360201926ee6d3c28842a05fbb85c7f19032f0e5d533168fc3b8de1ecab7d87"
+    },
+    {
+      "path": "web/src/components/OriginalDownloadStatus.vue",
+      "bytes": 3519,
+      "sha256": "d4057454adce3a1c9fda6b05db273cbd27c252e2abd02cd17c194693498dfbca"
+    },
+    {
+      "path": "web/src/App.vue",
+      "bytes": 63600,
+      "sha256": "d1badeb76ecbf732fc317b30314f843b2a95197af8ad4f71b43878cb6d78912d"
+    },
+    {
+      "path": "web/src/components/ReaderDialog.vue",
+      "bytes": 44493,
+      "sha256": "e120f2ee24a5c1b4e77fadd5f6624badc9c0d9249e6dd7a92c9330e1e4bf774c"
+    },
+    {
+      "path": "web/src/components/VideoPlayer.vue",
+      "bytes": 33402,
+      "sha256": "8586f0cbea4ed1499f153b8dd8ccfeda19752144724f45b615a1c6fa83a8c064"
+    },
+    {
+      "path": ".trellis/spec/frontend/browser-download-contract.md",
+      "bytes": 6320,
+      "sha256": "b644db084ef09e75f0039facb26048ec38eee63739e76fa7bfa372490e420779"
+    },
+    {
+      "path": ".trellis/spec/frontend/app-contract.md",
+      "bytes": 49114,
+      "sha256": "a044da8460c66934f224991a16a8c1b96b0d659263bd03507e15909e0b5b379e"
+    },
+    {
+      "path": ".trellis/spec/frontend/index.md",
+      "bytes": 4787,
+      "sha256": "5111daadc1a948ba6ced762b11102858a3fc0f55af152089e6e095b9637bbe28"
+    },
+    {
+      "path": ".trellis/spec/backend/runtime-contract.md",
+      "bytes": 25204,
+      "sha256": "92e4802d8a028daa3aaa507124d488fc2d8b374d066a0926c6016cf4524b79d4"
+    },
+    {
+      "path": "docs/api.md",
+      "bytes": 70897,
+      "sha256": "19946aaa71d1814e8aedd918663812a067ceb3ad350889255806755ad644d436"
+    },
+    {
+      "path": "docs/verification.md",
+      "bytes": 170347,
+      "sha256": "fd0ce87ab32025069c075988fd625e512cc6ba6b58b542c56c2d8b4b4063cf5a"
+    }
+  ]
+}

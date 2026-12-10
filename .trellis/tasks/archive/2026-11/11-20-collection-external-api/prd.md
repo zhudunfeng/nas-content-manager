@@ -51,4 +51,4 @@
 
 实现与本地质量门完成，任务进入review，待人工审阅后提交；没有部署、提交或归档。MoviePilot六阶段限定精确3.2.8；索引刷新不是媒体服务器扫盘。最终真实应用+四HTTP协议fixture83断言通过，最终单次浏览器七类提交回执均成功；实际用户服务和NAS仍待配置后的真实环境验收。
 
-证据与限制见[质量复核](research/quality-review.md)、[MoviePilot官方协议依据](research/moviepilot-workflow-api.md)和[验证记录](../../../docs/verification.md)。
+证据与限制见[质量复核](research/quality-review.md)、[MoviePilot官方协议依据](research/moviepilot-workflow-api.md)和[验证记录](../../../../../docs/verification.md)。

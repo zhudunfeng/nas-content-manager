@@ -1,0 +1,271 @@
+{
+  "formatVersion": 1,
+  "runId": "baseline-20261210T030434356403Z-66aff3",
+  "suite": "local",
+  "startedAt": "2026-12-10T03:04:34.361+00:00",
+  "finishedAt": "2026-12-10T03:05:14.846+00:00",
+  "status": "passed",
+  "source": {
+    "commit": "0c1079640b0791be54302f87525de9cdf875e12a",
+    "dirty": true,
+    "changedEntries": 280
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "10",
+    "machine": "AMD64",
+    "python": "3.14.4",
+    "filesystem": null,
+    "filesystemNote": "文件系统/ACL需目标设备实测，本机未自动识别"
+  },
+  "tools": {
+    "python": {
+      "version": "3.14.4",
+      "path": "<external>/python.EXE"
+    },
+    "ffmpeg": {
+      "path": "<external>/ffmpeg.exe",
+      "bytes": 538624,
+      "sha256": "100fc6d4c513fb4e82bfc7dc5b0be25e5e47b9fa665d87c28fe22175b816874b",
+      "version": "ffmpeg version N-122527-g4561fc5e48-20260122 Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "versionCommand": {
+        "argv": [
+          "<absolute-path>",
+          "-version"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "log": "logs/ffmpeg-version.log",
+        "durationSeconds": 1.056
+      }
+    },
+    "ffprobe": {
+      "path": "<external>/ffprobe.exe",
+      "bytes": 226816,
+      "sha256": "f1aae90284e267b4dcd762ad7a1b6719af8433618bfa7a6507305fcb0802576b",
+      "version": "ffprobe version N-122527-g4561fc5e48-20260122 Copyright (c) 2007-2026 the FFmpeg developers\r",
+      "versionCommand": {
+        "argv": [
+          "<absolute-path>",
+          "-version"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "log": "logs/ffprobe-version.log",
+        "durationSeconds": 0.443
+      }
+    }
+  },
+  "artifacts": {
+    "nas": {
+      "path": ".runtime/bin/nas.exe",
+      "bytes": 22308352,
+      "sha256": "29f0e673bc77fa9060e2aaf22c39841852e939e63d3f062548edc6f5ba81b496"
+    },
+    "webIndex": {
+      "path": "web/dist/index.html",
+      "bytes": 648,
+      "sha256": "926ba2aa2f42d5767cdf452e83bb8a0a1fe631e25054599177454d9a85bbe307"
+    }
+  },
+  "configuration": {
+    "cases": [
+      "core"
+    ],
+    "timeoutSeconds": 300,
+    "startupTimeoutSeconds": 30,
+    "requestedPort": 0,
+    "largeSparseFixture": true
+  },
+  "cases": [
+    {
+      "id": "core",
+      "description": "五媒体、鉴权、扫描、用户状态及数据库快照",
+      "selected": true,
+      "status": "passed",
+      "startedAt": "2026-12-10T03:04:34.562+00:00",
+      "finishedAt": "2026-12-10T03:05:14.753+00:00",
+      "reason": "子验证正常退出，断言计数和证据完整",
+      "assertions": 64,
+      "evidenceKinds": [
+        "local-real-application",
+        "generated-media",
+        "local-real-ffmpeg",
+        "sqlite-snapshot",
+        "sparse-http-offset-only"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "<absolute-path>",
+            "-version"
+          ],
+          "exitCode": 0,
+          "timedOut": false,
+          "log": "logs/ffmpeg-version.log",
+          "durationSeconds": 1.056
+        },
+        {
+          "argv": [
+            "<absolute-path>",
+            "-version"
+          ],
+          "exitCode": 0,
+          "timedOut": false,
+          "log": "logs/ffprobe-version.log",
+          "durationSeconds": 0.443
+        },
+        {
+          "argv": [
+            ".runtime/bin/nas.exe"
+          ],
+          "exitCode": 1,
+          "timedOut": false,
+          "log": "logs/core-application.log",
+          "durationSeconds": 38.469,
+          "role": "isolated-owned-service",
+          "cleanup": "owned-tree-reclaimed"
+        },
+        {
+          "argv": [
+            "<absolute-path>",
+            "-B",
+            "<repo>\\scripts\\verify.py",
+            "--root",
+            "<repo>\\.runtime\\verify\\baseline-20261210T030434356403Z-66aff3\\core\\media",
+            "--base-url",
+            "<redacted-url>",
+            "--ffmpeg",
+            "<absolute-path>",
+            "--large-file"
+          ],
+          "exitCode": 0,
+          "timedOut": false,
+          "log": "logs/core.log",
+          "durationSeconds": 37.576
+        }
+      ],
+      "evidence": [
+        "evidence/core-assertions.json",
+        "logs/core.log",
+        "logs/core-application.log"
+      ],
+      "port": 3091,
+      "readiness": {
+        "ownedProcessAlive": true,
+        "databaseHealth": true,
+        "uniqueStaticProbe": true
+      }
+    },
+    {
+      "id": "account",
+      "description": "账号迁移、凭据生命周期与受控维护验证",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "downloads",
+      "description": "下载发布门禁与状态恢复",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "search",
+      "description": "Torznab 搜索与原下载确认",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "engines",
+      "description": "引擎接入协议与不确定动作",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "external",
+      "description": "固定外部协议及六阶段工作流",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "components",
+      "description": "私密 helper 协议与组件状态",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "collection",
+      "description": "真实 worker 与受控来源收集",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    },
+    {
+      "id": "release",
+      "description": "发布边界自检，不代表实际发布归档",
+      "selected": false,
+      "status": "not_run",
+      "startedAt": null,
+      "finishedAt": null,
+      "reason": "本次未选择",
+      "assertions": 0,
+      "evidenceKinds": [],
+      "commands": [],
+      "evidence": []
+    }
+  ],
+  "limitations": [
+    "本机协议夹具不代表真实Docker/BT/外部账号/NAS或浏览器性能",
+    "5GiB稀疏文件只证明HTTP偏移",
+    "原脚本凭据/数据库/夹具保留在本地私密根，不应整体上传",
+    "target v1仅档案校验，不执行生产动作或导入验收通过声明"
+  ]
+}

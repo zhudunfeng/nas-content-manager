@@ -1,0 +1,33 @@
+{
+  "id": "jmcomic-batch-download",
+  "name": "jmcomic-batch-download",
+  "title": "JMComic搜索结果多选下载入库",
+  "description": "JMComic搜索结果支持最多10本跨页多选，接入现有全本批量预览、下载及入库流程。",
+  "status": "completed",
+  "dev_type": "frontend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-09",
+  "completedAt": "2026-12-10",
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "web/src/components/CollectionJMComicDialog.vue",
+    "scripts/verify_jmcomic_search_batch.py",
+    ".trellis/spec/frontend/app-contract.md",
+    "docs/jmcomic.md",
+    "docs/api.md",
+    "docs/verification.md"
+  ],
+  "notes": "搜索多选最多10本与既有批量全本流程已实现；最终浏览器71项、组件状态25项及类型/生产构建通过。详见verification.md与summary.md；未提交、部署或归档。",
+  "meta": {}
+}

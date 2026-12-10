@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-10",
+  "private_record": ".trellis/local/instabox-connection.md",
+  "parsed_fields": [
+    "主机",
+    "用户名"
+  ],
+  "private_record_ignored": true,
+  "private_record_tracked": false,
+  "working_tree_file_count": 1344,
+  "working_tree_hit_paths": [],
+  "staged_file_count": 0,
+  "staged_hit_paths": [],
+  "historical_boundary": "本轮只检查当前工作区和已暂存变更，不重写或声称清除Git历史；旧HEAD审计原件保持原路径及字节。",
+  "passed": true
+}

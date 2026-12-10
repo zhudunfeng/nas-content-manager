@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "账号绑定、同源文件与组件约定"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "原文件 Range 与弱验证器约定"}
+{"file": ".trellis/spec/frontend/browser-download-contract.md", "reason": "分片与本机落盘执行契约"}

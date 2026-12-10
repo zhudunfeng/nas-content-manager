@@ -1,0 +1,376 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "scope": "归档与文档核验；未运行产品构建/测试/浏览器/远端操作",
+  "original_active_tasks": 25,
+  "archived_this_batch": 26,
+  "historical_archives": 67,
+  "total_archived": 93,
+  "active_tasks": [],
+  "current_task_pointer_exists": false,
+  "original_task_files_checked": 246,
+  "historical_files_checked": 574,
+  "reference_changed_files": 43,
+  "integrity_errors": [],
+  "invalid_json_files": [],
+  "missing_index_entries": [],
+  "missing_batch_summaries": [],
+  "unresolved_markdown_targets": [
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-a>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.agents\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+    },
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-b>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.agents\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+    },
+    {
+      "source": ".claude/agents/trellis-research.md",
+      "target": "url",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\agents\\url"
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-a>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-b>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+    },
+    {
+      "source": ".cursor/agents/trellis-research.md",
+      "target": "url",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\agents\\url"
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-a>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": "research/<topic-b>.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/clash-dns.md",
+      "target": "'PUT','/configs?force=true',{'path':str(m['RUNTIME']",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-11\\11-27-windows-uav-fake-ip-repair\\research\\'PUT','\\configs?force=true',{'path':str(m['RUNTIME']"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/transfer-cache.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\transfer-cache.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/maintenance/2026-11-15-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-15-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/maintenance/2026-11-10-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-10-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/hghub-review.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\hghub-review.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "MANUAL.th.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\MANUAL.th.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "docs/docker-cli.md#nas-web-queue-opt-in",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/uav-browser.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-browser.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/uav-watcher.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-watcher.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/ai-subtitles.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\ai-subtitles.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/docker-cli.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./docs/migration-to-uav.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\migration-to-uav.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+      "target": "./WINDOWS_SECURITY.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\WINDOWS_SECURITY.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/transfer-cache.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\transfer-cache.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/maintenance/2026-11-15-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-15-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/maintenance/2026-11-10-issue-audit.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-10-issue-audit.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/hghub-review.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\hghub-review.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "MANUAL.th.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\MANUAL.th.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "docs/docker-cli.md#nas-web-queue-opt-in",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/uav-browser.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-browser.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/uav-watcher.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-watcher.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/ai-subtitles.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\ai-subtitles.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/docker-cli.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./docs/migration-to-uav.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\migration-to-uav.md"
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+      "target": "./WINDOWS_SECURITY.md",
+      "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\WINDOWS_SECURITY.md"
+    }
+  ],
+  "passed": true,
+  "reference_baseline_missing_count": 197,
+  "remaining_reference_classification": {
+    "upstream_snapshot_missing_attachments": [
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "docs/transfer-cache.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\transfer-cache.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "docs/maintenance/2026-11-15-issue-audit.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-15-issue-audit.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "docs/maintenance/2026-11-10-issue-audit.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-10-issue-audit.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "docs/hghub-review.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\hghub-review.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "MANUAL.th.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\MANUAL.th.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "docs/docker-cli.md#nas-web-queue-opt-in",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "./docs/uav-browser.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-browser.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "./docs/uav-watcher.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-watcher.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "./docs/ai-subtitles.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\ai-subtitles.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "./docs/docker-cli.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "./docs/migration-to-uav.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\migration-to-uav.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.en.md",
+        "target": "./WINDOWS_SECURITY.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\WINDOWS_SECURITY.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "docs/transfer-cache.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\transfer-cache.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "docs/maintenance/2026-11-15-issue-audit.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-15-issue-audit.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "docs/maintenance/2026-11-10-issue-audit.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\maintenance\\2026-11-10-issue-audit.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "docs/hghub-review.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\hghub-review.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "MANUAL.th.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\MANUAL.th.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "docs/docker-cli.md#nas-web-queue-opt-in",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "./docs/uav-browser.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-browser.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "./docs/uav-watcher.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\uav-watcher.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "./docs/ai-subtitles.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\ai-subtitles.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "./docs/docker-cli.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\docker-cli.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "./docs/migration-to-uav.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\docs\\migration-to-uav.md"
+      },
+      {
+        "source": ".trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/README.md",
+        "target": "./WINDOWS_SECURITY.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-12\\12-01-uav-full-integration\\research\\upstream-source\\WINDOWS_SECURITY.md"
+      }
+    ],
+    "skill_template_examples": [
+      {
+        "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+        "target": "research/<topic-a>.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.agents\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+      },
+      {
+        "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+        "target": "research/<topic-b>.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.agents\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+      },
+      {
+        "source": ".claude/agents/trellis-research.md",
+        "target": "url",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\agents\\url"
+      },
+      {
+        "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+        "target": "research/<topic-a>.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+      },
+      {
+        "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+        "target": "research/<topic-b>.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.claude\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+      },
+      {
+        "source": ".cursor/agents/trellis-research.md",
+        "target": "url",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\agents\\url"
+      },
+      {
+        "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+        "target": "research/<topic-a>.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\skills\\trellis-brainstorm\\research\\<topic-a>.md"
+      },
+      {
+        "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+        "target": "research/<topic-b>.md",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.cursor\\skills\\trellis-brainstorm\\research\\<topic-b>.md"
+      }
+    ],
+    "code_example_false_positive": [
+      {
+        "source": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/clash-dns.md",
+        "target": "'PUT','/configs?force=true',{'path':str(m['RUNTIME']",
+        "resolved": "E:\\vscodeProjects\\nas-content-manager\\.trellis\\tasks\\archive\\2026-11\\11-27-windows-uav-fake-ip-repair\\research\\'PUT','\\configs?force=true',{'path':str(m['RUNTIME']"
+      }
+    ],
+    "new_project_broken_links": []
+  },
+  "new_project_broken_links": [],
+  "critical_summary_missing_links": [],
+  "context_validation": {
+    "validated_tasks": 26,
+    "failures": []
+  },
+  "private_connection_audit": "private-connection-audit.json",
+  "private_connection_audit_passed": true,
+  "git_diff_check_exit_code": 0,
+  "new_document_whitespace_errors": [],
+  "preserved_original_whitespace_files": [],
+  "git_head_unchanged": true,
+  "git_staged_changes": [],
+  "generated_unit_tests": [],
+  "historical_snapshot_policy": "source-manifest.json、上游源码快照、归档前快照和历史HEAD私有记录审计保留原始路径/字节，不能按当前链接重写历史事实。"
+}

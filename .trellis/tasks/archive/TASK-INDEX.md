@@ -1,10 +1,10 @@
-# 全部67个任务逐项导航
+# 全部93项任务逐项导航
 
-日期：2026-12-02（Asia/Shanghai）。历史52项＋原活动14项＋归档维护1项。状态列保留归档前背景，不以CLI最终completed证明交付。
+更新：2026-12-10（Asia/Shanghai）。既有67项归档全部保留，本批原活动25项加维护1项，总计93。状态列保存归档前事实；CLI的completed不表示交付或验收通过。
 
-历史50项原状态与要点取自[11月总结](2026-11/ARCHIVE-SUMMARY.md)及其原状态快照；密码显隐与上轮归档维护单列。当前14项取自[本批快照](2026-12/12-02-all-tasks-archive/research/pre-archive-inventory.json)，每项均有独立summary。
+历史67项的来源和状态见[12月2日快照](2026-12/12-02-all-tasks-archive/research/pre-archive-inventory.json)、[12月2日总结](2026-12/ARCHIVE-SUMMARY.md)和[11月总结](2026-11/ARCHIVE-SUMMARY.md)。最新25项见[原始快照](2026-12/12-10-all-tasks-archive-1210/research/pre-archive-inventory.json)，维护任务单列。
 
-当前能力与后续待办见[全项目总结](ARCHIVE-SUMMARY.md)，批次详细复盘见[12月总结](2026-12/ARCHIVE-SUMMARY.md)。
+当前交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)，最新批次全部决策、证据及未完成事项见[12月10日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)。每行提供PRD与总结入口。
 
 | 任务与PRD | 原状态 | 实际交付/后续要点 | 总结入口 |
 | --- | --- | --- | --- |
@@ -75,3 +75,29 @@
 | [11-27-trellis-archive-lessons](2026-11/11-27-trellis-archive-lessons/prd.md) | 原状态见历史总结 | 50项复盘、原状态/关系快照和归档前总结规则已沉淀；历史52项以原材料为准。 | [总结](2026-11/11-27-trellis-archive-lessons/summary.md) |
 | [11-27-windows-uav-fake-ip-repair](2026-11/11-27-windows-uav-fake-ip-repair/prd.md) | review | 修复限本机 DNS 定向配置；公网校验仍拒绝 Fake-IP，搜索/下载分别验收。 | [总结](2026-11/ARCHIVE-SUMMARY.md) |
 | [11-27-windows-uav-local-repair](2026-11/11-27-windows-uav-local-repair/prd.md) | review | 先核对运行材料再分层排查；本机补齐不等于正式离线发行或真实下载成功。 | [总结](2026-11/ARCHIVE-SUMMARY.md) |
+| [12-07-codex-instabox-ssh](2026-12/12-07-codex-instabox-ssh/prd.md) | review | 系统SSH及客户端持久配置；当时应用内加载与远程运行时待验。 | [总结](2026-12/12-07-codex-instabox-ssh/summary.md) |
+| [12-07-remote-bt-initialize](2026-12/12-07-remote-bt-initialize/prd.md) | review | 目标两引擎初始化及Key兼容修复；Jackett站点/真实载荷仍需配置验收。 | [总结](2026-12/12-07-remote-bt-initialize/summary.md) |
+| [12-07-remote-docker-deploy](2026-12/12-07-remote-docker-deploy/prd.md) | review | 三服务真实部署及显式公网来源；保留初次schema8/users0历史事实。 | [总结](2026-12/12-07-remote-docker-deploy/summary.md) |
+| [12-07-remote-moviepilot](2026-12/12-07-remote-moviepilot/prd.md) | in_progress | 固定MoviePilot和API慢搜索修复已上线；站点认证/下载入库未完成。 | [总结](2026-12/12-07-remote-moviepilot/summary.md) |
+| [12-08-comic-reader-groups](2026-12/12-08-comic-reader-groups/prd.md) | review | 300页默认分组、有界图片加载和准确位置；真实605页80项验收。 | [总结](2026-12/12-08-comic-reader-groups/summary.md) |
+| [12-08-instabox-image-retention](2026-12/12-08-instabox-image-retention/prd.md) | review | 默认预览保留镜像脚本及18替身场景；未执行真实删除。 | [总结](2026-12/12-08-instabox-image-retention/summary.md) |
+| [12-08-instabox-jable-preview](2026-12/12-08-instabox-jable-preview/prd.md) | review | 固定媒体传输修复生产预览；未创建生产下载。 | [总结](2026-12/12-08-instabox-jable-preview/summary.md) |
+| [12-08-instabox-jmcomic-directory](2026-12/12-08-instabox-jmcomic-directory/prd.md) | review | 空目录有界换节点与显式恢复；真实隔离438/162页下载，生产未发布。 | [总结](2026-12/12-08-instabox-jmcomic-directory/summary.md) |
+| [12-08-instabox-latest-deploy](2026-12/12-08-instabox-latest-deploy/prd.md) | review | 91681dc上线、真实schema8到9；系统层复用和回退材料如实保留。 | [总结](2026-12/12-08-instabox-latest-deploy/summary.md) |
+| [12-08-jmcomic-import-title](2026-12/12-08-jmcomic-import-title/prd.md) | review | 持久主标题精确入库，保留数字路径、条目身份及用户状态。 | [总结](2026-12/12-08-jmcomic-import-title/summary.md) |
+| [12-08-nas-content-recycle-bin](2026-12/12-08-nas-content-recycle-bin/prd.md) | review | 同卷回收及保留期/schema9；完整manifest保护，真实rw/故障仍待验。 | [总结](2026-12/12-08-nas-content-recycle-bin/summary.md) |
+| [12-08-remote-jmcomic-space](2026-12/12-08-remote-jmcomic-space/prd.md) | in_progress | 空间任务原清单未闭合；重复409只读导航原任务已实现部署。 | [总结](2026-12/12-08-remote-jmcomic-space/summary.md) |
+| [12-08-remote-uav-download-space](2026-12/12-08-remote-uav-download-space/prd.md) | review | 未知大小零预留、实时和最终门禁；已部署，原生产失败未重试。 | [总结](2026-12/12-08-remote-uav-download-space/summary.md) |
+| [12-08-simular-box-docker](2026-12/12-08-simular-box-docker/prd.md) | planning | 仅PRD计划，无安装或普通账户授权验收证据，全部实施待续。 | [总结](2026-12/12-08-simular-box-docker/summary.md) |
+| [12-09-huangguo-response-fix](2026-12/12-09-huangguo-response-fix/prd.md) | in_progress | 虽in_progress，分页/固定诊断及worker上线已有生产搜索证据。 | [总结](2026-12/12-09-huangguo-response-fix/summary.md) |
+| [12-09-instabox-latest-deploy-1209](2026-12/12-09-instabox-latest-deploy-1209/prd.md) | review | b7864e8三服务及schema10上线，5条视频标题精确恢复。 | [总结](2026-12/12-09-instabox-latest-deploy-1209/summary.md) |
+| [12-09-jmcomic-batch-download](2026-12/12-09-jmcomic-batch-download/prd.md) | review | 最多10本跨页多选，冻结UUID/body，71浏览器/25状态。 | [总结](2026-12/12-09-jmcomic-batch-download/summary.md) |
+| [12-09-media-albums](2026-12/12-09-media-albums/prd.md) | review | 三类个人合集/schema10，实时ACL与回收过滤；目标迁移后另有部署证据。 | [总结](2026-12/12-09-media-albums/summary.md) |
+| [12-09-trellis-private-connections](2026-12/12-09-trellis-private-connections/prd.md) | review | 连接值移入忽略文件、文档别名化；不清理已有Git历史。 | [总结](2026-12/12-09-trellis-private-connections/summary.md) |
+| [12-09-uav-batch-download](2026-12/12-09-uav-batch-download/prd.md) | review | 最多10条跨页多选，部分失败/未知受理恢复，86浏览器/12入库。 | [总结](2026-12/12-09-uav-batch-download/summary.md) |
+| [12-09-uav-download-progress](2026-12/12-09-uav-download-progress/prd.md) | review | 真实TSV字节/分片与独立阶段；未知总量不虚构百分比。 | [总结](2026-12/12-09-uav-download-progress/summary.md) |
+| [12-09-uav-import-title](2026-12/12-09-uav-import-title/prd.md) | review | 统一获取标题门禁，精确历史修正保留路径/个人状态。 | [总结](2026-12/12-09-uav-import-title/summary.md) |
+| [12-10-instabox-latest-deploy-1210](2026-12/12-10-instabox-latest-deploy-1210/prd.md) | review | 2ca7f22仅主应用上线，31资产字节验证，未生产登录播放。 | [总结](2026-12/12-10-instabox-latest-deploy-1210/summary.md) |
+| [12-10-plugin-nas-private-network](2026-12/12-10-plugin-nas-private-network/prd.md) | review | 按来源私网授权/冻结及隔离代理已本地验收；0c10796未有目标部署证据。 | [总结](2026-12/12-10-plugin-nas-private-network/summary.md) |
+| [12-10-video-stream-player](2026-12/12-10-video-stream-player/prd.md) | review | Range及FLV/TS MSE、受限续播/生命周期补丁；已随后续任务上线。 | [总结](2026-12/12-10-video-stream-player/summary.md) |
+| [12-10-all-tasks-archive-1210](2026-12/12-10-all-tasks-archive-1210/prd.md) | planning | 25原活动加维护自身归档、93项导航；只做文档/摘要/引用和隐私核验。 | [总结](2026-12/12-10-all-tasks-archive-1210/summary.md) |

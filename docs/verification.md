@@ -8,13 +8,13 @@
 
 本机真实应用/worker协议样例：JMComic102项、UAV137项、UAV会话与兼容适配101项；Edge浏览器分别38/85项，覆盖来源保存、类型切换、四宽度双主题、错误和真实读播。真实 HTTP、TLS CONNECT、媒体中继及混合DNS的7组专项重复3轮通过；历史JSON/SHA与公开入口注入边界通过。真实锁定UAV解析器（替代站点传输）、Windows子进程、官方yt-dlp与FFmpeg本机HLS/AES回归通过。core44项、collection27项、Go vet/test、Vue严格类型与生产构建、Windows/Linux amd64主程序和worker构建通过。空保留Go测试套件仅计编译，新增临时测试已执行并删除；本机cgo关闭，未执行race检测。
 
-UAV浏览器首轮在旧播放器CSS类定位处失败，修正验证脚本为当前播放器根节点后，在全新隔离实例完整通过；未把首轮结果当作通过。以上未部署到Instabox，不证明真实站点、Docker DNS或NAS路由；没有生产下载或旧任务自动重试。证据和产物摘要见[本次验证](../.trellis/tasks/12-10-plugin-nas-private-network/verification.json)，交付和下一步见[任务总结](../.trellis/tasks/12-10-plugin-nas-private-network/summary.md)。
+UAV浏览器首轮在旧播放器CSS类定位处失败，修正验证脚本为当前播放器根节点后，在全新隔离实例完整通过；未把首轮结果当作通过。以上未部署到Instabox，不证明真实站点、Docker DNS或NAS路由；没有生产下载或旧任务自动重试。证据和产物摘要见[本次验证](../.trellis/tasks/archive/2026-12/12-10-plugin-nas-private-network/verification.json)，交付和下一步见[任务总结](../.trellis/tasks/archive/2026-12/12-10-plugin-nas-private-network/summary.md)。
 
 ## Instabox 视频播放器版本部署（2026-12-10）
 
 最新提交`2ca7f2204d0280573d30b049b89beb7a2c6db417`的378个受控文件冻结，前端按新锁文件`npm ci`及严格类型/生产构建，主程序Go1.27.4交叉编译Linux/amd64。主应用增量镜像为`instabox-20261210-2ca7f22`，基底系统工具层与59个运行时/未改服务输入逐字节核对；其余六个容器保持原身份，黄果修复执行端保留。真实生产数据库副本先在无网络、无公网端口候选容器启动，schema10及原主要业务状态保留，随后只切换主应用。
 
-生产quick_check=ok、外键错误0，两个账号、五个会话、60条媒体、个人状态及原任务状态保留，60份私有配置字节一致；公网health/status、31个构建文件字节及30个当前入口可达文本资源核对通过，其中包含播放器与mpegts懒加载模块。来源校验32项通过；qB原凭据认证及v5.2.4、Jackett认证发现通过。Go vet/test/build通过，空Go测试套件仅计编译。新构建的30个HTML/JS/CSS与播放器任务最终40项Windows浏览器验收产物摘要一致，另一个文件为favicon；历史验收不计为本次生产视频解码。完整证据及限制见[部署总结](../.trellis/tasks/12-10-instabox-latest-deploy-1210/summary.md)。
+生产quick_check=ok、外键错误0，两个账号、五个会话、60条媒体、个人状态及原任务状态保留，60份私有配置字节一致；公网health/status、31个构建文件字节及30个当前入口可达文本资源核对通过，其中包含播放器与mpegts懒加载模块。来源校验32项通过；qB原凭据认证及v5.2.4、Jackett认证发现通过。Go vet/test/build通过，空Go测试套件仅计编译。新构建的30个HTML/JS/CSS与播放器任务最终40项Windows浏览器验收产物摘要一致，另一个文件为favicon；历史验收不计为本次生产视频解码。完整证据及限制见[部署总结](../.trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210/summary.md)。
 
 真实独立Edge浏览器1440×1000、390×844公网登录页可见，无横向溢出、脚本异常或失败请求，原生同源空setup请求返回400参数提示且setupRequired=false。未使用生产账号，不宣称目标播放器解码或真实下载通过。
 
@@ -24,11 +24,11 @@ UAV浏览器首轮在旧播放器CSS类定位处失败，修正验证脚本为�
 
 生产schema10、quick_check、外键和两张STRICT合集表通过。两个账号、5个会话、个人状态摘要、57条媒体及原主要业务数量保留，54份私有配置字节一致，原非活动采集操作身份/状态一致。既有UAV视频标题按持久任务修正5条，仅title/updated_at改变，媒体编号和其余字段保持。三个新容器运行且无重启，主应用healthy；MoviePilot/qB/Jackett/nginx容器身份未变，qB原凭据认证及v5.2.4、Jackett认证发现、四类worker能力通过。
 
-公网健康/初始化状态及前端字节检查通过，来源验证32项通过。已有合集/批量/进度Windows浏览器回归不计为本次生产交互；没有提交新下载、删除媒体、重置账号或进行真实站点/容量测试。上一版镜像与切换前完整数据库/源码/私密配置备份保留，未实际执行回退。完整证据、当前入口依赖资源审计与边界见[本次部署记录](../.trellis/tasks/12-09-instabox-latest-deploy-1209/summary.md)。
+公网健康/初始化状态及前端字节检查通过，来源验证32项通过。已有合集/批量/进度Windows浏览器回归不计为本次生产交互；没有提交新下载、删除媒体、重置账号或进行真实站点/容量测试。上一版镜像与切换前完整数据库/源码/私密配置备份保留，未实际执行回退。完整证据、当前入口依赖资源审计与边界见[本次部署记录](../.trellis/tasks/archive/2026-12/12-09-instabox-latest-deploy-1209/summary.md)。
 
 ## 2026-12-09 漫画、视频、图片个人合集
 
-新增“我的合集”，按漫画/视频/图片分别创建个人合集，支持改名、删除、分页、搜索加入/移出及详情归属选择；管理员和成员各自隔离。原阅读器和播放器复用，图片切换保留当前合集页。schema10两张STRICT表，计数/封面/成员实时过滤库授权和回收状态，删除合集保留原媒体及个人状态。契约见`.trellis/spec/backend/media-album-contract.md`，完整证据见[任务验证记录](../.trellis/tasks/12-09-media-albums/verification.md)。
+新增“我的合集”，按漫画/视频/图片分别创建个人合集，支持改名、删除、分页、搜索加入/移出及详情归属选择；管理员和成员各自隔离。原阅读器和播放器复用，图片切换保留当前合集页。schema10两张STRICT表，计数/封面/成员实时过滤库授权和回收状态，删除合集保留原媒体及个人状态。契约见`.trellis/spec/backend/media-album-contract.md`，完整证据见[任务验证记录](../.trellis/tasks/archive/2026-12/12-09-media-albums/verification.md)。
 
 - 真实隔离接口**34项**、最终Edge浏览器**50项**通过；覆盖三类操作、幂等、多合集、修订冲突、分页、账号隔离、授权与回收恢复、真实重启、schema9迁移、快照和离线改密。浏览器验证四宽度双主题、44px、Escape/焦点、原读播/视频解码、图片前后切换，及真实POST已接受但响应中断后的只读核对；受控503和迟到响应单独标记。页面异常0、进程清理成功，代表原图已回读。
 - 最终证据`.runtime/verify/media-albums-browser-20261209T091655837839Z-fcb57c/result.json`，前端集合SHA256 `1f38d8dfa800b86b6b0961968874fe23365966a2e88a6937e8d4290f475b7e11`；接口证据`.runtime/verify/media-albums-20261209T090020034008Z-1199b6/result.json`。同一Go产物原核心52、账号/离线169、快照38、备份存储18、家庭329、回收15项通过；各专项独立计数，路径见任务记录。
@@ -40,13 +40,13 @@ UAV浏览器首轮在旧播放器CSS类定位处失败，修正验证脚本为�
 
 源码 `91681dc` 已部署为主应用、助手、执行端三份 `instabox-20261208-91681dc` 镜像，包含漫画连续阅读、漫画标题与回收站。schema8→9 在现有数据库隔离副本先验通过，随后生产切换；两个账号、会话、个人状态摘要和原业务数量保留，原非活动采集任务状态一致。公网健康、五个实际前端资源字节、32项来源边界验证通过；qB永久凭据认证及5.2.4版本、Jackett认证发现、JMComic/UAV/local/web能力通过，MoviePilot/qB/Jackett/nginx四容器身份不变。
 
-原全量基础层导出遇到系统盘空间不足；最终复用已验收生产系统/插件依赖层，四份依赖锁核对一致，所有自有程序和前端均从冻结源码重编译。只将一个无容器使用的旧镜像完整导出到数据盘后移除Docker引用，直接回退镜像保留；并非干净基础层全量构建。详细身份、备份、回退及边界见[本次部署验收](../.trellis/tasks/12-08-instabox-latest-deploy/summary.md)。本次没有新增下载或执行媒体删除，既有媒体仍只读。
+原全量基础层导出遇到系统盘空间不足；最终复用已验收生产系统/插件依赖层，四份依赖锁核对一致，所有自有程序和前端均从冻结源码重编译。只将一个无容器使用的旧镜像完整导出到数据盘后移除Docker引用，直接回退镜像保留；并非干净基础层全量构建。详细身份、备份、回退及边界见[本次部署验收](../.trellis/tasks/archive/2026-12/12-08-instabox-latest-deploy/summary.md)。本次没有新增下载或执行媒体删除，既有媒体仍只读。
 
 ## Instabox 实际 Docker 部署（2026-12-07）
 
 MoviePilot固定3.2.8组件已通过50项目标部署检查，用户自行初始化并保存来源API连接。后续资源搜索故障修复已实际构建并只更新主应用，保留其余6容器及账号/来源/业务数量，公网健康为ok。外部API等待覆盖RSS的8/12秒限制并共享原45秒总预算；真实取消、超时和固定版本无资源响应分别给安全中文提示。
 
-本地慢网络回归88项、最终完整外部工作流88项、独立core44项通过；前两份重叠不累加。生产适配器使用已保存连接重新Probe并搜索《超凡蜘蛛侠2》（2014），11秒后得到准确无资源提示；MoviePilot日志报告站点用户未认证/无有效站点。没有提交下载、整理或入库。浏览器自动化无法可靠识别Chrome当前URL而停止，未宣称真实点击验收。完整证据与限制见 [MoviePilot验证记录](../.trellis/tasks/12-07-remote-moviepilot/verification.md)。
+本地慢网络回归88项、最终完整外部工作流88项、独立core44项通过；前两份重叠不累加。生产适配器使用已保存连接重新Probe并搜索《超凡蜘蛛侠2》（2014），11秒后得到准确无资源提示；MoviePilot日志报告站点用户未认证/无有效站点。没有提交下载、整理或入库。浏览器自动化无法可靠识别Chrome当前URL而停止，未宣称真实点击验收。完整证据与限制见 [MoviePilot验证记录](../.trellis/tasks/archive/2026-12/12-07-remote-moviepilot/verification.md)。
 
 已在用户指定的远端 Linux amd64 Docker 主机部署主应用、私有引擎助手和采集执行端。源码、应用数据、默认媒体、引擎状态、采集产物与秘密目录均位于 /data/home/software/nas；实际业务挂载使用该目录下的 bind，不导入本机数据库。维护与挂载说明见 [Instabox 部署](instabox-deployment.md)。
 
@@ -64,15 +64,15 @@ MoviePilot固定3.2.8组件已通过50项目标部署检查，用户自行初始
 
 随后用户实际提交 setup 暴露了此前 GET/页面验证遗漏的代理边界：平台把 Host 改为 `127.0.0.1:8090`，原后端直接比较 Origin.Host 造成误拦截。新增严格 `NAS_PUBLIC_ORIGIN` 并通过 Compose 显式指定 HTTPS 入口，不自动信任代理头，跨站保护保留。修复后重建并替换主应用，助手及执行端保持原容器，原镜像保留 `instabox-20261207-before-origin` 回退标记。行为约束已写入 runtime-contract 与 API 文档。
 
-脱敏目标证据见 [deployment-evidence.json](../.trellis/tasks/12-07-remote-docker-deploy/deployment-evidence.json)，公网来源边界见 [public-origin-evidence.json](../.trellis/tasks/12-07-remote-docker-deploy/public-origin-evidence.json)，真实浏览器见 [public-browser-evidence.json](../.trellis/tasks/12-07-remote-docker-deploy/public-browser-evidence.json)。本次没有创建管理员、配置真实站点、安装动态 BT/外部资源实例或执行载荷下载；容器/依赖就绪不代表实际站点、账号授权、BT 传输或大影片性能验收。此前各章节的“未部署”表述保留其历史环境含义。
+脱敏目标证据见 [deployment-evidence.json](../.trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/deployment-evidence.json)，公网来源边界见 [public-origin-evidence.json](../.trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/public-origin-evidence.json)，真实浏览器见 [public-browser-evidence.json](../.trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/public-browser-evidence.json)。本次没有创建管理员、配置真实站点、安装动态 BT/外部资源实例或执行载荷下载；容器/依赖就绪不代表实际站点、账号授权、BT 传输或大影片性能验收。此前各章节的“未部署”表述保留其历史环境含义。
 
 ## Instabox BT 初始化补充验收（2026-12-07）
 
 在上节部署交付后，用户已自行创建管理员，并明确接受 qBittorrent 首次使用告知。本轮通过既有私有助手初始化固定摘要 qBittorrent 5.2.4-1 与 Jackett v0.24.3065-ls36；原任务 `7309cf4ae06aa063c1320be98bc1c204` 最终 completed、revision35，qB attempt1、Jackett attempt2。
 
-- 远端 **54 项检查通过**：实际镜像摘要/归属/网络/安全选项/映射与端口、永久凭据真实登录（HTTP204和有效会话）、v5.2.4版本、主应用生产适配器接入日志及持久身份、Jackett认证发现、目录权限、健康与数据库保留。主应用、执行端、nginx和两引擎均保持原容器；仅助手因必要修复而更新。证据：[bt-verification.json](../.trellis/tasks/12-07-remote-bt-initialize/bt-verification.json)。
-- 首次 Jackett 超时原因是助手将32字符密钥错误限制为hex，认证HTTP接口本身正常。按固定上游实际字符集改为32位ASCII字母数字；现有密钥和配置未重置。保留[首次失败](../.trellis/tasks/12-07-remote-bt-initialize/bt-first-attempt.json)，修复后只重试失败步骤。
-- 真实文件读取临时行为测试：Windows 28通过、2符号链接能力skip；相同测试在WSL Linux执行30子场景全过。helper vet/构建/gofmt/diff、清理后包编译及独立复核通过；新增单测源码已删除。详见[行为证据](../.trellis/tasks/12-07-remote-bt-initialize/research/key-validation.md)与[复核](../.trellis/tasks/12-07-remote-bt-initialize/research/quality-review.md)。本次未改前端，未重复网页或五媒体全套回归。
+- 远端 **54 项检查通过**：实际镜像摘要/归属/网络/安全选项/映射与端口、永久凭据真实登录（HTTP204和有效会话）、v5.2.4版本、主应用生产适配器接入日志及持久身份、Jackett认证发现、目录权限、健康与数据库保留。主应用、执行端、nginx和两引擎均保持原容器；仅助手因必要修复而更新。证据：[bt-verification.json](../.trellis/tasks/archive/2026-12/12-07-remote-bt-initialize/bt-verification.json)。
+- 首次 Jackett 超时原因是助手将32字符密钥错误限制为hex，认证HTTP接口本身正常。按固定上游实际字符集改为32位ASCII字母数字；现有密钥和配置未重置。保留[首次失败](../.trellis/tasks/archive/2026-12/12-07-remote-bt-initialize/bt-first-attempt.json)，修复后只重试失败步骤。
+- 真实文件读取临时行为测试：Windows 28通过、2符号链接能力skip；相同测试在WSL Linux执行30子场景全过。helper vet/构建/gofmt/diff、清理后包编译及独立复核通过；新增单测源码已删除。详见[行为证据](../.trellis/tasks/archive/2026-12/12-07-remote-bt-initialize/research/key-validation.md)与[复核](../.trellis/tasks/archive/2026-12/12-07-remote-bt-initialize/research/quality-review.md)。本次未改前端，未重复网页或五媒体全套回归。
 
 当前数据库 schema8、users=1、admins=1、downloads=0、quick_check=ok，公网 setupRequired=false；本轮未创建、重置或登录主应用管理员。Jackett 已安装但配置站点为0，搜索仍为 `configuration_required`；须通过[部署说明中的 SSH 隧道](instabox-deployment.md)配置自己的站点并同步来源。未执行关键词搜索、真实Peer传输、载荷下载或大影片性能验收。
 
@@ -801,7 +801,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-08 NAS 内容回收站与页面保留期设置
 
-管理员现在可从详情将普通媒体实体移入同卷回收目录，在回收站恢复或确认永久清空。设置页及回收站页提供 **1–3650 天**的保留期配置，默认 **30 天**，保存至 SQLite 后立即作用于新删除条目；旧条目到期时间不变。schema 头升为9，快照和离线维护同步兼容；使用与权限说明见 [回收站](recycle-bin.md)，完整来源与后续范围见 [任务交付记录](../.trellis/tasks/12-08-nas-content-recycle-bin/summary.md)。
+管理员现在可从详情将普通媒体实体移入同卷回收目录，在回收站恢复或确认永久清空。设置页及回收站页提供 **1–3650 天**的保留期配置，默认 **30 天**，保存至 SQLite 后立即作用于新删除条目；旧条目到期时间不变。schema 头升为9，快照和离线维护同步兼容；使用与权限说明见 [回收站](recycle-bin.md)，完整来源与后续范围见 [任务交付记录](../.trellis/tasks/archive/2026-12/12-08-nas-content-recycle-bin/summary.md)。
 
 - 最终主服务 `.runtime/bin/recycle-final/nas.exe` 配合真实 Edge 通过 **44 项**隔离接口/页面验证，覆盖实际保存/刷新/409读回、非法输入、普通成员拒绝、字节移动/恢复、读取扫描统计隔离、个人状态、清空失败重试及启动到期清理。375/768/1024/1440 与明暗主题均无水平溢出，已实际回读手机、平板和桌面截图。最终证据 `.runtime/verify/recycle-20261208T080747972617Z-50ae46/`；SHA256 `7c853052a9abba7284402c47125782ac986c99978e9cfedcda909a3820630b17`。
 - Windows 文件安全 Go 专项 **16 个叶子场景**通过，包含真实 junction、同尺寸同mtime替换页、额外文件、bin身份变化、部分purging重试以及moving/restoring数据库重开。修复清理和中断对账必须核对完整持久manifest的问题；证据 `.runtime/verify/recycle-storage-review.txt`。设置与持久兼容专项覆盖 **25 组非法 JSON**、边界/CAS/重开、**15 种快照结构**（1有效、14损坏）、真实schema8→9/冲突回滚及offline改密保留非空回收数据，见 `.runtime/verify/recycle-backend-review.txt`。
@@ -814,7 +814,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-08 JMComic 入库漫画名称一致性
 
-修复扫描将数字章节目录当作漫画名、重扫也不更新名称的问题。各章节条目现在使用已获取并保存的漫画主标题，保持数字路径和原条目身份；已完成任务在原有界发布复核或重扫时修复历史数字标题，收藏、标签和阅读进度保留。具体实现、构建摘要及证据见 [任务验证记录](../.trellis/tasks/12-08-jmcomic-import-title/verification.md)。
+修复扫描将数字章节目录当作漫画名、重扫也不更新名称的问题。各章节条目现在使用已获取并保存的漫画主标题，保持数字路径和原条目身份；已完成任务在原有界发布复核或重扫时修复历史数字标题，收藏、标签和阅读进度保留。具体实现、构建摘要及证据见 [任务验证记录](../.trellis/tasks/archive/2026-12/12-08-jmcomic-import-title/verification.md)。
 
 - 修复前真实主服务/worker 在首次入库的精确名称断言失败，34 项前置检查通过，失败证据保留于 `.runtime/verify/jmcomic-title-before/`。
 - 修复后基础漫画最终 **97 项**、高级选章/进度 **148 项**通过，证据分别在 `.runtime/verify/jmcomic-title-final-recheck/`、`.runtime/verify/jmcomic-title-advanced/`。覆盖单章/多章/选章主标题、特殊字符与固定路径、真实重扫、实际入库重试、重启自动修复及个人状态保留；早期基础 95 项不重复累计。
@@ -825,7 +825,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-08 漫画连续阅读分组与页码位置
 
-连续阅读默认每组300页，工具栏支持1–1000整数并记忆本设备偏好；切组、跳页、修改分组和恢复进度保持全书页码。页码置于实际图片右下角，适配单双页、连续模式、RTL及明暗主题。近屏图片以单活跃请求加载，避免大分组原生lazy请求扇出；横屏低高度错误态保留正文和重试。具体契约见`.trellis/spec/frontend/app-contract.md`，完整证据见[任务验证记录](../.trellis/tasks/12-08-comic-reader-groups/verification.md)。
+连续阅读默认每组300页，工具栏支持1–1000整数并记忆本设备偏好；切组、跳页、修改分组和恢复进度保持全书页码。页码置于实际图片右下角，适配单双页、连续模式、RTL及明暗主题。近屏图片以单活跃请求加载，避免大分组原生lazy请求扇出；横屏低高度错误态保留正文和重试。具体契约见`.trellis/spec/frontend/app-contract.md`，完整证据见[任务验证记录](../.trellis/tasks/archive/2026-12/12-08-comic-reader-groups/verification.md)。
 
 - 最终前端严格类型检查及生产构建通过（212模块）。复用真实主服务并提供本次生产前端副本，Edge隔离605页漫画验收**80项通过**，覆盖300/300/5、改250、1/1000与非法输入、存储异常、进度恢复、四宽度双主题三模式及横屏错误态。证据`.runtime/verify/comic-reader-retry-final/result.json`，前端集合SHA256 `610c1cb6ca9441751083897d8ddb66386ff14176cb67774ceeab9393dfe5ac20`。
 - 正常阅读页图HTTP错误0、全程503为0、脚本异常0；主动删除隔离末页仅产生一次预期422，恢复后实际重试成功且保持第605页。保存8张四宽度双主题截图及横屏错误态截图，已人工回读代表原图及同业务构建拼图；自有浏览器与隔离服务均已关闭。
@@ -835,19 +835,19 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-09 UAV 下载入库视频名称一致性
 
-修复扫描将固定产物 `media.mp4` 命名为 `media` 的断点。视频条目使用已接受预览的持久任务标题，中文标点和合法长标题原样保留；重扫、独立入库重试和既有有界发布复核原地纠正历史名称，保留 ID、路径、媒体版本及收藏、标签、播放进度。规则已回写 `.trellis/spec/backend/uav-contract.md`，完整命令、产物摘要与边界见[任务验证记录](../.trellis/tasks/12-09-uav-import-title/verification.md)。
+修复扫描将固定产物 `media.mp4` 命名为 `media` 的断点。视频条目使用已接受预览的持久任务标题，中文标点和合法长标题原样保留；重扫、独立入库重试和既有有界发布复核原地纠正历史名称，保留 ID、路径、媒体版本及收藏、标签、播放进度。规则已回写 `.trellis/spec/backend/uav-contract.md`，完整命令、产物摘要与边界见[任务验证记录](../.trellis/tasks/archive/2026-12/12-09-uav-import-title/verification.md)。
 
 - 修复前真实隔离下载/发布/扫描后名称断言失败，68 项前置通过；证据 `.runtime/verify/uav-title-before/result.json`，保留为失败复现。
 - 最终 UAV **132 项**、UAV 会话线路及链接 **101 项**、JMComic **97 项**通过；覆盖 600 字节中文标题实际入库、真实重扫/retry_import、重启历史纠正及个人状态保留。最终证据分别为 `.runtime/verify/uav-title-final-recheck/result.json`、`.runtime/verify/uav-title-full/result.json`、`.runtime/verify/uav-title-jmcomic-final/result.json`。
 - 实施阶段临时 Go 行为专项 **40 个叶子场景**通过并清源；核心 **52 项**、原收集 **27 项**、发布自检 **131 项**通过。基线证据 `.runtime/verify/uav-title-baseline-final/run-manifest.json` 与 `uav-title-baseline/run-manifest.json`。
-- 独立审查 **34 个边界场景**通过并清源，未发现需修复问题；覆盖 1200 字节边界、双目标全量覆盖、同修订绑定变化和精确文件/目录别名/挂载快照。见[独立审查报告](../.trellis/tasks/12-09-uav-import-title/research/check-report.md)，挂载快照不代表真实 NAS 验收。
+- 独立审查 **34 个边界场景**通过并清源，未发现需修复问题；覆盖 1200 字节边界、双目标全量覆盖、同修订绑定变化和精确文件/目录别名/挂载快照。见[独立审查报告](../.trellis/tasks/archive/2026-12/12-09-uav-import-title/research/check-report.md)，挂载快照不代表真实 NAS 验收。
 - Go 全包 vet/test、主服务/worker 构建、Vue 严格类型及生产构建、Python AST 和 Trellis 上下文检查通过。清源后 Go test 仅为编译证据。
 
 以上为 Windows 隔离真实应用/worker/FFmpeg 与固定上游协议样例；未验证真实站点、Python 上游、Docker、真实 Linux 挂载或 NAS 部署。5GiB sparse 仅证明 HTTP 偏移；未自动提交或归档。
 
 ## 2026-12-09 JMComic 搜索结果多选下载入库
 
-搜索结果增加最多10本的跨页多选、全选本页、清空和逐本取消摘要；通过“预览已选 N 本”接入原全本批量预览，确认目标后逐本创建原持久任务。来源修订会清理未提交状态并隔离迟到预览，冻结UUID/body及已受理任务保留。规则回写`.trellis/spec/frontend/app-contract.md`，完整范围与命令见[任务验证记录](../.trellis/tasks/12-09-jmcomic-batch-download/verification.md)。
+搜索结果增加最多10本的跨页多选、全选本页、清空和逐本取消摘要；通过“预览已选 N 本”接入原全本批量预览，确认目标后逐本创建原持久任务。来源修订会清理未提交状态并隔离迟到预览，冻结UUID/body及已受理任务保留。规则回写`.trellis/spec/frontend/app-contract.md`，完整范围与命令见[任务验证记录](../.trellis/tasks/archive/2026-12/12-09-jmcomic-batch-download/verification.md)。
 
 - 严格Vue类型与生产构建通过（212模块），真实Vue setup受控状态回归25项通过，未留临时测试源。最终资产浏览器**71项通过**，未处理页面异常0，清理成功；证据`.runtime/verify/jmcomic-search-batch-final-recheck/result.json`，前端集合SHA256为`fa21afde4de002c0d3f634f588c3394d9d060711131cdef08b0744c107f686cd`。
 - 真实主服务及worker执行跨页选两本→逐本预览→一次确认→独立任务→图片发布扫描→准确标题入库→原阅读器翻页。正式服务已接受第二本后仅中断浏览器响应，过期后仍以相同UUID和完整body返回原任务，每本只下载一次；重复资源定位原任务。
@@ -858,7 +858,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-09 UAV 搜索结果多选下载入库
 
-搜索结果支持最多10条跨页多选、本页全选、清空和摘要取消；“预览已选 N 条”逐条读取元数据，确认共同视频目标后创建独立任务。单条失败隔离，已受理不重发，未知结果保持完整body/UUID，明确409只读定位原任务；来源修订隔离旧预览并保留已发请求身份。规则回写前端契约，完整证据见[任务验证记录](../.trellis/tasks/12-09-uav-batch-download/verification.md)。
+搜索结果支持最多10条跨页多选、本页全选、清空和摘要取消；“预览已选 N 条”逐条读取元数据，确认共同视频目标后创建独立任务。单条失败隔离，已受理不重发，未知结果保持完整body/UUID，明确409只读定位原任务；来源修订隔离旧预览并保留已发请求身份。规则回写前端契约，完整证据见[任务验证记录](../.trellis/tasks/archive/2026-12/12-09-uav-batch-download/verification.md)。
 
 - Vue严格类型与生产构建通过（212模块），主服务和worker构建通过。最终Edge隔离验收 **86项浏览器断言及12项实际视频入库协议断言通过**，页面异常0、清理成功；证据 `.runtime/verify/uav-search-batch-recheck/result.json`，前端集合SHA256 `1e19bc45baca8368dc8f83d4f1b0fb00a9f0a270c29925cf700e1170ee8abe78`。
 - 两页各选一条后一次确认，真实主服务/worker/FFmpeg完成独立任务、校验、发布、扫描入库及原播放器读取；每条名称等于服务端获取并保存的标题。服务接受第二条后仅中断浏览器响应，客户端预览过期后同UUID/body恢复，每条只下载一次；再次选择只读定位已有任务。
@@ -869,7 +869,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-09 UAV 下载任务进度
 
-视频任务详情现在显示真实已下载字节、精确总量/百分比或HLS分片进度，未知总量不估算；解析、下载、封装、校验与发布/入库分开显示。单条任务列表与多选批次“查看任务”共用入口，活动详情前台每3秒更新。worker断连降级、查询失败快照提示、重试/线路重置及重启恢复门禁保持明确，最终产物bytes和任务revision语义不变。契约回写后端UAV及前端规范，完整证据见[任务验证记录](../.trellis/tasks/12-09-uav-download-progress/verification.md)。
+视频任务详情现在显示真实已下载字节、精确总量/百分比或HLS分片进度，未知总量不估算；解析、下载、封装、校验与发布/入库分开显示。单条任务列表与多选批次“查看任务”共用入口，活动详情前台每3秒更新。worker断连降级、查询失败快照提示、重试/线路重置及重启恢复门禁保持明确，最终产物bytes和任务revision语义不变。契约回写后端UAV及前端规范，完整证据见[任务验证记录](../.trellis/tasks/archive/2026-12/12-09-uav-download-progress/verification.md)。
 
 - 最终真实隔离app/worker/FFmpeg及Edge专项 **40项接口、15项浏览器断言通过**，覆盖部分传输持久化、超过64KiB进度流、精确名称/Range、已知/未知/分片、重开刷新、断连/重启/取消/线路回退/重试；四宽度双主题无溢出，代表截图已回读。证据 `.runtime/verify/uav-progress-20261209T080223705797Z-71a447/result.json`，清理成功、页面异常0。
 - 固定官方yt-dlp `2026.10.26` 在本地HTTP已知总量、未知总量与HLS实际下载分别产生 **6/6/13条**合法stdout进度记录，验证真实tab、参数覆盖和分片字段；该证据与慢速上游协议样例明确区分，不声称公网站点已下载。
@@ -879,11 +879,20 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 首个有效计数被一秒节流延迟落盘的缺陷已修复并完整复验；布局检查读取旧尺寸的失败按字体/两帧布局规则修正验证器，失败证据保留且不累计。上述是Windows隔离验收，未运行真实站点、UAV Python网络、Docker、Linux或目标NAS；任务保持review，未自动提交、部署或归档。
 ## 2026-12-09 Instabox Huangguo 分页与具体诊断
 
-容器内原二进制隔离诊断确认：黄果整页展开超过100集后，上游限制异常被误报为资源格式不支持。已修复为有界逻辑单集分页，并为搜索、预览、进程及返回字段校验提供具体原因和固定编号。完整证据见[黄果验证记录](../.trellis/tasks/12-09-huangguo-response-fix/verification.md)与[独立审查](../.trellis/tasks/12-09-huangguo-response-fix/research/check.md)。
+容器内原二进制隔离诊断确认：黄果整页展开超过100集后，上游限制异常被误报为资源格式不支持。已修复为有界逻辑单集分页，并为搜索、预览、进程及返回字段校验提供具体原因和固定编号。完整证据见[黄果验证记录](../.trellis/tasks/archive/2026-12/12-09-huangguo-response-fix/verification.md)与[独立审查](../.trellis/tasks/archive/2026-12/12-09-huangguo-response-fix/research/check.md)。
 
 - 固定上游离线解析回归通过：分页11、拒绝续页9、预算7、搜索诊断27、预览实际故障18与阶段10；其他站点和会话隔离回归通过。Go临时包内专项验证66固定诊断、1002个HTTP实例及1127个应用实际过滤结果，执行后清源；全包vet/test通过，清源后的test仅是编译证据。
 - Go真实嵌入程序23730字节，原24000限制保留，固定Python实际子进程probe通过；Linux/amd64执行端冻结编译并复用已核验依赖层发布。
 - Instabox候选真实认证搜索两页100/89集、跨页重叠0；深页明确HG-S026。2026-12-09 19:06只更新执行端为`instabox-20261209-huangguo-r1`，生产原故障搜索100集成功、公网健康正常；账号会话、schema10数据库、原任务状态、54份私有配置和其他六个容器身份保留。
 
 本轮没有新的浏览器已登录交互、真实视频下载或入库验收；不以搜索成功宣称下载成功。发布脚本两次健康探测误判已在记录中保留并修正，生产切换前候选最终验收通过；未自动提交或归档。
+
+## 2026-12-10 浏览器大文件分片下载
+
+原文件达到64MiB且安全上下文提供保存接口时，按8MiB顺序Range读取和本地写盘；显示已写进度，支持当前片有界重试与取消。关闭阅读器后继续，账号切换取消；小文件及不支持接口的浏览器使用原生附件下载。后端逐片检查文件观察版本，保留现有鉴权和弱ETag。契约见`.trellis/spec/frontend/browser-download-contract.md`，完整范围见[任务验证记录](../.trellis/tasks/12-10-browser-chunk-download/verification.md)。
+
+- 后端隔离核心64项通过，包含逐片重建、同秒mtime变化冲突、原生账号绑定、鉴权和5GiB偏移。最终前端Edge38项通过，覆盖65MiB+137字节的9片准确写入与读回、重试/取消/故障、跨详情全局状态、四宽度双主题及原生小文件下载。独立传输13个受控边界场景通过，具体证据分别保存在任务`verification/`及`research/check-report.md`。
+- Go vet/test/build、Vue严格类型与生产构建（233模块）、脚本AST、相关空白和Trellis上下文检查通过。Go包没有长期测试源，test仅为编译证据。临时传输测试和本次三个隔离验证目录已清理，保留精简证据与`scripts/verify_browser_download.py`，见任务`verification/cleanup.json`。
+
+真实浏览器文件写入使用OPFS句柄，系统保存选择器被替代；协议/磁盘异常为明确受控注入，不声称系统picker、跨浏览器或真实NAS吞吐验收。元数据版本不能识别同时保留大小和纳秒mtime的改写。任务保持review，未自动提交、部署或归档。
 
