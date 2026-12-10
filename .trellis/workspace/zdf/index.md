@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 20
+- **Total Sessions**: 21
 - **Last Active**: 2026-12-10
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~769 | Active |
+| `journal-1.md` | ~800 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 21 | 2026-12-10 | 部署最新播放器版本到Instabox | - | `auto` |
 | 20 | 2026-12-10 | 本地视频播放器与FLV TS流式播放 | - | `auto` |
 | 19 | 2026-12-09 | Instabox部署b7864e8及schema10升级验收 | `b7864e8` | `auto` |
 | 18 | 2026-12-09 | 漫画视频图片个人合集 | - | `auto` |

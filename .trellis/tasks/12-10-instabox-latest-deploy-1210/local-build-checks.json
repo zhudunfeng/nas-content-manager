@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "matchingPriorBrowserAssets": 30,
+  "extraNonBrowserEvidenceAsset": [
+    "favicon.svg"
+  ],
+  "priorBrowserAssertions": 40,
+  "priorBrowserUnhandledErrors": 0,
+  "priorBrowserTargetNAS": false,
+  "goVet": true,
+  "goTestCompilationOnly": true,
+  "linuxAmd64Build": true,
+  "frontendStrictTypecheckAndBuild": true,
+  "newTemporaryUnitTestFiles": 0
+}

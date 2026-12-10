@@ -1,0 +1,31 @@
+{
+  "id": "instabox-latest-deploy-1210",
+  "name": "instabox-latest-deploy-1210",
+  "title": "部署最新视频播放器版本到 Instabox",
+  "description": "已将提交2ca7f22主应用部署到Instabox，公网/数据/配置验证通过，其他六容器保持原身份",
+  "status": "review",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-10",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "deploy/compose.instabox.yaml",
+    "docs/instabox-deployment.md",
+    "docs/verification.md",
+    ".trellis/spec/backend/runtime-contract.md"
+  ],
+  "notes": "已完成主应用增量发布；生产播放/吞吐不计为本轮验收；未自动提交或归档。",
+  "meta": {}
+}

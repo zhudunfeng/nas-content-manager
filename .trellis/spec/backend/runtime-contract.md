@@ -126,6 +126,8 @@ Health probes must match the actual service contract: the main app returns `{"st
 
 Back up live WAL databases through SQLite backup semantics. Validate migration first using a snapshot in a uniquely owned `--network none` container with no published ports. Preserve users/sessions/personal state, Compose environment, existing mounts and private connections. Keep immediately preceding production images and the pre-migration snapshot. Reusing production tool layers requires dependency-lock equality, recompiling all changed owned binaries/assets, and recording effective Dockerfiles plus base identities; this is an incremental release.
 
+For a main-only release, separately verify the unchanged helper/worker sources and their runtime locks, then use `docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 120 nas`. A changed frontend lock requires a fresh `npm ci` and complete frontend build; it does not require replacing unchanged system tools. Record frontend inputs independently from reused runtime dependencies. When both old and new applications use schema10 without a migration, an explicitly reviewed source/image rollback can preserve the current database; retain a consistent snapshot for recovery without automatically overwriting post-release business writes.
+
 ### 4. Validation & Error Matrix
 
 - Docker filesystem ENOSPC → leave production running while resolving build storage; data-disk free space is insufficient evidence.

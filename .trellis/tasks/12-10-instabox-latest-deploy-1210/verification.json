@@ -1,0 +1,328 @@
+{
+  "passed": true,
+  "revision": "2ca7f2204d0280573d30b049b89beb7a2c6db417",
+  "sourceDigest": "843760e40ec35a7283694624fd0040ec8a838a7b13e4bca3dff5cc615d5d5fff",
+  "binarySha256": "681059f5ec3c618a12c1b25b8f45e2a4b92cd3b8d3c9aae1ff32a97646bb983c",
+  "tag": "instabox-20261210-2ca7f22",
+  "imageId": "sha256:b111dd15838d4cf8902ae9b7cd24aad0e2aef64f4d32ca71ac74ac8945edfced",
+  "changedServices": [
+    "nas"
+  ],
+  "unchangedContainers": [
+    "nas-nas-collection-worker-1",
+    "nas-nas-engine-helper-1",
+    "nas-engine-6194ed049645-moviepilot",
+    "nas-engine-6194ed049645-jackett",
+    "nas-engine-6194ed049645-qbittorrent",
+    "nginx"
+  ],
+  "databaseBefore": {
+    "schema": 10,
+    "foreignKeyViolations": 0,
+    "albumTables": {
+      "media_album_items": 1,
+      "media_albums": 1
+    },
+    "quickCheck": "ok",
+    "counts": {
+      "acquisition_target_preferences": 6,
+      "attention_items": 14,
+      "backup_files": 0,
+      "backup_policy": 1,
+      "backup_request_keys": 0,
+      "backup_runs": 0,
+      "backup_store": 1,
+      "collection_candidates": 0,
+      "collection_external_actions": 0,
+      "collection_external_choices": 0,
+      "collection_external_connections": 1,
+      "collection_import_mappings": 0,
+      "collection_import_observations": 0,
+      "collection_previews": 49,
+      "collection_sources": 3,
+      "collection_subscriptions": 0,
+      "collection_task_events": 302,
+      "collection_tasks": 36,
+      "download_files": 3,
+      "download_operations": 17,
+      "downloads": 5,
+      "items": 60,
+      "jobs": 171,
+      "libraries": 2,
+      "library_grants": 0,
+      "media_album_items": 13,
+      "media_albums": 3,
+      "progress": 15,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "sessions": 5,
+      "user_items": 2,
+      "users": 2
+    },
+    "protectedDigests": {
+      "users": "45619b342337d6704d451e31802ddd73661168dcfd7f237f222f16c23f6a18de",
+      "sessions": "322c85519e744903871f9a66b3e5f51e32f9ac50bd2a843d6cb7e655d13c7547",
+      "user_items": "4f65aebe8866ec966ea251f09773677aed8f6636b883b61837646c076d00f9f1",
+      "progress": "a115c50825384bdc7be989797278838ad20894ecf0146a4b70a03af11defa601"
+    }
+  },
+  "databaseAfter": {
+    "schema": 10,
+    "foreignKeyViolations": 0,
+    "albumTables": {
+      "media_album_items": 1,
+      "media_albums": 1
+    },
+    "quickCheck": "ok",
+    "counts": {
+      "acquisition_target_preferences": 6,
+      "attention_items": 14,
+      "backup_files": 0,
+      "backup_policy": 1,
+      "backup_request_keys": 0,
+      "backup_runs": 0,
+      "backup_store": 1,
+      "collection_candidates": 0,
+      "collection_external_actions": 0,
+      "collection_external_choices": 0,
+      "collection_external_connections": 1,
+      "collection_import_mappings": 0,
+      "collection_import_observations": 0,
+      "collection_previews": 49,
+      "collection_sources": 3,
+      "collection_subscriptions": 0,
+      "collection_task_events": 302,
+      "collection_tasks": 36,
+      "download_files": 3,
+      "download_operations": 17,
+      "downloads": 5,
+      "items": 60,
+      "jobs": 171,
+      "libraries": 2,
+      "library_grants": 0,
+      "media_album_items": 13,
+      "media_albums": 3,
+      "progress": 15,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "sessions": 5,
+      "user_items": 2,
+      "users": 2
+    },
+    "protectedDigests": {
+      "users": "45619b342337d6704d451e31802ddd73661168dcfd7f237f222f16c23f6a18de",
+      "sessions": "322c85519e744903871f9a66b3e5f51e32f9ac50bd2a843d6cb7e655d13c7547",
+      "user_items": "4f65aebe8866ec966ea251f09773677aed8f6636b883b61837646c076d00f9f1",
+      "progress": "a115c50825384bdc7be989797278838ad20894ecf0146a4b70a03af11defa601"
+    }
+  },
+  "privateConfigurationPreserved": true,
+  "privateConfigurationFileCount": 60,
+  "operationStatesPreserved": true,
+  "mountsAndPortsPreserved": true,
+  "publicHealth": {
+    "status": "ok"
+  },
+  "setupRequired": false,
+  "publicAssets": [
+    {
+      "path": "/assets/_commonjsHelpers-Cpj98o6Y.js",
+      "bytes": 236,
+      "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c"
+    },
+    {
+      "path": "/assets/AccountSecurity-BEXHRMVD.css",
+      "bytes": 1564,
+      "sha256": "749a390a9708e9c2f274f8080cbb3e9df24e9af4bb22f424d0e3f5b792b429b4"
+    },
+    {
+      "path": "/assets/AccountSecurity-Bshi9u6H.js",
+      "bytes": 9768,
+      "sha256": "25d23414d224dc13742aa0c37d53802280faa21734089a0211a793438a9ca245"
+    },
+    {
+      "path": "/assets/AttentionCenter-B8zCKEeo.js",
+      "bytes": 5300,
+      "sha256": "c0ca4e6f1582c75052fa65fe27efbe614a37f3826e3a4d02d0cb656da5c14f13"
+    },
+    {
+      "path": "/assets/AutoImportCenter-CXAsgM_G.js",
+      "bytes": 12477,
+      "sha256": "a152471267f5ee9145a69a0474bed7a41158745bdc58662c90a4c39aabb314c7"
+    },
+    {
+      "path": "/assets/CapabilitySettings-CLcUDQwi.js",
+      "bytes": 11279,
+      "sha256": "185014808dcd8d3a146b5b7e3ca25c01daf760a2426eb677051daf04efa8db8b"
+    },
+    {
+      "path": "/assets/collection-BEtmEhqU.css",
+      "bytes": 10312,
+      "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+    },
+    {
+      "path": "/assets/CollectionCenter-ByLIMAIY.js",
+      "bytes": 204231,
+      "sha256": "c708b7e23fc29380dfd63b7cb686aea4c27682a8153e72195505fcd6d0f327b6"
+    },
+    {
+      "path": "/assets/CollectionCenter-CCJRnUGF.css",
+      "bytes": 8348,
+      "sha256": "5355b2304f6d528697c8745e5667bc46225d2830c3e26842bb37eced7ef3a3bd"
+    },
+    {
+      "path": "/assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-D9QigrdT.js",
+      "bytes": 3865,
+      "sha256": "13a25272918b804806e46ee03bc4472901c56d37e3cb18c399712f4ebbf4bda7"
+    },
+    {
+      "path": "/assets/DownloadCenter-CJRI61Ho.js",
+      "bytes": 47795,
+      "sha256": "df17f93fa14a070d4dc357db9f7d24cc4b2d8cb88441663183655a4bc59ac2f8"
+    },
+    {
+      "path": "/assets/engines-DCpJxKzO.js",
+      "bytes": 2958,
+      "sha256": "5af13b75750397fb1675d93f3c239de1e496999f1c43415cf5161ca27f3e4baa"
+    },
+    {
+      "path": "/assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-Er639CJ9.js",
+      "bytes": 17746,
+      "sha256": "0575d0814bb25852123602b86a507df0a2913b0a41baa2d790742ba791d6bca6"
+    },
+    {
+      "path": "/assets/FamilySharing-CM7dRD8L.css",
+      "bytes": 2142,
+      "sha256": "f88e0fe0e4b56a02c1d1cdbcc8662c937ba733e145de648e8dfdce66419d9617"
+    },
+    {
+      "path": "/assets/FamilySharing-miFOrKC4.js",
+      "bytes": 9191,
+      "sha256": "842a0cac331fd618cc518fa4c3f2e66f017350aefcefbbee3c9888281704f009"
+    },
+    {
+      "path": "/assets/index-Ck9bKvZt.css",
+      "bytes": 76619,
+      "sha256": "93ed77b5e4c7f664558433237b485be8ec7a7bd27f089eae69c822f432174961"
+    },
+    {
+      "path": "/assets/index-DZvhyeOk.js",
+      "bytes": 138752,
+      "sha256": "69bb0f9462ece7a356e731c047e37492619cbd1d0c6bd1ca56f7d6060a003730"
+    },
+    {
+      "path": "/assets/ItemAlbumPicker-CLoyE-Mx.js",
+      "bytes": 4879,
+      "sha256": "e0f0939827a3b03dd9f6191e2d6595733dbb64dd3f37bdc7ef8905d73dc0dc57"
+    },
+    {
+      "path": "/assets/ItemAlbumPicker-GT0GzKWt.css",
+      "bytes": 1236,
+      "sha256": "32d616e6ff453337416aa42c85b67d7171c486bd09c0f2d2ed85998f112c0cb9"
+    },
+    {
+      "path": "/assets/MediaAlbums-Bpwn0zAO.js",
+      "bytes": 18627,
+      "sha256": "a60bddc1a2015f9df033e44a97cd339a3a519050a54ad4481434526a7b0ad400"
+    },
+    {
+      "path": "/assets/MediaAlbums-CC7271ak.css",
+      "bytes": 6222,
+      "sha256": "66b3654b4c3470367047e3970192b2b29bce3b38ed6dd62b56874ba372328316"
+    },
+    {
+      "path": "/assets/mpegts-Ch31hpGy.js",
+      "bytes": 277238,
+      "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556"
+    },
+    {
+      "path": "/assets/ReaderDialog-DZUABz-J.css",
+      "bytes": 3827,
+      "sha256": "4521f25c07b7bfae84256c1728c6b4ab03310fd9d2a6746a48ca7fa48f16766a"
+    },
+    {
+      "path": "/assets/ReaderDialog-fgF5RUrL.js",
+      "bytes": 79363,
+      "sha256": "d7f017b90ac8062787b344704372ccc87930cb6e2e2284304148c75f3f7c399e"
+    },
+    {
+      "path": "/assets/RecycleBin-D-0znsr_.js",
+      "bytes": 7182,
+      "sha256": "50077e8f0d428846f16d6ae3c7b6ebc3c2c089867a0dea90a92439f26e83fdd6"
+    },
+    {
+      "path": "/assets/RecycleBin-DeQETwxs.css",
+      "bytes": 633,
+      "sha256": "9dba1e5776419eb431ebaed38cf29c8f78b1587405cfeb7c1cfcf623005c446f"
+    },
+    {
+      "path": "/assets/RecycleSettings-BfJFCTgK.css",
+      "bytes": 1080,
+      "sha256": "945ce57dd15142aaf2eab77da7bf6ac0050ed9caf46299fc31e6003f521b1415"
+    },
+    {
+      "path": "/assets/RecycleSettings-C64F6s9i.js",
+      "bytes": 4383,
+      "sha256": "c2a0fe76c0e4dca9b339d80837923fc1efc2e10bc218013137434cc5ab574912"
+    },
+    {
+      "path": "/assets/src-DN8bIy64.js",
+      "bytes": 355307,
+      "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37"
+    },
+    {
+      "path": "/favicon.svg",
+      "bytes": 239,
+      "sha256": "ed7e91f526683e4fabde0588e9c90a9930f3a6f7e1576154f9dc457102c6aa13"
+    },
+    {
+      "path": "/",
+      "bytes": 648,
+      "sha256": "2bbf801ad899ce1fb20e6611952698e8d87615efde927d7165a271f7b35b1444"
+    }
+  ],
+  "currentAssetGraph": [
+    "assets/AccountSecurity-BEXHRMVD.css",
+    "assets/AccountSecurity-Bshi9u6H.js",
+    "assets/AttentionCenter-B8zCKEeo.js",
+    "assets/AutoImportCenter-CXAsgM_G.js",
+    "assets/CapabilitySettings-CLcUDQwi.js",
+    "assets/CollectionCenter-ByLIMAIY.js",
+    "assets/CollectionCenter-CCJRnUGF.css",
+    "assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-D9QigrdT.js",
+    "assets/DownloadCenter-CJRI61Ho.js",
+    "assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-Er639CJ9.js",
+    "assets/FamilySharing-CM7dRD8L.css",
+    "assets/FamilySharing-miFOrKC4.js",
+    "assets/ItemAlbumPicker-CLoyE-Mx.js",
+    "assets/ItemAlbumPicker-GT0GzKWt.css",
+    "assets/MediaAlbums-Bpwn0zAO.js",
+    "assets/MediaAlbums-CC7271ak.css",
+    "assets/ReaderDialog-DZUABz-J.css",
+    "assets/ReaderDialog-fgF5RUrL.js",
+    "assets/RecycleBin-D-0znsr_.js",
+    "assets/RecycleBin-DeQETwxs.css",
+    "assets/RecycleSettings-BfJFCTgK.css",
+    "assets/RecycleSettings-C64F6s9i.js",
+    "assets/_commonjsHelpers-Cpj98o6Y.js",
+    "assets/collection-BEtmEhqU.css",
+    "assets/engines-DCpJxKzO.js",
+    "assets/index-Ck9bKvZt.css",
+    "assets/index-DZvhyeOk.js",
+    "assets/mpegts-Ch31hpGy.js",
+    "assets/src-DN8bIy64.js",
+    "index.html"
+  ],
+  "engines": {
+    "qbittorrent": {
+      "authenticated": true,
+      "version": "v5.2.4"
+    },
+    "jackett": {
+      "authenticatedDiscovery": true
+    }
+  },
+  "systemDiskFreeBytes": 1804464128,
+  "dataDiskFreeBytes": 12545679360,
+  "productionBrowserPlaybackVerified": false
+}

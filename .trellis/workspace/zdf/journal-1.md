@@ -767,3 +767,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 21: 部署最新播放器版本到Instabox
+
+**Date**: 2026-12-10
+**Task**: 部署最新播放器版本到Instabox
+**Branch**: `auto`
+
+### Summary
+
+已部署2ca7f22主应用镜像instabox-20261210-2ca7f22，其他六容器/60私有配置/账号会话及schema10保留。真实DB隔离候选、公网31文件、32来源校验及两宽度浏览器通过；生产播放与吞吐未验。证据与回退见.trellis/tasks/12-10-instabox-latest-deploy-1210/summary.md。未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

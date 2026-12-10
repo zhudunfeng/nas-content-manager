@@ -3,7 +3,7 @@ services:
   # 主应用通过 HTTPS 公网入口提供网页、API 与已授权的媒体。
   nas:
     # 本次部署单独标记镜像，便于核对构建身份。
-    image: nas-content-manager:instabox-20261209-b7864e8
+    image: nas-content-manager:instabox-20261210-2ca7f22
     volumes:
       # SQLite、缓存和私密业务状态全部落在指定宿主目录。
       - /data/home/software/nas/data:/data
