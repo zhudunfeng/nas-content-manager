@@ -23,7 +23,7 @@ func recycleSyncDirectory(file *os.File) error {
 
 var (
 	errRecycleUnsafe   = errors.New("路径不符合回收站安全要求，可能包含链接、挂载点或非受管文件")
-	errRecycleManaged  = errors.New("该内容由下载或采集引擎管理，不能从媒体库删除")
+	errRecycleManaged  = errors.New("该内容尚未完成发布或不在已确认的媒体清单中，暂不能移入回收站")
 	errRecycleOverlap  = errors.New("该内容与其他索引或媒体库重叠，无法单独删除")
 	errRecycleConflict = errors.New("原位置已被占用，请移开同名内容后重试")
 	errRecycleChanged  = errors.New("原文件已变化或不可访问，请重新扫描后重试")
@@ -99,16 +99,30 @@ func (a *App) recycleLocation(ctx context.Context, entry recycleEntry) (string, 
 			return "", nil, errRecycleUnsafe
 		}
 	}
+	publication, _ := gate.recyclePublication(source)
+	// 后续引擎状态变化不应阻断持有原身份凭据的恢复或永久清理。
+	published := publication != nil && (publication.ready || entry.ID > 0)
+	if published && entry.ID == 0 {
+		// 首次回收必须通过实际文件门禁；恢复和清理使用原回收凭据校验实体身份。
+		var gateErr error
+		published, gateErr = gate.allow(source, entry.directory)
+		if gateErr != nil {
+			return "", nil, gateErr
+		}
+	}
 	for _, root := range []string{a.config.DataDir, a.config.BackupDir} {
 		if root != "" && (recycleWithin(gate.mounts, root, source) || recycleWithin(gate.mounts, source, root)) {
 			return "", nil, errRecycleUnsafe
 		}
 	}
-	if _, alias := gate.resolveAlias(parent); alias && !uploaded {
+	if _, alias := gate.resolveAlias(parent); alias && !uploaded && !published {
 		return "", nil, errRecycleManaged
 	}
 	for _, root := range gate.roots {
 		if uploaded && within(filepath.Join(root, "complete"), source) && a.uploadReadPath(ctx, source) {
+			continue
+		}
+		if published && recycleWithin(gate.mounts, root, source) && recycleWithin(gate.mounts, root, publication.root) && recycleWithin(gate.mounts, publication.root, root) {
 			continue
 		}
 		if recycleWithin(gate.mounts, root, source) || recycleWithin(gate.mounts, source, root) {

@@ -13,6 +13,7 @@ import time
 import traceback
 from typing import Any
 from urllib.parse import quote
+from uuid import uuid4
 
 from verify import Client, generate_password, make_png
 from verify_account import AccountHarness
@@ -150,6 +151,138 @@ def verify_api(harness: AccountHarness, assertions: list[str]) -> None:
     code, _, snapshot = admin.request('/api/backup')
     check(assertions, code == 200 and snapshot.startswith(b'SQLite format 3\x00'), 'schema12数据库可通过实际快照检查并下载')
     (harness.root.parent / 'verified-backup.db').write_bytes(snapshot)
+
+
+def managed_fixture(harness: AccountHarness, label: str, engine: str, kind: str, count: int, ready: bool = True) -> dict[str, Any]:
+    """在本次授权隔离根生成真实媒体，先扫描，再保存明确的受管发布夹具。"""
+    task_id: str = str(uuid4())
+    root: Path = harness.root / 'media' / label
+    library_path: Path = root / 'complete' / kind if engine == 'download' else root / 'complete'
+    final: Path = library_path / task_id
+    paths: list[str] = ['chapter/1.png', 'chapter/2.png', 'other/1.png'] if kind == 'comic' else ['book.txt', 'sibling.txt'][:count]
+    flat_comic: bool = label == 'managed-collection-flat-comic'
+    if flat_comic:
+        paths = ['1.png', '2.png']
+    for index, relative in enumerate(paths):
+        target: Path = final / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if kind == 'comic':
+            make_png(target, index + 21, 24, 24)
+        else:
+            target.write_bytes(('隔离受管媒体 ' + label + ' ' + relative + '\n第二段。').encode('utf-8'))
+    unknown: Path | None = final / 'unknown.txt' if label == 'managed-collection-multi' else None
+    if unknown is not None:
+        unknown.write_bytes(b'not-in-publication-manifest')
+    library: int = add_library(harness, label, kind, library_path)
+    items: dict[str, Any] = {item['relativePath']: item for item in request(harness.client, '/api/items?libraryId=' + str(library))['items']}
+    source: Path = final if flat_comic else final / ('chapter' if kind == 'comic' else paths[0])
+    item: dict[str, Any] = items[source.relative_to(library_path).as_posix()]
+    sibling: Path | None = final / ('other' if kind == 'comic' else paths[1]) if len(paths) > 1 and not flat_comic else None
+    sibling_id: int | None = int(items[sibling.relative_to(library_path).as_posix()]['id']) if sibling else None
+    manifest: list[dict[str, Any]] = [{'path': relative, 'size': (final / relative).stat().st_size, 'modTime': (final / relative).stat().st_mtime_ns, 'sha256': ''} for relative in paths]
+    original: bytes = (source / '1.png').read_bytes() if kind == 'comic' else source.read_bytes()
+    return {'id': task_id, 'label': label, 'engine': engine, 'kind': kind, 'root': root, 'final': final, 'library': library, 'libraryPath': library_path, 'source': source, 'itemId': int(item['id']), 'siblingId': sibling_id, 'manifest': manifest, 'original': original, 'ready': ready, 'unknown': unknown, 'unknownId': int(items[unknown.relative_to(library_path).as_posix()]['id']) if unknown else None}
+
+
+def assert_managed_read(harness: AccountHarness, fixture: dict[str, Any], assertions: list[str], label: str) -> None:
+    """通过原媒体读取端点核对精确字节，不以文件存在代替实际读取成功。"""
+    suffix: str = '/pages/0' if fixture['kind'] == 'comic' else '/file'
+    code, _, body = harness.client.request('/api/items/' + str(fixture['itemId']) + suffix)
+    check(assertions, code == 200 and body == fixture['original'], fixture['label'] + '：' + label)
+
+
+def wait_managed_publication(harness: AccountHarness, fixture: dict[str, Any], assertions: list[str], label: str) -> None:
+    """等待实际后台重新核对发布和入库状态，并核对同批未回收内容仍可读取。"""
+    deadline: float = time.monotonic() + 12
+    actual: tuple[Any, ...] | None = None
+    while time.monotonic() < deadline:
+        table: str = 'downloads' if fixture['engine'] == 'download' else 'collection_tasks'
+        with closing(harness.database()) as database:
+            actual = database.execute('SELECT ready,import_state FROM ' + table + ' WHERE id=?', (fixture['id'],)).fetchone()
+        if actual == (1, 'imported'):
+            if fixture['engine'] == 'download':
+                break
+            with closing(harness.database()) as database:
+                message: tuple[Any, ...] | None = database.execute('SELECT message FROM collection_tasks WHERE id=?', (fixture['id'],)).fetchone()
+            if message is not None and message[0] != '等待隔离后台复核':
+                break
+        time.sleep(0.1)
+    check(assertions, actual == (1, 'imported') and (fixture['engine'] == 'download' or message is not None and message[0] != '等待隔离后台复核'), fixture['label'] + '：' + label)
+    if fixture['siblingId'] is not None:
+        suffix: str = '/pages/0' if fixture['kind'] == 'comic' else '/file'
+        code, _, body = harness.client.request('/api/items/' + str(fixture['siblingId']) + suffix)
+        check(assertions, code == 200 and len(body) > 0, fixture['label'] + '：同批未回收媒体继续可读')
+
+
+def verify_managed_api(harness: AccountHarness, assertions: list[str]) -> None:
+    """验证已发布下载、采集、目录漫画的回收恢复及永久清理，不连接任何真实引擎。"""
+    fixtures: list[dict[str, Any]] = [
+        managed_fixture(harness, 'managed-collection-single', 'collection', 'novel', 1),
+        managed_fixture(harness, 'managed-collection-multi', 'collection', 'novel', 2),
+        managed_fixture(harness, 'managed-collection-comic', 'collection', 'comic', 3),
+        managed_fixture(harness, 'managed-collection-flat-comic', 'collection', 'comic', 2),
+        managed_fixture(harness, 'managed-download-single', 'download', 'novel', 1),
+        managed_fixture(harness, 'managed-download-multi', 'download', 'novel', 2),
+        managed_fixture(harness, 'managed-unpublished', 'collection', 'novel', 1, False),
+    ]
+    harness.stop()
+    with closing(harness.database()) as database:
+        for fixture in fixtures:
+            if fixture['engine'] == 'collection':
+                database.execute("INSERT INTO collection_tasks(id,request_id,source_id,kind,title,content_type,state,import_state,created_at,updated_at,plan,fingerprint,local_root,final_path,ready,library_id,files) VALUES(?,?,?,'local',?,? ,?,'imported','','','{}',?,?,?,?,?,?)", (fixture['id'], str(uuid4()), 'isolated-managed-recycle', fixture['label'], fixture['kind'], 'completed' if fixture['ready'] else 'reconciliation_required', fixture['id'], str(fixture['root']), str(fixture['final']), int(fixture['ready']), fixture['library'], json.dumps(fixture['manifest'])))
+            else:
+                database.execute("INSERT INTO downloads(id,request_id,name,content_type,target_library_id,state,import_state,manifest_version,selection_locked,ready,archived,created_at,updated_at,local_root,staging_path,final_path) VALUES(?,?,?,'novel',?,'completed','imported',1,1,1,1,'','',?,?,?)", (fixture['id'], str(uuid4()), fixture['label'], fixture['library'], str(fixture['root']), str(fixture['root'] / 'staging' / fixture['id']), str(fixture['final'])))
+                for index, file in enumerate(fixture['manifest']):
+                    database.execute('INSERT INTO download_files(download_id,version,file_index,relative_path,size_bytes,selected,progress,mod_time) VALUES(?,1,?,?,?,1,1,?)', (fixture['id'], index, file['path'], file['size'], file['modTime']))
+        database.commit()
+    harness.start()
+    unpublished: dict[str, Any] = fixtures[-1]
+    request(harness.client, '/api/items/' + str(unpublished['itemId']), 'DELETE', expected=409)
+    check(assertions, unpublished['source'].read_bytes() == unpublished['original'], '未完成发布的受管媒体保持409且源字节不变')
+    unknown_fixture: dict[str, Any] = fixtures[1]
+    request(harness.client, '/api/items/' + str(unknown_fixture['unknownId']), 'DELETE', expected=409)
+    check(assertions, unknown_fixture['unknown'].read_bytes() == b'not-in-publication-manifest', '已发布目录中的非清单内容保持409且文件不变')
+    for fixture in fixtures[:-1]:
+        assert_managed_read(harness, fixture, assertions, '历史发布记录通过原读取门禁')
+        item_route: str = '/api/items/' + str(fixture['itemId'])
+        request(harness.client, item_route, 'DELETE')
+        check(assertions, not fixture['source'].exists(), fixture['label'] + '：实际实体成功移入同卷回收站')
+        request(harness.client, item_route, expected=404)
+        entry: dict[str, Any] = request(harness.client, '/api/recycle-bin')['entries'][0]
+        request(harness.client, '/api/libraries/' + str(fixture['library']) + '/scan', 'POST', {}, 202)
+        wait_jobs(harness)
+        visible: list[dict[str, Any]] = request(harness.client, '/api/items?libraryId=' + str(fixture['library']))['items']
+        check(assertions, all(item['id'] != fixture['itemId'] for item in visible), fixture['label'] + '：重扫不会复活已回收条目')
+        harness.stop()
+        if fixture['engine'] == 'collection':
+            with closing(harness.database()) as database:
+                database.execute("UPDATE collection_tasks SET state='importing',import_state='queued',message='等待隔离后台复核' WHERE id=?", (fixture['id'],))
+                database.commit()
+        harness.start()
+        wait_managed_publication(harness, fixture, assertions, '重启后后台保留整批发布和入库状态')
+        request(harness.client, '/api/recycle-bin/' + str(entry['id']) + '/restore', 'POST', {})
+        restored: dict[str, Any] = request(harness.client, item_route)['item']
+        check(assertions, restored['id'] == fixture['itemId'], fixture['label'] + '：恢复保留原内容编号')
+        assert_managed_read(harness, fixture, assertions, '恢复后原端点返回原始字节')
+        request(harness.client, item_route, 'DELETE')
+        cleared: dict[str, Any] = request(harness.client, '/api/recycle-bin/clear', 'POST', {'confirm': True})
+        check(assertions, cleared == {'removed': 1, 'failed': 0}, fixture['label'] + '：永久清理成功且保留其他任务媒体')
+        # 重建原路径仅模拟外部引擎重建，不应撤销服务器保存的主动删除处置记录。
+        replacement: Path = fixture['source'] / '1.png' if fixture['kind'] == 'comic' else fixture['source']
+        replacement.parent.mkdir(parents=True, exist_ok=True)
+        replacement.write_bytes(fixture['original'])
+        request(harness.client, '/api/libraries/' + str(fixture['library']) + '/scan', 'POST', {}, 202)
+        wait_jobs(harness)
+        visible = request(harness.client, '/api/items?libraryId=' + str(fixture['library']))['items']
+        source_relative: str = fixture['source'].relative_to(fixture['libraryPath']).as_posix()
+        check(assertions, all(item['relativePath'] != source_relative for item in visible), fixture['label'] + '：同名重建不会重新导入已永久删除的媒体')
+        harness.stop()
+        if fixture['engine'] == 'collection':
+            with closing(harness.database()) as database:
+                database.execute("UPDATE collection_tasks SET state='importing',import_state='queued',message='等待隔离后台复核' WHERE id=?", (fixture['id'],))
+                database.commit()
+        harness.start()
+        wait_managed_publication(harness, fixture, assertions, '永久清理和重启后发布处置记录仍有效')
 
 
 def verify_browser(harness: AccountHarness, assertions: list[str], password: str, executable: Path, root: Path) -> None:
@@ -311,6 +444,7 @@ def main() -> None:
         harness.start()
         request(harness.client, '/api/setup', 'POST', {'username': 'recycle-admin', 'password': password}, 201)
         verify_api(harness, assertions)
+        verify_managed_api(harness, assertions)
         if args.browser:
             verify_browser(harness, assertions, password, args.browser.resolve(), root)
         passed = True
@@ -322,7 +456,7 @@ def main() -> None:
             raise
         finally:
             write_json(root / 'assertions.json', assertions)
-            write_json(root / 'result.json', {'passed': passed and not cleanup_failed, 'assertions': len(assertions), 'artifact': file_identity(binary), 'targetNAS': False, 'browser': bool(args.browser), 'cleanupFailed': cleanup_failed, 'limits': ['真实Windows隔离实例，不代表NAS/Linux实机或跨挂载验收', '进程回收不是优雅停服证据；重启场景由独立夹具状态触发']})
+            write_json(root / 'result.json', {'passed': passed and not cleanup_failed, 'assertions': len(assertions), 'artifact': file_identity(binary), 'targetNAS': False, 'browser': bool(args.browser), 'cleanupFailed': cleanup_failed, 'limits': ['真实Windows隔离实例，不代表NAS/Linux实机或跨挂载验收', '进程回收不是优雅停服证据；重启场景由独立夹具状态触发', '受管下载使用归档历史账本，不连接真实qB引擎；采集使用隔离发布产物，不连接远程执行端']})
     print('回收站验证通过：' + str(len(assertions)) + '项，证据：' + str(root), flush=True)
 
 

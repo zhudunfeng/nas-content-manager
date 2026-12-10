@@ -129,6 +129,8 @@ Back up live WAL databases through SQLite backup semantics. Validate migration f
 
 For a main-only release, separately verify the unchanged helper/worker sources and their runtime locks, then use `docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 120 nas`. A changed frontend lock requires a fresh `npm ci` and complete frontend build; it does not require replacing unchanged system tools. Record frontend inputs independently from reused runtime dependencies. When both old and new applications use schema10 without a migration, an explicitly reviewed source/image rollback can preserve the current database; retain a consistent snapshot for recovery without automatically overwriting post-release business writes.
 
+Source-level plugin permissions and frozen page budgets span the application and collection worker even when the protocol version is unchanged. Deploy both from the same frozen source and verify their actual executable digests. Updating the frontend alone cannot activate the new transport policy. Optional upload support keeps its explicit dedicated-root enable contract during a general upgrade; do not silently make existing read-only media writable.
+
 ### 4. Validation & Error Matrix
 
 - Docker filesystem ENOSPC → leave production running while resolving build storage; data-disk free space is insufficient evidence.
@@ -144,7 +146,11 @@ Good: test schema8→9 on an isolated current snapshot, then verify original pro
 
 Record actual image IDs/revisions, database quick_check/head, account/session/personal-state digests and business counts, unchanged external component container IDs, helper/worker readiness, public health and byte-identical deployed JS/CSS. Existing source-origin verification remains required. Do not inflate prior browser checks into new production interaction coverage.
 
+A transport smoke test may run the frozen collection package in an isolated short-lived container on the existing collection network, without production data or credentials. A read-only request to `http://nas:8090/healthz` can prove Docker DNS, private custom-port admission, default denial and independent proxy authentication. This does not prove a user's NAS media endpoint or a live upstream search/download. Remove generated test sources after compiling the probe, remove its owned container, and keep the probe digest and bounded result as separate evidence from deployed-worker capabilities.
+
 When reusing a runtime image, copying a new `web/dist` directory merges it with old hashed assets. Count current frontend coverage by traversing references from the current `index.html` and its imported modules; do not treat every matching basename in the merged directory as part of the active build. Keep the effective Dockerfile and distinguish extra retained bytes from the current entry's dependency graph. Check disk space again after builds: BuildKit may reclaim intermediate cache automatically; an empty explicit cleanup plan means no cleanup command ran, not evidence of an explicit successful prune.
+
+Alternatively, a reviewed incremental Dockerfile may remove only `/app/web/dist` inside the new image before copying the exact frozen asset set. This leaves the old image and rollback assets intact. Verify every new HTML, JS, CSS, worker and icon file through both the running container and the public endpoint. Post-release documentation synchronization is recorded separately and must not rewrite the frozen source manifest or imply a binary rebuild.
 
 ### 7. Wrong vs Correct
 

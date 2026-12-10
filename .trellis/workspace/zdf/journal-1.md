@@ -993,3 +993,65 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 27: Instabox部署17f6084：schema12与插件私网授权
+
+**Date**: 2026-12-10
+**Task**: Instabox部署17f6084：schema12与插件私网授权
+**Branch**: `auto`
+
+### Summary
+
+已从冻结434文件构建并更新三个自有服务；生产副本先验schema10到12，账号会话媒体任务及80私有配置保留；40公网资产、32来源边界、两尺寸Edge、Docker私网策略6组通过。完整证据/回退与边界见.trellis/tasks/12-10-instabox-latest-deploy-1210-r2/summary.md；连接仅使用ssh instabox。上传默认关闭，未下载或重试生产任务，未自动提交归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 28: 修复已发布下载采集媒体回收
+
+**Date**: 2026-12-10
+**Task**: 修复已发布下载采集媒体回收
+**Branch**: `auto`
+
+### Summary
+
+已发布媒体精确放行，回收处置事实同事务持久化并保留兄弟文件发布。最终回收106项及核心/账号/家庭/备份通过，采集下载另验69项；独立审查修复全移除目录授权和空投影。证据 .trellis/tasks/12-10-managed-media-recycle/acceptance.md、summary.md、verification.json。规则已回写spec，任务review，未提交、归档或部署。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

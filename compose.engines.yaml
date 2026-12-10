@@ -2,9 +2,9 @@
 services:
   # 主应用不持有Docker socket，只读已发布连接与完成区。
   nas:
-    # 预接好固定路径，网页无法给运行容器追加挂载。
+    # 预接好固定路径；下载默认只读，回收成品时显式设置 DOWNLOAD_ACCESS_MODE=rw。
     volumes:
-      - ${ENGINE_HOST_ROOT:?请设置Docker宿主专用根}/downloads:/downloads:ro
+      - ${ENGINE_HOST_ROOT:?请设置Docker宿主专用根}/downloads:/downloads:${DOWNLOAD_ACCESS_MODE:-ro}
       # 组件独立资源根只读；只有library子树允许登记。
       - ${ENGINE_HOST_ROOT:?请设置Docker宿主专用根}/collection-media:/collection-media:ro
       - ${ENGINE_HOST_ROOT:?请设置Docker宿主专用根}/connections:/run/nas-engines:ro

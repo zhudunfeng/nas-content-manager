@@ -57,6 +57,9 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 		p.sourceTitle = collectionAcquiredTitle(kind, contentType, title)
 		p.titleType = contentType
 		for _, file := range files {
+			if file.Removed {
+				continue
+			}
 			if _, e := collectionRelative(file.Path); e != nil || file.Path == "" {
 				return fmt.Errorf("收集发布文件路径异常")
 			}
@@ -66,7 +69,10 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 				p.dirs[downloadPathKey(dir)] = true
 			}
 		}
-		p.dirs[downloadPathKey(".")] = true
+		// 全部产物已回收时不再授权成品根，避免同名重建目录沿用旧发布权限。
+		if len(p.files) > 0 {
+			p.dirs[downloadPathKey(".")] = true
+		}
 		roots[root] = true
 		gate.tasks[p.id] = p
 		gate.finals[downloadPathKey(final)] = p
@@ -108,6 +114,9 @@ func (a *App) syncCollectionTitles(ctx context.Context, task collectionTaskRecor
 	targets := collectionImportTargets(task, library)
 	versions := map[string]int64{}
 	for _, file := range task.Files {
+		if file.Removed {
+			continue
+		}
 		if task.ContentType == "comic" && !isImage(file.Path) || task.ContentType == "video" && !matchesType("video", file.Path) {
 			continue
 		}
@@ -226,6 +235,9 @@ func (a *App) ensureCollectionLibrary(ctx context.Context, t *collectionTaskReco
 func collectionImportTargets(t collectionTaskRecord, library Library) map[string]int64 {
 	targets := map[string]int64{}
 	for _, file := range t.Files {
+		if file.Removed {
+			continue
+		}
 		absolute := filepath.Join(t.FinalPath, filepath.FromSlash(file.Path))
 		relative, err := filepath.Rel(library.Path, absolute)
 		if err != nil || !within(library.Path, absolute) {
@@ -285,6 +297,9 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 	targets := collectionImportTargets(t, library)
 	versions := map[string]int64{}
 	for _, file := range t.Files {
+		if file.Removed {
+			continue
+		}
 		absolute := filepath.Join(t.FinalPath, filepath.FromSlash(file.Path))
 		rel, e := filepath.Rel(library.Path, absolute)
 		if e != nil {
@@ -311,7 +326,17 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		return
 	}
 	if len(targets) == 0 {
-		_ = a.collectionSetState(ctx, &t, "importing", "failed", "该任务没有可扫描的目标媒体条目，文件已保留")
+		// 只有完整清单均有管理员处置事实时，空投影才代表有效的已入库状态。
+		allRemoved := len(t.Files) > 0
+		for _, file := range t.Files {
+			allRemoved = allRemoved && file.Removed
+		}
+		if allRemoved {
+			t.ItemIDs = []int64{}
+			_ = a.collectionSetState(ctx, &t, "completed", "imported", "已发布内容已由管理员移入回收站或永久清理")
+		} else {
+			_ = a.collectionSetState(ctx, &t, "importing", "failed", "该任务没有可扫描的目标媒体条目，文件已保留")
+		}
 		return
 	}
 	var plan collectionPlan

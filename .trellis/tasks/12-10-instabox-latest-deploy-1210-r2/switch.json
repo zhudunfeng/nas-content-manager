@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "tag": "instabox-20261210-17f6084",
+  "changedServices": [
+    "nas",
+    "nas-engine-helper",
+    "nas-collection-worker"
+  ],
+  "finishedAtUnix": 1796888578.7322798
+}

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "configurationTables": [
+    "collection_sources",
+    "collection_external_connections",
+    "collection_subscriptions",
+    "acquisition_target_preferences",
+    "collection_import_mappings",
+    "media_albums",
+    "media_album_items"
+  ],
+  "configurationRowDigestsPreserved": true,
+  "digests": {
+    "collection_sources": "9462ac175e61dbeb54f8f74bff9657ecd070663e645a587c3a595b8fd46dae3e",
+    "collection_external_connections": "fc6e2b182ded084b3764d1cd11eee361feca14f2425e1daf5df4e5d0967b1248",
+    "collection_subscriptions": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "acquisition_target_preferences": "c4902fb9c36c0af4613e8b4afdecaeb1468d80f472eb62805fcff127b58cc335",
+    "collection_import_mappings": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "media_albums": "b6d36a5a80e80af13ea364f7919aa4a38c214145b7965428970de7cb1f5db5ca",
+    "media_album_items": "9cf8e89d26a02f00a9bef3ad7b826010abfadf83d202561c46751b2d5b296bf8"
+  },
+  "startupLogMarkers": {
+    "nas-nas-1": {
+      "errorMarkers": 0,
+      "warningMarkers": 12,
+      "warningMessageGroups": {
+        "已拒绝跨站修改请求": 12
+      }
+    },
+    "nas-nas-engine-helper-1": {
+      "errorMarkers": 0,
+      "warningMarkers": 0,
+      "warningMessageGroups": {}
+    },
+    "nas-nas-collection-worker-1": {
+      "errorMarkers": 0,
+      "warningMarkers": 0,
+      "warningMessageGroups": {}
+    }
+  },
+  "rawLogsRemainPrivate": true
+}

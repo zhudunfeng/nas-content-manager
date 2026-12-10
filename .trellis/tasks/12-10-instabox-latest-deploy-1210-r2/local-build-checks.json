@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "revision": "17f608419a4d9684c4c92fc1e3fa37e553cf4f8f",
+  "sourceDigest": "7cd39313a03b519a79e4ce66a1d1dc491ad8afb7fb0bc9c30debb9a26a25bc64",
+  "buildTarget": "linux/amd64",
+  "goVersion": "go version go1.27.4 windows/amd64",
+  "checks": {
+    "goVet": true,
+    "goTestCompilation": true,
+    "vueTypecheck": true,
+    "viteBuild": true
+  },
+  "programs": {
+    "nas": {
+      "sha256": "4f0af2996570bd5c44b3ec034c6a3f40125b87100d0b9d76e2a27079eeae090c",
+      "bytes": 17162400
+    },
+    "nas-engine-helper": {
+      "sha256": "1957474993e9e9bf78729c47341a509505bbddcbf9848e3e8d4cf5d607daaffa",
+      "bytes": 12038304
+    },
+    "nas-collection-worker": {
+      "sha256": "a89887d4f9de65dc7cbadb445b861e4c549abc1582dbad60418ea5e01bb8be26",
+      "bytes": 8548512
+    }
+  },
+  "frontendAssets": 40,
+  "retainedGoUnitSuiteEmpty": true,
+  "temporaryNetworkProbeSourcesRemoved": true,
+  "productionFeatureBrowserTestsReexecuted": false,
+  "previousLocalFeatureEvidence": [
+    ".trellis/tasks/12-10-video-series/acceptance.md",
+    ".trellis/tasks/12-10-local-media-upload/summary.md",
+    ".trellis/tasks/12-10-jmcomic-page-budget/summary.md"
+  ]
+}

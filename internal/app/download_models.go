@@ -67,6 +67,7 @@ type DownloadFile struct {
 	Selected  bool    `json:"selected"`  // 用户已确认的选择。
 	Progress  float64 `json:"progress"`  // 0–1 的完成比例。
 	ModTime   int64   `json:"-"`         // 发布核验时的纳秒修改时间。
+	Removed   bool    `json:"-"`         // 管理员已回收或永久移除，仍保留原始引擎选集。
 }
 
 // downloadRecord 保存不对浏览器暴露的任务所有权与恢复字段。

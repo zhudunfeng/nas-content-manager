@@ -401,12 +401,14 @@ func (a *App) runCollectionBT(ctx context.Context, t collectionTaskRecord) {
 	}
 	t.Bytes = d.DownloadedBytes
 	t.JobID = d.ScanJobID
+	allRemoved := false
 	if d.ImportState == "imported" && d.LibraryID != nil {
 		files, e := a.readDownloadFiles(ctx, d)
 		if e == nil && d.Ready && a.downloads.verifyPublished(d, files) == nil {
 			targets := downloadImportTargets(d, files)
+			allRemoved = len(targets) == 0 && downloadHasRemovedFiles(files)
 			ids, covered, _ := a.collectionCovered(ctx, *d.LibraryID, targets)
-			if covered {
+			if covered || allRemoved {
 				t.ItemIDs = ids
 				state = "completed"
 				message = "BT 获取与媒体入库均已确认"
@@ -416,7 +418,7 @@ func (a *App) runCollectionBT(ctx context.Context, t collectionTaskRecord) {
 			}
 		}
 	}
-	if d.ImportState == "imported" && len(t.ItemIDs) == 0 {
+	if d.ImportState == "imported" && len(t.ItemIDs) == 0 && !allRemoved {
 		state = "importing"
 		importState = "failed"
 		message = "BT 原入库覆盖或发布版本已失效，请在下载中心检查并重试入库"

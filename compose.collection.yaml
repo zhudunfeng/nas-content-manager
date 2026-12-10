@@ -3,8 +3,8 @@ services:
   # 媒体服务仍不持有 Docker socket，所有获取写入交给独立执行端。
   nas:
     volumes:
-      # 读取完成产物，staging/状态仍由发布门禁阻止访问。
-      - collection_data:/collection:ro
+      # 默认只读；回收已发布媒体时显式设置 COLLECTION_ACCESS_MODE=rw，暂存仍受门禁保护。
+      - collection_data:/collection:${COLLECTION_ACCESS_MODE:-ro}
       # 只读令牌目录，令牌由执行端创建。
       - collection_secrets:/run/nas-collection:ro
     environment:

@@ -85,8 +85,10 @@ Records every AI session for cross-session tracking under `.trellis/workspace/<d
 - `index.md` — personal index (total sessions, last active).
 
 ```bash
-python3 ./.trellis/scripts/add_session.py --title "Title" --commit "hash" --summary "Summary"
+python3 ./.trellis/scripts/add_session.py --title "Title" --commit "hash" --summary "Summary" --no-commit
 ```
+
+Session recording must use `--no-commit` unless the user explicitly requested a Git commit. The script otherwise auto-commits workspace and task records by default; recording progress does not authorize that commit.
 
 ### Context Script
 

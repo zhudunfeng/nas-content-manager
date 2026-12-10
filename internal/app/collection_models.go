@@ -101,10 +101,11 @@ type CollectionCandidate struct {
 
 // CollectionFile 保存输出版本，不保留完整媒体内容。
 type CollectionFile struct {
-	Path    string `json:"path"`    // 相对任务目录路径。
-	Size    int64  `json:"size"`    // 64 位长度。
-	ModTime int64  `json:"modTime"` // 纳秒修改时间。
-	SHA256  string `json:"sha256"`  // 执行端提供的可选摘要。
+	Path    string `json:"path"`              // 相对任务目录路径。
+	Size    int64  `json:"size"`              // 64 位长度。
+	ModTime int64  `json:"modTime"`           // 纳秒修改时间。
+	SHA256  string `json:"sha256"`            // 执行端提供的可选摘要。
+	Removed bool   `json:"removed,omitempty"` // 管理员已回收或永久移除，保留原始发布版本供恢复核对。
 }
 
 // CollectionFormat 是网页预览的安全输出格式。

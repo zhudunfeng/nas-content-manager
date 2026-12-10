@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "publicLoginPage": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "loginFormVisible": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "loginFormVisible": true,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "nativeSameOriginEmptySetup": {
+    "status": 400,
+    "parameterError": "用户名需为 2–40 字",
+    "setupRequired": false,
+    "user": null
+  },
+  "pageErrors": [],
+  "failedRequestTypes": [],
+  "credentialsUsed": false,
+  "productionPlaybackVerified": false
+}

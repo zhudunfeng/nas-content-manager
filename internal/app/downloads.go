@@ -216,7 +216,7 @@ func (a *App) getDownload(w http.ResponseWriter, r *http.Request) {
 
 // readDownloadFiles 在关闭 rows 后返回版本清单，避免单 SQLite 连接嵌套查询。
 func (a *App) readDownloadFiles(ctx context.Context, d downloadRecord) ([]DownloadFile, error) {
-	rows, err := a.db.QueryContext(ctx, "SELECT file_index,relative_path,size_bytes,selected,progress,mod_time FROM download_files WHERE download_id=? AND version=? ORDER BY file_index", d.ID, d.ManifestVersion)
+	rows, err := a.db.QueryContext(ctx, "SELECT f.file_index,f.relative_path,f.size_bytes,f.selected,f.progress,f.mod_time,"+removedDownloadFile("f")+" FROM download_files f WHERE f.download_id=? AND f.version=? ORDER BY f.file_index", d.ID, d.ManifestVersion)
 	if err != nil {
 		return nil, err
 	}
@@ -224,12 +224,17 @@ func (a *App) readDownloadFiles(ctx context.Context, d downloadRecord) ([]Downlo
 	files := []DownloadFile{}
 	for rows.Next() {
 		var file DownloadFile
-		if err = rows.Scan(&file.Index, &file.Path, &file.SizeBytes, &file.Selected, &file.Progress, &file.ModTime); err != nil {
+		if err = rows.Scan(&file.Index, &file.Path, &file.SizeBytes, &file.Selected, &file.Progress, &file.ModTime, &file.Removed); err != nil {
 			return nil, err
 		}
 		files = append(files, file)
 	}
 	return files, rows.Err()
+}
+
+// removedDownloadFile 仅匹配服务器登记的完整任务、清单版本和文件编号，原选集保持不变。
+func removedDownloadFile(alias string) string {
+	return "EXISTS(SELECT 1 FROM download_operations r_media WHERE r_media.download_id=" + alias + ".download_id AND r_media.kind='media_remove' AND r_media.status='completed' AND r_media.request_id='media-remove:'||" + alias + ".download_id||':'||" + alias + ".version||':'||" + alias + ".file_index)"
 }
 
 // downloadFiles 从本地清单分页，不为每个弹窗增加引擎轮询。

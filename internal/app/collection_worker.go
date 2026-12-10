@@ -167,6 +167,21 @@ func (a *App) collectionValidateFiles(root string, relativeDir string, files []C
 
 // collectionValidateTaskFiles 在发布、入库和历史复核时沿用漫画任务接受的页面预算。
 func (a *App) collectionValidateTaskFiles(task collectionTaskRecord, root string, relativeDir string, files []CollectionFile, contentType string) (int64, error) {
+	// 发布后的管理员回收记录只影响成品复核，不能被未发布执行端清单用于绕过检查。
+	a.recycleMu.RLock()
+	defer a.recycleMu.RUnlock()
+	if task.Ready {
+		active := make([]CollectionFile, 0, len(files))
+		for _, file := range files {
+			if !file.Removed {
+				active = append(active, file)
+			}
+		}
+		if len(active) == 0 && len(files) > 0 {
+			return 0, nil
+		}
+		files = active
+	}
 	if task.Kind != "jmcomic" {
 		return a.collectionValidateFiles(root, relativeDir, files, contentType)
 	}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "network": "nas_collection_bridge",
+  "testBinarySHA256": "7958a02a0d1cc727771fb4982ba3e7931918a4ea95c6026a931c8b703c554abe",
+  "testGroups": 6,
+  "realDockerDNS": true,
+  "realPrivateCustomPortHealthRequest": true,
+  "productionWrites": false,
+  "temporaryContainerRemoved": true,
+  "liveUpstreamOrNASMediaTarget": false
+}

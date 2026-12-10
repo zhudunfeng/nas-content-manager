@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to physical content removal, recycle settings, schema9, scan/media gates, and filesystem cleanup. Administrators move indexed ordinary media into a same-volume reserved directory. Download/collection engine ownership remains protected. Removing a library still removes only its index.
+Applies to physical content removal, recycle settings, schema9, scan/media gates, and filesystem cleanup. Administrators move indexed ordinary or exactly published managed media into a same-volume reserved directory. Unpublished download/collection data and engine roots remain protected. Removing a library still removes only its index.
 
 ## 2. Signatures
 
@@ -21,9 +21,10 @@ Applies to physical content removal, recycle settings, schema9, scan/media gates
 - Entries expose only ID/title/libraryName/relativePath/size/deletedAt/expiresAt/state and optional safe error. Absolute paths, random payload tokens and filesystem identities remain server-only.
 - Move under the original parent into `.qiku-recycle-bin/<server-random-token>` with platform no-overwrite semantics. Persist `moving` before rename, reconcile to `ready`; restore persists `restoring`; cleanup persists `purging` before deletion. The hourly worker also reconciles at startup. Reconciliation of `moving`/`restoring` must validate the full stored payload manifest before making content visible or finalizing the transition. A partial purge can never become restorable.
 - Keep original items and personal state until permanent purge. Hide every active recycle entry from list/search/stats/detail/media/cover/reader and scan missing cleanup. Coordinate scans and library mutations with `recycleMu`; close SQLite cursors before nested queries or file operations.
-- Reject symlinks/reparse points, mount points, nonlocal paths, changed parent/bin/payload identity, protected data/backup/download/collection roots, and overlapping libraries/items. Ordinary files require recorded identity/size/mtime. Flat comic directories contain1..10000 direct supported image files only, with no links/subdirectories/unknown files. Persist each page's name/identity/size/mtime in `manifest`; restore requires the full set, partial purge retry permits only missing original pages and rejects added/replaced/modified pages.
+- Reject symlinks/reparse points, mount points, nonlocal paths, changed parent/bin/payload identity, protected data/backup roots, managed roots/staging/unpublished or unlisted paths, and overlapping libraries/items. Published managed items must pass the normal physical publication gate on first move. Restore/purge use original publication ownership and persisted recycle identities without requiring the original source to exist or the engine to remain ready. Ordinary files require recorded identity/size/mtime. Flat comic directories contain1..10000 direct supported image files only, with no links/subdirectories/unknown files. Persist each page's name/identity/size/mtime in `manifest`; restore requires the full set, partial purge retry permits only missing original pages and rejects added/replaced/modified pages.
+- Persist managed removal facts in the same transaction as `moving`, and increment the owning task revision so stale background validation cannot revoke publication or replace the updated manifest. Collection files retain their original version with optional server-owned `removed:true`; downloads retain the frozen selection and append completed `media_remove` operations keyed by `media-remove:<task>:<manifestVersion>:<fileIndex>`. Gates and import/validation skip only these files. All removed is a valid empty media projection. Restore or failed-move reconciliation revokes the exact facts atomically with recycle-record removal; permanent purge retains them to prevent later same-name files resurfacing. No schema migration is required. Never turn an ordinary missing file into a removal fact.
 - Never recursively delete a recycled directory. Delete validated direct pages and then remove the empty directory. Retain failed records and log Chinese diagnostics. Unknown or disconnected storage is a failure, never an inferred successful purge. No background real-NAS acceptance is implied by local fixtures.
-- Base Compose and Instabox overlay use `MEDIA_ACCESS_MODE=ro` by default; explicit `rw` enables ordinary `/media` moves if host permissions allow. This OS mount prerequisite is separate from frontend retention settings. Managed download/collection mounts retain their existing protection.
+- Base Compose and Instabox overlay use `MEDIA_ACCESS_MODE=ro` by default. Managed overlays use `COLLECTION_ACCESS_MODE=ro` and `DOWNLOAD_ACCESS_MODE=ro`. Explicit `rw` enables moves on the corresponding volume if host permissions allow. These OS prerequisites are separate from retention settings and do not widen staging publication. Desktop fixed templates remain readonly. Recycling does not issue engine delete/stop commands; active BT recheck/missing states retain existing task freeze protection.
 - Current schema12 snapshot validation checks33 real core tables, exact nonhidden columns and STRICT status for both recycle tables, plus the valid singleton and exact album/upload structure. Historical DDL remains frozen; future-version refusal fixtures use13. Album membership survives recycling/restoration, is hidden while recycled and cascades only on permanent item removal. A database-only snapshot cannot restore moved or purged media.
 
 ## 4. Validation & Error Matrix
@@ -44,13 +45,14 @@ Applies to physical content removal, recycle settings, schema9, scan/media gates
 
 - Good: save14 days on the settings page, delete an indexed TXT, observe an expiry14 days later, restore the same item ID and personal state.
 - Base: default30, then save1 or3650; restart preserves the saved value; earlier entries retain their expiry.
-- Bad: replace an image inside a recycled comic, add an unknown file, disconnect its parent, introduce a restore conflict, or access engine-owned content. Preserve the changed/unknown content and report failure.
+- Bad: replace an image inside a recycled comic, add an unknown file, disconnect its parent, introduce a restore conflict, or access unpublished engine content. Preserve the changed/unknown content and report failure.
 
 ## 6. Tests Required
 
 - `scripts/verify_recycle.py --binary <artifact> [--browser <Chromium-executable>]` uses a fresh `.runtime/verify` root and actual isolated service: settings boundaries/CAS/origin/viewer admission, exact moved bytes, hidden reads/scans/stats, personal-state restoration, conflict, failed clear/retry, comic restore, restart expiry and snapshot.
 - Browser coverage: actual save/reload/CAS, invalid inputs/read failure, empty/nonempty states, delete confirmation/Escape/focus, restore conflict/retry, clear cancellation/partial failure/retry, viewer navigation;375/768/1024/1440 and both themes. Launch the browser through the project environment.
 - Temporary Go behavior tests must cover identities, page manifest replacement/addition, partial-purge retry, overlap/managed roots/links, persisted interruption states and schema/snapshot/offline compatibility. Execute and remove the newly generated test sources per AGENTS.md.
+- Managed regression additionally covers single/multiple collection and download files, flat comic directories, recycle/restore/purge/restart, retained siblings, ready publication and explicit same-name reinsertion denial; unlisted/unpublished indexed fixtures remain409 without moving source bytes. Archived BT fixtures do not prove active real-engine recheck behavior.
 - Run core media regression with real FFmpeg and5GiB sparse Range, backup storage and multiuser/offline migration verifiers, Go format/test/vet/build and frontend typecheck/build. Record executed results and target limitations in task summary and `docs/verification.md`.
 
 ## 7. Wrong vs Correct
@@ -60,3 +62,5 @@ Wrong: re-enumerate a comic at purge time and delete whatever images currently e
 Wrong: save retention through an environment variable or silently recalculate old expiries. Correct: administrator frontend → strict revisioned API → SQLite; new deletions sample the setting once, and existing expiry timestamps remain stable.
 
 Wrong: call a missing recycle token successful after storage disappears. Correct: verify parent/bin identities and the persisted operation state before considering a missing payload proof of completion.
+
+Wrong: merely remove the managed-root rejection or temporarily exempt active recycle entries from publication checks. Correct: record exact durable per-file removal, preserve sibling validation, revoke facts only on restoration, and retain facts after purge.

@@ -1,0 +1,559 @@
+{
+  "containers": [
+    {
+      "name": "nas-nas-1",
+      "id": "43732ab53dc63b588e89de0a4098d6152734c7f3fc51843586a77214e81551db",
+      "image": "nas-content-manager:instabox-20261210-2ca7f22",
+      "imageId": "sha256:b111dd15838d4cf8902ae9b7cd24aad0e2aef64f4d32ca71ac74ac8945edfced",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": "nas",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/collection-media",
+          "Destination": "/collection-media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/data",
+          "Destination": "/data",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/media",
+          "Destination": "/media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/run/nas-engine-helper",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/connections",
+          "Destination": "/run/nas-engines",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "8090/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "8090"
+          },
+          {
+            "HostIp": "::",
+            "HostPort": "8090"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nas-nas-collection-worker-1",
+      "id": "73320f60283c5e69438ee4f28ef0b044087637189c93d2dfd385292dbcb789a3",
+      "image": "nas-collection-worker:instabox-20261209-huangguo-r1",
+      "imageId": "sha256:0cfa8f784676f0284c04db749d8337967fe3a6524770176abe1658747eacab3e",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": "nas-collection-worker",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {}
+    },
+    {
+      "name": "nas-nas-engine-helper-1",
+      "id": "b464c326623918175a6b056189a7da9db71b65b7632e5af081e6f65dd43361c1",
+      "image": "nas-engine-helper:instabox-20261209-b7864e8",
+      "imageId": "sha256:53c59dbf1a77c421203485079310463c4968b302cf5f5e0bb0914e271f41b0bb",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": "nas-engine-helper",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/ipc",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines",
+          "Destination": "/managed",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Destination": "/var/run/docker.sock",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {}
+    },
+    {
+      "name": "nas-engine-6194ed049645-moviepilot",
+      "id": "557313d5550c4279a303f2c3bc83e05c2149afd8cbd8fbc13d8dad8b5b947882",
+      "image": "jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+      "imageId": "sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": null,
+      "project": null,
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config",
+          "Source": "/var/lib/docker/volumes/nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-config/_data",
+          "Destination": "/config",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/collection-media",
+          "Destination": "/data",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "volume",
+          "Name": "nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache",
+          "Source": "/var/lib/docker/volumes/nas-collection-6194ed049645bc33f43dcf687856adcb-moviepilot-cache/_data",
+          "Destination": "/moviepilot/.cache",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        }
+      ],
+      "ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19130"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nas-engine-6194ed049645-jackett",
+      "id": "14665e893b126a23019c99dbcb7eaf973e1c689930cc138e0b35656e24f8a847",
+      "image": "ghcr.io/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "imageId": "sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": null,
+      "project": null,
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/jackett",
+          "Destination": "/config",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "9117/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nas-engine-6194ed049645-qbittorrent",
+      "id": "fa160370eba62155413f64d906a840e14414578380b054b7c3fe191ac77ee18e",
+      "image": "qbittorrentofficial/qbittorrent-nox:5.2.4-1@sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "imageId": "sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": null,
+      "project": null,
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/qbittorrent",
+          "Destination": "/config",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "6881/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "6881/udp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "8080/tcp": null
+      }
+    },
+    {
+      "name": "nginx",
+      "id": "4fa7e02256c0580595bab563a2db712809fb5d1fe4896f1294b0bac81dc5cd4c",
+      "image": "nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
+      "imageId": "sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": "nginx",
+      "project": "nginx",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/conf.d",
+          "Destination": "/etc/nginx/conf.d",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/nginx.conf",
+          "Destination": "/etc/nginx/nginx.conf",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/logs",
+          "Destination": "/var/log/nginx",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nginx/html",
+          "Destination": "/usr/share/nginx/html",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "80/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "8888"
+          },
+          {
+            "HostIp": "::",
+            "HostPort": "8888"
+          }
+        ]
+      }
+    }
+  ],
+  "services": {
+    "nas": {
+      "name": "nas-nas-1",
+      "id": "43732ab53dc63b588e89de0a4098d6152734c7f3fc51843586a77214e81551db",
+      "image": "nas-content-manager:instabox-20261210-2ca7f22",
+      "imageId": "sha256:b111dd15838d4cf8902ae9b7cd24aad0e2aef64f4d32ca71ac74ac8945edfced",
+      "state": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "service": "nas",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/collection-media",
+          "Destination": "/collection-media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/data",
+          "Destination": "/data",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/downloads",
+          "Destination": "/downloads",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/media",
+          "Destination": "/media",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/run/nas-engine-helper",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines/connections",
+          "Destination": "/run/nas-engines",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {
+        "8090/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "8090"
+          },
+          {
+            "HostIp": "::",
+            "HostPort": "8090"
+          }
+        ]
+      }
+    },
+    "nas-collection-worker": {
+      "name": "nas-nas-collection-worker-1",
+      "id": "73320f60283c5e69438ee4f28ef0b044087637189c93d2dfd385292dbcb789a3",
+      "image": "nas-collection-worker:instabox-20261209-huangguo-r1",
+      "imageId": "sha256:0cfa8f784676f0284c04db749d8337967fe3a6524770176abe1658747eacab3e",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": "nas-collection-worker",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/data",
+          "Destination": "/collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/collection/secrets",
+          "Destination": "/run/nas-collection",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {}
+    },
+    "nas-engine-helper": {
+      "name": "nas-nas-engine-helper-1",
+      "id": "b464c326623918175a6b056189a7da9db71b65b7632e5af081e6f65dd43361c1",
+      "image": "nas-engine-helper:instabox-20261209-b7864e8",
+      "imageId": "sha256:53c59dbf1a77c421203485079310463c4968b302cf5f5e0bb0914e271f41b0bb",
+      "state": "running",
+      "health": null,
+      "restartCount": 0,
+      "service": "nas-engine-helper",
+      "project": "nas",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/run/engine-helper",
+          "Destination": "/ipc",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/data/home/software/nas/engines",
+          "Destination": "/managed",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Destination": "/var/run/docker.sock",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "ports": {}
+    }
+  },
+  "database": {
+    "schema": 10,
+    "foreignKeyViolations": 0,
+    "albumTables": {
+      "media_album_items": 1,
+      "media_albums": 1
+    },
+    "quickCheck": "ok",
+    "counts": {
+      "acquisition_target_preferences": 6,
+      "attention_items": 17,
+      "backup_files": 0,
+      "backup_policy": 1,
+      "backup_request_keys": 0,
+      "backup_runs": 0,
+      "backup_store": 1,
+      "collection_candidates": 0,
+      "collection_external_actions": 0,
+      "collection_external_choices": 0,
+      "collection_external_connections": 1,
+      "collection_import_mappings": 0,
+      "collection_import_observations": 0,
+      "collection_previews": 69,
+      "collection_sources": 3,
+      "collection_subscriptions": 0,
+      "collection_task_events": 384,
+      "collection_tasks": 49,
+      "download_files": 3,
+      "download_operations": 17,
+      "downloads": 5,
+      "items": 73,
+      "jobs": 206,
+      "libraries": 2,
+      "library_grants": 0,
+      "media_album_items": 13,
+      "media_albums": 3,
+      "progress": 21,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "sessions": 5,
+      "user_items": 2,
+      "users": 2
+    },
+    "protectedDigests": {
+      "users": "45619b342337d6704d451e31802ddd73661168dcfd7f237f222f16c23f6a18de",
+      "sessions": "322c85519e744903871f9a66b3e5f51e32f9ac50bd2a843d6cb7e655d13c7547",
+      "user_items": "4f65aebe8866ec966ea251f09773677aed8f6636b883b61837646c076d00f9f1",
+      "progress": "dcdedf075152b6fc68d8a94241eb162cdae3e1cf2264efc689ad3d97eaca393e"
+    }
+  },
+  "systemDiskFreeBytes": 1804095488,
+  "dataDiskFreeBytes": 11993133056
+}

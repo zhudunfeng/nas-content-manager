@@ -2,9 +2,9 @@
 services:
   # 保留基础应用的数据库、原媒体只读挂载、端口和后台处理配置。
   nas:
-    # 下载目录在应用中严格只读，种子实际写入由独立下载器负责。
+    # 下载目录默认只读；回收成品时显式设置 DOWNLOAD_ACCESS_MODE=rw，下载仍由独立引擎负责。
     volumes:
-      - ${DOWNLOAD_PATH:?请设置专用下载根的宿主绝对路径}:/downloads:ro
+      - ${DOWNLOAD_PATH:?请设置专用下载根的宿主绝对路径}:/downloads:${DOWNLOAD_ACCESS_MODE:-ro}
     # 密码通过独立只读文件提供，不作为环境变量值或前端配置传播。
     secrets:
       - qb_password

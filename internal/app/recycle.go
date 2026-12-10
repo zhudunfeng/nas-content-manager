@@ -88,6 +88,12 @@ func (a *App) finishRecycleRemove(ctx context.Context, entry recycleEntry, purge
 		return err
 	}
 	defer tx.Rollback()
+	if !purge {
+		// 恢复原文件与撤销发布处置标记一起提交，旧后台快照不能覆盖本次恢复。
+		if err = a.updateRecyclePublication(ctx, tx, entry, false); err != nil {
+			return err
+		}
+	}
 	if purge {
 		_, err = tx.ExecContext(ctx, "DELETE FROM items WHERE id=?", entry.itemID)
 	} else {
@@ -175,7 +181,15 @@ func (a *App) recycleMove(ctx context.Context, actor int64, id int64) error {
 	if err != nil {
 		return err
 	}
-	result, err := a.db.ExecContext(ctx, `INSERT INTO recycle_entries
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = a.updateRecyclePublication(ctx, tx, entry, true); err != nil {
+		return err
+	}
+	result, err := tx.ExecContext(ctx, `INSERT INTO recycle_entries
 		(item_id,library_id,library_name,title,library_path,relative_path,token,parent_identity,bin_identity,payload_identity,size,is_dir,deleted_ms,expires_ms,state,manifest)
 		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'moving',?)`, id, entry.libraryID, entry.LibraryName, entry.Title, entry.libraryPath,
 		entry.RelativePath, entry.token, parentID, entry.binIdentity, payloadID, entry.Size, entry.directory, start.UnixMilli(), entry.expiresMS, string(manifest))
@@ -185,6 +199,9 @@ func (a *App) recycleMove(ctx context.Context, actor int64, id int64) error {
 	entry.ID, err = result.LastInsertId()
 	if err != nil {
 		return errRecyclePending
+	}
+	if err = tx.Commit(); err != nil {
+		return err
 	}
 	entry.State, entry.parentIdentity, entry.identity = "moving", parentID, payloadID
 	// 请求断开后仍须写入文件系统操作结果，避免正常完成的删除被误判为失败。

@@ -55,6 +55,9 @@ func (m *downloadManager) publish(ctx context.Context, d downloadRecord, t qbTor
 	importState := "queued"
 	if len(targets) == 0 {
 		importState = "no_supported_files"
+		if downloadHasRemovedFiles(verified) {
+			importState = "imported"
+		}
 	}
 	tx, err := m.app.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -68,7 +71,7 @@ func (m *downloadManager) publish(ctx context.Context, d downloadRecord, t qbTor
 			}
 		}
 	}
-	result, err := tx.ExecContext(ctx, "UPDATE downloads SET ready=1,import_state=?,last_error=?,updated_at=? WHERE id=? AND revision=? AND manifest_version=? AND selection_locked=1", importState, map[bool]string{true: "所选文件中没有当前内容类型支持的文件，下载文件已保留", false: ""}[len(targets) == 0], now(), d.ID, d.Revision, d.ManifestVersion)
+	result, err := tx.ExecContext(ctx, "UPDATE downloads SET ready=1,import_state=?,last_error=?,updated_at=? WHERE id=? AND revision=? AND manifest_version=? AND selection_locked=1", importState, map[bool]string{true: "所选文件中没有当前内容类型支持的文件，下载文件已保留", false: ""}[importState == "no_supported_files"], now(), d.ID, d.Revision, d.ManifestVersion)
 	if err != nil {
 		return err
 	}
@@ -90,8 +93,31 @@ func (m *downloadManager) publish(ctx context.Context, d downloadRecord, t qbTor
 
 // inspectPublication 不经过尚未开放的发布门禁，使用只读根句柄与每段 Lstat 校验选中文件。
 func (m *downloadManager) inspectPublication(d downloadRecord, files []DownloadFile, baseline bool) ([]DownloadFile, error) {
+	m.app.recycleMu.RLock()
+	defer m.app.recycleMu.RUnlock()
 	if !d.SelectionLocked || d.ManifestVersion < 1 || downloadPathKey(d.LocalRoot) != downloadPathKey(m.app.config.Downloads.Root) || downloadPathKey(d.FinalPath) != downloadPathKey(filepath.Join(d.LocalRoot, "complete", d.ContentType, d.ID)) {
 		return nil, fmt.Errorf("发布路径或清单状态不安全")
+	}
+	result := append([]DownloadFile(nil), files...)
+	selected, retained := 0, 0
+	for _, file := range result {
+		if !file.Selected {
+			continue
+		}
+		selected++
+		if err := validateDownloadRelative(file.Path); err != nil {
+			return nil, err
+		}
+		if !file.Removed {
+			retained++
+		}
+	}
+	if selected == 0 {
+		return nil, fmt.Errorf("发布选集为空")
+	}
+	// 完整选集已由管理员回收时，原成品目录也可能被移走；不得据此撤销发布。
+	if retained == 0 {
+		return result, nil
 	}
 	canonical, err := filepath.EvalSymlinks(d.FinalPath)
 	if err != nil || downloadPathKey(canonical) != downloadPathKey(d.FinalPath) {
@@ -102,15 +128,9 @@ func (m *downloadManager) inspectPublication(d downloadRecord, files []DownloadF
 		return nil, fmt.Errorf("发布目录不可读取")
 	}
 	defer root.Close()
-	result := append([]DownloadFile(nil), files...)
-	selected := 0
 	for i, file := range result {
-		if !file.Selected {
+		if !file.Selected || file.Removed {
 			continue
-		}
-		selected++
-		if err = validateDownloadRelative(file.Path); err != nil {
-			return nil, err
 		}
 		relative := filepath.FromSlash(file.Path)
 		current := relative
@@ -139,9 +159,6 @@ func (m *downloadManager) inspectPublication(d downloadRecord, files []DownloadF
 		}
 		result[i].ModTime = info.ModTime().UnixNano()
 	}
-	if selected == 0 {
-		return nil, fmt.Errorf("发布选集为空")
-	}
 	return result, nil
 }
 
@@ -155,7 +172,7 @@ func (m *downloadManager) verifyPublished(d downloadRecord, files []DownloadFile
 func downloadImportTargets(d downloadRecord, files []DownloadFile) map[string]int64 {
 	targets := map[string]int64{}
 	for _, file := range files {
-		if !file.Selected {
+		if !file.Selected || file.Removed {
 			continue
 		}
 		relative := path.Join(d.ID, file.Path)
@@ -166,6 +183,16 @@ func downloadImportTargets(d downloadRecord, files []DownloadFile) map[string]in
 		}
 	}
 	return targets
+}
+
+// downloadHasRemovedFiles 区分管理员主动移除与选集本身没有支持格式的情况。
+func downloadHasRemovedFiles(files []DownloadFile) bool {
+	for _, file := range files {
+		if file.Selected && file.Removed {
+			return true
+		}
+	}
+	return false
 }
 
 // ensureDownloadLibrary 只进行首次显式授权创建，曾绑定后被删除的目标始终要求用户处理。
@@ -254,6 +281,11 @@ func (m *downloadManager) recoverMissingLibrary(ctx context.Context, d downloadR
 func (m *downloadManager) syncImport(ctx context.Context, d downloadRecord, files []DownloadFile) error {
 	targets := downloadImportTargets(d, files)
 	if len(targets) == 0 {
+		if downloadHasRemovedFiles(files) {
+			// 用户主动移除不属于入库失败，且不能重新扫描把引擎重建的文件带回媒体库。
+			_, err := m.app.db.ExecContext(ctx, "UPDATE downloads SET import_state='imported',last_error='',updated_at=? WHERE id=? AND revision=?", now(), d.ID, d.Revision)
+			return err
+		}
 		_, err := m.app.db.ExecContext(ctx, "UPDATE downloads SET import_state='no_supported_files',last_error='所选文件中没有当前类型支持的内容，原文件已保留',updated_at=? WHERE id=? AND revision=?", now(), d.ID, d.Revision)
 		return err
 	}

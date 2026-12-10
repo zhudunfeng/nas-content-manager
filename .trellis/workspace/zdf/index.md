@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 26
+- **Total Sessions**: 28
 - **Last Active**: 2026-12-10
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~995 | Active |
+| `journal-1.md` | ~1057 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,8 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 28 | 2026-12-10 | 修复已发布下载采集媒体回收 | - | `auto` |
+| 27 | 2026-12-10 | Instabox部署17f6084：schema12与插件私网授权 | - | `auto` |
 | 26 | 2026-12-10 | 视频剧集基础全流程交付与本地验收 | - | `auto` |
 | 25 | 2026-12-10 | 四类本地上传与大文件分片实现 | - | `auto` |
 | 24 | 2026-12-10 | 浏览器大文件分片下载 | - | `auto` |

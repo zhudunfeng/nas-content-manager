@@ -1,0 +1,148 @@
+{
+  "recycle": {
+    "passed": true,
+    "assertions": 106,
+    "artifact": {
+      "path": ".runtime/bin/managed-recycle-final/nas.exe",
+      "bytes": 23346688,
+      "sha256": "bec5cdc8eac292330ffcdf32c56ca25012b1fd6ebbd3100f7e45f396f6e96f1b"
+    },
+    "browser": true,
+    "targetNAS": false,
+    "cleanupFailed": false,
+    "source": ".runtime/verify/managed-recycle-final-20261210/result.json"
+  },
+  "family": {
+    "passed": true,
+    "assertions": 329,
+    "artifact": {
+      "path": ".runtime/bin/managed-recycle-final/nas.exe",
+      "bytes": 23346688,
+      "sha256": "bec5cdc8eac292330ffcdf32c56ca25012b1fd6ebbd3100f7e45f396f6e96f1b"
+    },
+    "targetNAS": false,
+    "source": ".runtime/verify/managed-recycle-family-20261210/result.json"
+  },
+  "backupStore": {
+    "passed": true,
+    "assertions": 18,
+    "artifact": {
+      "path": ".runtime/bin/managed-recycle-final/nas.exe",
+      "bytes": 23346688,
+      "sha256": "bec5cdc8eac292330ffcdf32c56ca25012b1fd6ebbd3100f7e45f396f6e96f1b"
+    },
+    "targetNAS": false,
+    "source": ".runtime/verify/managed-recycle-backup-20261210/result.json"
+  },
+  "collection": {
+    "passed": true,
+    "assertions": 27,
+    "source": ".runtime/verify/managed-recycle-collection-20261210/result.json"
+  },
+  "downloads": {
+    "passed": true,
+    "assertions": 42,
+    "source": ".runtime/verify/managed-recycle-downloads-20261210/result.json"
+  },
+  "baseline": {
+    "source": ".runtime/verify/managed-recycle-core-20261210/run-manifest.json",
+    "status": "passed",
+    "artifact": {
+      "path": ".runtime/bin/managed-recycle-final/nas.exe",
+      "bytes": 23346688,
+      "sha256": "bec5cdc8eac292330ffcdf32c56ca25012b1fd6ebbd3100f7e45f396f6e96f1b"
+    },
+    "cases": [
+      {
+        "id": "core",
+        "status": "passed",
+        "assertions": 64
+      },
+      {
+        "id": "account",
+        "status": "passed",
+        "assertions": 169
+      }
+    ]
+  },
+  "quality": {
+    "checkedAt": "2026-12-10T17:11:40+08:00",
+    "task": ".trellis/tasks/12-10-managed-media-recycle",
+    "reviewedFile": "internal/app/collection_import.go",
+    "fixed": [
+      "Collection publication grants the final root directory only when at least one non-removed file remains.",
+      "Empty collection import targets stay imported only when every original file has a removed fact; other empty projections retain the prior import failure."
+    ],
+    "temporaryBehaviorTests": {
+      "command": "python -B scripts/project_env.py -- .tools/go/bin/go.exe test ./internal/app -run TestTemporaryCollectionRemoved -count=1 -v",
+      "exitCode": 0,
+      "results": [
+        "PASS TestTemporaryCollectionRemovedGate (1.11s)",
+        "PASS TestTemporaryCollectionRemovedImport (0.60s)"
+      ],
+      "assertions": [
+        "With zero, one, or both direct comic pages removed, the root and exact pages receive only their current publication permissions.",
+        "Same-name removed pages retaining their original bytes, size, and mtime stay denied.",
+        "An entirely removed collection with its final directory absent remains completed/imported with no item IDs and no queued scan.",
+        "Revoking one removed fact while its original file is absent freezes publication and marks import failed."
+      ],
+      "source": "internal/app/recycle_quality_temporary_test.go",
+      "sourceRemoved": true
+    },
+    "verification": [
+      {
+        "command": "python -B scripts/project_env.py -- .tools/go/bin/gofmt.exe -l internal/app/collection_import.go",
+        "exitCode": 0,
+        "result": "No unformatted files"
+      },
+      {
+        "command": "python -B scripts/project_env.py -- .tools/go/bin/go.exe vet ./...",
+        "exitCode": 0,
+        "result": "Pass"
+      },
+      {
+        "command": "python -B scripts/project_env.py -- .tools/go/bin/go.exe test ./...",
+        "exitCode": 0,
+        "result": "All packages compile; no retained test source files"
+      },
+      {
+        "command": "git diff --check -- internal/app/collection_import.go",
+        "exitCode": 0,
+        "result": "Pass"
+      }
+    ],
+    "reviewNotes": [
+      "No recursive recycleMu acquisition was found in the collection validation, import, title sync, or published verification call paths.",
+      "Collection and download revision CAS updates reject snapshots read before a recycle or restoration revision change.",
+      "Download selection remains frozen once SelectionLocked is set; the existing engine checking/missing freeze behavior was preserved."
+    ],
+    "limitations": [
+      "HTTP integration and final binary rebuild are performed by the parent agent; this review does not claim a live NAS or active qB engine acceptance."
+    ]
+  },
+  "compose": [
+    {
+      "case": "default-ro",
+      "passed": true,
+      "targets": [
+        "/collection",
+        "/downloads"
+      ]
+    },
+    {
+      "case": "explicit-rw",
+      "passed": true,
+      "targets": [
+        "/collection",
+        "/downloads"
+      ]
+    }
+  ],
+  "scriptAST": true,
+  "privateConnectionAudit": {
+    "passed": true,
+    "source": ".trellis/tasks/12-10-managed-media-recycle/private-connection-audit.json"
+  },
+  "trellisContextValidation": true,
+  "temporaryUnitTestSourcesRemoved": true
+}

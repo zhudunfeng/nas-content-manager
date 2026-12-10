@@ -260,7 +260,7 @@ func (p *downloadPublication) loadFiles() error {
 	}
 	p.files = make(map[string]downloadGateFile)
 	p.dirs = make(map[string]bool)
-	query := "SELECT f.relative_path,f.size_bytes,f.mod_time FROM download_files f JOIN downloads d ON d.id=f.download_id AND d.manifest_version=f.version WHERE f.download_id=? AND f.version=? AND f.selected=1 AND d.ready=1"
+	query := "SELECT f.relative_path,f.size_bytes,f.mod_time FROM download_files f JOIN downloads d ON d.id=f.download_id AND d.manifest_version=f.version WHERE f.download_id=? AND f.version=? AND f.selected=1 AND d.ready=1 AND NOT " + removedDownloadFile("f")
 	args := []any{p.id, p.version}
 	if p.upload {
 		query = "SELECT f.relative_path,f.size_bytes,f.mod_time FROM upload_files f JOIN uploads u ON u.id=f.upload_id WHERE u.id=? AND u.state='published'"
