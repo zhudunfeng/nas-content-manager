@@ -200,6 +200,8 @@ legend { margin-bottom: 10px; font-weight: 500; }
 .main-content { padding: 39px 42px 0; max-width: 1700px; margin: 0 auto; }
 .main-content:focus { outline: 0; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
+.page-heading-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; max-width: 55%; }
+.page-heading-actions .secondary-button { white-space: nowrap; }
 .page-heading h1 { margin: 9px 0 10px; }
 .page-heading p { color: var(--muted); font-size: 12px; }
 .heading-dot { color: var(--accent); padding-left: 4px; }
@@ -520,6 +522,8 @@ legend { margin-bottom: 10px; font-weight: 500; }
   .page-heading .eyebrow { font-size: 8px; }
   .collection-count { display: none; }
   .page-heading > .secondary-button { font-size: 11px; padding: 9px 13px; }
+  .page-heading-actions { gap: 8px; }
+  .page-heading-actions .secondary-button { min-height: 44px; font-size: 12px; padding: 9px 12px; }
   .type-shortcuts { grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 31px; }
   .type-shortcuts > button:last-child { grid-column: 1 / -1; }
   .type-shortcuts > button { padding: 15px 14px; gap: 13px; }

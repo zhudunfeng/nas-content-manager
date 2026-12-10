@@ -1,0 +1,32 @@
+# 本地上传可选配置：与 compose.yaml 一起使用，普通媒体挂载继续沿用原权限。
+services:
+  # 栖库主服务直接接收浏览器分片，无需额外上传服务。
+  nas:
+    volumes:
+      # 独占上传目录必须预先创建，并允许容器 UID/GID 1000:1000 写入。
+      - ${UPLOAD_PATH:?请在 .env 中设置专属上传目录 UPLOAD_PATH}:/uploads:rw
+    environment:
+      # 显式开启上传；移除此叠加配置后恢复默认关闭。
+      NAS_UPLOAD_ENABLED: "true"
+      # 容器中的专属上传根，分片和成品位于同一挂载卷。
+      NAS_UPLOAD_ROOT: /uploads
+      # 每片大小，单位 MiB；会话创建后冻结，允许 1–16。
+      NAS_UPLOAD_CHUNK_MIB: ${UPLOAD_CHUNK_MIB:-8}
+      # 单文件上限，单位 GiB；小说、图片、漫画仍受更小格式预算限制。
+      NAS_UPLOAD_MAX_FILE_GIB: ${UPLOAD_MAX_FILE_GIB:-100}
+      # 单批次总量上限，单位 GiB。
+      NAS_UPLOAD_MAX_BATCH_GIB: ${UPLOAD_MAX_BATCH_GIB:-200}
+      # 单批次最多文件数，最大 10000。
+      NAS_UPLOAD_MAX_FILES: ${UPLOAD_MAX_FILES:-10000}
+      # 上传卷保底可用空间，单位 GiB；容量预约另按上传峰值计算。
+      NAS_UPLOAD_MIN_FREE_GIB: ${UPLOAD_MIN_FREE_GIB:-2}
+      # 未发布上传在没有确认进展后的保留时间，单位小时。
+      NAS_UPLOAD_IDLE_HOURS: ${UPLOAD_IDLE_HOURS:-24}
+      # 未发布上传从创建起的最长保留时间，单位天。
+      NAS_UPLOAD_MAX_AGE_DAYS: ${UPLOAD_MAX_AGE_DAYS:-7}
+      # 服务端同时接收分片的请求数，浏览器自身总并发为 2。
+      NAS_UPLOAD_MAX_RECEIVERS: ${UPLOAD_MAX_RECEIVERS:-4}
+      # 每个管理员同时占用容量的上传会话数。
+      NAS_UPLOAD_MAX_ACTIVE_PER_USER: ${UPLOAD_MAX_ACTIVE_PER_USER:-3}
+      # 全部管理员同时占用容量的上传会话数。
+      NAS_UPLOAD_MAX_ACTIVE: ${UPLOAD_MAX_ACTIVE:-12}

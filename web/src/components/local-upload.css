@@ -1,0 +1,66 @@
+/* 上传面板沿用全局主题令牌，正文保持与现有原生对话框一致的边距。 */
+.local-upload-body { padding: 26px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.local-upload-body .muted, .local-upload-body .field-hint { font-size: 12px; }
+.local-upload-body .text-button { min-height: 44px; }
+.upload-selection { display: flex; flex-direction: column; gap: 17px; min-width: 0; }
+.upload-selection legend { font-weight: 600; margin-bottom: 12px; }
+.upload-type-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.upload-type-picker button { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle); }
+.upload-type-picker button.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.upload-modes { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+.upload-modes label { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; }
+.upload-modes input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.upload-drop-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 18px; border: 1px dashed var(--border); background: var(--surface-subtle); border-radius: 10px; text-align: center; }
+.upload-drop-zone > svg { color: var(--accent); }
+.upload-drop-zone p { color: var(--muted); font-size: 12px; }
+.upload-hidden-input { display: none; }
+.upload-selection-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.upload-selection-heading h3 { font-size: 16px; }
+.upload-selection-heading h3 span { color: var(--muted); font-size: 12px; margin-left: 5px; }
+.upload-file-preview { padding: 0; margin: 0; list-style: none; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+.upload-file-preview li { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border-bottom: 1px solid var(--line); }
+.upload-file-preview li:last-child { border-bottom: 0; }
+.upload-file-preview li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.upload-file-preview span { font-size: 12px; }
+.upload-file-preview small { display: block; color: var(--muted); margin-top: 4px; }
+.upload-file-preview .danger-text { font-size: 12px; margin-top: 5px; }
+.upload-pagination { display: flex; justify-content: center; align-items: center; gap: 15px; }
+.upload-organization { padding: 13px; background: var(--accent-soft); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.upload-organization summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+.upload-confirm { align-self: flex-end; }
+.upload-unavailable { display: flex; align-items: flex-start; gap: 12px; padding: 18px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; }
+.upload-unavailable > svg { color: var(--accent); margin-top: 2px; }
+.upload-unavailable p { margin-top: 7px; }
+.upload-unavailable button { margin-top: 14px; }
+.upload-queue-section { display: flex; flex-direction: column; gap: 15px; padding-top: 22px; border-top: 1px solid var(--line); min-width: 0; }
+.upload-queue-empty { padding: 22px 10px; color: var(--muted); font-size: 12px; text-align: center; }
+.upload-queue-card { padding: 17px; border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 10px; min-width: 0; }
+.upload-card-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 16px; }
+.upload-card-heading > div { min-width: 0; flex: 1; }
+.upload-card-heading h4 { font-size: 14px; font-weight: 600; margin: 0 0 5px; overflow-wrap: anywhere; }
+.upload-card-heading p { font-size: 12px; color: var(--muted); }
+.upload-card-icon { padding: 8px; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
+.upload-state { font-size: 12px; color: var(--muted); max-width: 145px; line-height: 1.5; text-align: right; }
+.upload-imported { color: var(--accent); }
+.upload-queue-card progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 8px; background: var(--border); accent-color: var(--accent); overflow: hidden; }
+.upload-queue-card progress::-webkit-progress-bar { background: var(--border); }
+.upload-queue-card progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+.upload-queue-card progress::-moz-progress-bar { background: var(--accent); }
+.upload-confirmed, .upload-activity { font-size: 12px; overflow-wrap: anywhere; margin-top: 10px; }
+.upload-confirmed { color: var(--muted); }
+.upload-queue-card > .field-hint { margin-top: 7px; }
+.upload-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.upload-card-actions button, .upload-selection-heading .text-button { min-height: 44px; }
+.upload-queue-card .error-box { margin-top: 10px; font-size: 12px; }
+@media (max-width: 600px) {
+  .local-upload-body { padding: 21px 18px; gap: 18px; }
+  .upload-type-picker { gap: 7px; }
+  .upload-type-picker button { flex-direction: column; gap: 5px; padding: 9px 3px; font-size: 12px; }
+  .upload-drop-zone { padding: 20px 12px; }
+  .upload-queue-card { padding: 13px; }
+  .upload-card-heading { gap: 8px; }
+  .upload-card-icon { padding: 6px; }
+  .upload-state { max-width: 90px; }
+  .upload-card-actions .secondary-button, .upload-card-actions .primary-button { font-size: 12px; padding-inline: 12px; }
+  .upload-confirm { align-self: stretch; justify-content: center; }
+}

@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "recordedAt": "2026-12-10T06:12:12.255049+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "artifact": {
+    "path": ".runtime/bin/nas.exe",
+    "bytes": 23162368,
+    "sha256": "1518327149cf02c2c685e639c68a70cec6f1ee2ece0c76a361653a4835c4d442"
+  },
+  "checks": [
+    {
+      "command": "go vet ./...",
+      "status": "passed",
+      "source": "../backend-coordination.md: 后端最终局部验证结果"
+    },
+    {
+      "command": "go test ./...",
+      "status": "passed",
+      "meaning": "无保留测试源码，仅为包编译",
+      "source": "../backend-coordination.md: 后端最终局部验证结果"
+    },
+    {
+      "command": "go build -o .runtime/bin/nas.exe ./cmd/nas",
+      "status": "passed"
+    },
+    {
+      "command": "npm --prefix web run build",
+      "status": "passed",
+      "includes": "vue-tsc --noEmit + vite build; all output hashes match browser-result.json"
+    },
+    {
+      "command": "Python AST of scripts/verify*.py",
+      "status": "passed",
+      "files": 56
+    },
+    {
+      "command": "docker compose --env-file .env.example --env-file .env.uploads.example -f compose.yaml -f compose.uploads.yaml config --quiet",
+      "status": "passed",
+      "scope": "Compose syntax/interpolation only"
+    },
+    {
+      "command": "task.py validate 12-10-local-media-upload",
+      "status": "passed",
+      "implementEntries": 17,
+      "checkEntries": 14
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "command": "private connection tracked/staged/unignored scan",
+      "status": "passed",
+      "source": "private-scan.json"
+    }
+  ],
+  "newTemporaryGoTestFiles": [],
+  "targetNAS": false
+}

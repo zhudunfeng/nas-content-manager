@@ -11,3 +11,4 @@
 {"file": ".trellis/spec/backend/account-contract.md", "reason": "Explicit offline account maintenance schema support"}
 {"file": ".trellis/spec/frontend/app-contract.md", "reason": "Responsive UI and original readers"}
 {"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "Private record safety"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "Executable upload schema API filesystem and frontend contracts"}

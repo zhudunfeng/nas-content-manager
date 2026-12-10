@@ -14,3 +14,4 @@
 {"file": ".trellis/spec/backend/backup-publish-contract.md", "reason": "Cross-platform no-overwrite publication constraints"}
 {"file": ".trellis/spec/frontend/app-contract.md", "reason": "UI, asynchronous session isolation and reader integration"}
 {"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "Keep private connection values out of task artifacts"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "Implemented upload contract and verification boundaries"}

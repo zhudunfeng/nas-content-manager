@@ -1,0 +1,17 @@
+{
+  "result": "pass",
+  "renderCases": 5,
+  "states": [
+    "pending",
+    "queued",
+    "scanning",
+    "imported",
+    "failed"
+  ],
+  "checks": [
+    "failed only retry import",
+    "scanning label and no retry",
+    "imported only view content"
+  ],
+  "boundary": "Vue SFC compiled and SSR rendered; API and queue boundaries simulated, not a browser or real backend test"
+}

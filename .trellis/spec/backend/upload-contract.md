@@ -1,0 +1,73 @@
+# Local media upload contract
+
+## 1. Scope / Trigger
+
+Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, and the persistent browser upload queue. Administrators upload local video, comic, novel or image files into dedicated managed libraries. Ordinary library creation does not grant write access. Uploads are disabled by default. Deployment configuration is in `compose.uploads.yaml` and `.env.uploads.example`; user instructions are in `docs/uploads.md`.
+
+## 2. Signatures
+
+| Endpoint | Contract |
+| --- | --- |
+| `GET /api/uploads/capabilities` | Flat `{enabled,reason,chunkBytes,maxFileBytes,maxBatchBytes,maxFiles,maxConcurrency,targets,supportedTypes}` |
+| `POST /api/uploads/targets` | `{requestId,contentType}` →200/201 `{target}`; target has `id,contentType,libraryId,displayName` |
+| `POST /api/uploads` | `{requestId,targetId,contentType,fileCount,totalBytes,title}` →201 or identical retry200 `{upload}` |
+| `PUT /api/uploads/{id}/manifest/{page}` | Zero-based sequential page; `{files:[{clientFileId,relativePath,sizeBytes,lastModifiedMs}]}` →201 or identical retry200 `{files}` |
+| `POST /api/uploads/{id}/seal` | `{revision,manifestHash}` →200 `{upload}` |
+| `GET /api/uploads[/{id}]` | List `{uploads,nextCursor}` / detail `{upload}` |
+| `GET /api/uploads/{id}/items` | `{itemIds,nextCursor,total}`; offset cursor, at most100 actual covered item IDs per page |
+| `GET /api/uploads/{id}/files` | `{files,nextCursor}`; `pageSize` maximum100 |
+| `GET /api/uploads/{id}/files/{fileId}/parts` | `{parts,nextCursor}`; `pageSize` maximum256 |
+| `PUT /api/uploads/{id}/files/{fileId}/parts/{index}` | Raw octet stream, `X-Qiku-Part-SHA256` lowercase hex; exact frozen part length |
+| `POST /api/uploads/{id}/{complete,cancel,retry-processing,retry-import}` | `{revision,requestId}` →202 `{upload}`; completed/terminal complete or cancel may return200, stale operations require GET reconciliation |
+
+`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. Keep historical schemas1–10 frozen. `checkUploadSchemaStructure(ctx, reader)` validates exact ordinary STRICT table field/type sets. Current-head snapshots require11 and30 core tables. Offline reset explicitly supports5–11 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
+
+## 3. Contracts
+
+- Control JSON retains64KiB and strict required field/type/key decoding, including duplicate/null/trailing rejection. Each manifest page contains1–64 files. IDs supplied by users are opaque; never derive a server path from a client ID. `requestId` is a canonical UUID. Create intent is bound to the actual authenticated owner.
+- Seal digest is SHA256 of entries sorted by `clientFileId` in UTF-8 byte order, each encoded as `clientFileId + NUL + relativePath + NUL + decimal(sizeBytes) + NUL + decimal(lastModifiedMs) + LF`, UTF-8, lowercase hex. The browser generates ASCII client IDs. Do not order by random server file IDs or insertion order. Seal verifies declared count/bytes and immutable manifest before receiving data.
+- `Upload` exposes `id,contentType,title,targetId,libraryId,state,stage,importState,revision,fileCount,totalBytes,confirmedBytes,chunkBytes,expiresAt,error,itemIds,itemCount,createdAt,updatedAt`; never expose private root paths or filesystem identity. Inline `itemIds` contains at most100 IDs; use the items endpoint for the complete set. File records bind `clientFileId` and the normalized relative path to a server `id`, size and `partCount`.
+- Transmission states: `manifesting/receiving/processing/publishing/published/failed/blocked/recovery_required/cancelling/cancelled/expired`. Import facts: `pending/queued/scanning/imported/failed`. `published` alone does not mean indexed. Only actual scanner coverage produces `imported` and `itemIds`. Failed import retry must clear the previous scan-job reference; scanning work cannot be reset arbitrarily.
+- Browser hashes one bounded Blob at a time in a Worker with an HTTP-compatible SHA256 implementation. Two global sending slots across all entries; server independently limits receivers. Progress counts durable acknowledgements. Refresh requires source reselection and digest comparison of every acknowledged part before any missing part is sent. Filename/size/mtime are candidate matching data, not content proof. Account changes abort local requests and invalidate late async results.
+- Revoking a previously acknowledged missing/corrupt part increments the control revision. The browser accepts lower confirmed bytes only from newer revisions, ignores old revisions, and merges normal same-revision acknowledgements monotonically. Omitting the revision increment would preserve nonexistent bytes in an already open page.
+- Root is an explicitly configured, existing, dedicated writable directory, initially empty or bearing the existing ownership marker. Pin root/filesystem identity, reject symlink/reparse/hardlink and overlapping roots, and use root-relative handles. Staging and complete must share a filesystem. Reserve approximately2S plus receiver overhead and minimum free space. Merge uses bounded buffers, rehashes every part and records the whole-file hash. Publish an entire batch with a no-overwrite same-volume rename and durable intent. Unknown/conflicting disk facts fail closed.
+- Session staging ownership binds the real identities of the session and its parts/receiving/prepared directories in a synced marker. Merely recognizing a UUID, a part filename or a copied marker is insufficient. Reception, recovery, processing and cleanup recheck identities; a replaced directory is blocked and preserved for administrator inspection. Publication may move the already verified prepared directory to the final batch path.
+- Upload control responses stay within64KiB after JSON encoding. List/file/part pages may return fewer than the requested number with a continuation cursor. Manifest registration checks its entire returned mapping before mutation; an oversized mapping returns413 so the caller can submit a smaller page. Do not truncate an accepted page's stable file IDs.
+- Scans and all original/cover/reader/file paths share the publication gate, including when uploads are disabled. Staging is never readable as media. Cancellation/expiry only remove precisely owned unpublished data, never published files. Root/target/account/session changes block writes and publication. Published content continues through the original ACL, recycle and reader flows.
+- Upload env defaults: `NAS_UPLOAD_ENABLED=false`, `NAS_UPLOAD_ROOT` unset; `CHUNK_MIB=8` (1–16), `MAX_FILE_GIB=100` (1–1024), `MAX_BATCH_GIB=200` (1–4096), `MAX_FILES=10000` (1–10000), `MIN_FREE_GIB=2` (0–1024), `IDLE_HOURS=24` (1–168), `MAX_AGE_DAYS=7` (1–30), `MAX_RECEIVERS=4` (1–16), `MAX_ACTIVE_PER_USER=3` (1–20), `MAX_ACTIVE=12` (1–100). All suffixes carry `NAS_UPLOAD_`. Existing sessions freeze chunk size. Only exact binary-part routes receive the larger body budget and180-second local read deadline; retain ordinary request limits.
+- Format budgets: image32MiB with actual decoding/pixel budget; TXT16MiB UTF-8/GB18030 with paragraph budget; EPUB64MiB compressed/5000 entries/32MiB entry/256MiB expanded; CBZ2GiB compressed and expanded/10000 pages/32MiB page, no encryption/ZIP64. Video uses existing bounded native probe, without promising automatic transcoding.
+- EPUB checks include well-formed container/package XML (each at most1MiB, depth64 and200000 tokens), unambiguous required metadata/manifest/spine, safe existing referenced entries and valid bounded spine reading documents. XHTML/SVG reading entries retain the32MiB entry budget. A valid ZIP or image header alone does not prove readable media.
+
+## 4. Validation & Error Matrix
+
+| Condition | Required behavior |
+| --- | --- |
+| Anonymous/viewer/other owner or account binding mismatch | Existing401/403/404 boundaries; no foreign metadata or part hashes |
+| Invalid JSON/path/part index/header |400; do not enlarge control-body limits |
+| Unsupported binary content type |415 |
+| Body/hash mismatch or invalid actual media |422 or durable processing failure; never publish partial media |
+| Changed idempotent intent/page, stale revision, inconsistent state/digest |409; retain original facts |
+| Receiver/active-session limit |429 with bounded browser retry |
+| Disabled/changed/unwritable root |503 or durable blocked fact |
+| Insufficient reserved/free capacity |507; preserve recoverable acknowledged data |
+| Missing confirmed part after restart |Reconcile away missing confirmation or require recovery; never trust the ledger alone |
+
+## 5. Good / Base / Bad Cases
+
+- Good: multiple Chinese PNGs, H264 MP4, valid CBZ/folder chapters, UTF-8/GB18030 TXT and EPUB upload, publish once, index fully and open through existing readers.
+- Base: a one-byte declaration still follows the same single-part protocol; actual-format validation may reject its content. A valid small file requires one part. Interrupted transfers resume only after source verification.
+- Bad: same name/size/mtime with changed middle bytes cannot resume over confirmed data. Spoofed extension, truncated image, path collision, encrypted archive and deleted target must not produce readable media. A completed upload with failed indexing retains its bytes and offers import retry.
+
+## 6. Tests Required
+
+- `scripts/verify_uploads.py`: real isolated HTTP/SQLite/filesystem, strict JSON and paginated manifest, SHA/length/idempotence/concurrency, restart reconciliation, owner/session/CSRF, cancellation/expiry/target changes, all four formats and original readers.
+- `scripts/verify_uploads_browser.py`: real current frontend, four upload entry flows, original playback/readers, pause/reload/reselection mismatch and correct resume, closed-panel continuation, role boundary, four widths and two themes.
+- `scripts/verify_uploads_large.py`: actually send every byte beyond4GiB, publish/index, stream every byte back and compare independent SHA256; sample owned process RSS and upload-volume logical size. Sparse source fixture and padded short video must be disclosed separately from actual network transfer.
+- Frozen head10 migration preserves existing rows; a structural conflict rolls back; future12 is rejected. Nonempty upload rows survive snapshot and offline-account operations unchanged. Run appropriate backup/account/family/recycle/album and core regressions.
+- Evidence binds the actual binary/frontend hashes. Local Windows/loopback checks do not prove NAS, power-loss, real proxy, real ENOSPC or mobile-device behavior. Record these boundaries honestly in task acceptance.
+
+## 7. Wrong vs Correct
+
+Wrong: mark a received final part as100% complete, scan staging, retry failed import while retaining the old failed `scan:<jobId>`, or accept a reselected file based on name/mtime.
+
+Correct: acknowledge synced part facts, separately persist processing/publication/index coverage, keep staging behind the shared gate, clear stale failed scan references on a permitted retry, and rehash every acknowledged part before resuming missing data.

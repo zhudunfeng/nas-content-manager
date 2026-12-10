@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "selectedCase": "media",
+  "assertions": 30,
+  "startedAt": "2026-12-10T05:50:43.331+00:00",
+  "finishedAt": "2026-12-10T05:50:56.766+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "c64d0489838e87bcac1506c4da38122feb66210c",
+    "dirty": true,
+    "changedEntries": 71
+  },
+  "artifact": {
+    "path": ".runtime/bin/nas-upload-verification-20261210c.exe",
+    "bytes": 23109120,
+    "sha256": "9c9f691a87f2c9338409149e65bff3b3d1248c10a6c6de834da7ae50ae8266fd"
+  },
+  "runRoot": ".runtime/verify/uploads-20261210T055042590880Z-21c2e4",
+  "samples": {
+    "image": {
+      "照片.png": 3706
+    },
+    "comic": {
+      "自然页序.cbz": 19026,
+      "作品/第01话/1.png": 7486,
+      "作品/第01话/2.png": 7780,
+      "作品/第01话/10.png": 8150,
+      "作品/第02话/1.png": 7780
+    },
+    "novel": {
+      "中文故事.txt": 80,
+      "旧编码.txt": 32,
+      "海边.epub": 12943
+    },
+    "video": {
+      "真实视频.MP4": 13499
+    }
+  },
+  "cleanupFailed": false,
+  "payloadRetained": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机隔离 HTTP、SQLite 和四类小型媒体，不代表 NAS/Linux/真实代理验收",
+    "四 GiB 项仅发送末片验证大偏移，未执行整部多 GiB 传输和性能测量",
+    "实际进程停止重启不等同于机器掉电或所有持久化窗口注入",
+    "本脚本不验证浏览器队列、只读文件系统、真实 ENOSPC 或挂载别名攻击"
+  ]
+}

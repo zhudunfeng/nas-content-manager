@@ -40,6 +40,7 @@ type downloadPublication struct {
 	ctx         context.Context             // 当前扫描或读取的取消上下文。
 	id          string                      // 持久化任务编号。
 	loaded      bool                        // 当前任务清单是否已经载入快照。
+	upload      bool                        // 上传产物使用独立账本，仍共享统一读门禁。
 	sourceTitle string                      // 固定插件已获取的展示主标题，不参与路径或发布授权。
 	titleType   string                      // 展示主标题适用的媒体类型，防止跨类型误命名。
 }
@@ -152,6 +153,9 @@ func (a *App) loadDownloadGate(ctx context.Context) (*downloadGate, error) {
 	if err = a.addCollectionGate(ctx, gate, roots); err != nil {
 		return nil, err
 	}
+	if err = a.addUploadGate(ctx, gate, roots); err != nil {
+		return nil, err
+	}
 	anchors := make(map[string]bool)
 	for root := range roots {
 		gate.roots = append(gate.roots, root)
@@ -256,7 +260,13 @@ func (p *downloadPublication) loadFiles() error {
 	}
 	p.files = make(map[string]downloadGateFile)
 	p.dirs = make(map[string]bool)
-	rows, err := p.app.db.QueryContext(p.ctx, "SELECT f.relative_path,f.size_bytes,f.mod_time FROM download_files f JOIN downloads d ON d.id=f.download_id AND d.manifest_version=f.version WHERE f.download_id=? AND f.version=? AND f.selected=1 AND d.ready=1", p.id, p.version)
+	query := "SELECT f.relative_path,f.size_bytes,f.mod_time FROM download_files f JOIN downloads d ON d.id=f.download_id AND d.manifest_version=f.version WHERE f.download_id=? AND f.version=? AND f.selected=1 AND d.ready=1"
+	args := []any{p.id, p.version}
+	if p.upload {
+		query = "SELECT f.relative_path,f.size_bytes,f.mod_time FROM upload_files f JOIN uploads u ON u.id=f.upload_id WHERE u.id=? AND u.state='published'"
+		args = []any{p.id}
+	}
+	rows, err := p.app.db.QueryContext(p.ctx, query, args...)
 	if err != nil {
 		return fmt.Errorf("无法读取下载选集清单")
 	}

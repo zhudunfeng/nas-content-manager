@@ -198,7 +198,7 @@ func (anchor *backupPathAnchor) check() (resultErr error) {
 func (a *App) backupProtectionPaths(ctx context.Context) ([]backupPathSpec, error) {
 	c := a.config
 	specs := []backupPathSpec{{c.DataDir, true}}
-	for _, path := range append(append([]string{}, c.MediaRoots...), c.Downloads.Root, c.Collection.ReadRoot, c.Engines.ConnectionDir, filepath.Join(c.DataDir, "collection-secrets"), filepath.Join(c.DataDir, "download-sources"), c.WebDir) {
+	for _, path := range append(append([]string{}, c.MediaRoots...), c.Downloads.Root, c.Collection.ReadRoot, c.Uploads.Root, c.Engines.ConnectionDir, filepath.Join(c.DataDir, "collection-secrets"), filepath.Join(c.DataDir, "download-sources"), c.WebDir) {
 		if path != "" {
 			specs = append(specs, backupPathSpec{path, true})
 		}
@@ -208,7 +208,7 @@ func (a *App) backupProtectionPaths(ctx context.Context) ([]backupPathSpec, erro
 			specs = append(specs, backupPathSpec{path, false})
 		}
 	}
-	rows, err := a.db.QueryContext(ctx, "SELECT DISTINCT local_root FROM collection_tasks WHERE local_root<>'' AND kind<>'bt' ORDER BY local_root LIMIT 257")
+	rows, err := a.db.QueryContext(ctx, "SELECT local_root FROM collection_tasks WHERE local_root<>'' AND kind<>'bt' UNION SELECT root FROM upload_targets UNION SELECT root FROM uploads ORDER BY 1 LIMIT 257")
 	if err != nil {
 		return nil, backupFailure("历史隔离", "backup_history_unavailable")
 	}

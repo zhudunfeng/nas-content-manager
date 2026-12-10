@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "assertions": 6,
+  "startedAt": "2026-12-10T06:04:44.586+00:00",
+  "finishedAt": "2026-12-10T06:07:25.742+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "c64d0489838e87bcac1506c4da38122feb66210c",
+    "dirty": true,
+    "changedEntries": 77
+  },
+  "artifact": {
+    "path": ".runtime/bin/nas.exe",
+    "bytes": 23162368,
+    "sha256": "1518327149cf02c2c685e639c68a70cec6f1ee2ece0c76a361653a4835c4d442"
+  },
+  "runRoot": ".runtime\\verify\\uploads-large-20261210T060444182775Z-c2faaa",
+  "metrics": {
+    "peakProcessTreeRSSBytes": 64516096,
+    "peakUploadLogicalBytes": 10773070358,
+    "samples": 526,
+    "transferSeconds": 93.47,
+    "sentBytes": 5386535035,
+    "processingSeconds": 39.771,
+    "readBackBytes": 5386535035,
+    "sha256": "402477a40efdb948dc82ceb84fc01b2878ae6ddcffb4ed2597f327f0e9ca7767"
+  },
+  "cleanupFailed": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "本机回环 HTTP 全量传输，未经过真实 NAS 或反向代理",
+    "样本为真实短 H264 视频加 ISO BMFF free 填充，超过五 GiB 的源夹具使用稀疏存储；服务端实际接收全部字节",
+    "吞吐不代表长影片解码或生产网络性能；峰值内存和卷大小为二百毫秒采样值"
+  ]
+}

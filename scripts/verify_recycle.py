@@ -148,7 +148,7 @@ def verify_api(harness: AccountHarness, assertions: list[str]) -> None:
     wait_total(harness, 0)
     check(assertions, not (directory / 'expire.txt').exists() and request(admin, settings_route)['retentionDays'] == 30, '重启核对中断移动后自动清理到期条目且页面配置仍保留')
     code, _, snapshot = admin.request('/api/backup')
-    check(assertions, code == 200 and snapshot.startswith(b'SQLite format 3\x00'), 'schema10数据库可通过实际快照检查并下载')
+    check(assertions, code == 200 and snapshot.startswith(b'SQLite format 3\x00'), 'schema11数据库可通过实际快照检查并下载')
     (harness.root.parent / 'verified-backup.db').write_bytes(snapshot)
 
 

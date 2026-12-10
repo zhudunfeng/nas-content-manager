@@ -47,6 +47,7 @@ type App struct {
 	torrentSearch  *torrentSearchManager        // 只保存有限搜索快照和独立网络限额的搜种适配器。
 	collections    *collectionManager           // 独立资源收集协调器，全部执行受应用生命周期控制。
 	automation     *automationManager           // 持久目标建议、异常投影与完成目录发现协调器。
+	uploads        *uploadManager               // 固定卷上传、持久分片及后台发布协调器。
 	capabilityHost CapabilityHost               // 可选的桌面能力配置桥，普通服务保持只读能力视图。
 	frontend       fs.FS                        // 本实例固定的前端资源根，发布嵌入与显式目录共用同一路由。
 }
@@ -119,6 +120,8 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	a.torrentSearch = newTorrentSearchManager(config.TorrentSearch)
 	defer a.torrentSearch.http.CloseIdleConnections()
 	a.startDownloads()
+	a.startUploads()
+	defer a.uploads.close()
 	a.startEngineRuntime()
 	a.startWorkers()
 	a.startCollections()
@@ -271,6 +274,7 @@ func (a *App) routes() http.Handler {
 	a.automationRoutes(mux)
 	a.recycleRoutes(mux)
 	a.mediaAlbumRoutes(mux)
+	a.uploadRoutes(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, http.StatusNotFound, "接口不存在") })
 	mux.HandleFunc("/", a.static)
 	return a.security(mux)
@@ -302,6 +306,10 @@ func (a *App) security(next http.Handler) http.Handler {
 				return
 			}
 			bodyLimit := int64(64 << 10)
+			// 仅精确二进制分片路由放宽正文，控制JSON保持64KiB。
+			if uploadBinaryPath(r) {
+				bodyLimit = 16 << 20
+			}
 			// 仅种子上传开放 8 MiB 文件及有限表单开销，其他写接口保持原限额。
 			mediaType, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 			if r.Method == http.MethodPost && r.URL.Path == "/api/downloads" && mediaType == "multipart/form-data" {

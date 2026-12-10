@@ -931,3 +931,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 25: 四类本地上传与大文件分片实现
+
+**Date**: 2026-12-10
+**Task**: 四类本地上传与大文件分片实现
+**Branch**: `auto`
+
+### Summary
+
+实现视频、漫画、小说、图片本地上传，schema11、独立分片SHA256、刷新重选复验、发布与实际入库分账、持久目录身份及默认关闭的独占可写根。统一产物本地上传72、浏览器27、独立复核9、5GiB全量6项和既有领域626项通过；5,386,535,035字节全部上传及完整读回摘要一致。来源 .trellis/tasks/12-10-local-media-upload/summary.md、acceptance.md、verification/ 与 .trellis/spec/backend/upload-contract.md。目标NAS/代理/掉电/真实ENOSPC未测；自有运行数据已清理，无临时单测源码。保持review待审阅提交，未部署或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

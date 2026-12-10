@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "cleanedAt": "2026-12-10T06:09:34.802162+00:00",
+  "roots": [
+    {
+      "runRoot": ".runtime/verify/backup-20261210T060235079518Z-6d8abc",
+      "removedEntries": [
+        "data",
+        "media",
+        "snapshot-1.db",
+        "snapshot-2.db",
+        "web"
+      ],
+      "keptEntries": [
+        "assertions.json",
+        "logs",
+        "result.json"
+      ]
+    },
+    {
+      "runRoot": ".runtime/verify/backup-store-20261210T060258566503Z-68a092",
+      "removedEntries": [
+        "conflict",
+        "fresh",
+        "future",
+        "true-v5"
+      ],
+      "keptEntries": [
+        "assertions.json",
+        "result.json"
+      ]
+    },
+    {
+      "runRoot": ".runtime/verify/account-offline-20261210T060256859921Z-568a18",
+      "removedEntries": [
+        "data-alias",
+        "acl-fixture",
+        "console-punctuation",
+        "corrupt-db",
+        "directory-db",
+        "drift-5-6",
+        "drift-6-5",
+        "drift-6-7",
+        "drift-7-6",
+        "empty-data",
+        "fixture %#中文",
+        "invalid-account-cascade",
+        "invalid-cascade",
+        "invalid-disabled-primary",
+        "invalid-future",
+        "invalid-hash-digest-alphabet",
+        "invalid-hash-salt-alphabet",
+        "invalid-hash-signed-cost",
+        "invalid-hash-suffix",
+        "invalid-hash-version",
+        "invalid-invalid-hash",
+        "invalid-missing-column",
+        "invalid-no-admin",
+        "invalid-other-id",
+        "invalid-overflow",
+        "invalid-trigger",
+        "invalid-viewer-primary",
+        "linked-db",
+        "true-v4",
+        "true-v5",
+        "true-v5-multiple",
+        "true-v5-rejected",
+        "true-v6",
+        "true-v6-multiple",
+        "valid-crlf",
+        "valid-lf",
+        "valid-punctuation",
+        "valid-seventy-two",
+        "valid-ten"
+      ],
+      "keptEntries": [
+        "assertions.json",
+        "logs",
+        "result.json"
+      ]
+    },
+    {
+      "runRoot": ".runtime/verify/family-20261210T060256600954Z-18c4e1",
+      "removedEntries": [
+        "family-snapshot.db",
+        "fresh",
+        "legacy-and-family"
+      ],
+      "keptEntries": [
+        "assertions.json",
+        "offline-reset.log",
+        "result.json"
+      ]
+    },
+    {
+      "runRoot": ".runtime/verify/recycle-20261210T060356147004Z-ea5478",
+      "removedEntries": [
+        "application",
+        "verified-backup.db"
+      ],
+      "keptEntries": [
+        "assertions.json",
+        "result.json"
+      ]
+    },
+    {
+      "runRoot": ".runtime/verify/media-albums-20261210T060356566511Z-588e18",
+      "removedEntries": [
+        "application",
+        "legacy",
+        "verified-albums.db"
+      ],
+      "keptEntries": [
+        "assertions.json",
+        "offline-reset.log",
+        "result.json"
+      ]
+    },
+    {
+      "runRoot": ".runtime/verify/baseline-20261210T060233273325Z-3da166",
+      "removedEntries": [
+        "core",
+        "downloads"
+      ],
+      "keptEntries": [
+        "evidence",
+        "logs",
+        "run-manifest.json"
+      ]
+    }
+  ]
+}

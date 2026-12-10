@@ -1,0 +1,14 @@
+{
+  "result": "pass",
+  "checks": [
+    "canonical manifest digest",
+    "global concurrency 2",
+    "lost accepted response reconciliation",
+    "refresh source reselect",
+    "confirmed middle-part mismatch blocks missing sends",
+    "only missing tail resumed",
+    "account abort and stale callback isolation"
+  ],
+  "peakConcurrency": 2,
+  "shaCases": 16
+}

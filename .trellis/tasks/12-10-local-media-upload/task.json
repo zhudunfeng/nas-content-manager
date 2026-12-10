@@ -1,9 +1,9 @@
 {
   "id": "local-media-upload",
   "name": "local-media-upload",
-  "title": "视频漫画小说图片本地上传与大文件分片方案",
-  "description": "规划视频、漫画、小说、图片浏览器本地上传、分片恢复及安全发布入库；本轮仅文档，推荐范围待用户确认。",
-  "status": "planning",
+  "title": "视频漫画小说图片本地上传与大文件分片",
+  "description": "实现视频、漫画、小说、图片浏览器本地上传、分片恢复及安全发布入库；用户于2026-12-10以按计划实现确认范围。",
+  "status": "review",
   "dev_type": "fullstack",
   "scope": "uploads",
   "package": null,
@@ -20,7 +20,19 @@
   "subtasks": [],
   "children": [],
   "parent": null,
-  "relatedFiles": ["prd.md", "info.md", "acceptance.md", "research/repository-baseline.md", "research/chunk-upload-patterns.md"],
-  "notes": "Planning deliverables only. No upload implementation, runtime tests or deployment performed. The earlier browser-chunk-download task remains in review.",
+  "relatedFiles": [
+    "prd.md",
+    "info.md",
+    "acceptance.md",
+    "research/repository-baseline.md",
+    "research/chunk-upload-patterns.md",
+    "summary.md",
+    "review-findings.md",
+    "verification/uploads-result.json",
+    "verification/browser-result.json",
+    "verification/large-result.json",
+    "verification/regression-result.json"
+  ],
+  "notes": "Implemented and locally verified on 2026-12-10: uploads 72, browser 27, independent review 9, full 5 GiB transfer 6, existing domains 626 assertions. Evidence and limitations: summary.md and verification/. Awaiting human review/commit; no deployment or archive. Other task states preserved.",
   "meta": {}
 }

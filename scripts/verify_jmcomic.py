@@ -459,7 +459,7 @@ class JMComicHarness(CollectionHarness):
         local = self.source('local', '原本地登记兼容样例', rootId=local_root, path='music')
         original = self.collect(local)
         with sqlite3.connect(self.root / 'data/library.db') as database:
-            client.check(database.execute('PRAGMA user_version').fetchone()[0] == 10 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '新增插件保持schema 10并通过数据库完整性检查')
+            client.check(database.execute('PRAGMA user_version').fetchone()[0] == 11 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '新增插件保持schema 11并通过数据库完整性检查')
         self.stop()
         self.legacy_titles(imported)
         self.stop_worker()

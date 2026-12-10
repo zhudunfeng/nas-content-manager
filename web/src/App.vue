@@ -8,6 +8,7 @@ import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progres
 import { newPasswordHint, validNewPassword } from './password'
 import { bindSessionUser, broadcastSessionChange, invalidateSession, sessionChangeKey, sessionGeneration } from './session'
 import type { ContentType, Item, ItemPage, Job, Library, Settings, Stats, User, ViewName } from './types'
+import type { UploadType } from './uploads'
 import Icon from './components/Icon.vue'
 import PasswordInput from './components/PasswordInput.vue'
 import MediaCard from './components/MediaCard.vue'
@@ -39,6 +40,8 @@ const FamilySharing = defineAsyncComponent((): Promise<typeof import('./componen
 // 个人合集页面与详情选择器按需加载，普通媒体列表不提前读取合集。
 const MediaAlbums = defineAsyncComponent((): Promise<typeof import('./components/MediaAlbums.vue')> => import('./components/MediaAlbums.vue'))
 const ItemAlbumPicker = defineAsyncComponent((): Promise<typeof import('./components/ItemAlbumPicker.vue')> => import('./components/ItemAlbumPicker.vue'))
+// 本地上传队列仅在管理员首次打开时加载，关闭面板继续持有本页队列。
+const LocalUploadCenter = defineAsyncComponent((): Promise<typeof import('./components/LocalUploadCenter.vue')> => import('./components/LocalUploadCenter.vue'))
 /** 首次启动状态。 */
 interface Status { /** 是否需要创建管理员。 */ setupRequired: boolean; /** 当前会话。 */ user: User | null; /** 应用版本。 */ version: string }
 /** 导航项定义。 */
@@ -78,6 +81,12 @@ const jobs = ref<Job[]>([])
 const settings = ref<Settings | null>(null)
 const stats = ref<Stats>({ total: 0, video: 0, image: 0, comic: 0, novel: 0, music: 0, totalSize: 0 })
 const showLibraryDialog = ref<boolean>(false)
+/** 本页是否已加载上传队列组件。 */
+const uploadLoaded = ref<boolean>(false)
+/** 本地上传原生面板显示状态。 */
+const showUploads = ref<boolean>(false)
+/** 当前四类页面作为上传类型提示，媒体库页默认视频。 */
+const uploadType = computed<UploadType>((): UploadType => ['video', 'comic', 'novel', 'image'].includes(view.value) ? view.value as UploadType : 'video')
 const showMoreNavigation = ref<boolean>(false)
 const selected = ref<Item | null>(null)
 const reading = ref<Item | null>(null)
@@ -258,6 +267,26 @@ function navigate(target: ViewName): void {
   libraryFilter.value = ''
   location.hash = target
   window.scrollTo({ top: 0 })
+}
+
+/** 打开统一队列，已有传输不因面板关闭或页面导航被重新创建。 */
+function openUploads(): void { uploadLoaded.value = true; showUploads.value = true }
+
+/** 实际入库后刷新原有列表和媒体库统计。 */
+async function refreshAfterUpload(): Promise<void> {
+  const generation: number = sessionGeneration()
+  await refreshMetadata()
+  if (generation === sessionGeneration() && status.value.user && isContentView.value) await loadItems(true)
+}
+
+/** 从上传结果返回原媒体库列表，继续使用已有详情与阅读流程。 */
+function openUploadedLibrary(kind: UploadType, libraryId: number): void {
+  showUploads.value = false
+  search.value = ''
+  debouncedSearch.value = ''
+  navigate(kind)
+  libraryFilter.value = String(libraryId)
+  void refreshAfterUpload()
 }
 
 /** 从收集任务定位到原 BT 详情，文件选择继续使用下载中心。 */
@@ -536,6 +565,8 @@ function expireSession(): void {
   passwordConfirm.value = ''
   showMoreNavigation.value = false
   showLibraryDialog.value = false
+  showUploads.value = false
+  uploadLoaded.value = false
   items.value = []
   continuing.value = []
   selected.value = null
@@ -630,6 +661,7 @@ onMounted((): void => {
   window.addEventListener('storage', crossTabSession)
   window.addEventListener('session-changing', resetOriginalDownload)
   window.addEventListener('pagehide', resetOriginalDownload)
+  window.addEventListener('upload-imported', refreshAfterUpload)
   document.addEventListener('keydown', shortcut)
 })
 onBeforeUnmount((): void => {
@@ -644,6 +676,7 @@ onBeforeUnmount((): void => {
   window.removeEventListener('storage', crossTabSession)
   window.removeEventListener('session-changing', resetOriginalDownload)
   window.removeEventListener('pagehide', resetOriginalDownload)
+  window.removeEventListener('upload-imported', refreshAfterUpload)
   document.removeEventListener('keydown', shortcut)
 })
 </script>
@@ -660,7 +693,7 @@ onBeforeUnmount((): void => {
     <a href="#main-content" class="skip-link">跳转到主要内容</a>
     <aside class="sidebar"><button class="brand brand-button" aria-label="栖库首页" @click="navigate('home')"><div class="brand-mark"><Icon name="comic" :size="26" /></div><span>栖库<small>QIKU</small></span></button><span class="nav-caption">我的内容空间</span><nav aria-label="主要导航"><button v-for="entry in primaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="navCount(entry.id)">{{ navCount(entry.id).toLocaleString() }}</small></button></nav><div class="nav-divider" /><nav aria-label="内容管理"><button v-for="entry in visibleSecondaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="entry.id === 'jobs' && activeJobs.length" class="task-count">{{ activeJobs.length }}</small></button></nav><div class="sidebar-bottom"><div class="local-badge"><Icon name="storage" /><div><span>私有内容库</span><small>{{ stats.total.toLocaleString() }} 个内容 · {{ formatSize(stats.totalSize) }}</small></div><span class="status-dot" /></div><button class="nav-item" aria-label="设置" :class="{ active: view === 'settings' }" @click="navigate('settings')"><Icon name="settings" /><span>设置</span></button><div class="profile-row"><span class="avatar">{{ status.user.username.slice(0, 1).toUpperCase() }}</span><div><strong>{{ status.user.username }}</strong><small>{{ isAdmin ? '空间管理员' : '只读成员' }}</small></div><button class="icon-button" aria-label="退出登录" @click="logout"><Icon name="logout" :size="18" /></button></div></div></aside>
     <div class="main-column"><header class="topbar"><button class="mobile-brand" aria-label="返回首页" @click="navigate('home')"><Icon name="comic" :size="24" />栖库</button><label class="search-field"><Icon name="search" /><input ref="searchInput" v-model="search" aria-label="搜索内容、文件名或标签" placeholder="搜索内容、文件名或标签…" /><kbd>⌘ / Ctrl K</kbd><button v-if="search" class="search-clear icon-button" aria-label="清除搜索" @click="search = ''"><Icon name="close" :size="16" /></button></label><div class="topbar-actions"><button class="icon-button" :aria-label="`切换到${theme === 'dark' ? '浅色' : '深色'}主题`" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" /></button><button class="icon-button mobile-manage" :aria-label="isAdmin ? '媒体库与设置' : '账号设置'" @click="navigate(isAdmin && view !== 'libraries' ? 'libraries' : 'settings')"><Icon name="settings" /></button><button v-if="isAdmin" class="primary-button add-top" @click="showLibraryDialog = true"><Icon name="plus" /><span>添加媒体库</span></button></div></header>
-      <main id="main-content" class="main-content" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">{{ view === 'home' ? 'YOUR PRIVATE COLLECTION' : view === 'favorites' ? 'COLLECTED WITH LOVE' : isContentView ? 'EXPLORE YOUR LIBRARY' : 'MAKE IT YOURS' }}</span><h1>{{ pageTitle }}<span v-if="view === 'home' && !debouncedSearch" class="heading-dot">.</span></h1><p>{{ pageDescription }}</p></div><button v-if="['libraries', 'jobs', 'settings'].includes(view)" class="secondary-button" @click="view === 'settings' ? loadSettings() : refreshMetadata()"><Icon name="refresh" />刷新</button><span v-else-if="isContentView && stats.total" class="collection-count">{{ total.toLocaleString() }} 个内容</span></div>
+      <main id="main-content" class="main-content" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">{{ view === 'home' ? 'YOUR PRIVATE COLLECTION' : view === 'favorites' ? 'COLLECTED WITH LOVE' : isContentView ? 'EXPLORE YOUR LIBRARY' : 'MAKE IT YOURS' }}</span><h1>{{ pageTitle }}<span v-if="view === 'home' && !debouncedSearch" class="heading-dot">.</span></h1><p>{{ pageDescription }}</p></div><div class="page-heading-actions"><button v-if="isAdmin && (uploadLoaded || ['video', 'comic', 'novel', 'image', 'libraries'].includes(view))" class="secondary-button" aria-haspopup="dialog" :aria-expanded="showUploads" @click="openUploads"><Icon name="upload" />本地上传</button><button v-if="['libraries', 'jobs', 'settings'].includes(view)" class="secondary-button" @click="view === 'settings' ? loadSettings() : refreshMetadata()"><Icon name="refresh" />刷新</button><span v-else-if="isContentView && stats.total" class="collection-count">{{ total.toLocaleString() }} 个内容</span></div></div>
         <div v-if="isAdmin && activeJobs.length && view !== 'jobs'" class="scan-banner" role="status"><span class="loader" /><span>{{ activeJobs.length }} 个后台任务正在处理<span class="desktop-only"> · 新内容会陆续出现在媒体库</span></span><button class="text-button" @click="navigate('jobs')">查看任务<Icon name="chevron" :size="16" /></button></div>
         <p v-if="metadataError" class="error-box content-error" role="alert"><Icon name="warning" />媒体库信息暂未加载：{{ metadataError }}<button class="text-button" @click="refreshMetadata">重试</button></p>
         <p v-if="contentError" class="error-box content-error" role="alert"><Icon name="warning" />{{ contentError }}<button class="text-button" @click="isContentView ? loadItems() : view === 'settings' ? loadSettings() : refreshMetadata()">重试</button></p>
@@ -697,6 +730,7 @@ onBeforeUnmount((): void => {
     <nav class="more-navigation" aria-label="全部内容与管理导航"><div class="more-content-types"><button v-for="entry in primaryNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="24" /><span>{{ entry.label }}</span></button></div><div class="more-management"><button v-for="entry in visibleSecondaryNav" :key="entry.id" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" /></button><button @click="navigate('settings')"><Icon name="settings" /><span>设置</span><Icon name="chevron" :size="16" /></button></div></nav>
   </DialogShell>
   <LibraryDialog v-if="showLibraryDialog && status.user && isAdmin" @close="showLibraryDialog = false" @created="libraryCreated" />
+  <LocalUploadCenter v-if="uploadLoaded && status.user && isAdmin" :visible="showUploads" :initial-type="uploadType" @close="showUploads = false" @open-library="openUploadedLibrary" />
   <DialogShell v-if="selected" :title="confirmingRecycle ? '移入回收站' : selected.title" @close="closeDetails">
     <div v-if="confirmingRecycle" class="confirm-body recycle-detail-confirm" :aria-busy="recycleBusy">
       <p>将“{{ selected.title }}”移入回收站？文件会从原目录移走，并从媒体库中隐藏。</p>

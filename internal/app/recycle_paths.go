@@ -81,7 +81,8 @@ func (a *App) recycleLocation(ctx context.Context, entry recycleEntry) (string, 
 			break
 		}
 	}
-	if !allowed {
+	uploaded := a.uploadReadPath(ctx, source)
+	if !allowed && !uploaded {
 		return "", nil, errRecycleUnsafe
 	}
 	gate, err := a.loadDownloadGate(ctx)
@@ -91,15 +92,25 @@ func (a *App) recycleLocation(ctx context.Context, entry recycleEntry) (string, 
 	if recycleMounted(gate.mounts, source) {
 		return "", nil, errRecycleUnsafe
 	}
+	if uploaded {
+		// 恢复时原文件已在回收目录，只核对发布归属；实体身份由回收凭据另行验证。
+		published, gateErr := gate.uploadPublished(source, entry.directory)
+		if gateErr != nil || !published {
+			return "", nil, errRecycleUnsafe
+		}
+	}
 	for _, root := range []string{a.config.DataDir, a.config.BackupDir} {
 		if root != "" && (recycleWithin(gate.mounts, root, source) || recycleWithin(gate.mounts, source, root)) {
 			return "", nil, errRecycleUnsafe
 		}
 	}
-	if _, alias := gate.resolveAlias(parent); alias {
+	if _, alias := gate.resolveAlias(parent); alias && !uploaded {
 		return "", nil, errRecycleManaged
 	}
 	for _, root := range gate.roots {
+		if uploaded && within(filepath.Join(root, "complete"), source) && a.uploadReadPath(ctx, source) {
+			continue
+		}
 		if recycleWithin(gate.mounts, root, source) || recycleWithin(gate.mounts, source, root) {
 			return "", nil, errRecycleManaged
 		}

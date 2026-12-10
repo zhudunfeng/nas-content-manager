@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "artifact": {
+    "path": ".runtime/bin/nas.exe",
+    "bytes": 23162368,
+    "sha256": "1518327149cf02c2c685e639c68a70cec6f1ee2ece0c76a361653a4835c4d442"
+  },
+  "recordedAt": "2026-12-10T06:09:34.471514+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cases": [
+    {
+      "id": "backup",
+      "status": "passed",
+      "assertions": 38,
+      "runRoot": ".runtime/verify/backup-20261210T060235079518Z-6d8abc",
+      "resultSHA256": "37eacf7ee0afea557376e6703c464b6b78145d21d4b3d96060748ae66e0431f9",
+      "assertionsFile": "backup-assertions.json"
+    },
+    {
+      "id": "backup-store",
+      "status": "passed",
+      "assertions": 18,
+      "runRoot": ".runtime/verify/backup-store-20261210T060258566503Z-68a092",
+      "resultSHA256": "009ac2a8f11d8e45a67eff44ef677a024f1c477c38edfb4e6ba900144b3225b1",
+      "assertionsFile": "backup-store-assertions.json"
+    },
+    {
+      "id": "account-offline",
+      "status": "passed",
+      "assertions": 86,
+      "runRoot": ".runtime/verify/account-offline-20261210T060256859921Z-568a18",
+      "resultSHA256": "a66a6a4c6d262cb1712992182568b9511d15fa0f815fb9446832e7f845a9b5db",
+      "assertionsFile": "account-offline-assertions.json"
+    },
+    {
+      "id": "family",
+      "status": "passed",
+      "assertions": 329,
+      "runRoot": ".runtime/verify/family-20261210T060256600954Z-18c4e1",
+      "resultSHA256": "b97c74c634bafb7c368eeda0dd5db57182eddd75d5e8f5ce4a9f85cab12a4863",
+      "assertionsFile": "family-assertions.json"
+    },
+    {
+      "id": "recycle",
+      "status": "passed",
+      "assertions": 15,
+      "runRoot": ".runtime/verify/recycle-20261210T060356147004Z-ea5478",
+      "resultSHA256": "cdb37cf66447af76c8e257799836228705e363159cc2708aea80f4c5348eec10",
+      "assertionsFile": "recycle-assertions.json"
+    },
+    {
+      "id": "media-albums",
+      "status": "passed",
+      "assertions": 34,
+      "runRoot": ".runtime/verify/media-albums-20261210T060356566511Z-588e18",
+      "resultSHA256": "f2d3813fabfc907b13b3962fcca302f0198e90c1368e6ddac5d30883f44d8f6d",
+      "assertionsFile": "media-albums-assertions.json"
+    },
+    {
+      "id": "core",
+      "status": "passed",
+      "assertions": 64,
+      "runRoot": ".runtime/verify/baseline-20261210T060233273325Z-3da166",
+      "evidence": [
+        "evidence/core-assertions.json",
+        "logs/core.log",
+        "logs/core-application.log"
+      ]
+    },
+    {
+      "id": "downloads",
+      "status": "passed",
+      "assertions": 42,
+      "runRoot": ".runtime/verify/baseline-20261210T060233273325Z-3da166",
+      "evidence": [
+        "evidence/downloads-assertions.json",
+        "logs/downloads.log"
+      ]
+    }
+  ],
+  "totalAssertions": 626,
+  "targetNAS": false,
+  "frontendRebuildMatchesBrowserAssets": true,
+  "limits": [
+    "本地Windows隔离实例和协议夹具；无远程部署或NAS验收",
+    "core大偏移夹具仅证明Range偏移；上传全量大文件另见large-result.json"
+  ]
+}

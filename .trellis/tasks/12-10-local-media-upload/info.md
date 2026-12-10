@@ -166,4 +166,4 @@ flowchart LR
 - 兼容：backup_verify.go、account_offline_store.go、回收站路径保护/门禁、关机请求与 worker 生命周期。
 - 前端拟新增 uploads.ts、upload-queue.ts、上传对话框/队列面板，按需加载；复用 api/session、App.vue 入口、types、CSS 与现有阅读器。
 - 文档：docs/api.md、使用/部署/验证说明、确认并实施后的 backend/frontend spec。
-- 本轮只改本任务文档和上下文；尚无功能测试。实施验收见 [acceptance.md](acceptance.md)，不能把规划勾选当代码验收。
+- 本文件记录最初规划；用户确认后已进入实现与本地验证，实际交付见 [summary.md](summary.md)，执行范围及未测场景见 [acceptance.md](acceptance.md)。规划描述不能代替实现或验收证据。

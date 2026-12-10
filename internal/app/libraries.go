@@ -60,6 +60,9 @@ func (a *App) allowedPath(path string) (string, error) {
 	}
 	// 已发布收集记录保留只读授权，关闭执行端配置不会使已入库成品失效。
 	if a.db != nil {
+		if a.uploadReadPath(a.ctx, resolved) {
+			return resolved, nil
+		}
 		historical, queryErr := a.collectionHistoricalRoots(a.ctx)
 		if queryErr == nil {
 			for _, root := range historical {

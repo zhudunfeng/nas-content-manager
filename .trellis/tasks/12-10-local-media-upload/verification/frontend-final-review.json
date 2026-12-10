@@ -1,0 +1,70 @@
+{
+  "binarySha256": "1518327149cf02c2c685e639c68a70cec6f1ee2ece0c76a361653a4835c4d442",
+  "scope": "统一最终主服务的真实隔离回环HTTP/SQLite/文件系统复核",
+  "assertions": [
+    "损坏OPF：拒绝发布/入库并保留已确认片",
+    "缺少metadata：拒绝发布/入库并保留已确认片",
+    "前置错误rootfile：拒绝发布/入库并保留已确认片",
+    "前置错误manifest：拒绝发布/入库并保留已确认片",
+    "损坏书脊正文：拒绝发布/入库并保留已确认片",
+    "正常EPUB：实际published/imported且原文件接口字节完全一致",
+    "真实进程重启：缺失片撤销确认且控制revision推进",
+    "撤销后的缺失片可重新接收并实际发布/入库",
+    "64条含480个&的路径：首次和重复清单响应均≤64KiB、完整稳定映射且文件分页无遗漏"
+  ],
+  "epub": [
+    {
+      "case": "损坏OPF",
+      "state": "failed",
+      "error": "EPUB书籍结构根元素无效",
+      "confirmedBytesRetained": true,
+      "finalAbsent": true
+    },
+    {
+      "case": "缺少metadata",
+      "state": "failed",
+      "error": "EPUB缺少有效资源清单或阅读书脊",
+      "confirmedBytesRetained": true,
+      "finalAbsent": true
+    },
+    {
+      "case": "前置错误rootfile",
+      "state": "failed",
+      "error": "EPUB容器rootfile位置或命名空间无效",
+      "confirmedBytesRetained": true,
+      "finalAbsent": true
+    },
+    {
+      "case": "前置错误manifest",
+      "state": "failed",
+      "error": "EPUB主目录关键节点位置或命名空间无效",
+      "confirmedBytesRetained": true,
+      "finalAbsent": true
+    },
+    {
+      "case": "损坏书脊正文",
+      "state": "failed",
+      "error": "EPUB书籍结构XML无效",
+      "confirmedBytesRetained": true,
+      "finalAbsent": true
+    }
+  ],
+  "reconciliation": {
+    "beforeConfirmedBytes": 838,
+    "afterConfirmedBytes": 0,
+    "beforeRevision": 2,
+    "afterRevision": 3
+  },
+  "manifestResponse": {
+    "requestBytes": 36215,
+    "firstResponseBytes": 41912,
+    "retryResponseBytes": 41912,
+    "fileCount": 64,
+    "stableMapping": true,
+    "filePagesComplete": true
+  },
+  "passed": true,
+  "ownedProcessStopped": true,
+  "mediaAndDatabaseCleaned": true,
+  "runRoot": ".runtime/verify/upload-final-review-bb656209d21646c8914bbb729167c275"
+}

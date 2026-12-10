@@ -31,6 +31,7 @@ type Config struct {
 	Downloads           DownloadConfig      // 独立下载模块配置；默认关闭，不影响原媒体挂载。
 	TorrentSearch       TorrentSearchConfig // 独立 Torznab 搜种配置；默认关闭，不影响原 BT 和媒体接口。
 	Collection          CollectionConfig    // 可选资源获取执行端、只读映射和任务预算。
+	Uploads             UploadConfig        // 浏览器本地上传的专属根、分片与容量预算。
 }
 
 // LoadConfig 读取环境参数并验证范围，不修改全局运行环境。
@@ -102,6 +103,10 @@ func LoadConfigWithLookup(lookup func(string) string) (Config, error) {
 		return c, err
 	}
 	c.Collection, err = loadCollectionConfig(source)
+	if err != nil {
+		return c, err
+	}
+	c.Uploads, err = loadUploadConfig(source)
 	if err != nil {
 		return c, err
 	}
