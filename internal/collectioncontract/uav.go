@@ -11,10 +11,11 @@ import (
 
 // UAVSearchRequest 仅接受固定站点、有界关键词和页码。
 type UAVSearchRequest struct {
-	Site       string      `json:"site"`                 // 固定 jable、missav、hanime1、huangguo 或 supjav。
-	Query      string      `json:"query"`                // 1–120 个字符的搜索关键词。
-	Page       int         `json:"page"`                 // 从1开始的结果页，最大1000。
-	UAVOptions *UAVOptions `json:"uavOptions,omitempty"` // 固定访问模式、镜像和私密会话快照。
+	Site         string      `json:"site"`                   // 固定 jable、missav、hanime1、huangguo 或 supjav。
+	Query        string      `json:"query"`                  // 1–120 个字符的搜索关键词。
+	Page         int         `json:"page"`                   // 从1开始的结果页，最大1000。
+	UAVOptions   *UAVOptions `json:"uavOptions,omitempty"`   // 固定访问模式、镜像和私密会话快照。
+	AllowPrivate bool        `json:"allowPrivate,omitempty"` // 主服务按视频来源注入的私网授权，公开搜索不接受此字段。
 }
 
 // UAVSearchItem 是不含播放链接、缩略图或凭据的视频元信息。

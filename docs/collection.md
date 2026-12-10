@@ -59,7 +59,7 @@ BT仍使用下载中心的固定流程。RSS确认后产生关联下载任务，
 docker compose -f compose.yaml -f compose.collection.yaml up -d --build
 ```
 
-该组合创建应用数据、获取数据和秘密三个独立持久卷。主应用只读挂载获取数据和秘密，worker以UID/GID1000运行，首次生成私有令牌。worker不挂Docker socket，不发布宿主控制端口。默认只能读取原有`/media`并处理公共网页；远程来源需管理员配置。
+该组合创建应用数据、获取数据和秘密三个独立持久卷。主应用只读挂载获取数据和秘密，worker以UID/GID1000运行，首次生成私有令牌。worker不挂Docker socket，不发布宿主控制端口。默认只能读取原有`/media`并处理公共网页；远程来源需管理员配置。UAV 与 JMComic 可在各自来源中显式勾选“允许此插件访问 NAS 私网”；需一起更新主应用和 worker，网络范围与任务授权保留见 [UAV](uav.md#访问-nas-私网) 和 [JMComic](jmcomic.md#访问-nas-私网)。
 
 同时启用托管BT时，在`.env`中显式设置媒体根并叠加两个覆盖文件；`ENGINE_HOST_ROOT`等参数仍按[引擎部署](engines.md)配置：
 

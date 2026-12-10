@@ -109,7 +109,7 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if input.Kind == "jmcomic" || input.Kind == "uav" {
-		if input.RootID != "" || input.Path != "" || input.URL != "" || input.AllowPrivate || input.ExternalURL != "" || input.ExternalService != "" || input.Connection != nil || input.ClearConnection {
+		if input.RootID != "" || input.Path != "" || input.URL != "" || input.ExternalURL != "" || input.ExternalService != "" || input.Connection != nil || input.ClearConnection {
 			fail(w, 400, "固定插件来源不接受目录、链接或外部连接参数")
 			return
 		}
@@ -271,6 +271,9 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 	uavCommitted = true
 	if s.Kind == "uav" && (input.UAVAuth != nil || input.ClearUAVAuth) {
 		a.logger.Info("视频来源域名会话配置已更新", "sourceId", id, "hostCount", len(s.UAVAuthHosts))
+	}
+	if (s.Kind == "uav" || s.Kind == "jmcomic") && (status == 201 || old.AllowPrivate != s.AllowPrivate) {
+		a.logger.Info("插件来源私网授权已保存", "sourceId", id, "kind", s.Kind, "allowPrivate", s.AllowPrivate)
 	}
 	a.logger.Info("收集来源配置已保存", "sourceId", id, "kind", s.Kind, "enabled", s.Enabled)
 	respond(w, status, map[string]any{"source": s})

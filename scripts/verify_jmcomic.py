@@ -108,7 +108,7 @@ func main() {
     directory := filepath.Dir(executable)
     log, err := os.OpenFile(filepath.Join(directory, "calls.jsonl"), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600)
     if err != nil { os.Exit(2) }
-    _ = json.NewEncoder(log).Encode(map[string]any{"action":input.Action,"albumId":input.AlbumID,"page":input.Page,"orderBy":input.OrderBy,"time":input.Time,"chapterIds":input.ChapterIDs,"maxFiles":input.MaxFiles,"hasCheckpoint":input.CheckpointDir!="","hasBinding":len(input.Binding)==64})
+    _ = json.NewEncoder(log).Encode(map[string]any{"action":input.Action,"albumId":input.AlbumID,"page":input.Page,"orderBy":input.OrderBy,"time":input.Time,"chapterIds":input.ChapterIDs,"maxFiles":input.MaxFiles,"hasCheckpoint":input.CheckpointDir!="","hasBinding":len(input.Binding)==64,"proxyMatchesEnvironment":input.Proxy!="" && input.Proxy==os.Getenv("HTTPS_PROXY")})
     _ = log.Close()
     var output any
     switch input.Action {
@@ -405,8 +405,17 @@ class JMComicHarness(CollectionHarness):
             client.check(not failed['itemIds'] and failed['importState'] != 'imported' and not (self.worker_root / 'complete' / failed['id']).exists(), '不完整下载或非图片产物被隔离且不能发布入库')
         flag = self.fixture_dir / 'fail-download'
         flag.write_text('controlled failure', encoding='utf-8')
+        client.check(not source['allowPrivate'], 'JMComic来源默认不授权NAS私网')
+        source = self.set_source_enabled(dict(source, allowPrivate=True), True)
+        saved_source = next(entry for entry in client.json('/api/collection/sources')['sources'] if entry['id'] == source['id'])
+        client.check(saved_source['allowPrivate'], 'JMComic私网授权可保存并重新读取')
+        client.check(client.request(endpoint, 'POST', {'query': 'fixture', 'page': 1, 'allowPrivate': True})[0] == 400, 'JMComic公开搜索不能直接注入私网权限')
+        client.json(endpoint, 'POST', {'query': 'fixture', 'page': 1})
         retry, _ = self.create(source, '1008')
         retry = self.wait_collection(retry['id'], lambda item: item['state'] == 'failed')
+        worker_record = json.loads((self.worker_root / 'private-state' / (retry['id'] + '.json')).read_text(encoding='utf-8'))
+        client.check(worker_record['request']['allowPrivate'], 'JMComic预览授权冻结进执行端持久任务')
+        source = self.set_source_enabled(dict(source, allowPrivate=False), True)
         diagnostic = '漫画下载未完整，请检查来源或重新选择章节后重试'
         failure_events = client.json('/api/collection/tasks/' + retry['id'] + '/events')['events']
         operation = self.worker_request('/v1/operations/' + retry['id'])[1]
@@ -415,6 +424,9 @@ class JMComicHarness(CollectionHarness):
         client.json('/api/collection/tasks/' + retry['id'] + '/actions', 'POST', {'action': 'retry', 'revision': retry['revision']})
         retried = self.wait_collection(retry['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
         client.check(retried['importState'] == 'imported' and self.download_count('1008') == 2, '明确失败任务沿用原操作号重试并成功入库')
+        worker_record = json.loads((self.worker_root / 'private-state' / (retry['id'] + '.json')).read_text(encoding='utf-8'))
+        observations = [json.loads(line) for line in (self.fixture_dir / 'calls.jsonl').read_text(encoding='utf-8').splitlines()]
+        client.check(worker_record['request']['allowPrivate'] and all(entry['proxyMatchesEnvironment'] for entry in observations if entry.get('albumId') == '1008'), 'JMComic来源关闭私网后重试保持原授权且桥接与环境代理一致')
         unsafe, _ = self.create(source, '1013')
         unsafe = self.wait_collection(unsafe['id'], lambda item: item['state'] == 'failed')
         fallback = '漫画插件未能完成请求，请检查来源网络、依赖和预算后重试'

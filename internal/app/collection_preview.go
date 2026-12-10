@@ -245,6 +245,10 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		if request.Path == "." {
 			request.Path = ""
 		}
+		if s.Kind == "jmcomic" || s.Kind == "uav" {
+			// 将来源授权冻结进预览和任务，后续重试保持原始网络意图。
+			request.AllowPrivate = s.AllowPrivate
+		}
 		if s.Kind == "web" {
 			if _, e = collectionParseURL(input.URL); e != nil {
 				collectionFail(w, e)
@@ -313,7 +317,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				}
 				private.Identity = preview.Identity
 				private.WorkerInstance = caps.InstanceID
-				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs, UAVOptions: request.UAVOptions, UAVURL: request.UAVURL}
+				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs, UAVOptions: request.UAVOptions, UAVURL: request.UAVURL, AllowPrivate: request.AllowPrivate}
 			}
 		}
 	} else {
@@ -324,10 +328,10 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	if s.Kind == "uav" {
+	if s.Kind == "uav" || s.Kind == "jmcomic" {
 		current, currentErr := a.collectionSourceByID(r.Context(), s.ID)
 		if currentErr != nil || !current.Enabled || current.Revision != s.Revision {
-			fail(w, 409, "视频来源已变化或停用，请重新预览")
+			fail(w, 409, "插件来源已变化或停用，请重新预览")
 			return
 		}
 	}

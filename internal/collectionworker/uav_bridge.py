@@ -1,4 +1,4 @@
-"""固定UAV无头协议：仅搜索和解析，不调用上游下载、GUI或任意插件。"""
+"""固定UAV搜索与解析协议。"""
 from __future__ import annotations
 
 import contextlib
@@ -16,18 +16,19 @@ from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
 VERSION = "3.8.4"  # 唯一允许的上游包版本。
 COMMIT = "d40f09457fbd38dd7dc94580637242afafaf3939"  # 构建时核验的源码提交。
-SOURCE_SHA256 = "88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41"  # 原始源码包摘要，探测时验证安装来源。
-MAX_RESPONSE = 4 << 20  # 单次站点响应硬上限，避免错误页撑满进程内存。
-MAX_MANIFEST = 512 << 10  # 允许返回私有协议的有限HLS清单上限。
-HUANGGUO_PAGE_SIZE = 100  # 黄果逻辑搜索页最多公开100条实际单集。
-HUANGGUO_MAX_LISTINGS = 10  # 单次逻辑分页重建最多读取10个真实作品列表页。
-HUANGGUO_MAX_SERIES = 100  # 单次重建最多展开100个去重作品，包含跳过的前页。
-HUANGGUO_MAX_EPISODES = 5000  # 单次重建最多检查5000条上游实际分集记录。
-HUANGGUO_SEARCH_SECONDS = 22  # 所有列表、详情与重试共享的搜索截止秒数。
-HUANGGUO_SEARCH_DEADLINE: float | None = None  # 黄果单请求截止时间，搜索结束恢复。
+SOURCE_SHA256 = "88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41"  # 固定源码摘要。
+MAX_RESPONSE = 4 << 20  # 单次响应字节上限。
+MAX_MANIFEST = 512 << 10  # 有限HLS清单字节上限。
+HUANGGUO_PAGE_SIZE = 100  # 黄果逻辑页单集上限。
+HUANGGUO_MAX_LISTINGS = 10  # 逻辑页重建的列表上限。
+HUANGGUO_MAX_SERIES = 100  # 重建含跳过页的作品上限。
+HUANGGUO_MAX_EPISODES = 5000  # 重建检查的实际单集上限。
+HUANGGUO_SEARCH_SECONDS = 22  # 列表、详情与重试共享秒数。
+HUANGGUO_SEARCH_DEADLINE: float | None = None  # 单请求截止时间，结束恢复。
+NAS_PRIVATE_ALLOWED: bool = False  # 来源私网授权；目标仍由认证代理核验。
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,199}\Z")  # 不含路径的编号白名单。
 EMPTY_MARKERS = ("no results", "no videos found", "nothing found", "沒有找到", "没有找到", "未找到", "無搜尋結果", "没有搜索结果")  # 明确的站点空搜索文案。
-HLS_TAGS = frozenset({"#EXTM3U", "#EXTINF", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", "#EXT-X-MEDIA-SEQUENCE", "#EXT-X-DISCONTINUITY-SEQUENCE", "#EXT-X-PLAYLIST-TYPE", "#EXT-X-ENDLIST", "#EXT-X-KEY", "#EXT-X-MAP", "#EXT-X-BYTERANGE", "#EXT-X-DISCONTINUITY", "#EXT-X-PROGRAM-DATE-TIME", "#EXT-X-DATERANGE", "#EXT-X-INDEPENDENT-SEGMENTS", "#EXT-X-ALLOW-CACHE", "#EXT-X-STREAM-INF"})  # 仅允许已审查的有限完整HLS标签；增量、低延迟及未知扩展均拒绝。
+HLS_TAGS = frozenset({"#EXTM3U", "#EXTINF", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", "#EXT-X-MEDIA-SEQUENCE", "#EXT-X-DISCONTINUITY-SEQUENCE", "#EXT-X-PLAYLIST-TYPE", "#EXT-X-ENDLIST", "#EXT-X-KEY", "#EXT-X-MAP", "#EXT-X-BYTERANGE", "#EXT-X-DISCONTINUITY", "#EXT-X-PROGRAM-DATE-TIME", "#EXT-X-DATERANGE", "#EXT-X-INDEPENDENT-SEGMENTS", "#EXT-X-ALLOW-CACHE", "#EXT-X-STREAM-INF"})  # 有限完整HLS标签白名单。
 SITE_HOSTS: dict[str, tuple[str, ...]] = {
     "jable": ("jable.tv", "fs1.app"), "missav": ("missav.ai", "missav.ws", "missav123.com", "missav.live"),
     "hanime1": ("hanime1.me", "www.hanime1.me"), "huangguo": ("huangguoai.com", "www.huangguoai.com"), "supjav": ("supjav.com",),
@@ -36,18 +37,18 @@ SITE_HOSTS: dict[str, tuple[str, ...]] = {
     "hanimexyz": ("www.hanime.xyz",), "porntw": ("www.porntw.com",), "pornjp": ("www.pornjp.org",), "pornhk": ("www.pornhk.org",),
     "pornhoho": ("www.pornhoho.com",), "pornnvr": ("www.pornnvr.me",), "video01": ("www.video01.org",), "pornlulu": ("www.pornlulu.com",),
     "mien321": ("www.mien321.cc",), "aapp11": ("www.aapp11.life",), "seselah": ("www.seselah.com",), "xjishi": ("forum.xjishi.site",),
-}  # 仅允许上游注册的固定站点域名，不接受任意来源或子域扩展。
+}  # 固定入口精确域名。
 LEGACY_CLASSES: dict[str, str] = {
     "jableorg": "SiteJableOrg", "thisav": "SiteThisAV", "pigav": "SitePigAV", "porn5f": "SitePorn5F", "tube85": "Site85Tube", "porn91": "Site91Porn", "pornbest": "SitePornBest",
     "javdblive": "SiteJavdbLive", "hanimexyz": "SiteHAnimeXYZ", "porntw": "SitePornTW", "pornjp": "SitePornJP", "pornhk": "SitePornHK", "pornhoho": "SitePornHoHo", "pornnvr": "SitePornNVR", "video01": "SiteVideo01", "pornlulu": "SitePornLuLu", "mien321": "SiteMIEN321", "aapp11": "SiteAApp11", "seselah": "SiteSeselah", "xjishi": "SiteXJISHI",
-}  # URL兼容站点与受信上游类的固定映射，无动态模块或类名输入。
-RESOLUTIONS = frozenset({"highest", "lowest", "1080", "720", "480", "360"})  # 与上游一致的目标画质，数值表示目标高度上限。
+}  # 固定兼容适配器类名。
+RESOLUTIONS = frozenset({"highest", "lowest", "1080", "720", "480", "360"})  # 目标画质；数值为高度上限。
 ROUTES = ("EVS", "FST", "VAS", "LUC", "VOE", "TV", "ST")  # SupJav固定播放线路顺序。
-ACCESS_FAILURE: str = ""  # 当前单请求进程的安全认证诊断，不保存上游响应或会话内容。
+ACCESS_FAILURE: str = ""  # 单请求安全认证诊断。
 
 
 def access_options(input_data: dict[str, Any]) -> dict[str, Any]:
-    """独立核验私有访问选项及会话，禁止跨站凭据或任意请求头。"""
+    """核验私有选项与精确域名会话。"""
     raw_options = input_data.get("uavOptions")
     options = {} if raw_options is None else raw_options
     site = str(input_data.get("site", ""))
@@ -84,7 +85,7 @@ def access_options(input_data: dict[str, Any]) -> dict[str, Any]:
 
 
 def legacy_url(site: str, raw_url: str, video_id: str) -> str:
-    """按固定域名与视频路径核验旧适配器入口，并绑定完整规范地址摘要。"""
+    """核验固定兼容入口与地址摘要。"""
     parsed = urlsplit(http_url(raw_url))
     if site not in LEGACY_CLASSES or parsed.scheme != "https" or parsed.netloc not in SITE_HOSTS[site] or len(raw_url) > 2048 or any(ord(char) < 33 or ord(char) > 126 for char in raw_url) or "%" in raw_url or "\\" in raw_url or "//" in parsed.path or any(part in {".", ".."} for part in parsed.path.split("/")) or raw_url.endswith("?"):
         raise ValueError("视频兼容站点链接不受支持")
@@ -107,14 +108,14 @@ def legacy_url(site: str, raw_url: str, video_id: str) -> str:
 
 
 def clean_text(value: Any, limit: int = 300) -> str:
-    """清理上游文本并限制字符数，禁止URL或控制字符进入公开信息。"""
+    """清理公开文本的URL与控制字符。"""
     text = str(value or "")
     text = " ".join("".join(ch for ch in text if not unicodedata.category(ch).startswith("C")).split())[:limit]
     return "视频媒体" if "://" in text else text
 
 
 def valid_id(site: str, value: str) -> bool:
-    """与Go共享严格编号约束，拒绝路径、语言前缀和栏目编号。"""
+    """核验站点规范编号。"""
     if site in LEGACY_CLASSES:
         return re.fullmatch(r"[0-9a-f]{64}", value) is not None
     if site in {"hanime1", "supjav"}:
@@ -130,15 +131,49 @@ def valid_id(site: str, value: str) -> bool:
 
 
 def http_url(value: str) -> str:
-    """只允许无凭据的HTTP(S)地址，实际公网IP由父进程代理逐跳核验。"""
+    """核验媒体地址语法；实际目标由父代理核验。"""
     parsed = urlsplit(value)
-    if len(value) > 8192 or any(ch in value for ch in "\r\n\x00") or parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password or parsed.fragment or parsed.port not in {None, 80, 443}:
+    if len(value) > 8192 or any(ch in value for ch in "\r\n\x00") or parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None or parsed.password is not None or parsed.fragment or parsed.port == 0 or parsed.port not in {None, 80, 443} and not NAS_PRIVATE_ALLOWED:
         raise ValueError("媒体地址不允许")
     return value
 
 
+def configure_network(allow_private: bool, huangguo: Any) -> None:
+    """协调黄果前置检查与私网授权。"""
+    global NAS_PRIVATE_ALLOWED
+    NAS_PRIVATE_ALLOWED = allow_private
+    # 恢复原检查器，避免授权残留。
+    original: dict[str, Any] = huangguo.__dict__.setdefault("_nas_network", {name: getattr(huangguo, name) for name in ("_parts", "_public_https_url", "_verify_public_destination")})
+    huangguo.__dict__.update(original)
+    if not allow_private:
+        return
+
+    def https_parts(value: str) -> Any:
+        """校验HTTPS媒体语法。"""
+        if not isinstance(value, str) or re.search(r"[\s\\\x00-\x1f\x7f]", value):
+            return None
+        try:
+            parsed = urlsplit(http_url(value))
+            return parsed if parsed.scheme == "https" else None
+        except ValueError:
+            return None
+
+    def permitted_https(value: str) -> bool:
+        """只检查语法，目标交由代理。"""
+        return https_parts(value) is not None
+
+    def verify_destination(value: str) -> None:
+        """保持HTTPS限制。"""
+        if not permitted_https(value):
+            raise ValueError("Huangguo requires a public HTTPS destination")
+
+    huangguo._parts = https_parts
+    huangguo._public_https_url = permitted_https
+    huangguo._verify_public_destination = verify_destination
+
+
 def canonical_url(site: str, video_id: str) -> str:
-    """只从固定站点和规范编号生成上游入口，不接受任意地址。"""
+    """从固定站点与编号生成入口。"""
     if not valid_id(site, video_id):
         raise ValueError("视频编号无效")
     if site == "huangguo":
@@ -148,7 +183,7 @@ def canonical_url(site: str, video_id: str) -> str:
 
 
 def item_id(site: str, value: str) -> str:
-    """校验上游搜索链接域名并只提取规范编号，不向浏览器返回链接。"""
+    """核验搜索链接并提取规范编号。"""
     parsed = urlsplit(value)
     hosts = {"jable": {"jable.tv", "fs1.app"}, "missav": {"missav.ai", "missav.ws", "missav.live", "missav123.com"}, "hanime1": {"hanime1.me", "www.hanime1.me"}, "huangguo": {"huangguoai.com", "www.huangguoai.com"}, "supjav": {"supjav.com"}}
     if parsed.scheme != "https" or parsed.hostname not in hosts[site] or parsed.username or parsed.password or parsed.port not in {None, 443} or parsed.fragment:
@@ -182,7 +217,7 @@ def huangguo_request_timeout() -> float:
 
 
 def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = None, site: str = "") -> list[Any]:
-    """强制代理和响应预算，每跳重算精确域名会话，拒绝凭据跨域传播。"""
+    """强制代理、响应预算与逐跳精确域名会话。"""
     import requests
     from curl_cffi import requests as curl_requests
 
@@ -193,7 +228,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
     responses: list[Any] = []
 
     def proxy_kwargs() -> dict[str, dict[str, str]]:
-        """覆盖上游默认直连配置，不能被HTTP_PROXY空值或偏好文件绕过。"""
+        """覆盖上游直连配置。"""
         return {"proxies": dict(proxies)}
 
     config.proxy_request_kwargs = proxy_kwargs
@@ -202,7 +237,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
     mode = options["accessMode"]
     entries = options["auth"]
     mirror = options["mirror"]
-    # 只设置进程内状态，不调用会写用户偏好文件的上游setter。
+    # 只修改进程内配置。
     config.CF_OVERRIDES = dict(entries) if mode != "anonymous" else {}
     if site in config.MIRRORS:
         candidates = [mirror] if mirror else list(SITE_HOSTS[site])
@@ -212,14 +247,14 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
     original_request = requests.sessions.Session.request
 
     def scoped_request(session: Any, url: str, original: dict[str, Any]) -> dict[str, Any]:
-        """移除上游全局敏感头，只有固定站点当前主机能获得已保存会话。"""
+        """按精确域名重建会话头。"""
         result = dict(original)
         saved_agents = {entry["ua"] for entry in entries.values()}
         headers = {key: value for key, value in dict(result.get("headers") or {}).items() if str(key).lower() not in {"cookie", "authorization", "proxy-authorization"} and not (str(key).lower() == "user-agent" and value in saved_agents)}
         for key in list(session.headers):
             if str(key).lower() in {"cookie", "authorization", "proxy-authorization"} or str(key).lower() == "user-agent" and session.headers[key] in saved_agents:
                 del session.headers[key]
-        # 上游可能向curl/requests同时传显式cookies；不继承任何站点认证值。
+        # 不继承显式认证值。
         result.pop("cookies", None)
         jar = session.cookies
         if isinstance(jar, requests.cookies.RequestsCookieJar):
@@ -230,7 +265,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
             jar.delete("cf_clearance")
         parsed_url = urlsplit(url)
         host = parsed_url.hostname or ""
-        # 黄果播放接口明确要求匿名，即使页面配置了会话也不能向API传递。
+        # 黄果播放接口始终匿名。
         anonymous_api = site == "huangguo" and parsed_url.path.startswith("/api/videos/")
         entry = entries.get(host) if mode != "anonymous" and not anonymous_api and parsed_url.scheme == "https" else None
         if entry:
@@ -240,7 +275,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         return result
 
     def selected_url(url: str, redirect: bool = False) -> str:
-        """固定镜像或认证入口只使用已选域名，禁止跨镜像或匿名降级。"""
+        """限制所选镜像与认证入口。"""
         parsed_url = urlsplit(http_url(url))
         if parsed_url.hostname in SITE_HOSTS.get(site, ()) and (parsed_url.scheme != "https" or parsed_url.port not in {None, 443}):
             raise ValueError("视频站点入口不允许降级协议或切换端口")
@@ -255,7 +290,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         return url
 
     def check_access(url: str, response: Any) -> None:
-        """已保存会话被拒绝时保留固定中文诊断，禁止异常正文进入协议。"""
+        """会话被拒绝时记录固定诊断。"""
         global ACCESS_FAILURE
         if mode != "anonymous" and urlsplit(url).hostname in entries:
             content = bytes(response.content[:3000]).lower()
@@ -264,19 +299,19 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
                 raise ValueError(ACCESS_FAILURE)
 
     def next_redirect(response: Any) -> str:
-        """逐跳跟随有限重定向，所有中间正文仍受预算约束和代理核验。"""
+        """核验逐跳重定向地址。"""
         if int(response.status_code) in {301, 302, 303, 307, 308} and response.headers.get("Location"):
             return http_url(urljoin(str(response.url), str(response.headers["Location"])))
         return ""
 
     def scoped_cookie_jar(session: Any, url: str) -> Callable[[], None]:
-        """外域请求临时隔离源站父域Cookie，返回后恢复同站引导会话。"""
+        """外域请求临时隔离源站Cookie。"""
         parsed_url = urlsplit(url)
         blocked = parsed_url.hostname not in SITE_HOSTS.get(site, ()) or site == "huangguo" and parsed_url.path.startswith("/api/videos/")
         jar = getattr(session.cookies, "jar", session.cookies)
 
         def source_cookie(cookie: Any) -> bool:
-            """识别可覆盖源站的域Cookie，兼容curl与requests底层CookieJar。"""
+            """识别覆盖源站的域Cookie。"""
             domain = str(cookie.domain or "").lower().lstrip(".")
             return not domain or any(host == domain or host.endswith("." + domain) for host in SITE_HOSTS.get(site, ()))
 
@@ -285,7 +320,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
             jar.clear(cookie.domain, cookie.path, cookie.name)
 
         def restore() -> None:
-            """删除外域响应写入的源站Cookie后恢复原会话，禁止污染后续同站请求。"""
+            """清除外域污染并恢复源站会话。"""
             if blocked:
                 for cookie in list(jar):
                     if source_cookie(cookie):
@@ -296,7 +331,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         return restore
 
     def request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
-        """有界读取requests响应并保留上游解析所需普通Response。"""
+        """有界读取requests响应。"""
         session.trust_env = False
         follow_redirects = kwargs.pop("allow_redirects", True)
         kwargs.update(proxies=dict(proxies), timeout=12, stream=True, allow_redirects=False)
@@ -333,7 +368,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
     original_curl = curl_requests.Session.request
 
     def curl_request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
-        """通过curl回调限制解压后的正文，强制代理且不保留原始错误日志。"""
+        """通过curl回调限制解压正文。"""
         kwargs.pop("proxy", None)
         follow_redirects = kwargs.pop("allow_redirects", True)
         kwargs.update(proxies=dict(proxies), timeout=12, stream=False, allow_redirects=False)
@@ -342,7 +377,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
             content = bytearray()
 
             def collect(chunk: bytes) -> int:
-                """达到响应预算立即终止本次curl接收，每个重定向重新计数。"""
+                """达到预算即终止接收。"""
                 if len(content) + len(chunk) > MAX_RESPONSE:
                     raise ValueError("站点响应超过限制")
                 content.extend(chunk)
@@ -368,13 +403,13 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
 
 
 def empty_page(response: Any, site: str) -> bool:
-    """仅确认站点真实空容器或明确空文案，不把未知布局当空结果。"""
+    """核验真实空容器或空文案。"""
     from bs4 import BeautifulSoup
     if int(getattr(response, "status_code", 0)) != 200:
         return False
     soup = BeautifulSoup(response.content, "html.parser")
     if site == "huangguo":
-        # 黄果上游以空hg-list-page表达真实空页，不要求额外空文案。
+        # 黄果空容器即真实空页。
         container = soup.select_one("main .hg-list-page")
         return container is not None and not container.select(".hg-drama-card")
     if site == "supjav":
@@ -516,7 +551,7 @@ def search_huangguo(query: str, page: int, module: Any, responses: list[Any]) ->
 
 
 def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[Any]) -> dict[str, Any]:
-    """调用真实上游搜索解析，区分坏页、异常与明确空结果。"""
+    """调用真实解析器并区分空页与坏页。"""
     from bs4 import BeautifulSoup
     site = str(input_data.get("site", ""))
     query = str(input_data.get("query", "")).strip()
@@ -530,7 +565,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
         original_fetch = module.fetch_with_mirrors
 
         def fetch(scraper: Any, url: str, site_key: str, validate: Any, **kwargs: Any) -> Any:
-            """为原搜索解析补充明确空页验证，不把解析失败当空结果。"""
+            """补充真实空页验证。"""
             return original_fetch(scraper, url, site_key, lambda response: validate(response) or empty_page(response, site), **kwargs)
 
         module.fetch_with_mirrors = fetch
@@ -567,7 +602,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
         candidate = urlsplit(urljoin(str(response.url), str(anchor.get("href", ""))))
         params = parse_qs(candidate.query)
         next_value = params.get("from" if site == "jable" else "page", [""])[0]
-        # 只承认同一搜索路径中下一页的真实链接，不能由条数猜测。
+        # 真实链接证明下一页。
         if site != "supjav" and candidate.hostname == urlsplit(str(response.url)).hostname and candidate.path == urlsplit(url).path and next_value == str(page + 1):
             has_next = True
         if site == "supjav" and candidate.scheme == "https" and candidate.hostname == "supjav.com" and candidate.path == urlsplit(browser.page_url(browser.search_url(query), page + 1)).path and params.get("s") == [query] and not candidate.fragment and not candidate.username and not candidate.password and candidate.port in {None, 443}:
@@ -576,7 +611,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
 
 
 def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str], Any] | None = None, ts_only: bool = False, resolution: str = "highest", huangguo_ts: bool = False) -> tuple[str, str]:
-    """按明确画质选择最多三层HLS变体，拒绝直播、外部音轨和不完整清单。"""
+    """按画质有界解析有限完整HLS。"""
     import requests
     import m3u8
     for _ in range(4):
@@ -626,7 +661,7 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str
                 raise ValueError("黄果仅支持普通MPEG-TS有限HLS")
             if ts_only and (segment.init_section or segment.byterange or urlsplit(segment.absolute_uri).path.lower().endswith((".m4s", ".mp4"))):
                 raise ValueError("SupJav仅支持无字节范围的普通MPEG-TS有限HLS")
-        # 只返回解析器规范化清单，使每个标准URI都可被父进程登记和重写。
+        # 父进程登记并重写规范清单URI。
         normalized = playlist.dumps()
         if len(normalized.encode("utf-8")) > MAX_MANIFEST:
             raise ValueError("规范媒体清单超过限制")
@@ -635,7 +670,7 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str
 
 
 def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0, route: str = "auto", resolution: str = "highest") -> dict[str, Any]:
-    """自动逐条核验固定线路，手工指定时只接受该线路及其实际来源头。"""
+    """核验固定线路与实际来源头。"""
     deadline = time.monotonic() + 22
     sources = list(getattr(crawler, "_hls_sources", []) or [])
     if len(sources) > 6:
@@ -654,7 +689,7 @@ def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0, route: s
             media_url, manifest = resolve_manifest(http_url(str(raw_url)), headers, ts_only=True, resolution=resolution)
             return {"site": "supjav", "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": media_url, "headers": headers, "manifest": manifest, "sourceIndex": slots[name]}
         except Exception:
-            # 某条线路失效或媒体格式不受支持时继续固定候选，异常正文不能进入协议。
+            # 失效线路继续固定候选。
             continue
     direct = getattr(crawler, "_direct_url", None)
     if direct and route in {"auto", "ST"} and source_offset <= 6 and time.monotonic() < deadline:
@@ -737,7 +772,7 @@ def resolve(input_data: dict[str, Any], modules: dict[str, Any]) -> dict[str, An
 
 
 def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huangguo_stage: list[str] | None = None) -> dict[str, Any]:
-    """只实例化固定详情解析器，拒绝上游吞掉的解析失败或权限不足。"""
+    """实例化固定解析器并核验详情。"""
     site = str(input_data.get("site", ""))
     video_id = str(input_data.get("videoId", ""))
     options = access_options(input_data)
@@ -763,10 +798,10 @@ def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huanggu
         selected_route = options["route"]
 
         class SelectedSupJav(modules["supjav"].SiteSupJav):
-            """手动线路只调用指定provider的真实解析器，避免无关网络请求。"""
+            """仅解析所选线路。"""
 
             def _resolve_server(self, scraper: Any, name: str, link: str) -> tuple[str | None, dict[str, str]]:
-                """保留上游固定解析逻辑，仅跳过未选择的播放来源。"""
+                """跳过未选择的播放来源。"""
                 if name != selected_route:
                     return None, {}
                 return super()._resolve_server(scraper, name, link)
@@ -797,7 +832,7 @@ def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huanggu
         headers["Origin"] = "https://huangguoai.com"
     manifest = ""
     if not direct_url or ".m3u8" in urlsplit(media_url).path.lower():
-        # Jable CDN 拒绝普通 Python 客户端；沿用固定上游浏览器传输，仍执行清单和代理核验。
+        # Jable CDN沿用固定浏览器传输。
         if site == "jable":
             crawler._extra_headers = headers
         media_get = crawler._media_get if site in {"jable", "huangguo"} else None
@@ -806,12 +841,13 @@ def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huanggu
         huangguo_stage[0] = "result"
     result = {"site": site, "videoId": video_id, "title": clean_text(crawler.target_name()), "mediaUrl": media_url, "headers": headers, "manifest": manifest}
     if site == "huangguo" and crawler._cdn:
-        result["cdn"] = {"origin": "https://" + crawler._media_origin[0] + (":" + str(crawler._media_origin[1]) if crawler._media_origin[1] != 443 else ""), **crawler._cdn}
+        host, port = crawler._media_origin
+        result["cdn"] = {"origin": "https://" + (f"[{host}]" if ":" in host else host) + (f":{port}" if port != 443 else ""), **crawler._cdn}
     return result
 
 
 def safe_bridge_error(error: BaseException) -> str:
-    """把桥接异常转换为可记录和展示的中文诊断，隐藏上游地址与敏感内容。"""
+    """异常转换为脱敏中文诊断。"""
     if ACCESS_FAILURE:
         return ACCESS_FAILURE
     message = str(error).strip()
@@ -842,19 +878,19 @@ def safe_bridge_error(error: BaseException) -> str:
 
 
 def main() -> None:
-    """有界读取一次请求并隔离上游打印，标准输出只能包含固定JSON。"""
+    """有界读取请求，只输出固定JSON。"""
     raw = sys.stdin.buffer.read(65537)
     if len(raw) > 65536:
         raise ValueError("请求过大")
     input_data = json.loads(raw)
-    if not isinstance(input_data, dict) or set(input_data) - {"action", "site", "query", "page", "videoId", "proxy", "sourceOffset", "uavOptions", "uavUrl"} or "sourceOffset" in input_data and input_data.get("action") != "resolve":
+    if not isinstance(input_data, dict) or set(input_data) - {"action", "site", "query", "page", "videoId", "proxy", "sourceOffset", "uavOptions", "uavUrl", "allowPrivate"} or "sourceOffset" in input_data and input_data.get("action") != "resolve" or type(input_data.get("allowPrivate", False)) is not bool:
         raise ValueError("请求格式无效")
     if sys.version_info < (3, 12) or importlib.metadata.version("uav-downloader") != VERSION:
         raise ValueError("固定依赖版本不符")
     provenance = json.loads(importlib.metadata.distribution("uav-downloader").read_text("direct_url.json") or "{}")
     if provenance.get("archive_info", {}).get("hashes", {}).get("sha256") != SOURCE_SHA256:
         raise ValueError("固定源码安装来源不符")
-    # 将上游的打印直接丢弃，防止带签名链接、异常正文或凭据进入父进程输出。
+    # 丢弃上游敏感打印。
     with open(os.devnull, "w", encoding="utf-8") as sink, contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
         from uav_downloader.core import config
         from uav_downloader.sites import jabletv, missav, hanime1, huangguo, supjav
@@ -864,6 +900,7 @@ def main() -> None:
             from Crypto.Cipher import AES
             output: dict[str, Any] = {"version": VERSION, "commit": COMMIT, "protocolVersion": 1}
         else:
+            configure_network(input_data.get("allowPrivate", False), huangguo)
             options = access_options(input_data)
             responses = install_transport(str(input_data.get("proxy", "")), config, options, str(input_data.get("site", "")))
             if input_data.get("action") == "search":
@@ -882,6 +919,6 @@ if __name__ == "__main__":
     try:
         main()
     except BaseException as error:
-        # 只输出经筛选的诊断JSON，原始异常正文和第三方输出不会离开隔离进程。
+        # 只输出脱敏诊断JSON。
         sys.stdout.write(json.dumps({"error": safe_bridge_error(error)}, ensure_ascii=True, separators=(",", ":")))
         sys.stdout.flush()

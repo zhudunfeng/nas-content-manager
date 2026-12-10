@@ -53,6 +53,8 @@ type request struct {
     Protocol string `json:"protocol"` // 原生HLS输出真实TS样例，直链输出真实MP4。
     UAVURL string `json:"uavUrl"` // 固定兼容站点的规范页面链接。
     UAVOptions *uavOptions `json:"uavOptions"` // 当前请求冻结的非秘密选择与测试会话。
+    AllowPrivate bool `json:"allowPrivate"` // 父执行端注入的来源网络授权。
+    Proxy string `json:"proxy"` // 仅内存比较代理环境一致性，不能记录凭据。
 }
 
 // uavAuth 接收隔离样例会话，只把摘要写入验证记录。
@@ -75,7 +77,7 @@ type uavOptions struct {
 func recordOptions(directory string, input request) {
     if input.Action != "search" && input.Action != "resolve" { return }
     options := input.UAVOptions
-    if options == nil { return }
+    if options == nil { options = &uavOptions{} }
     hosts := []string{}
     digests := []string{}
     for _, auth := range options.Auth {
@@ -86,7 +88,7 @@ func recordOptions(directory string, input request) {
     }
     file,err := os.OpenFile(filepath.Join(directory,"options.jsonl"),os.O_APPEND|os.O_CREATE|os.O_WRONLY,0600)
     if err != nil { os.Exit(2) }
-    _ = json.NewEncoder(file).Encode(map[string]any{"action":input.Action,"site":input.Site,"videoId":input.VideoID,"accessMode":options.AccessMode,"mirror":options.Mirror,"route":options.Route,"resolution":options.Resolution,"authHosts":hosts,"authDigests":digests})
+    _ = json.NewEncoder(file).Encode(map[string]any{"action":input.Action,"site":input.Site,"videoId":input.VideoID,"accessMode":options.AccessMode,"mirror":options.Mirror,"route":options.Route,"resolution":options.Resolution,"authHosts":hosts,"authDigests":digests,"allowPrivate":input.AllowPrivate,"proxyMatchesEnvironment":input.Proxy!="" && input.Proxy==os.Getenv("HTTPS_PROXY")})
     _ = file.Close()
 }
 
@@ -393,10 +395,10 @@ class UAVHarness(CollectionHarness):
             client.check(client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'huangguo', 'videoId': video_id})[0] == 400, '黄果拒绝整剧、缺集号、前导零及越界编号')
         for video_id in ('0', '01', '-1', 'abc123', '1101.html', 'https://supjav.com/1101.html', '１２'):
             client.check(client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'supjav', 'videoId': video_id})[0] == 400, 'SupJav拒绝非规范数字编号和网址输入')
-        for extra in ({'url': 'https://example.com'}, {'rootId': 'fixture-local'}, {'allowPrivate': True}, {'externalUrl': 'https://example.com'}, {'path': 'escape'}):
+        for extra in ({'url': 'https://example.com'}, {'rootId': 'fixture-local'}, {'externalUrl': 'https://example.com'}, {'path': 'escape'}):
             body: dict[str, Any] = {'kind': 'uav', 'name': '拒绝无关配置', 'enabled': True, 'rootId': '', 'path': '', 'allowPrivate': False, 'refreshMinutes': 30, 'outputProfile': 'video', 'externalUrl': ''}
             body.update(extra)
-            client.check(client.request('/api/collection/sources', 'POST', body)[0] == 400, '固定插件来源拒绝网址、私网权限和目录等隐藏参数')
+            client.check(client.request('/api/collection/sources', 'POST', body)[0] == 400, '固定插件来源拒绝网址和目录等隐藏参数')
         preview = self.preview(source, '1001')
         client.check(preview['kind'] == 'uav' and preview['profile'] == 'video' and preview['files'] == [] and self.download_count('1001') == 0, '预览固定视频类型，只取元数据且不下载媒体')
         client.check(preview['title'] == client.json(endpoint, 'POST', search)['items'][0]['title'], '中文标点与路径字符样例在搜索和预览中保留相同获取名称')
@@ -447,12 +449,25 @@ class UAVHarness(CollectionHarness):
             client.check(not failed['itemIds'] and not (self.worker_root / 'complete' / failed['id']).exists(), '损坏或缺失视频不能通过后处理及发布门禁')
         flag = self.fixture_dir / 'fail-download'
         flag.write_text('controlled failure', encoding='utf-8')
+        client.check(not source['allowPrivate'], 'UAV来源默认不授权NAS私网')
+        source = self.set_source_enabled(dict(source, allowPrivate=True), True)
+        saved_source = next(entry for entry in client.json('/api/collection/sources')['sources'] if entry['id'] == source['id'])
+        client.check(saved_source['allowPrivate'], 'UAV私网授权可保存并重新读取')
+        client.check(client.request(endpoint, 'POST', dict(search, allowPrivate=True))[0] == 400, 'UAV公开搜索不能直接注入私网权限')
+        client.json(endpoint, 'POST', search)
+        observations = [json.loads(line) for line in (self.fixture_dir / 'options.jsonl').read_text(encoding='utf-8').splitlines()]
+        client.check(observations[-1]['allowPrivate'] and observations[-1]['proxyMatchesEnvironment'], 'UAV搜索使用来源授权且桥接与进程环境选择同一代理')
         retry, _ = self.create(source, '1008')
         retry = self.wait_collection(retry['id'], lambda item: item['state'] == 'failed')
+        worker_record = json.loads((self.worker_root / 'private-state' / (retry['id'] + '.json')).read_text(encoding='utf-8'))
+        client.check(worker_record['request']['allowPrivate'], 'UAV预览授权冻结进执行端持久任务')
+        source = self.set_source_enabled(dict(source, allowPrivate=False), True)
         flag.unlink()
         client.json('/api/collection/tasks/' + retry['id'] + '/actions', 'POST', {'action': 'retry', 'revision': retry['revision']})
         retried = self.wait_collection(retry['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
         client.check(retried['importState'] == 'imported' and self.download_count('1008') == 2, '明确失败任务沿用原操作重试并完成入库')
+        observations = [json.loads(line) for line in (self.fixture_dir / 'options.jsonl').read_text(encoding='utf-8').splitlines()]
+        client.check(all(entry['allowPrivate'] and entry['proxyMatchesEnvironment'] for entry in observations if entry.get('videoId') == '1008'), 'UAV来源关闭私网后已提交任务重试保持原授权与一致代理')
         canceled, _ = self.create(source, '1009')
         deadline = time.monotonic() + 15
         while self.download_count('1009') == 0 and time.monotonic() < deadline:

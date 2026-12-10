@@ -28,8 +28,8 @@ the empty value must not change hashes for historical operations.
 
 ### Source, search, preview and task
 
-- Sources accept a name and enabled flag. Directory, URL, private-network
-  permission, external service/connection, and connection-reset fields are
+- Sources accept a name, enabled flag and explicit `allowPrivate` (default false), under the [plugin NAS private network contract](plugin-private-network-contract.md). Directory, URL,
+  external service/connection, and connection-reset fields are
   rejected. The generic form's `outputProfile` is normalized to empty.
 - Search request: `{query:string,page:int,orderBy?:string,time?:string}`. Trim query, require 1–120 Unicode
   characters, reject control characters. Page 0 defaults to 1; allow 1–1000.
@@ -113,8 +113,8 @@ Never use raw stderr,
 tracebacks, exception text, paths, upstream URLs/responses, queries or credentials
 as diagnostic input. Successful action responses retain their existing strict
 action-specific schemas and unknown-field rejection.
-The worker creates an authenticated loopback public-network proxy and explicitly
-sets it for upstream bootstrap, API and image traffic; inherited environment
+The worker selects an authenticated loopback proxy using the frozen per-source permission and explicitly
+sets it for upstream bootstrap, API and image traffic under the [plugin NAS private network contract](plugin-private-network-contract.md); inherited environment
 proxy exclusions cannot grant private-network access.
 
 The fixed synchronous API client treats a successful `/chapter` response with

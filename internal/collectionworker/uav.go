@@ -46,6 +46,7 @@ type uavInput struct {
 	SourceOffset int                  `json:"sourceOffset,omitempty"` // SupJav私有固定线路起点，不接受公开请求或持久化。
 	UAVOptions   *contract.UAVOptions `json:"uavOptions,omitempty"`   // 已校验且冻结的访问、画质与线路及私有会话。
 	UAVURL       string               `json:"uavUrl,omitempty"`       // 固定兼容站点的规范单视频入口。
+	AllowPrivate bool                 `json:"allowPrivate,omitempty"` // 仅执行端注入的NAS私网授权，实际连接仍经代理校验。
 }
 
 // uavMedia 只在私有进程之间流转播放信息，不返回浏览器或日志。
@@ -216,7 +217,8 @@ func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error
 		return errors.New("视频插件未启用或固定依赖不可用")
 	}
 	if input.Action != "probe" {
-		input.Proxy = s.proxy.url
+		input.Proxy = s.networkProxy(ctx).url
+		input.AllowPrivate = pluginPrivateAllowed(ctx)
 	}
 	data, err := json.Marshal(input)
 	if err != nil {
@@ -256,6 +258,10 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	ctx = withPluginNetwork(ctx, "uav", input.AllowPrivate)
+	if input.AllowPrivate {
+		s.logger.Info("视频搜索使用来源授权的NAS私网策略", "site", input.Site)
+	}
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
 	var output contract.UAVSearchResponse
@@ -325,22 +331,22 @@ func (s *Service) resolveUAVSelection(ctx context.Context, site string, id strin
 		return media, err
 	}
 	if site == "huangguo" {
-		if err := validateHuangguoMedia(id, media); err != nil {
+		if err := validateHuangguoMediaForNetwork(id, media, pluginPrivateAllowed(ctx)); err != nil {
 			return media, err
 		}
 	}
-	if media.Site != site || media.VideoID != id || len(media.Title) > 1200 || len(media.Manifest) > 512<<10 || !validUAVURL(media.MediaURL) || len(media.Headers) > 2 {
+	if media.Site != site || media.VideoID != id || len(media.Title) > 1200 || len(media.Manifest) > 512<<10 || !validUAVURLForNetwork(media.MediaURL, pluginPrivateAllowed(ctx)) || len(media.Headers) > 2 {
 		return media, errors.New("视频解析返回无效媒体信息")
 	}
 	for key, value := range media.Headers {
-		if (key != "Referer" && key != "Origin") || !validUAVURL(value) {
+		if (key != "Referer" && key != "Origin") || !validUAVURLForNetwork(value, pluginPrivateAllowed(ctx)) {
 			return media, errors.New("视频解析返回不允许的请求头")
 		}
 	}
 	if media.Manifest != "" && (!strings.HasPrefix(strings.TrimSpace(media.Manifest), "#EXTM3U") || !strings.Contains(media.Manifest, "#EXT-X-ENDLIST")) {
 		return media, errors.New("仅支持完整的有限HLS视频")
 	}
-	if media.CDN != nil && (site != "huangguo" || !validUAVCDN(*media.CDN)) {
+	if media.CDN != nil && (site != "huangguo" || !validUAVCDNForNetwork(*media.CDN, pluginPrivateAllowed(ctx))) {
 		return media, errors.New("视频CDN访问作用域无效")
 	}
 	if site == "huangguo" && media.Manifest == "" {
@@ -364,11 +370,16 @@ func (s *Service) resolveUAVSelection(ctx context.Context, site string, id strin
 
 // validUAVURL 拒绝凭据、非HTTP协议和异常端口，公网IP由实际连接代理核验。
 func validUAVURL(value string) bool {
+	return validUAVURLForNetwork(value, false)
+}
+
+// validUAVURLForNetwork 校验授权代理可接受的HTTP(S)地址语法，实际IP和端口权限逐连接检查。
+func validUAVURLForNetwork(value string, allowPrivate bool) bool {
 	u, err := url.Parse(value)
 	if err != nil || len(value) > 8192 || strings.ContainsAny(value, "\r\n\x00") || u.User != nil || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 		return false
 	}
-	_, _, err = publicAddress(u.Host, map[bool]string{true: "443", false: "80"}[u.Scheme == "https"])
+	_, _, err = networkAddress(u.Host, map[bool]string{true: "443", false: "80"}[u.Scheme == "https"], allowPrivate)
 	return err == nil
 }
 
@@ -440,7 +451,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	}
 	if media.Manifest != "" {
 		var cleanup func()
-		media, cleanup, err = s.proxy.registerUAVMedia(ctx, media, input.MaxBytes/2)
+		media, cleanup, err = s.networkProxy(ctx).registerUAVMedia(ctx, media, input.MaxBytes/2)
 		if err != nil {
 			return err
 		}

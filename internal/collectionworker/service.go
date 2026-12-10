@@ -55,6 +55,7 @@ type Service struct {
 	wg            sync.WaitGroup                // 等待全部获取和后台请求退出。
 	webSlots      chan struct{}                 // 有界预览并发预算。
 	proxy         *publicProxy                  // 所有网页工具请求使用的有界公共网络代理。
+	privateProxy  *publicProxy                  // 仅显式授权固定插件使用的独立私网代理。
 	ytdlp         string                        // 已探测固定网页工具。
 	rclone        string                        // 已探测固定复制工具。
 	ffmpeg        string                        // 已探测固定后处理工具。
@@ -168,6 +169,11 @@ func New(ctx context.Context, config Config, logger *slog.Logger) (*Service, err
 		s.Close()
 		return nil, fmt.Errorf("无法建立网页请求策略代理")
 	}
+	s.privateProxy, err = newNetworkProxy(workCtx, true)
+	if err != nil {
+		s.Close()
+		return nil, fmt.Errorf("无法建立插件NAS私网授权代理")
+	}
 	s.initJMComic()
 	s.initUAV()
 	entries, err := os.ReadDir(filepath.Join(config.DataDir, "private-state"))
@@ -222,6 +228,9 @@ func (s *Service) Close() error {
 		s.mu.Unlock()
 		if s.proxy != nil {
 			s.proxy.Close()
+		}
+		if s.privateProxy != nil {
+			s.privateProxy.Close()
 		}
 		s.requests.Wait()
 		s.wg.Wait()
@@ -588,7 +597,7 @@ func safeOperationID(id string) bool {
 
 // requestPreview 从不可变获取意图抽取预览绑定字段。
 func requestPreview(r contract.OperationRequest) contract.PreviewRequest {
-	return contract.PreviewRequest{Kind: r.Kind, URL: r.URL, Profile: r.Profile, SourceID: r.SourceID, Path: r.Path, MaxBytes: r.MaxBytes, MaxFiles: r.MaxFiles, AlbumID: r.AlbumID, UAVSite: r.UAVSite, VideoID: r.VideoID, ChapterIDs: r.ChapterIDs, UAVOptions: r.UAVOptions, UAVURL: r.UAVURL}
+	return contract.PreviewRequest{Kind: r.Kind, URL: r.URL, Profile: r.Profile, SourceID: r.SourceID, Path: r.Path, MaxBytes: r.MaxBytes, MaxFiles: r.MaxFiles, AlbumID: r.AlbumID, UAVSite: r.UAVSite, VideoID: r.VideoID, ChapterIDs: r.ChapterIDs, UAVOptions: r.UAVOptions, UAVURL: r.UAVURL, AllowPrivate: r.AllowPrivate}
 }
 
 // canonicalJMComicSelection 在集合完全相同时复用已冻结的上游顺序，不改变全本的旧意图。

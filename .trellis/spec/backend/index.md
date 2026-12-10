@@ -35,6 +35,7 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 
 23. For physical content removal, retention settings or recycle filesystem state, read [Content recycle contract](./recycle-contract.md).
 24. For personal comic/video/image albums, ownership, member filtering or schema10, read [Media album contract](./media-album-contract.md).
+25. For UAV/JMComic per-source NAS private authorization, DNS/port admission or proxy selection, read [Plugin NAS private network contract](./plugin-private-network-contract.md).
 
 ## Quality Check
 
@@ -54,6 +55,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [Engine bootstrap contract](./engine-bootstrap-contract.md) | Optional private helper, fixed Docker templates, durable recovery and managed runtime activation | Implemented |
 | [Cross-platform contract](./cross-platform-contract.md) | Shared lifecycle, Windows launcher, embedded assets, immutable desktop deployments and releases | Implemented |
 | [Collection contract](./collection-contract.md) | Multi-source collection, durable worker, publication and exact import coverage | Implemented |
+| [Plugin NAS private network contract](./plugin-private-network-contract.md) | Per-source frozen authorization, isolated authenticated proxies and DNS/port boundaries | Implemented locally; target pending |
 | [JMComic plugin contract](./jmcomic-contract.md) | Optional fixed Python adapter, bounded search, complete comic publication and original reader handoff | Implemented locally; target pending |
 | [Windows JMComic contract](./jmcomic-windows-contract.md) | Private Python inventory, opt-in verified preparation, desktop collection ownership and package identity | Implemented locally; target pending |
 | [UAV plugin contract](./uav-contract.md) | Fixed five-site search, SupJav fallback/TS normalization, scoped CDN relay and validated video import | Implemented locally; target pending |

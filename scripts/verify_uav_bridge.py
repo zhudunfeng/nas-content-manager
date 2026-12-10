@@ -38,7 +38,7 @@ def deny_network(*args: Any, **kwargs: Any) -> Any:
 def fixture_dns(host: str, port: int, *args: Any, **kwargs: Any) -> list[tuple[Any, ...]]:
     """只给固定离线域名返回公网样例地址，不替代生产实际连接策略。"""
     assert host in {"huangguoai.com", "media.example.com", "variant.example.com"}
-    return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", port))]
+    return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("10.0.0.2" if MODE == "nas-private-dns" else "93.184.216.34", port))]
 
 
 def huangguo_fixture(path: str) -> str:
@@ -163,6 +163,9 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
         assert method.upper() == "POST" and kwargs.get("json") == {} and not session.cookies
         assert not any(key.lower() in {"cookie", "authorization"} for key in kwargs["headers"])
         data = {"id": 42, "ep": 3, "manifest_method": "GET", "streams": {"main": "https://media.example.com/hg-master.m3u8?sig=PRIVATE-UAV-SIGNATURE"}, "cdn": {"m3u8Enabled": True, "otherEnabled": False, "authKey": "x-cdn-auth", "authValue": "PRIVATE-UAV-CDN", "app": "150"}}
+        if MODE in {"nas-private-ipv4", "nas-private-ipv6"}:
+            origin: str = "127.0.0.1:8443" if MODE == "nas-private-ipv4" else "[fd00::10]:9443"
+            data["streams"]["main"] = f"https://{origin}/hg-master.m3u8?sig=PRIVATE-UAV-SIGNATURE"
         if MODE == "playback-identity":
             data["ep"] = 1
         if MODE == "playback-flags":
@@ -182,9 +185,11 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
             status, headers["Location"] = 302, "https://media.example.com/forbidden-playback-redirect"
     elif MODE in {"jable-cdn-browser", "jable-cdn-refused"} and parsed.hostname == "media.example.com" and (not kwargs.get("content_callback") or MODE == "jable-cdn-refused"):
         status, body = 403, "forbidden"
-    elif parsed.hostname in {"media.example.com", "variant.example.com"}:
+    elif parsed.hostname in {"media.example.com", "variant.example.com", "127.0.0.1", "fd00::10"}:
         if "master" in parsed.path:
             variant = 'https://variant.example.com/media.m3u8' if parsed.path.startswith('/hg-') else 'media.m3u8'
+            if MODE in {"nas-private-ipv4", "nas-private-ipv6"}:
+                variant = 'https://[fd00::10]:9443/media.m3u8' if MODE == "nas-private-ipv4" else 'https://127.0.0.1:8443/media.m3u8'
             body = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\n' + variant + '\n'
             if MODE == "quality":
                 body = '#EXTM3U\n' + ''.join(f'#EXT-X-STREAM-INF:BANDWIDTH={height * 1000},RESOLUTION={height * 2}x{height}\nq-{height}.m3u8\n' for height in (360, 480, 720, 1080))
@@ -433,6 +438,10 @@ def bridge_checks() -> dict[str, Any]:
     assert len(program) < 24000, "固定桥接程序必须为Windows命令行保留解释器路径空间"
     probe = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}', capture_output=True, cwd=BASE, timeout=20, check=True)
     assert json.loads(probe.stdout)["version"] == "3.8.4" and not probe.stderr
+    for private in (False, True, 0, 1, "true", None, [], {}):
+        probe = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=json.dumps({"action": "probe", "allowPrivate": private}).encode(), capture_output=True, cwd=BASE, timeout=20)
+        assert not probe.stderr
+        assert ("version" in json.loads(probe.stdout)) == (type(private) is bool), "私网授权仅接受精确布尔类型"
     namespace = runpy.run_path(str(source), run_name="uav_offline_verification")
     original_request = requests.sessions.Session.request
     original_curl = curl_requests.Session.request
@@ -559,6 +568,9 @@ def bridge_checks() -> dict[str, Any]:
         for site, invalid in (("jable", "../x"), ("missav", "dm123"), ("missav", "DM123"), ("missav", "new"), ("hanime1", "01"), ("huangguo", "42"), ("huangguo", "huangguo-42-ep-0"), ("huangguo", "huangguo-42-ep-2147483648")):
             assert not namespace["valid_id"](site, invalid)
         assert CALLS
+        counts["privateNetwork"] = private_network_checks(namespace, modules, config)
+        counts["bootstrapCharacters"] = len(program)
+        counts["privateEnvelopeTypes"] = 8
         counts["access"] = access_checks(namespace, modules, config)
         counts["cookieScope"] = cookie_scope_checks(namespace, config, original_request)
     finally:
@@ -566,6 +578,85 @@ def bridge_checks() -> dict[str, Any]:
         curl_requests.Session.request = original_curl
         socket.socket.connect = original_socket
         socket.getaddrinfo = original_dns
+    return counts
+
+
+def private_network_checks(namespace: dict[str, Any], modules: dict[str, Any], config: Any) -> dict[str, int]:
+    """用真实黄果解析器验证授权媒体端口、代理强制使用及默认策略恢复。"""
+    global MODE
+    import requests
+    from curl_cffi import requests as curl_requests
+
+    module: Any = modules["huangguo"]
+    configure: Any = namespace["configure_network"]
+    saved: dict[str, Any] = {name: getattr(module, name) for name in ("_parts", "_public_https_url", "_verify_public_destination")}
+    counts: dict[str, int] = {"defaultDenied": 0, "authorizedSyntax": 0, "invalidSyntax": 0, "fixedEntry": 0, "privateResolve": 0, "restored": 0}
+    valid: tuple[str, ...] = ("https://127.0.0.1:8443/media.m3u8", "https://10.0.0.2:8080/media.m3u8", "https://[fd00::10]:9443/media.m3u8", "https://nas.local:5001/media.m3u8")
+    original_dns: Any = socket.getaddrinfo
+    try:
+        configure(False, module)
+        for value in valid:
+            assert not module._public_https_url(value)
+            try:
+                namespace["http_url"](value)
+                raise AssertionError("默认策略接受了自定义媒体端口")
+            except ValueError:
+                counts["defaultDenied"] += 1
+        configure(True, module)
+        socket.getaddrinfo = deny_network
+        for value in valid:
+            assert namespace["http_url"](value) == value and module._public_https_url(value)
+            module._verify_public_destination(value)
+            counts["authorizedSyntax"] += 1
+        for value in ("http://127.0.0.1:8080/media.m3u8", "https://127.0.0.1:0/media.m3u8", "https://127.0.0.1:65536/media.m3u8", "https://nas.local:bad/media.m3u8", "https://user:secret@nas.local/media.m3u8", "https://@nas.local/media.m3u8", "https://nas.local/media.m3u8#secret", "https://nas.local\\media.m3u8", "https://nas.local/\tmedia.m3u8", "file:///private/media.m3u8"):
+            assert not module._public_https_url(value), "授权不能放宽HTTPS媒体语法"
+            counts["invalidSyntax"] += 1
+        for MODE, origin, target in (("nas-private-ipv4", "https://127.0.0.1:8443", "https://[fd00::10]:9443"), ("nas-private-ipv6", "https://[fd00::10]:9443", "https://127.0.0.1:8443")):
+            CALLS.clear()
+            requests.sessions.Session.request = transport
+            curl_requests.Session.request = transport
+            namespace["install_transport"]("http://worker:fixture@127.0.0.1:12345", config, site="huangguo")
+            module.HuangguoBrowser.clear_metadata_cache()
+            result: dict[str, Any] = namespace["resolve"]({"site": "huangguo", "videoId": "huangguo-42-ep-3"}, modules)
+            assert result["cdn"]["origin"] == origin and result["mediaUrl"] == target + "/media.m3u8"
+            master_call: dict[str, Any] = next(call for call in CALLS if "hg-master" in call["url"])
+            variant_call: dict[str, Any] = next(call for call in CALLS if call["url"] == target + "/media.m3u8")
+            assert master_call["headers"].get("x-cdn-auth") == "PRIVATE-UAV-CDN"
+            assert "x-cdn-auth" not in variant_call["headers"] and "x-cdn-auth" not in result["headers"]
+            counts["privateResolve"] += 1
+        for value in ("https://huangguoai.com:8443/video/42/ep-3/", "https://nas.local/video/42/ep-3/"):
+            try:
+                namespace["item_id"]("huangguo", value)
+                raise AssertionError("私网授权扩大了固定站点入口")
+            except ValueError:
+                counts["fixedEntry"] += 1
+        for stack in (requests, curl_requests):
+            before: int = len(CALLS)
+            with stack.Session() as session:
+                try:
+                    session.get("https://huangguoai.com:8443/video/42/ep-3/")
+                    raise AssertionError("授权后的传输接受了固定站点自定义端口")
+                except ValueError:
+                    counts["fixedEntry"] += 1
+            assert len(CALLS) == before
+        configure(False, module)
+        assert all(getattr(module, name) is original for name, original in saved.items())
+        for value in valid:
+            assert not module._public_https_url(value)
+            counts["restored"] += 1
+        socket.getaddrinfo = fixture_dns
+        MODE = "normal"
+        module._verify_public_destination("https://media.example.com/media.m3u8")
+        MODE = "nas-private-dns"
+        try:
+            module._verify_public_destination("https://media.example.com/media.m3u8")
+            raise AssertionError("恢复默认后仍接受私网DNS答案")
+        except ValueError:
+            counts["restored"] += 1
+    finally:
+        MODE = "normal"
+        socket.getaddrinfo = original_dns
+        configure(False, module)
     return counts
 
 

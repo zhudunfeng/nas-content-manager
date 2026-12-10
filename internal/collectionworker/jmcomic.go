@@ -201,7 +201,7 @@ func (s *Service) callJMComic(ctx context.Context, input jmcomicInput, dir strin
 		return errors.New("漫画插件未启用或固定依赖不可用")
 	}
 	if input.Action != "probe" {
-		input.Proxy = s.proxy.url
+		input.Proxy = s.networkProxy(ctx).url
 	}
 	data, err := json.Marshal(input)
 	if err != nil {
@@ -273,6 +273,10 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	ctx = withPluginNetwork(ctx, "jmcomic", input.AllowPrivate)
+	if input.AllowPrivate {
+		s.logger.Info("漫画搜索使用来源授权的NAS私网策略")
+	}
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
 	var output contract.JMComicSearchResponse

@@ -47,11 +47,14 @@ class BrowserCheck:
         self.page.get_by_text('高级设置：完成目录与外部入口（可稍后）', exact=True).click()
         self.page.get_by_label('浏览器中的外部应用入口', exact=False).fill('https://example.invalid/')
         kind.select_option('jmcomic')
+        private = self.page.get_by_role('checkbox', name='允许此插件访问 NAS 私网', exact=False)
+        expect(private).not_to_be_checked()
+        private.check()
         self.page.get_by_label('来源名称', exact=False).fill('界面切换验证漫画来源' + time.strftime('%H%M%S'))
         with self.page.expect_request('**/api/collection/sources') as submitted:
             self.page.get_by_role('button', name='保存来源', exact=True).click()
         body: dict[str, Any] = submitted.value.post_data_json
-        self.check(body['kind'] == 'jmcomic' and not body.get('allowPrivate') and not body.get('externalUrl') and not body.get('url') and not body.get('path'), '来源类型切换后仅提交JMComic允许的字段')
+        self.check(body['kind'] == 'jmcomic' and body.get('allowPrivate') and not body.get('externalUrl') and not body.get('url') and not body.get('path'), '来源切换清理旧授权后可显式保存JMComic私网权限')
         expect(self.page.get_by_role('dialog', name='JMComic 漫画搜索与下载')).to_be_visible()
         self.check(self.page.locator('dialog[open]').count() == 1, '保存漫画来源后单弹窗进入搜索')
         self.page.keyboard.press('Escape')

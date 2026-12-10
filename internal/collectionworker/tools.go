@@ -73,6 +73,11 @@ func (s *Service) version(executable string, args ...string) string {
 
 // toolEnvironment 清除用户级工具配置和远程秘密，私密链接通过标准输入传递。
 func (s *Service) toolEnvironment(web bool) []string {
+	return s.toolEnvironmentForContext(context.Background(), web)
+}
+
+// toolEnvironmentForContext 按冻结意图选择网络代理，并清空所有直连排除设置。
+func (s *Service) toolEnvironmentForContext(ctx context.Context, web bool) []string {
 	values := []string{}
 	for _, name := range []string{"SystemRoot", "WINDIR", "COMSPEC", "PATHEXT", "PATH", "LANG", "LC_ALL", "SSL_CERT_FILE", "SSL_CERT_DIR"} {
 		if value := os.Getenv(name); value != "" {
@@ -94,7 +99,7 @@ func (s *Service) toolEnvironment(web bool) []string {
 	if web {
 		// FTP和WebSocket也不能回退为直连；代理会明确拒绝这些非HTTP业务协议。
 		for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "FTP_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "ftp_proxy", "all_proxy", "ws_proxy", "wss_proxy"} {
-			values = append(values, name+"="+s.proxy.url)
+			values = append(values, name+"="+s.networkProxy(ctx).url)
 		}
 		values = append(values, "NO_PROXY=", "no_proxy=")
 	}
@@ -115,7 +120,7 @@ func (s *Service) runTool(ctx context.Context, executable string, args []string,
 func (s *Service) runToolOutput(ctx context.Context, executable string, args []string, dir string, input io.Reader, stdout io.Writer, web bool) error {
 	command := exec.CommandContext(ctx, executable, args...)
 	command.Dir = dir
-	command.Env = s.toolEnvironment(web)
+	command.Env = s.toolEnvironmentForContext(ctx, web)
 	command.Stdin = input
 	command.WaitDelay = 3 * time.Second
 	configureWorkerProcess(command)
@@ -140,6 +145,9 @@ func (s *Service) runToolOutput(ctx context.Context, executable string, args []s
 
 // validateRequest 规范化固定业务输入并确认来源预算，不执行下载或复制。
 func (s *Service) validateRequest(input *contract.PreviewRequest) error {
+	if input.AllowPrivate && input.Kind != "uav" && input.Kind != "jmcomic" {
+		return errors.New("只有UAV与JMComic固定插件可使用NAS私网授权")
+	}
 	if input.Kind != "uav" && (input.UAVSite != "" || input.VideoID != "" || input.UAVURL != "" || input.UAVOptions != nil) {
 		return errors.New("视频站点和编号只能用于UAV插件")
 	}
@@ -265,6 +273,10 @@ func (s *Service) previewHTTP(w http.ResponseWriter, r *http.Request) {
 
 // preview 根据固定来源类型探测元数据，不自动获取远程文件。
 func (s *Service) preview(ctx context.Context, input contract.PreviewRequest) (contract.Preview, error) {
+	ctx = withPluginNetwork(ctx, input.Kind, input.AllowPrivate)
+	if pluginPrivateAllowed(ctx) {
+		s.logger.Info("固定插件预览使用来源授权的NAS私网策略", "kind", input.Kind)
+	}
 	result := contract.Preview{Files: []contract.File{}, Formats: []contract.Format{}}
 	if input.Kind == "uav" {
 		return s.previewUAV(ctx, input)
@@ -420,6 +432,10 @@ func (s *Service) remoteFiles(ctx context.Context, src SourceConfig, selected st
 // acquire 为新意图建立独立隔离目录；重启后不会对不确定操作重新执行。
 func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []contract.File, resultErr error) {
 	input := saved.Request
+	ctx = withPluginNetwork(ctx, input.Kind, input.AllowPrivate)
+	if pluginPrivateAllowed(ctx) {
+		s.logger.Info("固定插件获取使用已冻结的NAS私网策略", "kind", input.Kind, "operation", input.ID)
+	}
 	deadlineCtx, deadlineCancel := context.WithTimeout(ctx, 45*time.Minute)
 	defer deadlineCancel()
 	ctx, cancelCause := context.WithCancelCause(deadlineCtx)

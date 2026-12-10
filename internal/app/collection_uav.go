@@ -32,6 +32,8 @@ func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "视频插件来源已停用")
 		return
 	}
+	// 与会话一样，网络授权取自当前来源，不信任浏览器的临时搜索参数。
+	input.AllowPrivate = source.AllowPrivate
 	input.UAVOptions, err = a.collectionUAVOptionsForSource(r.Context(), source, input.Site, public.UAVOptions)
 	if err != nil {
 		collectionFail(w, err)

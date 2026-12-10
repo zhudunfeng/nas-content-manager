@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "UAV网络与中继边界"}
+{"file": ".trellis/spec/backend/plugin-private-network-contract.md", "reason": "私网授权跨层与连接边界"}

@@ -62,8 +62,13 @@ func validUAVRangeResponse(response *http.Response, start int64, end int64) bool
 
 // validUAVCDN 独立限制短期访问元数据，不允许注入额外头或跨源扩展。
 func validUAVCDN(cdn uavCDN) bool {
+	return validUAVCDNForNetwork(cdn, false)
+}
+
+// validUAVCDNForNetwork 独立限制授权网络下的CDN源语法，短期访问值和资源作用域保持不变。
+func validUAVCDNForNetwork(cdn uavCDN, allowPrivate bool) bool {
 	u, err := url.Parse(cdn.Origin)
-	if err != nil || !validUAVURL(cdn.Origin) || u.Scheme != "https" || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || len(cdn.Auth) < 1 || len(cdn.Auth) > 2048 || len(cdn.App) < 1 || len(cdn.App) > 64 {
+	if err != nil || !validUAVURLForNetwork(cdn.Origin, allowPrivate) || u.Scheme != "https" || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || len(cdn.Auth) < 1 || len(cdn.Auth) > 2048 || len(cdn.App) < 1 || len(cdn.App) > 64 {
 		return false
 	}
 	for _, ch := range cdn.Auth + cdn.App {
@@ -134,7 +139,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 			return ""
 		}
 		target = base.ResolveReference(target)
-		if target.Scheme != "https" || !validUAVURL(target.String()) {
+		if target.Scheme != "https" || !validUAVURLForNetwork(target.String(), p.allowPrivate) {
 			rewriteErr = errors.New("视频清单资源协议无效")
 			return ""
 		}
@@ -236,7 +241,7 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for redirect := 0; redirect < 6; redirect++ {
-		if target.Scheme != "https" || !validUAVURL(target.String()) {
+		if target.Scheme != "https" || !validUAVURLForNetwork(target.String(), p.allowPrivate) {
 			http.Error(w, "media rejected", http.StatusForbidden)
 			return
 		}

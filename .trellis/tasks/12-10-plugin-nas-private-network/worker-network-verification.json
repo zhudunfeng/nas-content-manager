@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "scope": "Worker Go network policy and immutable plugin authorization",
+  "command": "python -B scripts/project_env.py -- .tools/go/bin/go.exe test ./internal/collectionworker -run TestPluginNetwork -count=3 -v",
+  "behaviorTests": 7,
+  "repeatedRuns": 3,
+  "finalFollowupRun": true,
+  "checks": [
+    "Real HTTP private custom-port success and redirect; default public proxy rejects before origin is reached",
+    "Real TLS CONNECT on private custom port; default public proxy rejects",
+    "Independent proxy credentials; cross-proxy authentication returns407; credentials absent at origin",
+    "RFC1918, ULA, loopback and mapped IPv4 allowed only when explicitly authorized",
+    "Invalid ports, public custom ports, reserved, CGNAT, link-local, multicast, NAT64 and metadata addresses rejected",
+    "AWS IPv6 metadata fd00:ec2::254 blocked despite belonging to ULA",
+    "Frozen context isolates web and unauthorized plugin requests; tool proxies match explicit input and NO_PROXY remains empty",
+    "False authorization omitted from legacy JSON; true authorization participates in operation hash and preview extraction",
+    "Real scoped TLS media relay on private custom port; public proxy and revoked route reject",
+    "Real controlled UDP DNS response with safe first and metadata second answer rejected before connecting"
+  ],
+  "temporaryUnitTestsRemoved": true,
+  "goVetWorker": "passed",
+  "raceDetector": "not run: local CGO_ENABLED=0; go -race requires cgo",
+  "productionTraffic": false,
+  "realUpstreamSites": false,
+  "limitations": [
+    "Local protocol fixtures do not prove physical NAS routing, Docker DNS or production site availability",
+    "Real TLS relay uses a fixture certificate explicitly trusted by its isolated transport",
+    "No live downloads, production retries or deployment performed"
+  ],
+  "log": "worker-network-test.log"
+}

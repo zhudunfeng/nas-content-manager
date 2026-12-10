@@ -25,6 +25,7 @@ const enabled = ref<boolean>(props.source?.enabled ?? true)
 const url = ref<string>('')
 const rootId = ref<string>(props.source?.rootId || '')
 const path = ref<string>(props.source?.path || '')
+/** 私网权限属于当前来源，默认关闭，切换类型时重置。 */
 const allowPrivate = ref<boolean>(props.source?.allowPrivate || false)
 const refreshMinutes = ref<number>(props.source?.refreshMinutes || 30)
 const outputProfile = ref<string>(props.source?.outputProfile || 'video')
@@ -66,6 +67,7 @@ function changeKind(): void {
   rootId.value = ''
   url.value = ''
   path.value = ''
+  allowPrivate.value = false
   outputProfile.value = 'video'
   localMode.value = 'register'
   baseUrl.value = ''
@@ -145,8 +147,8 @@ async function save(): Promise<void> {
   saving.value = true
   error.value = ''
   const input: CollectionSourceInput = { kind: kind.value, name: name.value.trim(), enabled: enabled.value, rootId: rootId.value, path: path.value.trim(), allowPrivate: allowPrivate.value, refreshMinutes: refreshMinutes.value, outputProfile: outputProfile.value, externalUrl: externalUrl.value.trim(), externalService: kind.value === 'external' ? externalService.value : '' }
-  // 固定插件来源不继承其他类型表单中已隐藏的目录、链接或私网授权。
-  if (kind.value === 'jmcomic' || kind.value === 'uav') Object.assign(input, { rootId: '', path: '', allowPrivate: false, outputProfile: '', externalUrl: '' })
+  // 固定插件来源保留当前显式网络授权，并清理其他类型表单的目录与链接。
+  if (kind.value === 'jmcomic' || kind.value === 'uav') Object.assign(input, { rootId: '', path: '', outputProfile: '', externalUrl: '' })
   if (usesAPI.value && (baseUrl.value.trim() || apiKey.value.trim()) && !clearConnection.value) input.connection = { baseUrl: baseUrl.value.trim(), apiKey: apiKey.value.trim() }
   if (kind.value === 'external' && props.source?.apiConfigured && (clearConnection.value || !externalService.value)) input.clearConnection = true
   if (kind.value === 'rss' && url.value.trim()) input.url = url.value.trim()
@@ -197,6 +199,7 @@ onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value 
       </template>
       <p v-if="kind === 'web'" class="section-note">网页来源使用固定获取工具。具体链接在“网页与文件”中逐条预览；首期不递归播放列表、不上传 Cookie。</p>
       <p v-if="kind === 'jmcomic'" class="section-note">使用 JMComic-Crawler-Python 固定插件搜索与下载漫画。保存后可按关键词或编号预览，再确认导入漫画库；不需要填写站点地址或账号。插件依赖和网络能力由独立获取执行端检测。</p>
+      <label v-if="kind === 'jmcomic' || kind === 'uav'" class="collection-check"><input v-model="allowPrivate" type="checkbox" :disabled="saving" /><span>允许此插件访问 NAS 私网<span class="field-hint">允许此来源的搜索、预览和下载连接你管理的 NAS 内网或本机 HTTP(S) 服务。默认关闭；链路本地、元数据和保留地址仍会拒绝。修改只影响新的搜索和预览，已提交任务沿用原授权。</span></span></label>
       <template v-if="kind === 'uav'">
         <p class="section-note">UAV-Downloader 支持五个站点的关键词搜索，以及固定兼容站点的单视频链接。默认匿名访问；镜像、播放线路和画质在视频预览中选择。获取执行端独立检测插件依赖。</p>
         <CollectionUAVAuthFields v-model:action="uavAuthAction" v-model:auth="uavAuth" :saved-hosts="source?.uavAuthHosts || []" :disabled="saving" />

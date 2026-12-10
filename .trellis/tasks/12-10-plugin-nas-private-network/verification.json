@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "passed": true,
+  "scope": "Local implementation, controlled network fixtures, actual pinned parser and Windows browser verification",
+  "baseCommit": "c59f3e82c73eb393d2777abf7c4b687aab60a6ce",
+  "workingTreeDirty": true,
+  "deploymentPerformed": false,
+  "commands": [
+    "python -B scripts/project_env.py -- .tools/go/bin/go.exe vet ./...",
+    "python -B scripts/project_env.py -- .tools/go/bin/go.exe test ./...",
+    "python -B scripts/project_env.py -- node D:/adunsoftware/nodejs/node_modules/npm/bin/npm-cli.js --prefix web run build",
+    "python -B scripts/project_env.py -- .tools/go/bin/go.exe build -tags webembed -o .runtime/verify/plugin-private-build-20261210/nas.exe ./cmd/nas",
+    "python -B scripts/project_env.py -- .tools/go/bin/go.exe build -o .runtime/verify/plugin-private-build-20261210/nas-collection-worker.exe ./cmd/nas-collection-worker"
+  ],
+  "quality": {
+    "goVet": "passed",
+    "goTest": "passed; final retained suite empty, compilation only; executed temporary behavior tests recorded separately",
+    "vueTypecheckAndBuild": "passed; npm build includes vue-tsc --noEmit",
+    "pythonAST": "passed for six changed Python files",
+    "windowsBuilds": "passed; embedded frontend copied from current web/dist before build",
+    "linuxAmd64Builds": "passed; GOOS=linux GOARCH=amd64 CGO_ENABLED=0 set only in child process environment",
+    "temporaryTestsRemoved": true,
+    "diffCheck": "passed",
+    "trellisContextValidation": "passed; implement5/check4 entries",
+    "race": "not run; local CGO_ENABLED=0"
+  },
+  "artifacts": {
+    ".runtime/verify/plugin-private-build-20261210/nas.exe": "6a1452dede2afd8703dd7796a4cc87a0628e3f15b338c4a9eb5b35d22bed150f",
+    ".runtime/verify/plugin-private-build-20261210/nas-collection-worker.exe": "802fee4cac9d7269d5e06563f364364da9ca322fcde3f8c413e66018c0d0992a",
+    ".runtime/verify/plugin-private-build-20261210/nas-linux-amd64": "99ecd4af7f44875ae6559910f0e31be47b5e61844d61f7b07b1a8f2317384a2c",
+    ".runtime/verify/plugin-private-build-20261210/nas-collection-worker-linux-amd64": "ed7947565bddfbbdaec3f8ba8004984602322389fd880aa7bd2614a63a729983"
+  },
+  "checks": [
+    {"name": "worker network behavior", "passed": true, "groups": 7, "repeatedRuns": 3, "evidence": "worker-network-verification.json"},
+    {"name": "app legacy serialization and public injection", "passed": true, "tests": 4, "evidence": "research/app-review.md"},
+    {"name": "private connection records audit", "passed": true, "matchingPaths": [], "evidence": "private-connection-audit.json"},
+    {"name": "JMComic API", "passed": true, "assertions": 102, "evidence": ".runtime/verify/plugin-private-jmcomic-api-20261210/result.json", "note": "Same final Go implementation; worker built before final UAV-only bridge compression cleanup"},
+    {"name": "UAV API", "passed": true, "assertions": 137, "evidence": ".runtime/verify/plugin-private-uav-api-final-20261210/result.json"},
+    {"name": "UAV full session and adapter flow", "passed": true, "assertions": 101, "evidence": ".runtime/verify/plugin-private-uav-full-20261210/result.json"},
+    {"name": "JMComic browser", "passed": true, "assertions": 38, "evidence": ".runtime/verify/plugin-private-jmcomic-browser-20261210/browser-091644/result.json"},
+    {"name": "UAV browser", "passed": true, "assertions": 85, "evidence": ".runtime/verify/plugin-private-uav-browser-final-20261210/browser-092042/result.json"},
+    {"name": "core and collection baseline", "passed": true, "coreAssertions": 44, "collectionAssertions": 27, "evidence": ".runtime/verify/plugin-private-core-20261210/run-manifest.json"},
+    {"name": "actual pinned UAV parser, Windows subprocess and local HLS/AES", "passed": true, "evidence": ".runtime/verify/uav-real-bridge-18fa8588fc7249a48f3da1a3b0862475/result.json", "review": "research/bridge.md"},
+    {"name": "actual Go compressed bootstrap guard", "passed": true, "characters": 22474, "limit": 24000, "command": "python -B scripts/project_env.py -- .tools/go/bin/go.exe test -v ./internal/collectionworker -run TestPluginBootstrapBudget -count=1", "temporaryTestRemoved": true}
+  ],
+  "resolvedVerificationFailures": [
+    "Initial embedded build failed because internal/webassets/dist was absent; copied current built web/dist using release packaging convention, then build passed",
+    "Initial Go bootstrap length24234 exceeded24000; after source comment reduction actual Go22474 and Python22222; UAV capability and final full runs passed",
+    "Initial UAV browser run passed58 checks then failed at removed .video-stage selector; verifier updated to current .video-player root, retaining actual duration/video frame assertions; fresh full run85 passed"
+  ],
+  "limitations": [
+    "Actual parser used controlled upstream HTTP transport; no live-site or production media downloads",
+    "Application and worker integration uses labeled upstream protocol fixtures",
+    "Browser runs use isolated local instances and some explicitly intercepted UI edge responses",
+    "Private HTTP/TLS and DNS tests prove local behavior, not physical NAS routes or Docker DNS",
+    "Linux build is cross-compilation; no Docker deployment or target runtime execution",
+    "No automatic production task retries, account changes, Git commit or archive"
+  ]
+}

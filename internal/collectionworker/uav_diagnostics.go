@@ -184,6 +184,11 @@ func uavBridgeSearchValidationError(input contract.UAVSearchRequest, output cont
 
 // validateHuangguoMedia 分别校验黄果解析的身份、媒体、请求头与有限清单。
 func validateHuangguoMedia(id string, media uavMedia) error {
+	return validateHuangguoMediaForNetwork(id, media, false)
+}
+
+// validateHuangguoMediaForNetwork 保留独立身份与清单校验，仅授权意图接受私网服务端口语法。
+func validateHuangguoMediaForNetwork(id string, media uavMedia, allowPrivate bool) error {
 	switch {
 	case media.Site != "huangguo":
 		return errors.New("黄果预览响应站点身份不匹配（HG-V101），请核对执行端版本")
@@ -193,7 +198,7 @@ func validateHuangguoMedia(id string, media uavMedia) error {
 		return errors.New("黄果预览标题超过文本长度限制（HG-V103），请检查站点页面结构")
 	case len(media.Manifest) > 512<<10:
 		return errors.New("黄果预览媒体清单超过512KiB（HG-V104），请更换单集或稍后重试")
-	case !validUAVURL(media.MediaURL):
+	case !validUAVURLForNetwork(media.MediaURL, allowPrivate):
 		return errors.New("黄果预览媒体地址不符合网络策略（HG-V105），请检查站点播放来源")
 	case len(media.Headers) > 2:
 		return errors.New("黄果预览返回过多媒体请求头（HG-V106），请核对执行端版本")
@@ -202,7 +207,7 @@ func validateHuangguoMedia(id string, media uavMedia) error {
 		if key != "Referer" && key != "Origin" {
 			return errors.New("黄果预览返回未允许的媒体请求头（HG-V107），请核对执行端版本")
 		}
-		if !validUAVURL(value) {
+		if !validUAVURLForNetwork(value, allowPrivate) {
 			return errors.New("黄果预览请求头地址不符合网络策略（HG-V108），请检查站点播放来源")
 		}
 	}
@@ -211,7 +216,7 @@ func validateHuangguoMedia(id string, media uavMedia) error {
 		return errors.New("黄果预览未返回有限HLS清单（HG-V109），请更换单集或稍后重试")
 	case !strings.HasPrefix(strings.TrimSpace(media.Manifest), "#EXTM3U") || !strings.Contains(media.Manifest, "#EXT-X-ENDLIST"):
 		return errors.New("黄果预览清单缺少有限完整视频标记（HG-V110），请更换单集或稍后重试")
-	case media.CDN != nil && !validUAVCDN(*media.CDN):
+	case media.CDN != nil && !validUAVCDNForNetwork(*media.CDN, allowPrivate):
 		return errors.New("黄果预览CDN凭据作用域不符合协议（HG-V111），请检查站点播放来源")
 	case media.SourceIndex != 0:
 		return errors.New("黄果预览响应包含其他站点的线路字段（HG-V112），请核对执行端版本")

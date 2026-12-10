@@ -13,10 +13,16 @@ import (
 
 // collectionJMComicSearch 通过获授权来源调用固定漫画插件，不保存查询或远程链接。
 func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
-	var input collectioncontract.JMComicSearchRequest
-	if !decodeJSON(w, r, &input) {
+	var public struct {
+		Query   string `json:"query"`   // 有界关键词，不允许客户端附带私网授权。
+		Page    int    `json:"page"`    // 从1开始的搜索页码。
+		OrderBy string `json:"orderBy"` // 固定排序白名单。
+		Time    string `json:"time"`    // 固定时间范围白名单。
+	}
+	if !decodeJSON(w, r, &public) {
 		return
 	}
+	input := collectioncontract.JMComicSearchRequest{Query: public.Query, Page: public.Page, OrderBy: public.OrderBy, Time: public.Time}
 	if err := collectioncontract.NormalizeJMComicSearch(&input); err != nil {
 		fail(w, 400, err.Error())
 		return
@@ -30,6 +36,8 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "漫画插件来源已停用")
 		return
 	}
+	// 私网访问只能来自当前来源的管理员授权，公开搜索参数不能提升权限。
+	input.AllowPrivate = source.AllowPrivate
 	caps, err := a.collectionWorkerReady(r.Context())
 	if err != nil {
 		collectionFail(w, err)

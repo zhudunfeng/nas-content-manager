@@ -1,0 +1,5 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "来源授权及不可变任务协议"}
+{"file": ".trellis/spec/backend/plugin-private-network-contract.md", "reason": "私网授权冻结与独立代理"}

@@ -21,6 +21,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 8. For content deletion, recycle management or retention settings, read [Content recycle contract](../backend/recycle-contract.md).
 9. For personal comic/video/image albums, read [Media album contract](../backend/media-album-contract.md), including owner/session isolation and image page context.
 10. For video controls, FLV/TS/M2TS adapters, buffering or resume, read [Video playback contract](./video-playback-contract.md).
+11. For UAV/JMComic source NAS authorization, read [Plugin private network contract](../backend/plugin-private-network-contract.md); preserve explicit checkbox state, type-switch reset and server-only injection into searches/previews/tasks.
 
 ## Quality Check
 

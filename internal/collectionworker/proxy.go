@@ -10,41 +10,48 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
-// publicProxy 对网页工具每一次实际连接实施DNS和IP策略，禁止绕过代理重定向到私网。
+// publicProxy 对每次实际连接实施不可变DNS和IP策略，仅授权插件代理允许NAS私网。
 type publicProxy struct {
-	server      *http.Server                // 仅绑定本机环回临时端口。
-	transport   *http.Transport             // 禁用环境代理并使用经检查的连接函数。
-	url         string                      // 只在工具私密环境中使用的认证代理地址。
-	auth        string                      // 随机代理认证值。
-	mu          sync.Mutex                  // 保护关闭准入和隧道连接。
-	closed      bool                        // 禁止关闭后加入新隧道。
-	connections map[net.Conn]bool           // 已劫持的CONNECT连接归属。
-	wg          sync.WaitGroup              // 等待隧道处理结束。
-	slots       chan struct{}               // 限制网页并发连接数。
-	uavRoutes   map[string]uavRelayResource // 当前操作独占的有限HLS资源映射，结束即撤销。
+	allowPrivate bool                        // 仅该代理认证身份允许RFC1918、ULA与环回服务。
+	server       *http.Server                // 仅绑定本机环回临时端口。
+	transport    *http.Transport             // 禁用环境代理并使用经检查的连接函数。
+	url          string                      // 只在工具私密环境中使用的认证代理地址。
+	auth         string                      // 随机代理认证值。
+	mu           sync.Mutex                  // 保护关闭准入和隧道连接。
+	closed       bool                        // 禁止关闭后加入新隧道。
+	connections  map[net.Conn]bool           // 已劫持的CONNECT连接归属。
+	wg           sync.WaitGroup              // 等待隧道处理结束。
+	slots        chan struct{}               // 限制网页并发连接数。
+	uavRoutes    map[string]uavRelayResource // 当前操作独占的有限HLS资源映射，结束即撤销。
 }
 
 // newPublicProxy 建立默认拒绝私网的本机代理，工具必须显式使用该代理。
 func newPublicProxy(ctx context.Context) (*publicProxy, error) {
+	return newNetworkProxy(ctx, false)
+}
+
+// newNetworkProxy 建立独立认证的固定策略代理，禁止并发请求共享可变私网权限。
+func newNetworkProxy(ctx context.Context, allowPrivate bool) (*publicProxy, error) {
 	l, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
 	}
 	secret := rand.Text()
-	p := &publicProxy{connections: map[net.Conn]bool{}, slots: make(chan struct{}, 24), auth: "Basic " + base64.StdEncoding.EncodeToString([]byte("worker:"+secret))}
+	p := &publicProxy{allowPrivate: allowPrivate, connections: map[net.Conn]bool{}, slots: make(chan struct{}, 24), auth: "Basic " + base64.StdEncoding.EncodeToString([]byte("worker:"+secret))}
 	p.url = "http://worker:" + secret + "@" + l.Addr().String()
-	p.transport = &http.Transport{Proxy: nil, DialContext: publicDial, TLSHandshakeTimeout: 15 * time.Second, ResponseHeaderTimeout: 30 * time.Second, MaxIdleConns: 8, MaxConnsPerHost: 8, IdleConnTimeout: 30 * time.Second, DisableCompression: true}
+	p.transport = &http.Transport{Proxy: nil, DialContext: p.dial, TLSHandshakeTimeout: 15 * time.Second, ResponseHeaderTimeout: 30 * time.Second, MaxIdleConns: 8, MaxConnsPerHost: 8, IdleConnTimeout: 30 * time.Second, DisableCompression: true}
 	p.server = &http.Server{Handler: p, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10, BaseContext: func(net.Listener) context.Context { return ctx }}
 	go func() { _ = p.server.Serve(l) }()
 	return p, nil
 }
 
-// ServeHTTP 只代理HTTP(S)固定端口，并对每个新连接重新解析和固定已批准的IP。
+// ServeHTTP 只代理HTTP(S)，对每个新连接重新解析并固定与本代理授权匹配的IP和端口。
 func (p *publicProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Proxy-Authorization") != p.auth {
 		w.Header().Set("Proxy-Authenticate", "Basic realm=collection")
@@ -81,7 +88,7 @@ func (p *publicProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "destination rejected", 403)
 		return
 	}
-	if _, _, err := publicAddress(r.URL.Host, "80"); err != nil {
+	if _, _, err := networkAddress(r.URL.Host, "80", p.allowPrivate); err != nil {
 		http.Error(w, "destination rejected", 403)
 		return
 	}
@@ -107,13 +114,13 @@ func (p *publicProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // connect 建立有截止时间的HTTPS隧道，关闭时回收两个方向的所有连接。
 func (p *publicProxy) connect(w http.ResponseWriter, r *http.Request) {
-	host, port, err := publicAddress(r.Host, "443")
-	if err != nil || port != "443" {
+	host, port, err := networkAddress(r.Host, "443", p.allowPrivate)
+	if err != nil || !p.allowPrivate && port != "443" {
 		http.Error(w, "destination rejected", 403)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
-	upstream, err := publicDial(ctx, "tcp", net.JoinHostPort(host, port))
+	upstream, err := p.dial(ctx, "tcp", net.JoinHostPort(host, port))
 	cancel()
 	if err != nil {
 		http.Error(w, "destination unavailable", 502)
@@ -179,18 +186,24 @@ func (p *publicProxy) Close() {
 
 // publicAddress 只接受无用户信息、无控制字符的HTTP固定端口目标。
 func publicAddress(address string, defaultPort string) (string, string, error) {
-	if strings.ContainsAny(address, "@/\\\x00\r\n\t ") {
+	return networkAddress(address, defaultPort, false)
+}
+
+// networkAddress 校验HTTP(S)目标语法；非固定端口只有已授权私网IP才能在连接时通过。
+func networkAddress(address string, defaultPort string, allowPrivate bool) (string, string, error) {
+	if strings.ContainsAny(address, "@/\\?#\x00\r\n\t ") {
 		return "", "", errors.New("destination rejected")
 	}
 	u, err := url.Parse("http://" + address)
-	if err != nil || u.Hostname() == "" || strings.Contains(u.Hostname(), "%") {
+	if err != nil || u.Hostname() == "" || strings.HasSuffix(u.Host, ":") || strings.Contains(u.Hostname(), "%") {
 		return "", "", errors.New("destination rejected")
 	}
 	port := u.Port()
 	if port == "" {
 		port = defaultPort
 	}
-	if port != "80" && port != "443" {
+	number, portErr := strconv.Atoi(port)
+	if portErr != nil || number < 1 || number > 65535 || !allowPrivate && port != "80" && port != "443" {
 		return "", "", errors.New("destination rejected")
 	}
 	return u.Hostname(), port, nil
@@ -198,16 +211,29 @@ func publicAddress(address string, defaultPort string) (string, string, error) {
 
 // publicDial 校验全部DNS答案并连接固定IP，防止解析重绑定和IPv4映射地址绕过。
 func publicDial(ctx context.Context, network string, address string) (net.Conn, error) {
+	return networkDial(ctx, network, address, false)
+}
+
+// dial 使用代理创建时冻结的策略，不读取请求可变字段或环境代理。
+func (p *publicProxy) dial(ctx context.Context, network string, address string) (net.Conn, error) {
+	return networkDial(ctx, network, address, p.allowPrivate)
+}
+
+// networkDial 校验全部DNS答案及端口后连接固定IP，禁止保留地址与解析重绑定绕过。
+func networkDial(ctx context.Context, network string, address string, allowPrivate bool) (net.Conn, error) {
 	host, port, err := net.SplitHostPort(address)
-	if err != nil || (port != "80" && port != "443") {
+	if err != nil || network != "tcp" && network != "tcp4" && network != "tcp6" {
 		return nil, errors.New("destination rejected")
+	}
+	if _, _, err = networkAddress(address, port, allowPrivate); err != nil {
+		return nil, err
 	}
 	addresses, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
 	if err != nil || len(addresses) == 0 {
 		return nil, errors.New("destination unavailable")
 	}
 	for _, ip := range addresses {
-		if !publicIP(ip) {
+		if !networkIPAllowed(ip, port, allowPrivate) {
 			return nil, errors.New("destination rejected")
 		}
 	}
@@ -220,6 +246,45 @@ func publicDial(ctx context.Context, network string, address string) (net.Conn, 
 		lastErr = e
 	}
 	return nil, lastErr
+}
+
+// networkIPAllowed 仅放行真实公网固定端口，或已授权的RFC1918、ULA与环回合法端口。
+func networkIPAllowed(ip netip.Addr, port string, allowPrivate bool) bool {
+	ip = ip.Unmap()
+	number, err := strconv.Atoi(port)
+	if err != nil || number < 1 || number > 65535 || !ip.IsValid() || ip.Zone() != "" {
+		return false
+	}
+	// AWS 的 IPv6 元数据入口位于 ULA 内，不能随 NAS 私网授权一起放行。
+	if ip == netip.MustParseAddr("fd00:ec2::254") {
+		return false
+	}
+	if allowPrivate && (ip.IsPrivate() || ip.IsLoopback()) {
+		return true
+	}
+	return (port == "80" || port == "443") && publicIP(ip)
+}
+
+// pluginNetworkKey 只在执行端内部上下文中保存插件私网授权，不能由工具环境授予。
+type pluginNetworkKey struct{}
+
+// withPluginNetwork 冻结本次固定插件权限；其他类型始终恢复公网策略。
+func withPluginNetwork(ctx context.Context, kind string, allowPrivate bool) context.Context {
+	return context.WithValue(ctx, pluginNetworkKey{}, allowPrivate && (kind == "uav" || kind == "jmcomic"))
+}
+
+// pluginPrivateAllowed 读取内部冻结权限，缺失时保持默认拒绝私网。
+func pluginPrivateAllowed(ctx context.Context) bool {
+	allowed, _ := ctx.Value(pluginNetworkKey{}).(bool)
+	return allowed
+}
+
+// networkProxy 为当前意图选择独立认证代理，普通网页不能继承插件授权。
+func (s *Service) networkProxy(ctx context.Context) *publicProxy {
+	if pluginPrivateAllowed(ctx) && s.privateProxy != nil {
+		return s.privateProxy
+	}
+	return s.proxy
 }
 
 // publicIP 排除环回、私网、链路本地、文档、保留和云元数据网络。

@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 21
+- **Total Sessions**: 22
 - **Last Active**: 2026-12-10
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~800 | Active |
+| `journal-1.md` | ~869 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 22 | 2026-12-10 | UAV与JMComic来源NAS私网授权 | - | `auto` |
 | 21 | 2026-12-10 | 部署最新播放器版本到Instabox | - | `auto` |
 | 20 | 2026-12-10 | 本地视频播放器与FLV TS流式播放 | - | `auto` |
 | 19 | 2026-12-09 | Instabox部署b7864e8及schema10升级验收 | `b7864e8` | `auto` |
