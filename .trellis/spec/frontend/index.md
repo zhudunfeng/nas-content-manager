@@ -20,6 +20,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 
 8. For content deletion, recycle management or retention settings, read [Content recycle contract](../backend/recycle-contract.md).
 9. For personal comic/video/image albums, read [Media album contract](../backend/media-album-contract.md), including owner/session isolation and image page context.
+10. For video controls, FLV/TS/M2TS adapters, buffering or resume, read [Video playback contract](./video-playback-contract.md).
 
 ## Quality Check
 
@@ -33,6 +34,7 @@ Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/re
 |-------|-------------|--------|
 | [Media album contract](../backend/media-album-contract.md) | Personal same-type album views, details picker and original readers | Implemented locally; target pending |
 | [Application contract](./app-contract.md) | Actual state, API, readers, safety, responsive interaction | Implemented |
+| [Video playback contract](./video-playback-contract.md) | Native Range, lazy MSE, sequential TS, retry/resume and cleanup | Implemented locally; target pending |
 | [Automation contract](../backend/automation-contract.md) | Capabilities, target preferences, attention, templates and completed-directory import | Implemented locally; target pending |
 | [Directory Structure](./directory-structure.md) | Module organization and file layout | To fill |
 | [Component Guidelines](./component-guidelines.md) | Component patterns, props, composition | To fill |

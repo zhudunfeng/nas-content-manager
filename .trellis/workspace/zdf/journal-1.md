@@ -736,3 +736,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 20: 本地视频播放器与FLV TS流式播放
+
+**Date**: 2026-12-10
+**Task**: 本地视频播放器与FLV TS流式播放
+**Branch**: `auto`
+
+### Summary
+
+完成原生MP4 Range增强、按需FLV/TS/M2TS解封装及唯一进度队列整合。真实Edge专项40项/0页面异常，核心集成52项通过；独立审查修复迟到MSE与PiP/全屏回调，固定上游seek销毁补丁通过开发/生产验证。FLV扫描/MIME/双探测白名单联动及顺播进度约束已回写spec。交付、踩坑、限制及来源见.trellis/tasks/12-10-video-stream-player/summary.md和verification.md；目标NAS/Safari/物理移动端/长片性能未验收。未提交、未部署、未归档，任务review，原Huangguo任务未改。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

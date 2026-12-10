@@ -15,6 +15,7 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 - HTTP payloads and paths are defined in `docs/api.md`; Go models are in `models.go`.
 - SQLite schema v1 is `schemaV1` in `store.go`; additive `schemaV2` adds downloads, download_files, download_operations; `schemaV3` adds resource collection tables; `schemaV4` adds private external connection references, durable actions and expiring choices; schema5 adds credential revisions and compatible session metadata; raw `schemaV6` adds five STRICT backup tables and disabled defaults without preparing a backup root. Schema7 safely rebuilds the historically single-user table and adds family roles/enablement/library grants. Schema8 adds durable target preferences, attention projection, completed-directory mappings and observations through [Automation](automation-contract.md). Schema9 adds physical content recycling and frontend retention settings through [Content recycle](./recycle-contract.md). Schema10 adds personal comic/video/image albums and member relations through [Media albums](./media-album-contract.md). Current `PRAGMA user_version` is10 even when optional adapters are unavailable. Preserve users, sessions, libraries, items, user_items, progress and jobs. See [Download contract](./download-contract.md), [Collection contract](./collection-contract.md), [External collection contract](./external-collection-contract.md), [Account lifecycle contract](./account-contract.md), [Backup storage contract](./backup-storage-contract.md) and [Family sharing contract](./family-sharing-contract.md).
 - Content types are `video/image/comic/novel/music`. Schema v1 type columns have no four-type CHECK; music reuses `duration`, so preserve existing databases without a migration or rebuild.
+- Video scan admission and enrichment stay in sync: `.flv` is accepted case-insensitively as `video/x-flv`, while `.ts`/`.m2ts` remain `video/mp2t`. The bounded `ffprobe` and thumbnail `ffmpeg` format whitelist must include `flv` as well as the existing MOV/Matroska/WebM/AVI/MPEG-TS/MPEG containers; a missing whitelist entry is a failed enrichment, not a reason to remove an indexed source. Keep the whitelist in one shared constant when both commands use it.
 
 ## 3. Contracts
 
@@ -52,6 +53,7 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 | Setup repeats after the administrator exists, with otherwise valid input | 409; preserve the original account/hash |
 | Browse outside configured media roots | 400/403; no directory content disclosure |
 | Missing source, changed canonical mount | 404; no arbitrary fallback path |
+| Upper/lower-case `.flv` source | Indexed as video with stable `video/x-flv`; bounded probe/thumbnail enrichment uses the shared FLV-inclusive format whitelist |
 | Invalid or out-of-file byte range | 416 from ServeContent |
 | Valid partial bytes | 206 + exact Content-Range/Length |
 | Oversized TXT / unsafe CBZ | Explicit 413/422; bounded work |

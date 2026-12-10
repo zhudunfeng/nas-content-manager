@@ -391,9 +391,6 @@ legend { margin-bottom: 10px; font-weight: 500; }
 .reader-error { margin: 10px 18px; display: flex; align-items: center; gap: 12px; flex: 0 0 auto; max-height: 180px; overflow: auto; }
 .reader-error > span { flex: 1; }
 .reader-save-error { color: var(--warning); padding: 7px 25px; font-size: 11px; background: var(--surface-subtle); }
-.video-stage { flex: 1; min-height: 0; background: #080b0e; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-.video-stage video { width: 100%; max-height: calc(100% - 42px); flex: 1; min-height: 0; background: #080b0e; }
-.video-help { margin-top: 18px; font-size: 10px; color: #a4aebc; text-align: center; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
 
 /* 音乐播放器直接交给浏览器处理字节请求，不创建整文件下载缓存。 */
 .music-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: safe center; justify-content: center; padding: 44px; background: radial-gradient(ellipse at top, var(--music-tint), transparent 70%); }
@@ -632,13 +629,11 @@ legend { margin-bottom: 10px; font-weight: 500; }
   .reader-error { margin: 8px 10px; padding: 10px 12px; font-size: 11px; gap: 9px; }
   .reader-error > svg { display: none; }
   .reader-save-error { font-size: 10px; padding: 6px 15px; }
-  .video-stage { padding: 12px; }
   .music-stage { padding: 26px 24px 34px; }
   .music-player { grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 27px; }
   .music-artwork { width: min(250px, 70vw); justify-self: center; }
   .music-player-copy > h3 { font-size: 25px; }
   .music-meta { margin-block: 11px 24px; }
-  .video-help { font-size: 9px; gap: 8px; }
   .image-controls { padding: 9px 10px; gap: 8px; }
   .image-controls > .secondary-button { padding: 9px; font-size: 10px; gap: 4px; }
   .image-controls label { font-size: 10px; gap: 6px; }

@@ -125,6 +125,8 @@ All queries/counts/search/continue-reading/statistics are scoped to current libr
 
 ## Reading
 
+Video libraries also index FLV files case-insensitively with stable `video/x-flv` MIME; TS/M2TS retain `video/mp2t`. All use the existing authorized `GET/HEAD/Range /api/items/{id}/file` route, without a new URL proxy, DTO or schema. The video UI selects format from the indexed relative path/MIME because the file route has no extension. Native MP4/etc playback remains direct; optional browser MSE transmuxing handles FLV/TS/M2TS without downloading the whole source into a Blob. Browser codec support still applies. Indexed FLV supports seek/resume when keyframe metadata exists; unindexed FLV and TS/M2TS MSE playback are sequential from the beginning, hide native seek controls and do not overwrite saved progress. HLS playlists and arbitrary external stream URLs are outside this playback API.
+
 Music libraries index MP3, M4A, AAC, FLAC, OGG, OPUS, WAV and AIF/AIFF files case-insensitively. They use the same list/filter/favorite/tag/progress APIs and authenticated `/file` streaming as video. Stable MIME values are `audio/mpeg`, `audio/mp4`, `audio/aac`, `audio/flac`, `audio/ogg` (OGG/OPUS), `audio/wav`, and `audio/aiff`. Browser codec/container support determines actual playback; no server audio transcoding is offered.
 
 Audio duration and optional embedded artwork are extracted asynchronously with bounded external-tool budgets. Audio without artwork is a successful metadata-only result and receives the music SVG cover; unchanged rescans do not repeatedly enqueue artwork jobs. Failed probing remains visible in jobs and does not prevent file access. Progress uses seconds with an empty locator.

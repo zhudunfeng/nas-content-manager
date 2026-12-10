@@ -1,10 +1,19 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { mpegtsLifecyclePlugin, mpegtsLifecyclePrebundlePlugin } from './build/mpegts-lifecycle'
 
 // 开发代理只在本机生效，生产环境由 Go 服务提供同源资源。
 export default defineConfig({
   // Vue 单文件组件编译插件。
-  plugins: [vue()],
+  plugins: [mpegtsLifecyclePlugin(), vue()],
+  // 开发预构建保留 CommonJS 兼容，同时使用与生产一致的固定版本销毁修复。
+  optimizeDeps: {
+    // 依赖优化仍由 Vite 管理，只在正式 mpegts.js 入口读取时加入补丁。
+    esbuildOptions: {
+      // 校验版本、完整摘要和唯一替换点，不修改已安装的依赖文件。
+      plugins: [mpegtsLifecyclePrebundlePlugin()],
+    },
+  },
   // 开发服务配置，仅供本机前后端联调。
   server: {
     // 前端本机开发端口。

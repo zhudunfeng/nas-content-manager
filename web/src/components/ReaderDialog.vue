@@ -12,6 +12,14 @@ import type { ComicPage, Item, TextBook } from '../types'
 import ComicPageImage from './ComicPageImage.vue'
 import DialogShell from './DialogShell.vue'
 import Icon from './Icon.vue'
+import VideoPlayer from './VideoPlayer.vue'
+
+/** 视频适配器暴露的有限生命周期接口，进度仍由阅读器统一保存。 */
+interface VideoPlayerHandle {
+  /** 获取当前实际视频节点。 */ getMedia(): HTMLVideoElement | null
+  /** 立即释放解封装器、请求与媒体源。 */ release(): void
+  /** 从最近有效位置手动重连。 */ retry(): void
+}
 
 /** 沉浸阅读所需内容与相邻图片。 */
 interface Props { /** 当前内容。 */ item: Item; /** 当前列表中的图片。 */ imageItems?: Item[] }
@@ -22,6 +30,12 @@ const failure = ref<string>('')
 const saveFailure = ref<string>('')
 const closing = ref<boolean>(false)
 const video = ref<HTMLVideoElement | null>(null)
+/** 独立播放器只负责呈现与流式传输，不另建进度队列。 */
+const videoPlayer = ref<VideoPlayerHandle | null>(null)
+/** 顺序 TS 播放不支持可靠跳转，不能写成可恢复的点播进度。 */
+const videoRestorable = ref<boolean>(true)
+/** 重试保留最近有效位置，初次加载仍读取服务端保存位置。 */
+let videoRetryPosition: number | null = null
 const audio = ref<HTMLAudioElement | null>(null)
 const mediaStatus = ref<string>(`正在准备${props.item.type === 'music' ? '音乐' : '视频'}…`)
 const playbackDuration = ref<number>(props.item.duration)
@@ -235,6 +249,7 @@ interface QueuedProgress {
 /** 取得有效位置，媒体尚未恢复或正在跳转时保留服务端旧进度。 */
 function progressSnapshot(): ProgressSnapshot | null {
   if (props.item.type === 'image') return null
+  if (props.item.type === 'video' && !videoRestorable.value) return null
   const player: HTMLMediaElement | null = media.value
   if (isPlayback.value && (!player || !mediaRestored || player.readyState < 1 || player.seeking)) return null
   const position: number = isPlayback.value ? player?.currentTime ?? 0 : currentPosition.value
@@ -333,7 +348,7 @@ function releaseMedia(): void {
   comicNavigation++
   clearComicAnchor()
   disconnectProgressObserver()
-  if (video.value) { video.value.pause(); video.value.removeAttribute('src'); video.value.load() }
+  videoPlayer.value?.release()
   if (audio.value) { audio.value.pause(); audio.value.removeAttribute('src'); audio.value.load() }
   rendition?.destroy()
   epubBook?.destroy()
@@ -527,12 +542,24 @@ function restoreMedia(): void {
   const player: HTMLMediaElement | null = media.value
   if (closed || !player || !Number.isFinite(player.duration) || player.duration <= 0) return
   playbackDuration.value = player.duration
+  if (props.item.type === 'video' && !videoRestorable.value) return
   if (mediaRestored) return
-  const previous: number = props.item.progress?.position || 0
+  const previous: number = props.item.type === 'video' ? videoRetryPosition ?? props.item.progress?.position ?? 0 : props.item.progress?.position || 0
   if (previous > 0 && previous < player.duration - 0.25) player.currentTime = previous
   // 跳转完成前 progressSnapshot 会拒绝写入，避免网络较慢时把旧进度覆盖为零。
   mediaRestored = true
-  mediaStatus.value = props.item.type === 'music' ? '原音直放 · 按需读取' : '原画直放 · 按需读取'
+  if (props.item.type === 'music') mediaStatus.value = '原音直放 · 按需读取'
+}
+
+/** 将实际视频节点交给原有秒数快照流程，避免额外持久化实现。 */
+function onVideoReady(player: HTMLVideoElement): void {
+  if (!closed) video.value = player
+}
+
+/** 清理源之前先关闭进度门禁，防止暂停或清空事件覆盖旧位置。 */
+function onVideoReset(position: number | null): void {
+  mediaRestored = false
+  if (position !== null && Number.isFinite(position) && position >= 0) videoRetryPosition = position
 }
 
 /** 显示真实浏览器播放错误，不承诺不存在的转码能力。 */
@@ -545,6 +572,7 @@ function mediaError(): void {
 /** 重新读取音视频源，保留正常的鉴权与浏览器按需请求流程。 */
 function retryMedia(): void {
   if (closed) return
+  if (props.item.type === 'video') { videoPlayer.value?.retry(); return }
   failure.value = ''
   mediaRestored = false
   mediaStatus.value = '正在重新连接…'
@@ -600,10 +628,10 @@ onBeforeUnmount((): void => {
   <DialogShell :title="`${typeLabels[item.type]}：${item.title}`" fullscreen hide-header @close="closeReader">
     <div class="reader-shell" :class="[{ 'reader-paper': paper && item.type === 'novel' }, `reader-${item.type}`]">
       <header class="reader-header"><button class="icon-button" aria-label="关闭阅读器，返回内容库" @click="closeReader"><Icon name="back" /></button><div class="reader-title"><span>{{ typeLabels[item.type] }}</span><h2>{{ item.title }}</h2></div><span v-if="isPlayback" class="reader-status">{{ mediaStatus }}</span><button class="icon-button" :aria-pressed="showInfo" aria-label="查看文件信息" @click="showInfo = !showInfo"><Icon name="info" /></button><button class="icon-button" aria-label="关闭阅读器" @click="closeReader"><Icon name="close" /></button></header>
-      <div v-if="showInfo" class="reader-info"><span>{{ extension(item.relativePath) }} · {{ formatSize(item.size) }}</span><span>{{ item.relativePath }}</span><span v-if="item.type === 'video'">直放使用 HTTP Range，只读取播放需要的区间；编码兼容性和跳转速度取决于原文件与浏览器。</span><a :href="fileUrl" download class="text-button"><Icon name="download" />下载原文件</a></div>
+      <div v-if="showInfo" class="reader-info"><span>{{ extension(item.relativePath) }} · {{ formatSize(item.size) }}</span><span>{{ item.relativePath }}</span><span v-if="item.type === 'video'">MP4 等按需读取原文件，FLV/TS 可由浏览器流式解封装；TS 解封装仅顺播，实际编码兼容性取决于浏览器。</span><a :href="fileUrl" download class="text-button"><Icon name="download" />下载原文件</a></div>
       <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" @click="isPlayback ? retryMedia() : loadReadingData()">重试</button><a v-if="isPlayback" :href="fileUrl" download class="text-button">下载原文件</a></div>
       <p v-if="saveFailure" class="reader-save-error" role="status">{{ saveFailure }}</p><p v-if="closing" class="reader-save-error" role="status">正在保存进度…</p>
-      <div v-if="item.type === 'video'" class="video-stage"><video ref="video" :src="fileUrl" controls playsinline preload="metadata" :poster="item.coverUrl" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @waiting="mediaStatus = '缓冲中…'" @playing="mediaStatus = '原画直放 · 按需读取'" @canplay="mediaStatus = '原画直放 · 按需读取'" @error="mediaError" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="saveProgress(true)" @ended="saveProgress(true)" /><p class="video-help">{{ formatSize(item.size) }}<span>·</span>{{ formatDuration(playbackDuration) }}<span>·</span>原画直放，退出即释放连接</p></div>
+      <VideoPlayer v-if="item.type === 'video'" :key="item.id" ref="videoPlayer" :item="item" @ready="onVideoReady" @resetting="onVideoReset" @restorable="videoRestorable = $event" @status="mediaStatus = $event" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="saveProgress(true)" @ended="saveProgress(true)" />
       <section v-else-if="item.type === 'music'" class="music-stage" aria-label="音乐播放器">
         <div class="music-player"><div class="music-artwork"><img v-if="!artworkFailed" :src="item.coverUrl" :alt="`${item.title} 的封面`" @error="artworkFailed = true" /><div v-else class="music-artwork-fallback" aria-hidden="true"><Icon name="music" :size="72" /></div></div><div class="music-player-copy"><span class="eyebrow">YOUR PRIVATE SOUNDTRACK</span><h3>{{ item.title }}</h3><p class="music-meta">{{ extension(item.relativePath) }}<span>·</span>{{ formatDuration(playbackDuration) }}<span>·</span>{{ formatSize(item.size) }}</p><audio ref="audio" :src="fileUrl" :aria-label="`播放音乐：${item.title}`" controls preload="metadata" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @waiting="mediaStatus = '缓冲中…'" @playing="mediaStatus = '原音直放 · 按需读取'" @canplay="mediaStatus = '原音直放 · 按需读取'" @error="mediaError" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="saveProgress(true)" @ended="saveProgress(true)" /><p class="music-playback-note" role="status"><Icon name="music" :size="16" />{{ mediaStatus }}</p><p class="field-hint">音乐保存在你的 NAS，按需读取原文件。退出播放器后停止播放，并保存当前进度。</p><a :href="fileUrl" download class="text-button"><Icon name="download" :size="17" />下载原文件</a></div></div>
       </section>

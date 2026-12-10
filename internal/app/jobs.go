@@ -486,7 +486,7 @@ func matchesType(kind string, path string) bool {
 		return audioMIME(path) != ""
 	case "video":
 		switch ext {
-		case ".mp4", ".m4v", ".mkv", ".webm", ".mov", ".avi", ".ts", ".m2ts", ".mpg", ".mpeg":
+		case ".mp4", ".m4v", ".mkv", ".webm", ".mov", ".avi", ".flv", ".ts", ".m2ts", ".mpg", ".mpeg":
 			return true
 		}
 	}
@@ -509,6 +509,8 @@ func fileMIME(path string) string {
 		return "text/plain; charset=utf-8"
 	case ".ts", ".m2ts":
 		return "video/mp2t"
+	case ".flv":
+		return "video/x-flv"
 	}
 	value := mime.TypeByExtension(strings.ToLower(filepath.Ext(path)))
 	if value == "" {

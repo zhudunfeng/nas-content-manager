@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "播放器源、进度与资源清理边界"}
+{"file": ".trellis/spec/frontend/video-playback-contract.md", "reason": "流式传输、进度门禁与固定依赖兼容补丁"}
