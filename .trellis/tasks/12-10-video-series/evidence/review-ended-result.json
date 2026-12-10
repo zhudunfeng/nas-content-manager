@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "assertions": 7,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "frontend": {
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 648,
+        "sha256": "f4321ca45a6bcd7e68de1655e6026dea0d17498c38621ca06e6b10217fdd4bca"
+      },
+      {
+        "path": "assets/_commonjsHelpers-Cpj98o6Y.js",
+        "bytes": 236,
+        "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c"
+      },
+      {
+        "path": "assets/AccountSecurity-BEXHRMVD.css",
+        "bytes": 1564,
+        "sha256": "749a390a9708e9c2f274f8080cbb3e9df24e9af4bb22f424d0e3f5b792b429b4"
+      },
+      {
+        "path": "assets/AccountSecurity-CtGjq7m3.js",
+        "bytes": 9770,
+        "sha256": "7dbc5454837f85808e0ee6c73e459d9f56bfae7f8c1cede3da17aa8000f6ade9"
+      },
+      {
+        "path": "assets/AttentionCenter-CGGzgXSK.js",
+        "bytes": 5300,
+        "sha256": "e6159058e69766d4c576a7320f4c1dc59edeff825a3d0dc9e3881c2e682f9cc7"
+      },
+      {
+        "path": "assets/AutoImportCenter-C0II-QAf.js",
+        "bytes": 12477,
+        "sha256": "a3b30936ec894bc9f32df107756485df1757d1e756318a4ba2bb44e484441d53"
+      },
+      {
+        "path": "assets/CapabilitySettings-iiBB487p.js",
+        "bytes": 11279,
+        "sha256": "d155e522e423d65f303f4d70a73cff2c1725d906ad0ca7f47a2849d6a9771b74"
+      },
+      {
+        "path": "assets/collection-BEtmEhqU.css",
+        "bytes": 10312,
+        "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+      },
+      {
+        "path": "assets/CollectionCenter-BbsQk5Ez.js",
+        "bytes": 206187,
+        "sha256": "5a70cb4d9f3eae92ae762c7579be4c7936bc40f4552508b5f7a82a7d15298f8a"
+      },
+      {
+        "path": "assets/CollectionCenter-BKf6GuI7.css",
+        "bytes": 8390,
+        "sha256": "4a81cc5ed6a7906d2768f244a7834af0a9cab4946e3489fc108c9e1916290ce1"
+      },
+      {
+        "path": "assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-DQcEHiTX.js",
+        "bytes": 3865,
+        "sha256": "75dffcf1813420b7649b4f47c0bc684cd6936c1a179e2c74de6505a7822d738e"
+      },
+      {
+        "path": "assets/DownloadCenter-l-BM9GxR.js",
+        "bytes": 49255,
+        "sha256": "2f6d2320f5f79c6d3029b07296adbc5dfae88b4cc9f0c77ac193f13b33699abd"
+      },
+      {
+        "path": "assets/engines-B3b_0zAI.js",
+        "bytes": 2958,
+        "sha256": "b0ea7d5449a9055255cf81b0ff946b0401c7f9de58e38c128d832be9fbf979af"
+      },
+      {
+        "path": "assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-BMsQ-hcR.js",
+        "bytes": 17746,
+        "sha256": "fc046a3ffe762eede488253bea72705b1e604a05c1e6307e654701d09bce5e96"
+      },
+      {
+        "path": "assets/FamilySharing-BCtZS7u5.js",
+        "bytes": 9193,
+        "sha256": "135a52d10d860c9e68a56a211a83c3d5de5627cdf5843a3e871fda712f6a015b"
+      },
+      {
+        "path": "assets/FamilySharing-CM7dRD8L.css",
+        "bytes": 2142,
+        "sha256": "f88e0fe0e4b56a02c1d1cdbcc8662c937ba733e145de648e8dfdce66419d9617"
+      },
+      {
+        "path": "assets/index-BnAg9drE.js",
+        "bytes": 153161,
+        "sha256": "d15fe917637208591b9276b2ca4b2e8c2b8b2f37196449772dacd6c7858a329a"
+      },
+      {
+        "path": "assets/index-BniKcXtk.css",
+        "bytes": 79079,
+        "sha256": "b653e9116c9bd10704b7344cd5109ed9046035d7026f61c37ff6bdd8c021055c"
+      },
+      {
+        "path": "assets/ItemAlbumPicker-GT0GzKWt.css",
+        "bytes": 1236,
+        "sha256": "32d616e6ff453337416aa42c85b67d7171c486bd09c0f2d2ed85998f112c0cb9"
+      },
+      {
+        "path": "assets/ItemAlbumPicker-xs2DVKd3.js",
+        "bytes": 4875,
+        "sha256": "15a0fa288e861a79b3583892d1cccb2feac2d3be3d1a46c3d4b86d1fc935d514"
+      },
+      {
+        "path": "assets/ItemEpisodeEditor-CwHWAyxn.js",
+        "bytes": 5505,
+        "sha256": "89a73490f2cf271cdc7c6e650decc6180d7728d1bdcda3fe7a224ed0711a94ca"
+      },
+      {
+        "path": "assets/ItemEpisodeEditor-CXm4TYbK.css",
+        "bytes": 1159,
+        "sha256": "734080de4880a11aa7301a4dd6dbead0e0c7f3e66dbce7362163b99a141c1595"
+      },
+      {
+        "path": "assets/LocalUploadCenter-CUY-kE-S.css",
+        "bytes": 4943,
+        "sha256": "593147ce66fdd3f926d935e5dfda3066fe8d73bb0a7d997afc6f822d785421c3"
+      },
+      {
+        "path": "assets/LocalUploadCenter-j8de1_b6.js",
+        "bytes": 32169,
+        "sha256": "269041cfc6598f063321ac1f9f07979f345c05053f3652b4afad6e99eb1da5eb"
+      },
+      {
+        "path": "assets/MediaAlbums-CC7271ak.css",
+        "bytes": 6222,
+        "sha256": "66b3654b4c3470367047e3970192b2b29bce3b38ed6dd62b56874ba372328316"
+      },
+      {
+        "path": "assets/MediaAlbums-CEPQJuVO.js",
+        "bytes": 18629,
+        "sha256": "c6a4550e21ee254f2bcef756d41e588e4047587b36ad63eee9c9a58831343a1c"
+      },
+      {
+        "path": "assets/mpegts-Ch31hpGy.js",
+        "bytes": 277238,
+        "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556"
+      },
+      {
+        "path": "assets/ReaderDialog-B8rZRkXL.js",
+        "bytes": 83614,
+        "sha256": "0a6dc59bfb002cb69c2bbebd47049890a76d36ce3ed69b9928f8a9a88de87952"
+      },
+      {
+        "path": "assets/ReaderDialog-Dv4gXZrb.css",
+        "bytes": 5553,
+        "sha256": "52c1b280092ae4b164111200e2837108ddc00f37ce1324a962cc908fd3cebed6"
+      },
+      {
+        "path": "assets/RecycleBin-Can7LYuD.js",
+        "bytes": 7182,
+        "sha256": "805f7c2dfcb1c8f79cf8bd9bc8ce4a656a525a05f49e4ac69441a5cd5bd14184"
+      },
+      {
+        "path": "assets/RecycleBin-DeQETwxs.css",
+        "bytes": 633,
+        "sha256": "9dba1e5776419eb431ebaed38cf29c8f78b1587405cfeb7c1cfcf623005c446f"
+      },
+      {
+        "path": "assets/RecycleSettings-B-jWiz9t.js",
+        "bytes": 4384,
+        "sha256": "8e56c3487cfada70dcd49a4da8f31891f74e9fbaa5c977b68a3d9e245e803602"
+      },
+      {
+        "path": "assets/RecycleSettings-BfJFCTgK.css",
+        "bytes": 1080,
+        "sha256": "945ce57dd15142aaf2eab77da7bf6ac0050ed9caf46299fc31e6003f521b1415"
+      },
+      {
+        "path": "assets/src-DN8bIy64.js",
+        "bytes": 355307,
+        "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37"
+      },
+      {
+        "path": "assets/upload-hash.worker-BYMukc6o.js",
+        "bytes": 1849,
+        "sha256": "538f094540800ec5c6eef901c3c5fe3859794b9eb5eddcb52baa9f49c0ccdd54"
+      },
+      {
+        "path": "assets/VideoEpisodeList-Bt3YYwYT.css",
+        "bytes": 2030,
+        "sha256": "74364f689565fd8c92cb1b0386e5960bcab99451e1963860dd4c53fcd67069f6"
+      },
+      {
+        "path": "assets/VideoEpisodeList-CQcY9iP2.js",
+        "bytes": 4973,
+        "sha256": "47d9ab7eeedfb2c1171d9ceff7963c47357d545c9b0ebcc49419249f4f0fd253"
+      },
+      {
+        "path": "assets/VideoSeriesBrowser-BgZunkpx.js",
+        "bytes": 7973,
+        "sha256": "6c707b50be0bae9e61a96541f8a1cc21069738d1f66312e1df8f8fbae0813bc9"
+      },
+      {
+        "path": "assets/VideoSeriesBrowser-CPAXqhNI.css",
+        "bytes": 3168,
+        "sha256": "800dddd2b4d9103f34d5bb4c1c4323357dc4273e1852466b7708dfdee3f7da73"
+      }
+    ],
+    "sha256": "90530adddc3ef6855563fb773e97e7b869bf494c5caa08dbf7aa7e6babbc5d5d"
+  },
+  "realApplication": true,
+  "realMedia": true,
+  "naturalEnded": true,
+  "controlledProgressResponseDelay": true,
+  "mutedForAutoplayPolicy": true,
+  "targetNAS": false
+}

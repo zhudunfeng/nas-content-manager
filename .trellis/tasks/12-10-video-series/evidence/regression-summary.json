@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "cases": [
+    {
+      "name": "backup",
+      "exitCode": 0,
+      "seconds": 13.52,
+      "results": [
+        {
+          "path": "backup\\result.json",
+          "passed": true,
+          "assertions": 38,
+          "cleanupFailed": null
+        }
+      ]
+    },
+    {
+      "name": "backup-store",
+      "exitCode": 0,
+      "seconds": 11.01,
+      "results": [
+        {
+          "path": "backup-store\\result.json",
+          "passed": true,
+          "assertions": 18,
+          "cleanupFailed": null
+        }
+      ]
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "seconds": 78.94,
+      "results": [
+        {
+          "path": "offline\\result.json",
+          "passed": true,
+          "assertions": 86,
+          "cleanupFailed": null
+        }
+      ]
+    },
+    {
+      "name": "family",
+      "exitCode": 0,
+      "seconds": 17.89,
+      "results": [
+        {
+          "path": "family\\result.json",
+          "passed": true,
+          "assertions": 329,
+          "cleanupFailed": null
+        }
+      ]
+    },
+    {
+      "name": "recycle",
+      "exitCode": 0,
+      "seconds": 7.85,
+      "results": [
+        {
+          "path": "recycle\\result.json",
+          "passed": true,
+          "assertions": 15,
+          "cleanupFailed": false
+        }
+      ]
+    },
+    {
+      "name": "albums",
+      "exitCode": 0,
+      "seconds": 23.1,
+      "results": [
+        {
+          "path": "albums\\result.json",
+          "passed": true,
+          "assertions": 34,
+          "cleanupFailed": false
+        }
+      ]
+    },
+    {
+      "name": "uploads",
+      "exitCode": 0,
+      "seconds": 85.02,
+      "results": [
+        {
+          "path": "uploads\\result.json",
+          "passed": true,
+          "assertions": 72,
+          "cleanupFailed": false
+        }
+      ]
+    },
+    {
+      "name": "base",
+      "exitCode": 0,
+      "seconds": 274.64,
+      "results": [
+        {
+          "path": "base\\downloads\\result.json",
+          "passed": true,
+          "assertions": 42,
+          "cleanupFailed": null
+        },
+        {
+          "path": "base\\search\\result.json",
+          "passed": true,
+          "assertions": 43,
+          "cleanupFailed": null
+        }
+      ]
+    }
+  ],
+  "runRoot": "E:\\vscodeProjects\\nas-content-manager\\.runtime\\verify\\series-regression-20261210T070821164423Z-3a8c93",
+  "targetNAS": false,
+  "groups": [
+    {
+      "name": "backup",
+      "passed": true,
+      "assertions": 38
+    },
+    {
+      "name": "backup-store",
+      "passed": true,
+      "assertions": 18
+    },
+    {
+      "name": "offline",
+      "passed": true,
+      "assertions": 86
+    },
+    {
+      "name": "family",
+      "passed": true,
+      "assertions": 329
+    },
+    {
+      "name": "recycle",
+      "passed": true,
+      "assertions": 15
+    },
+    {
+      "name": "albums",
+      "passed": true,
+      "assertions": 34
+    },
+    {
+      "name": "uploads",
+      "passed": true,
+      "assertions": 72
+    },
+    {
+      "name": "core",
+      "passed": true,
+      "assertions": 56
+    },
+    {
+      "name": "downloads",
+      "passed": true,
+      "assertions": 42
+    },
+    {
+      "name": "search",
+      "passed": true,
+      "assertions": 43
+    }
+  ],
+  "assertions": 733,
+  "baselineManifest": "regression-baseline-manifest.json"
+}

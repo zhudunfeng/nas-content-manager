@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "date": "2026-12-10",
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "frontendSHA256": "90530adddc3ef6855563fb773e97e7b869bf494c5caa08dbf7aa7e6babbc5d5d",
+  "seriesAPI": 32,
+  "seriesBrowser": 41,
+  "originalPlayer": 40,
+  "originalRegressionGroups": 10,
+  "originalRegressionAssertions": 733,
+  "targetNAS": false,
+  "realBTPeers": false,
+  "screenshotFiles": [
+    "series-375-dark.png",
+    "series-1440-light.png",
+    "series-player-375-light.png",
+    "series-player-1440-dark.png"
+  ]
+}

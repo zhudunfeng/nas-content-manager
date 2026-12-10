@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "assertions": 15,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "targetNAS": false,
+  "browser": false,
+  "cleanupFailed": false,
+  "limits": [
+    "真实Windows隔离实例，不代表NAS/Linux实机或跨挂载验收",
+    "进程回收不是优雅停服证据；重启场景由独立夹具状态触发"
+  ]
+}

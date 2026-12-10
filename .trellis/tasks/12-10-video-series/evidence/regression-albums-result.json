@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "assertions": 34,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "cleanupFailed": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机隔离HTTP、SQLite和媒体，不代表NAS/Linux部署验收",
+    "自有进程树回收不等同于优雅停止证据"
+  ]
+}

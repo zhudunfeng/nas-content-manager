@@ -13,7 +13,7 @@ import (
 )
 
 // itemSelect 将公共内容、用户收藏与进度一次查询，避免 N+1 读取。
-const itemSelect = `SELECT i.id,i.library_id,i.title,i.type,i.relative_path,i.size,i.mime,i.added_at,i.updated_at,i.missing,i.duration,i.width,i.height,i.mod_time,i.is_dir,l.path,i.enrich_state,coalesce(u.favorite,0),coalesce(u.tags,'[]'),p.position,p.total,p.locator,p.updated_at FROM items i JOIN libraries l ON l.id=i.library_id LEFT JOIN user_items u ON u.item_id=i.id AND u.user_id=? LEFT JOIN progress p ON p.item_id=i.id AND p.user_id=?`
+const itemSelect = `SELECT i.id,i.library_id,i.title,i.type,i.relative_path,i.size,i.mime,i.added_at,i.updated_at,i.missing,i.duration,i.width,i.height,i.mod_time,i.is_dir,l.path,i.enrich_state,coalesce(u.favorite,0),coalesce(u.tags,'[]'),p.position,p.total,p.locator,p.updated_at,vs.id,vs.title,ve.season_number,ve.episode_number,ve.episode_title,ve.metadata_source FROM items i JOIN libraries l ON l.id=i.library_id LEFT JOIN user_items u ON u.item_id=i.id AND u.user_id=? LEFT JOIN progress p ON p.item_id=i.id AND p.user_id=? LEFT JOIN video_episodes ve ON ve.item_id=i.id LEFT JOIN video_series vs ON vs.id=ve.series_id AND vs.library_id=i.library_id AND i.type='video'`
 
 // rowScanner 是数据库单行与多行结果共同支持的读取接口。
 type rowScanner interface {
@@ -27,7 +27,9 @@ func scanItem(row rowScanner) (Item, error) {
 	var tags string
 	var position, total sql.NullFloat64
 	var locator, updated sql.NullString
-	err := row.Scan(&item.ID, &item.LibraryID, &item.Title, &item.Type, &item.RelativePath, &item.Size, &item.Mime, &item.AddedAt, &item.UpdatedAt, &item.Missing, &item.Duration, &item.Width, &item.Height, &item.ModTime, &item.IsDir, &item.LibraryPath, &item.EnrichState, &item.Favorite, &tags, &position, &total, &locator, &updated)
+	var seriesID, season, episode sql.NullInt64
+	var seriesTitle, episodeTitle, metadataSource sql.NullString
+	err := row.Scan(&item.ID, &item.LibraryID, &item.Title, &item.Type, &item.RelativePath, &item.Size, &item.Mime, &item.AddedAt, &item.UpdatedAt, &item.Missing, &item.Duration, &item.Width, &item.Height, &item.ModTime, &item.IsDir, &item.LibraryPath, &item.EnrichState, &item.Favorite, &tags, &position, &total, &locator, &updated, &seriesID, &seriesTitle, &season, &episode, &episodeTitle, &metadataSource)
 	if err != nil {
 		return item, err
 	}
@@ -38,6 +40,9 @@ func scanItem(row rowScanner) (Item, error) {
 	item.CoverURL = fmt.Sprintf("/api/items/%d/cover?v=%d-%d-%s", item.ID, item.ModTime, item.Size, item.EnrichState)
 	if position.Valid {
 		item.Progress = &Progress{Position: position.Float64, Total: total.Float64, Locator: locator.String, UpdatedAt: updated.String}
+	}
+	if seriesID.Valid {
+		item.Episode = &VideoEpisode{SeriesID: seriesID.Int64, SeriesTitle: seriesTitle.String, SeasonNumber: int(season.Int64), EpisodeNumber: int(episode.Int64), EpisodeTitle: episodeTitle.String, MetadataSource: metadataSource.String}
 	}
 	return item, nil
 }

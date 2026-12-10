@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "assertions": 12,
+  "artifact": {
+    "path": ".runtime/bin/nas-series-reviewed.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "realApplication": true,
+  "seededLedger": true,
+  "targetNAS": false
+}

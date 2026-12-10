@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "assertions": 18,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "schemaVersion": 12,
+  "coverage": [
+    "real-frozen-v5-migration",
+    "fresh-strict-defaults",
+    "old-cookie-and-all-original-rows",
+    "stable-store-id",
+    "future-head-refusal",
+    "atomic-conflict-rollback",
+    "no-backup-root-or-pending-side-effects"
+  ],
+  "applicationStarts": 5,
+  "normalStops": 3,
+  "forcedApplicationReclaims": 0,
+  "rawLogsCheckedBeforeSanitize": true,
+  "cleanupFailures": [],
+  "targetNAS": false,
+  "limits": [
+    "只验证存储和维护兼容；无持久目标生成、API、调度或轮转",
+    "真实Linux/NAS、断电、FULL和拔盘仍待对应后片实测"
+  ]
+}

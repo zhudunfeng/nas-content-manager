@@ -20,7 +20,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 | `PUT /api/uploads/{id}/files/{fileId}/parts/{index}` | Raw octet stream, `X-Qiku-Part-SHA256` lowercase hex; exact frozen part length |
 | `POST /api/uploads/{id}/{complete,cancel,retry-processing,retry-import}` | `{revision,requestId}` →202 `{upload}`; completed/terminal complete or cancel may return200, stale operations require GET reconciliation |
 
-`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. Keep historical schemas1–10 frozen. `checkUploadSchemaStructure(ctx, reader)` validates exact ordinary STRICT table field/type sets. Current-head snapshots require11 and30 core tables. Offline reset explicitly supports5–11 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
+`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. Keep historical schemas1–10 frozen. `checkUploadSchemaStructure(ctx, reader)` validates exact ordinary STRICT table field/type sets. Current-head snapshots require12 and33 core tables, including the three exact STRICT video-series tables. Offline reset explicitly supports5–12 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
 
 ## 3. Contracts
 

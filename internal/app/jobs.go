@@ -451,6 +451,12 @@ ON CONFLICT(library_id,relative_path) DO UPDATE SET title=CASE WHEN ?<>'' THEN e
 		} else if queryErr != nil {
 			return queryErr
 		}
+		// 所有视频下载、上传和普通扫描共用分集登记，人工覆盖不受自动识别影响。
+		if library.Type == "video" {
+			if episodeErr := a.syncIndexedVideoEpisode(ctx, library.ID, itemID, filepath.ToSlash(relative), sourceTitle); episodeErr != nil {
+				return fmt.Errorf("登记视频分集失败: %w", episodeErr)
+			}
+		}
 		if enrichState == "done" {
 			if _, statErr := os.Stat(a.cachePath(Item{ID: itemID, ModTime: modTime, Size: size})); os.IsNotExist(statErr) {
 				if _, updateErr := a.db.ExecContext(ctx, "UPDATE items SET enrich_state='pending' WHERE id=? AND enrich_state='done'", itemID); updateErr != nil {

@@ -32,7 +32,7 @@ const emit = defineEmits<{
   status: [message: string]
   error: [message: string]
   resetting: [position: number | null]
-  restorable: [enabled: boolean]
+  restorable: [enabled: boolean, confirmed: boolean]
 }>()
 /** 当前播放器根节点，全屏时包含画面及所有辅助控制。 */
 const root = ref<HTMLElement | null>(null)
@@ -249,7 +249,7 @@ async function initialize(): Promise<void> {
   active = true
   startedAt = performance.now()
   emit('ready', player)
-  emit('restorable', true)
+  emit('restorable', true, true)
   player.playbackRate = playbackRate.value
   player.muted = muted.value
   beginWaiting('正在加载视频…')
@@ -262,7 +262,8 @@ async function initialize(): Promise<void> {
   // 解封装库仅在当前封装需要时下载，普通 MP4 不增加初始脚本开销。
   adapted.value = true
   restorable.value = false
-  emit('restorable', false)
+  // FLV须等实际MEDIA_INFO确认关键帧索引，不能先按顺播消费父级自动播放意图。
+  emit('restorable', false, format.value !== 'FLV')
   setStatus('正在准备流式播放…')
   try {
     const { default: mpegts } = await import('mpegts.js')
@@ -348,7 +349,7 @@ async function initialize(): Promise<void> {
       if (!current(expected) || failure.value || adapter !== instance || format.value !== 'FLV') return
       const indexed: boolean = typeof info === 'object' && info !== null && 'hasKeyframesIndex' in info && info.hasKeyframesIndex === true
       restorable.value = indexed
-      emit('restorable', indexed)
+      emit('restorable', indexed, true)
       if (indexed && player.readyState >= 1) emit('loadedmetadata')
     })
     instance.attachMediaElement(player)

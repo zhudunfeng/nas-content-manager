@@ -962,3 +962,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 26: 视频剧集基础全流程交付与本地验收
+
+**Date**: 2026-12-10
+**Task**: 视频剧集基础全流程交付与本地验收
+**Branch**: `auto`
+
+### Summary
+
+剧集下载意图、自动入库、人工纠错及原播放器选集连播已实现。接口32、浏览器41、原播放器40、原10组733项通过，修复发布分页与FLV能力、ended开关竞态；总结 .trellis/tasks/12-10-video-series/summary.md，完整验收 acceptance.md。目标NAS/公网BT待验，任务review，未提交部署归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

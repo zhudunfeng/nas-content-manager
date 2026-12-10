@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "assertions": 38,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "snapshots": [
+    {
+      "file": "snapshot-1.db",
+      "sizeBytes": 17440768,
+      "sha256": "c7b9dae9c283be9a2e8d40278131987d76525c9b264ce8e57f6b197a12d56449",
+      "schemaVersion": 12,
+      "scope": "database-only"
+    },
+    {
+      "file": "snapshot-2.db",
+      "sizeBytes": 17440768,
+      "sha256": "f4c8e0895f0f8dbf0a41eac1d6366cf17acbed33d6db3eafee4f0d821c5ba486",
+      "schemaVersion": 12,
+      "scope": "database-only"
+    }
+  ],
+  "normalStopMechanism": "isolated-console-CTRL_C_EVENT",
+  "applicationStarts": 3,
+  "normalStops": 3,
+  "forcedApplicationReclaims": 0,
+  "rawLogsCheckedBeforeSanitize": true,
+  "cleanupFailures": [],
+  "targetNAS": false,
+  "limits": [
+    "database-only，不包含外部来源秘密文件、helper/worker身份文件、组件卷、载荷、媒体和用户原件；数据库本身含敏感索引、账号口令/会话哈希与私密引用，必须私密保管",
+    "单连接VACUUM时其它SQL可等待；未证明真正并行写入",
+    "Windows本机验证不代表真实Linux/NAS权限、大库性能、断电或FULL/拔盘"
+  ]
+}

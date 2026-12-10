@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "runtime"}
+{"file": ".trellis/spec/frontend/video-playback-contract.md", "reason": "playback"}
+{"file": ".trellis/spec/backend/download-contract.md", "reason": "downloads"}
+{"file": ".trellis/spec/backend/video-series-contract.md", "reason": "Video series cross-layer executable contract"}

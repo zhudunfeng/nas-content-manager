@@ -42,6 +42,10 @@ func (a *App) searchDownloadDuplicate(w http.ResponseWriter, r *http.Request, in
 		fail(w, 409, "该请求已按另一内容类型登记，请使用新请求编号")
 		return true
 	}
+	if !sameDownloadSeries(download.Series, input.Series) {
+		fail(w, 409, "该请求已按另一剧集意图登记，请使用原参数核对")
+		return true
+	}
 	respond(w, 202, map[string]any{"download": a.downloads.view(download)})
 	return true
 }
@@ -53,6 +57,9 @@ func (a *App) bindDuplicateSearchDownload(ctx context.Context, input downloadAdd
 	}
 	if download.ContentType != input.ContentType {
 		return fmt.Errorf("相同内容已按其它类型登记，请查看原任务")
+	}
+	if !sameDownloadSeries(download.Series, input.Series) {
+		return fmt.Errorf("相同内容已按其它剧集意图登记，请查看原任务")
 	}
 	payload, err := json.Marshal(searchDownloadPayload{SearchResultID: input.SearchResultID})
 	if err != nil {

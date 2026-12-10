@@ -20,12 +20,13 @@ var errDownloadSourceTooLarge = errors.New("种子上传超过大小限制，种
 
 // downloadAddInput 是浏览器可提交的有限下载源与受管库授权。
 type downloadAddInput struct {
-	RequestID      string `json:"requestId"`                // 添加操作的客户端幂等键。
-	Magnet         string `json:"magnet"`                   // 仅 JSON 接受的磁力源，不记录日志。
-	SearchResultID string `json:"searchResultId,omitempty"` // 仅 JSON 接受的服务端搜种结果令牌，与磁力二选一。
-	ContentType    string `json:"contentType"`              // 五类现有内容之一。
-	CreateLibrary  bool   `json:"createLibrary"`            // 明确允许首次创建对应下载库。
-	LibraryID      *int64 `json:"libraryId,omitempty"`      // 可选的同类型受管库。
+	RequestID      string          `json:"requestId"`                // 添加操作的客户端幂等键。
+	Magnet         string          `json:"magnet"`                   // 仅 JSON 接受的磁力源，不记录日志。
+	SearchResultID string          `json:"searchResultId,omitempty"` // 仅 JSON 接受的服务端搜种结果令牌，与磁力二选一。
+	ContentType    string          `json:"contentType"`              // 五类现有内容之一。
+	CreateLibrary  bool            `json:"createLibrary"`            // 明确允许首次创建对应下载库。
+	LibraryID      *int64          `json:"libraryId,omitempty"`      // 可选的同类型受管库。
+	Series         *DownloadSeries `json:"series,omitempty"`         // 可选冻结剧集归组意图，仅视频可设置。
 }
 
 // downloadRoutes 复用现有管理员会话注册下载 API。
@@ -318,7 +319,7 @@ func readDownloadSource(w http.ResponseWriter, r *http.Request) (downloadAddInpu
 			return input, nil, "", fmt.Errorf("上传表单字段过长")
 		}
 		switch name {
-		case "requestId", "contentType", "createLibrary", "libraryId":
+		case "requestId", "contentType", "createLibrary", "libraryId", "series":
 			fields[name] = string(value)
 		default:
 			return input, nil, "", fmt.Errorf("上传包含不支持的字段")
@@ -333,6 +334,13 @@ func readDownloadSource(w http.ResponseWriter, r *http.Request) (downloadAddInpu
 	}
 	input.RequestID = fields["requestId"]
 	input.ContentType = fields["contentType"]
+	if raw, exists := fields["series"]; exists {
+		var series DownloadSeries
+		if json.Unmarshal([]byte(raw), &series) != nil {
+			return input, nil, "", fmt.Errorf("剧集下载参数格式无效")
+		}
+		input.Series = &series
+	}
 	input.CreateLibrary, err = strconv.ParseBool(fields["createLibrary"])
 	if err != nil {
 		return input, nil, "", fmt.Errorf("创建媒体库授权必须为 true 或 false")
@@ -375,6 +383,11 @@ func (a *App) addDownload(w http.ResponseWriter, r *http.Request) {
 	}
 	if !validDownloadRequestID(input.RequestID) || !validType(input.ContentType) {
 		fail(w, 400, "请提供有效请求编号与内容类型")
+		return
+	}
+	input.Series, err = normalizeDownloadSeries(input.Series, input.ContentType)
+	if err != nil {
+		fail(w, 400, err.Error())
 		return
 	}
 	if input.SearchResultID != "" {

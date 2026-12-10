@@ -28,7 +28,7 @@ from typing import Any, BinaryIO
 from verify import generate_password
 from verify_account import AccountHarness
 from verify_baseline import Blocked, ROOT, WindowsJob, clean_environment, file_identity, new_run_root, sanitize, write_json
-from verify_schema import create_legacy_database
+from verify_schema import CURRENT_SCHEMA_VERSION, create_legacy_database
 
 
 OUTPUT_LIMIT: int = 262144  # 每条原始输出流仅保留256KiB，超量持续排空但必须失败。
@@ -605,7 +605,7 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
 
         # 每个畸形数据库均由一致副本单独改造，失败不能污染原账号或旁支夹具。
         invalid_sql: list[tuple[str, str]] = [
-            ('future', 'PRAGMA user_version=12'),
+            ('future', 'PRAGMA user_version=' + str(CURRENT_SCHEMA_VERSION + 1)),
             ('missing-column', 'ALTER TABLE users DROP COLUMN auth_revision'),
             ('no-admin', 'DELETE FROM sessions; DELETE FROM users'),
             ('other-id', 'PRAGMA ignore_check_constraints=ON; DELETE FROM sessions; UPDATE users SET id=2'),
@@ -665,7 +665,7 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
             code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(multiple.parent), '--password-stdin'], password.encode(), secrets, root / ('logs/true-v' + str(version) + '-multiple.log'))
             harness.check(code == 1 and snapshot(multiple) == multiple_before, '历史schema' + str(version) + '仍拒绝非法第二账号且原样保留')
         if os.name == 'nt':
-            for version, target_version, original_source in ((5, 6, legacy), (6, 5, legacy6), (7, 6, source), (6, 7, legacy6)):
+            for version, target_version, original_source in ((5, 6, legacy), (6, 5, legacy6), (CURRENT_SCHEMA_VERSION, 6, source), (6, 7, legacy6)):
                 drift = root / ('drift-' + str(version) + '-' + str(target_version)) / 'library.db'
                 copy_database(original_source, drift)
                 drift_before = snapshot(drift)

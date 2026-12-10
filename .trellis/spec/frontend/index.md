@@ -24,6 +24,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 11. For UAV/JMComic source NAS authorization, read [Plugin private network contract](../backend/plugin-private-network-contract.md); preserve explicit checkbox state, type-switch reset and server-only injection into searches/previews/tasks.
 12. For saving original files to the user's computer, read [Browser download contract](./browser-download-contract.md); preserve bounded chunks, destination commit, session binding and native compatibility.
 13. For local uploads, read [Local upload contract](../backend/upload-contract.md); preserve the two-slot queue, HTTP-compatible bounded hashing, full acknowledged-part verification on reselection and distinct publication/import states.
+14. For video-series browsing, episode correction or automatic next-episode playback, read [Video series contract](../backend/video-series-contract.md) and retain the original player/progress lifecycle.
 
 ## Quality Check
 
@@ -35,6 +36,7 @@ Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/re
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [Video series contract](../backend/video-series-contract.md) | Library-local series, season/episode navigation and account-bound playback continuation | Implemented locally; target pending |
 | [Local upload contract](../backend/upload-contract.md) | Four media upload entry points, persistent session queue, bounded hashing and verified source reselection | Implemented locally; target pending |
 | [Browser download contract](./browser-download-contract.md) | Bounded original-file chunks, local writes, session-safe native fallback and commit lifecycle | Implemented locally; target pending |
 | [Media album contract](../backend/media-album-contract.md) | Personal same-type album views, details picker and original readers | Implemented locally; target pending |

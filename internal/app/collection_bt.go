@@ -17,6 +17,11 @@ import (
 
 // queueDownloadSource 让手工入口和收集模块共用同一 BT 身份、归属、幂等与持久添加服务。
 func (a *App) queueDownloadSource(ctx context.Context, input downloadAddInput, source []byte, kind string) (downloadRecord, error) {
+	series, seriesErr := normalizeDownloadSeries(input.Series, input.ContentType)
+	if seriesErr != nil {
+		return downloadRecord{}, collectionProblem(400, seriesErr.Error())
+	}
+	input.Series = series
 	if a.downloads == nil || !a.downloads.connectionStatus().Enabled || a.downloads.connectionStatus().State != "ready" {
 		return downloadRecord{}, collectionProblem(503, "下载引擎尚未连接，请先配置下载中心")
 	}
@@ -42,6 +47,9 @@ func (a *App) queueDownloadSource(ctx context.Context, input downloadAddInput, s
 		}
 	}
 	if existing, e := scanDownload(a.db.QueryRowContext(ctx, downloadSelect+" WHERE request_id=? OR id=(SELECT download_id FROM download_operations WHERE request_id=?)", input.RequestID, input.RequestID)); e == nil {
+		if existing.ContentType != input.ContentType || !sameDownloadSeries(existing.Series, input.Series) {
+			return existing, collectionProblem(409, "该请求已按不同类型或剧集意图登记，请查看原任务")
+		}
 		if identity.V1 != "" && identity.V1 == existing.IdentityV1 || identity.V2 != "" && identity.V2 == existing.IdentityV2 {
 			return existing, nil
 		}
@@ -50,6 +58,9 @@ func (a *App) queueDownloadSource(ctx context.Context, input downloadAddInput, s
 		return downloadRecord{}, e
 	}
 	if existing, e := scanDownload(a.db.QueryRowContext(ctx, downloadSelect+" WHERE (identity_v1<>'' AND identity_v1=?) OR (identity_v2<>'' AND identity_v2=?)", identity.V1, identity.V2)); e == nil {
+		if existing.ContentType != input.ContentType || !sameDownloadSeries(existing.Series, input.Series) {
+			return existing, collectionProblem(409, "相同内容已有不同类型或剧集归属，请在原媒体详情中调整")
+		}
 		if existing.Archived {
 			return existing, collectionProblem(409, "该内容已有保留文件的归档记录，请使用原内容")
 		}
@@ -108,6 +119,9 @@ func (a *App) queueDownloadSource(ctx context.Context, input downloadAddInput, s
 	defer tx.Rollback()
 	timestamp := now()
 	_, err = tx.ExecContext(ctx, `INSERT INTO downloads(id,request_id,identity_v1,identity_v2,name,content_type,target_library_id,created_at,updated_at,local_root,staging_path,final_path,source_file,source_kind,create_library,library_bound) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, id, input.RequestID, identity.V1, identity.V2, identity.Name, input.ContentType, library, timestamp, timestamp, a.config.Downloads.Root, filepath.Join(a.config.Downloads.Root, "staging", id), filepath.Join(a.config.Downloads.Root, "complete", input.ContentType, id), sourceFile, kind, input.CreateLibrary, bound)
+	if err == nil && input.Series != nil {
+		_, err = tx.ExecContext(ctx, "INSERT INTO video_download_series(download_id,title,season_number) VALUES(?,?,?)", id, input.Series.Title, input.Series.SeasonNumber)
+	}
 	if err == nil {
 		payload := ""
 		if input.SearchResultID != "" {

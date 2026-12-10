@@ -27,6 +27,7 @@ func memberRouteAllowed(pattern string) bool {
 		"GET /api/stats", "GET /api/items/{id}/file", "GET /api/items/{id}/cover",
 		"GET /api/items/{id}/comic", "GET /api/items/{id}/pages/{index}", "GET /api/items/{id}/text",
 		"GET /api/albums", "POST /api/albums", "PATCH /api/albums/{id}", "DELETE /api/albums/{id}",
+		"GET /api/video-series", "GET /api/video-series/{id}", "GET /api/items/{id}/episode",
 		"PUT /api/albums/{id}/items/{itemId}", "DELETE /api/albums/{id}/items/{itemId}":
 		return true
 	default:

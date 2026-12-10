@@ -22,6 +22,7 @@ from project_env import ROOT, run_cli
 from verify import Client, generate_password
 from verify_baseline import Blocked, clean_environment, new_run_root
 from verify_collection import CollectionHarness
+from verify_schema import CURRENT_SCHEMA_VERSION
 
 
 FIXTURE_GO: str = r'''// 此工具只在本次隔离验证中编译，不进入发行包或生产配置。
@@ -480,7 +481,7 @@ class UAVHarness(CollectionHarness):
         local_root = next(item['id'] for item in caps['roots'] if Path(item['path']).resolve() == (self.root / 'media').resolve())
         original = self.collect(self.source('local', '原本地收集兼容样例', rootId=local_root, path='music'))
         with sqlite3.connect(self.root / 'data/library.db') as database:
-            client.check(database.execute('PRAGMA user_version').fetchone()[0] == 11 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'UAV保持schema 11且数据库完整')
+            client.check(database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'UAV保持schema 12且数据库完整')
         self.stop()
         self.legacy_title(imported)
         self.legacy_title(long_imported)

@@ -21,6 +21,7 @@ from project_env import ROOT
 from verify import Client, generate_password
 from verify_baseline import Blocked, clean_environment, new_run_root
 from verify_collection import CollectionHarness
+from verify_schema import CURRENT_SCHEMA_VERSION
 
 
 FIXTURE_GO: str = r'''// 此文件仅由隔离验证脚本生成，不编入应用或发行包。
@@ -459,7 +460,7 @@ class JMComicHarness(CollectionHarness):
         local = self.source('local', '原本地登记兼容样例', rootId=local_root, path='music')
         original = self.collect(local)
         with sqlite3.connect(self.root / 'data/library.db') as database:
-            client.check(database.execute('PRAGMA user_version').fetchone()[0] == 11 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '新增插件保持schema 11并通过数据库完整性检查')
+            client.check(database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '新增插件保持schema 12并通过数据库完整性检查')
         self.stop()
         self.legacy_titles(imported)
         self.stop_worker()

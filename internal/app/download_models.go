@@ -32,30 +32,31 @@ type DownloadStatus struct {
 
 // Download 是下载、做种与媒体入库的独立状态快照。
 type Download struct {
-	ID              string  `json:"id"`              // 本地随机任务编号。
-	Name            string  `json:"name"`            // 已限制长度的展示名称。
-	ContentType     string  `json:"contentType"`     // video/image/comic/novel/music。
-	LibraryID       *int64  `json:"libraryId"`       // 已绑定的目标媒体库编号。
-	State           string  `json:"state"`           // 下载状态。
-	EngineState     string  `json:"engineState"`     // 引擎原始状态码。
-	ImportState     string  `json:"importState"`     // 与传输分离的入库状态。
-	SizeBytes       int64   `json:"sizeBytes"`       // 所选总字节，选择前为清单总字节。
-	DownloadedBytes int64   `json:"downloadedBytes"` // 所选已完成字节。
-	DownloadSpeed   int64   `json:"downloadSpeed"`   // 下载速度，单位 bytes/s。
-	UploadSpeed     int64   `json:"uploadSpeed"`     // 上传速度，单位 bytes/s。
-	UploadedBytes   int64   `json:"uploadedBytes"`   // 累计上传字节。
-	Ratio           float64 `json:"ratio"`           // 无单位分享率。
-	Peers           int64   `json:"peers"`           // 已连接 peer 数。
-	ETASeconds      *int64  `json:"etaSeconds"`      // 未知时为 null 的预计秒数。
-	ManifestVersion int     `json:"manifestVersion"` // 当前文件清单版本。
-	SelectionLocked bool    `json:"selectionLocked"` // 确认正式下载后锁定选择。
-	Revision        int64   `json:"revision"`        // 防止过时操作覆盖的新意图版本。
-	Ready           bool    `json:"ready"`           // 通过本地文件核验的发布凭据。
-	Archived        bool    `json:"archived"`        // 已从引擎移除但保留文件与清单。
-	LastSyncedAt    string  `json:"lastSyncedAt"`    // 引擎快照时间。
-	LastError       string  `json:"lastError"`       // 已脱敏的中文错误。
-	CreatedAt       string  `json:"createdAt"`       // 创建 UTC 时间。
-	UpdatedAt       string  `json:"updatedAt"`       // 最近持久状态更新时间。
+	ID              string          `json:"id"`              // 本地随机任务编号。
+	Name            string          `json:"name"`            // 已限制长度的展示名称。
+	ContentType     string          `json:"contentType"`     // video/image/comic/novel/music。
+	LibraryID       *int64          `json:"libraryId"`       // 已绑定的目标媒体库编号。
+	Series          *DownloadSeries `json:"series"`          // 添加时冻结的剧名和季号，普通视频为空。
+	State           string          `json:"state"`           // 下载状态。
+	EngineState     string          `json:"engineState"`     // 引擎原始状态码。
+	ImportState     string          `json:"importState"`     // 与传输分离的入库状态。
+	SizeBytes       int64           `json:"sizeBytes"`       // 所选总字节，选择前为清单总字节。
+	DownloadedBytes int64           `json:"downloadedBytes"` // 所选已完成字节。
+	DownloadSpeed   int64           `json:"downloadSpeed"`   // 下载速度，单位 bytes/s。
+	UploadSpeed     int64           `json:"uploadSpeed"`     // 上传速度，单位 bytes/s。
+	UploadedBytes   int64           `json:"uploadedBytes"`   // 累计上传字节。
+	Ratio           float64         `json:"ratio"`           // 无单位分享率。
+	Peers           int64           `json:"peers"`           // 已连接 peer 数。
+	ETASeconds      *int64          `json:"etaSeconds"`      // 未知时为 null 的预计秒数。
+	ManifestVersion int             `json:"manifestVersion"` // 当前文件清单版本。
+	SelectionLocked bool            `json:"selectionLocked"` // 确认正式下载后锁定选择。
+	Revision        int64           `json:"revision"`        // 防止过时操作覆盖的新意图版本。
+	Ready           bool            `json:"ready"`           // 通过本地文件核验的发布凭据。
+	Archived        bool            `json:"archived"`        // 已从引擎移除但保留文件与清单。
+	LastSyncedAt    string          `json:"lastSyncedAt"`    // 引擎快照时间。
+	LastError       string          `json:"lastError"`       // 已脱敏的中文错误。
+	CreatedAt       string          `json:"createdAt"`       // 创建 UTC 时间。
+	UpdatedAt       string          `json:"updatedAt"`       // 最近持久状态更新时间。
 }
 
 // DownloadFile 是按引擎文件标识而非数组位置定位的有界清单条目。
@@ -116,17 +117,22 @@ type downloadManager struct {
 func scanDownload(row rowScanner) (downloadRecord, error) {
 	var d downloadRecord
 	var library, eta sql.NullInt64
-	err := row.Scan(&d.ID, &d.RequestID, &d.IdentityV1, &d.IdentityV2, &d.EngineHash, &d.Name, &d.ContentType, &library, &d.State, &d.EngineState, &d.ImportState, &d.SizeBytes, &d.DownloadedBytes, &d.DownloadSpeed, &d.UploadSpeed, &d.UploadedBytes, &d.Ratio, &d.Peers, &eta, &d.ManifestVersion, &d.SelectionLocked, &d.Revision, &d.Ready, &d.Archived, &d.LastSyncedAt, &d.LastError, &d.CreatedAt, &d.UpdatedAt, &d.LocalRoot, &d.StagingPath, &d.FinalPath, &d.SourceFile, &d.SourceKind, &d.CreateLibrary, &d.LibraryBound, &d.ScanJobID, &d.ScanAttempts)
+	var seriesTitle sql.NullString
+	var seriesSeason sql.NullInt64
+	err := row.Scan(&d.ID, &d.RequestID, &d.IdentityV1, &d.IdentityV2, &d.EngineHash, &d.Name, &d.ContentType, &library, &d.State, &d.EngineState, &d.ImportState, &d.SizeBytes, &d.DownloadedBytes, &d.DownloadSpeed, &d.UploadSpeed, &d.UploadedBytes, &d.Ratio, &d.Peers, &eta, &d.ManifestVersion, &d.SelectionLocked, &d.Revision, &d.Ready, &d.Archived, &d.LastSyncedAt, &d.LastError, &d.CreatedAt, &d.UpdatedAt, &d.LocalRoot, &d.StagingPath, &d.FinalPath, &d.SourceFile, &d.SourceKind, &d.CreateLibrary, &d.LibraryBound, &d.ScanJobID, &d.ScanAttempts, &seriesTitle, &seriesSeason)
 	if library.Valid {
 		d.LibraryID = &library.Int64
 	}
 	if eta.Valid {
 		d.ETASeconds = &eta.Int64
 	}
+	if seriesTitle.Valid {
+		d.Series = &DownloadSeries{Title: seriesTitle.String, SeasonNumber: int(seriesSeason.Int64)}
+	}
 	return d, err
 }
 
-const downloadSelect = `SELECT id,request_id,identity_v1,identity_v2,engine_hash,name,content_type,target_library_id,state,engine_state,import_state,size_bytes,downloaded_bytes,download_speed,upload_speed,uploaded_bytes,ratio,peers,eta_seconds,manifest_version,selection_locked,revision,ready,archived,last_synced_at,last_error,created_at,updated_at,local_root,staging_path,final_path,source_file,source_kind,create_library,library_bound,scan_job_id,scan_attempts FROM downloads` // 实体查询使用稳定列顺序。
+const downloadSelect = `SELECT id,request_id,identity_v1,identity_v2,engine_hash,name,content_type,target_library_id,state,engine_state,import_state,size_bytes,downloaded_bytes,download_speed,upload_speed,uploaded_bytes,ratio,peers,eta_seconds,manifest_version,selection_locked,revision,ready,archived,last_synced_at,last_error,created_at,updated_at,local_root,staging_path,final_path,source_file,source_kind,create_library,library_bound,scan_job_id,scan_attempts,(SELECT title FROM video_download_series WHERE download_id=downloads.id),(SELECT season_number FROM video_download_series WHERE download_id=downloads.id) FROM downloads` // 实体查询使用稳定列顺序，并在同一快照读取冻结剧集意图。
 
 // downloadByID 仅读取本地任务，不把浏览器读取变成引擎请求。
 func (a *App) downloadByID(ctx context.Context, id string) (downloadRecord, error) {

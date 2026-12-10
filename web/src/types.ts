@@ -62,6 +62,53 @@ export interface Progress {
   /** EPUB 定位信息或阅读器辅助状态。 */ locator: string
   /** 进度更新时间。 */ updatedAt: string
 }
+/** 同一媒体库内共享的剧集摘要，数量与封面遵守实时授权。 */
+export interface VideoSeries {
+  /** 剧集编号。 */ id: number
+  /** 所属视频库编号。 */ libraryId: number
+  /** 剧集名称。 */ title: string
+  /** 改名所需的当前修订。 */ revision: number
+  /** 当前可见分集文件数量。 */ episodeCount: number
+  /** 当前可见季数量。 */ seasonCount: number
+  /** 已鉴权的分集封面。 */ coverUrl: string
+  /** 最近变更时间。 */ updatedAt: string
+}
+/** 原视频内容的季集归属，个人播放进度仍以内容编号保存。 */
+export interface VideoEpisode {
+  /** 所属剧集编号。 */ seriesId: number
+  /** 所属剧集名称。 */ seriesTitle: string
+  /** 季号，零表示特别篇。 */ seasonNumber: number
+  /** 正整数集号。 */ episodeNumber: number
+  /** 可选分集标题。 */ episodeTitle: string
+  /** 自动识别或人工修正来源。 */ metadataSource: 'auto' | 'manual'
+}
+/** 有界剧集列表。 */
+export interface VideoSeriesPage {
+  /** 当前页剧集。 */ series: VideoSeries[]
+  /** 匹配的剧集总数。 */ total: number
+  /** 当前页码。 */ page: number
+  /** 当前分页大小。 */ pageSize: number
+}
+/** 剧集详情按季筛选后的分集分页。 */
+export interface VideoSeriesDetail {
+  /** 当前剧集摘要。 */ series: VideoSeries
+  /** 全部可见季及分集文件数。 */ seasons: { /** 季号。 */ seasonNumber: number; /** 当前可见文件数量。 */ episodeCount: number }[]
+  /** 当前页原视频内容，包含个人进度。 */ items: Item[]
+  /** 当前筛选的分集总数。 */ total: number
+  /** 当前页码。 */ page: number
+  /** 当前分页大小。 */ pageSize: number
+}
+/** 服务端按实时权限确定的相邻集，跨季与跨页查找。 */
+export interface VideoEpisodeContext {
+  /** 当前分集归属，没有归属时为空。 */ episode: VideoEpisode | null
+  /** 上一集的原内容编号，首集为空。 */ previousItemId: number | null
+  /** 下一集的原内容编号，末集为空。 */ nextItemId: number | null
+}
+/** 下载受理时冻结的剧集归组意图。 */
+export interface DownloadSeries {
+  /** 下载后归入的剧名。 */ title: string
+  /** 明确指定给该任务分集的入库季号。 */ seasonNumber: number
+}
 /** 五类内容共享的索引模型。 */
 export interface Item {
   /** 内容编号。 */ id: number
@@ -81,6 +128,7 @@ export interface Item {
   /** 视频或音乐时长，单位秒。 */ duration: number
   /** 图像或视频宽度。 */ width: number
   /** 图像或视频高度。 */ height: number
+  /** 视频季集归属，独立视频为空。 */ episode: VideoEpisode | null
 }
 /** 持久化后台任务。 */
 export interface Job {
@@ -187,6 +235,7 @@ export interface Download {
   /** 本地任务编号，不是引擎哈希。 */ id: string
   /** 安全显示名称。 */ name: string
   /** 下载完成后的入库分类。 */ contentType: ContentType
+  /** 已冻结的剧集意图，没有指定时为空。 */ series: DownloadSeries | null
   /** 目标媒体库编号，尚未创建时为空。 */ libraryId: number | null
   /** 归一化传输状态。 */ state: string
   /** 引擎原始状态，仅用于诊断。 */ engineState: string

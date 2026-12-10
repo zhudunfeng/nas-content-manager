@@ -8,13 +8,15 @@ import { api, errorMessage, isAbort } from '../api'
 import { assertCurrentSession, sessionGeneration, sessionUserID } from '../session'
 import { fetchEpub, sanitizeEpubSection } from '../epub-safety'
 import { extension, formatDuration, formatSize, isTimeMedia, typeLabels } from '../format'
-import type { ComicPage, Item, TextBook } from '../types'
+import type { ComicPage, Item, TextBook, VideoEpisode, VideoEpisodeContext } from '../types'
+import { episodeLabel } from '../video-series'
 import ComicPageImage from './ComicPageImage.vue'
 import DialogShell from './DialogShell.vue'
 import Icon from './Icon.vue'
 import VideoPlayer from './VideoPlayer.vue'
 import OriginalDownloadButton from './OriginalDownloadButton.vue'
 import OriginalDownloadStatus from './OriginalDownloadStatus.vue'
+import VideoEpisodeList from './VideoEpisodeList.vue'
 
 /** 视频适配器暴露的有限生命周期接口，进度仍由阅读器统一保存。 */
 interface VideoPlayerHandle {
@@ -24,9 +26,9 @@ interface VideoPlayerHandle {
 }
 
 /** 沉浸阅读所需内容与相邻图片。 */
-interface Props { /** 当前内容。 */ item: Item; /** 当前列表中的图片。 */ imageItems?: Item[] }
+interface Props { /** 当前内容。 */ item: Item; /** 当前列表中的图片。 */ imageItems?: Item[]; /** 从上一集交接时在恢复位置后发起播放。 */ autoplay?: boolean }
 const props = defineProps<Props>()
-const emit = defineEmits<{ close: []; updated: []; navigate: [item: Item] }>()
+const emit = defineEmits<{ close: []; updated: []; navigate: [item: Item, autoplay?: boolean] }>()
 const busy = ref<boolean>(false)
 const failure = ref<string>('')
 const saveFailure = ref<string>('')
@@ -36,6 +38,23 @@ const video = ref<HTMLVideoElement | null>(null)
 const videoPlayer = ref<VideoPlayerHandle | null>(null)
 /** 顺序 TS 播放不支持可靠跳转，不能写成可恢复的点播进度。 */
 const videoRestorable = ref<boolean>(true)
+/** FLV关键帧索引尚未确认时，自动播放必须等待实际解封装信息。 */
+const videoRestorationConfirmed = ref<boolean>(false)
+/** 已由服务器校验实时权限的剧集相邻关系。 */
+const episodeContext = ref<VideoEpisodeContext | null>(null)
+/** 邻集查询完成后，空归属也必须覆盖打开时的旧元数据。 */
+const episodeContextLoaded = ref<boolean>(false)
+const episodeLoading = ref<boolean>(false)
+const episodeFailure = ref<string>('')
+const showEpisodes = ref<boolean>(false)
+const switchingEpisode = ref<boolean>(false)
+/** 仅记住设备播放偏好，不保存账号或媒体身份。 */
+const autoNext = ref<boolean>(readReaderPreference('reader-video-auto-next') !== 'false')
+/** 新节点仅自动播放一次，避免暂停后被durationchange再次唤起。 */
+let autoplayPending: boolean = props.autoplay === true
+const autoplayMessage = ref<string>('')
+let episodeRequest: AbortController | null = null
+let switchRequest: AbortController | null = null
 /** 重试保留最近有效位置，初次加载仍读取服务端保存位置。 */
 let videoRetryPosition: number | null = null
 const audio = ref<HTMLAudioElement | null>(null)
@@ -115,6 +134,8 @@ const displayedParagraphs = computed<string[]>((): string[] => textBook.value?.p
 const currentPosition = computed<number>((): number => props.item.type === 'comic' ? pageIndex.value : isEpub.value ? epubPosition.value : paragraphIndex.value)
 const totalPosition = computed<number>((): number => props.item.type === 'comic' ? pages.value.length : isEpub.value ? epubTotal.value : textBook.value?.paragraphs.length || 0)
 const imageIndex = computed<number>((): number => props.imageItems?.findIndex((item: Item): boolean => item.id === props.item.id) ?? -1)
+/** 以最新读取的归属为准，解绑后不使用打开时的过期资料。 */
+const currentEpisode = computed<VideoEpisode | null>((): VideoEpisode | null => episodeContextLoaded.value ? episodeContext.value?.episode || null : props.item.episode)
 
 /** 解析有界整数页数，空值、小数与越界值均不能成为分组配置。 */
 function parseComicGroupSize(value: string | null): number | null {
@@ -331,6 +352,7 @@ async function closeReader(): Promise<void> {
   closing.value = true
   releaseMedia()
   if (snapshot) await enqueueProgress(snapshot, true)
+  else if (pendingProgress) await pendingProgress
   if (openingGeneration !== sessionGeneration()) return
   emit('close')
 }
@@ -347,6 +369,8 @@ function stopForSessionChange(): void {
 /** 释放播放器、电子书和读取中的网络请求。 */
 function releaseMedia(): void {
   controller.abort()
+  episodeRequest?.abort()
+  switchRequest?.abort()
   comicNavigation++
   clearComicAnchor()
   disconnectProgressObserver()
@@ -542,15 +566,106 @@ async function turnPage(delta: number): Promise<void> {
 /** 音视频元信息到达后只恢复一次进度，避免拖动时重复回跳。 */
 function restoreMedia(): void {
   const player: HTMLMediaElement | null = media.value
-  if (closed || !player || !Number.isFinite(player.duration) || player.duration <= 0) return
+  if (closed || !player) return
+  if (props.item.type === 'video' && !videoRestorationConfirmed.value) return
+  // 已确认的顺播可以在未知总时长下播放，但仍不得恢复或覆盖既有进度。
+  if (props.item.type === 'video' && !videoRestorable.value) { void playVideoAfterRestore(); return }
+  if (!Number.isFinite(player.duration) || player.duration <= 0) return
   playbackDuration.value = player.duration
-  if (props.item.type === 'video' && !videoRestorable.value) return
   if (mediaRestored) return
   const previous: number = props.item.type === 'video' ? videoRetryPosition ?? props.item.progress?.position ?? 0 : props.item.progress?.position || 0
   if (previous > 0 && previous < player.duration - 0.25) player.currentTime = previous
   // 跳转完成前 progressSnapshot 会拒绝写入，避免网络较慢时把旧进度覆盖为零。
   mediaRestored = true
+  if (props.item.type === 'video' && !player.seeking) void playVideoAfterRestore()
   if (props.item.type === 'music') mediaStatus.value = '原音直放 · 按需读取'
+}
+
+/** 切集交接完成后真正启动新节点，浏览器拒绝时保留可操作提示。 */
+async function playVideoAfterRestore(): Promise<void> {
+  const player: HTMLVideoElement | null = video.value
+  if (!autoplayPending || closed || !player || player.readyState < 1 || !videoRestorationConfirmed.value || (videoRestorable.value && !mediaRestored) || player.seeking || openingGeneration !== sessionGeneration()) return
+  autoplayPending = false
+  autoplayMessage.value = ''
+  try {
+    await player.play()
+    if (!closed && openingGeneration === sessionGeneration()) console.info('剧集连续播放已开始', { itemId: props.item.id })
+  } catch (error: unknown) {
+    if (!closed && openingGeneration === sessionGeneration()) autoplayMessage.value = '浏览器暂停了自动播放，请点击视频播放按钮继续。'
+  }
+}
+
+/** 恢复旧位置的实际跳转结束后再开始续集，仍复用原进度队列。 */
+function videoSeeked(): void {
+  void saveProgress(true)
+  if (mediaRestored) void playVideoAfterRestore()
+}
+
+/** 读取最新可播放相邻集，缺失、回收和权限变化由服务器统一过滤。 */
+async function loadEpisodeContext(): Promise<VideoEpisodeContext | null> {
+  if (closed || props.item.type !== 'video' || openingGeneration !== sessionGeneration()) return null
+  episodeRequest?.abort()
+  const request: AbortController = new AbortController()
+  episodeRequest = request
+  episodeLoading.value = true
+  episodeFailure.value = ''
+  try {
+    const result: VideoEpisodeContext = await api<VideoEpisodeContext>(`/items/${props.item.id}/episode`, 'GET', undefined, request.signal)
+    if (closed || request.signal.aborted || episodeRequest !== request || openingGeneration !== sessionGeneration()) return null
+    episodeContext.value = result
+    episodeContextLoaded.value = true
+    return result
+  } catch (error: unknown) {
+    if (!closed && episodeRequest === request && openingGeneration === sessionGeneration() && !isAbort(error)) episodeFailure.value = `选集暂不可用：${errorMessage(error)}`
+    return null
+  } finally { if (episodeRequest === request && !closed) episodeLoading.value = false }
+}
+
+/** 获取真实目标后保存旧集并释放旧连接，再把播放意图交给新阅读器。 */
+async function switchEpisode(target: Item | number): Promise<void> {
+  const id: number = typeof target === 'number' ? target : target.id
+  if (closed || switchingEpisode.value || id === props.item.id || openingGeneration !== sessionGeneration()) return
+  const request: AbortController = new AbortController()
+  switchRequest = request
+  switchingEpisode.value = true
+  episodeFailure.value = ''
+  try {
+    const result = await api<{ item: Item }>(`/items/${id}`, 'GET', undefined, request.signal)
+    if (closed || request.signal.aborted || switchRequest !== request || openingGeneration !== sessionGeneration()) return
+    if (result.item.type !== 'video' || result.item.missing) throw new Error('目标分集暂不可播放，请刷新选集列表。')
+    const snapshot: ProgressSnapshot | null = progressSnapshot()
+    // 在清空旧节点前关闭事件写入口，旧pause/ended不再改变新集的状态。
+    closed = true
+    closing.value = true
+    releaseMedia()
+    if (snapshot) await enqueueProgress(snapshot, true)
+    else if (pendingProgress) await pendingProgress
+    if (openingGeneration !== sessionGeneration()) return
+    console.info('视频分集已交接，旧媒体连接已释放', { previousItemId: props.item.id, itemId: id })
+    emit('navigate', result.item, true)
+  } catch (error: unknown) {
+    if (!closed && !isAbort(error) && openingGeneration === sessionGeneration()) episodeFailure.value = errorMessage(error)
+  } finally { if (!closed && switchRequest === request) switchingEpisode.value = false }
+}
+
+/** 用户切换上下集前重新查询关系，不把当前列表分页当导航边界。 */
+async function adjacentEpisode(direction: -1 | 1): Promise<void> {
+  if (closed || switchingEpisode.value || episodeLoading.value) return
+  const context: VideoEpisodeContext | null = await loadEpisodeContext()
+  if (!context || closed || switchingEpisode.value) return
+  const id: number | null = direction === -1 ? context.previousItemId : context.nextItemId
+  if (id !== null) await switchEpisode(id)
+}
+
+/** 自然播完才尝试自动下一集，末集停留且不循环回第一集。 */
+async function videoEnded(): Promise<void> {
+  if (closed || switchingEpisode.value) return
+  // 结束当时未开启连播，后续勾选不能追溯激活仍在等待进度保存的旧事件。
+  const continueToNext: boolean = autoNext.value
+  await saveProgress(true)
+  if (closed || switchingEpisode.value || !continueToNext || !autoNext.value || openingGeneration !== sessionGeneration()) return
+  const context: VideoEpisodeContext | null = await loadEpisodeContext()
+  if (context?.nextItemId !== null && context?.nextItemId !== undefined && !closed && autoNext.value) await switchEpisode(context.nextItemId)
 }
 
 /** 将实际视频节点交给原有秒数快照流程，避免额外持久化实现。 */
@@ -558,9 +673,18 @@ function onVideoReady(player: HTMLVideoElement): void {
   if (!closed) video.value = player
 }
 
+/** 能力确认与可恢复性分别处理，索引FLV须先完成原位置恢复才自动开始。 */
+function onVideoRestorable(enabled: boolean, confirmed: boolean): void {
+  if (closed) return
+  videoRestorable.value = enabled
+  videoRestorationConfirmed.value = confirmed
+  if (confirmed) restoreMedia()
+}
+
 /** 清理源之前先关闭进度门禁，防止暂停或清空事件覆盖旧位置。 */
 function onVideoReset(position: number | null): void {
   mediaRestored = false
+  videoRestorationConfirmed.value = false
   if (position !== null && Number.isFinite(position) && position >= 0) videoRetryPosition = position
 }
 
@@ -609,12 +733,17 @@ watch([fontSize, lineHeight, paper], (): void => {
   applyEpubTheme()
 })
 watch(comicMode, (): void => { void jumpPage(pageIndex.value) })
+watch(autoNext, (enabled: boolean): void => {
+  try { localStorage.setItem('reader-video-auto-next', String(enabled)) }
+  catch (error: unknown) { console.warn('连续播放偏好暂未保存，本次设置已生效') }
+})
 onMounted((): void => {
   window.addEventListener('session-changing', stopForSessionChange)
   document.addEventListener('keydown', onKey)
   window.addEventListener('pagehide', flushProgress)
   if (props.item.type === 'music') console.info('音乐播放器已打开，使用鉴权按需读取')
   if (props.item.type === 'comic' || props.item.type === 'novel') void loadReadingData()
+  if (props.item.type === 'video') void loadEpisodeContext()
 })
 onBeforeUnmount((): void => {
   if (!closed) flushProgress()
@@ -634,7 +763,10 @@ onBeforeUnmount((): void => {
       <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" @click="isPlayback ? retryMedia() : loadReadingData()">重试</button><OriginalDownloadButton v-if="isPlayback" :item="item" /></div>
       <OriginalDownloadStatus compact />
       <p v-if="saveFailure" class="reader-save-error" role="status">{{ saveFailure }}</p><p v-if="closing" class="reader-save-error" role="status">正在保存进度…</p>
-      <VideoPlayer v-if="item.type === 'video'" :key="item.id" ref="videoPlayer" :item="item" @ready="onVideoReady" @resetting="onVideoReset" @restorable="videoRestorable = $event" @status="mediaStatus = $event" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="saveProgress(true)" @ended="saveProgress(true)" />
+      <div v-if="item.type === 'video' && currentEpisode" class="video-episode-toolbar" aria-label="剧集播放控制"><div class="video-current-episode"><strong>{{ currentEpisode.seriesTitle }}</strong><span>{{ episodeLabel(currentEpisode) }}<span v-if="currentEpisode.episodeTitle"> · {{ currentEpisode.episodeTitle }}</span></span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.previousItemId" @click="adjacentEpisode(-1)"><Icon name="back" :size="16" />上一集</button><button type="button" class="secondary-button" :aria-expanded="showEpisodes" :disabled="switchingEpisode" @click="showEpisodes = !showEpisodes"><Icon name="list" :size="16" />选集</button><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.nextItemId" @click="adjacentEpisode(1)">下一集<Icon name="chevron" :size="16" /></button><label class="video-auto-next"><input v-model="autoNext" type="checkbox" :disabled="switchingEpisode" />自动下一集</label></div></div>
+      <p v-if="item.type === 'video' && (episodeFailure || autoplayMessage)" class="reader-save-error" role="status">{{ episodeFailure || autoplayMessage }}<button v-if="episodeFailure" type="button" class="text-button" :disabled="switchingEpisode || episodeLoading" @click="loadEpisodeContext">刷新选集</button></p>
+      <div v-if="item.type === 'video' && currentEpisode && showEpisodes" class="video-episode-panel" aria-label="播放器选集"><VideoEpisodeList :series-id="currentEpisode.seriesId" :initial-season="currentEpisode.seasonNumber" :current-item-id="item.id" :show-details="false" :disabled="switchingEpisode" @play="switchEpisode" /></div>
+      <VideoPlayer v-if="item.type === 'video'" :key="item.id" ref="videoPlayer" :item="item" @ready="onVideoReady" @resetting="onVideoReset" @restorable="onVideoRestorable" @status="mediaStatus = $event" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="videoSeeked" @ended="videoEnded" />
       <section v-else-if="item.type === 'music'" class="music-stage" aria-label="音乐播放器">
         <div class="music-player"><div class="music-artwork"><img v-if="!artworkFailed" :src="item.coverUrl" :alt="`${item.title} 的封面`" @error="artworkFailed = true" /><div v-else class="music-artwork-fallback" aria-hidden="true"><Icon name="music" :size="72" /></div></div><div class="music-player-copy"><span class="eyebrow">YOUR PRIVATE SOUNDTRACK</span><h3>{{ item.title }}</h3><p class="music-meta">{{ extension(item.relativePath) }}<span>·</span>{{ formatDuration(playbackDuration) }}<span>·</span>{{ formatSize(item.size) }}</p><audio ref="audio" :src="fileUrl" :aria-label="`播放音乐：${item.title}`" controls preload="metadata" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @waiting="mediaStatus = '缓冲中…'" @playing="mediaStatus = '原音直放 · 按需读取'" @canplay="mediaStatus = '原音直放 · 按需读取'" @error="mediaError" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="saveProgress(true)" @ended="saveProgress(true)" /><p class="music-playback-note" role="status"><Icon name="music" :size="16" />{{ mediaStatus }}</p><p class="field-hint">音乐保存在你的 NAS，按需读取原文件。退出播放器后停止播放，并保存当前进度。</p><OriginalDownloadButton :item="item" /></div></div>
       </section>
@@ -671,3 +803,28 @@ onBeforeUnmount((): void => {
     </div>
   </DialogShell>
 </template>
+
+<style scoped>
+.video-episode-toolbar { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.video-current-episode { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.video-current-episode strong { font-size: 14px; overflow-wrap: anywhere; }
+.video-current-episode > span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.video-episode-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.video-episode-controls > button { min-height: 44px; font-size: 12px; padding: 8px 12px; }
+.video-auto-next { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.video-auto-next input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+.video-episode-panel { flex: 0 1 40%; min-height: 0; max-height: 40vh; overflow: auto; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+@media (max-width: 640px) {
+  .video-episode-toolbar { gap: 8px; padding: 10px 12px; }
+  .video-current-episode { flex-basis: 100%; }
+  .video-episode-controls { gap: 6px; width: 100%; }
+  .video-episode-controls > button { padding: 8px 10px; }
+  .video-auto-next { margin-left: auto; }
+  .video-episode-panel { padding: 8px 12px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .video-episode-toolbar { padding: 6px 12px; gap: 8px; }
+  .video-current-episode { flex-basis: 150px; }
+  .video-current-episode > span { display: none; }
+}
+</style>

@@ -18,7 +18,7 @@ Applies to `media_album_*.go`, `listItems` album filters, schema10, and the `Med
 
 - `mutateMediaAlbum(ctx context.Context, db *sql.DB, actor accountMutationActor, action string, albumID int64, itemID int64, name string, kind string, revision int64) (MediaAlbum,error)` revalidates the actual account/session in the write transaction.
 - `schemaV10` adds STRICT `media_albums(id,user_id,name,type,revision,created_at,updated_at)` and `media_album_items(album_id,item_id,added_at)`. Owner/item references cascade; the member composite primary key makes PUT idempotent. Preserve frozen schemas1–9.
-- `checkMediaAlbumSchemaStructure(ctx context.Context, reader recycleSchemaReader) error` requires ordinary STRICT tables and exact nonhidden declared field/type sets. Snapshots require current head11 and30 core tables; offline account reset explicitly supports5–11, checks album structure at10/11 and upload structure at11 without recovering any upload work.
+- `checkMediaAlbumSchemaStructure(ctx context.Context, reader recycleSchemaReader) error` requires ordinary STRICT tables and exact nonhidden declared field/type sets. Snapshots require current head12 and33 core tables; offline account reset explicitly supports5–12, checks album structure at10–12 and upload structure at11/12 without recovering any upload work.
 
 ## 3. Contracts
 
@@ -43,7 +43,7 @@ Applies to `media_album_*.go`, `listItems` album filters, schema10, and the `Med
 | Stale rename revision /200-album limit | 409 |
 | Duplicate PUT / repeated removal of an authorized same-type item | 200; one/no relation respectively |
 | Unexpected storage failure | Fixed Chinese500; internal Chinese business log |
-| Schema9 conflicting object / future head11 | Refuse without adopting objects or advancing the head |
+| Schema9 conflicting object / future head13 | Refuse without adopting objects or advancing the head |
 
 ## 5. Good / Base / Bad Cases
 
@@ -53,7 +53,7 @@ Applies to `media_album_*.go`, `listItems` album filters, schema10, and the `Med
 
 ## 6. Tests Required
 
-- `scripts/verify_media_albums.py --binary <artifact>`: real PNG/comic/H264 scanning, all three CRUD/member paths, strict input, idempotence, multi-membership, pagination/search, both-role ownership, live ACL/recycle restore, exact original bytes, actual restart, genuine schema9 upgrade to current head, schema11 download and offline reset preserving unrelated rows.
+- `scripts/verify_media_albums.py --binary <artifact>`: real PNG/comic/H264 scanning, all three CRUD/member paths, strict input, idempotence, multi-membership, pagination/search, both-role ownership, live ACL/recycle restore, exact original bytes, actual restart, genuine schema9 upgrade to current head, schema12 download and offline reset preserving unrelated rows.
 - `scripts/verify_media_albums_browser.py --binary <artifact> --web-dir web/dist`: actual UI writes/details/readers, image context, rename/remove/delete cancellation and focus,375/768/1024/1440 and both themes, viewer More entry, script errors and failure reconciliation. Browser fixtures/interceptions must be labelled separately from real backend facts.
 - Temporary Go checks: conflicting migration rollback, exact normal/hidden column rejection for both tables, name boundaries and concurrent199→200 capacity. Remove generated test sources after execution per AGENTS.md.
 - Run current-head backup/store, family/offline, recycle and original core media regression with actual FFmpeg and5GiB sparse Range; Go vet/compilation/build and Vue strict typecheck/production build. Sparse files prove protocol offsets only. Local evidence does not establish Linux/NAS deployment acceptance.

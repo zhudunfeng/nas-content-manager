@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "roots": [
+    {
+      "root": "series-ended-review-20261210T071252322637Z-d80ebf",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "series-ended-review-20261210T071400896382Z-2818bd",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "series-flv-review-20261210T070010809330Z-29f577",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "series-flv-review-20261210T070307631342Z-87af2b",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "series-publication-review-20261210T070702321390Z-324511",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "series-publication-review-20261210T070718852056Z-0d9feb",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "series-regression-20261210T070821164423Z-3a8c93",
+      "removedFiles": 25,
+      "removedLogicalBytes": 20940
+    },
+    {
+      "root": "video-player-20261210T071346597775Z-b738d2",
+      "removedFiles": 1,
+      "removedLogicalBytes": 48
+    },
+    {
+      "root": "video-series-20261210T064757654912Z-9f9d5a",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-20261210T064836333114Z-cc274d",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-20261210T064957596944Z-41471a",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-20261210T065943136864Z-d67bc9",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-20261210T070821569786Z-15e308",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-browser-20261210T065139394761Z-d2791a",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-browser-20261210T065649936143Z-bf5920",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-browser-20261210T070822043059Z-c732d7",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-browser-20261210T071346743920Z-b83b6f",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-browser-20261210T071658063121Z-b960c9",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    },
+    {
+      "root": "video-series-browser-20261210T071921264910Z-d07710",
+      "removedFiles": 0,
+      "removedLogicalBytes": 0
+    }
+  ],
+  "removedFiles": 26,
+  "scope": "仅本轮已退出隔离服务的验证根；保留JSON结果/断言、日志、截图和失败页面文本"
+}

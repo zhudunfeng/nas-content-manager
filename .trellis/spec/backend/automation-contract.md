@@ -6,7 +6,7 @@ Applies to `automation*.go`, collection/download targets, subscription templates
 
 ## 2. Signatures
 
-- Incremental schema8 adds `acquisition_target_preferences`, `attention_items`, `collection_import_mappings`, `collection_import_observations`. Keep historical1–9 definitions fixed. Current runtime/snapshot head11 requires30 core tables under [Local upload](./upload-contract.md); offline reset explicitly accepts5/6/7/8/9/10/11, rejects12.
+- Incremental schema8 adds `acquisition_target_preferences`, `attention_items`, `collection_import_mappings`, `collection_import_observations`. Keep historical1–9 definitions fixed. Current runtime/snapshot head12 requires33 core tables under [Video series](./video-series-contract.md); offline reset explicitly accepts5/6/7/8/9/10/11/12, rejects13.
 - `GET /api/automation/target-preferences?sourceId&mode&contentType[&previewId]` returns `{preference:TargetPreference|null}`. `PUT` accepts the key plus `createLibrary:bool,libraryId:int64,revision:int64,previewId?:string`, returns `{preference}`.
 - `GET /api/automation/attention?state=open|resolved|all&page&pageSize` returns `{items:AttentionItem[],total:int,lastRefreshedAt:string,stale:bool}`. `POST /attention/{id}/acknowledge {revision:int64}` returns `{item}`.
 - `GET /api/automation/import-mappings` returns `{mappings:ImportMapping[]}`. `POST` creates and `PATCH /{id}` edits. `POST /{id}/run {revision:int64}` returns202 `{mapping}`; it requests observation without skipping gates.
@@ -43,7 +43,7 @@ The SxxExx template emits server-compatible named season/episode captures and a 
 | Observation/projection read failure | Preserve prior facts; blocked reason or `stale=true` |
 | Acknowledge | Persist only acknowledgement/revision |
 | Explicit run | 202; retains stability and acceptance dedup |
-| Future schema12 | Refuse startup/offline reset |
+| Future schema13 | Refuse startup/offline reset |
 
 ## 5. Good/Base/Bad Cases
 

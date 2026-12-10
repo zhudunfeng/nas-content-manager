@@ -4,7 +4,8 @@ import { ApiError, api, apiMultipart, createRequestId, errorMessage, isAbort } f
 import type { TargetPreference } from '../automation'
 import { downloadBytes } from '../downloads'
 import { typeLabels } from '../format'
-import type { ContentType, Download, TorrentSearchResult } from '../types'
+import { validVideoTitle, videoCoordinate } from '../video-series'
+import type { ContentType, Download, DownloadSeries, TorrentSearchResult } from '../types'
 import DialogShell from './DialogShell.vue'
 import Icon from './Icon.vue'
 
@@ -20,6 +21,10 @@ const source = ref<'magnet' | 'torrent'>('magnet')
 const magnet = ref<string>('')
 const torrent = ref<File | null>(null)
 const contentType = ref<ContentType>('video')
+/** 可选剧名随受理意图冻结，不从不明确的作品编号猜测。 */
+const seriesTitle = ref<string>('')
+/** 填写剧名后明确指定的入库季号。 */
+const seriesSeason = ref<string>('1')
 const createLibrary = ref<boolean>(true)
 const preferenceMessage = ref<string>('')
 const preferenceLoading = ref<boolean>(false)
@@ -85,6 +90,12 @@ async function submit(): Promise<void> {
   if (!props.searchResult && source.value === 'magnet' && !/^magnet:\?/i.test(magnet.value.trim())) { error.value = '请输入以 magnet:? 开头的有效磁力链接'; return }
   if (!props.searchResult && source.value === 'magnet' && magnet.value.trim().length > 16000) { error.value = '磁力链接过长，请改用本地种子文件'; return }
   if (!props.searchResult && source.value === 'torrent' && !torrent.value) { error.value = '请先选择一个 .torrent 种子文件'; return }
+  let series: DownloadSeries | undefined
+  if (contentType.value === 'video' && seriesTitle.value.trim()) {
+    const seasonNumber: number | null = videoCoordinate(seriesSeason.value, 0, 999)
+    if (!validVideoTitle(seriesTitle.value, 160) || seasonNumber === null) { error.value = '剧集名称需要 1–160 个字符，默认季号需要是 0–999 的整数。'; return }
+    series = { title: seriesTitle.value.trim(), seasonNumber }
+  }
   requestId ||= createRequestId()
   submitted.value = true
   saving.value = true
@@ -94,17 +105,18 @@ async function submit(): Promise<void> {
     let result: { download: Download }
     if (props.searchResult) {
       // 浏览器只提交服务端结果编号，私密下载地址与索引密钥均不经过前端。
-      result = await api<{ download: Download }>('/downloads', 'POST', { requestId, searchResultId: props.searchResult.id, contentType: contentType.value, createLibrary: createLibrary.value }, request.signal)
+      result = await api<{ download: Download }>('/downloads', 'POST', { requestId, searchResultId: props.searchResult.id, contentType: contentType.value, createLibrary: createLibrary.value, ...(series ? { series } : {}) }, request.signal)
     } else if (source.value === 'torrent' && torrent.value) {
       const body: FormData = new FormData()
       body.append('requestId', requestId)
       body.append('contentType', contentType.value)
       body.append('createLibrary', String(createLibrary.value))
+      if (series) body.append('series', JSON.stringify(series))
       body.append('torrent', torrent.value)
       // 不手工填写 Content-Type，multipart boundary 必须与浏览器生成的请求体一致。
       result = await apiMultipart<{ download: Download }>('/downloads', body, request.signal)
     } else {
-      result = await api<{ download: Download }>('/downloads', 'POST', { requestId, magnet: magnet.value.trim(), contentType: contentType.value, createLibrary: createLibrary.value }, request.signal)
+      result = await api<{ download: Download }>('/downloads', 'POST', { requestId, magnet: magnet.value.trim(), contentType: contentType.value, createLibrary: createLibrary.value, ...(series ? { series } : {}) }, request.signal)
     }
     if (request.signal.aborted) return
     console.info('下载添加请求已确认，等待文件清单')
@@ -118,7 +130,7 @@ async function submit(): Promise<void> {
   } finally { if (controller === request) saving.value = false }
 }
 
-watch([source, magnet, contentType, createLibrary], resetRequest)
+watch([source, magnet, contentType, createLibrary, seriesTitle, seriesSeason], resetRequest)
 watch(contentType, (): void => { void loadPreference() }, { immediate: true })
 watch((): string | undefined => props.searchResult?.id, resetRequest)
 onBeforeUnmount((): void => { controller?.abort(); preferenceController?.abort() })
@@ -136,6 +148,7 @@ onBeforeUnmount((): void => { controller?.abort(); preferenceController?.abort()
       <label v-if="!searchResult && source === 'magnet'">磁力链接<textarea v-model="magnet" :disabled="saving || submitted" rows="4" maxlength="16000" required autofocus spellcheck="false" autocomplete="off" placeholder="magnet:?xt=urn:btih:…" /><span class="field-hint">链接仅发送给栖库后端，不在界面或日志中展示私有 Tracker 参数。</span></label>
       <label v-else-if="!searchResult" class="download-upload">本地种子文件<input :disabled="saving || submitted" type="file" accept=".torrent,application/x-bittorrent" required @change="chooseTorrent" /><span class="field-hint">{{ torrent ? `${torrent.name} · ${downloadBytes(torrent.size)}` : '单个 .torrent 文件，最大 8 MiB。这里只上传种子，不上传媒体。' }}</span></label>
       <fieldset :disabled="saving || submitted"><legend>完成后的内容类型</legend><div class="type-picker"><button v-for="(label, key) in typeLabels" :key="key" type="button" :class="{ active: contentType === key }" :aria-pressed="contentType === key" @click="contentType = key"><Icon :name="key" />{{ label }}</button></div><p class="field-hint">混合种子按一种类型入库；不匹配的格式不会自动转换。</p></fieldset>
+      <fieldset v-if="contentType === 'video'" :disabled="saving || submitted"><legend>剧集归组（可选）</legend><label>剧集名称<input v-model="seriesTitle" maxlength="160" placeholder="留空则按明确的文件名识别" /></label><label>默认季号<input v-model="seriesSeason" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="3" /></label><p class="field-hint">填写剧名后，视频按此季号归组；0 表示特别篇。集号从 S01E02、第2集等明确文件名识别，无法确定的文件可在入库后手动设置。</p></fieldset>
       <p v-if="preferenceLoading" class="field-hint" role="status">正在核对上次使用的入库目标…</p>
       <p v-if="preferenceMessage" class="field-hint" role="status">{{ preferenceMessage }}</p>
       <p class="field-hint">完成后使用“{{ typeLabels[contentType] }}”下载媒体库。{{ createLibrary ? '提交即允许首次创建该受管媒体库，可在下方选项中取消。' : '当前不允许创建新库，需要已有对应类型的受管下载库。' }}</p>

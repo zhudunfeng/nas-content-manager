@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 from verify import Client, generate_password
 from verify_account_offline import RawProcess, WindowsConsole, raw_has_no_secrets
 from verify_baseline import Blocked, OwnedProcess, clean_environment, file_identity, new_run_root, reserve_port, sanitize, wait_ready, write_json
+from verify_schema import CURRENT_SCHEMA_VERSION
 
 
 PAYLOAD_ROWS: int = 256  # 每行64KiB，共16MiB真实SQLite负载，足以阻塞受限接收窗口。
@@ -167,7 +168,7 @@ class BackupHarness:
         before = (target.stat().st_size, target.stat().st_mtime_ns, file_identity(target)['sha256'])
         members = sorted(path.name for path in self.root.iterdir())
         with closing(sqlite3.connect(target.as_uri() + '?mode=ro&immutable=1', uri=True)) as database:
-            self.check(database.execute('PRAGMA user_version').fetchone() == (11,), '下载快照实际schema为11，未隐式迁移')
+            self.check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,), '下载快照实际schema为12，未隐式迁移')
             self.check(database.execute('PRAGMA integrity_check(1)').fetchall() == [('ok',)] and not database.execute('PRAGMA foreign_key_check').fetchall(), '独立SQLite完整性与外键检查全部通过')
             pages = database.execute('PRAGMA page_count').fetchone()[0]
             size = database.execute('PRAGMA page_size').fetchone()[0]
@@ -177,7 +178,7 @@ class BackupHarness:
             self.check(database.execute('SELECT favorite FROM user_items WHERE user_id=1').fetchone()[0] in (0, 1), '并发收藏提交在快照中为完整合法状态')
         after = (target.stat().st_size, target.stat().st_mtime_ns, file_identity(target)['sha256'])
         self.check(before == after and members == sorted(path.name for path in self.root.iterdir()) and digest.hexdigest() == after[2], '独立只读检查未改字节时间或目录成员，流式摘要相同')
-        return {'file': name, 'sizeBytes': total, 'sha256': digest.hexdigest(), 'schemaVersion': 11, 'scope': 'database-only'}
+        return {'file': name, 'sizeBytes': total, 'sha256': digest.hexdigest(), 'schemaVersion': CURRENT_SCHEMA_VERSION, 'scope': 'database-only'}
 
 
 def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:

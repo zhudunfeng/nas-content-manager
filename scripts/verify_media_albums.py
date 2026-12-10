@@ -19,7 +19,7 @@ from verify_account import AccountHarness, LEGACY_PASSWORDS
 from verify_account_offline import run_cli as account_cli, snapshot
 from verify_baseline import file_identity, new_run_root, write_json
 from verify_recycle import add_library, check, request
-from verify_schema import create_legacy_database
+from verify_schema import CURRENT_SCHEMA_VERSION, create_legacy_database
 
 
 def fixture(harness: AccountHarness) -> dict[str, Any]:
@@ -169,7 +169,7 @@ def verify_legacy(binary: Path, root: Path, evidence: list[str]) -> None:
         request(harness.client, '/api/login', 'POST', {'username': 'legacy-album', 'password': LEGACY_PASSWORDS[0][1]})
         album = request(harness.client, '/api/albums', 'POST', {'name': '旧库升级后合集', 'type': 'comic'}, 201)['album']
         with closing(harness.database()) as database:
-            check(evidence, database.execute('PRAGMA user_version').fetchone()[0] == 11 and database.execute('PRAGMA foreign_key_check').fetchone() is None and album['itemCount'] == 0, 'schema9实际升级到11，旧账号仍可登录并创建合集')
+            check(evidence, database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('PRAGMA foreign_key_check').fetchone() is None and album['itemCount'] == 0, 'schema9实际升级到12，旧账号仍可登录并创建合集')
     finally:
         harness.stop()
 
@@ -177,17 +177,17 @@ def verify_legacy(binary: Path, root: Path, evidence: list[str]) -> None:
 def verify_backup_offline(harness: AccountHarness, evidence: list[str], root: Path, password: str) -> None:
     """下载实际检查后的快照，停服维护主账号并比较全部非账号业务行。"""
     code, _, payload = harness.client.request('/api/backup')
-    check(evidence, code == 200 and payload.startswith(b'SQLite format 3\x00'), 'schema11快照通过实际服务检查并下载')
+    check(evidence, code == 200 and payload.startswith(b'SQLite format 3\x00'), 'schema12快照通过实际服务检查并下载')
     target: Path = root / 'verified-albums.db'
     target.write_bytes(payload)
     with closing(sqlite3.connect(target)) as database:
-        check(evidence, database.execute('PRAGMA user_version').fetchone()[0] == 11 and database.execute('SELECT count(*) FROM media_albums').fetchone()[0] >= 4 and database.execute('SELECT count(*) FROM media_album_items').fetchone()[0] >= 7 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '快照包含两张合集表、全部成员关系与完整数据库')
+        check(evidence, database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('SELECT count(*) FROM media_albums').fetchone()[0] >= 4 and database.execute('SELECT count(*) FROM media_album_items').fetchone()[0] >= 7 and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '快照包含两张合集表、全部成员关系与完整数据库')
     harness.stop()
     before = snapshot(harness.root / 'data/library.db')
     new_password: str = generate_password()
     result, _, _ = account_cli(harness.binary, ['account', 'reset-password', '--data-dir', str(harness.root / 'data'), '--password-stdin'], new_password.encode(), [password.encode(), new_password.encode()], root / 'offline-reset.log')
     after = snapshot(harness.root / 'data/library.db')
-    check(evidence, result == 0 and before[:2] == after[:2] and all(before[2][table] == after[2][table] for table in before[2] if table not in ('users', 'sessions')), 'schema11离线改密保留全部非账号业务数据及合集关系')
+    check(evidence, result == 0 and before[:2] == after[:2] and all(before[2][table] == after[2][table] for table in before[2] if table not in ('users', 'sessions')), 'schema12离线改密保留全部非账号业务数据及合集关系')
     harness.start()
     request(harness.client, '/api/login', 'POST', {'username': 'albums-admin', 'password': new_password})
     check(evidence, len(request(harness.client, '/api/albums')['albums']) >= 4, '离线维护后新密码实际登录且合集仍可读取')

@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "assertions": 329,
+  "stage": "本人账号与持久化",
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "schemaVersion": 12,
+  "coverage": [
+    "real-http",
+    "true-schema6-migration",
+    "library-authorization",
+    "read-only-role",
+    "personal-state-isolation",
+    "old-tab-account-binding",
+    "self-account-binding",
+    "private-resource-no-store",
+    "session-revocation",
+    "restart",
+    "snapshot",
+    "multiuser-offline-primary-reset"
+  ],
+  "applicationStarts": 4,
+  "cleanupFailures": [],
+  "targetNAS": false,
+  "limits": [
+    "Windows本机隔离应用证据，不代表真实NAS/Linux验收",
+    "视频仅验证字节Range协议，不代表解码或吞吐",
+    "AccountHarness使用自有进程回收，不作为正常优雅停服或原始日志秘密扫描证据"
+  ]
+}

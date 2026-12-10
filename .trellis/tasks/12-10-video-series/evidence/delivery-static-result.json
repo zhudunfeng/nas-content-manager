@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "privateRecordIgnored": true,
+  "privateRecordTracked": false,
+  "workingFilesScanned": 1507,
+  "stagedFilesScanned": 1454,
+  "connectionMatchPaths": [],
+  "stagedConnectionMatchPaths": [],
+  "usernameLiteralPathCount": 0,
+  "usernameLiteralPaths": [],
+  "usernameNote": "普通源码同名单词仅作为字面匹配；连接上下文与真实主机匹配单独核对",
+  "verifyScriptASTCount": 58,
+  "temporaryGoTests": [],
+  "brokenDeliveryLinks": [],
+  "remainingFixtureFiles": [],
+  "gitDiffCheckExitCode": 0
+}

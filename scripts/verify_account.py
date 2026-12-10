@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 
 from verify import Client, generate_password
 from verify_baseline import Blocked, OwnedProcess, clean_environment, file_identity, new_run_root, reserve_port, wait_ready, write_json
-from verify_schema import create_legacy_database
+from verify_schema import CURRENT_SCHEMA_VERSION, create_legacy_database
 
 
 # 以下为公开固定旧密码夹具的 bcrypt 摘要，不是任何真实账号凭据；新实例仅在回环隔离目录使用。
@@ -181,7 +181,7 @@ def verify_legacy(binary: Path, root: Path, assertions: list[str], label: str, p
             sessions = database.execute('SELECT session_id,created_at,client_browser,client_os,auth_revision FROM sessions').fetchall()
             original = database.execute('SELECT expires_at FROM sessions WHERE token_hash=?', (old_digest,)).fetchone()
             integrity = database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None
-        harness.check(version == 11 and account == (password_hash, 0) and original == (expires,), label + '：schema11 保留旧密码摘要、到期原文与零修订')
+        harness.check(version == CURRENT_SCHEMA_VERSION and account == (password_hash, 0) and original == (expires,), label + '：schema12 保留旧密码摘要、到期原文与零修订')
         harness.check(integrity, label + '：迁移后 SQLite 结构与外键完整性通过')
         harness.check(len(sessions) == 2 and len({row[0] for row in sessions}) == 2 and all(len(row[0]) == 32 and row[1:] == (None, 'unknown', 'unknown', 0) for row in sessions), label + '：旧行独立补号，未知创建时间和客户端未伪造')
         credentials = {'username': 'account-verify', 'password': password}
@@ -313,7 +313,7 @@ def verify_setup(binary: Path, root: Path, assertions: list[str]) -> None:
     harness = AccountHarness(binary, root, assertions)
     try:
         harness.start()
-        harness.check(harness.client.json('/api/status')['setupRequired'] is True, '新库：schema11 保持首次设置入口')
+        harness.check(harness.client.json('/api/status')['setupRequired'] is True, '新库：schema12 保持首次设置入口')
         harness.check(harness.client.request('/api/setup', 'POST', {'username': 'account-verify', 'password': 'legacyweak'})[0] == 400, '新库：弱密码不能创建新管理员')
         with closing(harness.database()) as database:
             empty = database.execute('SELECT count(*) FROM users').fetchone()[0] == 0 and database.execute('SELECT count(*) FROM sessions').fetchone()[0] == 0

@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "assertions": 32,
+  "artifact": {
+    "path": ".runtime/series-final/nas.exe",
+    "bytes": 23315456,
+    "sha256": "3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9"
+  },
+  "source": {
+    "commit": "33c92b2fa2a89a2eee9cf126d8ef601e7e4799f7",
+    "dirty": true,
+    "changedEntries": 64
+  },
+  "schemaVersion": 12,
+  "realApplication": true,
+  "realMedia": true,
+  "controlledQBProtocol": true,
+  "realBTPeers": false,
+  "targetNAS": false,
+  "runRoot": "E:\\vscodeProjects\\nas-content-manager\\.runtime\\verify\\video-series-20261210T070821569786Z-15e308",
+  "limits": [
+    "qB由受控协议服务推进，不代表真实公网BT传输",
+    "实际短H264/AAC证明解码输入，不代表长电影吞吐",
+    "本地Windows回环验收，不代替NAS或远程部署"
+  ]
+}

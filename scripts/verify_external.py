@@ -26,7 +26,7 @@ import uuid
 from project_env import verification_directory
 from verify import Client, generate_password
 from verify_downloads import Harness
-from verify_schema import create_legacy_database
+from verify_schema import CURRENT_SCHEMA_VERSION, create_legacy_database
 
 
 class ExternalFixture:
@@ -457,7 +457,7 @@ class ExternalHarness(Harness):
         with sqlite3.connect(self.root / 'data/library.db') as database:
             version = database.execute('PRAGMA user_version').fetchone()[0]
             users = database.execute('SELECT count(*) FROM users').fetchone()[0]
-        self.client.check(version == 11 and users == 1 and any(item['id'] == original['id'] for item in preserved), '真实schema3经外部服务及账号/备份/家庭增量迁移到11，保留用户和原来源')
+        self.client.check(version == CURRENT_SCHEMA_VERSION and users == 1 and any(item['id'] == original['id'] for item in preserved), '真实schema3经外部服务及账号/备份/家庭增量迁移到12，保留用户和原来源')
         rejected = self.source_body('sonarr', allowPrivate=False)
         self.api('/api/collection/sources', 'POST', rejected, expected=400)
         self.client.check(not self.external.events, 'HTTP私网未授权在保存时拒绝且没有发送凭据')

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { Item } from '../types'
 import { extension, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from '../format'
+import { episodeLabel } from '../video-series'
 import Icon from './Icon.vue'
 
 /** 媒体卡片的数据与显示形式。 */
@@ -10,7 +11,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{ open: [item: Item]; favorite: [item: Item] }>()
 const failed = ref<boolean>(false)
 const percent = computed<number>((): number => progressPercent(props.item))
-const subtitle = computed<string>((): string => isTimeMedia(props.item) ? `${props.item.type === 'music' ? `${extension(props.item.relativePath)} · ` : ''}${formatDuration(props.item.duration)}` : `${extension(props.item.relativePath)} · ${formatSize(props.item.size)}`)
+const subtitle = computed<string>((): string => isTimeMedia(props.item) ? `${props.item.episode ? `${episodeLabel(props.item.episode)} · ` : props.item.type === 'music' ? `${extension(props.item.relativePath)} · ` : ''}${formatDuration(props.item.duration)}` : `${extension(props.item.relativePath)} · ${formatSize(props.item.size)}`)
 </script>
 
 <template>

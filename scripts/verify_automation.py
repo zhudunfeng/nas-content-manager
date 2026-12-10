@@ -26,7 +26,7 @@ from verify_account_offline import run_cli, snapshot
 from verify_baseline import OwnedProcess, clean_environment, file_identity, new_run_root, reserve_port, wait_ready, write_json
 from verify_collection import Feed
 from verify_downloads import FakeQB, Fixture
-from verify_schema import create_legacy_database
+from verify_schema import CURRENT_SCHEMA_VERSION, create_legacy_database
 
 
 AUTOMATION_TABLES: tuple[str, ...] = ('acquisition_target_preferences', 'attention_items', 'collection_import_mappings', 'collection_import_observations')  # 四个新增持久域。
@@ -422,14 +422,14 @@ def verify_direct_bt_target(harness: AutomationHarness) -> None:
 
 
 def verify_snapshots_and_offline(harness: AutomationHarness) -> None:
-    """验证真实HTTP快照结构门禁及schema11停机维护不改自动化持久域。"""
+    """验证真实HTTP快照结构门禁及schema12停机维护不改自动化持久域。"""
     client = harness.client
     code, _, body = client.request('/api/backup')
-    harness.check(code == 200 and body.startswith(b'SQLite format 3\x00'), '快照：schema11实际HTTP备份返回SQLite文件')
+    harness.check(code == 200 and body.startswith(b'SQLite format 3\x00'), '快照：schema12实际HTTP备份返回SQLite文件')
     target = harness.root / 'snapshot.sqlite'
     target.write_bytes(body)
     with closing(sqlite3.connect(target)) as database:
-        harness.check(database.execute('PRAGMA user_version').fetchone() == (11,) and all(database.execute('SELECT count(*) FROM ' + table).fetchone()[0] > 0 for table in AUTOMATION_TABLES), '快照：四个自动化域的真实数据均被覆盖')
+        harness.check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,) and all(database.execute('SELECT count(*) FROM ' + table).fetchone()[0] > 0 for table in AUTOMATION_TABLES), '快照：四个自动化域的真实数据均被覆盖')
     with closing(harness.database()) as database:
         database.execute('ALTER TABLE acquisition_target_preferences RENAME TO saved_preferences')
         database.execute('CREATE VIEW acquisition_target_preferences AS SELECT * FROM saved_preferences')
@@ -457,7 +457,7 @@ def verify_snapshots_and_offline(harness: AutomationHarness) -> None:
     password = generate_password()
     code, _, _ = run_cli(harness.binary, ['account', 'reset-password', '--data-dir', str(harness.root / 'data'), '--password-stdin'], password.encode(), [password.encode(), LEGACY_PASSWORDS[0][1].encode()], harness.root / 'logs/offline.log')
     after = snapshot(database_path)
-    harness.check(code == 0 and before[0] == after[0] == 11 and all(before[2][table] == after[2][table] for table in AUTOMATION_TABLES), '离线账号：schema11停机改密成功，四个自动化持久域逐行不变')
+    harness.check(code == 0 and before[0] == after[0] == CURRENT_SCHEMA_VERSION and all(before[2][table] == after[2][table] for table in AUTOMATION_TABLES), '离线账号：schema12停机改密成功，四个自动化持久域逐行不变')
     old_viewer = next(row for row in before[2]['users'] if row[0] != 1)
     harness.check(old_viewer in after[2]['users'], '离线账号：只修改受保护管理员，不改viewer凭据或角色')
     harness.start()
@@ -483,7 +483,7 @@ def main() -> None:
         harness.start()
         harness.client.json('/api/login', 'POST', {'username': 'automation-admin', 'password': LEGACY_PASSWORDS[0][1]})
         with closing(harness.database()) as database:
-            harness.check(database.execute('PRAGMA user_version').fetchone() == (11,) and database.execute('PRAGMA foreign_key_check').fetchone() is None, '迁移：真实schema7升级至11并保留管理员登录及外键完整性')
+            harness.check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,) and database.execute('PRAGMA foreign_key_check').fetchone() is None, '迁移：真实schema7升级至12并保留管理员登录及外键完整性')
         if args.scenario == 'full':
             verify_targets(harness)
             verify_imports(harness)
