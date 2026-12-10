@@ -195,7 +195,7 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 			return
 		}
 		all := collectionWorkerFiles(op.Files)
-		total, e := a.collectionValidateFiles(t.LocalRoot, expected, all, "")
+		total, e := a.collectionValidateTaskFiles(t, t.LocalRoot, expected, all, "")
 		if e != nil {
 			_ = a.collectionSetState(ctx, &t, "failed", "pending", "产物未通过路径、类型、大小或版本检查，已隔离保留")
 			return
@@ -215,7 +215,7 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 				return
 			}
 			all = collectionWorkerFiles(op.Files)
-			total, e = a.collectionValidateFiles(t.LocalRoot, op.RelativeDir, all, "")
+			total, e = a.collectionValidateTaskFiles(t, t.LocalRoot, op.RelativeDir, all, "")
 			if e != nil {
 				_ = a.collectionSetState(ctx, &t, "failed", "pending", "发布后产物版本复核失败，未开放读取")
 				return
@@ -344,7 +344,7 @@ func (a *App) verifyCollectionPublished(ctx context.Context) {
 			continue
 		}
 		relative := "complete/" + t.ID
-		if _, e := a.collectionValidateFiles(t.LocalRoot, relative, t.Files, t.ContentType); e != nil {
+		if _, e := a.collectionValidateTaskFiles(t, t.LocalRoot, relative, t.Files, t.ContentType); e != nil {
 			t.Ready = false
 			_ = a.collectionSetState(ctx, &t, "reconciliation_required", "failed", "已发布文件发生变化，读取权限已冻结，请检查执行端产物")
 		} else if e := a.syncCollectionTitles(ctx, t); e != nil {

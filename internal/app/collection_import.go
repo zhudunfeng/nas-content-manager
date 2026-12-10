@@ -272,7 +272,7 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		root = t.FinalPath
 		relative = ""
 	}
-	if _, err := a.collectionValidateFiles(root, relative, t.Files, t.ContentType); err != nil {
+	if _, err := a.collectionValidateTaskFiles(t, root, relative, t.Files, t.ContentType); err != nil {
 		t.Ready = false
 		_ = a.collectionSetState(ctx, &t, "reconciliation_required", "failed", "入库前文件版本复核失败，请重新预览或恢复原产物")
 		return

@@ -1,0 +1,16 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/tasks/12-10-local-media-upload/prd.md", "reason": "Planning draft; confirm scope before implementation"}
+{"file": ".trellis/tasks/12-10-local-media-upload/info.md", "reason": "Proposed upload protocol, persistence and publication design"}
+{"file": ".trellis/tasks/12-10-local-media-upload/research/repository-baseline.md", "reason": "Current code evidence and reader limits"}
+{"file": ".trellis/tasks/12-10-local-media-upload/research/chunk-upload-patterns.md", "reason": "Protocol comparison and official browser/proxy references"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "HTTP bounds, SQLite, paths and media contracts"}
+{"file": ".trellis/spec/backend/download-contract.md", "reason": "Durable publication gate and exact import coverage"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "Existing acquisition and import integration patterns"}
+{"file": ".trellis/spec/backend/family-sharing-contract.md", "reason": "Role, ownership and session binding"}
+{"file": ".trellis/spec/backend/recycle-contract.md", "reason": "Protected roots and existing content deletion lifecycle"}
+{"file": ".trellis/spec/backend/media-album-contract.md", "reason": "Personal grouping is distinct from upload batches"}
+{"file": ".trellis/spec/backend/backup-publish-contract.md", "reason": "Cross-platform no-overwrite publication constraints"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "UI, asynchronous session isolation and reader integration"}
+{"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "Keep private connection values out of task artifacts"}

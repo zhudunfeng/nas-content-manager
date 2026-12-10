@@ -307,7 +307,7 @@ func (s *Service) Capabilities() contract.Capabilities {
 	for _, src := range s.config.Sources {
 		sources = append(sources, contract.Source{ID: src.ID, Kind: src.Kind, Name: src.Name})
 	}
-	return contract.Capabilities{Version: contract.Version, InstanceID: s.instanceID, Capabilities: []contract.Capability{{Kind: "web", Available: webReady, Reason: webReason, Version: s.ytdlpVersion}, {Kind: "remote", Available: remoteReady, Reason: remoteReason, Version: s.rcloneVersion}, {Kind: "local", Available: true, Reason: "", Version: "native-copy-v1"}, s.jmcomicCapability(), s.uavCapability()}, Sources: sources, MaxBytes: s.config.MaxBytes, MaxFiles: s.config.MaxFiles}
+	return contract.Capabilities{Version: contract.Version, InstanceID: s.instanceID, Capabilities: []contract.Capability{{Kind: "web", Available: webReady, Reason: webReason, Version: s.ytdlpVersion}, {Kind: "remote", Available: remoteReady, Reason: remoteReason, Version: s.rcloneVersion}, {Kind: "local", Available: true, Reason: "", Version: "native-copy-v1"}, s.jmcomicCapability(), s.uavCapability()}, Sources: sources, MaxBytes: s.config.MaxBytes, MaxFiles: s.config.MaxFiles, JMComicMaxPages: contract.JMComicMaxPagesLimit}
 }
 
 // startHTTP 先检查幂等记录，再在有效预览和预算约束下保存待执行意图。

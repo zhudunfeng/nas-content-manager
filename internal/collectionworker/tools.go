@@ -159,8 +159,15 @@ func (s *Service) validateRequest(input *contract.PreviewRequest) error {
 	}
 	if input.MaxFiles == 0 {
 		input.MaxFiles = s.config.MaxFiles
+		if input.Kind == "jmcomic" {
+			input.MaxFiles = contract.DefaultJMComicMaxPages
+		}
 	}
-	if input.MaxBytes < 1 || input.MaxBytes > s.config.MaxBytes || input.MaxFiles < 1 || input.MaxFiles > s.config.MaxFiles {
+	maxFiles := s.config.MaxFiles
+	if input.Kind == "jmcomic" {
+		maxFiles = contract.JMComicMaxPagesLimit
+	}
+	if input.MaxBytes < 1 || input.MaxBytes > s.config.MaxBytes || input.MaxFiles < 1 || input.MaxFiles > maxFiles {
 		return errors.New("获取预算超过执行端限制")
 	}
 	switch input.Kind {

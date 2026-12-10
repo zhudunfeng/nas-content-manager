@@ -124,7 +124,7 @@ func (a *App) collectionWorkerReady(ctx context.Context) (collectioncontract.Cap
 	if _, err := a.collectionWorkerCall(ctx, "GET", "/v1/capabilities", nil, &caps); err != nil {
 		return caps, err
 	}
-	if caps.Version != collectioncontract.Version || caps.InstanceID == "" || len(caps.Capabilities) > 8 || len(caps.Sources) > 64 || caps.MaxBytes < 1 || caps.MaxFiles < 1 {
+	if caps.Version != collectioncontract.Version || caps.InstanceID == "" || len(caps.Capabilities) > 8 || len(caps.Sources) > 64 || caps.MaxBytes < 1 || caps.MaxFiles < 1 || caps.JMComicMaxPages < 0 || caps.JMComicMaxPages > collectioncontract.JMComicMaxPagesLimit {
 		return caps, collectionProblem(503, "执行端协议或能力清单不兼容")
 	}
 	nonce, err := newDownloadUUID()
@@ -162,7 +162,29 @@ func (a *App) collectionWorkerReady(ctx context.Context) (collectioncontract.Cap
 
 // collectionValidateFiles 通过只读映射核对精确产物，拒绝链接、越界和非媒体输出。
 func (a *App) collectionValidateFiles(root string, relativeDir string, files []CollectionFile, contentType string) (int64, error) {
-	if len(files) == 0 || len(files) > a.config.Collection.MaxFiles {
+	return a.collectionValidateFilesWithBudget(root, relativeDir, files, contentType, a.config.Collection.MaxFiles, a.config.Collection.MaxBytes)
+}
+
+// collectionValidateTaskFiles 在发布、入库和历史复核时沿用漫画任务接受的页面预算。
+func (a *App) collectionValidateTaskFiles(task collectionTaskRecord, root string, relativeDir string, files []CollectionFile, contentType string) (int64, error) {
+	if task.Kind != "jmcomic" {
+		return a.collectionValidateFiles(root, relativeDir, files, contentType)
+	}
+	var plan collectionPlan
+	if json.Unmarshal([]byte(task.Plan), &plan) != nil {
+		return 0, fmt.Errorf("漫画任务冻结预算不可用")
+	}
+	private, err := a.readCollectionPrivate(plan.PrivateID)
+	if err != nil || private.Request.Kind != "jmcomic" || private.Request.MaxFiles < 1 || private.Request.MaxFiles > collectioncontract.JMComicMaxPagesLimit || private.Request.MaxBytes < 1 {
+		return 0, fmt.Errorf("漫画任务冻结预算不可用")
+	}
+	// 来源后续编辑不改变已接受预算，字节限制仍受当前全局安全上限约束。
+	return a.collectionValidateFilesWithBudget(root, relativeDir, files, contentType, private.Request.MaxFiles, min(a.config.Collection.MaxBytes, private.Request.MaxBytes))
+}
+
+// collectionValidateFilesWithBudget 复用同一路径和版本检查，只接收已核验的固定任务预算。
+func (a *App) collectionValidateFilesWithBudget(root string, relativeDir string, files []CollectionFile, contentType string, maxFiles int, maxBytes int64) (int64, error) {
+	if len(files) == 0 || len(files) > maxFiles {
 		return 0, fmt.Errorf("产物数量不符合任务预算")
 	}
 	if _, err := collectionRelative(relativeDir); err != nil {
@@ -209,7 +231,7 @@ func (a *App) collectionValidateFiles(root string, relativeDir string, files []C
 		if e != nil || !info.Mode().IsRegular() || info.Size() != file.Size || info.ModTime().UnixNano() != file.ModTime {
 			return 0, fmt.Errorf("产物版本与执行端清单不一致")
 		}
-		if file.Size > a.config.Collection.MaxBytes-total {
+		if file.Size > maxBytes-total {
 			return 0, fmt.Errorf("产物超过任务字节预算")
 		}
 		total += file.Size

@@ -76,6 +76,16 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 
 ### JMComic advanced flow
 
+`CollectionSourceDialog` exposes the JMComic-only `jmcomicMaxPages` numeric
+setting, labeled in Chinese with an explanation that it limits the sum of
+selected chapter pages per task. Default1500, integers1–10000; save through
+source CRUD and populate the saved value on edit. Clear hidden page settings on
+type changes; other kinds must not submit this field. Full PATCH enable toggles
+preserve it. Preview shows server `jmcomic.maxPages` as the actual enforced
+limit, including a lower legacy worker ceiling, and never treats a local source
+value as authority for task submission. An edit requires a fresh preview;
+accepted/uncertain submissions retain their frozen bodies and UUIDs.
+
 `CollectionJMComicDialog` keeps one native modal. Search exposes fixed `orderBy`
 and `time` enums from the backend contract; filter changes abort old requests and
 clear results. Retain legacy query/page defaults. Do not expose ignored categories.

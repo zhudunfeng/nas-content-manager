@@ -13,26 +13,27 @@ import (
 
 // CollectionSource 是来源的公开配置，私密地址只保存于独立秘密文件。
 type CollectionSource struct {
-	ID              string   `json:"id"`                     // 随机来源编号。
-	Kind            string   `json:"kind"`                   // rss/web/local/remote/external/jmcomic/uav 固定来源类型。
-	Name            string   `json:"name"`                   // 来源展示名称。
-	Enabled         bool     `json:"enabled"`                // 是否允许收取和创建新任务。
-	Revision        int64    `json:"revision"`               // 编辑乐观版本。
-	HasSecret       bool     `json:"hasSecret"`              // 是否已配置私密地址。
-	RootID          string   `json:"rootId"`                 // 已授权的本地或执行端来源根。
-	Path            string   `json:"path"`                   // 根内相对目录。
-	AllowPrivate    bool     `json:"allowPrivate"`           // 是否明确允许来源访问私网。
-	RefreshMinutes  int      `json:"refreshMinutes"`         // RSS 收取间隔分钟数。
-	OutputProfile   string   `json:"outputProfile"`          // video/audio 输出配置。
-	LastSuccessAt   string   `json:"lastSuccessAt"`          // 最近成功时间。
-	LastError       string   `json:"lastError"`              // 脱敏中文错误。
-	ExternalURL     string   `json:"externalUrl"`            // 无查询参数的外部应用入口。
-	ExternalService string   `json:"externalService"`        // 固定外部服务类型，空为仅目录入口。
-	APIConfigured   bool     `json:"apiConfigured"`          // 是否存在独立私密 API 连接。
-	BaselineAt      string   `json:"baselineAt"`             // 已建立首次收取基线的时间。
-	CreatedAt       string   `json:"createdAt"`              // 创建时间。
-	UpdatedAt       string   `json:"updatedAt"`              // 最近编辑时间。
-	UAVAuthHosts    []string `json:"uavAuthHosts,omitempty"` // 视频来源已配置会话的精确域名，不回显会话内容。
+	ID              string   `json:"id"`                        // 随机来源编号。
+	Kind            string   `json:"kind"`                      // rss/web/local/remote/external/jmcomic/uav 固定来源类型。
+	Name            string   `json:"name"`                      // 来源展示名称。
+	Enabled         bool     `json:"enabled"`                   // 是否允许收取和创建新任务。
+	Revision        int64    `json:"revision"`                  // 编辑乐观版本。
+	HasSecret       bool     `json:"hasSecret"`                 // 是否已配置私密地址。
+	RootID          string   `json:"rootId"`                    // 已授权的本地或执行端来源根。
+	Path            string   `json:"path"`                      // 根内相对目录。
+	AllowPrivate    bool     `json:"allowPrivate"`              // 是否明确允许来源访问私网。
+	JMComicMaxPages int      `json:"jmcomicMaxPages,omitempty"` // 漫画单任务所选章节总页数预算，默认1500，范围1–10000。
+	RefreshMinutes  int      `json:"refreshMinutes"`            // RSS 收取间隔分钟数。
+	OutputProfile   string   `json:"outputProfile"`             // video/audio 输出配置。
+	LastSuccessAt   string   `json:"lastSuccessAt"`             // 最近成功时间。
+	LastError       string   `json:"lastError"`                 // 脱敏中文错误。
+	ExternalURL     string   `json:"externalUrl"`               // 无查询参数的外部应用入口。
+	ExternalService string   `json:"externalService"`           // 固定外部服务类型，空为仅目录入口。
+	APIConfigured   bool     `json:"apiConfigured"`             // 是否存在独立私密 API 连接。
+	BaselineAt      string   `json:"baselineAt"`                // 已建立首次收取基线的时间。
+	CreatedAt       string   `json:"createdAt"`                 // 创建时间。
+	UpdatedAt       string   `json:"updatedAt"`                 // 最近编辑时间。
+	UAVAuthHosts    []string `json:"uavAuthHosts,omitempty"`    // 视频来源已配置会话的精确域名，不回显会话内容。
 }
 
 // collectionSourceInput 限定来源编辑的完整公开参数。
@@ -44,6 +45,7 @@ type collectionSourceInput struct {
 	RootID          string                             `json:"rootId"`          // 授权根编号。
 	Path            string                             `json:"path"`            // 根内相对路径。
 	AllowPrivate    bool                               `json:"allowPrivate"`    // 明确允许内网服务。
+	JMComicMaxPages json.RawMessage                    `json:"jmcomicMaxPages"` // 可选漫画页数预算原始整数；区分缺省与显式null/零。
 	RefreshMinutes  int                                `json:"refreshMinutes"`  // 刷新分钟数。
 	OutputProfile   string                             `json:"outputProfile"`   // 输出类型。
 	ExternalURL     string                             `json:"externalUrl"`     // 公开外部应用入口。

@@ -6,6 +6,10 @@ export const collectionKindLabels: Record<CollectionKind, string> = { rss: 'RSS 
 export const collectionKindIcons: Record<CollectionKind, string> = { rss: 'rss', web: 'link', local: 'folder', remote: 'storage', external: 'external', jmcomic: 'comic', uav: 'video' }
 /** 每个网页批次的显式条目上限。 */
 export const collectionBatchLimit: number = 10
+/** 新建或旧版漫画来源的默认单任务页面预算。 */
+export const collectionJMComicDefaultMaxPages: number = 1500
+/** 漫画桥接允许的单任务页面绝对上限。 */
+export const collectionJMComicMaxPagesLimit: number = 10000
 /** 统一任务和候选列表的每页条数。 */
 export const collectionPageSize: number = 20
 /** 将真实获取阶段转换为中文，不从传输完成推断入库结果。 */

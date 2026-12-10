@@ -31,6 +31,24 @@ the empty value must not change hashes for historical operations.
 - Sources accept a name, enabled flag and explicit `allowPrivate` (default false), under the [plugin NAS private network contract](plugin-private-network-contract.md). Directory, URL,
   external service/connection, and connection-reset fields are
   rejected. The generic form's `outputProfile` is normalized to empty.
+- Source `jmcomicMaxPages` is an integer1–10000, default1500, stored in the
+  existing source JSON. Omitted creation/historical values use1500; omitted full
+  edits preserve an existing explicit value. Reject explicit zero, null,
+  fractions, strings and values outside the range, and reject this parameter on
+  unrelated source kinds. Full PATCH enable toggles must preserve the field.
+- Count the sum of selected chapter pages per task, independently for every
+  album in a batch. Optional worker capability `jmcomicMaxPages` advertises the
+  independent10000-page ceiling; freeze the minimum of source value and worker
+  ceiling in existing private request `MaxFiles`. A worker without this field
+  falls back to its generic advertised `MaxFiles`. Do not raise generic source
+  defaults or silently clamp a displayed source value without exposing the
+  effective preview budget. Byte, disk and time ceilings remain independent.
+- Preview, operation, acquisition, file monitoring, progress, publish/import
+  and historical verification must honor the frozen JMComic `MaxFiles`, including
+  values above the generic default1000. Changing source settings invalidates new
+  preview use through source revision, while accepted tasks and retries retain
+  their original request/hash and page budget. Never reload the live source or
+  apply a lower generic file default as a later JMComic publication gate.
 - Search request: `{query:string,page:int,orderBy?:string,time?:string}`. Trim query, require 1–120 Unicode
   characters, reject control characters. Page 0 defaults to 1; allow 1–1000.
   Missing filters retain `mr/a`. Whitelist only order `mr|mv|mp|tf` and time
@@ -53,11 +71,13 @@ the empty value must not change hashes for historical operations.
   per-chapter counts and selection before/after download, ignoring display titles.
   This rejects changed chapter distribution even when legacy total/identity remain
   unchanged. Old records without expanded metadata keep the legacy comparison.
-- Preview metadata is `jmcomic:{albumId,pageCount,chapters:[{id,title,pageCount}],
+- Preview metadata is `jmcomic:{albumId,pageCount,maxPages?:number,chapters:[{id,title,pageCount}],
   selectedChapterIds,overBudget?:boolean}`. `pageCount` is selected total.
   An oversized full-album catalogue can return `overBudget:true`; creation and
   acquisition must reject that selection. A bounded smaller selection needs
   a new preview. Metadata/title/chapter output remains bounded by bridge limits.
+  `maxPages` reports the actual frozen limit. It is optional for legacy records
+  and must not alter the original full-album identity serialization.
 - Task creation requires `contentType=comic`, the original preview and a stable
   request UUID. Unknown submission results must retry the identical body.
 - Keep the existing state machine, cancel/retry, events, manifest/publication,
@@ -192,6 +212,9 @@ renders the durable message and requires no JMComic-specific error surface.
 | Cross-origin application write | 403 |
 | Invalid query/page/ID, unknown JSON member, forbidden source parameter | 400 |
 | Invalid filter, malformed/duplicate chapter or chapter IDs on another source kind | 400 |
+| Explicit null/zero/fraction/string/out-of-range source page budget or page setting on another source kind | 400; no saved mutation |
+| Missing historical/new source page budget | Default1500; omitted edits preserve an explicit saved value |
+| Selected total exactly at the frozen page budget | Eligible for ordinary complete acquisition |
 | Well-formed but unknown chapter in upstream catalogue | 422 |
 | Missing or wrong-kind source | 404 |
 | Disabled source or changed revision after search | 409 |
@@ -221,6 +244,11 @@ renders the durable message and requires no JMComic-specific error surface.
   a new preview and import only its complete chapters. Base: old query/page and
   omitted selection keep legacy behavior and hashes. Bad: change selection after
   preview, duplicate IDs or fake 100% progress; none can authorize publication.
+- Good budget: configure2000 pages on a JMComic source and publish a complete
+  task above1000 pages while ordinary sources keep their generic file limit.
+  Base: missing source budget1500, or an old worker's lower advertised ceiling
+  shown as the effective preview limit. Bad: change a live source to expand or
+  shrink an accepted operation, or silently truncate a1501-page default selection.
 
 ## 6. Tests Required
 
@@ -249,6 +277,12 @@ renders the durable message and requires no JMComic-specific error surface.
   oversized catalogue gate, bounded progress, failures/retry and legacy hashes.
   Real bridge checks separately prove actual hooks, selected completeness,
   verified reuse and corrupt/checkpoint/metadata rejection without live traffic.
+- Budget regression additionally covers source defaults and strict invalid
+  input, create/edit/read/restart, full PATCH preservation, source revision
+  invalidation and accepted frozen retry/hash. Check exact1500/default1501,
+  custom lower/higher values and legacy worker fallback, and publish/import/read
+  more than1000 real fixture images through both services. Keep fixture evidence
+  distinct from real upstream transfer.
 - `scripts/verify_jmcomic_browser.py`: real application flow at
   375/768/1024/1440 widths, light/dark themes, no overflow, one dialog,
   Escape/focus restoration, search states, preview invalidation, fixed comic
@@ -283,3 +317,9 @@ operation message with a generic app hint after the worker has classified it.
 Correct: map known errors to fixed Chinese categories, strictly validate the
 error-only envelope and worker allowlist, then revalidate the operation message
 at the app boundary before persisting the same safe reason in task/event/logs.
+
+Wrong: display1500 in a browser while preview normalization or publication
+still uses the generic1000-file cap; read the current source budget on retry.
+
+Correct: display the effective preview limit, carry it in immutable `MaxFiles`
+through every JMComic gate, and preserve the original accepted request on retry.

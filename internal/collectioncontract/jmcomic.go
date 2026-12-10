@@ -7,6 +7,12 @@ import (
 	"unicode/utf8"
 )
 
+// DefaultJMComicMaxPages 是每个漫画来源单次任务的默认完整页面预算。
+const DefaultJMComicMaxPages = 1500
+
+// JMComicMaxPagesLimit 是固定漫画桥接及执行端允许的绝对页面上限。
+const JMComicMaxPagesLimit = 10000
+
 // ValidJMComicAlbumID 拒绝零、符号、前导零和任何非数字的漫画编号。
 func ValidJMComicAlbumID(value string) bool {
 	if len(value) < 1 || len(value) > 12 || value[0] < '1' || value[0] > '9' {

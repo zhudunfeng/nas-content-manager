@@ -128,7 +128,7 @@ class AdvancedJMComicHarness(JMComicHarness):
         """证明超预算目录只能展示，减少选章后才可创建真实获取任务。"""
         preview = self.preview(source, '1011')
         metadata = preview['jmcomic']
-        self.client.check(metadata['overBudget'] and metadata['pageCount'] == 102 and len(metadata['chapters']) == 2, '超预算全本仍返回有界完整目录以便减少选择')
+        self.client.check(metadata['overBudget'] and metadata['pageCount'] == 1502 and len(metadata['chapters']) == 2, '超预算全本仍返回有界完整目录以便减少选择')
         blocked_body = self.task_body(preview)
         self.client.check(self.client.request('/api/collection/tasks', 'POST', blocked_body)[0] == 422 and self.download_count('1011') == 0, '应用禁止从超预算全本预览创建下载任务')
         worker_input = {'kind': 'jmcomic', 'profile': 'comic', 'albumId': '1001', 'maxBytes': 20971520, 'maxFiles': 3}

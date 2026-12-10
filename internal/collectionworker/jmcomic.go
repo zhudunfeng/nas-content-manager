@@ -367,7 +367,7 @@ func jmcomicMetadata(album jmcomicAlbum, selection []string, maxFiles int) (*con
 	for _, id := range selection {
 		wanted[id] = true
 	}
-	metadata := &contract.JMComicMetadata{AlbumID: album.AlbumID, Chapters: append([]contract.JMComicChapter{}, album.ChapterDetails...), SelectedChapterIDs: []string{}}
+	metadata := &contract.JMComicMetadata{AlbumID: album.AlbumID, Chapters: append([]contract.JMComicChapter{}, album.ChapterDetails...), SelectedChapterIDs: []string{}, MaxPages: maxFiles}
 	seen := map[string]bool{}
 	total := 0
 	for i, id := range album.Chapters {

@@ -138,6 +138,9 @@ func (a *App) collectionSourceByID(ctx context.Context, id string) (CollectionSo
 	if err == nil {
 		err = json.Unmarshal([]byte(body), &s)
 	}
+	if err == nil && s.Kind == "jmcomic" && s.JMComicMaxPages == 0 {
+		s.JMComicMaxPages = collectioncontract.DefaultJMComicMaxPages
+	}
 	return s, err
 }
 
@@ -157,6 +160,9 @@ func (a *App) collectionSources(ctx context.Context) ([]CollectionSource, error)
 		}
 		if err = json.Unmarshal([]byte(body), &s); err != nil {
 			return nil, err
+		}
+		if s.Kind == "jmcomic" && s.JMComicMaxPages == 0 {
+			s.JMComicMaxPages = collectioncontract.DefaultJMComicMaxPages
 		}
 		out = append(out, s)
 	}

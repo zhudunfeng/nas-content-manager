@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -10,6 +11,27 @@ import (
 
 	"nas-content-manager/internal/collectioncontract"
 )
+
+// collectionJMComicPageBudget 核验来源页面预算，旧编辑缺省时保留已保存值。
+func collectionJMComicPageBudget(raw json.RawMessage, kind string, previous int) (int, error) {
+	if kind != "jmcomic" {
+		if raw != nil {
+			return 0, fmt.Errorf("只有JMComic漫画来源可配置下载页数预算")
+		}
+		return 0, nil
+	}
+	if raw == nil {
+		if previous > 0 {
+			return previous, nil
+		}
+		return collectioncontract.DefaultJMComicMaxPages, nil
+	}
+	var pages int
+	if json.Unmarshal(raw, &pages) != nil || pages < 1 || pages > collectioncontract.JMComicMaxPagesLimit {
+		return 0, fmt.Errorf("漫画单次下载最大页数必须为1–10000的整数")
+	}
+	return pages, nil
+}
 
 // collectionJMComicSearch 通过获授权来源调用固定漫画插件，不保存查询或远程链接。
 func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
@@ -92,7 +114,7 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 
 // collectionValidJMComicMetadata 在控制面再次验证目录顺序、选择绑定与预算标志。
 func collectionValidJMComicMetadata(metadata *collectioncontract.JMComicMetadata, request collectioncontract.PreviewRequest) bool {
-	if metadata == nil || metadata.AlbumID != request.AlbumID || len(metadata.Chapters) < 1 || len(metadata.Chapters) > 10000 || len(metadata.SelectedChapterIDs) < 1 || metadata.PageCount < 1 || metadata.PageCount > 10000 || metadata.OverBudget != (metadata.PageCount > request.MaxFiles) {
+	if metadata == nil || metadata.AlbumID != request.AlbumID || len(metadata.Chapters) < 1 || len(metadata.Chapters) > 10000 || len(metadata.SelectedChapterIDs) < 1 || metadata.PageCount < 1 || metadata.PageCount > 10000 || metadata.OverBudget != (metadata.PageCount > request.MaxFiles) || metadata.MaxPages != 0 && metadata.MaxPages != request.MaxFiles {
 		return false
 	}
 	if collectioncontract.ValidateJMComicChapters(metadata.SelectedChapterIDs) != nil {

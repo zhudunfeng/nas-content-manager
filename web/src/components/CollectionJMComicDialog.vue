@@ -425,7 +425,7 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
         <template v-if="preview">
           <article class="collection-preview-row" aria-label="漫画下载预览">
             <strong>{{ preview.title }}</strong><p class="field-hint">漫画编号 {{ albumId }} · {{ expired && !input ? '预览已过期，请重新预览' : `有效至 ${collectionTime(preview.expiresAt)}` }}</p>
-            <p v-if="preview.jmcomic" class="field-hint">本次绑定 {{ preview.jmcomic.selectedChapterIds.length }} 个章节 · {{ preview.jmcomic.pageCount }} 页</p>
+            <p v-if="preview.jmcomic" class="field-hint">本次绑定 {{ preview.jmcomic.selectedChapterIds.length }} 个章节 · {{ preview.jmcomic.pageCount }} 页<span v-if="preview.jmcomic.maxPages"> · 最大 {{ preview.jmcomic.maxPages }} 页</span></p>
             <p class="field-hint">实际文件数量和大小在获取后校验，完成发布后才会扫描入库。</p>
             <p v-for="(warning, index) in preview.warnings" :key="index" class="collection-warning">{{ warning }}</p>
             <p v-if="preview.jmcomic?.overBudget" class="collection-warning" role="status">所选页数超过本次任务预算，请减少章节并更新章节预览。</p>
@@ -449,7 +449,7 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
         <div v-if="rows.length" class="jmcomic-batch-list">
           <article v-for="row in rows" :key="row.albumId" class="collection-preview-row" :data-album-id="row.albumId">
             <strong>{{ row.preview?.title || `漫画编号 ${row.albumId}` }}</strong><p class="field-hint">编号 {{ row.albumId }} · {{ batchStateLabel(row) }}</p>
-            <p v-if="row.preview?.jmcomic" class="field-hint">全本 {{ row.preview.jmcomic.selectedChapterIds.length }} 个章节 · {{ row.preview.jmcomic.pageCount }} 页</p>
+            <p v-if="row.preview?.jmcomic" class="field-hint">全本 {{ row.preview.jmcomic.selectedChapterIds.length }} 个章节 · {{ row.preview.jmcomic.pageCount }} 页<span v-if="row.preview.jmcomic.maxPages"> · 最大 {{ row.preview.jmcomic.maxPages }} 页</span></p>
             <p v-if="row.preview" class="field-hint">预览有效至 {{ collectionTime(row.preview.expiresAt) }}</p>
             <p v-for="(warning, index) in row.preview?.warnings || []" :key="index" class="collection-warning">{{ warning }}</p>
             <p v-if="row.preview?.jmcomic?.overBudget" class="collection-warning">此本超过页数预算，不能整本提交；请切换“搜索与选章”减少章节后下载。</p>

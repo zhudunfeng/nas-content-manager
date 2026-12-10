@@ -258,6 +258,12 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 			request.Path = ""
 			request.SourceID = ""
 		} else if s.Kind == "jmcomic" {
+			// 漫画按来源页面预算执行；旧执行端没有独立能力时仍遵守其文件上限。
+			workerPages := caps.JMComicMaxPages
+			if workerPages == 0 {
+				workerPages = caps.MaxFiles
+			}
+			request.MaxFiles = min(s.JMComicMaxPages, workerPages, collectioncontract.JMComicMaxPagesLimit)
 			request.AlbumID = input.AlbumID
 			request.ChapterIDs = input.ChapterIDs
 			request.Path = ""
@@ -289,6 +295,8 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 			if !collectionValidJMComicMetadata(preview.JMComic, request) {
 				err = collectionProblem(502, "执行端漫画章节目录无效")
 			} else {
+				// 老执行端未返回展示预算时，由已冻结请求补足，不改变其请求摘要。
+				preview.JMComic.MaxPages = request.MaxFiles
 				p.JMComic = preview.JMComic
 				if len(request.ChapterIDs) > 0 {
 					request.ChapterIDs = append([]string{}, preview.JMComic.SelectedChapterIDs...)

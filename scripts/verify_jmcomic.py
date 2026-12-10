@@ -67,7 +67,10 @@ type chapterInfo struct {
 func chapters(albumID string) []chapterInfo {
     if albumID == "1017" { return []chapterInfo{{"21","与漫画主标题不同的单章名",2}} }
     if albumID == "1010" { return []chapterInfo{{"11","第一章：两页样例",2},{"12","第二章：三页样例",3},{"13","第三章：进度样例",3}} }
-    if albumID == "1011" { return []chapterInfo{{"11","可下载的小章节",2},{"12","超预算的大章节",100}} }
+    if albumID == "1011" { return []chapterInfo{{"11","可下载的小章节",2},{"12","超预算的大章节",1500}} }
+    if albumID == "1020" { return []chapterInfo{{"11","默认预算边界1500页",1500}} }
+    if albumID == "1021" { return []chapterInfo{{"11","默认预算溢出1501页",1501}} }
+    if albumID == "1022" { return []chapterInfo{{"11","自定义预算1600页",1600}} }
     return []chapterInfo{{"11","第一章：隔离样例",2},{"12","第二章：隔离样例",2}}
 }
 
@@ -125,7 +128,7 @@ func main() {
             total = 2
             hasNext = false
             items = append(items,map[string]any{"albumId":"1010","title":"高级样例：章节选择与逐页进度","tags":[]string{"高级能力","三章节"}})
-            items = append(items,map[string]any{"albumId":"1011","title":"超预算样例：缩小章节后下载","tags":[]string{"只读目录","102页"}})
+            items = append(items,map[string]any{"albumId":"1011","title":"超预算样例：缩小章节后下载","tags":[]string{"只读目录","1502页"}})
         } else if input.Page == 1 {
             items = append(items, map[string]any{"albumId":"1001","title":"本地样例漫画：多章顺序与中文标题","tags":[]string{"隔离样例","无真实站点"}})
             items = append(items, map[string]any{"albumId":"1002","title":"第二部样例漫画","tags":[]string{}})

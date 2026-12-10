@@ -428,6 +428,7 @@ export interface CollectionJMComicPreview {
   /** 按上游顺序排列的完整章节目录。 */ chapters: CollectionJMComicChapter[]
   /** 本次预览绑定的有序章节编号。 */ selectedChapterIds: string[]
   /** 选中页数超过当前单任务预算，必须减少章节后重新预览。 */ overBudget?: boolean
+  /** 本次预览及任务实际生效的页面上限。 */ maxPages?: number
 }
 /** 获取阶段的真实图片计数，不能代表发布或入库进度。 */
 export interface CollectionJMComicProgress {
@@ -490,6 +491,7 @@ export interface CollectionSource {
   /** 预配置目录或连接编号。 */ rootId: string
   /** 根目录以内的相对路径。 */ path: string
   /** 是否明确允许此来源的私网访问。 */ allowPrivate: boolean
+  /** 漫画单次任务所选章节总页数预算，旧来源默认1500。 */ jmcomicMaxPages?: number
   /** RSS 刷新间隔，单位分钟。 */ refreshMinutes: number
   /** 网页输出规格或本地导入模式。 */ outputProfile: string
   /** 最近成功时间。 */ lastSuccessAt: string
@@ -511,6 +513,7 @@ export interface CollectionSourceInput {
   /** 预配置目录或连接编号。 */ rootId: string
   /** 根目录以内的相对路径。 */ path: string
   /** 此来源是否允许私网。 */ allowPrivate: boolean
+  /** 仅漫画来源可配置的最大下载页数，整数1–10000。 */ jmcomicMaxPages?: number
   /** RSS 刷新间隔分钟数。 */ refreshMinutes: number
   /** 输出规格或本地导入模式。 */ outputProfile: string
   /** 无凭据、无查询参数的公开应用入口。 */ externalUrl: string

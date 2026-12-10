@@ -22,6 +22,7 @@ class BrowserCheck:
         self.page: Page = page  # 本次自有页面。
         self.output: Path = output  # 仓库隔离证据目录。
         self.assertions: list[str] = []  # 实际通过的中文检查点。
+        self.source_name: str = ''  # 表单创建并更新预算的来源，用于后续真实预览。
 
     def check(self, value: bool, description: str) -> None:
         """失败立即中止，避免把未执行项目记录为通过。"""
@@ -47,16 +48,39 @@ class BrowserCheck:
         self.page.get_by_text('高级设置：完成目录与外部入口（可稍后）', exact=True).click()
         self.page.get_by_label('浏览器中的外部应用入口', exact=False).fill('https://example.invalid/')
         kind.select_option('jmcomic')
+        budget = self.page.get_by_label('单次下载最大页数', exact=True)
+        expect(budget).to_have_value('1500')
+        self.check(budget.get_attribute('min') == '1' and budget.get_attribute('max') == '10000' and budget.get_attribute('step') == '1', '漫画来源表单默认1500页并明确整数边界')
+        budget.fill('2000')
         private = self.page.get_by_role('checkbox', name='允许此插件访问 NAS 私网', exact=False)
         expect(private).not_to_be_checked()
         private.check()
-        self.page.get_by_label('来源名称', exact=False).fill('界面切换验证漫画来源' + time.strftime('%H%M%S'))
+        self.source_name = '界面切换验证漫画来源' + time.strftime('%H%M%S')
+        self.page.get_by_label('来源名称', exact=False).fill(self.source_name)
         with self.page.expect_request('**/api/collection/sources') as submitted:
             self.page.get_by_role('button', name='保存来源', exact=True).click()
         body: dict[str, Any] = submitted.value.post_data_json
+        self.check(body.get('jmcomicMaxPages') == 2000, '实际来源保存请求携带界面自定义2000页预算')
         self.check(body['kind'] == 'jmcomic' and body.get('allowPrivate') and not body.get('externalUrl') and not body.get('url') and not body.get('path'), '来源切换清理旧授权后可显式保存JMComic私网权限')
         expect(self.page.get_by_role('dialog', name='JMComic 漫画搜索与下载')).to_be_visible()
         self.check(self.page.locator('dialog[open]').count() == 1, '保存漫画来源后单弹窗进入搜索')
+        self.page.keyboard.press('Escape')
+        card = self.page.locator('.collection-card').filter(has=self.page.get_by_role('heading', name=self.source_name, exact=True))
+        card.get_by_role('button', name='编辑', exact=True).click()
+        expect(budget).to_have_value('2000')
+        budget.fill('1750')
+        self.page.get_by_role('button', name='保存来源', exact=True).click()
+        expect(self.page.get_by_role('dialog', name='JMComic 漫画搜索与下载')).to_be_visible()
+        self.page.keyboard.press('Escape')
+        # 启停使用完整来源更新，必须携带刚保存的自定义预算。
+        for action, state in (('停用', '已停用'), ('启用', '已启用')):
+            with self.page.expect_request('**/api/collection/sources/*') as toggled:
+                card.get_by_role('button', name=action, exact=True).click()
+            self.check(toggled.value.post_data_json.get('jmcomicMaxPages') == 1750, f'{action}来源请求保留1750页预算')
+            expect(card.locator('.status-pill')).to_have_text(state)
+        card.get_by_role('button', name='编辑', exact=True).click()
+        expect(budget).to_have_value('1750')
+        self.check(True, '来源编辑保存并启停后重新打开仍为1750页')
         self.page.keyboard.press('Escape')
         self.page.get_by_role('navigation', name='收集分区').get_by_role('button', name='概览', exact=True).click()
 
@@ -92,6 +116,8 @@ class BrowserCheck:
         """覆盖真实搜索分页、失败、预览失效、下载入库与实际图片阅读。"""
         self.page.set_viewport_size({'width': 1440, 'height': 1000})
         self.open_search()
+        if self.source_name:
+            self.page.locator('#jmcomic-source').select_option(label=self.source_name)
         self.search('fixture')
         expect(self.page.locator('.jmcomic-results article')).to_have_count(2)
         self.page.get_by_role('button', name='下一页', exact=True).click()
@@ -111,6 +137,9 @@ class BrowserCheck:
         self.page.locator('#jmcomic-album').fill('1001')
         self.page.get_by_role('button', name='预览漫画', exact=True).click()
         expect(self.page.get_by_text('漫画插件固定导入漫画库，可在入库后使用现有漫画阅读器。')).to_be_visible()
+        if self.source_name:
+            expect(self.page.get_by_label('漫画下载预览').get_by_text('最大 1750 页', exact=False)).to_be_visible()
+            self.check(True, '实际漫画预览显示编辑后生效的1750页预算')
         self.page.get_by_role('button', name='确认下载并入库', exact=True).click()
         expect(self.page.get_by_role('button', name='打开媒体 1', exact=True)).to_be_visible(timeout=45000)
         self.check(self.page.locator('dialog[open]').count() == 1, '确认下载后先卸载漫画弹窗再显示任务详情')

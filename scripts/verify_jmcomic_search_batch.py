@@ -44,6 +44,8 @@ class SearchBatchCheck(BrowserCheck):
     def selection_edges(self) -> None:
         """使用真实搜索分页、筛选和来源验证选择生命周期。"""
         self.open_search()
+        # 来源列表默认顺序可能优先新来源，先明确选择初始来源再核验后续切换。
+        self.page.locator('#jmcomic-source').select_option(self.source_id)
         self.search('fixture')
         expect(self.choice('1001')).not_to_be_checked()
         self.check(self.page.get_by_role('button', name='预览已选 0 本', exact=True).is_disabled(), '空选择禁止转入批量预览')

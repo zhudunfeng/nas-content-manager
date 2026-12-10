@@ -186,6 +186,12 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
+	// 页数预算只属于漫画来源；旧客户端缺省提交时保留已保存配置。
+	jmcomicMaxPages, err := collectionJMComicPageBudget(input.JMComicMaxPages, input.Kind, old.JMComicMaxPages)
+	if err != nil {
+		fail(w, 400, err.Error())
+		return
+	}
 	// 普通编辑缺省服务字段时保留旧连接，移除必须有显式授权。
 	if input.Kind == "external" && input.ExternalService == "" && old.ExternalService != "" && !input.ClearConnection {
 		input.ExternalService = old.ExternalService
@@ -218,6 +224,7 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 	s := CollectionSource{ID: id, Kind: input.Kind, Name: input.Name, Enabled: input.Enabled, Revision: old.Revision + 1, HasSecret: old.HasSecret, RootID: input.RootID, Path: input.Path, AllowPrivate: input.AllowPrivate, RefreshMinutes: input.RefreshMinutes, OutputProfile: input.OutputProfile, ExternalURL: input.ExternalURL, CreatedAt: old.CreatedAt, UpdatedAt: now(), BaselineAt: old.BaselineAt, LastSuccessAt: old.LastSuccessAt, LastError: old.LastError}
 	s.ExternalService, s.APIConfigured = input.ExternalService, externalRef != ""
 	s.UAVAuthHosts = uavHosts
+	s.JMComicMaxPages = jmcomicMaxPages
 	if input.URL != "" {
 		if err = a.writeCollectionPrivate(id, collectionPrivate{URL: input.URL}); err != nil {
 			collectionFail(w, err)
@@ -269,6 +276,9 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uavCommitted = true
+	if s.Kind == "jmcomic" && (status == 201 || old.JMComicMaxPages != s.JMComicMaxPages) {
+		a.logger.Info("漫画来源下载页数预算已保存", "sourceId", id, "maxPages", s.JMComicMaxPages)
+	}
 	if s.Kind == "uav" && (input.UAVAuth != nil || input.ClearUAVAuth) {
 		a.logger.Info("视频来源域名会话配置已更新", "sourceId", id, "hostCount", len(s.UAVAuthHosts))
 	}

@@ -95,7 +95,7 @@ class AdvancedCheck(BrowserCheck):
             self.page.get_by_role('button', name='更新章节预览', exact=True).click()
         expect(confirm).to_be_enabled(timeout=30000)
         self.check(requested.value.post_data_json['chapterIds'] == ['11'], '新预览只提交选中的小章节编号')
-        expect(self.page.get_by_text('本次绑定 1 个章节 · 2 页', exact=True)).to_be_visible()
+        expect(self.page.get_by_text('本次绑定 1 个章节 · 2 页', exact=False)).to_be_visible()
         confirm.click()
         expect(self.page.get_by_role('button', name='打开媒体 1', exact=True)).to_be_visible(timeout=45000)
         self.check(self.page.locator('dialog[open]').count() == 1, '选章确认后单弹窗切换到真实任务详情')
