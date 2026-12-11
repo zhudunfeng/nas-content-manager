@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "Existing upload storage and chunk protocol"}
+{"file": ".trellis/spec/backend/capability-settings-contract.md", "reason": "Preserve desktop host settings ownership"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "Lifecycle and strict administrator APIs"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Session isolation and accessible UI"}

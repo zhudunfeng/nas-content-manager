@@ -199,6 +199,109 @@ def verify_recovery(browser: Browser, harness: UploadHarness, root: Path, passwo
         context.close()
 
 
+def verify_settings(browser: Browser, harness: UploadHarness, root: Path, password: str, evidence: list[str]) -> None:
+    """从实际设置表单验证即时开关、持久读取、未知响应重试和响应式布局。"""
+    context = browser.new_context(viewport={'width': 1440, 'height': 1000})
+    try:
+        page: Page = context.new_page()
+        errors: list[str] = []  # 页面异常只记类别，不记录不受控内容。
+        page.on('pageerror', lambda _: errors.append('设置页面异常'))
+        login(page, harness, 'uploads-browser-admin', password)
+        page.evaluate("location.hash = '#capabilities'")
+        card = page.get_by_role('region', name=re.compile(r'^本地上传'))
+        switch = card.get_by_label('启用本地上传', exact=True)
+        expect(switch).to_be_checked()
+        expect(switch).to_be_enabled()
+        check(evidence, api(harness.client, '/api/capabilities')['editable'] is False, '上传设置：普通服务宿主能力表单仍只读，本地上传开关可独立编辑')
+        switch.uncheck()
+        card.get_by_role('button', name='保存上传设置', exact=True).click()
+        expect(card).to_contain_text('本地上传已关闭，设置已保存')
+        check(evidence, not api(harness.client, '/api/uploads/capabilities')['enabled'], '上传设置：实际前端关闭并保存，无需重启即停止接收能力')
+        page.reload()
+        expect(switch).not_to_be_checked()
+        check(evidence, not api(harness.client, '/api/uploads/settings')['enabled'], '上传设置：刷新页面仍显示服务端已持久保存的关闭值')
+        page.get_by_role('button', name='图片', exact=True).first.click()
+        page.get_by_role('button', name='本地上传', exact=True).first.click()
+        dialog = page.get_by_role('dialog')
+        expect(dialog).to_contain_text('本地上传暂不可用')
+        dialog.get_by_role('button', name='打开上传设置', exact=True).click()
+        expect(dialog).not_to_be_visible()
+        expect(switch).to_be_visible()
+        check(evidence, True, '上传设置：关闭状态的上传面板可直接返回能力设置，先关闭原对话框')
+
+        accepted: list[dict[str, Any]] = []  # 冻结正文只含非秘密开关、版本及随机请求号。
+
+        def lose_response(route: Route) -> None:
+            """让实际服务接受保存后丢弃响应，验证页面不会生成第二个意图。"""
+            if route.request.method != 'PUT':
+                route.continue_()
+                return
+            accepted.append(route.request.post_data_json)
+            response = route.fetch()
+            if response.status != 200:
+                raise AssertionError('丢响应夹具未被真实服务接受')
+            route.abort('failed')
+
+        page.route('**/api/uploads/settings', lose_response)
+        switch.check()
+        card.get_by_role('button', name='保存上传设置', exact=True).click()
+        expect(card.get_by_role('button', name='重试原保存请求', exact=True)).to_be_visible()
+        expect(switch).to_be_disabled()
+        check(evidence, api(harness.client, '/api/uploads/settings')['enabled'], '上传设置：实际保存成功但响应丢失，页面锁定原选择并等待原请求重试')
+        card.get_by_role('button', name='重新读取上传设置', exact=True).click()
+        expect(switch).to_be_disabled()
+        page.unroute('**/api/uploads/settings', lose_response)
+
+        def observe_retry(route: Route) -> None:
+            """记录同一次重试正文后交给真实服务处理。"""
+            if route.request.method == 'PUT':
+                accepted.append(route.request.post_data_json)
+            route.continue_()
+
+        page.route('**/api/uploads/settings', observe_retry)
+        card.get_by_role('button', name='重试原保存请求', exact=True).click()
+        expect(card).to_contain_text('本地上传已启用，设置已保存，无需重启')
+        expect(switch).to_be_enabled()
+        check(evidence, len(accepted) == 2 and accepted[0] == accepted[1], '上传设置：重新读取不会解除未知意图锁定，重试完整复用原版本、请求号和开关值')
+        page.unroute('**/api/uploads/settings', observe_retry)
+
+        def conflict(route: Route) -> None:
+            """注入明确的并发冲突，服务端保存事实不发生变化。"""
+            if route.request.method == 'PUT':
+                route.fulfill(status=409, content_type='application/json', body='{"error":"上传设置已被其他页面修改"}')
+            else:
+                route.continue_()
+
+        page.route('**/api/uploads/settings', conflict)
+        switch.uncheck()
+        card.get_by_role('button', name='保存上传设置', exact=True).click()
+        expect(card).to_contain_text('请重新读取上传设置，核对后再保存')
+        expect(switch).to_be_disabled()
+        page.unroute('**/api/uploads/settings', conflict)
+        card.get_by_role('button', name='重新读取上传设置', exact=True).click()
+        expect(switch).to_be_checked()
+        expect(switch).to_be_enabled()
+        check(evidence, api(harness.client, '/api/uploads/settings')['enabled'], '上传设置：明确冲突停止旧意图，重新读取后核对当前值，不自动重放')
+        switch.focus()
+        page.keyboard.press('Space')
+        expect(switch).not_to_be_checked()
+        card.get_by_role('button', name='重新读取上传设置', exact=True).click()
+        expect(switch).to_be_checked()
+        check(evidence, True, '上传设置：标签和原生复选框支持键盘操作，重新读取可撤销未保存修改')
+
+        for width in (375, 768, 1024, 1440):
+            for theme in ('light', 'dark'):
+                page.set_viewport_size({'width': width, 'height': 1000})
+                page.evaluate('(theme) => { document.documentElement.dataset.theme = theme }', theme)
+                card.scroll_into_view_if_needed()
+                paint(page)
+                check(evidence, card.evaluate('(node) => { const r=node.getBoundingClientRect(); return r.left>=-1 && r.right<=innerWidth+1 && node.scrollWidth<=node.clientWidth+1 }'), str(width) + 'px ' + theme + '：上传设置卡片、开关和保存操作保持在视口内')
+                page.screenshot(path=str(root / ('upload-settings-' + str(width) + '-' + theme + '.png')), animations='disabled')
+        check(evidence, not errors, '上传设置：开关、丢响应、冲突和布局检查均无未处理页面异常')
+    finally:
+        context.close()
+
+
 def main() -> int:
     """绑定明确产物并启动自有浏览器和应用，失败也保留精简证据。"""
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
@@ -207,6 +310,7 @@ def main() -> int:
     parser.add_argument('--browser', type=Path, default=Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), help='已有 Chromium 浏览器，不自动安装')
     parser.add_argument('--root', help='仓库 .runtime/verify 下全新运行目录')
     parser.add_argument('--evidence-dir', type=Path, help='可选精简结果目录，不复制凭据和媒体正文')
+    parser.add_argument('--case', choices=('all', 'settings'), default='all', help='默认运行全部场景，也可单独复核上传设置')
     args: argparse.Namespace = parser.parse_args()
     binary, web, executable = args.binary.resolve(), args.web_dir.resolve(), args.browser.resolve()
     if not binary.is_file() or not executable.is_file() or not (web / 'index.html').is_file():
@@ -228,8 +332,10 @@ def main() -> int:
         with sync_playwright() as playwright:
             browser: Browser = playwright.chromium.launch(executable_path=str(executable), headless=True)
             try:
-                verify_browser(browser, harness, root, password, data, evidence)
-                verify_recovery(browser, harness, root, password, data, evidence)
+                if args.case == 'all':
+                    verify_browser(browser, harness, root, password, data, evidence)
+                    verify_recovery(browser, harness, root, password, data, evidence)
+                verify_settings(browser, harness, root, password, evidence)
                 passed = True
             finally:
                 browser.close()
@@ -244,14 +350,15 @@ def main() -> int:
             cleanup_payload(root)
         except BaseException:
             cleanup_failed = True
-        result: dict[str, Any] = {'passed': passed and not cleanup_failed, 'assertions': len(evidence), 'startedAt': started_at, 'finishedAt': now(), 'platform': platform.platform(), 'source': source_identity(), 'artifact': file_identity(binary), 'frontend': frontend_identity(web), 'runRoot': str(root.relative_to(Path.cwd())), 'cleanupFailed': cleanup_failed, 'failure': failure, 'targetNAS': False, 'limits': ['真实本机 HTTP 与 Chromium，不代表目标 NAS、移动设备或代理性能', '截图和尺寸断言是布局证据，不能替代全部视觉可用性验收']}
+        result: dict[str, Any] = {'passed': passed and not cleanup_failed, 'selectedCase': args.case, 'assertions': len(evidence), 'startedAt': started_at, 'finishedAt': now(), 'platform': platform.platform(), 'source': source_identity(), 'artifact': file_identity(binary), 'frontend': frontend_identity(web), 'runRoot': str(root.relative_to(Path.cwd())), 'cleanupFailed': cleanup_failed, 'failure': failure, 'targetNAS': False, 'limits': ['真实本机 HTTP 与 Chromium，不代表目标 NAS、移动设备或代理性能', '截图和尺寸断言是布局证据，不能替代全部视觉可用性验收']}
         write_json(root / 'assertions.json', evidence)
         write_json(root / 'result.json', result)
         if args.evidence_dir:
             destination: Path = args.evidence_dir.resolve()
             destination.mkdir(parents=True, exist_ok=True)
-            write_json(destination / 'browser-result.json', result)
-            write_json(destination / 'browser-assertions.json', evidence)
+            prefix: str = 'browser' if args.case == 'all' else 'browser-settings'
+            write_json(destination / (prefix + '-result.json'), result)
+            write_json(destination / (prefix + '-assertions.json'), evidence)
     print(('上传浏览器验证通过：' if passed and not cleanup_failed else '上传浏览器验证未完成：') + str(len(evidence)) + '项；证据：' + str(root), flush=True)
     return 0 if passed and not cleanup_failed else 1
 

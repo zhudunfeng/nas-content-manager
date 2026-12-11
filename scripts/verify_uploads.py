@@ -850,7 +850,7 @@ def cleanup_payload(root: Path, application_name: str = 'application') -> None:
         return
     if not root.resolve().is_relative_to((Path(__file__).resolve().parent.parent / '.runtime/verify').resolve()) or application.resolve() != expected:
         raise RuntimeError('清理路径不属于本轮隔离根')
-    for name in ('data', 'media', 'web', 'upload-volume', 'sources'):
+    for name in ('data', 'data-uploads', 'media', 'web', 'upload-volume', 'sources'):
         candidate: Path = application / name
         if candidate.exists():
             if candidate.is_symlink() or getattr(candidate.lstat(), 'st_file_attributes', 0) & 1024:
@@ -933,7 +933,7 @@ def main() -> int:
                     cleanup_payload(root, application_name)
         except BaseException:
             cleanup_failed = True
-        payload_retained: bool = any((root / application_name / name).exists() for application_name in ('application', 'migration', 'schema-conflict', 'schema-future') for name in ('data', 'media', 'web', 'upload-volume', 'sources'))
+        payload_retained: bool = any((root / application_name / name).exists() for application_name in ('application', 'migration', 'schema-conflict', 'schema-future') for name in ('data', 'data-uploads', 'media', 'web', 'upload-volume', 'sources'))
         result_document: dict[str, Any] = {'passed': passed and not cleanup_failed, 'selectedCase': args.case, 'assertions': len(assertions), 'startedAt': started_at, 'finishedAt': now(), 'platform': platform.platform(), 'source': source_identity(), 'verifier': file_identity(Path(__file__).resolve()), 'artifact': identity, 'runRoot': display_path(root), 'samples': samples, 'cleanupFailed': cleanup_failed, 'payloadRetained': payload_retained, 'failure': failure, 'targetNAS': False, 'limits': ['真实本机隔离 HTTP、SQLite 和四类小型媒体，不代表 NAS/Linux/真实代理验收', '四 GiB 项仅发送末片验证大偏移，未执行整部多 GiB 传输和性能测量', '实际进程停止重启不等同于机器掉电或所有持久化窗口注入', '本脚本不验证浏览器队列、只读文件系统、真实 ENOSPC 或挂载别名攻击']}
         write_json(root / 'assertions.json', assertions)
         write_json(root / 'result.json', result_document)

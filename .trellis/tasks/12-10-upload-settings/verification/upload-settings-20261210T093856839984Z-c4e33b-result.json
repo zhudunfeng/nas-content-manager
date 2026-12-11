@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "selectedCase": "unknown-root",
+  "scenarios": [
+    {
+      "name": "unknown-root",
+      "passed": true,
+      "assertions": 3
+    }
+  ],
+  "assertions": 3,
+  "startedAt": "2026-12-10T09:38:56.933+00:00",
+  "finishedAt": "2026-12-10T09:38:58.107+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "438b52777924d5df3511b96329100ca8263c7bd4",
+    "dirty": true,
+    "changedEntries": 26
+  },
+  "artifact": {
+    "path": ".runtime/upload-settings.exe",
+    "bytes": 23391744,
+    "sha256": "cbd0e7838c371550df13f76c499928beb3a89a8c55f062605c95a05b3ec9cfdd"
+  },
+  "verifier": {
+    "path": "scripts/verify_upload_settings.py",
+    "bytes": 24091,
+    "sha256": "519de6831b7ea1809cd3f556e6ec8f9f7b9d2cdf41723f3e61a9f51678e354a7"
+  },
+  "runRoot": ".runtime/verify/upload-settings-20261210T093856839984Z-c4e33b",
+  "cleanupFailed": false,
+  "payloadRetained": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+    "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+    "浏览器交互、同时在途大正文竞态、真实ENOSPC和挂载别名攻击由专门场景另验"
+  ]
+}

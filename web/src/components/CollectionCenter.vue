@@ -71,6 +71,7 @@ const editingSubscription = ref<CollectionSubscription | null>(null)
 const previewDialog = ref<boolean>(false)
 const jmcomicDialog = ref<boolean>(false)
 const jmcomicSourceId = ref<string>('')
+const jmcomicAlbumId = ref<string>('')
 const uavDialog = ref<boolean>(false)
 const uavSourceId = ref<string>('')
 const previewSourceId = ref<string>('')
@@ -286,11 +287,22 @@ async function taskCreated(task: CollectionTask): Promise<void> {
   previewDialog.value = false
   jmcomicDialog.value = false
   uavDialog.value = false
+  jmcomicAlbumId.value = ''
   await nextTick()
   if (disposed) return
   selectedTask.value = task
   feedback.value = '已打开收集任务，获取与入库状态将分别更新。'
   restart(true)
+}
+/** 关闭任务详情后按冻结来源和漫画编号重新进入预览，不自动创建新任务。 */
+async function rePreviewComic(task: CollectionTask): Promise<void> {
+  if (task.kind !== 'jmcomic' || !task.albumId) return
+  selectedTask.value = null
+  await nextTick()
+  if (disposed) return
+  jmcomicSourceId.value = task.sourceId
+  jmcomicAlbumId.value = task.albumId
+  jmcomicDialog.value = true
 }
 /** 详情刷新后将较新版本同步到当前列表。 */
 function taskUpdated(task: CollectionTask): void { tasks.value = tasks.value.map((current: CollectionTask): CollectionTask => current.id === task.id && task.revision >= current.revision ? task : current) }
@@ -353,10 +365,10 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
   <CollectionSourceDialog v-if="sourceDialog" :source="editingSource" :initial-kind="initialKind" :capabilities="errors.capabilities ? null : capabilities" @close="sourceDialog = false" @saved="sourceSaved" />
   <CollectionSubscriptionDialog v-if="subscriptionDialog" :subscription="editingSubscription" :sources="sources" :libraries="libraries" @close="subscriptionDialog = false" @saved="subscriptionSaved" />
   <CollectionPreviewDialog v-if="previewDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="previewSourceId" :initial-kind="previewKind" @close="previewDialog = false" @created="restart(true)" @open-task="taskCreated" />
-  <CollectionJMComicDialog v-if="jmcomicDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="jmcomicSourceId" @close="jmcomicDialog = false" @created="restart(true)" @open-task="taskCreated" />
+  <CollectionJMComicDialog v-if="jmcomicDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="jmcomicSourceId" :initial-album-id="jmcomicAlbumId" @close="jmcomicDialog = false; jmcomicAlbumId = ''" @created="restart(true)" @open-task="taskCreated" />
   <CollectionUAVDialog v-if="uavDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="uavSourceId" @close="uavDialog = false" @created="restart(true)" @open-task="taskCreated" />
   <CollectionAcquireDialog v-if="acquiring" :candidate="acquiring" :libraries="libraries" @close="acquiring = null" @created="taskCreated" />
-  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @open-item="openItem" @open-download="openDownload" />
+  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @open-item="openItem" @open-download="openDownload" @re-preview="rePreviewComic" />
   <CollectionExternalPanel v-if="externalSource" :key="externalSource.id" :source="externalSource" @close="externalSource = null" @edit="editExternal" @import="importExternal" />
   <DialogShell v-if="backfillSource" title="确认历史回填" @close="backfillSource = null"><div class="collection-form"><p>回填“{{ backfillSource.name }}”的有界历史条目。历史资源将成为可审查候选，确认前不会按普通首次基线忽略。</p><label class="collection-check collection-consent"><input v-model="backfillConsent" type="checkbox" /><span>我需要审查该来源当前可回填的历史条目</span></label><p v-if="actionError" class="error-box" role="alert">{{ actionError }}</p><div class="dialog-actions"><button class="secondary-button" @click="backfillSource = null">取消</button><button class="primary-button" :disabled="!backfillConsent || !!busyId" @click="refreshSource(backfillSource, true)">{{ busyId ? '回填中…' : '确认历史回填' }}</button></div></div></DialogShell>
   <DialogShell v-if="rulePreview" title="订阅规则试运行" @close="rulePreview = null"><div class="collection-form"><p>“{{ rulePreview.name }}”匹配 {{ rulePreview.matched }} 条。此次试运行没有创建获取任务。</p><div v-for="candidate in rulePreview.candidates" :key="candidate.id" class="collection-preview-row"><strong>{{ candidate.title }}</strong><p class="field-hint">{{ collectionDecisionLabel(candidate.decision) }} · {{ candidate.reason }}</p></div><p v-if="!rulePreview.candidates.length" class="field-hint">当前保存的候选中没有匹配。可先收取来源或调整规则。</p><div class="dialog-actions"><button class="secondary-button" @click="rulePreview = null">关闭</button></div></div></DialogShell>

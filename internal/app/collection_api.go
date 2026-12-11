@@ -694,6 +694,22 @@ func (a *App) collectionListTasks(w http.ResponseWriter, r *http.Request) {
 	respond(w, 200, map[string]any{"tasks": out, "total": total, "page": page, "pageSize": size})
 }
 
+// collectionAttachJMComicIdentity 只从隔离的冻结请求补充经过校验的漫画编号。
+func (a *App) collectionAttachJMComicIdentity(t *collectionTaskRecord) {
+	if t.Kind != "jmcomic" {
+		return
+	}
+	var plan collectionPlan
+	if json.Unmarshal([]byte(t.Plan), &plan) != nil {
+		return
+	}
+	private, err := a.readCollectionPrivate(plan.PrivateID)
+	if err != nil || !collectioncontract.ValidJMComicAlbumID(private.Request.AlbumID) {
+		return
+	}
+	t.AlbumID = private.Request.AlbumID
+}
+
 // collectionGetTask 返回单项安全任务详情。
 func (a *App) collectionGetTask(w http.ResponseWriter, r *http.Request) {
 	t, err := a.collectionTaskByID(r.Context(), r.PathValue("id"))
@@ -701,6 +717,7 @@ func (a *App) collectionGetTask(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "收集任务不存在")
 		return
 	}
+	a.collectionAttachJMComicIdentity(&t)
 	a.collectionAttachJMComicProgress(r.Context(), &t)
 	a.collectionAttachUAVProgress(r.Context(), &t)
 	respond(w, 200, map[string]any{"task": t.CollectionTask})

@@ -89,6 +89,11 @@ func (m *uploadManager) openRegular(name string, size int64) (*os.File, error) {
 
 // unconfirmPart 撤销磁盘不完整的确认并恢复未来空间预约，保留其他正确分片。
 func (m *uploadManager) unconfirmPart(ctx context.Context, u Upload, f UploadFile, p uploadPart) {
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
+	if !m.enabled.Load() || ctx.Err() != nil {
+		return
+	}
 	unlock := m.lock(u.ID)
 	defer unlock()
 	if m.checkStagingOwner(u) != nil {
@@ -212,22 +217,31 @@ func (m *uploadManager) process(u Upload) {
 	m.mu.Unlock()
 	defer func() { cancel(); m.mu.Lock(); delete(m.workCancels, u.ID); m.mu.Unlock() }()
 	if err := m.processing(ctx, u.ID); err != nil {
-		if ctx.Err() == nil {
-			m.updateError(u.ID, "blocked", "上传目标或原管理员资格不可用，请恢复后显式重试")
+		if ctx.Err() == nil && !errors.Is(err, errUploadDisabled) {
+			m.updateWorkError(ctx, u.ID, "blocked", "上传目标或原管理员资格不可用，请恢复后显式重试")
 		}
 		return
 	}
 	if err := m.stagingOwned(u); err != nil {
-		m.updateError(u.ID, "blocked", "暂存目录存在未知条目，请核对后重试整理")
+		if ctx.Err() == nil {
+			m.updateWorkError(ctx, u.ID, "blocked", "暂存目录存在未知条目，请核对后重试整理")
+		}
 		return
 	}
 	files, err := m.allFiles(ctx, u.ID)
 	if err != nil || len(files) != u.FileCount {
-		m.updateError(u.ID, "failed", "上传文件清单不完整")
+		if ctx.Err() == nil {
+			m.updateWorkError(ctx, u.ID, "failed", "上传文件清单不完整")
+		}
+		return
+	}
+	if ctx.Err() != nil {
 		return
 	}
 	if err = m.clearPrepared(u); err != nil {
-		m.updateError(u.ID, "failed", "上次整理目录暂不可清理，请重试")
+		if ctx.Err() == nil {
+			m.updateWorkError(ctx, u.ID, "failed", "上次整理目录暂不可清理，请重试")
+		}
 		return
 	}
 	_, _ = m.app.db.ExecContext(ctx, "UPDATE uploads SET stage='validating',reserved_bytes=total_bytes,updated_at=? WHERE id=? AND state='processing'", now(), u.ID)
@@ -251,34 +265,51 @@ func (m *uploadManager) process(u Upload) {
 			}
 		}
 		if e != nil {
-			if ctx.Err() != nil {
+			if ctx.Err() != nil || errors.Is(e, errUploadDisabled) {
 				return
 			}
 			current, _ = m.byID(ctx, u.ID)
 			if current.State == "processing" {
 				// 保留自有prepared目录与已完成合并文件，下次重试核对身份后再清理。
 				_, _ = m.app.db.ExecContext(ctx, "UPDATE uploads SET reserved_bytes=MAX(0,2*total_bytes-confirmed_bytes) WHERE id=? AND state='processing'", u.ID)
-				m.updateError(u.ID, "failed", e.Error())
+				m.updateWorkError(ctx, u.ID, "failed", e.Error())
 			}
 			return
 		}
+	}
+	m.commitGate.RLock()
+	if !m.enabled.Load() {
+		m.commitGate.RUnlock()
+		return
 	}
 	unlock := m.lock(u.ID)
 	current, e := m.byID(ctx, u.ID)
 	if e != nil || current.State != "processing" {
 		unlock()
+		m.commitGate.RUnlock()
 		return
 	}
 	if e = m.writable(ctx, current); e != nil {
 		unlock()
-		m.updateError(u.ID, "blocked", "发布前目标或管理员资格已变化，请恢复后重试")
+		m.commitGate.RUnlock()
+		m.updateWorkError(ctx, u.ID, "blocked", "发布前目标或管理员资格已变化，请恢复后重试")
 		return
 	}
 	_, e = m.app.db.ExecContext(ctx, "UPDATE uploads SET state='publishing',stage='publishing',revision=revision+1,updated_at=? WHERE id=? AND state='processing'", now(), u.ID)
 	unlock()
+	m.commitGate.RUnlock()
 	if e == nil {
 		current.State = "publishing"
 		m.publish(current)
+	}
+}
+
+// updateWorkError 将后台失败判定与开关同步，关闭后又立即启用也不能误报已取消的工作。
+func (m *uploadManager) updateWorkError(ctx context.Context, id, state, message string) {
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
+	if ctx.Err() == nil {
+		m.updateError(id, state, message)
 	}
 }
 
@@ -360,21 +391,36 @@ func (m *uploadManager) walkPrepared(base, relative string, expected map[string]
 
 // publish 从持久发布意图恢复禁止覆盖的整目录移动，任何冲突进入人工对账状态。
 func (m *uploadManager) publish(u Upload) {
+	ctx, cancel := context.WithCancel(m.app.ctx)
+	m.mu.Lock()
+	m.workCancels[u.ID] = cancel
+	m.mu.Unlock()
+	defer func() { cancel(); m.mu.Lock(); delete(m.workCancels, u.ID); m.mu.Unlock() }()
+	if !m.enabled.Load() {
+		return
+	}
 	unlock := m.lock(u.ID)
-	defer unlock()
-	ctx := m.app.ctx
 	u, err := m.byID(ctx, u.ID)
 	if err != nil || u.State != "publishing" {
+		unlock()
 		return
 	}
 	if err = m.writable(ctx, u); err != nil {
-		m.updateError(u.ID, "blocked", "发布目标或原管理员资格不可用，请恢复后显式重试")
+		unlock()
+		if ctx.Err() == nil && !errors.Is(err, errUploadDisabled) {
+			m.updateWorkError(ctx, u.ID, "blocked", "发布目标或原管理员资格不可用，请恢复后显式重试")
+		}
 		return
 	}
 	if err = m.stagingOwned(u); err != nil {
-		m.updateError(u.ID, "recovery_required", "发布暂存中存在未知条目，请核对后再恢复")
+		unlock()
+		if ctx.Err() == nil {
+			m.updateWorkError(ctx, u.ID, "recovery_required", "发布暂存中存在未知条目，请核对后再恢复")
+		}
 		return
 	}
+	// 唯一后台工作者拥有发布流程；耗时校验不占会话锁，避免等待控制请求间接阻塞开关。
+	unlock()
 	prepared := "staging/" + u.ID + "/prepared"
 	final := "complete/" + u.ContentType + "/" + u.ID
 	_, finalErr := m.root.Lstat(final)
@@ -384,14 +430,32 @@ func (m *uploadManager) publish(u Upload) {
 		err = m.verifyPrepared(ctx, u, final, true)
 	case os.IsNotExist(finalErr) && preparedErr == nil:
 		err = m.verifyPrepared(ctx, u, prepared, false)
-		if err == nil {
-			err = uploadMkdir(m.root, "complete/"+u.ContentType)
-		}
+	default:
+		err = fmt.Errorf("发布目录存在冲突或缺失")
+	}
+	// 恢复时的整文件校验不持开关锁；只有最终移动和账本确认与关闭操作线性化。
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
+	if !m.enabled.Load() || ctx.Err() != nil {
+		return
+	}
+	unlock = m.lock(u.ID)
+	defer unlock()
+	current, readErr := m.byID(ctx, u.ID)
+	if readErr != nil || current.State != "publishing" {
+		return
+	}
+	if err == nil {
+		err = m.writable(ctx, current)
+	}
+	if err == nil {
+		err = m.stagingOwned(current)
+	}
+	if err == nil && os.IsNotExist(finalErr) && preparedErr == nil {
+		err = uploadMkdir(m.root, "complete/"+u.ContentType)
 		if err == nil {
 			err = uploadMove(m.root, prepared, final)
 		}
-	default:
-		err = fmt.Errorf("发布目录存在冲突或缺失")
 	}
 	if err != nil {
 		if ctx.Err() == nil {
@@ -415,6 +479,11 @@ func (m *uploadManager) publish(u Upload) {
 
 // importUpload 复用原扫描器并核对实际路径、大小、版本，扫描失败保留成品。
 func (m *uploadManager) importUpload(u Upload) {
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
+	if !m.enabled.Load() {
+		return
+	}
 	ctx := m.app.ctx
 	if err := m.writable(ctx, u); err != nil {
 		_, _ = m.app.db.ExecContext(ctx, "UPDATE uploads SET import_state='failed',error='原上传目标或账号不可用，文件已保留',updated_at=? WHERE id=? AND state='published'", now(), u.ID)
@@ -498,7 +567,7 @@ func (m *uploadManager) reconcileUploadParts() {
 			return
 		}
 		if e := m.checkStagingOwner(u); e != nil {
-			m.updateError(u.ID, "blocked", "上传暂存目录归属发生变化，请核对后再恢复")
+			m.updateWorkError(m.app.ctx, u.ID, "blocked", "上传暂存目录归属发生变化，请核对后再恢复")
 			continue
 		}
 		files, e := m.allFiles(m.app.ctx, u.ID)

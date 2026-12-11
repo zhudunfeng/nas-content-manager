@@ -1,0 +1,7 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "复核取消恢复与持久任务状态边界"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "复核漫画编号、原操作重试和预览约束"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "复核详情弹窗与来源选择安全行为"}
+{"file": ".trellis/spec/backend/baseline-contract.md", "reason": "按项目回归验证器记录真实覆盖范围"}
+{"file": "docs/verification.md", "reason": "记录最终本机集成与详情浏览器验收证据和限制"}

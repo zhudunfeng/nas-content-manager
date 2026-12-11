@@ -1,4 +1,4 @@
-# 本地上传可选配置：与 compose.yaml 一起使用，普通媒体挂载继续沿用原权限。
+# 本地上传宿主目录配置：替换 compose.yaml 中的上传命名卷，普通媒体沿用原权限。
 services:
   # 栖库主服务直接接收浏览器分片，无需额外上传服务。
   nas:
@@ -6,8 +6,8 @@ services:
       # 独占上传目录必须预先创建，并允许容器 UID/GID 1000:1000 写入。
       - ${UPLOAD_PATH:?请在 .env 中设置专属上传目录 UPLOAD_PATH}:/uploads:rw
     environment:
-      # 显式开启上传；移除此叠加配置后恢复默认关闭。
-      NAS_UPLOAD_ENABLED: "true"
+      # 初始默认启用；已在前端保存的开关优先。
+      NAS_UPLOAD_ENABLED: ${UPLOAD_ENABLED:-true}
       # 容器中的专属上传根，分片和成品位于同一挂载卷。
       NAS_UPLOAD_ROOT: /uploads
       # 每片大小，单位 MiB；会话创建后冻结，允许 1–16。

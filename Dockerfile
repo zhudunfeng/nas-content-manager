@@ -22,7 +22,7 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg curl tini \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 nas && useradd --uid 1000 --gid nas --no-create-home nas \
-    && mkdir -p /data /media /app/web/dist && chown nas:nas /data
+    && mkdir -p /data /uploads /media /app/web/dist && chown nas:nas /data /uploads
 WORKDIR /app
 COPY --from=backend /out/nas /app/nas
 COPY --from=frontend /src/web/dist /app/web/dist
@@ -30,6 +30,8 @@ COPY --from=frontend /src/web/dist /app/web/dist
 ENV NAS_ADDR=0.0.0.0:8090
 # SQLite、缓存和临时备份写入此持久目录。
 ENV NAS_DATA_DIR=/data
+# 本地上传默认启用，分片与成品使用独立可写目录；Compose 将其持久化。
+ENV NAS_UPLOAD_ROOT=/uploads
 # 网页允许浏览和登记的媒体根目录，Compose 默认只读，可显式允许回收站写入。
 ENV NAS_MEDIA_ROOTS=/media
 # 镜像中已构建的前端静态资源目录。

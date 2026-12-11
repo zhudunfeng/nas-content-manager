@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "assertions": 19,
+  "realWindowsDesktop": true,
+  "providers": "controlled Torznab and qB",
+  "realSiteSearch": false,
+  "realPeerTransfer": false,
+  "artifact": {
+    "path": ".runtime/upload-settings-desktop.exe",
+    "bytes": 25428992,
+    "sha256": "2f01ac34778590fc2dc73f51520daf7043ed021b088f5bf6f5fee4b3c45e5bc0"
+  },
+  "runRoot": ".runtime/verify/capabilities 中文-20261210-174806-111521"
+}

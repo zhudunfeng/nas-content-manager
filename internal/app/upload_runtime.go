@@ -32,26 +32,24 @@ func (a *App) startUploads() {
 	c := &a.config.Uploads
 	if c.ChunkBytes == 0 {
 		defaults, _ := loadUploadConfig(newConfigSource(func(string) string { return "" }))
-		enabled, root := c.Enabled, c.Root
+		enabled, root, automatic, explicit := c.Enabled, c.Root, c.AutomaticRoot, c.EnabledExplicit
 		*c = defaults
-		c.Enabled, c.Root = enabled, root
+		c.Enabled, c.Root, c.AutomaticRoot, c.EnabledExplicit = enabled, root, automatic, explicit
+	}
+	if c.Root == "" {
+		c.Root, c.AutomaticRoot = a.config.DataDir+"-uploads", true
 	}
 	m := &uploadManager{app: a, locks: make(map[string]*uploadLock), active: make(map[string]int), workCancels: make(map[string]context.CancelFunc), receivers: make(chan struct{}, c.MaxReceivers), wake: make(chan struct{}, 1)}
 	a.uploads = m
-	if c.Enabled {
-		if err := m.openRoot(); err != nil {
-			m.reason = err.Error()
-			a.logger.Warn("本地上传写入不可用", "reason", m.reason)
-		}
+	m.loadSettings()
+	if m.enabled.Load() {
+		m.activateRoot()
 	}
 	a.wg.Add(1)
 	go func() {
 		defer a.wg.Done()
 		ticker := time.NewTicker(2 * time.Second)
 		defer ticker.Stop()
-		if m.reason == "" && m.root != nil {
-			m.reconcileUploadParts()
-		}
 		m.cycle()
 		for {
 			select {
@@ -72,16 +70,15 @@ func (m *uploadManager) close() {
 	}
 }
 
-// openRoot 只接管显式空目录或带原身份标记的目录，拒绝管理卷及挂载别名重叠。
-func (m *uploadManager) openRoot() error {
+// openRoot 只接管安全空目录或带原身份标记的目录，仅默认相邻根允许创建。
+func (m *uploadManager) openRoot() (result error) {
 	c := m.app.config
 	root := c.Uploads.Root
-	canonical, err := filepath.EvalSymlinks(root)
-	if err != nil || downloadPathKey(canonical) != downloadPathKey(root) {
-		return fmt.Errorf("上传根必须是现有且无链接的专属目录")
-	}
 	for ancestor := root; ; ancestor = filepath.Dir(ancestor) {
 		info, e := os.Lstat(ancestor)
+		if ancestor == root && c.Uploads.AutomaticRoot && os.IsNotExist(e) {
+			continue
+		}
 		if e != nil || !info.IsDir() || isSnapshotReparsePoint(info) {
 			return fmt.Errorf("上传根目录链包含链接或特殊目录")
 		}
@@ -129,11 +126,33 @@ func (m *uploadManager) openRoot() error {
 			return fmt.Errorf("上传根与媒体、数据、备份或获取目录重叠")
 		}
 	}
+	if c.Uploads.AutomaticRoot {
+		// 仅创建单个默认子目录，先完成保护路径核对，不能递归创建任意配置路径。
+		parent, e := os.OpenRoot(filepath.Dir(root))
+		if e != nil {
+			return fmt.Errorf("默认上传目录的上级目录不可访问")
+		}
+		e = parent.Mkdir(filepath.Base(root), 0700)
+		parent.Close()
+		if e != nil && !os.IsExist(e) {
+			return fmt.Errorf("默认上传目录不可创建，请配置专属可写目录")
+		}
+	}
+	canonical, err := filepath.EvalSymlinks(root)
+	if err != nil || downloadPathKey(canonical) != downloadPathKey(root) {
+		return fmt.Errorf("上传根必须是现有且无链接的专属目录")
+	}
 	handle, err := os.OpenRoot(root)
 	if err != nil {
 		return fmt.Errorf("无法打开上传根")
 	}
 	m.root = handle
+	defer func() {
+		if result != nil {
+			_ = handle.Close()
+			m.root, m.identity = nil, ""
+		}
+	}()
 	file, err := handle.Open(".")
 	if err != nil {
 		return fmt.Errorf("无法读取上传根身份")
@@ -255,8 +274,11 @@ func uploadMkdir(root *os.Root, name string) error {
 
 // cycle 有界挑选持久会话，后台只占一个合并许可且不持有数据库游标处理磁盘。
 func (m *uploadManager) cycle() {
-	if m.app.ctx.Err() != nil || m.root == nil || m.reason != "" {
+	if m.app.ctx.Err() != nil || !m.ready.Load() || !m.enabled.Load() {
 		return
+	}
+	if m.reconcile.CompareAndSwap(true, false) {
+		m.reconcileUploadParts()
 	}
 	rows, err := m.app.db.QueryContext(m.app.ctx, "SELECT "+uploadColumns+" FROM uploads WHERE root=? AND (state IN ('processing','publishing','cancelling') OR (state='published' AND import_state IN ('pending','queued','scanning')) OR (state NOT IN ('published','cancelled','expired') AND expires_at<=?)) ORDER BY updated_at LIMIT 32", m.app.config.Uploads.Root, now())
 	if err != nil {
@@ -276,7 +298,7 @@ func (m *uploadManager) cycle() {
 		return
 	}
 	for _, u := range batch {
-		if m.app.ctx.Err() != nil {
+		if m.app.ctx.Err() != nil || !m.enabled.Load() {
 			return
 		}
 		switch {
@@ -294,6 +316,8 @@ func (m *uploadManager) cycle() {
 
 // clean 先关闭准入，再等待接收者退出，只清理原根下确切UUID暂存目录。
 func (m *uploadManager) clean(u Upload) {
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	unlock := m.lock(u.ID)
 	defer unlock()
 	current, err := m.byID(m.app.ctx, u.ID)

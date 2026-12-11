@@ -11,13 +11,19 @@ services:
     # 宿主端口可在 .env 中修改；容器端口固定为 8090。
     ports:
       - "${WEB_PORT:-8090}:8090"
-    # 默认使用本机命名卷存储 SQLite，媒体目录只读挂载。
+    # 数据与上传分别使用本机持久卷，普通媒体目录只读挂载。
     volumes:
       - nas_data:/data
+      # 上传分片与成品使用独立可写卷，可用 compose.uploads.yaml 替换为专属宿主目录。
+      - nas_uploads:/uploads
       # 普通媒体默认只读；启用回收站文件移动时在 .env 设置 MEDIA_ACCESS_MODE=rw。
       - ${MEDIA_PATH:-./media}:/media:${MEDIA_ACCESS_MODE:-ro}
     # 高级参数可保持默认，每项的含义与单位在此说明。
     environment:
+      # 本地上传初始默认启用；管理员在前端保存的开关优先，保存后无需重启。
+      NAS_UPLOAD_ENABLED: ${UPLOAD_ENABLED:-true}
+      # 上传分片和成品的专属根目录，与数据及普通媒体卷隔离。
+      NAS_UPLOAD_ROOT: /uploads
       # 定期重新扫描间隔，单位分钟。
       NAS_SCAN_INTERVAL_MINUTES: ${SCAN_INTERVAL_MINUTES:-60}
       # 可重建封面缓存最大容量，单位 MiB。
@@ -49,3 +55,5 @@ services:
 volumes:
   # 保存 library.db、缓存等应用数据；不包含媒体原文件。
   nas_data:
+  # 保存本地上传的分片和原媒体文件，数据库备份不会包含此卷。
+  nas_uploads:

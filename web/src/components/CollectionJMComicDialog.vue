@@ -13,6 +13,7 @@ interface Props {
   /** 现有媒体库。 */ libraries: Library[]
   /** 实际执行端能力。 */ capabilities: CollectionCapabilities | null
   /** 优先选择的来源。 */ initialSourceId?: string
+  /** 从任务详情带入的漫画编号，仅预填，不自动开始获取。 */ initialAlbumId?: string
 }
 /** 结果不确定时保留原始提交体，避免重复下载。 */
 interface TaskInput {
@@ -39,8 +40,8 @@ interface BatchRow {
 }
 const props = defineProps<Props>()
 const emit = defineEmits<{ close: []; created: [task: CollectionTask]; 'open-task': [task: CollectionTask] }>()
-const sources = computed<CollectionSource[]>((): CollectionSource[] => props.sources.filter((source: CollectionSource): boolean => source.kind === 'jmcomic' && source.enabled))
-const sourceId = ref<string>(sources.value.find((source: CollectionSource): boolean => source.id === props.initialSourceId)?.id || sources.value[0]?.id || '')
+const sources = computed<CollectionSource[]>((): CollectionSource[] => props.sources.filter((source: CollectionSource): boolean => source.kind === 'jmcomic'))
+const sourceId = ref<string>(props.initialSourceId || sources.value.find((source: CollectionSource): boolean => source.enabled)?.id || '')
 /** 来源刷新后仍需确认所选来源存在且启用，不能只信任旧编号。 */
 const selectedSource = computed<CollectionSource | undefined>((): CollectionSource | undefined => sources.value.find((source: CollectionSource): boolean => source.id === sourceId.value))
 const mode = ref<'single' | 'batch'>('single')
@@ -52,7 +53,7 @@ const result = ref<CollectionJMComicPage | null>(null)
 const searchSelection = ref<SearchSelection[]>([])
 const searchError = ref<string>('')
 const searching = ref<boolean>(false)
-const albumId = ref<string>('')
+const albumId = ref<string>(props.initialAlbumId || '')
 const preview = ref<CollectionPreview | null>(null)
 const chapterIds = ref<string[]>([])
 const batchText = ref<string>('')
@@ -87,7 +88,8 @@ const unselectedPageItems = computed<CollectionJMComicItem[]>((): CollectionJMCo
 const pageSelectionOverLimit = computed<boolean>((): boolean => searchSelection.value.length + unselectedPageItems.value.length > collectionBatchLimit)
 const unavailableReason = computed<string>((): string => {
   if (!sourceId.value) return '还没有启用的 JMComic 来源，请先添加或启用漫画来源。'
-  if (!selectedSource.value) return '所选漫画来源已停用或不存在，请重新选择可用来源。'
+  if (!selectedSource.value) return '原 JMComic 来源已不存在，请选择一个可用来源后重新预览。'
+  if (!selectedSource.value.enabled) return '原 JMComic 来源已停用，请先启用该来源后重新预览。'
   if (!props.capabilities) return '平台能力尚未读取成功，请关闭弹窗并刷新状态。'
   if (!props.capabilities.workerReady) return props.capabilities.workerReason || '获取执行端尚未连接。'
   const capability = props.capabilities.capabilities.find((entry): boolean => entry.kind === 'jmcomic')
@@ -368,7 +370,7 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
   <DialogShell title="JMComic 漫画搜索与下载" @close="emit('close')">
     <div class="collection-form">
       <p class="muted">搜索后可多选漫画批量下载全本，或单本预览选章；也可以批量填写漫画编号。</p>
-      <label for="jmcomic-source">漫画来源<select id="jmcomic-source" v-model="sourceId" :disabled="busy || locked"><option value="" disabled>选择已启用的漫画来源</option><option v-for="source in sources" :key="source.id" :value="source.id">{{ source.name }}</option></select></label>
+      <label for="jmcomic-source">漫画来源<select id="jmcomic-source" v-model="sourceId" :disabled="busy || locked"><option value="" disabled>选择已启用的漫画来源</option><option v-if="sourceId && !selectedSource" :value="sourceId" disabled>原漫画来源已删除</option><option v-for="source in sources" :key="source.id" :value="source.id" :disabled="!source.enabled">{{ source.name }}{{ source.enabled ? '' : '（已停用）' }}</option></select></label>
       <p v-if="unavailableReason" class="error-box" role="alert">{{ unavailableReason }}</p>
       <div class="collection-tabs" role="group" aria-label="漫画下载方式">
         <button type="button" :class="{ active: mode === 'single' }" :aria-pressed="mode === 'single'" :disabled="busy || locked" @click="changeMode('single')">搜索与选章</button>

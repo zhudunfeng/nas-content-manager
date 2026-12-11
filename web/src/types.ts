@@ -733,6 +733,7 @@ export interface CollectionTask {
   /** 关联来源编号。 */ sourceId: string
   /** 关联候选编号。 */ candidateId: string
   /** 获取方式。 */ kind: string
+  /** 仅 JMComic 任务详情提供的漫画编号。 */ albumId?: string
   /** 安全显示标题。 */ title: string
   /** 目标媒体分类。 */ contentType: ContentType
   /** 获取阶段状态。 */ state: string

@@ -1055,3 +1055,65 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 29: 本地上传默认启用与前端开关
+
+**Date**: 2026-12-10
+**Task**: 本地上传默认启用与前端开关
+**Branch**: `auto`
+
+### Summary
+
+实现独立应用上传开关、默认安全根及Compose卷；保存即时生效并重启保留，关闭保留分片与原状态。统一产物接口72/设置68/Edge44/核心56，最终桌面能力19；Go/Vue/Compose通过。竞态与幂等决策已回写spec，验收和复盘见 .trellis/tasks/12-10-upload-settings/acceptance.md 与 summary.md。临时测试和本轮夹具已清理；真实NAS与掉电待验，保持review，未提交部署归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 30: 后台任务恢复与 JMComic 详情重试
+
+**Date**: 2026-12-11
+**Task**: 后台任务恢复与 JMComic 详情重试
+**Branch**: `auto`
+
+### Summary
+
+完成已取消收集任务恢复、JMComic 详情漫画编号和详情内重新预览；106 项集成与 47 项浏览器验证通过，真实站点和目标 NAS 未验收。回顾见 .trellis/tasks/12-11-job-task-recovery/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

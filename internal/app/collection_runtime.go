@@ -162,7 +162,7 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 		_ = a.collectionSetState(ctx, &t, "reconciliation_required", t.ImportState, "执行端操作归属与计划不一致，已停止自动操作")
 		return
 	}
-	if t.State == "retrying" && op.State == "failed" {
+	if t.State == "retrying" && (op.State == "failed" || op.State == "canceled") {
 		_, err = a.collectionWorkerCall(ctx, "POST", "/v1/operations/"+t.ID+"/retry", struct{}{}, &op)
 		if err != nil {
 			_ = a.collectionSetState(ctx, &t, "failed", t.ImportState, "执行端未能重试该操作，请重新预览或检查来源")
@@ -276,8 +276,12 @@ func (a *App) collectionTaskAction(w http.ResponseWriter, r *http.Request) {
 		t.State = "canceling"
 		t.Message = "已记录取消意图，正在等待执行端确认"
 	case "retry":
-		if t.State != "failed" && t.State != "reconciliation_required" {
+		if t.State != "failed" && t.State != "reconciliation_required" && t.State != "canceled" {
 			fail(w, 409, "当前获取状态无需重试")
+			return
+		}
+		if t.Kind == "bt" && t.State == "canceled" {
+			fail(w, 409, "BT 任务由下载中心管理，请前往下载中心重试")
 			return
 		}
 		if t.Ready {
@@ -309,6 +313,10 @@ func (a *App) collectionTaskAction(w http.ResponseWriter, r *http.Request) {
 	}
 	a.collectionEvent(r.Context(), t.ID, t.State, t.Message)
 	a.collections.collectionWake()
+	if input.Action == "retry" {
+		a.collectionAttachJMComicIdentity(&t)
+		a.logger.Info("资源收集任务已安排恢复", "taskId", t.ID, "kind", t.Kind)
+	}
 	respond(w, 202, map[string]any{"task": t.CollectionTask})
 }
 

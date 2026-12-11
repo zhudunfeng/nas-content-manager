@@ -143,6 +143,8 @@ class BrowserCheck:
         self.page.get_by_role('button', name='确认下载并入库', exact=True).click()
         expect(self.page.get_by_role('button', name='打开媒体 1', exact=True)).to_be_visible(timeout=45000)
         self.check(self.page.locator('dialog[open]').count() == 1, '确认下载后先卸载漫画弹窗再显示任务详情')
+        expect(self.page.get_by_text('漫画编号 1001', exact=True)).to_be_visible(timeout=10000)
+        self.check(True, 'JMComic任务详情显示冻结请求中的漫画编号')
         self.page.get_by_role('button', name='打开媒体 1', exact=True).click()
         self.page.get_by_role('button', name='开始阅读', exact=True).click()
         picture = self.page.locator('.comic-pages img').first
@@ -155,6 +157,52 @@ class BrowserCheck:
         self.page.wait_for_timeout(1200)
         self.page.goto(self.page.url.split('#', 1)[0] + '#collection')
         expect(self.page.get_by_role('button', name='漫画搜索下载', exact=True)).to_be_enabled()
+        self.retry_repreview_flow()
+
+    def retry_repreview_flow(self) -> None:
+        """验证重试耗尽后从原任务详情返回相同来源和漫画编号的预览。"""
+        self.open_search()
+        if self.source_name:
+            self.page.locator('#jmcomic-source').select_option(label=self.source_name)
+        source_id: str = self.page.locator('#jmcomic-source').input_value()
+        self.page.locator('#jmcomic-album').fill('1014')
+        self.page.get_by_role('button', name='预览漫画', exact=True).click()
+        expect(self.page.get_by_label('漫画下载预览')).to_be_visible()
+        with self.page.expect_response(lambda response: response.url.endswith('/api/collection/tasks') and response.request.method == 'POST') as created_response:
+            self.page.get_by_role('button', name='确认下载并入库', exact=True).click()
+        task_id: str = created_response.value.json()['task']['id']
+        expect(self.page.get_by_role('dialog', name='收集任务详情')).to_be_visible()
+        expect(self.page.get_by_text('漫画编号 1014', exact=True)).to_be_visible(timeout=10000)
+        expect(self.page.get_by_role('button', name='重试获取', exact=True)).to_be_visible(timeout=20000)
+
+        fallback_message: str = '漫画插件未能完成请求，请检查来源、依赖和预算后重试'
+        for _ in range(2):
+            revision: int = self.page.evaluate("""async (id) => (await (await fetch('/api/collection/tasks/' + encodeURIComponent(id))).json()).task.revision""", task_id)
+            self.page.get_by_role('button', name='重试获取', exact=True).click()
+            self.page.wait_for_function("""async ({ id, revision, message }) => {
+              const response = await fetch('/api/collection/tasks/' + encodeURIComponent(id));
+              const body = await response.json();
+              return body.task.state === 'failed' && body.task.revision > revision && body.task.message === message;
+            }""", arg={'id': task_id, 'revision': revision, 'message': fallback_message}, timeout=30000)
+
+        revision = self.page.evaluate("""async (id) => (await (await fetch('/api/collection/tasks/' + encodeURIComponent(id))).json()).task.revision""", task_id)
+        self.page.get_by_role('button', name='重试获取', exact=True).click()
+        retry_error: str = '执行端未能重试该操作，请重新预览或检查来源'
+        self.page.wait_for_function("""async ({ id, revision, message }) => {
+          const response = await fetch('/api/collection/tasks/' + encodeURIComponent(id));
+          const body = await response.json();
+          return body.task.state === 'failed' && body.task.revision > revision && body.task.message === message;
+        }""", arg={'id': task_id, 'revision': revision, 'message': retry_error}, timeout=30000)
+        expect(self.page.get_by_role('dialog', name='收集任务详情').get_by_text(retry_error, exact=True).first).to_be_visible()
+        self.page.get_by_role('button', name='重新预览漫画', exact=True).click()
+        expect(self.page.get_by_role('dialog', name='JMComic 漫画搜索与下载')).to_be_visible()
+        expect(self.page.locator('#jmcomic-album')).to_have_value('1014')
+        self.check(self.page.locator('#jmcomic-source').input_value() == source_id, '详情重预览保留原漫画来源，不静默切换来源')
+        self.page.get_by_role('button', name='预览漫画', exact=True).click()
+        expect(self.page.get_by_label('漫画下载预览')).to_be_visible(timeout=15000)
+        expect(self.page.get_by_text('漫画编号 1014', exact=False)).to_be_visible()
+        self.check(True, '执行端拒绝原操作重试后可在详情中重新预览漫画')
+        self.page.keyboard.press('Escape')
 
     def controlled_edges(self) -> None:
         """仅此方法替换响应以验证UI竞态与不确定提交，不计为后端证据。"""

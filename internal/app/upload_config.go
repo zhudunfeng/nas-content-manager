@@ -8,8 +8,10 @@ import (
 
 // UploadConfig 固定上传写入边界，所有大小在加载时转成字节。
 type UploadConfig struct {
-	Enabled          bool   // NAS_UPLOAD_ENABLED，默认关闭；历史读取不受开关影响。
-	Root             string // NAS_UPLOAD_ROOT，显式专属可写卷绝对路径，无默认。
+	Enabled          bool   // NAS_UPLOAD_ENABLED，默认启用，作为前端尚未保存时的初始值。
+	Root             string // NAS_UPLOAD_ROOT，专属可写卷绝对路径；省略时使用数据根相邻的独立目录。
+	AutomaticRoot    bool   // 是否使用默认上传目录，仅默认目录允许在运行时安全创建。
+	EnabledExplicit  bool   // 是否显式提供启用参数，用于前端说明初始配置来源。
 	ChunkBytes       int64  // NAS_UPLOAD_CHUNK_MIB，默认8 MiB，允许1–16。
 	MaxFileBytes     int64  // NAS_UPLOAD_MAX_FILE_GIB，单文件默认100 GiB。
 	MaxBatchBytes    int64  // NAS_UPLOAD_MAX_BATCH_GIB，单批默认200 GiB。
@@ -26,7 +28,8 @@ type UploadConfig struct {
 func loadUploadConfig(source configSource) (UploadConfig, error) {
 	var c UploadConfig
 	var err error
-	c.Enabled, err = strconv.ParseBool(source.value("NAS_UPLOAD_ENABLED", "false"))
+	c.EnabledExplicit = source.lookup("NAS_UPLOAD_ENABLED") != ""
+	c.Enabled, err = strconv.ParseBool(source.value("NAS_UPLOAD_ENABLED", "true"))
 	if err != nil {
 		return c, fmt.Errorf("NAS_UPLOAD_ENABLED 必须为 true 或 false")
 	}
@@ -36,9 +39,6 @@ func loadUploadConfig(source configSource) (UploadConfig, error) {
 			return c, fmt.Errorf("NAS_UPLOAD_ROOT 必须为绝对路径")
 		}
 		c.Root = filepath.Clean(c.Root)
-	}
-	if c.Enabled && c.Root == "" {
-		return c, fmt.Errorf("启用上传必须显式配置 NAS_UPLOAD_ROOT")
 	}
 	values := []struct {
 		key                string // 环境配置键。

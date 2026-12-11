@@ -174,6 +174,14 @@ Collection adds overview/sources/subscriptions/candidates/tasks without adding a
 
 Collection acquisition and import states remain separate; only server item IDs enable media navigation. `retry_import` must never be described as re-downloading. BT selection/actions jump into the existing download details, and imported media returns through App's shared detail/reader lifecycle. Unmount the current native dialog and await `nextTick` before opening another. Guard delayed dry-run responses from creating nested dialogs. Pause polling while hidden and retain higher revisions when list/detail responses overlap.
 
+Collection task retry includes explicitly canceled non-BT tasks and keeps the
+original operation identity. JMComic detail may show only its validated
+`albumId`; after a failed retry, “重新预览漫画” closes the task dialog before
+opening the existing JMComic dialog with the same source ID and album ID. Keep
+the original source selected even when it is unavailable, explain that state,
+and require an explicit preview and submit. Opening the dialog never creates a
+new task or silently switches to another source.
+
 | Condition | Behavior |
 | --- | --- |
 | setupRequired | Create first administrator; then offer directory selection |
@@ -273,6 +281,16 @@ video.preload = 'metadata'
 ```
 
 Use explicit parameter/return types and Chinese doc comments for named functions; comment entity fields and configuration entries. Avoid `any` and type-safety suppression. Do not erase errors with empty catches; cleanup-only catches must explain their narrow purpose.
+
+`UploadSettingsCard.vue` is an app-owned form in the capability page, independent
+of the desktop host form's `editable` flag. Bind separate enabled preference and
+actual availability from `/api/uploads/settings`; keep the original
+revision/requestId/enabled frozen after an unknown response. Reading the current
+snapshot does not resolve that accepted intent; retry the original request.
+Explicit conflicts require a reread before new editing. Use a row-oriented
+native checkbox label with a44px hit target because global labels default to
+column layout. Disabled upload panels close before navigating to this setting.
+See the [upload contract](../backend/upload-contract.md).
 
 Optional Boolean props use Vue runtime coercion: omission becomes `false` without an explicit default. When omission must enable behavior, use `withDefaults(defineProps<Props>(), { preferenceEnabled: true })`; a TypeScript `?: boolean` and an `=== false` opt-out check do not preserve `undefined`. `CollectionTargetFields.vue` relies on this default to load suggestions for all ordinary acquisition dialogs, while subscription edits explicitly disable suggestions. Verify actual preference GETs and the applied target in the real dialog, not only the stored API preference.
 

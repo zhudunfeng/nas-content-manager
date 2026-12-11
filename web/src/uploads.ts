@@ -39,6 +39,15 @@ export interface UploadCapabilities {
   /** 单批文件上限。 */ maxFiles: number
 }
 
+/** 应用持久化的上传开关与实际目录状态。 */
+export interface UploadSettings {
+  /** 保存时用于并发校验的配置版本。 */ revision: string
+  /** 管理员选择的启用状态。 */ enabled: boolean
+  /** 当前目录经过验证且允许上传。 */ available: boolean
+  /** 未启用或目录不可用的中文原因。 */ reason: string
+  /** 生效开关的配置来源。 */ source: 'saved' | 'deployment' | 'default'
+}
+
 /** 浏览器冻结的单项文件清单。 */
 export interface UploadManifestFile {
   /** 稳定客户端文件编号。 */ clientFileId: string

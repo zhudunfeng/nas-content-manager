@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -20,12 +22,31 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
+// errUploadDisabled 表示管理员暂停上传，不应转换为整理或入库失败。
+var errUploadDisabled = errors.New("本地上传已关闭，可在能力设置中启用")
+
+// uploadConflictStatus 将明确关闭映射为能力不可用，保留其他会话冲突的原有状态。
+func uploadConflictStatus(err error) int {
+	if errors.Is(err, errUploadDisabled) {
+		return http.StatusServiceUnavailable
+	}
+	return http.StatusConflict
+}
+
 // uploadManager 管理固定根句柄、会话锁、容量预约和生命周期内后台整理。
 type uploadManager struct {
 	app         *App                          // 所属服务。
 	root        *os.Root                      // 固定根访问句柄。
 	identity    string                        // 实际卷目录身份。
-	reason      string                        // 安全的禁用原因。
+	reason      atomic.Value                  // 安全的存储不可用原因，值类型固定为string。
+	enabled     atomic.Bool                   // 当前持久偏好，独立于不可变部署配置。
+	ready       atomic.Bool                   // 固定根成功打开后的发布标记，此后根与身份不再修改。
+	reconcile   atomic.Bool                   // 首次打开根后由唯一后台工作者执行一次分片对账。
+	commitGate  sync.RWMutex                  // 将设置切换与控制、确认分片和最终发布线性化。
+	settingsMu  sync.Mutex                    // 串行化持久设置与有限幂等回执。
+	settings    uploadSettingsState           // 当前持久设置快照，仅由settingsMu保护。
+	saved       bool                          // 是否已有已保存的应用设置。
+	settingsErr string                        // 初始设置损坏时拒绝覆盖，由settingsMu保护。
 	mu          sync.Mutex                    // 仅保护锁注册及空间预约，不覆盖网络或磁盘。
 	locks       map[string]*uploadLock        // 仅有使用者的会话控制锁。
 	active      map[string]int                // 各会话正在接收的请求数。
@@ -199,7 +220,10 @@ func pagination(r *http.Request, max int) (int, bool) {
 
 // checkRoot 每次关键磁盘操作验证当前路径仍指向原来的根目录。
 func (m *uploadManager) checkRoot(u *Upload) error {
-	if m.root == nil || !m.app.config.Uploads.Enabled || m.reason != "" {
+	if !m.enabled.Load() {
+		return errUploadDisabled
+	}
+	if !m.ready.Load() {
 		return fmt.Errorf("本地上传未启用或存储不可用")
 	}
 	file, err := m.root.Open(".")
@@ -277,6 +301,9 @@ func (m *uploadManager) notify() {
 
 // updateError 保留可解释状态且不把原始路径或底层错误写入响应。
 func (m *uploadManager) updateError(id, state, message string) {
+	if !m.enabled.Load() {
+		return
+	}
 	_, _ = m.app.db.ExecContext(m.app.ctx, "UPDATE uploads SET state=?,error=?,revision=revision+1,updated_at=? WHERE id=? AND state IN ('processing','publishing')", state, message, now(), id)
 	m.app.logger.Warn("本地上传暂未完成", "uploadId", id, "state", state, "reason", message)
 }

@@ -134,7 +134,7 @@ func (m *uploadManager) receive(w http.ResponseWriter, r *http.Request) {
 	}
 	unlock()
 	if err != nil {
-		fail(w, 409, err.Error())
+		fail(w, uploadConflictStatus(err), err.Error())
 		return
 	}
 	// 总超时独立于主服务30秒，保持慢请求和停止时的有界资源回收。
@@ -194,6 +194,8 @@ func (m *uploadManager) receive(w http.ResponseWriter, r *http.Request) {
 		fail(w, 422, "分片校验失败，请重新读取原文件")
 		return
 	}
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	unlock = m.lock(u.ID)
 	defer unlock()
 	u, err = m.byID(r.Context(), u.ID)
@@ -202,7 +204,7 @@ func (m *uploadManager) receive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = m.writable(r.Context(), u); err != nil {
-		fail(w, 409, err.Error())
+		fail(w, uploadConflictStatus(err), err.Error())
 		return
 	}
 	if err = m.checkStagingOwner(u); err != nil {

@@ -12,7 +12,7 @@ interface Props { /** 首次打开时的任务。 */ initialTask: CollectionTask
 /** 服务端支持的固定任务操作。 */
 type TaskAction = 'cancel' | 'retry' | 'retry_import'
 const props = defineProps<Props>()
-const emit = defineEmits<{ close: []; updated: [task: CollectionTask]; 'open-item': [item: Item]; 'open-download': [id: string] }>()
+const emit = defineEmits<{ close: []; updated: [task: CollectionTask]; 'open-item': [item: Item]; 'open-download': [id: string]; 're-preview': [task: CollectionTask] }>()
 const task = ref<CollectionTask>(props.initialTask)
 const events = ref<CollectionEvent[]>([])
 const loading = ref<boolean>(true)
@@ -147,7 +147,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
 <template>
   <DialogShell title="收集任务详情" @close="emit('close')">
     <div class="collection-form">
-      <div class="collection-callout"><h3>{{ task.title }}</h3><p class="field-hint">{{ typeLabels[task.contentType] || task.contentType }} · {{ formatSize(task.bytes) }} · 创建于 {{ collectionTime(task.createdAt) }}</p></div>
+      <div class="collection-callout"><h3>{{ task.title }}</h3><p class="field-hint">{{ typeLabels[task.contentType] || task.contentType }} · {{ formatSize(task.bytes) }} · 创建于 {{ collectionTime(task.createdAt) }}</p><p v-if="task.kind === 'jmcomic' && task.albumId" class="field-hint">漫画编号 {{ task.albumId }}</p></div>
       <div class="collection-stage-grid"><div><span class="field-hint">获取阶段</span><strong>{{ collectionStateLabel(task.state) }}</strong></div><div><span class="field-hint">媒体入库</span><strong>{{ collectionImportLabel(task.importState) }}</strong></div></div>
       <div v-if="jmcomicProgress" class="collection-callout" aria-label="漫画图片获取进度">
         <strong>图片获取：{{ jmcomicProgress.completedPages }} / {{ jmcomicProgress.totalPages }} 页</strong>
@@ -177,6 +177,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
         <button v-if="task.downloadId" class="primary-button" @click="emit('open-download', task.downloadId)"><Icon name="download" />前往下载详情与选文件</button>
         <button v-if="collectionCanCancel(task)" class="secondary-button" :disabled="busy" @click="performAction('cancel')">{{ busy ? '提交中…' : '取消获取' }}</button>
         <button v-if="collectionCanRetry(task)" class="secondary-button" :disabled="busy" @click="performAction('retry')">重试获取</button>
+        <button v-if="task.kind === 'jmcomic' && task.albumId && ['failed', 'canceled', 'cancelled'].includes(task.state)" class="secondary-button" :disabled="busy" @click="emit('re-preview', task)">重新预览漫画</button>
         <button v-if="collectionCanRetryImport(task)" class="secondary-button" :disabled="busy" @click="performAction('retry_import')">仅重试入库</button>
         <button v-for="(id, index) in task.itemIds" :key="id" class="secondary-button" :disabled="openingItem" @click="openItem(id)"><Icon name="play" :size="16" />打开媒体 {{ index + 1 }}</button>
       </div>

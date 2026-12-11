@@ -15,7 +15,7 @@ interface Props {
   /** 内容页面建议的初始类型。 */ initialType: UploadType
 }
 const props = defineProps<Props>()
-const emit = defineEmits<{ close: []; openLibrary: [kind: UploadType, libraryId: number] }>()
+const emit = defineEmits<{ close: []; openLibrary: [kind: UploadType, libraryId: number]; openSettings: [] }>()
 /** 上传类型只提供首期四类。 */
 const kinds: UploadType[] = ['video', 'comic', 'novel', 'image']
 /** 入库文案严格对应后台真实状态，传输完成不会提前显示已入库。 */
@@ -213,7 +213,7 @@ onBeforeUnmount((): void => { capabilityController?.abort(); clearInterval(pollT
       <p class="muted">把本机文件保存到 NAS，上传后可用原播放器和阅读器打开。</p>
       <p v-if="loading" class="field-hint" role="status">正在检查上传能力…</p>
       <div v-if="error" class="error-box" role="alert">{{ error }}<button class="text-button" type="button" @click="loadCapabilities">重新检查</button></div>
-      <div v-if="capabilities && !capabilities.enabled" class="upload-unavailable" role="status"><Icon name="info" /><div><strong>本地上传暂不可用</strong><p>{{ capabilities.reason || '请由管理员启用上传并配置专属可写目录。' }}</p><p class="field-hint">请在服务配置中开启本地上传并指定独立可写存储，重新启动后点击重新检查。</p><button class="secondary-button" type="button" @click="loadCapabilities">重新检查</button></div></div>
+      <div v-if="capabilities && !capabilities.enabled" class="upload-unavailable" role="status"><Icon name="info" /><div><strong>本地上传暂不可用</strong><p>{{ capabilities.reason || '请检查上传开关和专属存储是否可用。' }}</p><p class="field-hint">可在能力设置中启用本地上传；目录不可用时，请检查部署存储和写入权限。</p><div class="upload-card-actions"><button class="secondary-button" type="button" @click="emit('openSettings')">打开上传设置</button><button class="secondary-button" type="button" @click="loadCapabilities">重新检查</button></div></div></div>
       <form v-if="capabilities?.enabled" class="upload-selection" @submit.prevent="confirmUpload">
         <fieldset><legend>1. 选择内容类型</legend><div class="upload-type-picker"><button v-for="type in kinds" :key="type" type="button" :aria-pressed="kind === type" :class="{ active: kind === type }" @click="kind = type"><Icon :name="type" />{{ typeLabels[type] }}</button></div></fieldset>
         <fieldset v-if="kind === 'comic'"><legend>漫画组织方式</legend><div class="upload-modes"><label><input v-model="comicMode" type="radio" value="cbz" />CBZ 漫画</label><label v-if="supportsFolder"><input v-model="comicMode" type="radio" value="folder" />图片文件夹</label><label><input v-model="comicMode" type="radio" value="images" />散图组成一本</label></div><p class="field-hint">CBZ 每文件一本；文件夹中直接包含图片的目录各形成一条漫画/章节，页面按自然名称顺序阅读。</p></fieldset>
@@ -251,10 +251,10 @@ onBeforeUnmount((): void => { capabilityController?.abort(); clearInterval(pollT
           <p v-if="entry.error || entry.upload?.error" class="error-box" role="alert">{{ entry.error || entry.upload?.error }}</p>
           <div class="upload-card-actions">
             <button v-if="entry.running && canTransfer(entry)" class="secondary-button" type="button" @click="pauseUpload(entry)"><Icon name="pause" :size="16" />暂停</button>
-            <button v-else-if="!entry.running && canTransfer(entry) && entry.hasSources" class="secondary-button" type="button" @click="resumeUpload(entry)"><Icon name="play" :size="16" />继续上传</button>
+            <button v-else-if="!entry.running && canTransfer(entry) && entry.hasSources" class="secondary-button" type="button" :disabled="!capabilities?.enabled" @click="resumeUpload(entry)"><Icon name="play" :size="16" />继续上传</button>
             <template v-if="!entry.running && entry.upload && canTransfer(entry)"><button class="secondary-button" type="button" @click="requestSources(entry, false)">重新选择源文件</button><button v-if="supportsFolder && entry.contentType === 'comic'" class="secondary-button" type="button" @click="requestSources(entry, true)">重新选择源目录</button></template>
-            <button v-if="!entry.running && ['failed', 'blocked'].includes(entry.upload?.state || '')" class="secondary-button" type="button" @click="uploadAction(entry, 'retry-processing')">重试整理</button>
-            <button v-if="!entry.running && entry.upload?.state === 'published' && entry.upload.importState === 'failed'" class="secondary-button" type="button" @click="uploadAction(entry, 'retry-import')">仅重试入库</button>
+            <button v-if="!entry.running && ['failed', 'blocked'].includes(entry.upload?.state || '')" class="secondary-button" type="button" :disabled="!capabilities?.enabled" @click="uploadAction(entry, 'retry-processing')">重试整理</button>
+            <button v-if="!entry.running && entry.upload?.state === 'published' && entry.upload.importState === 'failed'" class="secondary-button" type="button" :disabled="!capabilities?.enabled" @click="uploadAction(entry, 'retry-import')">仅重试入库</button>
             <button v-if="entry.upload?.importState === 'imported'" class="primary-button" type="button" @click="openLibrary(entry)">查看内容<Icon name="arrow" :size="16" /></button>
             <button v-if="!entry.running && (!entry.upload || ['manifesting', 'receiving', 'processing', 'failed', 'blocked', 'recovery_required'].includes(entry.upload.state))" class="text-button danger-text" type="button" @click="uploadAction(entry, 'cancel')">取消上传</button>
           </div>

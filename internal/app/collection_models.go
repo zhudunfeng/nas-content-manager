@@ -137,6 +137,7 @@ type CollectionTask struct {
 	SourceID        string                              `json:"sourceId"`                  // 来源编号。
 	CandidateID     string                              `json:"candidateId"`               // 可选候选编号。
 	Kind            string                              `json:"kind"`                      // bt/web/local/remote/register。
+	AlbumID         string                              `json:"albumId,omitempty"`         // 仅任务详情展示的 JMComic 漫画编号。
 	Title           string                              `json:"title"`                     // 名称。
 	ContentType     string                              `json:"contentType"`               // 目标类别。
 	State           string                              `json:"state"`                     // 获取阶段。

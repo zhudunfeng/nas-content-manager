@@ -798,7 +798,7 @@ onBeforeUnmount((): void => {
     <nav class="more-navigation" aria-label="全部内容与管理导航"><div class="more-content-types"><button v-for="entry in primaryNav" :key="entry.id" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" :size="24" /><span>{{ entry.label }}</span></button></div><div class="more-management"><button v-for="entry in visibleSecondaryNav" :key="entry.id" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" /></button><button @click="navigate('settings')"><Icon name="settings" /><span>设置</span><Icon name="chevron" :size="16" /></button></div></nav>
   </DialogShell>
   <LibraryDialog v-if="showLibraryDialog && status.user && isAdmin" @close="showLibraryDialog = false" @created="libraryCreated" />
-  <LocalUploadCenter v-if="uploadLoaded && status.user && isAdmin" :visible="showUploads" :initial-type="uploadType" @close="showUploads = false" @open-library="openUploadedLibrary" />
+  <LocalUploadCenter v-if="uploadLoaded && status.user && isAdmin" :visible="showUploads" :initial-type="uploadType" @close="showUploads = false" @open-library="openUploadedLibrary" @open-settings="showUploads = false; navigate('capabilities')" />
   <DialogShell v-if="selected" :title="confirmingRecycle ? '移入回收站' : selected.title" @close="closeDetails">
     <div v-if="confirmingRecycle" class="confirm-body recycle-detail-confirm" :aria-busy="recycleBusy">
       <p>将“{{ selected.title }}”移入回收站？文件会从原目录移走，并从媒体库中隐藏。</p>

@@ -208,6 +208,12 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 
 本轮来自现有 Windows x64 开发机，未取得干净 Windows 11 普通用户、ARM64、真实公网站点、Docker、Linux 执行或物理 NAS 验收。当前包使用 `--development-without-tools`，未纳入 FFmpeg 完整发行材料，不能称完整离线媒体发行版。任务进入 review，未自动提交、部署或归档，未操作用户实例或全局环境。
 
+## 收集任务恢复与 JMComic 详情验证（2026-12-11）
+
+- 使用最终源码构建的主服务和 worker，`scripts/verify_jmcomic.py` 的真实应用与 worker 集成验证 **106 项通过**：覆盖已取消 JMComic 任务沿用原操作编号恢复、详情漫画编号、恢复后再次取消及既有发布/隔离行为。上游由固定协议样例提供，未访问真实漫画站点；结果：`.runtime/verify/jmcomic-20261211T004918350585Z-adc3ce/result.json`。
+- 同一最终构建的 `scripts/verify_jmcomic_browser.py` **47 项通过**：详情显示漫画编号；原操作重试耗尽后显示执行端提示，可在详情打开同来源、同编号的预览并主动确认；保留四种视口、明暗主题、弹窗与阅读回归。真实应用和 worker 使用固定上游协议样例；未执行真实站点搜索或下载。浏览器无未处理异常；证据：`.runtime/verify/jmcomic-20261211T004657959589Z-4d7b56/browser-084717/result.json`。
+- `go vet ./...`、`go test ./...`、Go 主服务/worker 最终构建、Vue 严格 typecheck 与 Vite 生产构建通过。取消的本地只读登记任务会重新校验冻结文件后继续入库；此分支已由状态流检查，未作为本轮独立的端到端场景执行。没有目标 NAS 或真实来源验收。
+
 ## JMComic 漫画插件验证（2026-11-25）
 
 新增固定的可选 `jmcomic` 来源，复用原资源收集任务、发布、漫画库扫描和阅读，不改变 schema 6。本轮没有执行真实漫画站点搜索或下载，没有运行 Docker 或连接真实 NAS。
@@ -936,3 +942,13 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 - 审查前构建另通过采集27项、下载42项；不混称最终产物结果。独立审查修复全回收根目录仍被授权和无依据空目标成功两处问题，临时真实SQLite测试通过并清源。Go格式/vet/test/build、Vue严格类型及生产构建、脚本AST、Compose默认ro/显式rw断言通过；清源后的Go test仅为全包编译证据。
 
 本轮为Windows隔离真实应用和本机浏览器，受管回收使用历史发布夹具、下载回归为受控qB，不代表真实NAS/Linux挂载或活动BT重校验验收。原引擎checking/missing冻结保护保留，不向引擎发送停止/删除命令。容器需将对应`COLLECTION_ACCESS_MODE`或`DOWNLOAD_ACCESS_MODE`设为rw并具备宿主权限；默认仍ro。未提交、归档或部署。
+
+## 2026-12-10 本地上传默认启用与前端开关
+
+本地上传现在默认启用，管理员可从“能力设置 → 本地上传”保存开关，即时生效并重启保留。CLI/Docker/桌面共用应用设置接口，原宿主表单所有权保留；默认原生独立目录和Compose上传持久卷一并提供。关闭保留确认片与已有内容，启用后继续处理，schema12不变。完整范围见[本轮验收](../.trellis/tasks/12-10-upload-settings/acceptance.md)和[复盘](../.trellis/tasks/12-10-upload-settings/summary.md)。
+
+- 统一最终主服务SHA256 `60ee1b89b95d0ab44bcc8af102df7a01023425cd79df2b8f82a805b607fb7962`：原上传接口72项、新设置6场景68项、真实Edge44项、核心五媒体及快照56项通过；最终桌面构建原能力设置19项通过。前端集合SHA256 `84402257cdd087f389f0b5eda4d2cbf6650f5b0d6cad56ee4d1251889e4700e8`，证据均在任务`verification/`。
+- 覆盖默认根保护、严格JSON、权限/CAS/owner回执、在途片关闭503、保留与恢复、快速切换、损坏设置、重启优先级，以及真实保存后丢响应的原请求重试。四类原上传/阅读流程和四宽度双主题通过；代表截图已回读，页面异常0。独立复核修复长hash挡开关、旧ctx误写失败及禁用后撤销分片确认，两项确定性交错各20轮通过并清源。
+- Go vet/test/build、Vue严格类型/生产构建、脚本AST、Compose基础与宿主目录overlay解析、Trellis上下文及私密连接记录检查通过。临时测试源码、自有进程和隔离数据库/媒体/上传根/桌面私密夹具已回收，精简证据保留；清源后的Go test为编译证据。早期关闭409和浏览器定位失败记录保留，最终全套通过，不累计旧轮。
+
+以上为Windows回环HTTP、SQLite、实际Edge与受控桌面协议验收，未运行真实NAS/Linux/共享挂载、反代HTTPS、真实移动设备、多GiB吞吐或掉电窗口验收；CGO关闭环境未跑race detector。数据库快照不包含上传卷及开关JSON，完整备份须另存。未自动提交、归档或部署。

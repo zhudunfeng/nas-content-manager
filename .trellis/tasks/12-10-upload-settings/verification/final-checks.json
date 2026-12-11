@@ -1,0 +1,143 @@
+{
+  "passed": true,
+  "cli": {
+    "path": ".runtime/upload-settings.exe",
+    "bytes": 23399936,
+    "sha256": "60ee1b89b95d0ab44bcc8af102df7a01023425cd79df2b8f82a805b607fb7962"
+  },
+  "desktop": {
+    "path": ".runtime/upload-settings-desktop.exe",
+    "bytes": 25428992,
+    "sha256": "2f01ac34778590fc2dc73f51520daf7043ed021b088f5bf6f5fee4b3c45e5bc0"
+  },
+  "sources": [
+    {
+      "path": "internal/app/config.go",
+      "bytes": 7149,
+      "sha256": "e58ae9431e3357f7ab5a30960dc78d4c8331860671113cee66c9d6933cd35094"
+    },
+    {
+      "path": "internal/app/upload_config.go",
+      "bytes": 3295,
+      "sha256": "43087991bd66ad3c2beda0cb6d04663cb700904a2ae60dc26cb1c99992ae19aa"
+    },
+    {
+      "path": "internal/app/upload_settings.go",
+      "bytes": 9186,
+      "sha256": "ebd8b25b0c2033e68db1b79e94e89e3cbf2518fa16f5270e30f11869996b4242"
+    },
+    {
+      "path": "internal/app/upload_runtime.go",
+      "bytes": 14709,
+      "sha256": "98877222b20f54b65d8aee235248a8c1c0a4717311664a512caae6b5879dfa54"
+    },
+    {
+      "path": "internal/app/upload_store.go",
+      "bytes": 12257,
+      "sha256": "c9f6fe94fb942b8dbd2a47e9345030dd25738aef2347b8c35de56da4b1568ef8"
+    },
+    {
+      "path": "internal/app/upload_api.go",
+      "bytes": 24908,
+      "sha256": "56fdc5fe051e56958ec3c7013bce49f83e4ac078f6632b9f1933e571686e2fa8"
+    },
+    {
+      "path": "internal/app/upload_receive.go",
+      "bytes": 8706,
+      "sha256": "16829572b45e2454c969ce45cf161f5dd3fef6d1c08646103e2e507471b4a9a3"
+    },
+    {
+      "path": "internal/app/upload_process.go",
+      "bytes": 19497,
+      "sha256": "8cd21d82791bd4922b7b8fd3b6ef61ee11df3bb5c01ed3fd55039af11662e931"
+    },
+    {
+      "path": "web/src/App.vue",
+      "bytes": 70943,
+      "sha256": "f36ca8c5180f3a5c5a7acf89951103a3586592891d459a3466d3bb083f4b535b"
+    },
+    {
+      "path": "web/src/components/UploadSettingsCard.vue",
+      "bytes": 6940,
+      "sha256": "73a83d480eacacf9cde5b6d2d27d4a5b7dac2b0294aa1b2cd770f164d883b657"
+    },
+    {
+      "path": "web/src/components/CapabilitySettings.vue",
+      "bytes": 15932,
+      "sha256": "ce67b074e8e49db6b9deb8dee4ac3f9d89a935c051679cac84ac2ee54bae2baa"
+    },
+    {
+      "path": "web/src/components/LocalUploadCenter.vue",
+      "bytes": 23934,
+      "sha256": "8e46155bdc814a89f283c5444dcc121571cdfc4fb4f96eaa245fd4d8eedf66c6"
+    },
+    {
+      "path": "web/src/uploads.ts",
+      "bytes": 8357,
+      "sha256": "3cc19fc2ded7c2e464c7ccab5252594b2c72bcf45274b297e7b93e022f37bfb7"
+    },
+    {
+      "path": "scripts/verify_upload_settings.py",
+      "bytes": 29723,
+      "sha256": "6a66a6a2db68ec34d930d387b359a7460f96302f20617a9dea5c2dd17c14f9e9"
+    },
+    {
+      "path": "scripts/verify_uploads.py",
+      "bytes": 66967,
+      "sha256": "0ab052068d4b74e7bf6881579c9b6ee842cdc9e91fa8dd3c71e5ccaa5124325d"
+    },
+    {
+      "path": "scripts/verify_uploads_browser.py",
+      "bytes": 24201,
+      "sha256": "31014ed068ccdabd1ec9a46f7289c843b699190f408a32c1d1b9a1ac4918c1c1"
+    }
+  ],
+  "frontendSha256": "84402257cdd087f389f0b5eda4d2cbf6650f5b0d6cad56ee4d1251889e4700e8",
+  "temporaryUnitSources": [],
+  "pythonAST": "passed",
+  "privateConnectionCheck": {
+    "checkedFields": 2,
+    "worktreeMatches": [],
+    "stagedMatches": [],
+    "ignored": true,
+    "tracked": false,
+    "passed": true
+  },
+  "cleanup": {
+    "removed": [
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/程序目录 中文",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/原生配置 中文",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/data",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/data-uploads",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/downloads",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/frontend",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/media",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/qb-password",
+      ".runtime/verify/capabilities 中文-20261210-173950-3d0791/sources.json",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/程序目录 中文",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/原生配置 中文",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/data",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/data-uploads",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/downloads",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/frontend",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/media",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/qb-password",
+      ".runtime/verify/capabilities 中文-20261210-174806-111521/sources.json",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/data",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/data-uploads",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/media",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/web",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/credentials.json",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/music-cover.png",
+      ".runtime/verify/baseline-20261210T094806686772Z-276597/core/verified-backup.db"
+    ],
+    "retained": "精简JSON、中文日志与布局截图；未删除其他任务目录"
+  },
+  "limits": [
+    "本机Windows隔离证据；未部署、提交或归档",
+    "未进行race detector、真实NAS/Linux/代理或断电验收"
+  ],
+  "taskStatus": "review",
+  "sourceBuildMatchesIndependentReview": true,
+  "composeParsing": "passed: base and host-directory overlay"
+}

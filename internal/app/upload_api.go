@@ -19,6 +19,8 @@ import (
 // uploadRoutes 注册精确管理路由，成员默认拒绝。
 func (a *App) uploadRoutes(mux *http.ServeMux) {
 	m := a.uploads
+	mux.HandleFunc("GET /api/uploads/settings", a.auth(m.getSettings))
+	mux.HandleFunc("PUT /api/uploads/settings", a.auth(m.putSettings))
 	for pattern, handler := range map[string]http.HandlerFunc{
 		"GET /api/uploads/capabilities": m.capabilities, "POST /api/uploads/targets": m.prepareTarget,
 		"POST /api/uploads": m.create, "GET /api/uploads": m.list, "GET /api/uploads/{id}": m.detail,
@@ -54,21 +56,13 @@ func (m *uploadManager) targets(r *http.Request) ([]uploadTarget, error) {
 // capabilities 读取能力和限制，不产生目录或媒体库。
 func (m *uploadManager) capabilities(w http.ResponseWriter, r *http.Request) {
 	c := m.app.config.Uploads
-	reason := m.reason
-	if !c.Enabled {
-		reason = "本地上传未启用，请配置专属可写目录"
-	}
-	if c.Enabled {
-		if err := m.checkRoot(nil); err != nil {
-			reason = err.Error()
-		}
-	}
+	reason := m.availabilityReason()
 	targets, err := m.targets(r)
 	if err != nil {
 		fail(w, 500, "读取上传目标失败")
 		return
 	}
-	respondUpload(w, 200, map[string]any{"enabled": c.Enabled && reason == "", "reason": reason, "chunkBytes": c.ChunkBytes, "maxFileBytes": c.MaxFileBytes, "maxBatchBytes": c.MaxBatchBytes, "maxFiles": c.MaxFiles, "maxConcurrency": 2, "targets": targets, "supportedTypes": []string{"video", "comic", "novel", "image"}})
+	respondUpload(w, 200, map[string]any{"enabled": m.enabled.Load() && reason == "", "reason": reason, "chunkBytes": c.ChunkBytes, "maxFileBytes": c.MaxFileBytes, "maxBatchBytes": c.MaxBatchBytes, "maxFiles": c.MaxFiles, "maxConcurrency": 2, "targets": targets, "supportedTypes": []string{"video", "comic", "novel", "image"}})
 }
 
 // prepareTarget 按显式确认创建独占类型目录与媒体库，不接管未知同路径库。
@@ -80,6 +74,8 @@ func (m *uploadManager) prepareTarget(w http.ResponseWriter, r *http.Request) {
 	if !decodeUploadJSON(w, r, &in) {
 		return
 	}
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	if !validDownloadUUID(in.RequestID) || !uploadKind(in.ContentType) {
 		fail(w, 400, "上传目标参数无效")
 		return
@@ -153,6 +149,8 @@ func (m *uploadManager) create(w http.ResponseWriter, r *http.Request) {
 	if !decodeUploadJSON(w, r, &in) {
 		return
 	}
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	c := m.app.config.Uploads
 	if !validDownloadUUID(in.RequestID) || !uploadKind(in.ContentType) || in.FileCount < 1 || in.FileCount > c.MaxFiles || in.TotalBytes < int64(in.FileCount) || in.TotalBytes > c.MaxBatchBytes || len(in.Title) > 512 || strings.TrimSpace(in.Title) == "" {
 		fail(w, 400, "上传文件数量、总大小、名称或类型无效")
@@ -202,7 +200,7 @@ func (m *uploadManager) create(w http.ResponseWriter, r *http.Request) {
 	u := Upload{ID: id, ContentType: in.ContentType, Title: in.Title, TargetID: in.TargetID, LibraryID: library, State: "manifesting", ImportState: "pending", Revision: 1, FileCount: in.FileCount, TotalBytes: in.TotalBytes, ChunkBytes: c.ChunkBytes, CreatedAt: created, UpdatedAt: created, ItemIDs: []int64{}, owner: currentUser(r).ID, root: c.Root, rootIdentity: m.identity}
 	u.ExpiresAt = m.deadline(created)
 	if err = m.writable(r.Context(), u); err != nil {
-		fail(w, 409, err.Error())
+		fail(w, uploadConflictStatus(err), err.Error())
 		return
 	}
 	_, err = m.app.db.ExecContext(r.Context(), `INSERT INTO uploads(id,owner_id,request_id,intent,target_id,library_id,content_type,title,root,root_identity,state,file_count,total_bytes,chunk_bytes,expires_at,reserved_bytes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,'manifesting',?,?,?,?,?,?,?)`, id, u.owner, in.RequestID, intent, in.TargetID, library, in.ContentType, in.Title, c.Root, m.identity, in.FileCount, in.TotalBytes, c.ChunkBytes, u.ExpiresAt, 2*in.TotalBytes, created, created)
@@ -237,6 +235,8 @@ func (m *uploadManager) manifest(w http.ResponseWriter, r *http.Request) {
 	if !decodeUploadJSON(w, r, &in) {
 		return
 	}
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	u, ok := m.request(w, r)
 	if !ok {
 		return
@@ -286,7 +286,7 @@ func (m *uploadManager) manifest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = m.writable(r.Context(), u); err != nil {
-		fail(w, 409, err.Error())
+		fail(w, uploadConflictStatus(err), err.Error())
 		return
 	}
 	files := []UploadFile{}
@@ -353,6 +353,8 @@ func (m *uploadManager) seal(w http.ResponseWriter, r *http.Request) {
 	if !decodeUploadJSON(w, r, &in) {
 		return
 	}
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	u, ok := m.request(w, r)
 	if !ok {
 		return
@@ -373,7 +375,7 @@ func (m *uploadManager) seal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := m.writable(r.Context(), u); err != nil {
-		fail(w, 409, err.Error())
+		fail(w, uploadConflictStatus(err), err.Error())
 		return
 	}
 	files, err := m.allFiles(r.Context(), u.ID)
@@ -608,6 +610,8 @@ func (m *uploadManager) action(w http.ResponseWriter, r *http.Request) {
 	if !decodeUploadJSON(w, r, &in) {
 		return
 	}
+	m.commitGate.RLock()
+	defer m.commitGate.RUnlock()
 	if !validDownloadUUID(in.RequestID) {
 		fail(w, 400, "操作请求编号无效")
 		return
@@ -620,6 +624,10 @@ func (m *uploadManager) action(w http.ResponseWriter, r *http.Request) {
 	defer unlock()
 	u, _ = m.byID(r.Context(), u.ID)
 	action := r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:]
+	if action != "cancel" && !m.enabled.Load() {
+		fail(w, 503, errUploadDisabled.Error())
+		return
+	}
 	if action == "complete" && (u.State == "processing" || u.State == "publishing" || u.State == "published") || action == "cancel" && (u.State == "cancelled" || u.State == "expired" || u.State == "published") {
 		respondUpload(w, 200, map[string]any{"upload": u})
 		return
@@ -667,7 +675,7 @@ func (m *uploadManager) action(w http.ResponseWriter, r *http.Request) {
 	}
 	if action != "cancel" {
 		if err := m.writable(r.Context(), u); err != nil {
-			fail(w, 409, err.Error())
+			fail(w, uploadConflictStatus(err), err.Error())
 			return
 		}
 		if end, e := time.Parse(time.RFC3339Nano, u.ExpiresAt); e == nil && time.Now().After(end) && u.State != "published" {

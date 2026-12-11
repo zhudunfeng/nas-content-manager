@@ -25,7 +25,8 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 - `POST /previews`: `{sourceId,url,path,profile:'video'|'audio',mode:'register'|'copy'}`. Returned preview binds source revision and input snapshot with expiry. Paths are root-relative, never arbitrary command arguments.
 - `POST /tasks`: `{requestId,previewId,contentType,createLibrary,libraryId}`. Persist the same UUID across uncertain retries. Identical accepted input under the original UUID returns the original task; a duplicate fingerprint under a new UUID returns `409` with `{error,existingTaskId}` so the client can read the already persisted task. This field is emitted only for a real fingerprint conflict and is never an alias for the new request. Conflicting intent, expired previews and other `409` responses omit `existingTaskId`.
 - Candidate acquire carries current candidate revision and target authorization; original qB flow still owns actual transmission and selection.
-- Task actions `cancel|retry|retry_import` carry `revision`. `retry_import` reuses published data; BT control redirects to existing download workflow.
+- Task actions `cancel|retry|retry_import` carry `revision`. `retry` accepts an explicitly canceled non-BT task only after its prior executor is confirmed stopped; it preserves the same task/operation ID and frozen private plan. Reconcile the original worker operation and call its failed/canceled retry endpoint rather than creating a replacement operation. `retry_import` reuses published data; BT control redirects to existing download workflow.
+- `GET /tasks/{id}` may add a validated JMComic `albumId` only to the detail DTO, sourced from the task's isolated frozen request. Never return the private request or add this detail-only identity to the paginated task list.
 
 ### Application ↔ worker
 

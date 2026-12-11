@@ -349,7 +349,7 @@ class JMComicHarness(CollectionHarness):
         endpoint = '/api/collection/sources/' + source['id'] + '/jmcomic/search'
         client.check(Client(self.base).request(endpoint, 'POST', {'query': 'fixture', 'page': 1})[0] == 401, '漫画搜索复用现有管理员认证')
         client.check(client.request(endpoint, 'POST', {'query': 'fixture', 'page': 1}, {'Origin': 'https://foreign.invalid'})[0] == 403, '漫画搜索拒绝跨站请求')
-        client.check(self.worker_request('/v1/jmcomic/search', 'POST', {'query': 'fixture', 'page': 1}, False)[0] == 401, '执行端漫画搜索必须持有专用令牌')
+        client.check(self.worker_request('/v1/jmcomic/search', 'POST', authenticated=False)[0] == 401, '执行端漫画搜索必须持有专用令牌')
         caps = client.json('/api/collection/capabilities')
         capability = next(item for item in caps['capabilities'] if item['kind'] == 'jmcomic')
         client.check(caps['workerReady'] and capability['available'] and capability['version'] == '2.7.12', '真实worker探测固定版本样例工具并核验共享根')
@@ -378,6 +378,8 @@ class JMComicHarness(CollectionHarness):
         client.check(client.request('/api/collection/tasks', 'POST', body)[0] == 409, '过期来源修订的旧预览不能创建任务')
         source = self.set_source_enabled(source, True)
         task, accepted = self.create(source, '1001')
+        comic_detail = client.json('/api/collection/tasks/' + task['id'])['task']
+        client.check(comic_detail.get('albumId') == '1001', 'JMComic任务详情仅公开从冻结私密请求校验出的漫画编号')
         repeated = client.json('/api/collection/tasks', 'POST', accepted)['task']
         client.check(repeated['id'] == task['id'], '未知提交结果使用原请求编号定位同一持久任务')
         changed = dict(accepted, contentType='music')
@@ -454,6 +456,19 @@ class JMComicHarness(CollectionHarness):
         client.json('/api/collection/tasks/' + canceled['id'] + '/actions', 'POST', {'action': 'cancel', 'revision': canceled['revision']})
         canceled = self.wait_collection(canceled['id'], lambda item: item['state'] == 'canceled', timeout=25)
         client.check(not canceled['itemIds'] and not (self.worker_root / 'complete' / canceled['id']).exists(), '取消慢速获取不会发布暂存图片或产生可读入库项')
+        canceled_detail = client.json('/api/collection/tasks/' + canceled['id'])['task']
+        retry_status, _, retry_body = client.request('/api/collection/tasks/' + canceled['id'] + '/actions', 'POST', {'action': 'retry', 'revision': canceled_detail['revision']})
+        retry_payload = json.loads(retry_body)
+        client.check(retry_status == 202 and retry_payload['task']['state'] == 'retrying' and retry_payload['task'].get('albumId') == '1009', '已取消漫画任务可沿用原编号显式恢复')
+        deadline = time.monotonic() + 12
+        while self.download_count('1009') < 2 and time.monotonic() < deadline:
+            time.sleep(.1)
+        retried_operation = self.worker_request('/v1/operations/' + canceled['id'])[1]
+        client.check(self.download_count('1009') == 2 and retried_operation['state'] in ('queued', 'running'), '已取消任务恢复后执行端重新启动同一操作')
+        retrying_detail = self.wait_collection(canceled['id'], lambda item: item['state'] in ('acquiring', 'retrying'), timeout=10)
+        client.json('/api/collection/tasks/' + canceled['id'] + '/actions', 'POST', {'action': 'cancel', 'revision': retrying_detail['revision']})
+        canceled_again = self.wait_collection(canceled['id'], lambda item: item['state'] == 'canceled', timeout=25)
+        client.check(not canceled_again['itemIds'] and not (self.worker_root / 'complete' / canceled_again['id']).exists(), '恢复后再次取消仍不会发布暂存图片')
         # 原无AlbumID的本地任务仍走既有哈希与发布链路，避免新字段破坏历史协议。
         caps = client.json('/api/collection/capabilities')
         local_root = next(item['id'] for item in caps['roots'] if Path(item['path']).resolve() == (self.root / 'media').resolve())

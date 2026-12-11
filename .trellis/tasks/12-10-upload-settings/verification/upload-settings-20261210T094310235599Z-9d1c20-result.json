@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "selectedCase": "corrupt-settings",
+  "scenarios": [
+    {
+      "name": "corrupt-settings",
+      "passed": true,
+      "assertions": 3
+    }
+  ],
+  "assertions": 3,
+  "startedAt": "2026-12-10T09:43:10.297+00:00",
+  "finishedAt": "2026-12-10T09:43:11.092+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "438b52777924d5df3511b96329100ca8263c7bd4",
+    "dirty": true,
+    "changedEntries": 29
+  },
+  "artifact": {
+    "path": ".runtime/upload-settings-backend.exe",
+    "bytes": 23398400,
+    "sha256": "3ed62278c18fabbb30606cbbcb37a1b05ac55f229d83977ef3acf15c860a1609"
+  },
+  "verifier": {
+    "path": "scripts/verify_upload_settings.py",
+    "bytes": 29116,
+    "sha256": "1c47ca2a63088739e61e0d707787389666a7aefd047d60b45d2c7d3c6d346972"
+  },
+  "runRoot": ".runtime/verify/upload-settings-20261210T094310235599Z-9d1c20",
+  "cleanupFailed": false,
+  "payloadRetained": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+    "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+    "整理切换覆盖真实processing受理后快速开关，不强制调度每个内部发布窗口",
+    "浏览器交互、真实ENOSPC和挂载别名攻击由专门场景另验"
+  ]
+}

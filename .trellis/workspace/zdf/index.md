@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 28
-- **Last Active**: 2026-12-10
+- **Total Sessions**: 30
+- **Last Active**: 2026-12-11
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1057 | Active |
+| `journal-1.md` | ~1119 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,8 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 30 | 2026-12-11 | 后台任务恢复与 JMComic 详情重试 | - | `auto` |
+| 29 | 2026-12-10 | 本地上传默认启用与前端开关 | - | `auto` |
 | 28 | 2026-12-10 | 修复已发布下载采集媒体回收 | - | `auto` |
 | 27 | 2026-12-10 | Instabox部署17f6084：schema12与插件私网授权 | - | `auto` |
 | 26 | 2026-12-10 | 视频剧集基础全流程交付与本地验收 | - | `auto` |

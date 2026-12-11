@@ -110,6 +110,11 @@ func LoadConfigWithLookup(lookup func(string) string) (Config, error) {
 	if err != nil {
 		return c, err
 	}
+	if c.Uploads.Root == "" {
+		// 上传目录独立于数据树，保留现有媒体、备份与获取根隔离边界。
+		c.Uploads.Root = c.DataDir + "-uploads"
+		c.Uploads.AutomaticRoot = true
+	}
 	c.Engines, err = loadEngineConfigWithLookup(source.lookup)
 	if err != nil {
 		return c, err

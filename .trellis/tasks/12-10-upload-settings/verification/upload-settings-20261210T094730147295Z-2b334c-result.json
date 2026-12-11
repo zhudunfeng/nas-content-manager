@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "selectedCase": "all",
+  "scenarios": [
+    {
+      "name": "defaults",
+      "status": "passed",
+      "passed": true,
+      "assertions": 52
+    },
+    {
+      "name": "unknown-root",
+      "status": "passed",
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "name": "deployment-off",
+      "status": "passed",
+      "passed": true,
+      "assertions": 4
+    },
+    {
+      "name": "protected-media",
+      "status": "passed",
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "name": "protected-backup",
+      "status": "passed",
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "name": "corrupt-settings",
+      "status": "passed",
+      "passed": true,
+      "assertions": 3
+    }
+  ],
+  "assertions": 68,
+  "startedAt": "2026-12-10T09:47:30.266+00:00",
+  "finishedAt": "2026-12-10T09:47:47.393+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "438b52777924d5df3511b96329100ca8263c7bd4",
+    "dirty": true,
+    "changedEntries": 28
+  },
+  "artifact": {
+    "path": ".runtime/upload-settings.exe",
+    "bytes": 23399936,
+    "sha256": "60ee1b89b95d0ab44bcc8af102df7a01023425cd79df2b8f82a805b607fb7962"
+  },
+  "verifier": {
+    "path": "scripts/verify_upload_settings.py",
+    "bytes": 29723,
+    "sha256": "6a66a6a2db68ec34d930d387b359a7460f96302f20617a9dea5c2dd17c14f9e9"
+  },
+  "runRoot": ".runtime/verify/upload-settings-20261210T094730147295Z-2b334c",
+  "cleanupFailed": false,
+  "payloadRetained": false,
+  "failure": "",
+  "failureAssertion": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+    "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+    "整理切换覆盖真实processing受理后快速开关，不强制调度每个内部发布窗口",
+    "浏览器交互、真实ENOSPC和挂载别名攻击由专门场景另验"
+  ]
+}

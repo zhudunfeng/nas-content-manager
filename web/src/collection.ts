@@ -43,9 +43,11 @@ export function collectionExternalUrl(value: string): string {
 export function collectionCanCancel(task: CollectionTask): boolean {
   return !task.downloadId && ['queued', 'dispatching', 'acquiring', 'reconciliation_required'].includes(task.state)
 }
-/** 实际适配器已经失败时允许使用原有计划重试。 */
+/** 获取失败或已取消时允许沿用原计划显式恢复。 */
 export function collectionCanRetry(task: CollectionTask): boolean {
-  return !task.downloadId && ['failed', 'reconciliation_required'].includes(task.state)
+  const recoverableState: boolean = ['canceled', 'cancelled'].includes(task.state)
+  const retryableState: boolean = ['failed', 'reconciliation_required'].includes(task.state) || (task.kind !== 'bt' && recoverableState)
+  return !task.downloadId && retryableState
 }
 /** 只对获取已完成且扫描失败的任务开放独立入库重试。 */
 export function collectionCanRetryImport(task: CollectionTask): boolean {

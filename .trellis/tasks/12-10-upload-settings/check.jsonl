@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "Upload settings and existing publication safety"}
+{"file": ".trellis/spec/backend/capability-settings-contract.md", "reason": "Independent host and app settings"}

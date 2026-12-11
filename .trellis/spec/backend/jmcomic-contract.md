@@ -84,6 +84,15 @@ the empty value must not change hashes for historical operations.
   exact import coverage and read authentication. For comic image directories,
   image pages must survive collection type filtering; scanner aggregation then
   creates ordered chapter comics. Do not change global image classification.
+- Task detail may expose only the validated frozen `albumId`, copied from its
+  isolated private request; do not expose private request contents in task lists.
+  After a canceled task is confirmed stopped, explicit retry preserves the same
+  operation ID, preview binding, selected chapters, page budget and source
+  authorization. The worker's bounded failed/canceled retry gate remains final.
+- If the worker refuses the original retry, retain its safe diagnostic and let
+  task detail reopen the JMComic preview with the original source ID and album
+  ID. The user must inspect a fresh preview and explicitly submit a new task;
+  never switch sources silently, reuse an expired preview, or submit on open.
 - Each imported chapter comic uses the persisted collection task's `title`
   exactly as obtained from the accepted preview. Numeric chapter directories
   (`00001`, `00002`, etc.) remain storage identities, never display names. Do

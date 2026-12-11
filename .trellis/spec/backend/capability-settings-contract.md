@@ -8,6 +8,12 @@ controller implements it. Ordinary CLI and Docker service processes expose a
 truthful read-only deployment view. They cannot write another process's profile,
 modify compose/environment files, or operate arbitrary host commands.
 
+The same frontend page also renders app-owned local upload settings via the
+separate `/api/uploads/settings` API. That boolean is editable by administrators
+in every deployment mode and takes effect immediately; it is not a
+`CapabilityHost` field and does not widen the host configuration API. See the
+[upload contract](./upload-contract.md) for persistence and runtime gating.
+
 GET is a local snapshot. It performs no network check, dependency installation,
 secret materialization, or process restart. Plugin states use the existing
 desktop worker capability and initialization state; a completed installer never
