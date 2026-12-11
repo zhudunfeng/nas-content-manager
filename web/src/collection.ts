@@ -53,3 +53,9 @@ export function collectionCanRetry(task: CollectionTask): boolean {
 export function collectionCanRetryImport(task: CollectionTask): boolean {
   return !task.downloadId && task.state === 'importing' && task.importState === 'failed'
 }
+/** 只对服务端确认可删除且未关联外部下载或入库结果的终态任务显示入口。 */
+export function collectionCanDelete(task: CollectionTask): boolean {
+  return task.canDelete === true && ['failed', 'canceled'].includes(task.state) && task.kind !== 'bt'
+    && !task.candidateId && !task.downloadId && !task.jobId && task.itemIds.length === 0
+    && ['pending', 'failed'].includes(task.importState)
+}

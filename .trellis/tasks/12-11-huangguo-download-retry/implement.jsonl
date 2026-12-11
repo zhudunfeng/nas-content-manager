@@ -1,0 +1,9 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "API/store/task deletion lifecycle and worker retry protocol"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "Huangguo HLS resume and bounded full-download fallback"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "SQLite transaction and state consistency boundaries"}
+{"file": ".trellis/spec/backend/download-contract.md", "reason": "Disk budget and isolated staging safety"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Task detail API actions, accessible confirmation, refresh behavior"}
+{"file": ".trellis/spec/frontend/../backend/uav-access-contract.md", "reason": "Preserve fixed source authorization and frozen submission"}

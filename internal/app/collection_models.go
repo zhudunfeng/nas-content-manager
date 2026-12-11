@@ -153,6 +153,8 @@ type CollectionTask struct {
 	UpdatedAt       string                              `json:"updatedAt"`                 // 更新时间。
 	JMComicProgress *collectioncontract.JMComicProgress `json:"jmcomicProgress,omitempty"` // 执行端动态验证进度，不新增数据库列。
 	UAVProgress     *collectioncontract.UAVProgress     `json:"uavProgress,omitempty"`     // 执行端动态传输和处理快照，不替代最终产物字节数。
+	CanDelete       *bool                               `json:"canDelete,omitempty"`       // 仅任务详情提供的本地删除资格，执行端状态仍需删除时重新核对。
+	UAVSite         string                              `json:"uavSite,omitempty"`         // 仅视频任务详情展示的冻结固定站点代号，不包含地址或会话。
 }
 
 // collectionTaskRecord 附加后台恢复和不可变计划字段。
@@ -176,6 +178,7 @@ type collectionManager struct {
 	verifyAfter   int64           // 周期完整性检查的行号游标，避免旧成品占满检查窗口。
 	externalBusy  map[string]bool // 来源写操作占用，锁内变更且不跨网络持锁。
 	externalSlots chan struct{}   // 外部有界网络请求并发上限。
+	deleting      map[string]bool // 删除网络核对期间的任务占用，防止并发重试或取消改变原任务。
 }
 
 // collectionSelect 为内部任务提供稳定的读取顺序。

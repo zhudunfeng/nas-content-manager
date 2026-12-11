@@ -306,6 +306,20 @@ async function rePreviewComic(task: CollectionTask): Promise<void> {
 }
 /** 详情刷新后将较新版本同步到当前列表。 */
 function taskUpdated(task: CollectionTask): void { tasks.value = tasks.value.map((current: CollectionTask): CollectionTask => current.id === task.id && task.revision >= current.revision ? task : current) }
+/** 删除成功后立即移除旧快照并重新读取，最后一项删除时退回上一页。 */
+function taskDeleted(id: string): void {
+  controller?.abort()
+  controller = null
+  const listed: boolean = tasks.value.some((task: CollectionTask): boolean => task.id === id)
+  tasks.value = tasks.value.filter((task: CollectionTask): boolean => task.id !== id)
+  if (listed) taskTotal.value = Math.max(0, taskTotal.value - 1)
+  if (selectedTask.value?.id === id) selectedTask.value = null
+  feedback.value = '失败收集任务已删除，可重新预览并收集相同资源。'
+  if (listed && taskPage.value > 1 && tasks.value.length === 0) taskPage.value -= 1
+  restart(true)
+  // 原任务行会被移除，详情关闭后把键盘焦点放回当前稳定的收集分区。
+  void nextTick((): void => { if (!disposed) document.querySelector<HTMLButtonElement>('.collection-tabs button.active')?.focus() })
+}
 /** 媒体详情沿用应用生命周期，确保不嵌套原生对话框。 */
 async function openItem(item: Item): Promise<void> { selectedTask.value = null; await nextTick(); if (!disposed) emit('open-item', item) }
 /** 下载详情交给现有下载中心，并携带真实下载引用。 */
@@ -368,7 +382,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
   <CollectionJMComicDialog v-if="jmcomicDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="jmcomicSourceId" :initial-album-id="jmcomicAlbumId" @close="jmcomicDialog = false; jmcomicAlbumId = ''" @created="restart(true)" @open-task="taskCreated" />
   <CollectionUAVDialog v-if="uavDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="uavSourceId" @close="uavDialog = false" @created="restart(true)" @open-task="taskCreated" />
   <CollectionAcquireDialog v-if="acquiring" :candidate="acquiring" :libraries="libraries" @close="acquiring = null" @created="taskCreated" />
-  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @open-item="openItem" @open-download="openDownload" @re-preview="rePreviewComic" />
+  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @deleted="taskDeleted" @open-item="openItem" @open-download="openDownload" @re-preview="rePreviewComic" />
   <CollectionExternalPanel v-if="externalSource" :key="externalSource.id" :source="externalSource" @close="externalSource = null" @edit="editExternal" @import="importExternal" />
   <DialogShell v-if="backfillSource" title="确认历史回填" @close="backfillSource = null"><div class="collection-form"><p>回填“{{ backfillSource.name }}”的有界历史条目。历史资源将成为可审查候选，确认前不会按普通首次基线忽略。</p><label class="collection-check collection-consent"><input v-model="backfillConsent" type="checkbox" /><span>我需要审查该来源当前可回填的历史条目</span></label><p v-if="actionError" class="error-box" role="alert">{{ actionError }}</p><div class="dialog-actions"><button class="secondary-button" @click="backfillSource = null">取消</button><button class="primary-button" :disabled="!backfillConsent || !!busyId" @click="refreshSource(backfillSource, true)">{{ busyId ? '回填中…' : '确认历史回填' }}</button></div></div></DialogShell>
   <DialogShell v-if="rulePreview" title="订阅规则试运行" @close="rulePreview = null"><div class="collection-form"><p>“{{ rulePreview.name }}”匹配 {{ rulePreview.matched }} 条。此次试运行没有创建获取任务。</p><div v-for="candidate in rulePreview.candidates" :key="candidate.id" class="collection-preview-row"><strong>{{ candidate.title }}</strong><p class="field-hint">{{ collectionDecisionLabel(candidate.decision) }} · {{ candidate.reason }}</p></div><p v-if="!rulePreview.candidates.length" class="field-hint">当前保存的候选中没有匹配。可先收取来源或调整规则。</p><div class="dialog-actions"><button class="secondary-button" @click="rulePreview = null">关闭</button></div></div></DialogShell>

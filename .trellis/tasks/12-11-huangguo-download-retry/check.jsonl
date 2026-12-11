@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "Verify task deletion and idempotency contracts"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "Verify downloader resume safety and source parity"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Verify deletion UI state and accessibility"}

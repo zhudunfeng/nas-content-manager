@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// errNetworkPolicyDenied 用于区分网络授权拒绝与普通连接故障。
+var errNetworkPolicyDenied = errors.New("network policy denied")
+
 // publicProxy 对每次实际连接实施不可变DNS和IP策略，仅授权插件代理允许NAS私网。
 type publicProxy struct {
 	allowPrivate bool                        // 仅该代理认证身份允许RFC1918、ULA与环回服务。
@@ -223,10 +226,10 @@ func (p *publicProxy) dial(ctx context.Context, network string, address string) 
 func networkDial(ctx context.Context, network string, address string, allowPrivate bool) (net.Conn, error) {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil || network != "tcp" && network != "tcp4" && network != "tcp6" {
-		return nil, errors.New("destination rejected")
+		return nil, errNetworkPolicyDenied
 	}
 	if _, _, err = networkAddress(address, port, allowPrivate); err != nil {
-		return nil, err
+		return nil, errNetworkPolicyDenied
 	}
 	addresses, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
 	if err != nil || len(addresses) == 0 {
@@ -234,7 +237,7 @@ func networkDial(ctx context.Context, network string, address string, allowPriva
 	}
 	for _, ip := range addresses {
 		if !networkIPAllowed(ip, port, allowPrivate) {
-			return nil, errors.New("destination rejected")
+			return nil, errNetworkPolicyDenied
 		}
 	}
 	var lastErr error

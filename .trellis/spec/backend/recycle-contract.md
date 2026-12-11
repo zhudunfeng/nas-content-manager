@@ -24,7 +24,7 @@ Applies to physical content removal, recycle settings, schema9, scan/media gates
 - Reject symlinks/reparse points, mount points, nonlocal paths, changed parent/bin/payload identity, protected data/backup roots, managed roots/staging/unpublished or unlisted paths, and overlapping libraries/items. Published managed items must pass the normal physical publication gate on first move. Restore/purge use original publication ownership and persisted recycle identities without requiring the original source to exist or the engine to remain ready. Ordinary files require recorded identity/size/mtime. Flat comic directories contain1..10000 direct supported image files only, with no links/subdirectories/unknown files. Persist each page's name/identity/size/mtime in `manifest`; restore requires the full set, partial purge retry permits only missing original pages and rejects added/replaced/modified pages.
 - Persist managed removal facts in the same transaction as `moving`, and increment the owning task revision so stale background validation cannot revoke publication or replace the updated manifest. Collection files retain their original version with optional server-owned `removed:true`; downloads retain the frozen selection and append completed `media_remove` operations keyed by `media-remove:<task>:<manifestVersion>:<fileIndex>`. Gates and import/validation skip only these files. All removed is a valid empty media projection. Restore or failed-move reconciliation revokes the exact facts atomically with recycle-record removal; permanent purge retains them to prevent later same-name files resurfacing. No schema migration is required. Never turn an ordinary missing file into a removal fact.
 - Never recursively delete a recycled directory. Delete validated direct pages and then remove the empty directory. Retain failed records and log Chinese diagnostics. Unknown or disconnected storage is a failure, never an inferred successful purge. No background real-NAS acceptance is implied by local fixtures.
-- Base Compose and Instabox overlay use `MEDIA_ACCESS_MODE=ro` by default. Managed overlays use `COLLECTION_ACCESS_MODE=ro` and `DOWNLOAD_ACCESS_MODE=ro`. Explicit `rw` enables moves on the corresponding volume if host permissions allow. These OS prerequisites are separate from retention settings and do not widen staging publication. Desktop fixed templates remain readonly. Recycling does not issue engine delete/stop commands; active BT recheck/missing states retain existing task freeze protection.
+- Base Compose and Instabox overlay use `MEDIA_ACCESS_MODE=ro` by default. Managed overlays use `DOWNLOAD_ACCESS_MODE=ro`; explicit `rw` enables moves under the mounted download root if host permissions allow. Collection deployments always mount `/collection` read-only and mount `/collection/complete` separately with `COLLECTION_ACCESS_MODE=ro` by default; explicit `rw` enables recycling only under the published complete subtree. Staging, private state, engine roots and unrelated media roots remain read-only. These OS prerequisites are separate from retention settings and do not widen staging publication. Desktop fixed templates remain readonly. Recycling does not issue engine delete/stop commands; active BT recheck/missing states retain existing task freeze protection.
 - Current schema12 snapshot validation checks33 real core tables, exact nonhidden columns and STRICT status for both recycle tables, plus the valid singleton and exact album/upload structure. Historical DDL remains frozen; future-version refusal fixtures use13. Album membership survives recycling/restoration, is hidden while recycled and cascades only on permanent item removal. A database-only snapshot cannot restore moved or purged media.
 
 ## 4. Validation & Error Matrix
@@ -64,3 +64,46 @@ Wrong: save retention through an environment variable or silently recalculate ol
 Wrong: call a missing recycle token successful after storage disappears. Correct: verify parent/bin identities and the persisted operation state before considering a missing payload proof of completion.
 
 Wrong: merely remove the managed-root rejection or temporarily exempt active recycle entries from publication checks. Correct: record exact durable per-file removal, preserve sibling validation, revoke facts only on restoration, and retain facts after purge.
+
+## Scenario: Scoped collection write access for recycling
+
+### 1. Scope / Trigger
+
+- Trigger: a Compose deployment must recycle published collection media while keeping worker staging and private state unavailable for application writes.
+
+### 2. Signatures
+
+- `COLLECTION_ACCESS_MODE=ro|rw` controls only the `/collection/complete` mount in `compose.collection.yaml` and `deploy/compose.instabox.yaml`.
+- The parent `/collection` mount is always read-only; the writable submount uses the same volume/path so the recycle directory remains on the source media volume.
+
+### 3. Contracts
+
+- Default both the parent state mount and complete subtree to read-only.
+- When `COLLECTION_ACCESS_MODE=rw`, mount `/collection/complete` writable while preserving `/collection` read-only. Instabox uses host source `/data/home/software/nas/collection/data/complete` and target `/collection/complete`.
+- The application runtime account must have host permission to create and rename entries in each published media parent; a Docker RW flag alone does not grant host filesystem permission.
+- Published/unpublished path gates remain authoritative. The mount change does not authorize worker staging, private state or arbitrary engine data.
+
+### 4. Validation & Error Matrix
+
+| Condition | Result |
+| --- | --- |
+| `COLLECTION_ACCESS_MODE` omitted or `ro` | Both `/collection` and `/collection/complete` are read-only; move fails safely |
+| `COLLECTION_ACCESS_MODE=rw`, host ownership permits UID/GID | Parent stays read-only; complete subtree is writable and same-volume recycling can proceed |
+| RW submount but host ACL/ownership denies the runtime UID/GID | Probe/move fails; preserve source and report storage failure |
+| Caller selects staging or unpublished content | Publication/path gate rejects it regardless of mount mode |
+
+### 5. Good / Base / Bad Cases
+
+- Good: inspect actual mounts, confirm `/collection` is RO and `/collection/complete` is RW, then perform a create/remove probe as the application UID.
+- Base: omitted access mode leaves both mounts RO.
+- Bad: make the entire `/collection` root RW, or treat a rendered Compose setting as proof that host ACLs allow writes.
+
+### 6. Tests Required
+
+- Render both base and Instabox Compose configurations with the mode omitted and with `COLLECTION_ACCESS_MODE=rw`; assert exact targets and `read_only` values.
+- On an isolated or authorized target container, assert the parent mount rejects a write, the complete subtree permits a temporary create/delete probe, and every unrelated mount retains its mode.
+- Verify service health after recreation. Do not move real user media as a permission probe.
+
+### 7. Wrong vs Correct
+
+Wrong: set `COLLECTION_ACCESS_MODE=rw` on the entire `/collection` mount, granting the application write access to worker staging and private state. Correct: keep `/collection` read-only and overlay a controlled writable mount only at `/collection/complete`.

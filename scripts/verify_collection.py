@@ -213,8 +213,11 @@ class CollectionHarness(Harness):
         local_root = next(root['id'] for root in capability['roots'] if Path(root['path']).resolve() == (self.root / 'media').resolve())
         local = self.source('local', '本地只读音乐', rootId=local_root, path='music')
         registered = self.collect(local)
+        registered = self.verify_failed_collection_delete(local, registered)
         copy = self.source('local', '本地归档副本', rootId='fixture-local')
         copied = self.collect(copy, mode='copy')
+        copied_detail = client.json('/api/collection/tasks/' + copied['id'])['task']
+        client.check(copied_detail['canDelete'] is False and client.request('/api/collection/tasks/' + copied['id'], 'DELETE', {'revision': copied_detail['revision']})[0] == 409, '已发布复制任务不展示删除资格且服务端拒绝删除')
         if self.args.rclone:
             remote = self.source('remote', '真实rclone命名remote', rootId='fixture-remote')
             self.collect(remote, mode='copy')
@@ -246,6 +249,36 @@ class CollectionHarness(Harness):
         client.check(client.request(f'/api/items/{restored["itemIds"][0]}/file', 'HEAD')[0] == 200, '执行端离线后已有发布媒体仍可读取')
         print(f'收集集成验证通过：{client.passed}项；真实rclone={bool(self.args.rclone)}；真实网页={bool(self.args.web_url)}；BT为可控假引擎。', flush=True)
 
+    def verify_failed_collection_delete(self, source: dict[str, Any], old_task: dict[str, Any]) -> dict[str, Any]:
+        """用真实删除 API 验证终态记录清理、幂等释放和只读来源保护。"""
+        client = self.client
+        preview = client.json('/api/collection/previews', 'POST', {'sourceId': source['id'], 'url': '', 'path': '', 'profile': 'video', 'mode': 'register'})['preview']
+        body = {'requestId': str(uuid.uuid4()), 'previewId': preview['id'], 'contentType': 'music', 'createLibrary': False, 'libraryId': old_task['libraryId']}
+        status, _, duplicate_body = client.request('/api/collection/tasks', 'POST', body)
+        client.check(status == 409 and json.loads(duplicate_body).get('existingTaskId') == old_task['id'], '同一资源的独立请求在删除前仍被真实指纹拦截')
+        current = client.json('/api/collection/tasks/' + old_task['id'])['task']
+        with sqlite3.connect(self.root / 'data/library.db') as database:
+            old_fingerprint = database.execute('SELECT fingerprint FROM collection_tasks WHERE id=?', (old_task['id'],)).fetchone()[0]
+            changed = database.execute("UPDATE collection_tasks SET state='failed',import_state='pending',revision=revision+1,ready=0,job_id=0,item_ids='[]' WHERE id=? AND revision=? AND kind='register' AND ready=1 AND import_state='imported'", (old_task['id'], current['revision'])).rowcount
+            database.commit()
+        client.check(changed == 1, '隔离验证将已成功只读登记快照置为明确终态失败以覆盖删除入口')
+        detail = client.json('/api/collection/tasks/' + old_task['id'])['task']
+        client.check(detail['state'] == 'failed' and detail['canDelete'] is True, '失败且未发布的只读登记详情准确给出删除资格')
+        stale_status, _, _ = client.request('/api/collection/tasks/' + old_task['id'], 'DELETE', {'revision': detail['revision'] - 1})
+        client.check(stale_status == 409, '任务删除使用乐观修订号拒绝过期快照')
+        deleted_status, _, deleted_body = client.request('/api/collection/tasks/' + old_task['id'], 'DELETE', {'revision': detail['revision']})
+        client.check(deleted_status == 200 and json.loads(deleted_body) == {'ok': True}, '明确失败的只读登记任务通过受保护API删除')
+        client.check(client.request('/api/collection/tasks/' + old_task['id'])[0] == 404 and client.json('/api/collection/tasks/' + old_task['id'] + '/events')['events'] == [], '删除原子清除任务和事件且详情不再可读')
+        with sqlite3.connect(self.root / 'data/library.db') as database:
+            remaining = database.execute('SELECT count(*) FROM collection_tasks WHERE request_id=? OR fingerprint=?', (old_task['requestId'], old_fingerprint)).fetchone()[0]
+            source_media = database.execute('SELECT count(*) FROM items WHERE id IN (SELECT value FROM json_each(?))', (json.dumps(old_task['itemIds']),)).fetchone()[0]
+        client.check(remaining == 0 and source_media == len(old_task['itemIds']) and (self.input_root / '收集样本.wav').is_file(), '删除释放唯一请求号与指纹但保留已索引原文件和只读来源')
+        recreated = client.json('/api/collection/tasks', 'POST', body)['task']
+        client.check(recreated['id'] != old_task['id'], '释放资源指纹后相同资源可用新请求编号重新创建')
+        recreated = self.wait_collection(recreated['id'], lambda item: item['importState'] in ('imported', 'failed'))
+        client.check(recreated['importState'] == 'imported' and bool(recreated['itemIds']), '删除后的同一只读来源可以重新完成实际扫描入库')
+        return recreated
+
     def rss(self) -> None:
         """验证首次基线、条件拉取、增量去重、人工BT选择与真实入库。"""
         client = self.client
@@ -272,6 +305,9 @@ class CollectionHarness(Harness):
         self.engine.complete(new.hash)
         imported = self.wait_collection(task['id'], lambda item: item['importState'] == 'imported')
         client.check(bool(imported['itemIds']) and imported['downloadId'] == download['id'], 'RSS候选经原BT人工选文件与发布门禁后关联实际入库媒体')
+        bt_detail = client.json('/api/collection/tasks/' + imported['id'])['task']
+        bt_delete, _, _ = client.request('/api/collection/tasks/' + imported['id'], 'DELETE', {'revision': bt_detail['revision']})
+        client.check(bt_detail['canDelete'] is False and bt_delete == 409, '已提交给BT的RSS候选任务不允许从收集中心删除')
         additions = sum(endpoint == 'torrents/add' for endpoint, _ in self.engine.commands)
         client.json(refresh, 'POST', {'backfill': False})
         client.check(sum(endpoint == 'torrents/add' for endpoint, _ in self.engine.commands) == additions, '重复RSS拉取不会再次向下载引擎添加资源')

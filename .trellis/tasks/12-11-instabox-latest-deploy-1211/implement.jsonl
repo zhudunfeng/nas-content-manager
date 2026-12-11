@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "复用运行层和 Linux 服务容器发布边界"}
+{"file": ".trellis/spec/backend/backup-contract.md", "reason": "生产切换前一致性备份与回滚约束"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "上传默认状态与独立可写卷映射"}
+{"file": ".trellis/spec/backend/plugin-private-network-contract.md", "reason": "部署后核对插件来源授权和网络策略"}

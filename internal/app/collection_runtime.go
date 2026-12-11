@@ -174,9 +174,10 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 		_ = a.collectionSetState(ctx, &t, "acquiring", "pending", "执行端正在获取资源；源文件保持不变")
 	case "failed":
 		message := "获取失败，请检查来源、工具、空间和网络后重试"
-		if t.Kind == "jmcomic" {
+		if t.Kind == "jmcomic" || t.Kind == "uav" {
+			// 保留执行端已脱敏的漫画或视频具体失败原因，避免空间等问题退化成通用提示。
 			message = collectionWorkerMessageDiagnostic(op.Message, message)
-			a.logger.Warn("漫画任务获取失败", "task", t.ID, "operation", op.ID, "reason", message)
+			a.logger.Warn("资源收集任务获取失败", "kind", t.Kind, "task", t.ID, "operation", op.ID, "reason", message)
 		}
 		_ = a.collectionSetState(ctx, &t, "failed", "pending", message)
 	case "canceled":
@@ -261,6 +262,10 @@ func (a *App) collectionTaskAction(w http.ResponseWriter, r *http.Request) {
 	}
 	if t.Revision != input.Revision {
 		fail(w, 409, "任务版本已更新，请刷新后操作")
+		return
+	}
+	if a.collections.deleting[t.ID] {
+		fail(w, 409, "此任务正在核对并删除，请等待结果后重新读取")
 		return
 	}
 	if t.Kind == "bt" && !(input.Action == "retry" && t.DownloadID == "") {

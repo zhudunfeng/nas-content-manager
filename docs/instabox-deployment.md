@@ -61,6 +61,8 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 ## 维护
 
+2026-12-11已将当前提交 `baf0ba6` 的主应用、引擎助手和采集执行端部署为 `instabox-20261211-baf0ba6`。本次先在 schema12 数据库副本中完成隔离预检，再短暂停止三个自有服务并切换；主应用健康、41 个公网静态资源摘要、两个账号、私密配置摘要和四个独立组件容器保持通过。主应用新增专属上传绑定 `/data/home/software/nas/uploads:/uploads:rw`，普通媒体及采集根的既有权限未改变。切换前将旧三个镜像导出到 `.runtime/deploy/latest-20261211-baf0ba6/rollback-images-17f6084.tar`，归档 SHA-256 为 `882c3113594e9d57a9edd042ea2c095e6fe7c2c4cfbe426e4a3e210455b63437`。部署后按授权运行 `scripts/prune-instabox-images.sh --apply`，删除16个未被容器或 Compose 使用的旧镜像；三个自有仓库各保留一个新版本，qBittorrent、Jackett、MoviePilot 和 nginx 未受影响。Docker 构建缓存未清理。完整脱敏证据和限制见 `.trellis/tasks/12-11-instabox-latest-deploy-1211/summary.md` 及远端 `.runtime/deploy/latest-20261211-baf0ba6/`。
+
 2026-12-10 15:42（北京时间）已将最新提交 `17f6084` 部署到主应用、引擎助手和采集执行端，统一标签为 `instabox-20261210-17f6084`。包含 UAV/JMComic 来源私网授权、漫画默认 1500 页预算、浏览器分片下载、本地上传代码和剧集下载/入库/播放基础流程。434 份源码冻结构建，复用经过三份 Dockerfile 和四份依赖锁核对的原运行层；三个 Linux 程序和前端全部重新编译，当前静态目录精确替换为 40 个新文件。生产副本先验 schema10→12，切换前备份后上线；两个账号、五个会话、73 条媒体、5 个下载、49 个采集任务和 80 份私有配置保留，四个独立组件/代理容器身份保持。公网全部资源、32 项来源边界、两种尺寸 Edge 登录页、插件能力及 Docker 私网策略 6 组检查通过。完整证据与回退范围见[本次部署记录](../.trellis/tasks/12-10-instabox-latest-deploy-1210-r2/summary.md)。
 
 UAV/JMComic 按“资源收集 → 来源 → 编辑 → 允许此插件访问 NAS 私网”单独授权，已有来源的选择保持；实际 NAS 地址仍需容器网络可达，环回地址代表执行端容器。本地上传保持默认关闭，启用时依照 [上传说明](uploads.md) 单独配置专属可写卷，不会把原 `/media` 改为可写。回退材料在 `.runtime/deploy/latest-20261210-17f6084/`；由于数据库已升级到 schema12，旧程序回退必须使用切换前快照并核对上线后业务写入，本次未执行回退。真实生产下载、长片播放和指定 NAS 媒体端点未计为本轮验收。
@@ -109,7 +111,7 @@ Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用�
 
 ## 媒体与备份
 
-将自己的媒体放入宿主 `media` 目录，在网页添加媒体库时选择 `/media` 或其子目录。普通媒体默认只读；需使用回收站移动和恢复时，在部署 `.env` 设置 `MEDIA_ACCESS_MODE=rw` 并重建主应用容器，同时确认宿主目录可写。回收站保留天数直接在管理员网页“设置 → 回收站设置”配置，默认 30 天，无需修改环境变量或重启。下载和采集完成区继续受发布及入库门禁控制。未提供的外部目录不会自动挂载。
+将自己的媒体放入宿主 `media` 目录，在网页添加媒体库时选择 `/media` 或其子目录。各媒体根默认只读；回收站要在对应根目录创建同卷回收目录，因此须按媒体库实际位置设置访问模式并重建主应用容器：`/media` 使用 `MEDIA_ACCESS_MODE=rw`，`/downloads/complete` 使用 `DOWNLOAD_ACCESS_MODE=rw`，`/collection/complete` 使用 `COLLECTION_ACCESS_MODE=rw`。采集部署会将 `/collection` 状态根保持只读，只对 `/collection/complete` 子目录应用该开关，暂存和私密状态不开放写入。操作前还须确认宿主目录允许应用 UID/GID 写入；Instabox 主应用使用 UID/GID `1000:1000`。`/collection-media` 等没有对应写开关的资源根继续只读。回收站保留天数直接在管理员网页“设置 → 回收站设置”配置，默认 30 天，无需修改环境变量或重启。下载和采集完成区仍受发布及入库门禁控制。未提供的外部目录不会自动挂载。
 
 网页数据库备份不包含媒体、载荷、引擎配置及采集令牌。升级前保存镜像身份和一致性数据库快照；整栈备份须在所有写入方停止后保存上述持久目录。回滚需要对应版本的镜像与数据，不能假设旧程序能读取未来 schema。
 

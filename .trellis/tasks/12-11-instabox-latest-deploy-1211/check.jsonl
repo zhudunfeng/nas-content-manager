@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "核验采集任务和持久状态保留"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "核验最新 JMComic 流程的部署边界"}
+{"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "上传前检查私有连接值不进入发布包与记录"}

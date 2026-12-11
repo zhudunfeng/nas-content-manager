@@ -155,3 +155,13 @@ Alternatively, a reviewed incremental Dockerfile may remove only `/app/web/dist`
 ### 7. Wrong vs Correct
 
 Wrong: `/data` has14GiB free, so unpacking a new runtime on the16GiB system filesystem must succeed. Correct: measure both filesystems, retain rollback materials, and truthfully document verified runtime reuse or individually archived unused image removal. No global prune is authorized by an upgrade alone.
+
+## Instabox deployment addendum
+
+For Instabox upload releases, bind the dedicated host directory `/data/home/software/nas/uploads` to the main service's `/uploads` as one writable bind mount owned by UID/GID 1000:1000. In the JSON returned by `docker compose config --format json`, Compose may omit `read_only` when the mount is writable by default; normalize an absent value to false, while an explicit true remains a rejection. Before pruning superseded production image references, export the immediately previous owned images to a private archive on `/data` and verify its manifest and digest. Restore that archive with `docker load` before invoking the matching source rollback procedure; keep the pre-switch database snapshot and post-switch database separate.
+
+Compose preflight must assert exactly one `/uploads` bind mount with source `/data/home/software/nas/uploads`. A cleanup acceptance records preview/apply target counts, proves running containers and Compose images were protected, and confirms the rollback archive remains readable. This does not authorize unrelated cache, volume or container cleanup.
+
+Good: a Compose-normalized writable upload bind with omitted `read_only` passes and records `readOnly=false`; an explicit `read_only=true` fails. Bad: infer read-only from an omitted JSON field or remove the only rollback copy before cleanup.
+
+Wrong: require `read_only` to be present in Compose's rendered mount JSON, or delete the previous image tags before preserving them. Correct: interpret only an omitted `read_only` as Compose's writable default, reject explicit read-only mounts, export old owned images to the data disk before an authorized cleanup, and document `docker load` as the first rollback step.

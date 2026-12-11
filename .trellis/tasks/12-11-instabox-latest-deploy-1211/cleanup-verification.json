@@ -1,0 +1,33 @@
+{
+  "preview": {
+    "mode": "preview",
+    "deletionCandidates": 16,
+    "protected": [
+      "nas-content-manager:instabox-20261211-baf0ba6",
+      "nas-engine-helper:instabox-20261211-baf0ba6",
+      "nas-collection-worker:instabox-20261211-baf0ba6",
+      "jxxghp/moviepilot-v3:3.2.8",
+      "ghcr.io/linuxserver/jackett:v0.24.3065-ls36",
+      "qbittorrentofficial/qbittorrent-nox:5.2.4-1",
+      "nginx:stable-alpine"
+    ]
+  },
+  "apply": {
+    "completed": true,
+    "processedTargets": 16,
+    "containersChanged": false,
+    "volumesChanged": false,
+    "buildCacheChanged": false
+  },
+  "remainingOwnedTags": {
+    "nas-content-manager": ["instabox-20261211-baf0ba6"],
+    "nas-engine-helper": ["instabox-20261211-baf0ba6"],
+    "nas-collection-worker": ["instabox-20261211-baf0ba6"]
+  },
+  "rollbackArchive": {
+    "path": "ssh instabox:/data/home/software/nas/.runtime/deploy/latest-20261211-baf0ba6/rollback-images-17f6084.tar",
+    "sha256": "882c3113594e9d57a9edd042ea2c095e6fe7c2c4cfbe426e4a3e210455b63437",
+    "readableAfterCleanup": true
+  },
+  "source": "ssh instabox:/data/home/software/nas/.runtime/deploy/latest-20261211-baf0ba6/"
+}

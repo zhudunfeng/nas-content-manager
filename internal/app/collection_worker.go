@@ -58,6 +58,10 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 			return 404, collectionProblem(404, "执行端未找到该操作")
 		}
 		if response.StatusCode == 409 {
+			if method == http.MethodDelete && strings.HasPrefix(endpoint, "/v1/operations/") {
+				message := collectionWorkerDiagnostic(data, "执行端尚未确认任务停止或清理范围，删除未完成，请重新读取原任务")
+				return 409, collectionProblem(409, message)
+			}
 			return 409, collectionProblem(409, "执行端计划冲突或预览已过期，请重新预览")
 		}
 		if response.StatusCode == 422 {

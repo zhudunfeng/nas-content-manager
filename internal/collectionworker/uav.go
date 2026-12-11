@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	contract "nas-content-manager/internal/collectioncontract"
@@ -51,14 +52,15 @@ type uavInput struct {
 
 // uavMedia 只在私有进程之间流转播放信息，不返回浏览器或日志。
 type uavMedia struct {
-	Site        string            `json:"site"`                  // 固定站点。
-	VideoID     string            `json:"videoId"`               // 规范视频编号。
-	Title       string            `json:"title"`                 // 纯文本标题。
-	MediaURL    string            `json:"mediaUrl"`              // 临时HTTP(S)媒体地址。
-	Headers     map[string]string `json:"headers"`               // 仅允许Referer和Origin。
-	Manifest    string            `json:"manifest,omitempty"`    // 已验证有限HLS媒体清单，直链为空。
-	CDN         *uavCDN           `json:"cdn,omitempty"`         // 仅黄果使用的短期CDN作用域，不写持久状态。
-	SourceIndex int               `json:"sourceIndex,omitempty"` // SupJav私有线路槽位，0–5为固定HLS，6为ST直链。
+	Site         string            `json:"site"`                  // 固定站点。
+	VideoID      string            `json:"videoId"`               // 规范视频编号。
+	Title        string            `json:"title"`                 // 纯文本标题。
+	MediaURL     string            `json:"mediaUrl"`              // 临时HTTP(S)媒体地址。
+	Headers      map[string]string `json:"headers"`               // 仅允许Referer和Origin。
+	Manifest     string            `json:"manifest,omitempty"`    // 已验证有限HLS媒体清单，直链为空。
+	CDN          *uavCDN           `json:"cdn,omitempty"`         // 仅黄果使用的短期CDN作用域，不写持久状态。
+	SourceIndex  int               `json:"sourceIndex,omitempty"` // SupJav私有线路槽位，0–5为固定HLS，6为ST直链。
+	policyDenied *atomic.Bool      // 本次播放清单资源是否触发固定网络策略拒绝。
 }
 
 // uavCDN 保存只允许发往原始媒体源指定资源类型的短期访问头。
@@ -401,7 +403,7 @@ func (s *Service) previewUAV(ctx context.Context, input contract.PreviewRequest)
 }
 
 // fetchUAV 原生获取后离线封装和全程解码，任何失败均不发布。
-func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest, target string, identity string) error {
+func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest, target string, identity string, resumeHash string, attempts int) error {
 	attempt := 0
 	for offset := 0; offset <= 6; {
 		if ctx.Err() != nil {
@@ -417,9 +419,57 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if uavIdentity(media) != identity {
 			return errors.New("视频身份已改变，请重新预览")
 		}
-		err = s.fetchUAVMedia(ctx, input, target, media, attempt)
+		resume := false
+		if input.UAVSite == "huangguo" && media.Manifest != "" {
+			// 持久化原始有限清单摘要；签名地址变化时清理旧片段，禁止跨播放版本拼接。
+			currentHash := digestJSON(media.Manifest)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if attempts > 1 && attempt == 1 && resumeHash != "" && resumeHash == currentHash {
+				var stateErr error
+				resume, stateErr = uavResumeState(target)
+				if stateErr != nil {
+					return stateErr
+				}
+			}
+			if !resume {
+				entries, readErr := os.ReadDir(target)
+				if readErr != nil {
+					return errUAVStorage
+				}
+				if len(entries) > 0 {
+					if cleanErr := cleanUAVCandidate(target); cleanErr != nil {
+						return cleanErr
+					}
+				}
+				if err := s.updateUAVResumeHash(input.ID, currentHash); err != nil {
+					return err
+				}
+				s.logger.Info("黄果续传清单已绑定原任务", "operation", input.ID, "resume", false)
+			} else {
+				s.logger.Info("黄果原任务清单与安全分片账本匹配", "operation", input.ID, "resume", true)
+			}
+		}
+		err = s.fetchUAVMedia(ctx, input, target, media, attempt, resume)
 		if err == nil {
 			return nil
+		}
+		if input.UAVSite == "huangguo" && resume && errors.Is(err, errUAVCandidate) && !errors.Is(err, errUAVNetworkPolicy) && ctx.Err() == nil {
+			// 只有普通传输或离线校验失败可回退一次；先清理本任务固定下载文件，再从首片完整重下。
+			if budgetErr := s.checkWriteBudget(target, input.MaxBytes, input.MaxFiles); budgetErr != nil {
+				return budgetErr
+			}
+			if cleanErr := cleanUAVCandidate(target); cleanErr != nil {
+				return cleanErr
+			}
+			if reserveErr := s.reserveSpace(0); reserveErr != nil {
+				return reserveErr
+			}
+			s.logger.Warn("黄果分片续传未完成校验，安全清理后完整重下一次", "operation", input.ID, "reason", safeExecutionError(err))
+			if err = s.fetchUAVMedia(ctx, input, target, media, attempt+1, false); err == nil {
+				return nil
+			}
 		}
 		manualRoute := input.UAVOptions != nil && input.UAVOptions.Route != "" && input.UAVOptions.Route != "auto"
 		if input.UAVSite != "supjav" || manualRoute || media.SourceIndex >= 6 || ctx.Err() != nil || !errors.Is(err, errUAVCandidate) {
@@ -443,7 +493,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 }
 
 // fetchUAVMedia 仅下载和验证一个已解析线路，每次失败均保留受控错误分类。
-func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationRequest, target string, media uavMedia, attempt int) error {
+func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationRequest, target string, media uavMedia, attempt int, resume bool) error {
 	var err error
 	expectedSeconds, durationErr := uavHLSSeconds(media.Manifest)
 	if durationErr != nil {
@@ -475,7 +525,10 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	args := s.webArguments()
 	args = args[:len(args)-2]
 	// 禁用下载器发现FFmpeg，任何原生HLS不支持特性都不能回退为联网进程。
-	args = append(args, "--load-info-json", "-", "--output", "media.download", "--fixup", "never", "--ffmpeg-location", filepath.Join(target, ".no-network-ffmpeg"), "--no-overwrites", "--no-continue", "--concurrent-fragments", "1", "--max-filesize", fmt.Sprint(input.MaxBytes/2), "--no-write-info-json", "--no-write-thumbnail", "--no-write-subs")
+	args = append(args, "--load-info-json", "-", "--output", "media.download", "--fixup", "never", "--ffmpeg-location", filepath.Join(target, ".no-network-ffmpeg"), "--no-overwrites", "--concurrent-fragments", "1", "--max-filesize", fmt.Sprint(input.MaxBytes/2), "--no-write-info-json", "--no-write-thumbnail", "--no-write-subs")
+	if !resume {
+		args = append(args, "--no-continue")
+	}
 	args = append(args, "--progress", "--newline", "--progress-delta", "1", "--progress-template", uavProgressTemplate)
 	s.uavProgressStage(input.ID, attempt, "downloading", 0)
 	progressOutput := &uavProgressOutput{ordinary: &limitedOutput{limit: 64 << 10}, maxBytes: input.MaxBytes / 2, consume: func(progress contract.UAVProgress) {
@@ -487,6 +540,9 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 		err = finishErr
 	}
 	if err != nil {
+		if media.policyDenied != nil && media.policyDenied.Load() {
+			return errUAVNetworkPolicy
+		}
 		if ctx.Err() != nil || errors.Is(err, errUAVStorage) || errors.Is(err, errUAVProcess) {
 			return err
 		}

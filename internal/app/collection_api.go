@@ -39,6 +39,7 @@ func (a *App) collectionRoutes(mux *http.ServeMux) {
 	register("POST /api/collection/tasks", a.collectionCreateTask)
 	register("GET /api/collection/tasks", a.collectionListTasks)
 	register("GET /api/collection/tasks/{id}", a.collectionGetTask)
+	register("DELETE /api/collection/tasks/{id}", a.collectionDeleteTask)
 	register("GET /api/collection/tasks/{id}/events", a.collectionTaskEvents)
 	register("POST /api/collection/tasks/{id}/actions", a.collectionTaskAction)
 	a.collectionExternalRoutes(register)
@@ -718,8 +719,11 @@ func (a *App) collectionGetTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.collectionAttachJMComicIdentity(&t)
+	a.collectionAttachUAVSite(&t)
 	a.collectionAttachJMComicProgress(r.Context(), &t)
 	a.collectionAttachUAVProgress(r.Context(), &t)
+	canDelete := a.collectionTaskDeletable(r.Context(), t) == nil
+	t.CanDelete = &canDelete
 	respond(w, 200, map[string]any{"task": t.CollectionTask})
 }
 

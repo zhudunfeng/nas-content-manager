@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,6 +21,9 @@ var errUAVStorage = errors.New("视频本地存储写入失败，已停止获取
 
 // errUAVProcess 标记自有工具未完整退出，不允许启动下一线路进程。
 var errUAVProcess = errors.New("执行进程未能完整退出")
+
+// errUAVNetworkPolicy 标记代理拒绝的目标，续传失败时不得用清理重下掩盖授权策略。
+var errUAVNetworkPolicy = errors.New("视频目标未通过网络访问策略")
 
 // supjavPNGSignature 只允许已知PNG包装，不把任意损坏当作可修复前缀。
 var supjavPNGSignature = []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'}
@@ -135,6 +139,80 @@ func normalizeSupJavTS(ctx context.Context, name string) (removed int64, resultE
 	return removed, nil
 }
 
+// uavCandidateName 仅允许固定视频下载器会写入的四类当前任务文件。
+func uavCandidateName(name string) bool {
+	if name == "media.download" || name == "media.download.part" || name == "media.download.ytdl" || name == "media.mp4" {
+		return true
+	}
+	if !strings.HasPrefix(name, "media.download.part-Frag") {
+		return false
+	}
+	tail := strings.TrimPrefix(name, "media.download.part-Frag")
+	tail = strings.TrimSuffix(tail, ".part")
+	if len(tail) == 0 || len(tail) > 10 {
+		return false
+	}
+	for _, char := range tail {
+		if char < '0' || char > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// uavResumeState 校验任务隔离目录，并判断是否存在yt-dlp的HLS续传账本。
+func uavResumeState(directory string) (bool, error) {
+	entries, err := os.ReadDir(directory)
+	if err != nil {
+		return false, errUAVStorage
+	}
+	ledger, partial, completed := false, false, false
+	for _, entry := range entries {
+		name := entry.Name()
+		info, infoErr := entry.Info()
+		if !uavCandidateName(name) || infoErr != nil || !info.Mode().IsRegular() {
+			return false, errors.New("黄果暂存含非预期文件")
+		}
+		if name == "media.download" || name == "media.mp4" {
+			completed = true
+		}
+		if name == "media.download.ytdl" {
+			if info.Size() < 1 || info.Size() > 64<<10 {
+				return false, nil
+			}
+			file, openErr := os.Open(filepath.Join(directory, name))
+			if openErr != nil {
+				return false, errUAVStorage
+			}
+			openedInfo, statErr := file.Stat()
+			if statErr != nil || !openedInfo.Mode().IsRegular() || !os.SameFile(info, openedInfo) || openedInfo.Size() > 64<<10 {
+				file.Close()
+				return false, nil
+			}
+			data, readErr := io.ReadAll(io.LimitReader(file, (64<<10)+1))
+			closeErr := file.Close()
+			if readErr != nil || closeErr != nil || len(data) > 64<<10 {
+				return false, errUAVStorage
+			}
+			var state struct {
+				Downloader struct {
+					CurrentFragment struct {
+						Index int `json:"index"` // 已持久化完成的HLS分片索引。
+					} `json:"current_fragment"` // yt-dlp当前原生分片状态。
+				} `json:"downloader"` // 固定下载器的续传账本。
+			}
+			if json.Unmarshal(data, &state) != nil || state.Downloader.CurrentFragment.Index < 1 || state.Downloader.CurrentFragment.Index > 20000 {
+				return false, nil
+			}
+			ledger = true
+		}
+		if name == "media.download.part" && info.Size() > 0 {
+			partial = true
+		}
+	}
+	return ledger && partial && !completed, nil
+}
+
 // cleanUAVCandidate 仅清理固定下载器留下的本次普通文件，意外目录或链接必须保留并失败。
 func cleanUAVCandidate(directory string) error {
 	entries, err := os.ReadDir(directory)
@@ -142,18 +220,8 @@ func cleanUAVCandidate(directory string) error {
 		return errUAVStorage
 	}
 	for _, entry := range entries {
-		name := entry.Name()
-		known := name == "media.download" || name == "media.download.part" || name == "media.download.ytdl" || name == "media.mp4"
-		if !known && strings.HasPrefix(name, "media.download.part-Frag") {
-			tail := strings.TrimPrefix(name, "media.download.part-Frag")
-			tail = strings.TrimSuffix(tail, ".part")
-			known = len(tail) > 0 && len(tail) <= 10
-			for _, char := range tail {
-				known = known && char >= '0' && char <= '9'
-			}
-		}
 		info, infoErr := entry.Info()
-		if !known || infoErr != nil || !info.Mode().IsRegular() {
+		if !uavCandidateName(entry.Name()) || infoErr != nil || !info.Mode().IsRegular() {
 			return errors.New("视频线路失败后暂存含非预期产物，已停止获取")
 		}
 	}

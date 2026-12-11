@@ -465,10 +465,21 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 	}
 	target := filepath.Join(s.config.DataDir, "staging", input.ID)
 	if err := os.Mkdir(target, 0700); err != nil {
-		// 只有原漫画意图的显式重试能够保留暂存，实际页面仍由固定桥接逐页验真。
-		info, statErr := os.Lstat(target)
-		canonical, pathErr := filepath.EvalSymlinks(target)
-		if input.Kind != "jmcomic" || saved.Attempts < 2 || statErr != nil || pathErr != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !sameNativePath(target, canonical) {
+		// 黄果仅在显式重试且原清单摘要与有效分片账本都存在时复用同一暂存。
+		if input.Kind == "uav" && input.UAVSite == "huangguo" && saved.Attempts > 1 && saved.UAVResumeHash != "" {
+			absolute, pathErr := s.operationStagingPath(input.ID)
+			resume, stateErr := uavResumeState(absolute)
+			if pathErr != nil || stateErr != nil || !resume {
+				return nil, errors.New("黄果原分片状态无法安全复用，请删除失败任务后重新预览")
+			}
+		} else if input.Kind == "jmcomic" && saved.Attempts > 1 {
+			// 只有原漫画意图的显式重试能够保留暂存，实际页面仍由固定桥接逐页验真。
+			info, statErr := os.Lstat(target)
+			canonical, pathErr := filepath.EvalSymlinks(target)
+			if statErr != nil || pathErr != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !sameNativePath(target, canonical) {
+				return nil, errors.New("暂存目录已存在或无法创建，需要核对旧结果")
+			}
+		} else {
 			return nil, errors.New("暂存目录已存在或无法创建，需要核对旧结果")
 		}
 	}
@@ -505,7 +516,7 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 	}()
 	switch input.Kind {
 	case "uav":
-		if err := s.fetchUAV(ctx, input, target, saved.Preview.Identity); err != nil {
+		if err := s.fetchUAV(ctx, input, target, saved.Preview.Identity, saved.UAVResumeHash, saved.Attempts); err != nil {
 			return nil, err
 		}
 	case "jmcomic":

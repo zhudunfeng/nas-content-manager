@@ -11,17 +11,19 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
 // uavRelayResource 只将一次已解析的固定HLS资源映射到不可猜测路径。
 type uavRelayResource struct {
-	URL      string            // 原始资源地址，不暴露给下载进程。
-	Site     string            // 已校验的固定站点，仅用于受信传输策略。
-	Headers  map[string]string // 固定Referer和Origin，不包含CDN访问值。
-	CDN      *uavCDN           // 原始CDN作用域，仅在每跳匹配后注入。
-	Context  context.Context   // 所属操作生命周期，取消立即撤销网络访问。
-	MaxBytes int64             // 单响应上限，实际暂存另有总预算监测。
-	Key      bool              // 普通AES-128密钥必须完整且恰为16字节。
+	URL          string            // 原始资源地址，不暴露给下载进程。
+	Site         string            // 已校验的固定站点，仅用于受信传输策略。
+	Headers      map[string]string // 固定Referer和Origin，不包含CDN访问值。
+	CDN          *uavCDN           // 原始CDN作用域，仅在每跳匹配后注入。
+	Context      context.Context   // 所属操作生命周期，取消立即撤销网络访问。
+	MaxBytes     int64             // 单响应上限，实际暂存另有总预算监测。
+	Key          bool              // 普通AES-128密钥必须完整且恰为16字节。
+	PolicyDenied *atomic.Bool      // 本次任务是否遇到代理网络策略拒绝。
 }
 
 // uavJableMediaAgent 是 Jable 媒体中继的固定浏览器标识，不使用管理员保存的 User-Agent。
@@ -126,6 +128,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 	}
 	scope := "/" + rand.Text() + "/"
 	routes := map[string]uavRelayResource{}
+	policyDenied := &atomic.Bool{}
 	seen := map[string]string{}
 	var rewriteErr error
 	// 资源白名单只从固定桥接验证后的清单生成，调用方不能借中继任意拼接URL。
@@ -157,7 +160,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 			return ""
 		}
 		resourcePath := scope + strconv.Itoa(len(routes))
-		routes[resourcePath] = uavRelayResource{URL: target.String(), Site: media.Site, Headers: media.Headers, CDN: media.CDN, Context: ctx, MaxBytes: maxBytes, Key: key}
+		routes[resourcePath] = uavRelayResource{URL: target.String(), Site: media.Site, Headers: media.Headers, CDN: media.CDN, Context: ctx, MaxBytes: maxBytes, Key: key, PolicyDenied: policyDenied}
 		relayURL := "http://uav-media.invalid" + resourcePath
 		seen[target.String()] = relayURL
 		return relayURL
@@ -206,6 +209,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 	media.MediaURL = "http://uav-media.invalid" + scope + "manifest.m3u8"
 	media.Headers = map[string]string{}
 	media.CDN = nil
+	media.policyDenied = policyDenied
 	return media, cleanup, nil
 }
 
@@ -242,6 +246,7 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	for redirect := 0; redirect < 6; redirect++ {
 		if target.Scheme != "https" || !validUAVURLForNetwork(target.String(), p.allowPrivate) {
+			resource.PolicyDenied.Store(true)
 			http.Error(w, "media rejected", http.StatusForbidden)
 			return
 		}
@@ -256,6 +261,9 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 		}
 		response, transportErr := p.transport.RoundTrip(request)
 		if transportErr != nil {
+			if errors.Is(transportErr, errNetworkPolicyDenied) {
+				resource.PolicyDenied.Store(true)
+			}
 			http.Error(w, "media unavailable", http.StatusBadGateway)
 			return
 		}

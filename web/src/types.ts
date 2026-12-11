@@ -734,6 +734,7 @@ export interface CollectionTask {
   /** 关联候选编号。 */ candidateId: string
   /** 获取方式。 */ kind: string
   /** 仅 JMComic 任务详情提供的漫画编号。 */ albumId?: string
+  /** 仅 UAV 任务详情提供的固定站点代码，不包含来源地址或会话。 */ uavSite?: string
   /** 安全显示标题。 */ title: string
   /** 目标媒体分类。 */ contentType: ContentType
   /** 获取阶段状态。 */ state: string
@@ -749,6 +750,7 @@ export interface CollectionTask {
   /** 最近更新时间。 */ updatedAt: string
   /** 任务详情读取的漫画获取进度快照，独立于持久产物字节数。 */ jmcomicProgress?: CollectionJMComicProgress
   /** 任务详情读取的UAV获取进度快照，独立于持久产物字节数。 */ uavProgress?: CollectionUAVProgress
+  /** 仅任务详情提供的删除资格；实际删除仍核对修订号与执行端状态。 */ canDelete?: boolean
 }
 /** 脱敏的中文任务事件。 */
 export interface CollectionEvent {
