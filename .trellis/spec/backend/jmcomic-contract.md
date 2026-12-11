@@ -281,12 +281,12 @@ renders the durable message and requires no JMComic-specific error surface.
   exception categories using actual dependency exception types, a single safe
   error JSON response, and no raw exception content on stdout/stderr. Record precisely
   where transport is substituted. Probe/import alone is insufficient.
-- `scripts/verify_jmcomic_advanced.py`: real app/worker with a protocol fixture;
+- `scripts/verify_jmcomic.py --case advanced`: real app/worker with a protocol fixture;
   assert filter whitelist/defaults, canonical selected identity, selected output,
   oversized catalogue gate, bounded progress, failures/retry and legacy hashes.
   Real bridge checks separately prove actual hooks, selected completeness,
   verified reuse and corrupt/checkpoint/metadata rejection without live traffic.
-- Budget regression additionally covers source defaults and strict invalid
+- `scripts/verify_jmcomic.py --case page-budget` additionally covers source defaults and strict invalid
   input, create/edit/read/restart, full PATCH preservation, source revision
   invalidation and accepted frozen retry/hash. Check exact1500/default1501,
   custom lower/higher values and legacy worker fallback, and publish/import/read
@@ -297,11 +297,18 @@ renders the durable message and requires no JMComic-specific error surface.
   Escape/focus restoration, search states, preview invalidation, fixed comic
   target, task handoff and real reader page load. Mark intercepted UI-only
   submission/expiry/concurrency responses separately from backend evidence.
-- `scripts/verify_jmcomic_advanced_browser.py`: filters reset/stale isolation,
+- `scripts/verify_jmcomic_browser.py --case advanced`: filters reset/stale isolation,
   selection invalidation, oversized catalogue, independent batch errors/unknown
   UUID retries, real progress/handoff/read and multi-width dual-theme layout.
-- Run original collection/core/release regressions, Go vet/test/build and Vue
-  typecheck/build. Remove only temporary unit tests generated for this task.
+- `scripts/verify_jmcomic.py --case space`: actual available-space/reserve
+  admission and frozen retry. The default API/browser case is `core`; select
+  one case per isolated run. Search-batch runs only its own selection cases;
+  it must not repeat advanced selected-flow/progress/batch-edge checks.
+- Select affected collection/core/release regressions once, following the
+  [baseline contract](./baseline-contract.md); do not repeat the same domain
+  through both standalone and baseline entries. Reuse Go vet/test/build and Vue
+  build results for unchanged artifacts; Vue build already includes typecheck.
+  Remove only temporary unit tests generated for this task.
   Do not describe fixture, wheel-resolution or cross-build results as live-site,
   Docker or physical NAS acceptance.
 

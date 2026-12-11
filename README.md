@@ -223,10 +223,11 @@ Compose 对应的简化变量与中文说明见 `.env.example`。如使用反向
 python3 -B scripts/project_env.py -- go vet ./...
 python3 -B scripts/project_env.py -- go test ./...
 python3 -B scripts/project_env.py -- go build ./cmd/nas
-python3 -B scripts/project_env.py -- npm --prefix web run typecheck
 python3 -B scripts/project_env.py -- npm --prefix web run build
 docker compose config --quiet
 ```
+
+`build` 已包含类型检查；只检查类型时可单独执行 `typecheck`。验证按改动选择领域，基础用例默认通过 [基线入口](docs/baseline.md) 执行一次；已经由基线运行的领域无需再运行同一独立脚本。领域脚本与合并后的 `--case` 说明见 [验证入口](scripts/README.md)。
 
 可复用集成验证脚本仅操作隔离目录和指定应用。请使用独立数据目录，不要对真实业务实例执行：
 

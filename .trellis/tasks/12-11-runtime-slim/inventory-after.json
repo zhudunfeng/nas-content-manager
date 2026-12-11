@@ -1,0 +1,164 @@
+{
+  "groups": {
+    ".": {
+      "bytes": 2863483420,
+      "files": 36679,
+      "directories": 6828
+    },
+    "bin": {
+      "bytes": 58061013,
+      "files": 4,
+      "directories": 25
+    },
+    "cache": {
+      "bytes": 0,
+      "files": 0,
+      "directories": 1
+    },
+    "deploy": {
+      "bytes": 251943750,
+      "files": 78,
+      "directories": 8
+    },
+    "deploy-instabox": {
+      "bytes": 42033046,
+      "files": 27,
+      "directories": 1
+    },
+    "go": {
+      "bytes": 404514542,
+      "files": 8914,
+      "directories": 667
+    },
+    "jmcomic-search-batch-review-state.json": {
+      "bytes": 1803,
+      "files": 1,
+      "directories": 0
+    },
+    "jmcomic-space": {
+      "bytes": 0,
+      "files": 0,
+      "directories": 1
+    },
+    "node": {
+      "bytes": 0,
+      "files": 0,
+      "directories": 2
+    },
+    "npm": {
+      "bytes": 0,
+      "files": 0,
+      "directories": 3
+    },
+    "playwright": {
+      "bytes": 0,
+      "files": 0,
+      "directories": 4
+    },
+    "python": {
+      "bytes": 33997830,
+      "files": 1079,
+      "directories": 137
+    },
+    "releases": {
+      "bytes": 132675181,
+      "files": 53,
+      "directories": 10
+    },
+    "runtimebootstrap-boundary-final-tests.log": {
+      "bytes": 334,
+      "files": 1,
+      "directories": 0
+    },
+    "runtimebootstrap-temporary-tests.log": {
+      "bytes": 1003,
+      "files": 1,
+      "directories": 0
+    },
+    "series-final": {
+      "bytes": 23315456,
+      "files": 1,
+      "directories": 1
+    },
+    "tmp": {
+      "bytes": 113655,
+      "files": 6,
+      "directories": 3
+    },
+    "tools": {
+      "bytes": 294401315,
+      "files": 1438,
+      "directories": 203
+    },
+    "trellis-archive-20261210": {
+      "bytes": 579229,
+      "files": 7,
+      "directories": 1
+    },
+    "trellis-private-connections": {
+      "bytes": 4767,
+      "files": 1,
+      "directories": 1
+    },
+    "uav-bootstrap-final-relocation-tests.log": {
+      "bytes": 327,
+      "files": 1,
+      "directories": 0
+    },
+    "uav-bootstrap-tests.log": {
+      "bytes": 1813,
+      "files": 1,
+      "directories": 0
+    },
+    "uav-progress-review-api.json": {
+      "bytes": 1481,
+      "files": 1,
+      "directories": 0
+    },
+    "uav-progress-review-state.json": {
+      "bytes": 2252,
+      "files": 1,
+      "directories": 0
+    },
+    "uav-search-batch-review-state.json": {
+      "bytes": 4929,
+      "files": 1,
+      "directories": 0
+    },
+    "update_automation_docs.py": {
+      "bytes": 4841,
+      "files": 1,
+      "directories": 0
+    },
+    "upload-frontend-note.txt": {
+      "bytes": 1300,
+      "files": 1,
+      "directories": 0
+    },
+    "upload-settings-bin": {
+      "bytes": 0,
+      "files": 0,
+      "directories": 1
+    },
+    "verify": {
+      "bytes": 1621810299,
+      "files": 25060,
+      "directories": 5759
+    },
+    "verify-resume-fixture.go": {
+      "bytes": 13254,
+      "files": 1,
+      "directories": 0
+    }
+  },
+  "reparsePointsNotFollowed": [
+    "verify/managed-recycle-core-20261210/account/offline/data-alias",
+    "verify/managed-recycle-core-20261210/account/offline/linked-db/library.db",
+    "verify/baseline-20261209T090431447002Z-4649fc/account/offline/data-alias",
+    "verify/baseline-20261209T090431447002Z-4649fc/account/offline/linked-db/library.db",
+    "verify/account-20261130T083814787128Z-8108a1/offline/data-alias",
+    "verify/account-20261130T083814787128Z-8108a1/offline/linked-db/library.db",
+    "verify/account-20261130T083517453179Z-1ef472/offline/data-alias"
+  ],
+  "errors": []
+}

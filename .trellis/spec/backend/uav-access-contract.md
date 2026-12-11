@@ -112,10 +112,10 @@ Show search for the five searchable adapters and URL-only compatibility status f
 ## 6. Tests Required
 
 - Shared/app temporary tests cover25 adapter admission rules, duplicate/unknown fields, sessions, enums, nil JSON byte compatibility, source transactional references and public-secret rejection; execute then delete newly generated test sources.
-- `scripts/verify_uav_full.py`: real application/worker/FFmpeg with labeled protocol fixtures, source preserve/replace/clear, exact session filtering, private snapshot after failure/source edit/restart/retry, all20 URL previews, manual providers, actual MP4 publication/Range and no public/log/database secret leakage.
+- `scripts/verify_uav.py --case access`: real application/worker/FFmpeg with labeled protocol fixtures, source preserve/replace/clear, exact session filtering, private snapshot after failure/source edit/restart/retry, all20 URL previews, manual providers, actual MP4 publication/Range and no public/log/database secret leakage. The default `--case core` remains the original basic protocol flow; execute exactly one case per run.
 - `scripts/verify_uav_bridge.py`: actual pinned upstream parsers with replaced transport; exact-host headers on both HTTP stacks and redirects, no media/embed disclosure, source parent-domain jar isolation/restoration and foreign-response poisoning rejection, strict modes/mirrors/providers, quality selection and legacy class mapping. Keep real locked-downloader HLS/AES/incomplete-media regressions.
 - `scripts/verify_uav_browser.py`: option/URL/source controls, secret cleanup, stale-response isolation, unknown submission UUID,375/768/1024/1440 widths, both themes, keyboard/focus and actual task/player.
-- Run Go vet/test/build, frontend strict typecheck/build and existing UAV/collection/JMComic/core regressions. Distinguish protocol fixtures, real parser/downloader, browser, live-site credentials and target Docker/NAS evidence.
+- Run Go vet/test/build and frontend build (which includes strict typecheck) once per unchanged build. Select affected UAV/collection/JMComic/core scenarios following the [baseline contract](./baseline-contract.md); do not repeat the same standalone/baseline domain or basic browser flow within search-batch. Distinguish protocol fixtures, real parser/downloader, browser, live-site credentials and target Docker/NAS evidence.
 
 ## 7. Wrong vs Correct
 

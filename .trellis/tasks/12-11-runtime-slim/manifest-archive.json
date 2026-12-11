@@ -1,0 +1,13 @@
+{
+  "path": ".runtime/verify/runtime-slim-20261211-manifest.json.gz",
+  "bytes": 2718509,
+  "sha256": "4b200d1b398d55d932d660562d88d8305a5ca2e9e628defd9d717f5774ecadf1",
+  "readbackVerified": true,
+  "contents": [
+    "inventory-before.json",
+    "cleanup-plan.json",
+    "retained-before.json"
+  ],
+  "plannedFiles": 49617,
+  "retainedFiles": 36678
+}

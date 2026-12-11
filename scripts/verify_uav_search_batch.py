@@ -373,7 +373,6 @@ def main() -> int:
     cleanup_failed: bool = False
     errors: list[str] = []  # 页面异常只记录数量及类别。
     check: SearchBatchCheck | None = None
-    legacy_checks: list[str] = []  # 现有单条/五站/兼容链接/播放器/错误专项。
     failure: str | None = None  # 失败只保留异常类别和固定阶段。
     failure_location: list[dict[str, Any]] = []  # 仅保存源码文件名及行号，不保存错误正文或局部变量。
     try:
@@ -396,14 +395,6 @@ def main() -> int:
                 check.source_preview_races()
                 check.batch_options()
                 check.real_import()
-                check.stage = '既有UAV流程回归'
-                legacy = BrowserCheck(page, root)
-                try:
-                    legacy.flow()
-                    legacy.options_and_urls()
-                    legacy.controlled_edges()
-                finally:
-                    legacy_checks = legacy.assertions
                 check.check(not errors, '全部浏览器场景无未处理页面异常')
                 passed = True
             finally:
@@ -420,7 +411,7 @@ def main() -> int:
         except BaseException:
             cleanup_failed = True
             passed = False
-        checks: list[str] = (check.assertions if check else []) + legacy_checks
+        checks: list[str] = check.assertions if check else []
         result: dict[str, Any] = {'passed': passed, 'assertions': len(checks), 'checks': checks,
                                   'protocolAssertions': harness.client.passed, 'stage': check.stage if check else '初始化',
                                   'failure': failure, 'cleanupFailed': cleanup_failed, 'pageErrorCount': len(errors),

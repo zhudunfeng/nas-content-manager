@@ -1,0 +1,22 @@
+[
+  {
+    "name": "jmcomic-runtime-offline",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "name": "uav-runtime-offline",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "name": "downloader-version",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "name": "go-build-metadata",
+    "exitCode": 0,
+    "passed": true
+  }
+]

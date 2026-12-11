@@ -81,7 +81,7 @@ $env:NAS_COLLECTION_WORKER_JMCOMIC_PYTHON = (Resolve-Path .runtime/jmcomic-venv/
 
 ## 验证与上游
 
-`scripts/verify_jmcomic.py` 使用真实应用、真实 worker 和受控协议 fixture，生成普通图片验证任务、发布、入库与阅读；`scripts/verify_jmcomic_advanced.py` 扩展筛选、选章及进度协议检查。`scripts/verify_jmcomic_bridge.py` 使用实际安装的固定依赖、真实下载器及图片解码，以离线传输样例独立验证桥接和页面复用；浏览器脚本检查隔离应用的界面与阅读流程。此类证据不代表已验证实际站点、真实账号、Docker 容器或目标 NAS 的运行结果。具体已执行项目见[验证记录](verification.md)。
+`scripts/verify_jmcomic.py` 使用真实应用、真实 worker 和受控协议 fixture，默认 `--case core` 验证任务、发布、入库与阅读；`--case advanced` 验证筛选、选章及进度，`--case space` 验证空间准入与恢复，`--case page-budget` 验证页数预算和完整图片发布。每次只运行所选场景。`scripts/verify_jmcomic_bridge.py` 使用实际安装的固定依赖、真实下载器及图片解码，以离线传输样例独立验证桥接和页面复用；`verify_jmcomic_browser.py --case core|advanced` 检查对应界面，搜索多选脚本只运行多选专项，不再重复高级单本流程。此类证据不代表已验证实际站点、真实账号、Docker 容器或目标 NAS 的运行结果。入口映射见[验证脚本说明](../scripts/README.md)，具体已执行项目见[验证记录](verification.md)。
 
 当前适配器未开放账号登录、Cookie、收藏夹、PDF／ZIP 导出或任意上游插件配置，也不展示固定 API 实现不会生效的分类筛选。使用的是锁定版本的明确能力子集，不应视为已封装全部上游功能。
 

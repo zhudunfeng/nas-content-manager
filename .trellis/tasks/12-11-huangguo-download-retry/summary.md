@@ -2,6 +2,10 @@
 
 ## 实际交付
 
+- 已按用户要求将提交 `152e304` 部署到 Instabox 的主应用、引擎助手和采集执行端，统一镜像标签为 `instabox-20261211-152e304`。源码冻结清单含 441 个文件，前端构建包含 41 个静态资源；三个 Linux/amd64 程序由当前源码构建，Go vet/test、Vue typecheck 和 Vite build 通过。
+- 远端候选使用与生产完全一致的 Dockerfile 和依赖锁复用原运行层；三个镜像候选构建成功。schema12 数据库副本通过 schema12→12 隔离预检后再切换，切换前已留存数据库、源码、环境、采集状态、引擎连接和 worker 私密状态备份。
+- 发布验证通过：主应用健康、41 个公网静态资源与容器内摘要一致、两个账号保留、120 项私有配置摘要一致、四个独立组件容器身份不变；worker 的 UAV/JMComic/local/web 能力可用，部署二进制摘要与冻结产物一致。前一版 `baf0ba6` 的三个镜像继续保留用于回退，未清理镜像或构建缓存。
+- 发布验收后将更新后的 `docs/instabox-deployment.md` 单独同步到远端，前后 SHA-256 记录于 `post-release-doc-sync.json`；冻结源码清单和已部署二进制未改动，未因此重建服务。
 - 同一 Huangguo 视频任务显式重试时，执行端在清单摘要、yt-dlp 分片账本、非空 `.part`、视频身份和隔离暂存内容均有效时恢复下载；固定 yt-dlp HLS 样例的首轮分片请求为 `[1, 2]`，重试请求为 `[2, 3]`。
 - 续传或离线完整性校验遇到普通内容/传输失败时，清理该任务已知下载文件并只从头重试一次。取消、存储/预算错误、执行清理失败、网络策略拒绝、视频身份变化和未知暂存内容会保留原安全边界，不触发完整重下或发布未验证文件。
 - 增加失败/取消、未发布/入库、非 BT 且未关联候选任务的删除入口。应用与 worker 分别核对状态、修订号、原执行实例和请求摘要；执行操作和专属暂存清理后，应用在事务中删除任务及事件并释放请求号/资源指纹。来源文件和已发布媒体不在清理范围内。
@@ -25,13 +29,13 @@
 
 ## 未完成事项与后续
 
-- 本任务仅完成本地实现与隔离验证，尚未部署到 Instabox；若需要线上生效，需另行部署并按项目规则以 `ssh instabox` 验收。
-- 当前工作区包含此前的 Instabox 部署、NAS 私网和回收站相关未提交改动；提交时需按 `.trellis/spec/guides/private-connection-records-guide.md` 检查私有连接记录，并只提交本次所需改动。
-- 本任务未归档，Git 提交由用户审核后执行。
+- 本轮没有在生产执行真实 Huangguo 搜索/下载/重试，也没有删除用户收集任务；线上验收证明的是部署健康、冻结二进制与静态资源一致及状态保留，不替代真实来源行为验收。
+- 部署证据保存在 `ssh instabox:/data/home/software/nas/.runtime/deploy/latest-20261211-152e304/`，包含 `inventory.json`、`build-verification.json`、`compose-preflight.json`、`preflight.json`、`baseline.json`、`switch.json`、`verification.json`、`post-release-doc-sync.json` 和回退所需切换前备份。冻结源码清单见本目录 `source-manifest.json`。
+- Compose 镜像标签和部署记录的本地更新尚未提交；本任务未归档。提交前按 `.trellis/spec/guides/private-connection-records-guide.md` 检查连接记录，不提交或上传 `.trellis/local/instabox-connection.md`。
 
 ## 来源路径
 
 - 实现：`internal/collectionworker/{uav.go,retry.go,tools.go}`、`internal/app/{collection_delete.go,collection_api.go,collection_models.go,collection_runtime.go,collection_worker.go}`、`web/src/components/CollectionTaskDialog.vue`。
 - 可复用隔离验证：`scripts/verify_uav_resume.py`、`scripts/verify_collection.py`、`scripts/verify_collection_delete_ui.py`。
-- 对外说明：`docs/api.md`、`docs/collection.md`。
+- 对外说明：`docs/api.md`、`docs/collection.md`、`docs/instabox-deployment.md`。
 - 长期契约：[UAV](../../spec/backend/uav-contract.md)、[Collection](../../spec/backend/collection-contract.md)、[Frontend app](../../spec/frontend/app-contract.md)。

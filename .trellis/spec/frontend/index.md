@@ -28,7 +28,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 
 ## Quality Check
 
-Run `npm --prefix web run typecheck` and `npm --prefix web run build`. For UI/reader changes, check real endpoints in a browser at 375/768/1024/1440 widths, both themes, error/empty states, keyboard/dialog behavior, and reader progress. See `docs/verification.md` for actual executed coverage.
+Run `npm --prefix web run build`, which already includes `typecheck`; use `npm --prefix web run typecheck` alone when only a type check is needed. Do not execute both for the same build. For UI/reader changes, check real endpoints in a browser at 375/768/1024/1440 widths, both themes, error/empty states, keyboard/dialog behavior, and reader progress. See `docs/verification.md` for actual executed coverage.
 
 ---
 

@@ -16,7 +16,6 @@ from project_env import ROOT, run_cli
 from verify_account_browser import frontend_identity
 from verify_baseline import clean_environment, file_identity, new_run_root, write_json
 from verify_jmcomic import JMComicHarness
-from verify_jmcomic_advanced_browser import AdvancedCheck
 from verify_jmcomic_browser import BrowserCheck
 
 
@@ -357,7 +356,6 @@ def main() -> int:
     cleanup_failed: bool = False
     errors: list[str] = []  # 页面异常仅计数，不写可能包含私密上下文的原文。
     check: SearchBatchCheck | None = None
-    legacy_checks: list[str] = []  # 单本选章、进度与编号批次回归的实际断言。
     failure: str | None = None  # 仅发布异常类别与固定阶段。
     try:
         source = harness.initialize()
@@ -378,14 +376,6 @@ def main() -> int:
                 check.preview_failures()
                 check.source_preview_races()
                 check.real_import()
-                check.stage = '既有流程回归'
-                legacy = AdvancedCheck(page, root)
-                try:
-                    legacy.selected_flow()
-                    legacy.page_progress()
-                    legacy.batch_edges()
-                finally:
-                    legacy_checks = legacy.assertions
                 check.check(not errors, '全部浏览器场景没有未处理页面异常')
                 passed = True
             finally:
@@ -401,7 +391,7 @@ def main() -> int:
         except BaseException:
             cleanup_failed = True
             passed = False
-        checks: list[str] = (check.assertions if check else []) + legacy_checks
+        checks: list[str] = check.assertions if check else []
         result: dict[str, Any] = {'passed': passed, 'assertions': len(checks), 'checks': checks,
                                   'stage': check.stage if check else '初始化', 'failure': failure,
                                   'cleanupFailed': cleanup_failed, 'unhandledErrors': len(errors),

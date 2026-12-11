@@ -2,18 +2,19 @@
 
 `scripts/verify_baseline.py` 复用已有接口验证，输出独立的 `run-manifest.json`。默认只运行 core；领域组合按变更选择。真实 NAS 档案校验是单独轨道，不能用本机 fixture 成绩替代设备验收。
 
+同一领域选基线组合或独立脚本其中一个入口执行即可。不要先跑独立脚本，再把同一场景加入基线重跑。JMComic/UAV 专项入口已按领域合并，使用显式 `--case` 选择一个场景；独立浏览器与搜索多选各负责自身覆盖。完整映射见 [验证脚本说明](../scripts/README.md)。
+
 ## 运行本机最小基线
 
 先准备现有 Go 工具链与构建网页；命令均通过项目环境入口，不修改用户级环境。Windows 示例：
 
 ```powershell
 python -B scripts/project_env.py -- go build -o .runtime/bin/nas.exe ./cmd/nas
-python -B scripts/project_env.py -- npm --prefix web run typecheck
 python -B scripts/project_env.py -- npm --prefix web run build
 python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --suite local --artifacts .runtime/bin --cases core --ffmpeg D:/tools/ffmpeg/bin/ffmpeg.exe --ffprobe D:/tools/ffmpeg/bin/ffprobe.exe --large-file
 ```
 
-将两个媒体工具替换为本机实际绝对路径。Linux 使用对应可执行文件；编排器按平台查找 `nas`/`nas.exe`。不提供媒体工具时 core 明确 `blocked`，不会把缺少可解码视频的准备工作算作五媒体通过。`--large-file` 可省略；启用时生成的是 5GiB 稀疏 HTTP 偏移夹具，不能证明解码、拖动或吞吐。
+网页 `build` 包含类型检查，无需在它之前单独再跑 `typecheck`。将两个媒体工具替换为本机实际绝对路径。Linux 使用对应可执行文件；编排器按平台查找 `nas`/`nas.exe`。不提供媒体工具时 core 明确 `blocked`，不会把缺少可解码视频的准备工作算作五媒体通过。`--large-file` 可省略；启用时生成的是 5GiB 稀疏 HTTP 偏移夹具，不能证明解码、拖动或吞吐。
 
 每次默认创建 `.runtime/verify/baseline-<UTC时间>-<随机值>`；也可用 `--root .runtime/verify/<全新短编号>`。已有目录一律拒绝，不覆盖历史证据。core 复制当前构建网页，隔离数据和媒体，以随机静态文件挑战加数据库健康检查确认本次服务，之后才调用 `verify.py`。CLI不能传递预绑定监听器，因此有探测后重绑的小窗口；竞争进程无法通过独有探针，不会对其执行 setup/媒体变更。
 

@@ -84,3 +84,7 @@ project_environment=$(python3 -B scripts/project_env.py --shell sh) && eval "$pr
 项目独立缓存最初为空，首次 Go/npm 构建可能需要网络下载，现有共享缓存不会自动复制。环境设置不会迁移或删除旧 C 盘文件；维护旧缓存仍使用[会话缓存清理脚本](session-temp-cleanup.md)，先预览后由使用者执行。
 
 不要在构建或测试浏览器运行期间手动删除 `.runtime/`。其中还可能保存既有验证样本、凭据和清理清单，不能仅凭目录名认定可以整目录删除。
+
+按用途瘦身时，先检查活动进程并冻结逐文件清单，再清理 `go/build-cache/`、`node/compile-cache/`、`python/pycache/` 等可重建缓存和已经结束的历史编译产物。保留 `go/pkg/`、已装配私有运行时的完整清单/许可证、专用 Python 环境、浏览器资料、唯一草稿和验收报告；部署目录可在保留源码归档与冻结清单后删除 `source/` 展开副本。不得按文件年龄或扩展名整体清空 `verify/`。
+
+清理前后分别记录文件逻辑大小与卷可用空间。`仅协议验证-5GiB.mp4` 是 `scripts/verify.py` 可重新生成的 HTTP 偏移夹具；其 sparse 标志不保证当前分配空间很小，必要时用 `fsutil file queryallocranges` 核实。删除夹具后保留结果与清理记录，旧报告证明历史执行，不表示清理后重新验收。逐级拒绝链接/重解析点，对冻结后新增或变化的文件跳过；下一次构建按需重建缓存。

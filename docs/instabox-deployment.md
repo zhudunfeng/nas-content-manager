@@ -61,6 +61,8 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 ## 维护
 
+2026-12-11已将黄果视频安全分片续传与失败/取消收集任务删除功能部署到主应用、引擎助手和采集执行端，统一标签为 `instabox-20261211-152e304`。从当前源码重新构建了三个 Linux/amd64 程序和前端；Dockerfile、依赖锁与生产运行层完全一致，因此复用现有运行层，没有重建基础镜像。schema12 隔离预检及切换前备份通过；发布后主应用健康、41 个公网静态资源摘要、两个账号、120 项私有配置、任务和个人状态、四个独立组件身份及 worker 能力验证通过。原 `baf0ba6` 镜像保留用于回退，未清理镜像或构建缓存。完整脱敏证据见任务总结及 `ssh instabox:/data/home/software/nas/.runtime/deploy/latest-20261211-152e304/`。本轮未在生产创建下载任务、重试黄果视频或删除用户任务。
+
 2026-12-11已将当前提交 `baf0ba6` 的主应用、引擎助手和采集执行端部署为 `instabox-20261211-baf0ba6`。本次先在 schema12 数据库副本中完成隔离预检，再短暂停止三个自有服务并切换；主应用健康、41 个公网静态资源摘要、两个账号、私密配置摘要和四个独立组件容器保持通过。主应用新增专属上传绑定 `/data/home/software/nas/uploads:/uploads:rw`，普通媒体及采集根的既有权限未改变。切换前将旧三个镜像导出到 `.runtime/deploy/latest-20261211-baf0ba6/rollback-images-17f6084.tar`，归档 SHA-256 为 `882c3113594e9d57a9edd042ea2c095e6fe7c2c4cfbe426e4a3e210455b63437`。部署后按授权运行 `scripts/prune-instabox-images.sh --apply`，删除16个未被容器或 Compose 使用的旧镜像；三个自有仓库各保留一个新版本，qBittorrent、Jackett、MoviePilot 和 nginx 未受影响。Docker 构建缓存未清理。完整脱敏证据和限制见 `.trellis/tasks/12-11-instabox-latest-deploy-1211/summary.md` 及远端 `.runtime/deploy/latest-20261211-baf0ba6/`。
 
 2026-12-10 15:42（北京时间）已将最新提交 `17f6084` 部署到主应用、引擎助手和采集执行端，统一标签为 `instabox-20261210-17f6084`。包含 UAV/JMComic 来源私网授权、漫画默认 1500 页预算、浏览器分片下载、本地上传代码和剧集下载/入库/播放基础流程。434 份源码冻结构建，复用经过三份 Dockerfile 和四份依赖锁核对的原运行层；三个 Linux 程序和前端全部重新编译，当前静态目录精确替换为 40 个新文件。生产副本先验 schema10→12，切换前备份后上线；两个账号、五个会话、73 条媒体、5 个下载、49 个采集任务和 80 份私有配置保留，四个独立组件/代理容器身份保持。公网全部资源、32 项来源边界、两种尺寸 Edge 登录页、插件能力及 Docker 私网策略 6 组检查通过。完整证据与回退范围见[本次部署记录](../.trellis/tasks/12-10-instabox-latest-deploy-1210-r2/summary.md)。
