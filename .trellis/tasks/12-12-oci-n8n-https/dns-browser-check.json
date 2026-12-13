@@ -1,0 +1,11 @@
+{
+  "domain": "n8n.adun01.ccwu.cc",
+  "record_type": "A",
+  "target_matches_existing_nas_origin": true,
+  "proxy_status": "Proxied",
+  "browser_existing_window_reused": true,
+  "new_chrome_window_created": false,
+  "n8n_owner_setup_form_visible": true,
+  "owner_registration_submitted": false,
+  "temporary_plaintext_asset_removed": true
+}

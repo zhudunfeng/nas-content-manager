@@ -1,0 +1,72 @@
+# 域名HTTPS最后覆盖；保留既有管理入口和全部媒体数据映射。
+services:
+  # 只更新主应用的显式公网来源和Cookie标志，镜像保持冻结版本。
+  nas:
+    # 代理后写入边界不依赖外部伪造的Forwarded头。
+    environment:
+      # 唯一受信任的浏览器公网来源，包含HTTPS方案且无路径。
+      NAS_PUBLIC_ORIGIN: https://nas.adun01.ccwu.cc
+      # 登录Cookie只通过HTTPS发送。
+      NAS_COOKIE_SECURE: "true"
+  # 独立反向代理接收Cloudflare标准Web回源。
+  nas-https:
+    # 由部署前实际拉取的官方ARM64镜像摘要固定版本。
+    image: ${NAS_HTTPS_IMAGE:?请设置已验证的Caddy镜像摘要}
+    # 随宿主重启恢复，保留主动停止语义。
+    restart: unless-stopped
+    # 只发布HTTP验证/跳转和HTTPS；不公开配置接口。
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+    # 配置只读，证书及ACME账户保存在专属命名卷。
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - nas_https_data:/data
+      - nas_https_config:/config
+    # 镜像根文件系统保持只读，必要持久目录由专用卷提供。
+    read_only: true
+    # 临时文件仅存在容器内有界内存目录。
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    # 仅保留低位Web端口绑定能力。
+    cap_drop: [ALL]
+    # 允许绑定容器80与443。
+    cap_add: [NET_BIND_SERVICE]
+    # 阻止通过执行程序提权。
+    security_opt: ["no-new-privileges:true"]
+    # 约束代理内存，保留小型HTTPS站点自动证书需要的余量。
+    mem_limit: 256m
+    # 限制容器进程数量。
+    pids_limit: 128
+    # 单核主机为应用保留处理能力。
+    cpus: "0.50"
+    # 仅加入主应用已有的引擎网络，通过服务名访问nas。
+    networks: [engine_bridge]
+    # 容器进程健康不冒充公网证书和Cloudflare验证。
+    healthcheck:
+      # 使用容器内未公开的固定无账户健康端点。
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      # 后台存活检查周期。
+      interval: 15s
+      # 无外部依赖的健康检查最长等待。
+      timeout: 5s
+      # 三次连续失败才标记不健康。
+      retries: 3
+      # 初次配置载入宽限时间。
+      start_period: 5s
+    # 限制证书与代理日志占用宿主磁盘。
+    logging:
+      # 使用Docker本地轮转日志驱动。
+      driver: local
+      # 每份日志10MiB，最多三份。
+      options:
+        # 每个日志文件最大容量。
+        max-size: "10m"
+        # 保留文件数。
+        max-file: "3"
+# 证书、ACME账户与代理自动配置独立于应用数据，不随容器重建删除。
+volumes:
+  # 自动证书续期与ACME账户持久目录，包含私密资料。
+  nas_https_data:
+  # Caddy内部自动配置状态持久目录。
+  nas_https_config:

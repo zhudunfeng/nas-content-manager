@@ -1,0 +1,23 @@
+{
+  "target": "ssh instabox",
+  "application_proxy_disabled": true,
+  "checks": [
+    {
+      "port": 8090,
+      "tcp_connected": true,
+      "http_status": 200
+    },
+    {
+      "port": 19130,
+      "tcp_connected": true,
+      "error_type": "RemoteDisconnected",
+      "errno": null
+    },
+    {
+      "port": 19117,
+      "tcp_connected": true,
+      "error_type": "TimeoutError",
+      "errno": null
+    }
+  ]
+}

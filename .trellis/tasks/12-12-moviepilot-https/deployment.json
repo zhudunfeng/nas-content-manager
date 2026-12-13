@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T11:24:51Z",
+  "candidate_valid": true,
+  "backend_reachable_from_caddy": true,
+  "backend_host_port": 19130,
+  "backend_container_port": 3000,
+  "backend_container_name": "nas-engine-5431ef82c23e-moviepilot",
+  "only_proxy_recreated": true,
+  "other_container_ids_and_images_unchanged": true,
+  "proxy_image_ports_mounts_unchanged": true,
+  "proxy_healthy": true,
+  "nas_health_ok": true,
+  "container_count": 11,
+  "caddyfile_sha256": "069e802d9e5f4bc520f6bc15695b2325999ffd492a76f458323704711d502f93",
+  "backup": ".runtime/deploy/moviepilot-20261212/Caddyfile.before",
+  "limits": [
+    "域名证书及Cloudflare公网验证随后独立执行",
+    "未登录、变更产品账号或执行下载"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "oracle-auto-compose",
+  "name": "oracle-auto-compose",
+  "title": "部署 auto 分支及全部配套服务到 Oracle 主机",
+  "description": "auto 冻结提交及全部九容器部署完成，OCI 入站补齐后公网网页、41份静态资源与来源边界验收通过。",
+  "status": "completed",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "codex",
+  "assignee": "codex",
+  "createdAt": "2026-12-12",
+  "completedAt": "2026-12-12",
+  "branch": "auto",
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-12-oci-cli-install",
+    "12-12-oracle-admin-ingress",
+    "12-12-cloudflare-nas-https",
+    "12-12-moviepilot-https"
+  ],
+  "parent": null,
+  "relatedFiles": [
+    "prd.md",
+    "summary.md",
+    "verification.json",
+    "oci-network-before.json",
+    "oci-network-after.json",
+    "oci-network-final.json",
+    "public-check.json"
+  ],
+  "notes": "部署及公网网页目标完成。管理员与个人服务凭据仍待用户配置；UDP云规则正确但实际DHT应答/BT载荷未验收。未归档或提交Git。",
+  "meta": {}
+}

@@ -1,0 +1,70 @@
+{
+  "helper": "ready",
+  "message": "部署助手可用；容器运行与API接入分别检测",
+  "templateVersion": "collection-2026-11-20.1",
+  "noticeVersion": "collection-storage-v1",
+  "noticeText": "部署将创建固定组件容器及独立配置卷，并允许组件读写受管下载目录 /downloads 和独立资源目录 /data。请在组件中自行完成账号、站点、下载器及整理目录配置；平台不会自动接管原下载任务。跨目录整理请选择复制。",
+  "activeTaskId": "",
+  "components": [
+    {
+      "id": "moviepilot",
+      "name": "MoviePilot",
+      "version": "3.2.8",
+      "presence": "present",
+      "runtime": "running",
+      "readiness": "configuration_required",
+      "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+      "revision": 1470142151277751,
+      "canDeploy": false,
+      "canStart": false,
+      "setupPort": 19130,
+      "serviceUrl": "http://nas-engine-5431ef82c23e-moviepilot:3000",
+      "latestTaskId": "ea673f22b49c96ae8c8193b72c614ee5"
+    },
+    {
+      "id": "autobangumi",
+      "name": "AutoBangumi",
+      "version": "4.0.0",
+      "presence": "present",
+      "runtime": "running",
+      "readiness": "configuration_required",
+      "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+      "revision": 3312262309900161,
+      "canDeploy": false,
+      "canStart": false,
+      "setupPort": 19132,
+      "serviceUrl": "http://nas-engine-5431ef82c23e-autobangumi:7892",
+      "latestTaskId": "2bb538b8ddd1a2034fa278e9a3e571e4"
+    },
+    {
+      "id": "sonarr",
+      "name": "Sonarr",
+      "version": "4.0.20.3014",
+      "presence": "present",
+      "runtime": "running",
+      "readiness": "configuration_required",
+      "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+      "revision": 1405619440804677,
+      "canDeploy": false,
+      "canStart": false,
+      "setupPort": 19133,
+      "serviceUrl": "http://nas-engine-5431ef82c23e-sonarr:8989",
+      "latestTaskId": "a55918c223356e153ae9993cf1f7c84b"
+    },
+    {
+      "id": "radarr",
+      "name": "Radarr",
+      "version": "7.0.3.10918",
+      "presence": "present",
+      "runtime": "running",
+      "readiness": "configuration_required",
+      "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+      "revision": 413107674381021,
+      "canDeploy": false,
+      "canStart": false,
+      "setupPort": 19134,
+      "serviceUrl": "http://nas-engine-5431ef82c23e-radarr:7878",
+      "latestTaskId": "419139a5999aa3f616acef27e1af3c14"
+    }
+  ]
+}

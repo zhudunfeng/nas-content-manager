@@ -1,0 +1,494 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T04:21:47Z",
+  "commit": "da80933e9e6ef37a2b55761c9bf813646aea72e6",
+  "sourceFileCount": 431,
+  "health": {
+    "status": "ok"
+  },
+  "status": {
+    "setupRequired": true,
+    "user": null,
+    "version": "0.1.0"
+  },
+  "schema": 12,
+  "staticFiles": [
+    {
+      "path": "favicon.svg",
+      "sha256": "a0a5cb6c7afe182b3316d8c6fb1b10526d3c57a6ca3031144dae1f8dd50ecebc"
+    },
+    {
+      "path": "index.html",
+      "sha256": "3d701d45b2ad8eedaf2daae29ab6ce054b41827a4974523957bd06b6e457238f"
+    },
+    {
+      "path": "assets/ItemAlbumPicker-DXTS6Vlz.css",
+      "sha256": "bcc29634d5ea9a2b61bed36a8637c9aa384256ea9b0116d862e5cc2e1fd1c321"
+    },
+    {
+      "path": "assets/MediaAlbums-BrXPFvn8.css",
+      "sha256": "20cedbe0239d188c89d8cdee92abbea4df6da1bab180bc5d4be2abd0f70ffa4e"
+    },
+    {
+      "path": "assets/_commonjsHelpers-Cpj98o6Y.js",
+      "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c"
+    },
+    {
+      "path": "assets/RecycleBin-D788EjRP.css",
+      "sha256": "eb3aeb7933f3e3a8b48550650fc313793497dae9d5ff482ed50fa77c44a25111"
+    },
+    {
+      "path": "assets/VideoEpisodeList-Dl5_0qm6.css",
+      "sha256": "14086c6c2871607631fc122eb7a3c029a0c1a21aa958403f6978d3d60b728291"
+    },
+    {
+      "path": "assets/index-vR75EQWV.js",
+      "sha256": "6f291c5b147b061c8874447de70c9facabd88a89bb7265d5553d5d0cab1a73e0"
+    },
+    {
+      "path": "assets/engines-C7UfLA_r.js",
+      "sha256": "443a2bc2715e0cf8eedbdc40e98d5eabad9970df5d149852856c792c2667759b"
+    },
+    {
+      "path": "assets/RecycleSettings-C5a2jA-K.js",
+      "sha256": "34c8f6bd2fe77460b4106b45990f8a6892e348857ccf7d02e330c49e7bd2fed1"
+    },
+    {
+      "path": "assets/RecycleBin-BWV1ituR.js",
+      "sha256": "61e7d0ab27dd5ea92827290e0fce2dccb953b4f7d67796494fc7b8dd24b9e096"
+    },
+    {
+      "path": "assets/collection-BEtmEhqU.css",
+      "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+    },
+    {
+      "path": "assets/AutoImportCenter-DhNznE0o.js",
+      "sha256": "56fad43059e3f08fc0950c8393839748c242cd547e4b9fb120623bd84e9dfc4c"
+    },
+    {
+      "path": "assets/ItemEpisodeEditor-CXm4TYbK.css",
+      "sha256": "734080de4880a11aa7301a4dd6dbead0e0c7f3e66dbce7362163b99a141c1595"
+    },
+    {
+      "path": "assets/ItemAlbumPicker-UQ1qBCTx.js",
+      "sha256": "457f686f27e92601196976daf983eb8530aaabebdda1645e036eac33d22e423f"
+    },
+    {
+      "path": "assets/CapabilitySettings-CgeOzxxH.js",
+      "sha256": "59a7bb0c9e5e55ce6ce2b44d60fa27685018d3bcbb658c0c548c34c2c42c1dcf"
+    },
+    {
+      "path": "assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-DuwzYiCI.js",
+      "sha256": "5c67e3e3f39e575ed1717d458b005c8c5633358c69466e59e5448060a1279374"
+    },
+    {
+      "path": "assets/CapabilitySettings-PmauGrS3.css",
+      "sha256": "74fda23eedfdf6d2bdda8dfd72a9dd203d040f8c91c50cfa8d99767976d4da05"
+    },
+    {
+      "path": "assets/ReaderDialog-CMBxoWoA.css",
+      "sha256": "7d49473d1aec12b833eb124a715a2ccabdbf9dff02661f9ff9ac05fbec9f5853"
+    },
+    {
+      "path": "assets/upload-hash.worker-BYMukc6o.js",
+      "sha256": "538f094540800ec5c6eef901c3c5fe3859794b9eb5eddcb52baa9f49c0ccdd54"
+    },
+    {
+      "path": "assets/DownloadCenter-DU6qUdpG.js",
+      "sha256": "be9186d205b3fe43cca7c45c491f564146627f69ce5ec3928f610959e5937eaa"
+    },
+    {
+      "path": "assets/src-DN8bIy64.js",
+      "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37"
+    },
+    {
+      "path": "assets/AccountSecurity-DA0x_vhy.css",
+      "sha256": "2ada1dbe2e5c53acff5ca26feedb4580324a75d1e2bb30ceed3e3f96f615f9d9"
+    },
+    {
+      "path": "assets/CollectionCenter-scZbfY6g.js",
+      "sha256": "5b4043f69b2dc3ab8f543f43dafd4970e177b62d6ca01bd04f2bffa7229eb42c"
+    },
+    {
+      "path": "assets/VideoSeriesBrowser-BoXKbSzH.js",
+      "sha256": "8ec035b713b7fc969476f1ab1c56b445f41c8392103b6fa8540cfee23a5d8bea"
+    },
+    {
+      "path": "assets/FamilySharing-D_rj6lNC.js",
+      "sha256": "a90e861f5ce731debc9ecb5d2a81327ffc2f0888339e8a47237e8b5dbf88d1ae"
+    },
+    {
+      "path": "assets/FamilySharing-CYRTka79.css",
+      "sha256": "023a6d844dab7f3cc3ea70860e6cbbe52715f7af3f80078c380d23168caa7be1"
+    },
+    {
+      "path": "assets/ReaderDialog-DRkOcNNM.js",
+      "sha256": "37f75148ed1d88d2570b96783933f3f94136a5e9ea9033c0a6f355a27f8a02ca"
+    },
+    {
+      "path": "assets/VideoSeriesBrowser-CPAXqhNI.css",
+      "sha256": "800dddd2b4d9103f34d5bb4c1c4323357dc4273e1852466b7708dfdee3f7da73"
+    },
+    {
+      "path": "assets/RecycleSettings-DbAZZSz7.css",
+      "sha256": "e212e00635ede103a2faa07651eebc679997fe9211d4b91c7b9e5dc5eaed5517"
+    },
+    {
+      "path": "assets/LocalUploadCenter-CUY-kE-S.css",
+      "sha256": "593147ce66fdd3f926d935e5dfda3066fe8d73bb0a7d997afc6f822d785421c3"
+    },
+    {
+      "path": "assets/CollectionCenter-m4K3kvep.css",
+      "sha256": "ef2b818f85a9cae19345d0edd49ea4104afbf05dd9a9399b99715a34cabe9146"
+    },
+    {
+      "path": "assets/AccountSecurity-BGMgK769.js",
+      "sha256": "051939d832285f6a367088bf501d412249ff577489371a6c9f0edf6fb6b6dfad"
+    },
+    {
+      "path": "assets/LocalUploadCenter-CV4Wp3yW.js",
+      "sha256": "d18850db4dfd025249f414caedd1cda5af52e5c67ed4087c05c5e774f3430b97"
+    },
+    {
+      "path": "assets/MediaAlbums-DfEORkgB.js",
+      "sha256": "275372d8283db585d07a4b9195d3a5031f95351d36644ed74cffc9ab6e53079d"
+    },
+    {
+      "path": "assets/mpegts-Ch31hpGy.js",
+      "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556"
+    },
+    {
+      "path": "assets/index-DYSvp4Ms.css",
+      "sha256": "4b6b87376c5b8a1890e397dbd401d13c3a2aba024a0d32b66ae0798f60c09aa3"
+    },
+    {
+      "path": "assets/VideoEpisodeList-Cr1SDHQM.js",
+      "sha256": "7052c9c604576eeac644deb1f1ff70441b44e77404e25fd7ad5e8bdbba0f4576"
+    },
+    {
+      "path": "assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-DegyvciH.js",
+      "sha256": "0eabf78e7293e6d284b186bce13b7371fb7f52c2545646365a292a56541a9c53"
+    },
+    {
+      "path": "assets/AttentionCenter-B6gIpvxT.js",
+      "sha256": "5b4b8c5609eab1bbbb0080d2c15d87d13f7c216c29383850318ac61480fccb6c"
+    },
+    {
+      "path": "assets/ItemEpisodeEditor-Cw00B24W.js",
+      "sha256": "cedb833aa4cac090d45ae125321226d192b29dbc8f6c5daa9dd81c00e615c869"
+    }
+  ],
+  "worker": {
+    "version": 1,
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF",
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "sources": [],
+    "maxBytes": 21474836480,
+    "maxFiles": 1000,
+    "jmcomicMaxPages": 10000
+  },
+  "engines": {
+    "helper": "ready",
+    "message": "部署助手可用",
+    "components": [
+      {
+        "id": "qbittorrent",
+        "mode": "managed",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "connecting",
+        "message": "引擎已运行，等待应用验证连接",
+        "revision": 3,
+        "canInitialize": false,
+        "canStart": false
+      },
+      {
+        "id": "jackett",
+        "mode": "managed",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "connecting",
+        "message": "引擎已运行，等待应用验证连接",
+        "revision": 3,
+        "canInitialize": false,
+        "canStart": false
+      }
+    ],
+    "activeTaskId": "",
+    "noticeVersion": "qbittorrent-5.2.4-v1",
+    "noticeText": "qBittorrent 是文件共享程序。您分享的内容可能受版权保护；请确认您拥有下载与分享权限。阅读并接受 qBittorrent 首次使用告知后才能启动下载引擎。",
+    "setupPort": 19117
+  },
+  "components": {
+    "helper": "ready",
+    "message": "部署助手可用；容器运行与API接入分别检测",
+    "templateVersion": "collection-2026-11-20.1",
+    "noticeVersion": "collection-storage-v1",
+    "noticeText": "部署将创建固定组件容器及独立配置卷，并允许组件读写受管下载目录 /downloads 和独立资源目录 /data。请在组件中自行完成账号、站点、下载器及整理目录配置；平台不会自动接管原下载任务。跨目录整理请选择复制。",
+    "activeTaskId": "",
+    "components": [
+      {
+        "id": "moviepilot",
+        "name": "MoviePilot",
+        "version": "3.2.8",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "configuration_required",
+        "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+        "revision": 1470142151277751,
+        "canDeploy": false,
+        "canStart": false,
+        "setupPort": 19130,
+        "serviceUrl": "http://nas-engine-5431ef82c23e-moviepilot:3000",
+        "latestTaskId": "ea673f22b49c96ae8c8193b72c614ee5"
+      },
+      {
+        "id": "autobangumi",
+        "name": "AutoBangumi",
+        "version": "4.0.0",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "configuration_required",
+        "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+        "revision": 3312262309900161,
+        "canDeploy": false,
+        "canStart": false,
+        "setupPort": 19132,
+        "serviceUrl": "http://nas-engine-5431ef82c23e-autobangumi:7892",
+        "latestTaskId": "2bb538b8ddd1a2034fa278e9a3e571e4"
+      },
+      {
+        "id": "sonarr",
+        "name": "Sonarr",
+        "version": "4.0.20.3014",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "configuration_required",
+        "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+        "revision": 1405619440804677,
+        "canDeploy": false,
+        "canStart": false,
+        "setupPort": 19133,
+        "serviceUrl": "http://nas-engine-5431ef82c23e-sonarr:8989",
+        "latestTaskId": "a55918c223356e153ae9993cf1f7c84b"
+      },
+      {
+        "id": "radarr",
+        "name": "Radarr",
+        "version": "7.0.3.10918",
+        "presence": "present",
+        "runtime": "running",
+        "readiness": "configuration_required",
+        "message": "组件可访问，待首次配置和API凭据连接；已配置的服务可直接连接",
+        "revision": 413107674381021,
+        "canDeploy": false,
+        "canStart": false,
+        "setupPort": 19134,
+        "serviceUrl": "http://nas-engine-5431ef82c23e-radarr:7878",
+        "latestTaskId": "419139a5999aa3f616acef27e1af3c14"
+      }
+    ]
+  },
+  "containers": [
+    {
+      "name": "/nas-nas-1",
+      "image": "nas-content-manager:oracle-20261212-da80933",
+      "imageId": "sha256:27965f57a527c9d79f7ceedf9001f51ff8770e4896bc35d468cb8228a06b95a2",
+      "state": "running",
+      "health": "healthy",
+      "ports": {
+        "8090/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "8090"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-nas-collection-worker-1",
+      "image": "nas-collection-worker:oracle-20261212-da80933",
+      "imageId": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "state": "running",
+      "health": null,
+      "ports": {},
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-nas-engine-helper-1",
+      "image": "nas-engine-helper:oracle-20261212-da80933",
+      "imageId": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "state": "running",
+      "health": null,
+      "ports": {},
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-radarr",
+      "image": "linuxserver/radarr:7.0.3.10918-ls328@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7",
+      "imageId": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8",
+      "state": "running",
+      "health": null,
+      "ports": {
+        "7878/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19134"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-sonarr",
+      "image": "linuxserver/sonarr:4.0.20.3014-ls5@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c",
+      "imageId": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f",
+      "state": "running",
+      "health": null,
+      "ports": {
+        "8989/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19133"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-autobangumi",
+      "image": "estrellaxd/auto_bangumi:4.0.0@sha256:d2e2955b5e4caf345b4325db7bee150e861afaae5911181e5bd5646ddbcb66be",
+      "imageId": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47",
+      "state": "running",
+      "health": "healthy",
+      "ports": {
+        "7892/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19132"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-moviepilot",
+      "image": "jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+      "imageId": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb",
+      "state": "running",
+      "health": "healthy",
+      "ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19130"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-jackett",
+      "image": "ghcr.io/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "imageId": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf",
+      "state": "running",
+      "health": null,
+      "ports": {
+        "9117/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19117"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-qbittorrent",
+      "image": "qbittorrentofficial/qbittorrent-nox:5.2.4-1@sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "imageId": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b",
+      "state": "running",
+      "health": null,
+      "ports": {
+        "6881/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ],
+        "6881/udp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "6881"
+          }
+        ]
+      },
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      }
+    }
+  ],
+  "limits": [
+    "主应用管理员待用户首次创建",
+    "Jackett 站点待用户配置",
+    "四个资源产品自身账号和 API 连接待用户配置",
+    "未执行真实站点搜索、BT 载荷或媒体下载"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+    # 禁用运行时管理接口；配置仅通过只读挂载与容器重建更新。
+    admin off
+}
+
+# NAS公开站点；自动申请并续期域名HTTPS证书，HTTP自动跳转HTTPS。
+nas.adun01.ccwu.cc {
+    # 对支持的文本响应压缩，媒体流仍由应用的Range处理。
+    encode zstd gzip
+    # 容器网络内访问固定主应用，不改变应用数据或额外产品。
+    reverse_proxy nas:8090
+}
+
+# MoviePilot独立域名，复用同一个HTTPS入口与自动证书管理。
+moviepilot.adun01.ccwu.cc {
+    # 压缩适用的文本响应，保留产品自身接口及WebSocket路径。
+    encode zstd gzip
+    # 此固定容器的3000端口就是宿主19130的后端，避免绕公网访问。
+    reverse_proxy nas-engine-5431ef82c23e-moviepilot:3000
+}
+
+# n8n独立HTTPS站点，数据库及应用内部端口均不对公网发布。
+n8n.adun01.ccwu.cc {
+    # 压缩编辑器文本资源，WebSocket由反向代理自动处理。
+    encode zstd gzip
+    # 首个管理员由用户自行注册；同时保护页面及不区分大小写的注册API。
+    @initial_setup path_regexp initial_setup (?i)^/+(setup(?:/|$)|rest/+owner(?:/|$))
+    # 访问口令只保存bcrypt哈希，明文保存在用户本机忽略目录。
+    basic_auth @initial_setup {
+        # 此账号只保护首次注册入口，不是n8n管理员。
+        setup {$N8N_BOOTSTRAP_HASH}
+    }
+    # 独立代理网络内按固定Compose服务DNS访问n8n。
+    reverse_proxy n8n:5678 {
+        # 明确归一化为一跳可信代理；不信任外部伪造的XFF。
+        header_up X-Forwarded-For {remote_host}
+        # 编辑器及OAuth/Webhook使用实际公开域名。
+        header_up X-Forwarded-Host {host}
+        # TLS在本Caddy终止，内部使用HTTP但对外始终为HTTPS。
+        header_up X-Forwarded-Proto https
+    }
+}
+
+# 仅容器网络内使用的存活检查端口，不发布到宿主。
+:8081 {
+    # 无账户数据的有界健康响应。
+    respond /healthz "ok" 200
+}

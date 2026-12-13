@@ -1,0 +1,13 @@
+{
+  "ignored": true,
+  "tracked": false,
+  "workingMatches": [
+    {
+      "path": ".github/workflows/cross-platform.yml",
+      "connectionValueMatches": 0,
+      "usernameOnlyMatches": 2
+    }
+  ],
+  "stagedMatches": [],
+  "connectionValuesAbsent": true
+}

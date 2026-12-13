@@ -1,0 +1,150 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T11:25:46Z",
+  "domain": "moviepilot.adun01.ccwu.cc",
+  "origin_certificate_verified": true,
+  "origin_certificate_san": [
+    [
+      "DNS",
+      "moviepilot.adun01.ccwu.cc"
+    ]
+  ],
+  "origin_certificate_issuer": [
+    [
+      [
+        "countryName",
+        "US"
+      ]
+    ],
+    [
+      [
+        "organizationName",
+        "Let's Encrypt"
+      ]
+    ],
+    [
+      [
+        "commonName",
+        "YE2"
+      ]
+    ]
+  ],
+  "origin_certificate_expires": "Mar 12 10:26:20 2027 GMT",
+  "public_page_status": 200,
+  "public_page_moviepilot_marker": true,
+  "cloudflare_response_verified": true,
+  "origin_html_sha256": "e4f390d2f469f42e048652847d7a4801338b60200bd481b4ef2d30b3924d4618",
+  "edge_html_sha256": "5e53e8a2e18634f601ceefbf271ed068ce20553efadf460f63dbd4328d51155a",
+  "html_byte_identity": false,
+  "static_asset_count": 15,
+  "static_assets": [
+    {
+      "path": "./assets/mf-entry-bootstrap-0-e2991844.js",
+      "sha256": "e2991844183f9028966400b85c64c284bf7d2a5c3a1db4c126ac8cb541c53725",
+      "bytes": 2161,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/modulepreload-polyfill-Dqv5PPZA.js",
+      "sha256": "c6821b8d020e68b9ec43626b8dcf96a9ad27d71061c132266bcad0283f71ac8e",
+      "bytes": 706,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/style-DL25MY8n.css",
+      "sha256": "3535e2b0a78a5f38faadfbeac036f355ee0f4804b3696a2220c999cb1f92b794",
+      "bytes": 1388098,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./remoteEntry.js",
+      "sha256": "31cd4b98dab5e1f6e078794864f8af1d07b71dcbaf53e15dcaeb9d1e5a81dbfe",
+      "bytes": 20907,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/hostInit-C8H255CO.js",
+      "sha256": "86f319dd0cccf415f7e16dae70e917be84d7fa0361c2094294fed6d59cf93c74",
+      "bytes": 5827,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/main-D66va75T.js",
+      "sha256": "81776786e9788dcfe7e65550038319665538eb52e6a5f486cc4febbf0b2eab05",
+      "bytes": 1993200,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/nativePasskey-D0tupRRl.js",
+      "sha256": "c2088a89d574ce2364c9541b63d62aa4bd89b1046987781ddae96f0ab9cf5da9",
+      "bytes": 5156,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/_virtual_mf-localSharedImportMap___mfe_internal__MoviePilot__mf_owner__1-BQkTysf-.js",
+      "sha256": "7812a0292ac576f4549d67e806a447e09632e190bd1b6e6fdce18435537feb93",
+      "bytes": 1995,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/vite-preload-helper-BzLqMsWX.js",
+      "sha256": "e3f0027760fcc6e706cd50eb1bfafc936842290235ef74f626442754dc78daaa",
+      "bytes": 1113,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/index-4j8aloSU.js",
+      "sha256": "2ac9646d8031614edf9c145bc9d54493549581f4b9f19349169fc3e307a0c977",
+      "bytes": 732,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/helpers-CU2v2fBQ.js",
+      "sha256": "ebe70de71719cd4c11735358d51e0421cc9ff1e3377b8e1bc8036d43ebfcb963",
+      "bytes": 72,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/index-D2IBJlpf.js",
+      "sha256": "7335e58f194345c8934a1423423062c0a7d6d9f666d45082e95acf20ac665621",
+      "bytes": 64581,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/_virtual_mf___mfe_internal__MoviePilot__mf_owner__270887288814861__loadShare__vue__loadShare__.js-BG90MIqD.js",
+      "sha256": "85ae1c109981d666f0dba8bfbce4d43e0a53e535ee6f99e37767783d0e62c721",
+      "bytes": 128388,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/_virtual_mf___mfe_internal__MoviePilot__mf_owner__270887288814861__loadShare__vuetify__loadShare__.js-CE-_9KBe.js",
+      "sha256": "e9c36107dd48b4f040b704d5cd8f4779d858ef02d0156e1d7f9a4cea225d63b1",
+      "bytes": 61192,
+      "cloudflare_response_verified": true
+    },
+    {
+      "path": "./assets/base64-BvNhCgSC.js",
+      "sha256": "ee2ad3899a835fd8892cf8d74b602af187222e763b2376ecc8b1efb213b39d3e",
+      "bytes": 250,
+      "cloudflare_response_verified": true
+    }
+  ],
+  "public_dns_answers": [
+    {
+      "type": 1,
+      "data": "104.21.85.144"
+    },
+    {
+      "type": 1,
+      "data": "172.67.206.169"
+    }
+  ],
+  "original_nas_cloudflare_health_ok": true,
+  "other_container_ids_and_images_unchanged": true,
+  "proxy_healthy": true,
+  "limits": [
+    "未登录或读取MoviePilot凭据",
+    "未执行真实搜索、下载、WebSocket会话或媒体载荷",
+    "首页摘要单独记录，不把边缘HTML转换认定为字节一致"
+  ]
+}

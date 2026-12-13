@@ -1,0 +1,52 @@
+{
+  "target": "ssh instabox",
+  "tcp": [
+    {
+      "port": 22,
+      "connected": true,
+      "elapsedSeconds": 1.13
+    },
+    {
+      "port": 8090,
+      "connected": false,
+      "errorType": "TimeoutError",
+      "errno": null,
+      "elapsedSeconds": 9.02
+    },
+    {
+      "port": 6881,
+      "connected": false,
+      "errorType": "TimeoutError",
+      "errno": null,
+      "elapsedSeconds": 9.02
+    },
+    {
+      "port": 8090,
+      "connected": false,
+      "errorType": "TimeoutError",
+      "errno": null,
+      "elapsedSeconds": 9.02
+    },
+    {
+      "port": 6881,
+      "connected": false,
+      "errorType": "TimeoutError",
+      "errno": null,
+      "elapsedSeconds": 9.02
+    }
+  ],
+  "serverObserved": {
+    "sshControlSynPackets": 2,
+    "tcp8090Packets": 0,
+    "tcp6881Packets": 0,
+    "udp6881MarkerPackets": 0,
+    "udp8090MarkerPackets": 0,
+    "totalFilteredPackets": 2
+  },
+  "captureCompleted": true,
+  "captureDiagnostics": [
+    "2 packets captured",
+    "2 packets received by filter",
+    "0 packets dropped by kernel"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "timestampUTC": "2026-12-12T15:24:54Z",
+  "images": [
+    {
+      "tag": "docker.n8n.io/n8nio/n8n:3.5.6",
+      "id": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "digests": [
+        "docker.n8n.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03"
+      ],
+      "arch": "arm64",
+      "size": 1307746064
+    },
+    {
+      "tag": "n8nio/runners:3.5.6",
+      "id": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "digests": [
+        "n8nio/runners@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200"
+      ],
+      "arch": "arm64",
+      "size": 595818588
+    },
+    {
+      "tag": "postgres:18",
+      "id": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "digests": [
+        "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+      ],
+      "arch": "arm64",
+      "size": 500483636
+    }
+  ]
+}

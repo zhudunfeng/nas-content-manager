@@ -1,0 +1,163 @@
+{
+  "time_utc": "2026-12-12T16:56:40.971597+00:00",
+  "start_utc": "2026-12-01T00:00:00+00:00",
+  "end_utc": "2026-12-13T00:00:00+00:00",
+  "cloud_resources_changed": false,
+  "reporting_may_lag": true,
+  "reports": {
+    "COST": {
+      "ok": true,
+      "items": [
+        {
+          "service": "Virtual Cloud Network",
+          "sku_name": "Outbound Data Transfer Zone 2",
+          "sku_part_number": "B93455",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 0.376816643378,
+          "currency": "SGD",
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Block Storage",
+          "sku_name": "Block Volume - Free",
+          "sku_part_number": "B91445",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 2.449796146942,
+          "currency": "SGD",
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Block Storage",
+          "sku_name": "Block Volume - Performance Units",
+          "sku_part_number": "B91962",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.013110267273,
+          "computed_quantity": 5.580665695937,
+          "currency": "SGD",
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Compute",
+          "sku_name": "Standard - A1",
+          "sku_part_number": "B93297",
+          "unit": "OCPU Per Hour",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 12.283055555554,
+          "currency": "SGD",
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Compute",
+          "sku_name": "Standard - A1 - Memory",
+          "sku_part_number": "B93298",
+          "unit": "Gigabyte Per Hour",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 73.699166666666,
+          "currency": "SGD",
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Block Storage",
+          "sku_name": "Block Volume - Storage",
+          "sku_part_number": "B91961",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.019665394331,
+          "computed_quantity": 0.558066382914,
+          "currency": "SGD",
+          "time_usage_started": null,
+          "time_usage_ended": null
+        }
+      ]
+    },
+    "USAGE": {
+      "ok": true,
+      "items": [
+        {
+          "service": "Virtual Cloud Network",
+          "sku_name": "Outbound Data Transfer Zone 2",
+          "sku_part_number": "B93455",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 0.376816643378,
+          "currency": null,
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Block Storage",
+          "sku_name": "Block Volume - Free",
+          "sku_part_number": "B91445",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 2.449796146942,
+          "currency": null,
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Compute",
+          "sku_name": "Standard - A1 - Memory",
+          "sku_part_number": "B93298",
+          "unit": "Gigabyte Per Hour",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 73.699166666666,
+          "currency": null,
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Compute",
+          "sku_name": "Standard - A1",
+          "sku_part_number": "B93297",
+          "unit": "OCPU Per Hour",
+          "region": null,
+          "computed_amount": 0.0,
+          "computed_quantity": 12.283055555554,
+          "currency": null,
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Block Storage",
+          "sku_name": "Block Volume - Storage",
+          "sku_part_number": "B91961",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.019665394331,
+          "computed_quantity": 0.558066382914,
+          "currency": null,
+          "time_usage_started": null,
+          "time_usage_ended": null
+        },
+        {
+          "service": "Block Storage",
+          "sku_name": "Block Volume - Performance Units",
+          "sku_part_number": "B91962",
+          "unit": "GB Months",
+          "region": null,
+          "computed_amount": 0.013110267273,
+          "computed_quantity": 5.580665695937,
+          "currency": null,
+          "time_usage_started": null,
+          "time_usage_ended": null
+        }
+      ]
+    }
+  }
+}

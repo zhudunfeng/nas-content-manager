@@ -1,0 +1,32 @@
+{
+  "compose_returncode": 0,
+  "services": [
+    {
+      "service": "n8n",
+      "status": "running",
+      "health": "healthy",
+      "restart_count": 0,
+      "image": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "user": "node",
+      "ports": {}
+    },
+    {
+      "service": "postgres",
+      "status": "running",
+      "health": "healthy",
+      "restart_count": 0,
+      "image": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "user": "",
+      "ports": {}
+    },
+    {
+      "service": "task-runners",
+      "status": "running",
+      "health": null,
+      "restart_count": 0,
+      "image": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "user": "65532:65532",
+      "ports": {}
+    }
+  ]
+}

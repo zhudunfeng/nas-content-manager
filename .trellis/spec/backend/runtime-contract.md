@@ -165,3 +165,112 @@ Compose preflight must assert exactly one `/uploads` bind mount with source `/da
 Good: a Compose-normalized writable upload bind with omitted `read_only` passes and records `readOnly=false`; an explicit `read_only=true` fails. Bad: infer read-only from an omitted JSON field or remove the only rollback copy before cleanup.
 
 Wrong: require `read_only` to be present in Compose's rendered mount JSON, or delete the previous image tags before preserving them. Correct: interpret only an omitted `read_only` as Compose's writable default, reject explicit read-only mounts, export old owned images to the data disk before an authorized cleanup, and document `docker load` as the first rollback step.
+
+## Scenario: OCI public ingress for a Compose deployment
+
+### 1. Scope / Trigger
+
+Applies when the user authorizes OCI ingress for an existing Compose deployment. Verify the actual instance VNIC and associated NSG before writing; do not infer association from an open console tab.
+
+### 2. Signatures
+
+Read `get_instance`, `list_vnic_attachments`, `get_vnic`, `list_network_security_group_vnics`, and `list_network_security_group_security_rules`. Add only missing entries with `add_network_security_group_security_rules`, then independently read the rules again. Keep before/after evidence separate.
+
+### 3. Contracts
+
+Public ingress requires `direction=INGRESS`, `source_type=CIDR_BLOCK`, `source=0.0.0.0/0`, `is_stateless=false`. TCP uses protocol `6`, UDP uses `17`; configure the requested `destination_port_range`, leaving `source_port_range` absent. Expose only published business ports (for the HTTP/BT deployment: TCP8090, TCP6881, UDP6881); keep component management ports on loopback. Preserve existing SSH and egress rules. A group shared with other VNICs requires reviewing that expanded impact before modifying it.
+
+If the user explicitly requests additional management ports, add only those authorized cloud entries. Record OCI rule readback separately from Docker publish addresses and actual HTTP availability; a cloud-only request does not itself prove a loopback-published management service is externally reachable. If current SSH inspection fails, label prior port bindings as historical evidence.
+
+For explicit Docker/public management exposure, preserve helper-owned fixed templates and container identity checks. A dedicated Compose ingress may use host networking to bind only the real VNIC address and authorized ports, forwarding to the same host-loopback ports. Use an immutable verified local image, nonroot UID, read-only code/rootfs, no capabilities or privilege escalation, bounded connections/resources/timeouts, and no Docker socket or credential/data mounts. This host-network path traverses INPUT rather than Docker DNAT/FORWARD: insert only the requested ports on the actual NIC before an existing REJECT, persist the exact tagged rule in the existing firewall manager, validate candidate syntax, and preserve other rules. Record .env/Compose/code persistence and rollback without overwriting later user changes. Never rewrite helper templates or credentials just to expose an admin page.
+
+### 4. Validation & Error Matrix
+
+- Source type NETWORK_SECURITY_GROUP with the group itself as source → allows group members, not arbitrary public clients.
+- Source ports restricted to the destination service port → typical public clients using ephemeral ports do not match.
+- Local key decryption or fingerprint match succeeds but cloud returns401 → cloud authentication is not verified.
+- TCP connects but UDP probe has no verified response → report UDP rule readback separately from UDP payload acceptance.
+
+### 5. Good / Base / Bad Cases
+
+Good: confirm the target's VNIC identity and group membership, add only missing correctly scoped rules, then check public HTTP and asset digests. Base: correct rules already exist, so make no mutation. Bad: change host INPUT solely because Docker's published port times out without checking whether SYN packets reach the physical interface.
+
+### 6. Tests Required
+
+Record source type, CIDR, transport, both port ranges and statefulness from the real API response; prove existing rule IDs are retained. Check public health and frozen frontend digests through a client with application proxy disabled, plus same-origin invalid login versus cross-origin rejection. UDP evidence needs a unique probe transaction or correlated packet capture. Keep true SSH values only in the ignored local connection record and do not save key material or passphrases in evidence.
+
+A local TUN may intercept raw sockets even when HTTP proxy variables are unset. If SSH closes before a banner or TCP/HTTP conclusions conflict, compare an explicitly selected physical-interface socket before assigning fault to the server. Avoid changing global routes/proxy state for a diagnostic connection. Admin HTTP checks must follow same-target redirects and preserve test cookies; Jackett's cookie-test redirect without a cookie jar can return400 despite a healthy login page. Do not record returned cookies or raw management HTML that may contain API keys. Verify original container IDs/image IDs/ports and helper readiness after ingress deployment.
+
+### 7. Wrong vs Correct
+
+Wrong: specify8090 as both source and destination port, use the NSG itself as public source, or count unrelated background UDP as probe traffic. Correct: use public CIDR source with unrestricted source ports and the requested destination port, then separately verify each transport. Source: `.trellis/tasks/12-12-oracle-auto-compose/oci-network-before.json`, `oci-network-after.json`, and `public-check.json`.
+
+## Scenario: Cloudflare HTTPS in front of the OCI Compose app
+
+### 1. Scope / Trigger
+
+Applies when an orange-cloud hostname fails although the app's custom HTTP port works. DNS A records select an address; they do not map standard HTTPS to HTTP8090.
+
+### 2. Signatures
+
+Use persistent `deploy/Caddyfile` and a final `deploy/compose.https.yaml` overlay appended to `.env`'s `COMPOSE_FILE`. The dedicated `nas-https` service publishes TCP80/443 and reaches `reverse_proxy nas:8090` on the existing engine network. Pin the verified image digest. Validate edited files with `docker compose run --rm --no-deps --pull never nas-https caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`; apply only after success with `docker compose up -d --no-deps --no-build --pull never --force-recreate --wait --wait-timeout 60 nas-https`.
+
+### 3. Contracts
+
+Keep DNS proxied, provide a valid hostname certificate at the origin, and use Cloudflare Full (strict). Set `NAS_PUBLIC_ORIGIN` to the full HTTPS origin and `NAS_COOKIE_SECURE=true` explicitly in the effective nas environment. Keep the original app image/mounts/ports and helper-owned products. Persist `/data` and `/config` in dedicated certificate/config volumes; never remove them during a normal proxy update. With `admin off`, runtime reload is unavailable; file edits require container recreation. Recreate also refreshes single-file binds after an editor's atomic replacement. Preserve the private `:8081/healthz` probe contract without publishing it.
+
+For an additional component hostname, first identify the container actually published on the authorized host port, then use its verified fixed Docker DNS name and internal port if it shares Caddy's network. MoviePilot host19130 maps to container3000; `127.0.0.1:19130` inside a bridge proxy addresses the proxy itself. Preserve helper-owned loopback publication and product authentication; adding an independent component hostname does not change the main app's unique origin. Record the stable installation-specific name and recheck it after a product reinstall. Validate the new certificate, anonymous component page, referenced assets, unchanged container identities and the original NAS hostname; do not copy browser sessions from the IP origin to the new hostname.
+
+### 4. Validation & Error Matrix
+
+- Proxied DNS plus no standard origin listener or ingress → Cloudflare522 can persist despite a working custom app port.
+- Invalid/untrusted origin certificate → repair hostname/certificate validation before selecting Full (strict); do not downgrade to Flexible or disable verification.
+- File validation fails → retain running proxy; do not recreate it.
+- Default automated User-Agent gets403 but browser works → preserve the observation and test a normal browser UA with full TLS verification; do not disable Cloudflare security.
+- Local TUN/TLS failures versus successful real origin-to-edge access → label client path separately, without converting failed local probes into acceptance.
+
+### 5. Good / Base / Bad Cases
+
+Good: valid standard HTTPS origin, independently read-back OCI80/443 rules, strict edge mode and unchanged app data. Base: all entries/listeners already exist, so validate without replacing them. Bad: point DNS at the same IP again, add `:8090` to an A record, or trust a rendered GET as write-boundary proof.
+
+### 6. Tests Required
+
+Verify the origin certificate's SAN, issuer and validity with normal CA checks, actual Cloudflare Server/CF-Ray, public health, frozen frontend assets, `scripts/verify_origin.py`, and the existing browser page. Preserve account/setup state and other container identities. Cloudflare Analytics may inject a known external beacon into HTML: keep exact hashes for unchanged assets, separately verify the origin HTML hash and narrowly bounded known transformation; do not claim edge HTML byte identity. Record browser login observations separately from native browser POST assertions, and do not reuse user credentials solely for verification.
+
+### 7. Wrong vs Correct
+
+Wrong: `caddy reload` with `admin off`, restart a stale bind after atomic editing, delete certificate volumes, or use `curl -k` as certificate evidence. Correct: back up the host file, validate from a fresh temporary container, recreate only `nas-https`, check health and real HTTPS, and retain certificate data. Sources: `.trellis/tasks/12-12-cloudflare-nas-https/{summary.md,maintenance.md,https-verification.json,origin-check.json,final-check.json}`.
+
+## Scenario: Independent n8n beside the OCI NAS deployment
+
+### 1. Scope / Trigger
+
+Applies to the independent `/opt/n8n` Compose project added beside the NAS application. Do not introduce n8n into the fixed helper-managed product templates or NAS database.
+
+### 2. Signatures
+
+Use `sudo docker compose --project-directory /opt/n8n config --quiet` and `up -d --no-build --pull never --wait --wait-timeout 240`. The services are `postgres`, `n8n`, `task-runners`; main HTTP5678, broker5679, runner health5680 and PostgreSQL5432 remain unpublished. Only n8n and Caddy join the external `n8n_proxy` network.
+
+### 3. Contracts
+
+Pin official application/runners to the same verified version and immutable digests. Current accepted version is3.5.6 with PostgreSQL18.7. Set `PGDATA=/var/lib/postgresql/data` explicitly with the persistent database volume; persist `/home/node/.n8n` independently. Store database passwords, permanent `N8N_ENCRYPTION_KEY` and runner token only in root-protected server files. The application role owns only its database without superuser/createdb/createrole privileges. Runner receives the broker token, no database/encryption secrets, no host mounts, UID65532 and a read-only root with bounded `/tmp`.
+
+Use current `N8N_WEBHOOK_URL` and `N8N_EDITOR_BASE_URL` with the full public HTTPS origin. Caddy explicitly replaces XFF with its socket peer and supplies public Host/HTTPS; `N8N_PROXY_HOPS=1` therefore trusts only Caddy. This intentionally records the Cloudflare peer rather than claiming validated end-user IP attribution. Do not set hops2 without changing and testing the actual trusted forwarding chain.
+
+First owner registration is user-owned. Protect both `/setup` and the unauthenticated `/rest/owner/setup` API, accounting for Express case and trailing-slash behavior. The current site uses a case-insensitive path regex plus Caddy Basic authentication limited to setup/owner paths. Plain bootstrap credentials remain only in ignored `.trellis/local/n8n-bootstrap.txt`; Caddy receives only a server-held bcrypt hash. Normal login and webhooks remain outside that gate.
+
+### 4. Validation & Error Matrix
+
+`/healthz`200 proves process reachability; `/healthz/readiness`200 also proves database connection and migrations. Runner and broker `/healthz` must be checked independently: Compose reports a running service without a configured healthcheck as ready. Anonymous protected signup requests must return401; an authorized empty signup POST must reach n8n and return400 without changing `showSetupOnFirstLoad`. n8n3.x anonymous `/rest/settings` omits version and full callback configuration; use `n8n --version` and a strict environment allowlist rather than weakening authentication or exporting full inspect data.
+
+### 5. Good / Base / Bad Cases
+
+Good: independent volumes, non-superuser migrations, normalized forwarding, valid origin certificate, protected first owner and unchanged existing services. Base: only restart/recreate the owning service while preserving secrets and named volumes. Bad: expose5678/5432 publicly, trust arbitrary Cloudflare-like headers, protect only the visible signup page, regenerate encryption keys, or infer runner execution coverage from a running container.
+
+### 6. Tests Required
+
+Check official image/version identity, effective Compose syntax, database role/migrations, main readiness and independent runner/broker health. Test signup canonical, uppercase, trailing-slash and encoded paths, authorized empty-body validation with owner state unchanged, normal origin TLS validation, real Cloudflare assets and original hostnames. Recreate n8n and compare persisted settings, database identity, image, mounts and environment **as mappings**; Docker environment arrays may reorder during equivalent recreation. Owner login, WebSocket sessions and real workflow execution remain separate user acceptance.
+
+### 7. Wrong vs Correct
+
+Wrong: compare environment arrays by order, copy full Docker environment into evidence, or back up only PostgreSQL while losing the credential encryption key. Correct: compare key/value mappings in memory and record equality only, export only known public configuration, and preserve database, n8n persistent folder and protected key files together. Sources: `.trellis/tasks/12-12-oci-n8n-https/{summary.md,maintenance.md,research/n8n-deployment.md,verification.json,persistence.json}`.

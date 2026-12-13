@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "only_existing_proxy_recreated": true,
+  "old_other_container_ids_and_images_unchanged": true,
+  "proxy_image_and_certificate_volume_preserved": true,
+  "n8n_network_attached": true,
+  "backend_readiness_ok": true,
+  "bootstrap_secret_not_in_caddyfile": true,
+  "caddyfile_sha256": "84745effd5d804414aa9b75cf97a80f72eabdbd7bf81093c25912b169b04d731"
+}

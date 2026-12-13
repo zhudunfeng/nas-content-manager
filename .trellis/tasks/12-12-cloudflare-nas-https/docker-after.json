@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T10:57:31Z",
+  "nas_image_unchanged": true,
+  "nas_mounts_and_ports_unchanged": true,
+  "other_original_container_ids_and_images_unchanged": true,
+  "running_container_count": 11,
+  "nas_container_id": "036c7e9564c4c64a81e26d782453852469ad948ad7fa82bb37824357c5e46044",
+  "nas_public_origin": "https://nas.adun01.ccwu.cc",
+  "nas_cookie_secure": true,
+  "status_before": {
+    "setupRequired": false,
+    "anonymous": true
+  },
+  "status_after": {
+    "setupRequired": false,
+    "anonymous": true
+  },
+  "caddy": {
+    "source": "caddy:2-alpine",
+    "image_id": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df",
+    "digest": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+    "architecture": "arm64",
+    "version": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE="
+  },
+  "compose_file": "deploy/compose.https.yaml",
+  "env_backup": ".runtime/deploy/cloudflare-nas-20261212/env.before",
+  "limits": [
+    "证书签发与公网Cloudflare验证在后续独立执行",
+    "未创建账号或执行业务下载"
+  ]
+}

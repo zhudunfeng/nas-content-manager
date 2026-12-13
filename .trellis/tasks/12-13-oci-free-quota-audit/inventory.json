@@ -1,0 +1,450 @@
+{
+  "time_utc": "2026-12-12T16:54:38.122347+00:00",
+  "cloud_resources_changed": false,
+  "regions": [
+    {
+      "region_key": "KIX",
+      "region_name": "ap-osaka-1",
+      "status": "READY",
+      "is_home_region": true
+    }
+  ],
+  "active_compartments_including_root": 1,
+  "results": {
+    "quota-policies": {
+      "query": "quota-policies",
+      "ok": true,
+      "data": [
+        {
+          "name": "cp",
+          "description": "锁定配额",
+          "statements": [
+            "Zero compute-core quotas in tenancy",
+            "Zero compute-memory quotas in tenancy",
+            "Set compute-core quota standard-e2-micro-core-count to 2 in tenancy",
+            "Set compute-core quota standard-a1-core-count to 2 in tenancy",
+            "Set compute-core quota standard-a1-core-regional-count to 2 in tenancy",
+            "Set compute-memory quota standard-a1-memory-count to 12 in tenancy",
+            "Set compute-memory quota standard-a1-memory-regional-count to 12 in tenancy",
+            "Zero block-storage quotas in tenancy",
+            "Set block-storage quota total-storage-gb to 200 in tenancy",
+            "Zero Load-balancer quotas in tenancy",
+            "Set Load-balancer quota lb-flexible-count to 1 in tenancy",
+            "Set load-balancer quota lb-flexible-bandwidth-sum to 10 in tenancy"
+          ]
+        }
+      ]
+    },
+    "subscriptions": {
+      "query": "subscriptions",
+      "ok": true,
+      "data": [
+        {
+          "id": "ocid1.organizationssubscription.oc1.ap-osaka-1.amaaaaaa3wblooqanitwmzgewv6bwufxfep3zlfumkocnryzcge7gppgypxa",
+          "lifecycle_state": "ACTIVE",
+          "service_name": "CLOUDCM",
+          "payment_model": "PAYG",
+          "subscription_type": null,
+          "type": null,
+          "is_free_tier": null,
+          "time_start": null,
+          "time_end": null,
+          "available_fields": [
+            "entity_version",
+            "id",
+            "compartment_id",
+            "service_name",
+            "time_created",
+            "time_updated",
+            "freeform_tags",
+            "defined_tags",
+            "system_tags",
+            "classic_subscription_id",
+            "is_classic_subscription",
+            "payment_model",
+            "region_assignment",
+            "lifecycle_state",
+            "start_date",
+            "end_date"
+          ]
+        }
+      ]
+    },
+    "limits:ap-osaka-1:block-storage": {
+      "query": "limits:ap-osaka-1:block-storage",
+      "ok": true,
+      "data": [
+        {
+          "name": "backup-count",
+          "scope_type": "REGION",
+          "availability_domain": null,
+          "value": 100000,
+          "availability": {
+            "query": "backup-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "free-backup-count",
+          "scope_type": "REGION",
+          "availability_domain": null,
+          "value": 5,
+          "availability": {
+            "query": "free-backup-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 5,
+              "fractional_usage": 0.0,
+              "fractional_availability": 5.0,
+              "effective_quota_value": null
+            }
+          }
+        },
+        {
+          "name": "total-free-storage-gb",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 200,
+          "availability": {
+            "query": "total-free-storage-gb",
+            "ok": true,
+            "data": {
+              "used": 150,
+              "available": 50,
+              "fractional_usage": 150.0,
+              "fractional_availability": 50.0,
+              "effective_quota_value": null
+            }
+          }
+        },
+        {
+          "name": "total-free-storage-gb-regional",
+          "scope_type": "REGION",
+          "availability_domain": null,
+          "value": 200,
+          "availability": {
+            "query": "total-free-storage-gb-regional",
+            "ok": true,
+            "data": {
+              "used": 150,
+              "available": 50,
+              "fractional_usage": 150.0,
+              "fractional_availability": 50.0,
+              "effective_quota_value": null
+            }
+          }
+        },
+        {
+          "name": "total-replica-storage-gb",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 256000,
+          "availability": {
+            "query": "total-replica-storage-gb",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "total-storage-gb",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 61440,
+          "availability": {
+            "query": "total-storage-gb",
+            "ok": true,
+            "data": {
+              "used": 150,
+              "available": 50,
+              "fractional_usage": 150.0,
+              "fractional_availability": 50.0,
+              "effective_quota_value": 200.0
+            }
+          }
+        }
+      ]
+    },
+    "inventory:ap-osaka-1:compartment-0": {
+      "query": "inventory:ap-osaka-1:compartment-0",
+      "ok": true,
+      "data": {
+        "region": "ap-osaka-1",
+        "instances": [
+          {
+            "id": "ocid1.instance.oc1.ap-osaka-1.anvwsljr3wblooqcze7ic3mfufzyocq6u3k6vpcbwe3yzvf524ol6e2l7dcq",
+            "display_name": "ADUN003",
+            "shape": "VM.Standard.A1.Flex",
+            "shape_config": {
+              "ocpus": 1.0,
+              "memory_in_gbs": 6.0,
+              "baseline_ocpu_utilization": null,
+              "processor_description": "3.0 GHz Ampere® Altra™",
+              "networking_bandwidth_in_gbps": 1.0,
+              "max_vnic_attachments": 2,
+              "gpus": 0,
+              "gpu_description": null,
+              "local_disks": 0,
+              "local_disks_total_size_in_gbs": null,
+              "local_disk_description": null,
+              "vcpus": 1,
+              "resource_management": null,
+              "local_volume_size_in_gbs": null
+            },
+            "lifecycle_state": "RUNNING",
+            "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+            "time_created": "2026-12-12T02:59:24.887000+00:00",
+            "is_cross_numa_node": false,
+            "capacity_reservation_id": null
+          }
+        ],
+        "boot_volumes": [
+          {
+            "id": "ocid1.bootvolume.oc1.ap-osaka-1.abvwsljrd3ve4q6ymxgetvskuidy2u4sxceh4r7ebv5ia2vdzdjwfla2nija",
+            "display_name": "ADUN003 (Boot Volume)",
+            "size_in_gbs": 50,
+            "vpus_per_gb": 10,
+            "is_auto_tune_enabled": false,
+            "auto_tuned_vpus_per_gb": null,
+            "lifecycle_state": "AVAILABLE",
+            "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+            "time_created": "2026-12-12T02:59:30.994000+00:00"
+          }
+        ],
+        "block_volumes": [
+          {
+            "id": "ocid1.volume.oc1.ap-osaka-1.abvwsljrfhpkygcj7nykvxosilaqdfsmb2nbxiciwyblnplqgmy3wozks6ra",
+            "display_name": "ADUN003",
+            "size_in_gbs": 100,
+            "vpus_per_gb": 10,
+            "is_auto_tune_enabled": false,
+            "lifecycle_state": "AVAILABLE",
+            "availability_domain": "mlZb:AP-OSAKA-1-AD-1"
+          }
+        ],
+        "boot_backups": [],
+        "block_backups": []
+      }
+    },
+    "osp-subscriptions": {
+      "query": "osp-subscriptions",
+      "ok": true,
+      "data": [
+        {
+          "plan_type": "PAYG",
+          "upgrade_state": "UPGRADED",
+          "time_start": "2026-08-18T07:00:00+00:00",
+          "time_plan_upgrade": "2026-12-11T16:47:09+00:00",
+          "is_intent_to_pay": true,
+          "currency_code": "SGD"
+        }
+      ]
+    },
+    "limits:ap-osaka-1:compute": {
+      "query": "limits:ap-osaka-1:compute",
+      "ok": true,
+      "data": [
+        {
+          "name": "dvh-standard-a1-core-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 0,
+          "availability": {
+            "query": "dvh-standard-a1-core-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-core-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 250,
+          "availability": {
+            "query": "standard-a1-core-count",
+            "ok": true,
+            "data": {
+              "used": 1,
+              "available": 1,
+              "fractional_usage": 1.0,
+              "fractional_availability": 1.0,
+              "effective_quota_value": 2.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-core-count-reservable",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 0,
+          "availability": {
+            "query": "standard-a1-core-count-reservable",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-core-regional-count",
+          "scope_type": "REGION",
+          "availability_domain": null,
+          "value": 100000000,
+          "availability": {
+            "query": "standard-a1-core-regional-count",
+            "ok": true,
+            "data": {
+              "used": 1,
+              "available": 1,
+              "fractional_usage": 1.0,
+              "fractional_availability": 1.0,
+              "effective_quota_value": 2.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-core-reserved-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 1000000000,
+          "availability": {
+            "query": "standard-a1-core-reserved-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-memory-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 1666,
+          "availability": {
+            "query": "standard-a1-memory-count",
+            "ok": true,
+            "data": {
+              "used": 6,
+              "available": 6,
+              "fractional_usage": 6.0,
+              "fractional_availability": 6.0,
+              "effective_quota_value": 12.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-memory-count-reservable",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 0,
+          "availability": {
+            "query": "standard-a1-memory-count-reservable",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-memory-regional-count",
+          "scope_type": "REGION",
+          "availability_domain": null,
+          "value": 100000000,
+          "availability": {
+            "query": "standard-a1-memory-regional-count",
+            "ok": true,
+            "data": {
+              "used": 6,
+              "available": 6,
+              "fractional_usage": 6.0,
+              "fractional_availability": 6.0,
+              "effective_quota_value": 12.0
+            }
+          }
+        },
+        {
+          "name": "standard-a1-memory-reserved-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 1000000000,
+          "availability": {
+            "query": "standard-a1-memory-reserved-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 0,
+              "fractional_usage": 0.0,
+              "fractional_availability": 0.0,
+              "effective_quota_value": 0.0
+            }
+          }
+        },
+        {
+          "name": "standard-e2-micro-core-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 2,
+          "availability": {
+            "query": "standard-e2-micro-core-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 2,
+              "fractional_usage": 0.0,
+              "fractional_availability": 2.0,
+              "effective_quota_value": 2.0
+            }
+          }
+        },
+        {
+          "name": "vm-standard-e2-1-micro-count",
+          "scope_type": "AD",
+          "availability_domain": "mlZb:AP-OSAKA-1-AD-1",
+          "value": 2,
+          "availability": {
+            "query": "vm-standard-e2-1-micro-count",
+            "ok": true,
+            "data": {
+              "used": 0,
+              "available": 2,
+              "fractional_usage": 0.0,
+              "fractional_availability": 2.0,
+              "effective_quota_value": 2.0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

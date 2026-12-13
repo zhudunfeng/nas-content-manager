@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "all_inventory_queries_ok": true,
+  "volume_sum_matches_limits": true,
+  "cost_breakdown_matches_total": true,
+  "reported_cost_sgd": "0.032775661604",
+  "scripts_syntax_checked": 4,
+  "cloud_resources_changed": false
+}

@@ -1,0 +1,153 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T15:39:12Z",
+  "domain": "n8n.adun01.ccwu.cc",
+  "origin_certificate_verified": true,
+  "certificate_san": [
+    [
+      "DNS",
+      "n8n.adun01.ccwu.cc"
+    ]
+  ],
+  "certificate_issuer": [
+    [
+      [
+        "countryName",
+        "US"
+      ]
+    ],
+    [
+      [
+        "organizationName",
+        "Let's Encrypt"
+      ]
+    ],
+    [
+      [
+        "commonName",
+        "YE1"
+      ]
+    ]
+  ],
+  "certificate_expires": "Mar 12 14:31:07 2027 GMT",
+  "health": [
+    {
+      "path": "/healthz",
+      "origin": 200,
+      "edge": 200,
+      "cloudflare": true
+    },
+    {
+      "path": "/healthz/readiness",
+      "origin": 200,
+      "edge": 200,
+      "cloudflare": true
+    }
+  ],
+  "actual_cli_version": "3.5.6",
+  "public_configuration": {
+    "N8N_EDITOR_BASE_URL": "https://n8n.adun01.ccwu.cc/",
+    "N8N_WEBHOOK_URL": "https://n8n.adun01.ccwu.cc/",
+    "N8N_HOST": "n8n.adun01.ccwu.cc",
+    "N8N_PROTOCOL": "https",
+    "N8N_PORT": "5678",
+    "N8N_PROXY_HOPS": "1",
+    "N8N_SECURE_COOKIE": "true"
+  },
+  "public_settings": {
+    "showSetupOnFirstLoad": true,
+    "smtpSetup": false
+  },
+  "bootstrap_protected_routes": [
+    {
+      "path": "/rest/owner/setup",
+      "unauthenticated_status": 401
+    },
+    {
+      "path": "/rest/owner/setup/",
+      "unauthenticated_status": 401
+    },
+    {
+      "path": "/REST/OWNER/SETUP/",
+      "unauthenticated_status": 401
+    },
+    {
+      "path": "/%72est/owner/setup",
+      "unauthenticated_status": 401
+    },
+    {
+      "path": "//rest/owner/setup",
+      "unauthenticated_status": 401
+    }
+  ],
+  "authenticated_setup_page_status": 200,
+  "unauthenticated_setup_page_status": 401,
+  "static_assets": [
+    {
+      "path": "/static/prefers-color-scheme.css",
+      "bytes": 88,
+      "sha256": "b038092244e3039b897f9d740b738dd7eb58a57b611e617f861d74e5ec2fc25b"
+    },
+    {
+      "path": "/static/base-path.js",
+      "bytes": 24,
+      "sha256": "03e406ca4de5a759500e6a09c5d989bc6ae8d43cb1d8451430ca8321a3e0f1b8"
+    },
+    {
+      "path": "/static/posthog.init.js",
+      "bytes": 1298,
+      "sha256": "d67d10224eb84d69170a15fec57d068e1304c6ba04d4f5a75b8385cda53ecfb6"
+    },
+    {
+      "path": "/assets/index-BBXBI5EC.js",
+      "bytes": 1041,
+      "sha256": "64332de0090c81b097fd25c9019a99a93fe648163f8dedbb4b4c1c4c343ea386"
+    },
+    {
+      "path": "/assets/rolldown-runtime-D91UGjqs.js",
+      "bytes": 1646,
+      "sha256": "566a3e69f0243ad61373d225396f0fca97fe0d8aa45e8fc80de6de0687aff11a"
+    },
+    {
+      "path": "/assets/vendor-04xUyFWf.js",
+      "bytes": 4334303,
+      "sha256": "ad90c849e0dfa03278708112a98a28a309e53d323c215a475082a1ba605dce16"
+    },
+    {
+      "path": "/assets/app-BkD-1llc.js",
+      "bytes": 4494857,
+      "sha256": "8897878f7aedd04ac72449e9b95a14f24db140530be730c21ee8738398818603"
+    },
+    {
+      "path": "/assets/vendor-BpMiN8nO.css",
+      "bytes": 12648,
+      "sha256": "e9b2c02a1618b3f6a9722b038945e3ef5ca6191501853e52f208be5eec14f378"
+    },
+    {
+      "path": "/assets/app-V75-Q2s6.css",
+      "bytes": 1095562,
+      "sha256": "35d7a79f4554d7a5755520ff7be9732e8f29acfcd7fcc2bb8466a7ee5db75838"
+    }
+  ],
+  "existing_nas_and_moviepilot_ok": true,
+  "old_other_container_ids_and_images_unchanged": true,
+  "no_new_public_ports": true,
+  "runner_health_status": 200,
+  "broker_health_status": 200,
+  "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "app_role": {
+    "superuser": false,
+    "createdb": false,
+    "createrole": false,
+    "table_count": 200
+  },
+  "container_count": 14,
+  "limits": [
+    "用户自行创建管理员，未读取或设置管理员密码",
+    "未创建工作流、连接第三方账号或执行真实业务任务",
+    "代理归一化XFF后只保留Cloudflare对端IP"
+  ],
+  "authorized_empty_setup_origin_status": 400,
+  "authorized_empty_setup_cloudflare_status": 400,
+  "setup_still_unclaimed_after_empty_posts": true
+}

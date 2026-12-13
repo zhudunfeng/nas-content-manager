@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T06:52:10Z",
+  "target": "ssh instabox",
+  "physical_interface_used": true,
+  "checks": [
+    {
+      "service": "nas",
+      "port": 8090,
+      "path": "/healthz",
+      "passed": true,
+      "http_status": 200,
+      "content_bytes": 16,
+      "content_marker_matches": true,
+      "redirect_count": 0,
+      "final_path": "/healthz"
+    },
+    {
+      "service": "moviepilot",
+      "port": 19130,
+      "path": "/",
+      "passed": true,
+      "http_status": 200,
+      "content_bytes": 40727,
+      "content_marker_matches": true,
+      "redirect_count": 0,
+      "final_path": "/"
+    },
+    {
+      "service": "jackett",
+      "port": 19117,
+      "path": "/UI/Dashboard",
+      "passed": true,
+      "http_status": 200,
+      "content_bytes": 1427,
+      "content_marker_matches": true,
+      "redirect_count": 3,
+      "final_path": "/UI/Login"
+    }
+  ]
+}

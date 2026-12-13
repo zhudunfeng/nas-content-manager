@@ -1,0 +1,19 @@
+{
+  "time_utc": "2026-12-12T16:58:36.804294+00:00",
+  "current_volumes_have_no_positive_cost_in_returned_report": true,
+  "non_current_charged_volumes": [
+    {
+      "resource_id": "ocid1.volume.oc1.ap-osaka-1.abvwsljrjxicipt4bil2kezvlnqcug4b4tkrqvjhe4xyuxy3iwy76qxk23qa",
+      "ok": false,
+      "status": 404,
+      "code": "NotAuthorizedOrNotFound"
+    },
+    {
+      "resource_id": "ocid1.volume.oc1.ap-osaka-1.abvwsljrr624swlwod35xbt3mhxlw5r2g73jct5rdgvlx5q7bvny7hn3ikhq",
+      "ok": false,
+      "status": 404,
+      "code": "NotAuthorizedOrNotFound"
+    }
+  ],
+  "cloud_resources_changed": false
+}

@@ -1,0 +1,286 @@
+# Journal - codex (Part 1)
+
+> AI development session journal
+> Started: 2026-12-12
+
+---
+
+
+
+## Session 1: Oracle auto 完整部署与公网规则诊断
+
+**Date**: 2026-12-12
+**Task**: Oracle auto 完整部署与公网规则诊断
+**Branch**: `auto`
+
+### Summary
+
+auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schema12/worker能力验收通过；公网TCP8090和TCP6881超时，主网卡未观察到对应SYN，带标记UDP探测未到达。浏览器URL校验强制中止，云规则实际字段待核对；保持任务in_progress，不归档不提交。总结 .trellis/tasks/12-12-oracle-auto-compose/summary.md，证据 verification.json 与 network-diagnosis.json。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 2: 安装本机 OCI CLI 3.98.0
+
+**Date**: 2026-12-12
+**Task**: 安装本机 OCI CLI 3.98.0
+**Branch**: `auto`
+
+### Summary
+
+独立安装至 D:/devtools/oci-cli，官方 wheel 摘要、版本、帮助、NSG规则帮助、pip check 与用户 PATH 验证通过。云认证尚未配置，未更改云资源；父部署任务公网验收继续。证据 .trellis/tasks/12-12-oci-cli-install/verification.json，总结同目录 summary.md。未归档，未提交。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 3: 完成 OCI 公网入站与网页验收
+
+**Date**: 2026-12-12
+**Task**: 完成 OCI 公网入站与网页验收
+**Branch**: `auto`
+
+### Summary
+
+OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端口，保留既有规则并补齐CIDR 0.0.0.0/0、源端口不限的TCP8090/TCP6881/UDP6881；独立回读7条规则。公网首页、健康、41份静态摘要、同源401/跨站403通过。UDP DHT未获应答，SSH握手关闭未重新验收容器；首次管理员及个性化配置仍待用户。证据 .trellis/tasks/12-12-oracle-auto-compose/oci-network-after.json、oci-network-final.json、public-check.json；总结同目录summary.md。任务交付完成，未归档或提交。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 4: OCI 放行 TCP19130 与 TCP19117
+
+**Date**: 2026-12-12
+**Task**: OCI 放行 TCP19130 与 TCP19117
+**Branch**: `auto`
+
+### Summary
+
+已核对实例VNIC和单实例NSG，通过OCI新增来源0.0.0.0/0、源端口不限的有状态TCP19130与TCP19117，原八条规则保留，独立回读共十条。TCP探测握手完成但19130HTTP关闭、19117HTTP超时；SSH协商关闭，当前Docker映射未能重新读取。云端放行完成，未修改服务监听。证据 .trellis/tasks/12-12-oracle-admin-ingress/；总结同目录summary.md。未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 5: 完成 Docker 管理端口公网入口
+
+**Date**: 2026-12-12
+**Task**: 完成 Docker 管理端口公网入口
+**Branch**: `auto`
+
+### Summary
+
+原MoviePilot19130与Jackett19117由固定助手管理且回环绑定。恢复物理网卡SSH后新增持久Compose服务nas-admin-ingress，仅绑定实际VNIC地址并转发这两个端口，保持原九容器身份/镜像/端口及助手ready。增加指定两端口宿主INPUT单条持久规则，复用本地固定镜像、UID1000、只读与有界资源。公网MoviePilot200、Jackett测试Cookie与重定向后登录页200、主应用健康200。证据 .trellis/tasks/12-12-oracle-admin-ingress/docker-after.json、docker-public-check.json，部署审阅副本同目录deploy/，回退同目录summary.md。任务完成，未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 6: 完成 Cloudflare HTTPS 回源与 Caddy 维护记录
+
+**Date**: 2026-12-12
+**Task**: 完成 Cloudflare HTTPS 回源与 Caddy 维护记录
+**Branch**: `auto`
+
+### Summary
+
+已完成 Docker Caddy 标准80/443、有效自动证书、Cloudflare Full (strict)及HTTPS来源。真实入口41份资源核对（40份精确、首页已知Analytics转换）、32项来源断言通过；最终只读配置校验及11容器健康证据已保存。用户自行登录，自动化未使用凭据。维护/回退见 .trellis/tasks/12-12-cloudflare-nas-https/maintenance.md；总结和限制见同目录 summary.md。未提交Git或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 7: 增加 MoviePilot HTTPS 域名代理
+
+**Date**: 2026-12-12
+**Task**: 增加 MoviePilot HTTPS 域名代理
+**Branch**: `auto`
+
+### Summary
+
+moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应的容器3000；DNS橙云已正确，未改云规则。仅HTTPS代理重建，其他十容器身份/镜像不变。有效证书、Cloudflare页面200及15份入口资源精确比较、原NAS健康和已有Chrome域名登录页已验证。配置、证据、回退与限制见 .trellis/tasks/12-12-moviepilot-https/summary.md。未登录或修改产品设置，未提交Git或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 8: OCI 部署 n8n 与独立 HTTPS 域名
+
+**Date**: 2026-12-12
+**Task**: OCI 部署 n8n 与独立 HTTPS 域名
+**Branch**: `auto`
+
+### Summary
+
+已通过 ssh instabox 部署独立 /opt/n8n Compose：固定 n8n3.5.6、匹配外部运行器及 PostgreSQL18.7；Cloudflare n8n.adun01.ccwu.cc Proxied 与 Caddy HTTPS 完成。主就绪、broker/runner健康、9份资源、注册保护、空注册400及重建持久性通过；原NAS/MoviePilot正常，其他十旧容器身份不变。用户自行创建管理员，首次访问口令只存忽略的本机私有文件，未建账号或真实工作流。配置、证据、维护/回退与剩余验收见 .trellis/tasks/12-12-oci-n8n-https/summary.md；长期契约写入 runtime-contract；未Git提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 9: OCI 免费计算与存储额度只读核查
+
+**Date**: 2026-12-13
+**Task**: OCI 免费计算与存储额度只读核查
+**Branch**: `auto`
+
+### Summary
+
+已核查大阪主区域全部可访问区间，ADUN003为1 OCPU/6GB，cp策略限制2/12；PAYG订阅与官方付费A1规则核对，卷150/200GB，尚余50GB。现有计算/卷报表费用0，两个非当前卷产生历史存储费0.032775661604SGD，GET404边界已记录。云资源无变更；完整查询、汇总对账、1728文件隐私扫描通过。来源 .trellis/tasks/12-13-oci-free-quota-audit/summary.md 与 verification.json。未归档、未提交。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

@@ -1,0 +1,85 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T11:12:43Z",
+  "read_only_check": true,
+  "caddy_config_valid": true,
+  "configuration_matches_reviewed_copy": true,
+  "config_sha256": {
+    "Caddyfile": "e6b1d53aa47fcc80370e6833a68549d620d0e1e1f68b4ee09d2ea3d40fa50d9b",
+    "compose.https.yaml": "f42e57b421ae809a28d6c72998b501301c50ca0fabe8b785d3f815c5489bc929"
+  },
+  "containers": [
+    {
+      "service": "nas",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:27965f57a527c9d79f7ceedf9001f51ff8770e4896bc35d468cb8228a06b95a2"
+    },
+    {
+      "service": "nas-https",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df"
+    },
+    {
+      "service": "nas-admin-ingress",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1"
+    },
+    {
+      "service": null,
+      "running": true,
+      "health": null,
+      "image_id": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8"
+    },
+    {
+      "service": null,
+      "running": true,
+      "health": null,
+      "image_id": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f"
+    },
+    {
+      "service": null,
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47"
+    },
+    {
+      "service": null,
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb"
+    },
+    {
+      "service": null,
+      "running": true,
+      "health": null,
+      "image_id": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf"
+    },
+    {
+      "service": null,
+      "running": true,
+      "health": null,
+      "image_id": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b"
+    },
+    {
+      "service": "nas-collection-worker",
+      "running": true,
+      "health": null,
+      "image_id": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1"
+    },
+    {
+      "service": "nas-engine-helper",
+      "running": true,
+      "health": null,
+      "image_id": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc"
+    }
+  ],
+  "running_container_count": 11,
+  "setup_required": false,
+  "limits": [
+    "此前的41份资源和32项来源断言保持原验收时间，本次仅独立复查配置及健康",
+    "不读取账户详情、环境密钥或证书私钥，不修改运行配置"
+  ]
+}

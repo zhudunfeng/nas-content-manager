@@ -1,0 +1,6 @@
+{
+  "url": "https://www.oracle.com/cloud/price-list/",
+  "retrieved_utc": "2026-12-12T16:59:24.849222+00:00",
+  "status": 200,
+  "excerpt": "s 1 OCPU on Arm CPU Architecture (Ampere) = 1 vCPU The minimum unit of provisioning starts from 1 OCPU on both x86 (AMD) and Arm (Ampere) processors. Each paid tenancy gets the first 3,000 OCPU hours and 18,000 GB hours per month for free to create Ampere A1 Compute instances. This free-tier usage is shared across Bare Metal, Virtual Machine, and Container Instances. Functions Service Unit price Unit Invocation - First 2 million per month Free Function invocation Invocation - Over 2 million per month US$0.0000002 Function invocation Execution Time - First 400,000 per month Free Gigabyte memory-seconds Execution Time - Over 400,000 per month US$0.00001417 Gigabyte memory-seconds Provisioned Concurrency is pri"
+}

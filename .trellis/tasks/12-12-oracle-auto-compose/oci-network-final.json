@@ -1,0 +1,221 @@
+{
+  "target": "ssh instabox",
+  "region": "ap-osaka-1",
+  "authentication_verified": true,
+  "instance_state": "RUNNING",
+  "public_vnic_matches_local_record": true,
+  "nsg_display_name": "ig-quick-action-NSG",
+  "target_nsg_associated": true,
+  "nsg_member_count": 1,
+  "nsg_only_contains_target_vnic": true,
+  "subnet_prohibits_public_ip": false,
+  "nsg_rules": [
+    {
+      "description": null,
+      "destination": "0.0.0.0/0",
+      "destination_type": "CIDR_BLOCK",
+      "direction": "EGRESS",
+      "icmp_options": null,
+      "id": "63AC6A",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "all",
+      "source": null,
+      "source_type": null,
+      "tcp_options": null,
+      "time_created": "2026-12-12T03:00:30.276000+00:00",
+      "udp_options": null
+    },
+    {
+      "description": "Allow TCP 8090",
+      "destination": null,
+      "destination_type": null,
+      "direction": "INGRESS",
+      "icmp_options": null,
+      "id": "80C1EA",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "6",
+      "source": "ocid1.networksecuritygroup.oc1.ap-osaka-1.aaaaaaaawqs5mj6kzaiaufpmgaslotzqeqziqd7aogbw2tmapx3ihtio3bdq",
+      "source_type": "NETWORK_SECURITY_GROUP",
+      "tcp_options": {
+        "destination_port_range": {
+          "max": 8090,
+          "min": 8090
+        },
+        "source_port_range": {
+          "max": 8090,
+          "min": 8090
+        }
+      },
+      "time_created": "2026-12-12T04:54:59.364000+00:00",
+      "udp_options": null
+    },
+    {
+      "description": "Allow TCP 6881",
+      "destination": null,
+      "destination_type": null,
+      "direction": "INGRESS",
+      "icmp_options": null,
+      "id": "F44540",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "6",
+      "source": "ocid1.networksecuritygroup.oc1.ap-osaka-1.aaaaaaaawqs5mj6kzaiaufpmgaslotzqeqziqd7aogbw2tmapx3ihtio3bdq",
+      "source_type": "NETWORK_SECURITY_GROUP",
+      "tcp_options": {
+        "destination_port_range": {
+          "max": 6881,
+          "min": 6881
+        },
+        "source_port_range": {
+          "max": 6881,
+          "min": 6881
+        }
+      },
+      "time_created": "2026-12-12T04:54:59.365000+00:00",
+      "udp_options": null
+    },
+    {
+      "description": "Allow UPD 6881",
+      "destination": null,
+      "destination_type": null,
+      "direction": "INGRESS",
+      "icmp_options": null,
+      "id": "5F63D9",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "17",
+      "source": "ocid1.networksecuritygroup.oc1.ap-osaka-1.aaaaaaaawqs5mj6kzaiaufpmgaslotzqeqziqd7aogbw2tmapx3ihtio3bdq",
+      "source_type": "NETWORK_SECURITY_GROUP",
+      "tcp_options": null,
+      "time_created": "2026-12-12T04:54:59.365000+00:00",
+      "udp_options": {
+        "destination_port_range": {
+          "max": 6881,
+          "min": 6881
+        },
+        "source_port_range": {
+          "max": 6881,
+          "min": 6881
+        }
+      }
+    },
+    {
+      "description": "nas service 8090 TCP",
+      "destination": null,
+      "destination_type": null,
+      "direction": "INGRESS",
+      "icmp_options": null,
+      "id": "607D09",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "6",
+      "source": "0.0.0.0/0",
+      "source_type": "CIDR_BLOCK",
+      "tcp_options": {
+        "destination_port_range": {
+          "max": 8090,
+          "min": 8090
+        },
+        "source_port_range": null
+      },
+      "time_created": "2026-12-12T06:21:44.531000+00:00",
+      "udp_options": null
+    },
+    {
+      "description": "nas service 6881 TCP",
+      "destination": null,
+      "destination_type": null,
+      "direction": "INGRESS",
+      "icmp_options": null,
+      "id": "21F02E",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "6",
+      "source": "0.0.0.0/0",
+      "source_type": "CIDR_BLOCK",
+      "tcp_options": {
+        "destination_port_range": {
+          "max": 6881,
+          "min": 6881
+        },
+        "source_port_range": null
+      },
+      "time_created": "2026-12-12T06:21:44.531000+00:00",
+      "udp_options": null
+    },
+    {
+      "description": "nas service 6881 UDP",
+      "destination": null,
+      "destination_type": null,
+      "direction": "INGRESS",
+      "icmp_options": null,
+      "id": "E22445",
+      "is_stateless": false,
+      "is_valid": true,
+      "protocol": "17",
+      "source": "0.0.0.0/0",
+      "source_type": "CIDR_BLOCK",
+      "tcp_options": null,
+      "time_created": "2026-12-12T06:21:44.531000+00:00",
+      "udp_options": {
+        "destination_port_range": {
+          "max": 6881,
+          "min": 6881
+        },
+        "source_port_range": null
+      }
+    }
+  ],
+  "security_lists": [
+    {
+      "name": "Default Security List for ADUN001",
+      "ingress_rules": [
+        {
+          "icmp_options": null,
+          "is_stateless": false,
+          "protocol": "6",
+          "source": "0.0.0.0/0",
+          "source_type": "CIDR_BLOCK",
+          "tcp_options": {
+            "destination_port_range": {
+              "max": 22,
+              "min": 22
+            },
+            "source_port_range": null
+          },
+          "udp_options": null,
+          "description": null
+        },
+        {
+          "icmp_options": {
+            "code": 4,
+            "type": 3
+          },
+          "is_stateless": false,
+          "protocol": "1",
+          "source": "0.0.0.0/0",
+          "source_type": "CIDR_BLOCK",
+          "tcp_options": null,
+          "udp_options": null,
+          "description": null
+        },
+        {
+          "icmp_options": {
+            "code": null,
+            "type": 3
+          },
+          "is_stateless": false,
+          "protocol": "1",
+          "source": "10.0.0.0/16",
+          "source_type": "CIDR_BLOCK",
+          "tcp_options": null,
+          "udp_options": null,
+          "description": null
+        }
+      ]
+    }
+  ],
+  "missing_rules": []
+}

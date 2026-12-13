@@ -1,0 +1,186 @@
+{
+  "verified_date": "2026-12-12",
+  "install_directory": "D:\\devtools\\oci-cli",
+  "executable": "D:\\devtools\\oci-cli\\Scripts\\oci.EXE",
+  "python_runtime": "D:\\devtools\\python_uv\\cpython-3.12.9-windows-x86_64-none",
+  "version": "3.98.0",
+  "artifact": "oci_cli-3.98.0-py3-none-any.whl",
+  "sha256": "d72396629af640d9c88ffae7ea967b9e5660b0a967c7a07dc39570295ee1fb7b",
+  "official_sha256_matches": true,
+  "user_path_contains_scripts": true,
+  "checks": {
+    "version": {
+      "exit_code": 0,
+      "output": "3.98.0",
+      "stderr": ""
+    },
+    "help": {
+      "exit_code": 0,
+      "output": "Usage: oci.EXE [OPTIONS] [COMMAND] [ARGS]...\n\n  Oracle Cloud Infrastructure command line interface, with support for Audit,\n  Block Volume, Compute, Database, IAM, Load Balancing, Networking, DNS, File\n  Storage, Email Delivery and Object Storage Services.\n\n  Most commands must specify a service, followed by a resource type and then\n  an action. For example, to list users (where $T contains the OCID of the\n  current tenant):\n\n    oci iam user list --compartment-id $T\n\n  Output is in JSON format.",
+      "stderr": ""
+    },
+    "nsg_rules_help": {
+      "exit_code": 0,
+      "output": "Usage: oci.EXE network nsg rules list [OPTIONS]\n\n  Lists the security rules in the specified network security group.  [Command\n  Reference](listNetworkSecurityGroupSecurityRules)\n\nOptions:\n  --direction [EGRESS|INGRESS]  Direction of the security rule. Set to\n                                `EGRESS` for rules that allow outbound IP\n                                packets, or `INGRESS` for rules that allow\n                                inbound IP packets.\n  --limit INTEGER               For lis",
+      "stderr": "D:\\devtools\\oci-cli\\Lib\\site-packages\\services\\core\\src\\oci_cli_compute\\compute_cli_extended.py:25: SyntaxWarning: invalid escape sequence '\\.'\n  INSTANCE_CONSOLE_CONNECTION_STRING_INTERMEDIATE_HOST_REGEX = \"(instance-console\\.[a-z0-9-]+\\.(oraclecloud|oracleiaas)\\.com)\"  # noqa: W605"
+    },
+    "dependencies": {
+      "exit_code": 0,
+      "output": "No broken requirements found.",
+      "stderr": ""
+    }
+  },
+  "packages": [
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1"
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.5"
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0"
+    },
+    {
+      "name": "arrow",
+      "version": "1.4.0"
+    },
+    {
+      "name": "asn1crypto",
+      "version": "1.5.1"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1"
+    },
+    {
+      "name": "circuitbreaker",
+      "version": "2.2.0"
+    },
+    {
+      "name": "click",
+      "version": "8.4.2"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6"
+    },
+    {
+      "name": "crc32c",
+      "version": "2.8"
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2"
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0"
+    },
+    {
+      "name": "idna",
+      "version": "3.22"
+    },
+    {
+      "name": "jmespath",
+      "version": "1.0.1"
+    },
+    {
+      "name": "multidict",
+      "version": "7.2.1"
+    },
+    {
+      "name": "oci",
+      "version": "2.194.0"
+    },
+    {
+      "name": "oci-cli",
+      "version": "3.98.0"
+    },
+    {
+      "name": "pip",
+      "version": "24.3.1"
+    },
+    {
+      "name": "prompt-toolkit",
+      "version": "3.0.43"
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.4"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12"
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1"
+    },
+    {
+      "name": "pyOpenSSL",
+      "version": "26.5.1"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0"
+    },
+    {
+      "name": "python-pkcs11",
+      "version": "0.9.4"
+    },
+    {
+      "name": "pytz",
+      "version": "2026.2"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.3"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0"
+    },
+    {
+      "name": "terminaltables",
+      "version": "3.1.10"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0"
+    },
+    {
+      "name": "wcwidth",
+      "version": "0.9.6"
+    },
+    {
+      "name": "yarl",
+      "version": "1.25.1"
+    }
+  ],
+  "oci_config_exists": false,
+  "cloud_authentication_verified": false,
+  "cloud_resources_changed": false
+}

@@ -1,0 +1,219 @@
+# 独立n8n项目，通过既有Caddy提供HTTPS，不发布内部端口。
+name: n8n
+# 应用、数据库与受限任务执行器各自拥有独立配置。
+services:
+  # 专用PostgreSQL数据库，不复用NAS业务数据库。
+  postgres:
+    # 部署前实际拉取并核对ARM64的官方不可变摘要。
+    image: ${POSTGRES_IMAGE:?请设置已核验的PostgreSQL镜像摘要}
+    # 随宿主重启恢复，不覆盖人工停止。
+    restart: unless-stopped
+    # 密码仅保存在服务器root可读文件，不写入Compose或Git。
+    env_file: [./secrets/postgres.env]
+    # 公开配置与私密环境分开管理。
+    environment:
+      # 初始化管理角色；n8n使用单独的非超级用户。
+      POSTGRES_USER: n8n_admin
+      # 应用专属数据库名。
+      POSTGRES_DB: n8n
+      # PG18显式固定数据路径，确保落入持久化卷。
+      PGDATA: /var/lib/postgresql/data
+      # 数据库进程使用上海时区。
+      TZ: Asia/Shanghai
+    # 仅首次初始化执行受审阅的应用角色创建脚本。
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-n8n.sh:ro
+    # 只接入本项目后端网络，不接入Caddy代理网络。
+    networks: [backend]
+    # 数据库就绪检查不读取密码。
+    healthcheck:
+      # 本地Postgres监听及专属数据库可达。
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U n8n_admin -d n8n"]
+      # 健康检查周期。
+      interval: 10s
+      # 每次探针最长时间。
+      timeout: 5s
+      # 容忍短暂启动与迁移抖动。
+      retries: 12
+      # 首次创建数据库的宽限时间。
+      start_period: 30s
+    # 为现有NAS服务保留内存余量。
+    mem_limit: 512m
+    # 限制单核主机上的数据库CPU使用。
+    cpus: "0.50"
+    # 限制数据库进程数量。
+    pids_limit: 128
+    # 有界轮转日志。
+    logging:
+      # 使用Docker本地日志驱动。
+      driver: local
+      # 每份日志10MiB，保留三份。
+      options:
+        # 单份日志上限。
+        max-size: "10m"
+        # 最大保留份数。
+        max-file: "3"
+  # 主应用负责编辑器、Webhook和工作流调度。
+  n8n:
+    # 与运行器版本一致的官方稳定版固定摘要。
+    image: ${N8N_IMAGE:?请设置已核验的n8n镜像摘要}
+    # 自动恢复主应用。
+    restart: unless-stopped
+    # 只注入数据库密码、固定加密密钥和运行器令牌。
+    env_file: [./secrets/n8n.env]
+    # 用户可审阅的应用运行参数。
+    environment:
+      # 启用生产运行模式。
+      NODE_ENV: production
+      # 公开域名，不附带协议或端口。
+      N8N_HOST: n8n.adun01.ccwu.cc
+      # Caddy内部访问端口，不发布宿主端口。
+      N8N_PORT: "5678"
+      # 外部用户使用HTTPS；TLS由Caddy终止。
+      N8N_PROTOCOL: https
+      # 编辑器和OAuth回调使用完整HTTPS来源。
+      N8N_EDITOR_BASE_URL: https://n8n.adun01.ccwu.cc/
+      # 当前版本的Webhook公开根地址，避免生成内部HTTP回调。
+      N8N_WEBHOOK_URL: https://n8n.adun01.ccwu.cc/
+      # Caddy明确归一化转发头，应用只信任直接代理一跳。
+      N8N_PROXY_HOPS: "1"
+      # 登录Cookie只经HTTPS发送。
+      N8N_SECURE_COOKIE: "true"
+      # 使用独立PostgreSQL存储业务数据。
+      DB_TYPE: postgresdb
+      # Compose后端网络内的数据库服务名。
+      DB_POSTGRESDB_HOST: postgres
+      # 内部数据库监听端口。
+      DB_POSTGRESDB_PORT: "5432"
+      # 专用数据库名。
+      DB_POSTGRESDB_DATABASE: n8n
+      # 只拥有该数据库的非超级用户。
+      DB_POSTGRESDB_USER: n8n
+      # 应用表所在schema。
+      DB_POSTGRESDB_SCHEMA: public
+      # 生产Code节点使用独立执行器。
+      N8N_RUNNERS_MODE: external
+      # 允许同后端网络的任务执行器连接私有broker。
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      # 自动限制持久设置文件权限。
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      # 工作流定时任务使用上海时区。
+      GENERIC_TIMEZONE: Asia/Shanghai
+      # 系统时间显示使用上海时区。
+      TZ: Asia/Shanghai
+      # 不向外发送实例诊断遥测。
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      # 清理过期执行记录，限制长期数据增长。
+      EXECUTIONS_DATA_PRUNE: "true"
+      # 最多保留14天执行详情，单位小时。
+      EXECUTIONS_DATA_MAX_AGE: "336"
+    # 数据库健康后才启动迁移和业务服务。
+    depends_on:
+      # 等待数据库初始化完毕。
+      postgres:
+        # 使用上方的就绪健康状态。
+        condition: service_healthy
+    # 保留加密设置、实例标识和文件系统运行数据。
+    volumes:
+      - n8n_data:/home/node/.n8n
+    # 后端连接数据库与运行器；代理网络只供Caddy访问。
+    networks: [backend, proxy]
+    # 数据库迁移成功才将主服务视为可用。
+    healthcheck:
+      # 使用镜像自带Node，不假设存在curl或wget。
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5678/healthz/readiness',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      # 稳态健康检查周期。
+      interval: 15s
+      # 容器探针外部超时。
+      timeout: 6s
+      # 容忍首次迁移及短暂负载。
+      retries: 12
+      # ARM单核首次迁移宽限时间。
+      start_period: 120s
+    # 给主进程足够内存，同时保留既有服务余量。
+    mem_limit: 1536m
+    # 限制CPU竞争。
+    cpus: "0.75"
+    # 允许受控子进程但防止无限派生。
+    pids_limit: 256
+    # 不允许通过容器执行文件提权。
+    security_opt: ["no-new-privileges:true"]
+    # 主应用无需额外Linux能力。
+    cap_drop: [ALL]
+    # 有界轮转日志。
+    logging:
+      # Docker本地轮转驱动。
+      driver: local
+      # 每份10MiB，最多三份。
+      options:
+        # 单份日志上限。
+        max-size: "10m"
+        # 最大保留份数。
+        max-file: "3"
+  # 独立运行Code节点，不持有数据库和业务凭据。
+  task-runners:
+    # 运行器与主应用版本必须严格一致。
+    image: ${N8N_RUNNERS_IMAGE:?请设置匹配版本的运行器镜像摘要}
+    # 随宿主和异常退出自动恢复。
+    restart: unless-stopped
+    # 该文件只有broker认证令牌，不包含数据库/加密钥。
+    env_file: [./secrets/runners.env]
+    # 运行器连接私有broker。
+    environment:
+      # 只使用后端Docker DNS和私有端口。
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      # 同时最多两个Code任务，符合共享单核容量。
+      N8N_RUNNERS_MAX_CONCURRENCY: "2"
+      # 系统时区与主应用保持一致。
+      TZ: Asia/Shanghai
+    # 迁移完成后再连接broker。
+    depends_on:
+      # 仅依赖健康的主应用。
+      n8n:
+        # 使用主服务数据库就绪状态。
+        condition: service_healthy
+    # 运行器不接入Caddy网络、不挂载宿主目录。
+    networks: [backend]
+    # 根文件系统只读，执行临时目录单独提供。
+    read_only: true
+    # 为代码执行提供有界临时空间，不持久保存凭据。
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=128m"]
+    # 使用官方镜像的非特权运行器身份。
+    user: "65532:65532"
+    # 无需任何Linux能力。
+    cap_drop: [ALL]
+    # 禁止执行程序提权。
+    security_opt: ["no-new-privileges:true"]
+    # 限制运行器整体内存。
+    mem_limit: 768m
+    # 给现有NAS服务保留CPU余量。
+    cpus: "0.50"
+    # 限制执行器派生进程数。
+    pids_limit: 128
+    # 有界轮转日志。
+    logging:
+      # Docker本地轮转驱动。
+      driver: local
+      # 每份10MiB，最多三份。
+      options:
+        # 单份日志上限。
+        max-size: "10m"
+        # 最大保留份数。
+        max-file: "3"
+# 命名卷独立于容器生命周期，维护时禁止down -v。
+volumes:
+  # PostgreSQL数据与WAL持久保存。
+  postgres_data:
+  # n8n设置、实例状态与文件系统数据持久保存。
+  n8n_data:
+# 代理网络显式复用预创建网络，其余后端连接仅属于本项目。
+networks:
+  # 数据库、主应用与任务执行器的专属桥接网络。
+  backend:
+  # Caddy与n8n共享的独立代理网络。
+  proxy:
+    # 由部署脚本显式创建，跨Compose项目复用。
+    external: true
+    # 固定名称供Caddy覆盖配置使用。
+    name: n8n_proxy

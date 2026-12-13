@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checked_files": 1716,
+  "host_value_matches": [],
+  "bootstrap_plaintext_matches": [],
+  "qualified_ssh_user_matches": [],
+  "staged_matches": [],
+  "private_files_ignored": true,
+  "private_files_not_tracked": true,
+  "temporary_plaintext_asset_removed": true
+}

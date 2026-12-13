@@ -1,0 +1,32 @@
+{
+  "helper": "ready",
+  "message": "部署助手可用",
+  "components": [
+    {
+      "id": "qbittorrent",
+      "mode": "managed",
+      "presence": "present",
+      "runtime": "running",
+      "readiness": "connecting",
+      "message": "引擎已运行，等待应用验证连接",
+      "revision": 3,
+      "canInitialize": false,
+      "canStart": false
+    },
+    {
+      "id": "jackett",
+      "mode": "managed",
+      "presence": "present",
+      "runtime": "running",
+      "readiness": "connecting",
+      "message": "引擎已运行，等待应用验证连接",
+      "revision": 3,
+      "canInitialize": false,
+      "canStart": false
+    }
+  ],
+  "activeTaskId": "",
+  "noticeVersion": "qbittorrent-5.2.4-v1",
+  "noticeText": "qBittorrent 是文件共享程序。您分享的内容可能受版权保护；请确认您拥有下载与分享权限。阅读并接受 qBittorrent 首次使用告知后才能启动下载引擎。",
+  "setupPort": 19117
+}

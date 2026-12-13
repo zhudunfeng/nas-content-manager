@@ -1,0 +1,211 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T06:23:27Z",
+  "target": "ssh instabox",
+  "port": 8090,
+  "application_proxy_disabled": true,
+  "health": {
+    "status": "ok"
+  },
+  "setupRequired": true,
+  "version": "0.1.0",
+  "commit_reference": "da80933e9e6ef37a2b55761c9bf813646aea72e6",
+  "static_file_count": 41,
+  "static_files": [
+    {
+      "path": "favicon.svg",
+      "sha256": "a0a5cb6c7afe182b3316d8c6fb1b10526d3c57a6ca3031144dae1f8dd50ecebc"
+    },
+    {
+      "path": "index.html",
+      "sha256": "3d701d45b2ad8eedaf2daae29ab6ce054b41827a4974523957bd06b6e457238f"
+    },
+    {
+      "path": "assets/ItemAlbumPicker-DXTS6Vlz.css",
+      "sha256": "bcc29634d5ea9a2b61bed36a8637c9aa384256ea9b0116d862e5cc2e1fd1c321"
+    },
+    {
+      "path": "assets/MediaAlbums-BrXPFvn8.css",
+      "sha256": "20cedbe0239d188c89d8cdee92abbea4df6da1bab180bc5d4be2abd0f70ffa4e"
+    },
+    {
+      "path": "assets/_commonjsHelpers-Cpj98o6Y.js",
+      "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c"
+    },
+    {
+      "path": "assets/RecycleBin-D788EjRP.css",
+      "sha256": "eb3aeb7933f3e3a8b48550650fc313793497dae9d5ff482ed50fa77c44a25111"
+    },
+    {
+      "path": "assets/VideoEpisodeList-Dl5_0qm6.css",
+      "sha256": "14086c6c2871607631fc122eb7a3c029a0c1a21aa958403f6978d3d60b728291"
+    },
+    {
+      "path": "assets/index-vR75EQWV.js",
+      "sha256": "6f291c5b147b061c8874447de70c9facabd88a89bb7265d5553d5d0cab1a73e0"
+    },
+    {
+      "path": "assets/engines-C7UfLA_r.js",
+      "sha256": "443a2bc2715e0cf8eedbdc40e98d5eabad9970df5d149852856c792c2667759b"
+    },
+    {
+      "path": "assets/RecycleSettings-C5a2jA-K.js",
+      "sha256": "34c8f6bd2fe77460b4106b45990f8a6892e348857ccf7d02e330c49e7bd2fed1"
+    },
+    {
+      "path": "assets/RecycleBin-BWV1ituR.js",
+      "sha256": "61e7d0ab27dd5ea92827290e0fce2dccb953b4f7d67796494fc7b8dd24b9e096"
+    },
+    {
+      "path": "assets/collection-BEtmEhqU.css",
+      "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+    },
+    {
+      "path": "assets/AutoImportCenter-DhNznE0o.js",
+      "sha256": "56fad43059e3f08fc0950c8393839748c242cd547e4b9fb120623bd84e9dfc4c"
+    },
+    {
+      "path": "assets/ItemEpisodeEditor-CXm4TYbK.css",
+      "sha256": "734080de4880a11aa7301a4dd6dbead0e0c7f3e66dbce7362163b99a141c1595"
+    },
+    {
+      "path": "assets/ItemAlbumPicker-UQ1qBCTx.js",
+      "sha256": "457f686f27e92601196976daf983eb8530aaabebdda1645e036eac33d22e423f"
+    },
+    {
+      "path": "assets/CapabilitySettings-CgeOzxxH.js",
+      "sha256": "59a7bb0c9e5e55ce6ce2b44d60fa27685018d3bcbb658c0c548c34c2c42c1dcf"
+    },
+    {
+      "path": "assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-DuwzYiCI.js",
+      "sha256": "5c67e3e3f39e575ed1717d458b005c8c5633358c69466e59e5448060a1279374"
+    },
+    {
+      "path": "assets/CapabilitySettings-PmauGrS3.css",
+      "sha256": "74fda23eedfdf6d2bdda8dfd72a9dd203d040f8c91c50cfa8d99767976d4da05"
+    },
+    {
+      "path": "assets/ReaderDialog-CMBxoWoA.css",
+      "sha256": "7d49473d1aec12b833eb124a715a2ccabdbf9dff02661f9ff9ac05fbec9f5853"
+    },
+    {
+      "path": "assets/upload-hash.worker-BYMukc6o.js",
+      "sha256": "538f094540800ec5c6eef901c3c5fe3859794b9eb5eddcb52baa9f49c0ccdd54"
+    },
+    {
+      "path": "assets/DownloadCenter-DU6qUdpG.js",
+      "sha256": "be9186d205b3fe43cca7c45c491f564146627f69ce5ec3928f610959e5937eaa"
+    },
+    {
+      "path": "assets/src-DN8bIy64.js",
+      "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37"
+    },
+    {
+      "path": "assets/AccountSecurity-DA0x_vhy.css",
+      "sha256": "2ada1dbe2e5c53acff5ca26feedb4580324a75d1e2bb30ceed3e3f96f615f9d9"
+    },
+    {
+      "path": "assets/CollectionCenter-scZbfY6g.js",
+      "sha256": "5b4043f69b2dc3ab8f543f43dafd4970e177b62d6ca01bd04f2bffa7229eb42c"
+    },
+    {
+      "path": "assets/VideoSeriesBrowser-BoXKbSzH.js",
+      "sha256": "8ec035b713b7fc969476f1ab1c56b445f41c8392103b6fa8540cfee23a5d8bea"
+    },
+    {
+      "path": "assets/FamilySharing-D_rj6lNC.js",
+      "sha256": "a90e861f5ce731debc9ecb5d2a81327ffc2f0888339e8a47237e8b5dbf88d1ae"
+    },
+    {
+      "path": "assets/FamilySharing-CYRTka79.css",
+      "sha256": "023a6d844dab7f3cc3ea70860e6cbbe52715f7af3f80078c380d23168caa7be1"
+    },
+    {
+      "path": "assets/ReaderDialog-DRkOcNNM.js",
+      "sha256": "37f75148ed1d88d2570b96783933f3f94136a5e9ea9033c0a6f355a27f8a02ca"
+    },
+    {
+      "path": "assets/VideoSeriesBrowser-CPAXqhNI.css",
+      "sha256": "800dddd2b4d9103f34d5bb4c1c4323357dc4273e1852466b7708dfdee3f7da73"
+    },
+    {
+      "path": "assets/RecycleSettings-DbAZZSz7.css",
+      "sha256": "e212e00635ede103a2faa07651eebc679997fe9211d4b91c7b9e5dc5eaed5517"
+    },
+    {
+      "path": "assets/LocalUploadCenter-CUY-kE-S.css",
+      "sha256": "593147ce66fdd3f926d935e5dfda3066fe8d73bb0a7d997afc6f822d785421c3"
+    },
+    {
+      "path": "assets/CollectionCenter-m4K3kvep.css",
+      "sha256": "ef2b818f85a9cae19345d0edd49ea4104afbf05dd9a9399b99715a34cabe9146"
+    },
+    {
+      "path": "assets/AccountSecurity-BGMgK769.js",
+      "sha256": "051939d832285f6a367088bf501d412249ff577489371a6c9f0edf6fb6b6dfad"
+    },
+    {
+      "path": "assets/LocalUploadCenter-CV4Wp3yW.js",
+      "sha256": "d18850db4dfd025249f414caedd1cda5af52e5c67ed4087c05c5e774f3430b97"
+    },
+    {
+      "path": "assets/MediaAlbums-DfEORkgB.js",
+      "sha256": "275372d8283db585d07a4b9195d3a5031f95351d36644ed74cffc9ab6e53079d"
+    },
+    {
+      "path": "assets/mpegts-Ch31hpGy.js",
+      "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556"
+    },
+    {
+      "path": "assets/index-DYSvp4Ms.css",
+      "sha256": "4b6b87376c5b8a1890e397dbd401d13c3a2aba024a0d32b66ae0798f60c09aa3"
+    },
+    {
+      "path": "assets/VideoEpisodeList-Cr1SDHQM.js",
+      "sha256": "7052c9c604576eeac644deb1f1ff70441b44e77404e25fd7ad5e8bdbba0f4576"
+    },
+    {
+      "path": "assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-DegyvciH.js",
+      "sha256": "0eabf78e7293e6d284b186bce13b7371fb7f52c2545646365a292a56541a9c53"
+    },
+    {
+      "path": "assets/AttentionCenter-B6gIpvxT.js",
+      "sha256": "5b4b8c5609eab1bbbb0080d2c15d87d13f7c216c29383850318ac61480fccb6c"
+    },
+    {
+      "path": "assets/ItemEpisodeEditor-Cw00B24W.js",
+      "sha256": "cedb833aa4cac090d45ae125321226d192b29dbc8f6c5daa9dd81c00e615c869"
+    }
+  ],
+  "tcp": [
+    {
+      "port": 8090,
+      "connected": true
+    },
+    {
+      "port": 6881,
+      "connected": true
+    }
+  ],
+  "origin_checks": {
+    "same_origin_invalid_login": {
+      "status": 401
+    },
+    "cross_origin_invalid_login": {
+      "status": 403
+    }
+  },
+  "udp": {
+    "target": "ssh instabox",
+    "port": 6881,
+    "protocol": "UDP",
+    "probe": "DHT ping with unique transaction",
+    "response_verified": false,
+    "last_error_type": "TimeoutError"
+  },
+  "cloud_rules_evidence": "oci-network-after.json",
+  "limits": [
+    "公网静态摘要引用先前冻结镜像验收，不替代再次 SSH 校验运行镜像或数据库",
+    "没有真实下载或媒体采集载荷验收"
+  ]
+}

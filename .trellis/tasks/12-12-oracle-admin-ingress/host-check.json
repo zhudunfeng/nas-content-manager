@@ -1,0 +1,5 @@
+{
+  "ssh_exit_code": 255,
+  "relevant_service_ports": [],
+  "sanitized_error": "kex_exchange_identification: Connection closed by remote host\n"
+}

@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T06:48:38Z",
+  "original_container_count": 9,
+  "original_ids_images_and_ports_preserved": true,
+  "running_container_count": 10,
+  "ingress_container_id": "a29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434",
+  "ingress_image_id": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+  "ingress_healthy": true,
+  "ingress_user": "1000:1000",
+  "network_mode": "host",
+  "bind_interface": "enp0s6",
+  "bind_is_specific_vnic_address": true,
+  "fixed_ports": [
+    19130,
+    19117
+  ],
+  "backend": "same-port host loopback",
+  "helper_ready": true,
+  "original_components_running": true,
+  "persistent_compose": "deploy/compose.admin.yaml",
+  "config_backup": ".runtime/deploy/oracle-admin-20261212/env.before",
+  "proxy_script_sha256": "7c6e8cb4dabba3af6a0eda72cda8154040c2c76e2567d6fdbb64f6327d003e3e",
+  "limits": [
+    "未创建产品账号或修改认证配置",
+    "未执行下载或媒体采集任务"
+  ],
+  "final_host_recheck_passed": true,
+  "firewall": {
+    "passed": true,
+    "interface": "enp0s6",
+    "protocol": "TCP",
+    "destination_ports": [
+      19130,
+      19117
+    ],
+    "rule_comment": "nas-admin-ingress",
+    "live_rule_verified": true,
+    "persistent_rule_verified": true,
+    "persistent_file": "/etc/iptables/rules.v4",
+    "persistent_candidate_restore_test_passed": true,
+    "existing_input_rules_preserved": true,
+    "docker_nat_and_forward_untouched": true,
+    "backup": ".runtime/deploy/oracle-admin-20261212/iptables.rules.v4.before"
+  }
+}

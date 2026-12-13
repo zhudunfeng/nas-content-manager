@@ -1,0 +1,13 @@
+{
+  "prepared": true,
+  "root": "/opt/n8n",
+  "official_images_pinned": {
+    "docker.n8n.io/n8nio/n8n:3.5.6": "docker.n8n.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03",
+    "n8nio/runners:3.5.6": "n8nio/runners@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200",
+    "postgres:18": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+  },
+  "secrets_mode": "0600",
+  "secrets_directory_mode": "0700",
+  "bootstrap_hash_only_on_server": true,
+  "existing_services_changed": false
+}

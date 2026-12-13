@@ -1,0 +1,49 @@
+# 仅为用户明确授权的两个管理页面提供公网入口，原固定模板与数据保持原样。
+services:
+  # 此入口独立于固定助手管理的六个产品。
+  nas-admin-ingress:
+    # 复用已验证的本地执行端镜像ID，不拉取新镜像。
+    image: ${NAS_ADMIN_FORWARD_IMAGE:?请设置已验证的本地镜像ID}
+    # 需要访问宿主回环；脚本只绑定实际网卡IP的19130与19117。
+    network_mode: host
+    # 高位端口不需要root权限。
+    user: "1000:1000"
+    # 绕过执行端原入口，仅运行无依赖的固定端口转发脚本。
+    entrypoint: ["/usr/bin/python3", "-B", "/opt/admin-ingress.py"]
+    # 后台故障恢复并保留用户主动停止语义。
+    restart: unless-stopped
+    # 不允许写入镜像文件系统。
+    read_only: true
+    # 入口不需要任何Linux能力。
+    cap_drop: [ALL]
+    # 禁止通过执行其他程序获取更高权限。
+    security_opt: ["no-new-privileges:true"]
+    # 限制代理内存用量。
+    mem_limit: 128m
+    # 限制入口进程数量。
+    pids_limit: 32
+    # 转发不独占单核主机。
+    cpus: "0.25"
+    # 两个端口及后端固定在脚本内，仅从环境读取有界运行参数。
+    environment:
+      # OCI实际VNIC的宿主私网IPv4地址；公网流量由OCI映射到此地址。
+      NAS_ADMIN_BIND_IP: ${NAS_ADMIN_BIND_IP:?请设置实际宿主网卡IPv4}
+      # 两个端口合计并发连接上限。
+      NAS_ADMIN_MAX_CONNECTIONS: "128"
+      # 单方向读操作的最长空闲秒数，支持普通WebSocket长连接。
+      NAS_ADMIN_IDLE_TIMEOUT: "300"
+    # 仅只读挂载转发代码，不挂载Docker socket、业务数据或凭据。
+    volumes:
+      - ./deploy/admin-ingress.py:/opt/admin-ingress.py:ro
+    # 通过两个实际入口读取后端HTTP，避免仅判断进程存在。
+    healthcheck:
+      # 使用同一个无第三方依赖的检查入口。
+      test: ["CMD", "/usr/bin/python3", "-B", "/opt/admin-ingress.py", "--health"]
+      # 后台健康检查周期。
+      interval: 15s
+      # 每个后端最多3秒，允许整体检查在8秒内完成。
+      timeout: 8s
+      # 连续三次失败才标记不健康。
+      retries: 3
+      # 首次绑定端口与后端启动宽限时间。
+      start_period: 5s

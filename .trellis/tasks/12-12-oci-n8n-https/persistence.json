@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "timestampUTC": "2026-12-12T15:36:30Z",
+  "n8n_container_recreated": true,
+  "same_image_environment_and_secret_values": true,
+  "same_persistent_mounts": true,
+  "same_settings_file_fingerprint": true,
+  "same_database_cluster_identity": true,
+  "n8n_ready_after_recreate": true,
+  "order_insensitive_comparison": {
+    "container_changed": true,
+    "environment_array_order_equal": false,
+    "environment_mapping_equal": true,
+    "mounts_equal": true
+  },
+  "volumes": [
+    "n8n_n8n_data"
+  ],
+  "limits": [
+    "只验证新部署的配置及已迁移数据库持久性，未创建用户工作流或业务凭据"
+  ]
+}

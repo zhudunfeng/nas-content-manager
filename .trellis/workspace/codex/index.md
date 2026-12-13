@@ -1,0 +1,49 @@
+# Workspace Index - codex
+
+> Journal tracking for AI development sessions.
+
+---
+
+## Current Status
+
+<!-- @@@auto:current-status -->
+- **Active File**: `journal-1.md`
+- **Total Sessions**: 9
+- **Last Active**: 2026-12-13
+<!-- @@@/auto:current-status -->
+
+---
+
+## Active Documents
+
+<!-- @@@auto:active-documents -->
+| File | Lines | Status |
+|------|-------|--------|
+| `journal-1.md` | ~286 | Active |
+<!-- @@@/auto:active-documents -->
+
+---
+
+## Session History
+
+<!-- @@@auto:session-history -->
+| # | Date | Title | Commits | Branch |
+|---|------|-------|---------|--------|
+| 9 | 2026-12-13 | OCI 免费计算与存储额度只读核查 | - | `auto` |
+| 8 | 2026-12-12 | OCI 部署 n8n 与独立 HTTPS 域名 | - | `auto` |
+| 7 | 2026-12-12 | 增加 MoviePilot HTTPS 域名代理 | - | `auto` |
+| 6 | 2026-12-12 | 完成 Cloudflare HTTPS 回源与 Caddy 维护记录 | - | `auto` |
+| 5 | 2026-12-12 | 完成 Docker 管理端口公网入口 | - | `auto` |
+| 4 | 2026-12-12 | OCI 放行 TCP19130 与 TCP19117 | - | `auto` |
+| 3 | 2026-12-12 | 完成 OCI 公网入站与网页验收 | - | `auto` |
+| 2 | 2026-12-12 | 安装本机 OCI CLI 3.98.0 | - | `auto` |
+| 1 | 2026-12-12 | Oracle auto 完整部署与公网规则诊断 | - | `auto` |
+<!-- @@@/auto:session-history -->
+
+---
+
+## Notes
+
+- Sessions are appended to journal files
+- New journal file created when current exceeds 2000 lines
+- Use `add_session.py` to record sessions

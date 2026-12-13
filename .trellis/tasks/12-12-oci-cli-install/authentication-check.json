@@ -1,0 +1,42 @@
+{
+  "verified_date": "2026-12-12",
+  "profile": "DEFAULT",
+  "region": "ap-osaka-1",
+  "private_key_decryption_passed": true,
+  "private_key_matches_fingerprint": true,
+  "passphrase_persisted": false,
+  "proxy_used": true,
+  "cloud_resources_changed": false,
+  "checks": [
+    {
+      "check": "tenancy_read",
+      "exit_code": 1,
+      "passed": false,
+      "error": {
+        "status": 401,
+        "code": "NotAuthenticated",
+        "message": "The required information to complete authentication was not provided or was incorrect.",
+        "operation_name": "get_tenancy"
+      }
+    },
+    {
+      "check": "target_nsg_rules_read",
+      "exit_code": 1,
+      "passed": false,
+      "error": {
+        "status": 401,
+        "code": "NotAuthenticated",
+        "message": "The required information to complete authentication was not provided or was incorrect.",
+        "operation_name": "list_network_security_group_security_rules"
+      }
+    }
+  ],
+  "config_and_clock_checks": {
+    "tenancy_ocid_format_valid": true,
+    "user_ocid_format_valid": true,
+    "fingerprint_format_valid": true,
+    "oracle_clock_header_present": true,
+    "clock_difference_seconds": -0.44,
+    "clock_within_five_minutes": true
+  }
+}
