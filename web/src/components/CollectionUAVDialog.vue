@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api, ApiError, createRequestId, isAbort } from '../api'
-import { collectionBatchLimit, collectionTime } from '../collection'
+import { collectionTime } from '../collection'
+import { downloadLimit, useDownloadLimits } from '../download-limits'
 import { uavSiteDefinition, uavSites } from '../uav'
 import type { UAVSiteDefinition } from '../uav'
 import type { CollectionCapabilities, CollectionCapability, CollectionPreview, CollectionSource, CollectionTask, CollectionUAVAccessMode, CollectionUAVItem, CollectionUAVOptions, CollectionUAVPage, CollectionUAVResolution, CollectionUAVRoute, CollectionUAVSite, Library } from '../types'
@@ -41,10 +42,16 @@ interface BatchRow {
   /** 去重冲突明确指定的原任务编号。 */ existingTaskId: string
 }
 const props = defineProps<Props>()
+/** 下载入口使用执行端当前批量与关键词预算。 */
+const downloadLimits = useDownloadLimits((): CollectionCapabilities | null => props.capabilities)
+const collectionBatchLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'batchItems'))
+const keywordLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'keywordCharacters'))
 const emit = defineEmits<{ close: []; created: [task: CollectionTask]; 'open-task': [task: CollectionTask] }>()
 const sources = computed<CollectionSource[]>((): CollectionSource[] => props.sources.filter((source: CollectionSource): boolean => source.kind === 'uav' && source.enabled))
 const sourceId = ref<string>(sources.value.find((source: CollectionSource): boolean => source.id === props.initialSourceId)?.id || sources.value[0]?.id || '')
 const site = ref<CollectionUAVSite>('jable')
+/** 黄果跳过页也消耗展开集数，因此页码同时受展开预算约束。 */
+const searchPageLimit = computed<number>((): number => Math.min(downloadLimit(downloadLimits.value, 'searchPages'), site.value === 'huangguo' ? Math.ceil(downloadLimit(downloadLimits.value, 'hgEpisodes') / downloadLimit(downloadLimits.value, 'hgPageSize')) : Number.MAX_SAFE_INTEGER))
 const definition = computed<UAVSiteDefinition>((): UAVSiteDefinition => uavSiteDefinition(site.value))
 const source = computed<CollectionSource | undefined>((): CollectionSource | undefined => sources.value.find((entry: CollectionSource): boolean => entry.id === sourceId.value))
 const mode = ref<'search' | 'url'>('search')
@@ -86,7 +93,7 @@ const targetMissing = computed<boolean>((): boolean => !createLibrary.value && !
 const selectedSearchIds = computed<Set<string>>((): Set<string> => new Set<string>(searchSelection.value.map((item: SearchSelection): string => item.videoId)))
 /** 当前页未勾选项去重后整页加入，不静默截断超出上限的结果。 */
 const unselectedPageItems = computed<CollectionUAVItem[]>((): CollectionUAVItem[] => [...new Map<string, CollectionUAVItem>((result.value?.items || []).filter((item: CollectionUAVItem): boolean => !selectedSearchIds.value.has(item.videoId)).map((item: CollectionUAVItem): [string, CollectionUAVItem] => [item.videoId, item])).values()])
-const pageSelectionOverLimit = computed<boolean>((): boolean => searchSelection.value.length + unselectedPageItems.value.length > collectionBatchLimit)
+const pageSelectionOverLimit = computed<boolean>((): boolean => searchSelection.value.length + unselectedPageItems.value.length > collectionBatchLimit.value)
 const batchSubmittable = computed<BatchRow[]>((): BatchRow[] => rows.value.filter(canSubmitRow))
 const batchSubmitted = computed<number>((): number => rows.value.filter((row: BatchRow): boolean => row.state === 'submitted').length)
 const batchExisting = computed<number>((): number => rows.value.filter((row: BatchRow): boolean => row.state === 'existing').length)
@@ -142,7 +149,7 @@ function toggleSearchVideo(item: CollectionUAVItem, event: Event): void {
   const checkbox: HTMLInputElement = event.target as HTMLInputElement
   if (!checkbox.checked) { removeSearchVideo(item.videoId); return }
   if (selectedSearchIds.value.has(item.videoId)) return
-  if (searchSelection.value.length >= collectionBatchLimit) { checkbox.checked = false; return }
+  if (searchSelection.value.length >= collectionBatchLimit.value) { checkbox.checked = false; return }
   searchSelection.value = [...searchSelection.value, { videoId: item.videoId, title: item.title }]
 }
 /** 跨页摘要可直接取消视频，不要求返回原页。 */
@@ -171,8 +178,8 @@ function leaveBatch(): void {
 async function search(page: number = 1): Promise<void> {
   if (busy.value || locked.value || unavailableReason.value || !definition.value.searchable || mode.value !== 'search') return
   const value: string = query.value.trim()
-  if (!value || Array.from(value).length > 120 || /[\u0000-\u001f\u007f]/.test(value)) { searchError.value = '请输入 1–120 个字符的视频关键词。'; return }
-  if (!Number.isInteger(page) || page < 1 || page > 1000) { searchError.value = '搜索页码超出允许范围。'; return }
+  if (!value || Array.from(value).length > keywordLimit.value || /[\u0000-\u001f\u007f]/.test(value)) { searchError.value = `请输入 1–${keywordLimit.value} 个字符的视频关键词。`; return }
+  if (!Number.isSafeInteger(page) || page < 1 || page > searchPageLimit.value) { searchError.value = `搜索页码必须为1–${searchPageLimit.value}的整数。`; return }
   clearSearch()
   clearSelection()
   batchActive.value = false
@@ -284,6 +291,7 @@ async function readBatchPreview(row: BatchRow, generation: number = previewGener
 /** 将有界搜索选择带入顺序预览，只有后续明确确认才创建下载任务。 */
 async function previewSearchSelection(): Promise<void> {
   if (busy.value || locked.value || searching.value || unavailableReason.value || !searchSelection.value.length) return
+  if (searchSelection.value.length > collectionBatchLimit.value) { searchError.value = `当前批次上限为${collectionBatchLimit.value}条，请先取消部分选择。`; return }
   clearSelection()
   batchActive.value = true
   rows.value = searchSelection.value.map((item: SearchSelection): BatchRow => ({ ...item, preview: null, state: 'waiting', error: '', input: null, task: null, existingTaskId: '' }))
@@ -417,8 +425,8 @@ onBeforeUnmount((): void => { clearSearch(); previewController?.abort(); control
       </details>
       <p v-if="unavailableReason" class="error-box" role="alert">{{ unavailableReason }}</p>
       <form v-if="mode === 'search' && definition.searchable" class="uav-search" @submit.prevent="search()">
-        <!-- HTML按UTF-16计长，允许120个双码元字符；提交仍按Unicode字符校验120上限。 -->
-        <label for="uav-query">视频关键词<input id="uav-query" v-model="query" autofocus maxlength="240" :disabled="busy || locked" placeholder="输入视频关键词" autocomplete="off" /></label>
+        <!-- HTML按UTF-16计长，提交仍按执行端配置的Unicode字符预算校验。 -->
+        <label for="uav-query">视频关键词<input id="uav-query" v-model="query" autofocus :maxlength="keywordLimit * 2" :disabled="busy || locked" placeholder="输入视频关键词" autocomplete="off" /><span class="field-hint">最多 {{ keywordLimit }} 个 Unicode 字符。</span></label>
         <button class="secondary-button" type="submit" :disabled="busy || locked || !query.trim() || !!unavailableReason"><Icon name="search" />{{ searching ? '重新搜索' : '搜索视频' }}</button>
       </form>
       <form v-else class="uav-search" @submit.prevent="loadPreview()">
@@ -433,9 +441,9 @@ onBeforeUnmount((): void => { clearSearch(); previewController?.abort(); control
         <div class="collection-actions">
           <button class="secondary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !unselectedPageItems.length || pageSelectionOverLimit" aria-describedby="uav-selection-hint uav-page-selection-hint" @click="selectSearchPage">全选本页</button>
           <button class="text-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length" @click="clearSearchSelection">清空已选</button>
-          <button class="primary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length" @click="previewSearchSelection"><Icon name="download" />预览已选 {{ searchSelection.length }} 条</button>
+          <button class="primary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length || searchSelection.length > collectionBatchLimit" @click="previewSearchSelection"><Icon name="download" />预览已选 {{ searchSelection.length }} 条</button>
         </div>
-        <p id="uav-page-selection-hint" class="field-hint" :role="pageSelectionOverLimit ? 'status' : undefined">{{ pageSelectionOverLimit ? `本页未选视频超过剩余 ${collectionBatchLimit - searchSelection.length} 个名额，请逐条勾选或先取消已选。` : '勾选和预览不会开始下载，确认目标视频库后才提交任务。' }}</p>
+        <p id="uav-page-selection-hint" class="field-hint" :role="pageSelectionOverLimit ? 'status' : undefined">{{ pageSelectionOverLimit ? `本页未选视频超过剩余 ${Math.max(0, collectionBatchLimit - searchSelection.length)} 个名额，请逐条勾选或先取消已选。` : '勾选和预览不会开始下载，确认目标视频库后才提交任务。' }}</p>
         <details v-if="searchSelection.length" class="uav-selected-summary">
           <summary>查看已选视频（{{ searchSelection.length }} 条）</summary>
           <ul><li v-for="item in searchSelection" :key="item.videoId"><span><strong>{{ item.title }}</strong><span class="field-hint">编号 {{ item.videoId }}</span></span><button class="text-button" type="button" :disabled="busy || locked || searching || !!unavailableReason" :aria-label="`取消选择视频 ${item.videoId}`" @click="removeSearchVideo(item.videoId)">取消选择</button></li></ul>
@@ -450,7 +458,7 @@ onBeforeUnmount((): void => { clearSearch(); previewController?.abort(); control
             <button class="text-button collection-self-start" type="button" :disabled="busy || locked" @click="selectVideo(item)">{{ previewing && selected?.videoId === item.videoId ? '正在预览…' : '选择并预览' }}<Icon name="arrow" :size="16" /></button>
           </article>
         </div>
-        <div class="collection-pagination"><button class="secondary-button" type="button" :disabled="busy || locked || searching || result.page <= 1" @click="search(result.page - 1)">上一页</button><span>第 {{ result.page }} 页</span><button class="secondary-button" type="button" :disabled="busy || locked || searching || !result.hasNext || result.page >= 1000" @click="search(result.page + 1)">下一页</button></div>
+        <div class="collection-pagination"><button class="secondary-button" type="button" :disabled="busy || locked || searching || result.page <= 1" @click="search(result.page - 1)">上一页</button><span>第 {{ result.page }} 页</span><button class="secondary-button" type="button" :disabled="busy || locked || searching || !result.hasNext || result.page >= searchPageLimit" @click="search(result.page + 1)">下一页</button></div>
       </template>
       <p v-if="previewing" class="field-hint" role="status">正在读取视频预览…</p>
       <button v-if="mode === 'search' && !batchActive && selected && !preview && !previewing" class="secondary-button collection-self-start" :disabled="busy || locked || !!unavailableReason" @click="loadPreview">重试视频预览</button>

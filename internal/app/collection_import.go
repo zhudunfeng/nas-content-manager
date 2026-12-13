@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
+
+	"nas-content-manager/internal/collectioncontract"
 )
 
 // collectionHistoricalRoots 在查询关闭后返回历史发布根，保留停用后的只读媒体可用性。
@@ -35,22 +37,38 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 	if a.config.Collection.ReadRoot != "" {
 		roots[a.config.Collection.ReadRoot] = true
 	}
-	rows, err := a.db.QueryContext(ctx, "SELECT id,local_root,final_path,ready,files,kind,content_type,title FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'")
+	rows, err := a.db.QueryContext(ctx, "SELECT id,local_root,final_path,ready,files,kind,content_type,title,plan FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'")
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var id, root, final, body, kind, contentType, title string
+		var id, root, final, body, kind, contentType, title, plan string
 		var ready bool
-		if err = rows.Scan(&id, &root, &final, &ready, &body, &kind, &contentType, &title); err != nil {
+		if err = rows.Scan(&id, &root, &final, &ready, &body, &kind, &contentType, &title, &plan); err != nil {
 			return err
 		}
 		if !filepath.IsAbs(root) || final != filepath.Join(root, "complete", id) || !validDownloadUUID(id) {
 			return fmt.Errorf("收集发布路径记录异常")
 		}
 		var files []CollectionFile
-		if json.Unmarshal([]byte(body), &files) != nil || len(files) > 10000 {
+		if json.Unmarshal([]byte(body), &files) != nil {
+			return fmt.Errorf("收集发布清单异常")
+		}
+		maxFiles := 10000
+		if (kind == "jmcomic" || kind == "uav") && len(files) > 0 {
+			var frozen collectionPlan
+			if json.Unmarshal([]byte(plan), &frozen) != nil {
+				return fmt.Errorf("收集发布计划异常")
+			}
+			if frozen.ExecutionBudget != nil {
+				if !collectionValidExecutionBudget(frozen.ExecutionBudget, collectioncontract.OperationRequest{Kind: kind, MaxFiles: 100000}) {
+					return fmt.Errorf("收集发布实际预算异常")
+				}
+				maxFiles = frozen.ExecutionBudget.MaxFiles
+			}
+		}
+		if len(files) > maxFiles {
 			return fmt.Errorf("收集发布清单异常")
 		}
 		p := &downloadPublication{root: root, final: final, staging: filepath.Join(root, "staging", id), ready: ready, files: map[string]downloadGateFile{}, dirs: map[string]bool{}, loaded: true, ctx: ctx, app: a, id: "collection-" + id}

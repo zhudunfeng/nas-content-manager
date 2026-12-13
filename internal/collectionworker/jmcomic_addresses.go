@@ -25,10 +25,9 @@ func (s *Service) jmcomicAddressesHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 503, s.jmcomicCapability().Reason)
 		return
 	}
-	select {
-	case s.webSlots <- struct{}{}:
-		defer func() { <-s.webSlots }()
-	default:
+	if s.acquireQuerySlot() {
+        defer s.releaseQuerySlot()
+    } else {
 		failJSON(w, 429, "漫画地址更新正在繁忙，请稍后重试")
 		return
 	}

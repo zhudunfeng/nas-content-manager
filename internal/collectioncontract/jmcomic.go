@@ -10,7 +10,7 @@ import (
 // DefaultJMComicMaxPages 是每个漫画来源单次任务的默认完整页面预算。
 const DefaultJMComicMaxPages = 1500
 
-// JMComicMaxPagesLimit 是固定漫画桥接及执行端允许的绝对页面上限。
+// JMComicMaxPagesLimit 保留旧版默认目录页数，新执行读取可调jmCataloguePages。
 const JMComicMaxPagesLimit = 10000
 
 // ValidJMComicAlbumID 拒绝零、符号、前导零和任何非数字的漫画编号。
@@ -28,12 +28,17 @@ func ValidJMComicAlbumID(value string) bool {
 
 // NormalizeJMComicSearch 在两端共用同一关键词和页码边界。
 func NormalizeJMComicSearch(input *JMComicSearchRequest) error {
+	return NormalizeJMComicSearchWithLimits(input, DefaultDownloadLimits())
+}
+
+// NormalizeJMComicSearchWithLimits 使用当前管理员策略校验关键词与分页。
+func NormalizeJMComicSearchWithLimits(input *JMComicSearchRequest, limits DownloadLimits) error {
 	if err := ValidateJMComicAddresses(input.JMComicAddresses); err != nil {
 		return err
 	}
 	input.Query = strings.TrimSpace(input.Query)
-	if !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) < 1 || utf8.RuneCountInString(input.Query) > 120 {
-		return fmt.Errorf("漫画搜索关键词需要1–120个字符")
+	if !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) < 1 || int64(utf8.RuneCountInString(input.Query)) > limits.Value("keywordCharacters") {
+		return fmt.Errorf("漫画搜索关键词需要1–%d个字符", limits.Value("keywordCharacters"))
 	}
 	for _, ch := range input.Query {
 		if unicode.IsControl(ch) {
@@ -43,8 +48,8 @@ func NormalizeJMComicSearch(input *JMComicSearchRequest) error {
 	if input.Page == 0 {
 		input.Page = 1
 	}
-	if input.Page < 1 || input.Page > 1000 {
-		return fmt.Errorf("漫画搜索页码需要在1–1000之间")
+	if input.Page < 1 || int64(input.Page) > limits.Value("searchPages") {
+		return fmt.Errorf("漫画搜索页码需要在1–%d之间", limits.Value("searchPages"))
 	}
 	if input.OrderBy != "" && input.OrderBy != "mr" && input.OrderBy != "mv" && input.OrderBy != "mp" && input.OrderBy != "tf" {
 		return fmt.Errorf("漫画搜索排序不受支持")
@@ -57,7 +62,7 @@ func NormalizeJMComicSearch(input *JMComicSearchRequest) error {
 
 // ValidateJMComicChapters 拒绝无效或重复章节，空数组保留全本语义。
 func ValidateJMComicChapters(ids []string) error {
-	if len(ids) > 10000 {
+	if len(ids) > 100000 {
 		return fmt.Errorf("漫画章节选择超过限制")
 	}
 	seen := make(map[string]bool, len(ids))

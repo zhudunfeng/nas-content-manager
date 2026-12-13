@@ -39,6 +39,10 @@ Authoritative wire fields: `.trellis/tasks/archive/2026-11/11-19-resource-collec
 - `Operation.Files[].path` is relative to `relativeDir`, never an absolute path; `size/modTime` are version facts, SHA256 is optional. Application independently validates mapped files and only opens selected supported media.
 - GET/DELETE `/v1/probe` challenges the configured shared root with a random nonce; do not assume identical path strings mean identical storage.
 
+### Runtime download settings
+
+Follow [Download runtime settings](./download-settings-contract.md) for the66-field registry, strict settings GET/PUT, safe stop/resume, immutable request compatibility, actual execution budgets and historical publication gates. Numeric values documented below are deployment defaults unless explicitly a protocol/integrity boundary.
+
 ### Configuration and boundaries
 
 - Docker worker builds must copy the complete internal source dependency closure. The current Dockerfile copies internal/ as a whole; collectioncontrol, jmcomicruntime, uavruntime and privateruntime are required in addition to collectionworker and collectioncontract. A native Go build cannot validate an incomplete container COPY list.

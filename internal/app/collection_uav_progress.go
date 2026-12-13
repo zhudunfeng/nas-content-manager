@@ -30,7 +30,14 @@ func (a *App) collectionAttachUAVProgress(ctx context.Context, task *collectionT
 		return
 	}
 	progress := operation.UAVProgress
-	if !collectionValidUAVProgress(progress, request.MaxBytes/2) {
+	maxBytes, fragments := request.MaxBytes/2, 20000
+	if budget := plan.ExecutionBudget; collectionValidExecutionBudget(budget, request) {
+		maxBytes, fragments = budget.SourceBytes, budget.Fragments
+	}
+	if budget := operation.ExecutionBudget; collectionValidExecutionBudget(budget, request) {
+		maxBytes, fragments = budget.SourceBytes, budget.Fragments
+	}
+	if !collectionValidUAVProgressWithBudget(progress, maxBytes, fragments, 7+int(a.collectionSettings().Values.Value("uavFullRetries"))) {
 		return
 	}
 	task.UAVProgress = progress
@@ -38,7 +45,12 @@ func (a *App) collectionAttachUAVProgress(ctx context.Context, task *collectionT
 
 // collectionValidUAVProgress 独立校验执行端快照，未知总量只能是零，不能用于虚构百分比。
 func collectionValidUAVProgress(progress *collectioncontract.UAVProgress, maxBytes int64) bool {
-	if progress == nil || maxBytes < 1 || progress.Attempt < 1 || progress.Attempt > 7 || progress.DownloadedBytes < 0 || progress.DownloadedBytes > maxBytes || progress.TotalBytes < 0 || progress.TotalBytes > maxBytes || (progress.TotalBytes > 0 && progress.DownloadedBytes > progress.TotalBytes) || progress.CompletedFragments < 0 || progress.TotalFragments < 0 || progress.TotalFragments > 20000 || progress.CompletedFragments > progress.TotalFragments {
+	return collectionValidUAVProgressWithBudget(progress, maxBytes, 20000, 7)
+}
+
+// collectionValidUAVProgressWithBudget 按任务实际分片和原视频预算核验观察值。
+func collectionValidUAVProgressWithBudget(progress *collectioncontract.UAVProgress, maxBytes int64, fragments int, attempts int) bool {
+	if progress == nil || maxBytes < 1 || progress.Attempt < 1 || progress.Attempt > attempts || progress.DownloadedBytes < 0 || progress.DownloadedBytes > maxBytes || progress.TotalBytes < 0 || progress.TotalBytes > maxBytes || (progress.TotalBytes > 0 && progress.DownloadedBytes > progress.TotalBytes) || progress.CompletedFragments < 0 || progress.TotalFragments < 0 || progress.TotalFragments > fragments || progress.CompletedFragments > progress.TotalFragments {
 		return false
 	}
 	switch progress.Stage {

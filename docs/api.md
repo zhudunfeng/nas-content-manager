@@ -250,6 +250,7 @@ All `/api/collection` routes require the existing session and same-origin mutati
 | Endpoint | Input / result |
 | --- | --- |
 | `GET /capabilities` | Actual tool capabilities, safe worker source IDs, authorized registration roots, worker readiness and reason |
+| `GET /settings`, `PUT /settings` | Administrator runtime download policy; GET `{revision,instanceId,values,fields,applying,source}`, PUT strict `{revision,requestId,values}`; no service restart |
 | `GET /sources`, `POST /sources`, `PATCH /sources/{id}` | List, create and revise a fixed RSS/web/local/remote/external source; edits require revision |
 | `POST /sources/{id}/test` | `{}` → connection result; no acquisition |
 | `POST /sources/{id}/refresh` | `{backfill:boolean}` → bounded RSS refresh; first refresh establishes a historical baseline |
@@ -423,3 +424,9 @@ Schema11 adds five STRICT upload tables. Current snapshots include their ledger,
 ## Release boundary
 
 Deliver five content workflows, including music. Large-file direct playback/Range is required. The player does not provide HLS delivery, live remux or hardware acceleration; the optional UAV acquisition adapter separately supports finite native HTTP/HLS download with offline MP4 remux and validation. Audio transcoding, playlists/lyrics, CBR/PDF and AI remain optional later capabilities, and the UI must explain unsupported audio/video formats rather than silently pretend they work. No fabricated demo records appear in real libraries.
+
+### Download runtime settings
+
+`GET|PUT /api/collection/settings` proxies the authenticated worker `/v1/settings`. `DownloadLimitFields` is the authoritative66-field integer/switch catalogue; ranges, defaults, groups, units and Chinese explanations are returned by GET. Save a complete map with current revision and canonical UUID. Reject unknown/duplicate/null/noninteger fields, invalid linked budgets, stale revision and changed UUID reuse. Settings remain within64KiB; `POST /api/collection/previews` and worker previews/operations may use the configured `jmInputBytes` up to1MiB. Search/page/result limits and the previously documented numeric defaults follow current settings; protocol/identity/integrity restrictions remain mandatory.
+
+Save atomically persists before activation. Existing JMComic/UAV phases safely stop and resume the original operation without consuming manual Attempts. `applying` is the count of phases awaiting transition, not import success. New capabilities include optional `downloadLimits`/`settingsRevision`; operations may add independent `executionBudget` without changing OperationRequest/hash. Published tasks retain the effective budget for future access after settings decrease. Unaccepted previews require the current setting revision; accepted UUID reconciliation is preserved. Detailed contracts and verification: [download runtime settings](../.trellis/spec/backend/download-settings-contract.md).

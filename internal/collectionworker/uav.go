@@ -36,16 +36,17 @@ var uavBridge string
 
 // uavInput 是私有固定动作请求，代理仅由执行端注入。
 type uavInput struct {
-	Action       string               `json:"action"`                 // 固定probe/search/resolve动作。
-	Site         string               `json:"site,omitempty"`         // 已验证站点。
-	Query        string               `json:"query,omitempty"`        // 有界搜索关键词。
-	Page         int                  `json:"page,omitempty"`         // 有界搜索页码。
-	VideoID      string               `json:"videoId,omitempty"`      // 规范视频编号。
-	Proxy        string               `json:"proxy,omitempty"`        // 本实例受控公网代理。
-	SourceOffset int                  `json:"sourceOffset,omitempty"` // SupJav私有固定线路起点，不接受公开请求或持久化。
-	UAVOptions   *contract.UAVOptions `json:"uavOptions,omitempty"`   // 已校验且冻结的访问、画质与线路及私有会话。
-	UAVURL       string               `json:"uavUrl,omitempty"`       // 固定兼容站点的规范单视频入口。
-	AllowPrivate bool                 `json:"allowPrivate,omitempty"` // 仅执行端注入的NAS私网授权，实际连接仍经代理校验。
+	RuntimeLimits contract.DownloadLimits `json:"runtimeLimits,omitempty"` // 本次可信运行策略，固定键与整数。
+	Action        string                  `json:"action"`                  // 固定probe/search/resolve动作。
+	Site          string                  `json:"site,omitempty"`          // 已验证站点。
+	Query         string                  `json:"query,omitempty"`         // 有界搜索关键词。
+	Page          int                     `json:"page,omitempty"`          // 有界搜索页码。
+	VideoID       string                  `json:"videoId,omitempty"`       // 规范视频编号。
+	Proxy         string                  `json:"proxy,omitempty"`         // 本实例受控公网代理。
+	SourceOffset  int                     `json:"sourceOffset,omitempty"`  // SupJav私有固定线路起点，不接受公开请求或持久化。
+	UAVOptions    *contract.UAVOptions    `json:"uavOptions,omitempty"`    // 已校验且冻结的访问、画质与线路及私有会话。
+	UAVURL        string                  `json:"uavUrl,omitempty"`        // 固定兼容站点的规范单视频入口。
+	AllowPrivate  bool                    `json:"allowPrivate,omitempty"`  // 仅执行端注入的NAS私网授权，实际连接仍经代理校验。
 }
 
 // uavMedia 只在私有进程之间流转播放信息，不返回浏览器或日志。
@@ -204,6 +205,9 @@ func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error
 		input.Proxy = s.networkProxy(ctx).url
 		input.AllowPrivate = pluginPrivateAllowed(ctx)
 	}
+	if input.Action != "probe" {
+		input.RuntimeLimits = bridgeRuntimeLimits(s.limitsForContext(ctx), "uav")
+	}
 	data, err := json.Marshal(input)
 	if err != nil {
 		return errors.New("视频插件请求编码失败")
@@ -212,7 +216,7 @@ func (s *Service) callUAV(ctx context.Context, input uavInput, output any) error
 	if err != nil {
 		return err
 	}
-	body, err := s.runTool(ctx, s.uavPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, filepath.Join(s.config.DataDir, "private-state"), bytes.NewReader(data), 1<<20, input.Action != "probe")
+	body, err := s.runTool(ctx, s.uavPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, filepath.Join(s.config.DataDir, "private-state"), bytes.NewReader(data), int(s.limitsForContext(ctx).Value("uavOutputBytes")), input.Action != "probe")
 	if err != nil {
 		return uavBridgeProcessError(input, err)
 	}
@@ -225,7 +229,7 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	input, err := contract.NormalizeUAVSearch(input)
+	input, err := contract.NormalizeUAVSearchWithLimits(input, s.limitsForContext(r.Context()))
 	if err != nil {
 		failJSON(w, 400, err.Error())
 		return
@@ -234,14 +238,13 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 503, s.uavCapability().Reason)
 		return
 	}
-	select {
-	case s.webSlots <- struct{}{}:
-		defer func() { <-s.webSlots }()
-	default:
+	if s.acquireQuerySlot() {
+		defer s.releaseQuerySlot()
+	} else {
 		failJSON(w, 429, "视频搜索正在繁忙，请稍后重试")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), runtimeDuration(s.limitsForContext(r.Context()), "uavSearchSeconds"))
 	ctx = withPluginNetwork(ctx, "uav", input.AllowPrivate)
 	if input.AllowPrivate {
 		s.logger.Info("视频搜索使用来源授权的NAS私网策略", "site", input.Site)
@@ -259,7 +262,7 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 502, reason)
 		return
 	}
-	if err = contract.ValidateUAVSearchResponse(input, output); err != nil {
+	if err = contract.ValidateUAVSearchResponseWithLimits(input, output, s.limitsForContext(r.Context())); err != nil {
 		reason := uavBridgeSearchValidationError(input, output, err).Error()
 		s.logger.Warn("视频搜索响应校验未通过", "site", input.Site, "page", input.Page, "reason", reason)
 		failJSON(w, 502, reason)
@@ -315,11 +318,11 @@ func (s *Service) resolveUAVSelection(ctx context.Context, site string, id strin
 		return media, err
 	}
 	if site == "huangguo" {
-		if err := validateHuangguoMediaForNetwork(id, media, pluginPrivateAllowed(ctx)); err != nil {
+		if err := validateHuangguoMediaWithLimits(id, media, pluginPrivateAllowed(ctx), s.limitsForContext(ctx)); err != nil {
 			return media, err
 		}
 	}
-	if media.Site != site || media.VideoID != id || len(media.Title) > 1200 || len(media.Manifest) > 512<<10 || !validUAVURLForNetwork(media.MediaURL, pluginPrivateAllowed(ctx)) || len(media.Headers) > 2 {
+	if media.Site != site || media.VideoID != id || len(media.Title) > 1200 || int64(len(media.Manifest)) > s.limitsForContext(ctx).Value("uavManifestBytes") || !validUAVURLForNetwork(media.MediaURL, pluginPrivateAllowed(ctx)) || len(media.Headers) > 2 {
 		return media, errors.New("视频解析返回无效媒体信息")
 	}
 	for key, value := range media.Headers {
@@ -408,9 +411,9 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			if attempts > 1 && attempt == 1 && resumeHash != "" && resumeHash == currentHash {
+			if s.limitsForContext(ctx).Value("uavResume") == 1 && attempts > 1 && attempt == 1 && resumeHash != "" && resumeHash == currentHash {
 				var stateErr error
-				resume, stateErr = uavResumeState(target)
+				resume, stateErr = uavResumeStateWithLimits(target, s.limitsForContext(ctx))
 				if stateErr != nil {
 					return stateErr
 				}
@@ -437,7 +440,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if err == nil {
 			return nil
 		}
-		if input.UAVSite == "huangguo" && resume && errors.Is(err, errUAVCandidate) && !errors.Is(err, errUAVNetworkPolicy) && ctx.Err() == nil {
+		for retry := int64(0); input.UAVSite == "huangguo" && resume && retry < s.limitsForContext(ctx).Value("uavFullRetries") && errors.Is(err, errUAVCandidate) && !errors.Is(err, errUAVNetworkPolicy) && ctx.Err() == nil; retry++ {
 			// 只有普通传输或离线校验失败可回退一次；先清理本任务固定下载文件，再从首片完整重下。
 			if budgetErr := s.checkWriteBudget(target, input.MaxBytes, input.MaxFiles); budgetErr != nil {
 				return budgetErr
@@ -448,8 +451,10 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 			if reserveErr := s.reserveSpace(0); reserveErr != nil {
 				return reserveErr
 			}
-			s.logger.Warn("黄果分片续传未完成校验，安全清理后完整重下一次", "operation", input.ID, "reason", safeExecutionError(err))
-			if err = s.fetchUAVMedia(ctx, input, target, media, attempt+1, false); err == nil {
+			s.logger.Warn("黄果分片续传未完成校验，安全清理后完整重下", "operation", input.ID, "retry", retry+1, "reason", safeExecutionError(err))
+			attempt++
+			s.updateUAVProgress(input.ID, contract.UAVProgress{Stage: "resolving", Attempt: attempt})
+			if err = s.fetchUAVMedia(ctx, input, target, media, attempt, false); err == nil {
 				return nil
 			}
 		}
@@ -477,13 +482,13 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 // fetchUAVMedia 仅下载和验证一个已解析线路，每次失败均保留受控错误分类。
 func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationRequest, target string, media uavMedia, attempt int, resume bool) error {
 	var err error
-	expectedSeconds, durationErr := uavHLSSeconds(media.Manifest)
+	expectedSeconds, durationErr := uavHLSSecondsWithLimit(media.Manifest, int(s.limitsForContext(ctx).Value("uavFragments")))
 	if durationErr != nil {
 		return durationErr
 	}
 	if media.Manifest != "" {
 		var cleanup func()
-		media, cleanup, err = s.networkProxy(ctx).registerUAVMedia(ctx, media, input.MaxBytes/2)
+		media, cleanup, err = s.networkProxy(ctx).registerUAVMedia(ctx, media, uavSourceBudget(input.MaxBytes, s.limitsForContext(ctx)))
 		if err != nil {
 			return err
 		}
@@ -504,16 +509,16 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	if err != nil {
 		return errors.New("视频下载意图编码失败")
 	}
-	args := s.webArguments()
+	args := s.uavDownloadArguments(ctx)
 	args = args[:len(args)-2]
 	// 禁用下载器发现FFmpeg，任何原生HLS不支持特性都不能回退为联网进程。
-	args = append(args, "--load-info-json", "-", "--output", "media.download", "--fixup", "never", "--ffmpeg-location", filepath.Join(target, ".no-network-ffmpeg"), "--no-overwrites", "--concurrent-fragments", "1", "--max-filesize", fmt.Sprint(input.MaxBytes/2), "--no-write-info-json", "--no-write-thumbnail", "--no-write-subs")
+	args = append(args, "--load-info-json", "-", "--output", "media.download", "--fixup", "never", "--ffmpeg-location", filepath.Join(target, ".no-network-ffmpeg"), "--no-overwrites", "--concurrent-fragments", fmt.Sprint(s.limitsForContext(ctx).Value("uavFragmentConcurrent")), "--max-filesize", fmt.Sprint(uavSourceBudget(input.MaxBytes, s.limitsForContext(ctx))), "--no-write-info-json", "--no-write-thumbnail", "--no-write-subs")
 	if !resume {
 		args = append(args, "--no-continue")
 	}
 	args = append(args, "--progress", "--newline", "--progress-delta", "1", "--progress-template", uavProgressTemplate)
 	s.uavProgressStage(input.ID, attempt, "downloading", 0)
-	progressOutput := &uavProgressOutput{ordinary: &limitedOutput{limit: 64 << 10}, maxBytes: input.MaxBytes / 2, consume: func(progress contract.UAVProgress) {
+	progressOutput := &uavProgressOutput{ordinary: &limitedOutput{limit: 64 << 10}, maxBytes: uavSourceBudget(input.MaxBytes, s.limitsForContext(ctx)), maxFragments: int(s.limitsForContext(ctx).Value("uavFragments")), consume: func(progress contract.UAVProgress) {
 		progress.Attempt = attempt
 		s.updateUAVProgress(input.ID, progress)
 	}}
@@ -539,7 +544,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 		}
 		return errors.New("视频下载产物无法读取")
 	}
-	if !stat.Mode().IsRegular() || stat.Size() > input.MaxBytes/2 {
+	if !stat.Mode().IsRegular() || stat.Size() > uavSourceBudget(input.MaxBytes, s.limitsForContext(ctx)) {
 		return errors.New("视频下载产物不安全或超过离线处理预算")
 	}
 	if stat.Size() < 1 {
@@ -608,7 +613,10 @@ func uavDecodedFrames(data []byte) bool {
 }
 
 // uavHLSSeconds 汇总有限清单的实际片段时长，直链无清单时不推测总时长。
-func uavHLSSeconds(manifest string) (float64, error) {
+func uavHLSSeconds(manifest string) (float64, error) { return uavHLSSecondsWithLimit(manifest, 20000) }
+
+// uavHLSSecondsWithLimit 在保留时长完整性条件的同时使用当前片段预算。
+func uavHLSSecondsWithLimit(manifest string, maxFragments int) (float64, error) {
 	if manifest == "" {
 		return 0, nil
 	}
@@ -626,7 +634,7 @@ func uavHLSSeconds(manifest string) (float64, error) {
 		}
 		total += seconds
 		segments++
-		if segments > 20000 || math.IsInf(total, 0) {
+		if segments > maxFragments || math.IsInf(total, 0) {
 			return 0, errors.New("视频清单时长或片段数量超限")
 		}
 	}

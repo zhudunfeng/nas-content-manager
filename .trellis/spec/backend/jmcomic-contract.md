@@ -62,31 +62,31 @@ the empty value must not change hashes for historical operations.
 - Sources accept a name, enabled flag and explicit `allowPrivate` (default false), under the [plugin NAS private network contract](plugin-private-network-contract.md). Directory, URL,
   external service/connection, and connection-reset fields are
   rejected. The generic form's `outputProfile` is normalized to empty.
-- Source `jmcomicMaxPages` is an integer1–10000, default1500, stored in the
+- Source `jmcomicMaxPages` is an integer1–current `jmCataloguePages`, initially10000, with new-source default from `jmDefaultPages` (initially1500), stored in the
   existing source JSON. Omitted creation/historical values use1500; omitted full
   edits preserve an existing explicit value. Reject explicit zero, null,
   fractions, strings and values outside the range, and reject this parameter on
   unrelated source kinds. Full PATCH enable toggles must preserve the field.
 - Count the sum of selected chapter pages per task, independently for every
   album in a batch. Optional worker capability `jmcomicMaxPages` advertises the
-  independent10000-page ceiling; freeze the minimum of source value and worker
+  current independent catalogue-page ceiling; freeze the minimum of source value and worker
   ceiling in existing private request `MaxFiles`. A worker without this field
   falls back to its generic advertised `MaxFiles`. Do not raise generic source
   defaults or silently clamp a displayed source value without exposing the
   effective preview budget. Byte, disk and time ceilings remain independent.
-- The entire catalogue is independently limited to10000 pages before chapter selection: bridge `album_data` validates the full `album.page_count` and every chapter, and `jmcomicMetadata` bounds the full summed catalogue. Selecting fewer chapters cannot bypass an oversized full catalogue. Bridge input/output limits (16KiB/256KiB) and the shared20000-entry directory traversal guard can reject pathological chapter layouts before the advertised page ceiling; do not promise that every10000-page arrangement is admissible.
+- The full catalogue is bounded by current `jmCataloguePages` and `jmCatalogueChapters` before selection. Both bridges and Go independently check exact summed counts; a partial selection cannot bypass that full-catalogue budget. Input/output/checkpoint, directory/staging and image-pixel budgets are configurable together through [download settings](./download-settings-contract.md). Former numeric limits remain defaults, with mandatory protocol and completeness checks.
 - Preview, operation, acquisition, file monitoring, progress, publish/import
-  and historical verification must honor the frozen JMComic `MaxFiles`, including
+  and historical verification honor the separate actual execution budget, falling back to frozen JMComic `MaxFiles` for legacy records, including
   values above the generic default1000. Changing source settings invalidates new
   preview use through source revision, while accepted tasks and retries retain
-  their original request/hash and page budget. Never reload the live source or
+  their original request/hash; runtime updates use separate ExecutionBudget within the original source page budget. Never reload the live source or
   apply a lower generic file default as a later JMComic publication gate.
-- Search request: `{query:string,page:int,orderBy?:string,time?:string}`. Trim query, require 1–120 Unicode
-  characters, reject control characters. Page 0 defaults to 1; allow 1–1000.
+- Search request: `{query:string,page:int,orderBy?:string,time?:string}`. Trim query, require 1–current `keywordCharacters` Unicode
+  characters, reject control characters. Page0 defaults to1; bound by current `searchPages`.
   Missing filters retain `mr/a`. Whitelist only order `mr|mv|mp|tf` and time
   `a|t|w|m`; do not expose ignored category/subcategory parameters.
 - Response: `{query,page,total,hasNext,items:[{albumId,title,tags}]}`. Preserve
-  requested query/page, total 0–100000000, at most 100 items and 20 tags per item.
+  requested query/page, total0–100000000; bound items/tags by current `searchItems`/`jmTags`.
   Empty items/tags are JSON arrays. Display text is bounded plain text.
 - `albumId` is a string matching `[1-9][0-9]{0,11}`. Never accept an arbitrary
   upstream URL, YAML, code, proxy, credential, output path, or command argument.
@@ -407,4 +407,4 @@ Wrong: display1500 in a browser while preview normalization or publication
 still uses the generic1000-file cap; read the current source budget on retry.
 
 Correct: display the effective preview limit, carry it in immutable `MaxFiles`
-through every JMComic gate, and preserve the original accepted request on retry.
+through legacy gates; new runtime updates retain the original Request/hash while using a separately persisted actual ExecutionBudget for all execution/publication gates.

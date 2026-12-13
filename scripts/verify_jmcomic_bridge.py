@@ -255,7 +255,8 @@ def main() -> None:
     ORIGINAL_DOMAINS = jm.JmOption.decide_client_domain
     source: str = (ROOT / "internal/collectionworker/jmcomic_bridge.py").read_text(encoding="utf-8")
     # 单独子进程不注入替身，真实核验生产使用的隔离启动参数和stdin/stdout协议。
-    program: str = "import base64,zlib;exec(zlib.decompress(base64.b64decode('" + base64.b64encode(zlib.compress(source.encode("utf-8"), 9)).decode("ascii") + "')))"
+    from fixed_bridge import fixed_bridge_program
+    program: str = fixed_bridge_program(source if isinstance(source, str) else source.read_text(encoding="utf-8"))
     assert len(program) < 24000, "固定桥接必须给Windows命令行预留路径空间"
     probe: subprocess.CompletedProcess[bytes] = subprocess.run(
         [sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}',

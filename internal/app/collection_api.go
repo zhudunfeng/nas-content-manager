@@ -20,6 +20,8 @@ func (a *App) collectionRoutes(mux *http.ServeMux) {
 	// 所有新增端点必须复用现有管理员会话鉴权。
 	register := func(pattern string, handler http.HandlerFunc) { mux.HandleFunc(pattern, a.auth(handler)) }
 	register("GET /api/collection/capabilities", a.collectionCapabilities)
+	register("GET /api/collection/settings", a.collectionGetSettings)
+	register("PUT /api/collection/settings", a.collectionPutSettings)
 	register("GET /api/collection/sources", a.collectionListSources)
 	register("POST /api/collection/sources", a.collectionSaveSource)
 	register("PATCH /api/collection/sources/{id}", a.collectionSaveSource)
@@ -86,7 +88,8 @@ func (a *App) collectionCapabilities(w http.ResponseWriter, r *http.Request) {
 		caps = append(caps, worker.Capabilities...)
 		sources = append(sources, worker.Sources...)
 	}
-	respond(w, 200, map[string]any{"capabilities": caps, "workerSources": sources, "roots": roots, "workerReady": err == nil, "workerReason": reason, "jmcomicAddressDefaults": collectioncontract.DefaultJMComicAddresses()})
+	settings := a.collectionSettings()
+	respond(w, 200, map[string]any{"capabilities": caps, "workerSources": sources, "roots": roots, "workerReady": err == nil, "workerReason": reason, "jmcomicAddressDefaults": collectioncontract.DefaultJMComicAddresses(), "downloadLimits": settings.Values, "settingsRevision": settings.Revision})
 }
 
 // collectionListSources 返回不含私密 URL 的来源快照。
@@ -151,6 +154,23 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "请选择已配置的输入根目录")
 		return
 	}
+	if input.Kind == "jmcomic" && (r.PathValue("id") == "" || input.JMComicMaxPages != nil) && a.config.Collection.WorkerURL != "" {
+		// 网络读取必须在业务写锁外完成；新来源采用执行端当前默认页数。
+		var settings collectioncontract.DownloadSettingsView
+		status, settingsErr := a.collectionWorkerCall(r.Context(), http.MethodGet, "/v1/settings", nil, &settings)
+		if settingsErr != nil && status == http.StatusNotFound {
+			// 旧执行端仍支持原来源编辑；其预览继续遵守旧能力预算。
+			_, err = a.collectionWorkerReady(r.Context())
+		} else if settingsErr != nil {
+			err = settingsErr
+		} else {
+			err = a.collectionValidateSettingsView(settings)
+		}
+		if err != nil {
+			collectionFail(w, err)
+			return
+		}
+	}
 	a.collections.mu.Lock()
 	defer a.collections.mu.Unlock()
 	id := r.PathValue("id")
@@ -189,7 +209,7 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 页数预算只属于漫画来源；旧客户端缺省提交时保留已保存配置。
-	jmcomicMaxPages, err := collectionJMComicPageBudget(input.JMComicMaxPages, input.Kind, old.JMComicMaxPages)
+	jmcomicMaxPages, err := collectionJMComicPageBudgetWithLimits(input.JMComicMaxPages, input.Kind, old.JMComicMaxPages, a.collectionSettings().Values)
 	if err != nil {
 		fail(w, 400, err.Error())
 		return

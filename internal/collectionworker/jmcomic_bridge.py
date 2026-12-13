@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import threading
 import time
 import unicodedata
 from typing import Any
@@ -22,11 +23,46 @@ import warnings
 
 VERSION: str = "2.7.12"  # 唯一通过固定适配协议核验的上游版本。
 MAX_FILES: int = 10000  # 执行端允许的绝对图片数上限。
+MAX_CHAPTERS: int = 10000  # 完整漫画目录的章节数预算。
 MAX_PIXELS: int = 40000000  # 单张图片的最大像素数，限制异常解码开销。
 CHAPTER_ATTEMPTS: int = 4  # 章节接口返回空图片列表时，最多调用原客户端四次。
 ATOMIC_RETRIES: int = 20  # Windows短暂只读句柄竞争时的原子替换重试次数。
 ATOMIC_RETRY_SECONDS: float = 0.01  # 每次原子替换竞争等待10毫秒，最多等待200毫秒。
 ALBUM_ID: re.Pattern[str] = re.compile(r"[1-9][0-9]{0,11}\Z")  # 严格正整数编号。
+RUNTIME_FIELDS: dict[str, tuple[int, int, int]] = {
+    "keywordCharacters": (120, 1, 2000),  # 查询Unicode字符预算。
+    "searchPages": (1000, 1, 100000),  # 查询页码预算。
+    "searchItems": (100, 1, 1000),  # 单页结果预算。
+    "jmCataloguePages": (10000, 1, 100000),  # 完整目录页数预算。
+    "jmCatalogueChapters": (10000, 1, 100000),  # 完整目录章节预算。
+    "jmPhotoConcurrent": (1, 1, 32),  # 同时处理章节数量。
+    "jmImageConcurrent": (1, 1, 32),  # 每章同时下载图片数量。
+    "jmRequestSeconds": (20, 1, 3600),  # 单次请求超时秒数。
+    "jmRequestRetries": (1, 0, 100),  # 请求额外重试次数。
+    "jmEmptyChapterAttempts": (4, 1, 100),  # 空目录尝试次数。
+    "jmImagePixels": (40000000, 1, 400000000),  # 单图宽乘高预算。
+    "jmReusePages": (1, 0, 1),  # 仅复用重验通过页面的开关。
+    "jmTags": (20, 0, 1000),  # 每项搜索标签数量。
+    "jmInputBytes": (16384, 16384, 1048576),  # 桥接请求字节预算。
+    "jmOutputBytes": (262144, 4096, 16777216),  # 桥接响应字节预算。
+    "jmCheckpointBytes": (4194304, 4096, 67108864),  # 私密页面凭据字节预算。
+}  # 仅固定数字配置可传入上游选项。
+RUNTIME: dict[str, int] = {key: field[0] for key, field in RUNTIME_FIELDS.items()}  # 本进程独立运行快照。
+
+
+def configure_runtime(value: object) -> None:
+    """校验可信数值并重新生成默认快照，避免直接调用时跨任务残留。"""
+    global RUNTIME, MAX_FILES, MAX_CHAPTERS, MAX_PIXELS, CHAPTER_ATTEMPTS
+    if not isinstance(value, dict) or set(value) - set(RUNTIME_FIELDS) or any(type(item) is not int for item in value.values()):
+        raise ValueError("invalid request")
+    selected: dict[str, int] = {}
+    for key, (default, minimum, maximum) in RUNTIME_FIELDS.items():
+        selected[key] = integer(value.get(key, default), minimum, maximum)
+    RUNTIME = selected
+    MAX_FILES = selected["jmCataloguePages"]
+    MAX_CHAPTERS = selected["jmCatalogueChapters"]
+    MAX_PIXELS = selected["jmImagePixels"]
+    CHAPTER_ATTEMPTS = selected["jmEmptyChapterAttempts"]
 
 
 def album_id(value: object) -> str:
@@ -51,7 +87,7 @@ def text(value: object, maximum: int) -> str:
 def album_data(album: Any, client: Any, selection: list[str]) -> dict[str, Any]:
     """读取真实章节页数并以全本顺序规范化显式选择。"""
     chapters: list[str] = [album_id(str(photo.photo_id)) for photo in album]
-    if not chapters or len(chapters) > MAX_FILES or len(set(chapters)) != len(chapters):
+    if not chapters or len(chapters) > MAX_CHAPTERS or len(set(chapters)) != len(chapters):
         raise ValueError("invalid chapters")
     if len(set(selection)) != len(selection) or any(aid not in chapters for aid in selection):
         raise ValueError("invalid selection")
@@ -91,9 +127,12 @@ def atomic_json(path: Path, value: Any) -> None:
     temporary: Path = path.with_suffix(".tmp")
     if temporary.is_symlink() or (temporary.exists() and (not temporary.is_file() or temporary.stat().st_nlink != 1)):
         raise ValueError("invalid checkpoint temporary")
+    encoded: str = json.dumps(value, separators=(",", ":"))
+    if len(encoded.encode("utf-8")) > RUNTIME["jmCheckpointBytes"]:
+        raise ValueError("download budget exceeded")
     descriptor: int = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as output:
-        json.dump(value, output, separators=(",", ":"))
+        output.write(encoded)
         output.flush()
         os.fsync(output.fileno())
     # Windows读取进度的短暂句柄可能阻止替换；只对权限竞争有限等待，始终保留旧完整快照。
@@ -187,6 +226,9 @@ def address_status(jmcomic: Any, client: Any, settings: dict[str, Any] | None) -
 
 def run(request: dict[str, Any]) -> dict[str, Any]:
     """用固定选项调度探测、搜索、预览或完整漫画下载。"""
+    configure_runtime(request.get("runtimeLimits", {}))
+    request = {key: value for key, value in request.items() if key != "runtimeLimits"}
+    settings_lock: Any = threading.RLock()  # 保护上游进程内地址发现开关。
     # 导入和上游日志均被外层重定向，只有最后的协议 JSON 可以写入标准输出。
     import jmcomic
     from PIL import Image
@@ -211,16 +253,17 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             """将图床更新与API发现开关分离，保持上游认证和版本处理。"""
             if settings is None:
                 return super().setting()
-            previous: bool = jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN
-            jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = False
-            try:
-                response: jmcomic.JmApiResp = super().setting()
-            finally:
-                jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = previous
-            if settings["autoUpdateImages"]:
-                jmcomic.JmModuleConfig.register_image_domain(response.model_data.get("img_host", None))
-                jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST = jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST[:8]
-            return response
+            with settings_lock:
+                previous: bool = jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN
+                jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = False
+                try:
+                    response: jmcomic.JmApiResp = super().setting()
+                finally:
+                    jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = previous
+                if settings["autoUpdateImages"]:
+                    jmcomic.JmModuleConfig.register_image_domain(response.model_data.get("img_host", None))
+                    jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST = jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST[:8]
+                return response
 
         def req_api(self, url: str, get: bool = True, require_success: bool = True, **kwargs: Any) -> jmcomic.JmApiResp:
             """仅重试成功响应中的空章节，不重试或掩盖不匹配的非空目录。"""
@@ -257,7 +300,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     if action in ("album", "download"):
         requested_id = album_id(request.get("albumId"))
         raw_selection: object = request.get("chapterIds", [])
-        if not isinstance(raw_selection, list) or len(raw_selection) > MAX_FILES:
+        if not isinstance(raw_selection, list) or len(raw_selection) > MAX_CHAPTERS:
             raise ValueError("invalid selection")
         selection = [album_id(value) for value in raw_selection]
         if len(set(selection)) != len(selection):
@@ -312,16 +355,16 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         "dir_rule": {"rule": "Bd", "base_dir": str(base)},  # 固定独占暂存根。
         "download": {
             "cache": False,  # 仅由下载钩子完成摘要和真实图片复核后逐页启用复用。
-            "threading": {"image": 1, "photo": 1},  # 单漫画单图片有界并发。
+            "threading": {"image": RUNTIME["jmImageConcurrent"], "photo": RUNTIME["jmPhotoConcurrent"]},  # 可信快照控制两层并发。
             "image": {"decode": True, "suffix": ".jpg"},  # 解码原始页并固定图片格式。
         },
         "client": {
             "impl": "api",  # 仅使用核验过的 API 客户端。
             "cache": False,  # 不把用户查询写入跨任务缓存。
-            "retry_times": 1,  # 有限重试，生命周期另由执行端取消控制。
+            "retry_times": RUNTIME["jmRequestRetries"],  # 有限重试，生命周期另由执行端取消控制。
             "postman": {
                 "type": "curl_cffi",  # 仅允许锁定依赖中的固定 HTTP 实现。
-                "meta_data": {"proxies": proxies, "timeout": 20},  # 请求预算与受控代理。
+                "meta_data": {"proxies": proxies, "timeout": RUNTIME["jmRequestSeconds"]},  # 请求预算与受控代理。
             },
         },
         "plugins": {"dependencies_strategy": "failed-fast"},  # 禁止运行时自动安装依赖。
@@ -330,8 +373,8 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         if not {"action", "query", "page", "proxy"} <= set(request) or set(request) - {"action", "query", "page", "proxy", "orderBy", "time", "jmcomicAddresses"}:
             raise ValueError("invalid search")
         query: object = request.get("query")
-        page: int = integer(request.get("page"), 1, 1000)
-        if (not isinstance(query, str) or not 1 <= len(query) <= 120
+        page: int = integer(request.get("page"), 1, RUNTIME["searchPages"])
+        if (not isinstance(query, str) or not 1 <= len(query) <= RUNTIME["keywordCharacters"]
                 or query != query.strip() or any(unicodedata.category(ch) == "Cc" for ch in query)):
             raise ValueError("invalid query")
         order: object = request.get("orderBy", "mr")
@@ -342,10 +385,10 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         result: Any = client.search_site(query, page=page, order_by=order, time=period)
         items: list[dict[str, Any]] = []
         for aid, title, tags in result.iter_id_title_tag():
-            if len(items) == 100:
+            if len(items) == RUNTIME["searchItems"]:
                 raise ValueError("too many results")
             items.append({"albumId": album_id(str(aid)), "title": text(title, 160),
-                          "tags": [text(tag, 160) for tag in list(tags)[:20]]})
+                          "tags": [text(tag, 160) for tag in list(tags)[:RUNTIME["jmTags"]]]})
         return {"query": query, "page": page, "total": integer(result.total, 0, 100000000),
                 "hasNext": page < integer(result.page_count, 0, 100000000), "items": items,
                 "jmcomicAddressStatus": address_status(jmcomic, client, settings)}
@@ -385,6 +428,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             self.total: int = 0  # 本次冻结选择要求的完整页数。
             self.reused: int = 0  # 本次复用且重新验证的页面数。
             self.metadata_hash: str = ""  # 全本与选章元信息绑定摘要。
+            self.state_lock: Any = threading.RLock()  # 串行保护累计计数、可信页面和原子快照。
             super().__init__(fixed_option)
 
         def before_album(self, album: Any) -> None:
@@ -415,7 +459,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             if checkpoint is not None:
                 receipt_path: Path = checkpoint / "checkpoint.json"
                 if receipt_path.exists() or receipt_path.is_symlink():
-                    if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.stat().st_nlink != 1 or receipt_path.stat().st_size > 4 * 1024 * 1024:
+                    if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.stat().st_nlink != 1 or receipt_path.stat().st_size > RUNTIME["jmCheckpointBytes"]:
                         raise ValueError("invalid checkpoint")
                     saved: Any = json.loads(receipt_path.read_text(encoding="utf-8"))
                     if (not isinstance(saved, dict) or set(saved) != {"binding", "metadata", "pages"}
@@ -445,58 +489,61 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
 
         def before_photo(self, photo: Any) -> None:
             """在每章开始前检查实际页数，防止隐含超量下载。"""
-            self.photo_pages += integer(len(photo), 1, maximum)
-            expected_count: int = next(chapter["pageCount"] for chapter in self.metadata["chapterDetails"] if chapter["id"] == str(photo.photo_id))
-            if str(photo.photo_id) not in self.metadata["selectedChapterIds"] or len(photo) != expected_count or self.photo_pages > self.total:
-                raise ValueError("page budget exceeded")
-            super().before_photo(photo)
+            with self.state_lock:
+                self.photo_pages += integer(len(photo), 1, maximum)
+                expected_count: int = next(chapter["pageCount"] for chapter in self.metadata["chapterDetails"] if chapter["id"] == str(photo.photo_id))
+                if str(photo.photo_id) not in self.metadata["selectedChapterIds"] or len(photo) != expected_count or self.photo_pages > self.total:
+                    raise ValueError("page budget exceeded")
+                super().before_photo(photo)
 
         def before_image(self, image: Any, img_save_path: str) -> None:
             """保证每页只写入一次固定根内路径。"""
-            if img_save_path in self.paths or not Path(img_save_path).is_relative_to(base):
-                raise ValueError("duplicate image")
-            self.paths.add(img_save_path)
-            target: Path = Path(img_save_path)
-            relative: str = target.relative_to(base).as_posix()
-            if relative not in self.expected:
-                raise ValueError("unselected image")
-            image.cache = False
-            if target.exists() or target.is_symlink():
-                # 先检查链接与真实文件，再允许上游跳过传输；损坏普通文件重新取得。
-                receipt: Any = self.receipts.get(relative)
-                info: os.stat_result = target.lstat()
-                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or target.resolve() != target:
-                    raise ValueError("invalid cache file")
-                try:
-                    actual: dict[str, Any] = self.inspect_image(target)
-                    trusted: bool = isinstance(receipt, dict) and receipt == {"source": self.expected[relative], **actual}
-                except Exception:
-                    trusted = False
-                if trusted:
-                    image.cache = True
-                    image.exists = True
-                    self.reused += 1
-                else:
-                    target.unlink()
-                    self.receipts.pop(relative, None)
-                    image.exists = False
-            super().before_image(image, img_save_path)
+            with self.state_lock:
+                if img_save_path in self.paths or not Path(img_save_path).is_relative_to(base):
+                    raise ValueError("duplicate image")
+                self.paths.add(img_save_path)
+                target: Path = Path(img_save_path)
+                relative: str = target.relative_to(base).as_posix()
+                if relative not in self.expected:
+                    raise ValueError("unselected image")
+                image.cache = False
+                if target.exists() or target.is_symlink():
+                    # 先检查链接与真实文件，再允许上游跳过传输；损坏普通文件重新取得。
+                    receipt: Any = self.receipts.get(relative)
+                    info: os.stat_result = target.lstat()
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or target.resolve() != target:
+                        raise ValueError("invalid cache file")
+                    try:
+                        actual: dict[str, Any] = self.inspect_image(target)
+                        trusted: bool = isinstance(receipt, dict) and receipt == {"source": self.expected[relative], **actual}
+                    except Exception:
+                        trusted = False
+                    if trusted and RUNTIME["jmReusePages"]:
+                        image.cache = True
+                        image.exists = True
+                        self.reused += 1
+                    else:
+                        target.unlink()
+                        self.receipts.pop(relative, None)
+                        image.exists = False
+                super().before_image(image, img_save_path)
 
         def after_image(self, image: Any, img_save_path: str) -> None:
             """逐页验证实际图片与磁盘预算，通过后才记录下载成功。"""
-            target: Path = Path(img_save_path)
-            actual: dict[str, Any] = self.inspect_image(target)
-            relative: str = target.relative_to(base).as_posix()
-            if relative in self.completed:
-                raise ValueError("duplicate completion")
-            self.files += 1
-            self.bytes += actual["size"]
-            if self.files > self.total or self.bytes > max_bytes:
-                raise ValueError("download budget exceeded")
-            self.completed.add(relative)
-            self.receipts[relative] = {"source": self.expected[relative], **actual}
-            self.save_progress()
-            super().after_image(image, img_save_path)
+            with self.state_lock:
+                target: Path = Path(img_save_path)
+                actual: dict[str, Any] = self.inspect_image(target)
+                relative: str = target.relative_to(base).as_posix()
+                if relative in self.completed:
+                    raise ValueError("duplicate completion")
+                self.files += 1
+                self.bytes += actual["size"]
+                if self.files > self.total or self.bytes > max_bytes:
+                    raise ValueError("download budget exceeded")
+                self.completed.add(relative)
+                self.receipts[relative] = {"source": self.expected[relative], **actual}
+                self.save_progress()
+                super().after_image(image, img_save_path)
 
         def inspect_image(self, target: Path) -> dict[str, Any]:
             """独立核验普通文件、真实栅格及内容摘要，供下载和复用共用。"""
@@ -517,10 +564,11 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
 
         def save_progress(self) -> None:
             """在私密根保存可信页面凭据与无敏感信息的进度快照。"""
-            if checkpoint is not None:
-                atomic_json(checkpoint / "checkpoint.json", {"binding": binding, "metadata": self.metadata_hash, "pages": self.receipts})
-                atomic_json(checkpoint / "progress.json", {"completedPages": self.files, "totalPages": self.total,
-                            "bytes": self.bytes, "reusedPages": self.reused})
+            with self.state_lock:
+                if checkpoint is not None:
+                    atomic_json(checkpoint / "checkpoint.json", {"binding": binding, "metadata": self.metadata_hash, "pages": self.receipts})
+                    atomic_json(checkpoint / "progress.json", {"completedPages": self.files, "totalPages": self.total,
+                                "bytes": self.bytes, "reusedPages": self.reused})
 
     result: Any = jmcomic.download_album(requested_id, option, FixedDownloader,
                                         check_exception=True, login=False)
@@ -586,18 +634,21 @@ def main() -> int:
     output: Any = sys.stdout
     logging.disable(logging.CRITICAL)
     try:
-        raw: bytes = sys.stdin.buffer.read(16385)
-        if len(raw) > 16384:
+        raw: bytes = sys.stdin.buffer.read(1048577)
+        if len(raw) > 1048576:
             raise ValueError("request too large")
         request: object = json.loads(raw)
         if not isinstance(request, dict):
             raise ValueError("invalid request")
+        configure_runtime(request.get("runtimeLimits", {}))
+        if len(raw) > RUNTIME["jmInputBytes"]:
+            raise ValueError("request too large")
         # 使用丢弃流，避免上游调试输出在内存中无限积累。
         with open(os.devnull, "w", encoding="utf-8") as sink:
             with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
                 response: dict[str, Any] = run(request)
         encoded: str = json.dumps(response, ensure_ascii=True, separators=(",", ":"))
-        if len(encoded) > 262144:
+        if len(encoded) > RUNTIME["jmOutputBytes"]:
             raise ValueError("response too large")
         output.write(encoded)
         output.flush()

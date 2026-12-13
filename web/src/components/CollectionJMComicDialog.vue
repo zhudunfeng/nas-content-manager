@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api, ApiError, createRequestId, isAbort } from '../api'
-import { collectionBatchLimit, collectionTime } from '../collection'
+import { collectionTime } from '../collection'
+import { downloadLimit, useDownloadLimits } from '../download-limits'
 import type { CollectionCapabilities, CollectionJMComicChapter, CollectionJMComicItem, CollectionJMComicOrder, CollectionJMComicPage, CollectionJMComicTime, CollectionPreview, CollectionSource, CollectionTask, Library } from '../types'
 import CollectionTargetFields from './CollectionTargetFields.vue'
 import DialogShell from './DialogShell.vue'
@@ -39,6 +40,11 @@ interface BatchRow {
   /** 明确重复资源对应的原任务编号，读取失败仍保留。 */ existingTaskId: string
 }
 const props = defineProps<Props>()
+/** 搜索与批次数量读取当前执行端设置，模板不再固定旧上限。 */
+const downloadLimits = useDownloadLimits((): CollectionCapabilities | null => props.capabilities)
+const collectionBatchLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'batchItems'))
+const keywordLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'keywordCharacters'))
+const searchPageLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'searchPages'))
 const emit = defineEmits<{ close: []; created: [task: CollectionTask]; 'open-task': [task: CollectionTask] }>()
 const sources = computed<CollectionSource[]>((): CollectionSource[] => props.sources.filter((source: CollectionSource): boolean => source.kind === 'jmcomic'))
 const sourceId = ref<string>(props.initialSourceId || sources.value.find((source: CollectionSource): boolean => source.enabled)?.id || '')
@@ -85,7 +91,7 @@ const selectedSearchIds = computed<Set<string>>((): Set<string> => new Set<strin
 /** 当前页尚未勾选的不同漫画，不将重复搜索条目重复加入批次。 */
 const unselectedPageItems = computed<CollectionJMComicItem[]>((): CollectionJMComicItem[] => [...new Map<string, CollectionJMComicItem>((result.value?.items || []).filter((item: CollectionJMComicItem): boolean => !selectedSearchIds.value.has(item.albumId)).map((item: CollectionJMComicItem): [string, CollectionJMComicItem] => [item.albumId, item])).values()])
 /** 整页选择必须全部容纳，禁止静默只勾选前几本。 */
-const pageSelectionOverLimit = computed<boolean>((): boolean => searchSelection.value.length + unselectedPageItems.value.length > collectionBatchLimit)
+const pageSelectionOverLimit = computed<boolean>((): boolean => searchSelection.value.length + unselectedPageItems.value.length > collectionBatchLimit.value)
 const unavailableReason = computed<string>((): string => {
   if (!sourceId.value) return '还没有启用的 JMComic 来源，请先添加或启用漫画来源。'
   if (!selectedSource.value) return '原 JMComic 来源已不存在，请选择一个可用来源后重新预览。'
@@ -119,7 +125,7 @@ function toggleSearchAlbum(item: CollectionJMComicItem, event: Event): void {
   const checkbox: HTMLInputElement = event.target as HTMLInputElement
   if (!checkbox.checked) { removeSearchAlbum(item.albumId); return }
   if (selectedSearchIds.value.has(item.albumId)) return
-  if (searchSelection.value.length >= collectionBatchLimit) { checkbox.checked = false; return }
+  if (searchSelection.value.length >= collectionBatchLimit.value) { checkbox.checked = false; return }
   searchSelection.value = [...searchSelection.value, { albumId: item.albumId, title: item.title }]
 }
 /** 跨页摘要提供单本取消，不必返回该漫画所在页。 */
@@ -140,6 +146,7 @@ function selectSearchPage(): void {
 /** 将已选编号送入现有全本批次；这里只预览，仍需单独确认下载。 */
 async function previewSearchSelection(): Promise<void> {
   if (busy.value || locked.value || searching.value || unavailableReason.value || !searchSelection.value.length) return
+  if (searchSelection.value.length > collectionBatchLimit.value) { searchError.value = `当前批次上限为${collectionBatchLimit.value}本，请先取消部分选择。`; return }
   // 仅传递漫画编号，沿用批次预览、目标选择和逐本冻结提交协议。
   batchText.value = searchSelection.value.map((item: SearchSelection): string => item.albumId).join('\n')
   mode.value = 'batch'
@@ -172,7 +179,8 @@ function chooseChapters(all: boolean): void {
 async function search(page: number = 1): Promise<void> {
   if (busy.value || locked.value || unavailableReason.value) return
   const value: string = query.value.trim()
-  if (!value || Array.from(value).length > 120 || /[\u0000-\u001f\u007f-\u009f]/.test(value)) { searchError.value = '请输入 1–120 个字符的关键词或漫画编号。'; return }
+  if (!value || Array.from(value).length > keywordLimit.value || /[\u0000-\u001f\u007f-\u009f]/.test(value)) { searchError.value = `请输入 1–${keywordLimit.value} 个字符的关键词或漫画编号。`; return }
+  if (!Number.isSafeInteger(page) || page < 1 || page > searchPageLimit.value) { searchError.value = `搜索页码必须为1–${searchPageLimit.value}的整数。`; return }
   clearSearch()
   const request: AbortController = new AbortController()
   searchController = request
@@ -248,7 +256,7 @@ async function submit(): Promise<void> {
 /** 编号批次只接受有界的不同正整数，不静默丢弃重复输入。 */
 function parseBatch(): string[] | null {
   const values: string[] = batchText.value.trim().split(/[\s,，;；]+/).filter((value: string): boolean => !!value)
-  if (!values.length || values.length > collectionBatchLimit) { error.value = `每批请输入 1–${collectionBatchLimit} 个漫画编号。`; return null }
+  if (!values.length || values.length > collectionBatchLimit.value) { error.value = `每批请输入 1–${collectionBatchLimit.value} 个漫画编号。`; return null }
   if (values.some((value: string): boolean => !/^[1-9][0-9]{0,11}$/.test(value))) { error.value = '批量编号只能是最多 12 位的正整数，请使用空格、换行或逗号分隔。'; return null }
   if (new Set<string>(values).size !== values.length) { error.value = '批次中存在重复漫画编号，请删除重复项后再预览。'; return null }
   return values
@@ -378,7 +386,7 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
       </div>
       <template v-if="mode === 'single'">
         <form class="jmcomic-search" @submit.prevent="search()">
-          <label for="jmcomic-query">关键词或漫画编号<input id="jmcomic-query" v-model="query" autofocus maxlength="120" :disabled="busy || locked" placeholder="输入关键词或编号" autocomplete="off" /></label>
+          <label for="jmcomic-query">关键词或漫画编号<input id="jmcomic-query" v-model="query" autofocus :maxlength="keywordLimit * 2" :disabled="busy || locked" placeholder="输入关键词或编号" autocomplete="off" /><span class="field-hint">最多 {{ keywordLimit }} 个 Unicode 字符。</span></label>
           <button class="secondary-button" type="submit" :disabled="busy || locked || !query.trim() || !!unavailableReason"><Icon name="search" />{{ searching ? '重新搜索' : '搜索漫画' }}</button>
         </form>
         <details class="collection-advanced">
@@ -399,9 +407,9 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
           <div class="collection-actions">
             <button class="secondary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !unselectedPageItems.length || pageSelectionOverLimit" aria-describedby="jmcomic-selection-hint jmcomic-page-selection-hint" @click="selectSearchPage">全选本页</button>
             <button class="text-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length" @click="clearSearchSelection">清空已选</button>
-            <button class="primary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length" @click="previewSearchSelection"><Icon name="download" />预览已选 {{ searchSelection.length }} 本</button>
+            <button class="primary-button" type="button" :disabled="busy || locked || searching || !!unavailableReason || !searchSelection.length || searchSelection.length > collectionBatchLimit" @click="previewSearchSelection"><Icon name="download" />预览已选 {{ searchSelection.length }} 本</button>
           </div>
-          <p id="jmcomic-page-selection-hint" class="field-hint" :role="pageSelectionOverLimit ? 'status' : undefined">{{ pageSelectionOverLimit ? `本页未选漫画超过剩余 ${collectionBatchLimit - searchSelection.length} 个名额，请逐本勾选或先取消已选。` : '勾选和预览不会开始下载，确认目标漫画库后才提交任务。' }}</p>
+          <p id="jmcomic-page-selection-hint" class="field-hint" :role="pageSelectionOverLimit ? 'status' : undefined">{{ pageSelectionOverLimit ? `本页未选漫画超过剩余 ${Math.max(0, collectionBatchLimit - searchSelection.length)} 个名额，请逐本勾选或先取消已选。` : '勾选和预览不会开始下载，确认目标漫画库后才提交任务。' }}</p>
           <details v-if="searchSelection.length" class="jmcomic-selected-summary">
             <summary>查看已选漫画（{{ searchSelection.length }} 本）</summary>
             <ul>
@@ -418,7 +426,7 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
               <button class="text-button collection-self-start" type="button" :disabled="busy || locked" @click="selectAlbum(item)">选择并预览<Icon name="arrow" :size="16" /></button>
             </article>
           </div>
-          <div class="collection-pagination"><button class="secondary-button" type="button" :disabled="busy || locked || searching || result.page <= 1" @click="search(result.page - 1)">上一页</button><span>第 {{ result.page }} 页</span><button class="secondary-button" type="button" :disabled="busy || locked || searching || !result.hasNext || result.page >= 1000" @click="search(result.page + 1)">下一页</button></div>
+          <div class="collection-pagination"><button class="secondary-button" type="button" :disabled="busy || locked || searching || result.page <= 1" @click="search(result.page - 1)">上一页</button><span>第 {{ result.page }} 页</span><button class="secondary-button" type="button" :disabled="busy || locked || searching || !result.hasNext || result.page >= searchPageLimit" @click="search(result.page + 1)">下一页</button></div>
         </template>
         <form class="jmcomic-search" @submit.prevent="loadPreview">
           <label for="jmcomic-album">漫画编号<input id="jmcomic-album" v-model="albumId" inputmode="numeric" pattern="[1-9][0-9]{0,11}" maxlength="12" required :disabled="busy || locked" placeholder="仅填写编号" aria-describedby="jmcomic-album-hint" /><span id="jmcomic-album-hint" class="field-hint">下载前先确认标题、章节与目标漫画库。</span></label>
@@ -445,7 +453,7 @@ onBeforeUnmount((): void => { invalidateSearch(); controller.abort(); clearInter
         </template>
       </template>
       <template v-else>
-        <label for="jmcomic-batch">批量漫画编号<textarea id="jmcomic-batch" v-model="batchText" rows="4" maxlength="1500" :disabled="busy || locked" placeholder="每行一个漫画编号，也可用空格或逗号分隔" aria-describedby="jmcomic-batch-hint" /><span id="jmcomic-batch-hint" class="field-hint">每批 1–{{ collectionBatchLimit }} 本，不允许重复编号。批量只下载全本，需要选章时请使用“搜索与选章”。</span></label>
+        <label for="jmcomic-batch">批量漫画编号<textarea id="jmcomic-batch" v-model="batchText" rows="4" :maxlength="Math.max(1500, collectionBatchLimit * 20)" :disabled="busy || locked" placeholder="每行一个漫画编号，也可用空格或逗号分隔" aria-describedby="jmcomic-batch-hint" /><span id="jmcomic-batch-hint" class="field-hint">每批 1–{{ collectionBatchLimit }} 本，不允许重复编号。批量只下载全本，需要选章时请使用“搜索与选章”。</span></label>
         <button class="secondary-button collection-self-start" type="button" :disabled="busy || locked || !batchText.trim() || !!unavailableReason" @click="previewBatch">{{ busy && !locked ? '正在预览批次…' : '预览批次' }}</button>
         <p v-if="rows.length" class="field-hint" role="status">本批 {{ rows.length }} 本 · 已受理 {{ batchSubmitted }} 本 · 已有任务 {{ batchExisting }} 本 · 当前可提交 {{ batchSubmittable.length }} 本</p>
         <div v-if="rows.length" class="jmcomic-batch-list">

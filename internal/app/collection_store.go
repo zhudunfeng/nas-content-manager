@@ -18,31 +18,33 @@ import (
 
 // collectionPrivate 将敏感来源和不可变获取输入与普通数据库隔离。
 type collectionPrivate struct {
-	URL            string                              `json:"url"`                    // 私密 RSS 或资源地址。
-	ETag           string                              `json:"etag"`                   // 有界条件请求标识。
-	LastModified   string                              `json:"lastModified"`           // 有界服务器修改时间。
-	Request        collectioncontract.OperationRequest `json:"request"`                // 执行端固定类型请求。
-	Identity       string                              `json:"identity"`               // 来源内容和输出规格身份。
-	LocalPath      string                              `json:"localPath"`              // 只读登记的已授权真实目录。
-	TargetMode     string                              `json:"targetMode,omitempty"`   // 预览冻结的register、copy或acquire模式。
-	SourceRevision int64                               `json:"sourceRevision"`         // 提交时来源版本。
-	WorkerInstance string                              `json:"workerInstance"`         // 已验证的持久执行端实例身份。
-	External       *externalapi.Config                 `json:"external,omitempty"`     // 不可变外部 API 连接快照。
-	Mutation       *externalapi.Mutation               `json:"mutation,omitempty"`     // 外部固定动作私密参数。
-	ExternalData   json.RawMessage                     `json:"externalData,omitempty"` // 仅由服务端生成的固定工作流秘密快照。
-	UAVAuth        []collectioncontract.UAVAuth        `json:"uavAuth,omitempty"`      // 仅存在不可变私密文件中的视频域名会话。
+	URL              string                              `json:"url"`                        // 私密 RSS 或资源地址。
+	ETag             string                              `json:"etag"`                       // 有界条件请求标识。
+	LastModified     string                              `json:"lastModified"`               // 有界服务器修改时间。
+	Request          collectioncontract.OperationRequest `json:"request"`                    // 执行端固定类型请求。
+	Identity         string                              `json:"identity"`                   // 来源内容和输出规格身份。
+	LocalPath        string                              `json:"localPath"`                  // 只读登记的已授权真实目录。
+	TargetMode       string                              `json:"targetMode,omitempty"`       // 预览冻结的register、copy或acquire模式。
+	SourceRevision   int64                               `json:"sourceRevision"`             // 提交时来源版本。
+	WorkerInstance   string                              `json:"workerInstance"`             // 已验证的持久执行端实例身份。
+	SettingsRevision string                              `json:"settingsRevision,omitempty"` // 新预览使用的运行设置修订，不参与原始操作请求摘要。
+	External         *externalapi.Config                 `json:"external,omitempty"`         // 不可变外部 API 连接快照。
+	Mutation         *externalapi.Mutation               `json:"mutation,omitempty"`         // 外部固定动作私密参数。
+	ExternalData     json.RawMessage                     `json:"externalData,omitempty"`     // 仅由服务端生成的固定工作流秘密快照。
+	UAVAuth          []collectioncontract.UAVAuth        `json:"uavAuth,omitempty"`          // 仅存在不可变私密文件中的视频域名会话。
 }
 
 // collectionPlan 仅保存私密引用和经过授权的选文件策略。
 type collectionPlan struct {
-	PrivateID               string `json:"privateId"`                         // 私密文件编号。
-	SelectionPattern        string `json:"selectionPattern"`                  // 明确授权的单文件自动选择正则。
-	EpisodePattern          string `json:"episodePattern,omitempty"`          // 自动订阅冻结的季集识别规则。
-	EpisodeKey              string `json:"episodeKey,omitempty"`              // 自动订阅题名确定的唯一季集。
-	MappingAuthorization    string `json:"mappingAuthorization,omitempty"`    // 自动入库任务冻结的映射授权身份。
-	TargetPreferenceRequest string `json:"targetPreferenceRequest,omitempty"` // 自动订阅保存目标时的原始意图编号。
-	ScanAttempts            int    `json:"scanAttempts"`                      // 有界补扫计数。
-	TargetLibraryID         int64  `json:"targetLibraryId"`                   // 原始目标选择，零表示授权首次建库。
+	PrivateID               string                              `json:"privateId"`                         // 私密文件编号。
+	SelectionPattern        string                              `json:"selectionPattern"`                  // 明确授权的单文件自动选择正则。
+	EpisodePattern          string                              `json:"episodePattern,omitempty"`          // 自动订阅冻结的季集识别规则。
+	EpisodeKey              string                              `json:"episodeKey,omitempty"`              // 自动订阅题名确定的唯一季集。
+	MappingAuthorization    string                              `json:"mappingAuthorization,omitempty"`    // 自动入库任务冻结的映射授权身份。
+	TargetPreferenceRequest string                              `json:"targetPreferenceRequest,omitempty"` // 自动订阅保存目标时的原始意图编号。
+	ScanAttempts            int                                 `json:"scanAttempts"`                      // 有界补扫计数。
+	TargetLibraryID         int64                               `json:"targetLibraryId"`                   // 原始目标选择，零表示授权首次建库。
+	ExecutionBudget         *collectioncontract.ExecutionBudget `json:"executionBudget,omitempty"`         // 与原请求分离的实际执行预算，已发布后固定保留。
 }
 
 // collectionFailure 携带可以向客户端公开的中文失败和 HTTP 状态。

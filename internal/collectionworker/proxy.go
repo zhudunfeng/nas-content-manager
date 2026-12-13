@@ -13,7 +13,10 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
+
+	contract "nas-content-manager/internal/collectioncontract"
 )
 
 // errNetworkPolicyDenied 用于区分网络授权拒绝与普通连接故障。
@@ -21,17 +24,32 @@ var errNetworkPolicyDenied = errors.New("network policy denied")
 
 // publicProxy 对每次实际连接实施不可变DNS和IP策略，仅授权插件代理允许NAS私网。
 type publicProxy struct {
-	allowPrivate bool                        // 仅该代理认证身份允许RFC1918、ULA与环回服务。
-	server       *http.Server                // 仅绑定本机环回临时端口。
-	transport    *http.Transport             // 禁用环境代理并使用经检查的连接函数。
-	url          string                      // 只在工具私密环境中使用的认证代理地址。
-	auth         string                      // 随机代理认证值。
-	mu           sync.Mutex                  // 保护关闭准入和隧道连接。
-	closed       bool                        // 禁止关闭后加入新隧道。
-	connections  map[net.Conn]bool           // 已劫持的CONNECT连接归属。
-	wg           sync.WaitGroup              // 等待隧道处理结束。
-	slots        chan struct{}               // 限制网页并发连接数。
-	uavRoutes    map[string]uavRelayResource // 当前操作独占的有限HLS资源映射，结束即撤销。
+	runtime      atomic.Pointer[proxyRuntime] // 不可变网络资源策略和传输池。
+	active       int                          // 在mu下维护的活动连接准入数。
+	allowPrivate bool                         // 仅该代理认证身份允许RFC1918、ULA与环回服务。
+	server       *http.Server                 // 仅绑定本机环回临时端口。
+	url          string                       // 只在工具私密环境中使用的认证代理地址。
+	auth         string                       // 随机代理认证值。
+	mu           sync.Mutex                   // 保护关闭准入和隧道连接。
+	closed       bool                         // 禁止关闭后加入新隧道。
+	connections  map[net.Conn]bool            // 已劫持的CONNECT连接归属。
+	wg           sync.WaitGroup               // 等待隧道处理结束。
+	uavRoutes    map[string]uavRelayResource  // 当前操作独占的有限HLS资源映射，结束即撤销。
+}
+
+// proxyRuntime 把传输参数与池绑定到同一个已校验策略，不并发修改http.Transport。
+type proxyRuntime struct {
+	limits    contract.DownloadLimits // 当前只读网络预算。
+	transport *http.Transport         // 固定网络校验器创建的连接池。
+}
+
+// setRuntimeLimits 发布新的传输池，旧活动请求仍由原上下文和进程归属退出。
+func (p *publicProxy) setRuntimeLimits(limits contract.DownloadLimits) {
+	transport := &http.Transport{Proxy: nil, DialContext: p.dial, TLSHandshakeTimeout: runtimeDuration(limits, "networkTLSSeconds"), ResponseHeaderTimeout: runtimeDuration(limits, "networkHeaderSeconds"), MaxIdleConns: int(limits.Value("networkHostConcurrent")), MaxConnsPerHost: int(limits.Value("networkHostConcurrent")), IdleConnTimeout: 30 * time.Second, DisableCompression: true}
+	previous := p.runtime.Swap(&proxyRuntime{limits: limits.Clone(), transport: transport})
+	if previous != nil {
+		previous.transport.CloseIdleConnections()
+	}
 }
 
 // newPublicProxy 建立默认拒绝私网的本机代理，工具必须显式使用该代理。
@@ -46,9 +64,9 @@ func newNetworkProxy(ctx context.Context, allowPrivate bool) (*publicProxy, erro
 		return nil, err
 	}
 	secret := rand.Text()
-	p := &publicProxy{allowPrivate: allowPrivate, connections: map[net.Conn]bool{}, slots: make(chan struct{}, 24), auth: "Basic " + base64.StdEncoding.EncodeToString([]byte("worker:"+secret))}
+	p := &publicProxy{allowPrivate: allowPrivate, connections: map[net.Conn]bool{}, auth: "Basic " + base64.StdEncoding.EncodeToString([]byte("worker:"+secret))}
 	p.url = "http://worker:" + secret + "@" + l.Addr().String()
-	p.transport = &http.Transport{Proxy: nil, DialContext: p.dial, TLSHandshakeTimeout: 15 * time.Second, ResponseHeaderTimeout: 30 * time.Second, MaxIdleConns: 8, MaxConnsPerHost: 8, IdleConnTimeout: 30 * time.Second, DisableCompression: true}
+	p.setRuntimeLimits(contract.DefaultDownloadLimits())
 	p.server = &http.Server{Handler: p, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10, BaseContext: func(net.Listener) context.Context { return ctx }}
 	go func() { _ = p.server.Serve(l) }()
 	return p, nil
@@ -67,20 +85,17 @@ func (p *publicProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "proxy closing", 503)
 		return
 	}
+	if int64(p.active) >= p.runtime.Load().limits.Value("networkConcurrent") {
+		p.mu.Unlock()
+		http.Error(w, "proxy capacity", 503)
+		return
+	}
+	p.active++
 	p.wg.Add(1)
 	p.mu.Unlock()
-	defer p.wg.Done()
-	select {
-	case p.slots <- struct{}{}:
-		defer func() { <-p.slots }()
-		if r.URL.Scheme == "http" && r.URL.Host == "uav-media.invalid" {
-			p.serveUAVMedia(w, r)
-			return
-		}
-	case <-r.Context().Done():
-		return
-	default:
-		http.Error(w, "proxy capacity", 503)
+	defer func() { p.mu.Lock(); p.active--; p.mu.Unlock(); p.wg.Done() }()
+	if r.URL.Scheme == "http" && r.URL.Host == "uav-media.invalid" {
+		p.serveUAVMedia(w, r)
 		return
 	}
 	if r.Method == http.MethodConnect {
@@ -99,7 +114,7 @@ func (p *publicProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	req.RequestURI = ""
 	req.Close = true
 	stripProxyHeaders(req.Header)
-	response, err := p.transport.RoundTrip(req)
+	response, err := p.runtime.Load().transport.RoundTrip(req)
 	if err != nil {
 		http.Error(w, "destination unavailable", 502)
 		return
@@ -122,7 +137,7 @@ func (p *publicProxy) connect(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "destination rejected", 403)
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), runtimeDuration(p.runtime.Load().limits, "networkConnectSeconds"))
 	upstream, err := p.dial(ctx, "tcp", net.JoinHostPort(host, port))
 	cancel()
 	if err != nil {
@@ -158,8 +173,9 @@ func (p *publicProxy) connect(w http.ResponseWriter, r *http.Request) {
 		delete(p.connections, upstream)
 		p.mu.Unlock()
 	}()
-	_ = client.SetDeadline(time.Now().Add(45 * time.Minute))
-	_ = upstream.SetDeadline(time.Now().Add(45 * time.Minute))
+	deadline := time.Now().Add(runtimeDuration(p.runtime.Load().limits, "acquireSeconds"))
+	_ = client.SetDeadline(deadline)
+	_ = upstream.SetDeadline(deadline)
 	if _, err = buffer.WriteString("HTTP/1.1 200 Connection Established\r\n\r\n"); err != nil {
 		return
 	}
@@ -183,7 +199,7 @@ func (p *publicProxy) Close() {
 	}
 	p.mu.Unlock()
 	_ = p.server.Close()
-	p.transport.CloseIdleConnections()
+	p.runtime.Load().transport.CloseIdleConnections()
 	p.wg.Wait()
 }
 
@@ -219,11 +235,18 @@ func publicDial(ctx context.Context, network string, address string) (net.Conn, 
 
 // dial 使用代理创建时冻结的策略，不读取请求可变字段或环境代理。
 func (p *publicProxy) dial(ctx context.Context, network string, address string) (net.Conn, error) {
-	return networkDial(ctx, network, address, p.allowPrivate)
+	return networkDialWithTimeout(ctx, network, address, p.allowPrivate, runtimeDuration(p.runtime.Load().limits, "networkConnectSeconds"))
 }
 
 // networkDial 校验全部DNS答案及端口后连接固定IP，禁止保留地址与解析重绑定绕过。
 func networkDial(ctx context.Context, network string, address string, allowPrivate bool) (net.Conn, error) {
+	return networkDialWithTimeout(ctx, network, address, allowPrivate, 12*time.Second)
+}
+
+// networkDialWithTimeout 按当前连接预算等待解析与连接，网络授权校验始终保持。
+func networkDialWithTimeout(ctx context.Context, network string, address string, allowPrivate bool, timeout time.Duration) (net.Conn, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 	host, port, err := net.SplitHostPort(address)
 	if err != nil || network != "tcp" && network != "tcp4" && network != "tcp6" {
 		return nil, errNetworkPolicyDenied
@@ -242,7 +265,7 @@ func networkDial(ctx context.Context, network string, address string, allowPriva
 	}
 	var lastErr error
 	for _, ip := range addresses {
-		c, e := (&net.Dialer{Timeout: 12 * time.Second, KeepAlive: 20 * time.Second}).DialContext(ctx, "tcp", net.JoinHostPort(ip.Unmap().String(), port))
+		c, e := (&net.Dialer{Timeout: timeout, KeepAlive: 20 * time.Second}).DialContext(ctx, "tcp", net.JoinHostPort(ip.Unmap().String(), port))
 		if e == nil {
 			return c, nil
 		}

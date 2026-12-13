@@ -316,7 +316,7 @@ def huangguo_pagination_checks(namespace: dict[str, Any], modules: dict[str, Any
             assert len(output["items"]) == 2 and not output["hasNext"]
             assert sum("/search/video/" in call["url"] for call in CALLS[start:]) == 1
             counts["rejectedNextLinks"] += 1
-        for mode, marker in (("huangguo-repeat-listings", "列表页"), ("huangguo-series-budget", "作品过多"), ("huangguo-too-many-episodes", "一千集")):
+        for mode, marker in (("huangguo-repeat-listings", "列表页"), ("huangguo-series-budget", "作品过多"), ("huangguo-too-many-episodes", "当前集数预算")):
             MODE = mode
             browser.clear_metadata_cache()
             start = len(CALLS)
@@ -434,7 +434,8 @@ def bridge_checks() -> dict[str, Any]:
     from uav_downloader.sites import jabletv, missav, hanime1, huangguo, supjav
 
     source = ROOT / "internal/collectionworker/uav_bridge.py"
-    program = "import base64,zlib;exec(zlib.decompress(base64.b64decode('" + base64.b64encode(zlib.compress(source.read_bytes(), 9)).decode("ascii") + "')))"
+    from fixed_bridge import fixed_bridge_program
+    program: str = fixed_bridge_program(source if isinstance(source, str) else source.read_text(encoding="utf-8"))
     assert len(program) < 24000, "固定桥接程序必须为Windows命令行保留解释器路径空间"
     probe = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}', capture_output=True, cwd=BASE, timeout=20, check=True)
     assert json.loads(probe.stdout)["version"] == "3.8.4" and not probe.stderr
@@ -443,6 +444,7 @@ def bridge_checks() -> dict[str, Any]:
         assert not probe.stderr
         assert ("version" in json.loads(probe.stdout)) == (type(private) is bool), "私网授权仅接受精确布尔类型"
     namespace = runpy.run_path(str(source), run_name="uav_offline_verification")
+    namespace["configure_huangguo"](huangguo)
     original_request = requests.sessions.Session.request
     original_curl = curl_requests.Session.request
     original_socket = socket.socket.connect

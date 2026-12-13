@@ -145,6 +145,11 @@ func (s *Service) runToolOutput(ctx context.Context, executable string, args []s
 
 // validateRequest 规范化固定业务输入并确认来源预算，不执行下载或复制。
 func (s *Service) validateRequest(input *contract.PreviewRequest) error {
+	return s.validateRequestWithLimits(input, s.runtimeLimits())
+}
+
+// validateRequestWithLimits 按单次请求冻结的策略规范化输入，避免保存时混用新旧预算。
+func (s *Service) validateRequestWithLimits(input *contract.PreviewRequest, limits contract.DownloadLimits) error {
 	if input.JMComicAddresses != nil {
 		if input.Kind != "jmcomic" {
 			return errors.New("只有漫画来源可配置漫画目标地址")
@@ -163,19 +168,19 @@ func (s *Service) validateRequest(input *contract.PreviewRequest) error {
 		return errors.New("漫画编号只能用于JMComic插件")
 	}
 	if input.MaxBytes == 0 {
-		input.MaxBytes = s.config.MaxBytes
+		input.MaxBytes = limits.Value("maxBytes")
 	}
 	if input.MaxFiles == 0 {
-		input.MaxFiles = s.config.MaxFiles
+		input.MaxFiles = int(limits.Value("maxFiles"))
 		if input.Kind == "jmcomic" {
-			input.MaxFiles = contract.DefaultJMComicMaxPages
+			input.MaxFiles = int(limits.Value("jmDefaultPages"))
 		}
 	}
-	maxFiles := s.config.MaxFiles
+	maxFiles := int(limits.Value("maxFiles"))
 	if input.Kind == "jmcomic" {
-		maxFiles = contract.JMComicMaxPagesLimit
+		maxFiles = int(limits.Value("jmCataloguePages"))
 	}
-	if input.MaxBytes < 1 || input.MaxBytes > s.config.MaxBytes || input.MaxFiles < 1 || input.MaxFiles > maxFiles {
+	if input.MaxBytes < 1 || input.MaxBytes > limits.Value("maxBytes") || input.MaxFiles < 1 || input.MaxFiles > maxFiles {
 		return errors.New("获取预算超过执行端限制")
 	}
 	switch input.Kind {
@@ -239,18 +244,17 @@ func (s *Service) previewHTTP(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	if err := s.validateRequest(&input); err != nil {
+	if err := s.validateRequestWithLimits(&input, s.limitsForContext(r.Context())); err != nil {
 		failJSON(w, 400, err.Error())
 		return
 	}
-	select {
-	case s.webSlots <- struct{}{}:
-		defer func() { <-s.webSlots }()
-	default:
+	if s.acquireQuerySlot() {
+		defer s.releaseQuerySlot()
+	} else {
 		failJSON(w, 429, "预览正在繁忙，请稍后重试")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 75*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), runtimeDuration(s.limitsForContext(r.Context()), "previewSeconds"))
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
 	preview, err := s.preview(ctx, input)
@@ -269,20 +273,25 @@ func (s *Service) previewHTTP(w http.ResponseWriter, r *http.Request) {
 	if input.Kind == "jmcomic" && len(input.ChapterIDs) > 0 && preview.JMComic != nil {
 		input.ChapterIDs = append([]string{}, preview.JMComic.SelectedChapterIDs...)
 	}
-	until := time.Now().UTC().Add(5 * time.Minute)
+	until := time.Now().UTC().Add(runtimeDuration(s.limitsForContext(r.Context()), "previewTTLSeconds"))
 	preview.ExpiresAt = until.Format(time.RFC3339Nano)
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	revision, _ := r.Context().Value(downloadRevisionKey{}).(string)
+	if revision != s.runtimeState().Revision {
+		failJSON(w, 409, "下载设置已变化，请重新预览")
+		return
+	}
 	for id, p := range s.previews {
 		if time.Now().After(p.Until) {
 			delete(s.previews, id)
 		}
 	}
-	if len(s.previews) >= 256 {
+	if int64(len(s.previews)) >= s.runtimeLimits().Value("maxPreviews") {
 		failJSON(w, 429, "有效预览数量已达上限")
 		return
 	}
-	s.previews[preview.ID] = savedPreview{Request: input, Response: preview, Until: until}
+	s.previews[preview.ID] = savedPreview{Request: input, Response: preview, Until: until, SettingsRevision: revision}
 	writeJSON(w, 200, preview)
 }
 
@@ -446,12 +455,13 @@ func (s *Service) remoteFiles(ctx context.Context, src SourceConfig, selected st
 
 // acquire 为新意图建立独立隔离目录；重启后不会对不确定操作重新执行。
 func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []contract.File, resultErr error) {
-	input := saved.Request
+	input := s.executionRequest(saved)
+	limits := s.limitsForContext(ctx)
 	ctx = withPluginNetwork(ctx, input.Kind, input.AllowPrivate)
 	if pluginPrivateAllowed(ctx) {
 		s.logger.Info("固定插件获取使用已冻结的NAS私网策略", "kind", input.Kind, "operation", input.ID)
 	}
-	deadlineCtx, deadlineCancel := context.WithTimeout(ctx, 45*time.Minute)
+	deadlineCtx, deadlineCancel := context.WithTimeout(ctx, runtimeDuration(limits, "acquireSeconds"))
 	defer deadlineCancel()
 	ctx, cancelCause := context.WithCancelCause(deadlineCtx)
 	defer cancelCause(nil)
@@ -469,18 +479,18 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 		if input.Kind == "uav" {
 			message = "UAV视频下载按实际写入检查磁盘余量"
 		}
-		s.logger.Info(message, "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.config.MinFreeMB)
+		s.logger.Info(message, "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.runtimeLimits().Value("minFreeMB"))
 	}
 	target := filepath.Join(s.config.DataDir, "staging", input.ID)
 	if err := os.Mkdir(target, 0700); err != nil {
 		// 黄果仅在显式重试且原清单摘要与有效分片账本都存在时复用同一暂存。
-		if input.Kind == "uav" && input.UAVSite == "huangguo" && saved.Attempts > 1 && saved.UAVResumeHash != "" {
+		if input.Kind == "uav" && input.UAVSite == "huangguo" && (saved.Attempts > 1 || saved.RuntimeResumes > 0) && saved.UAVResumeHash != "" {
 			absolute, pathErr := s.operationStagingPath(input.ID)
-			resume, stateErr := uavResumeState(absolute)
+			resume, stateErr := uavResumeStateWithLimits(absolute, limits)
 			if pathErr != nil || stateErr != nil || !resume {
 				return nil, errors.New("黄果原分片状态无法安全复用，请删除失败任务后重新预览")
 			}
-		} else if input.Kind == "jmcomic" && saved.Attempts > 1 {
+		} else if input.Kind == "jmcomic" && (saved.Attempts > 1 || saved.RuntimeResumes > 0) {
 			// 只有原漫画意图的显式重试能够保留暂存，实际页面仍由固定桥接逐页验真。
 			info, statErr := os.Lstat(target)
 			canonical, pathErr := filepath.EvalSymlinks(target)
@@ -501,12 +511,13 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 		cause := context.Cause(ctx)
 		if cause != nil && !errors.Is(cause, context.Canceled) && !errors.Is(cause, context.DeadlineExceeded) {
 			files = nil
-			resultErr = cause
+			// 资源错误不能覆盖进程树退出失败；恢复调度必须仍能识别归属屏障失败。
+			resultErr = errors.Join(resultErr, cause)
 		}
 	}()
 	go func() {
 		defer monitor.Done()
-		ticker := time.NewTicker(500 * time.Millisecond)
+		ticker := time.NewTicker(time.Duration(limits.Value("monitorMS")) * time.Millisecond)
 		defer ticker.Stop()
 		for {
 			select {
@@ -524,7 +535,7 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 	}()
 	switch input.Kind {
 	case "uav":
-		if err := s.fetchUAV(ctx, input, target, saved.Preview.Identity, saved.UAVResumeHash, saved.Attempts); err != nil {
+		if err := s.fetchUAV(ctx, input, target, saved.Preview.Identity, saved.UAVResumeHash, saved.Attempts+saved.RuntimeResumes); err != nil {
 			return nil, err
 		}
 	case "jmcomic":
@@ -653,7 +664,7 @@ func (s *Service) checkWriteBudget(dir string, maxBytes int64, maxFiles int) err
 			return walkErr
 		}
 		count++
-		if count > maxFiles*4+100 {
+		if int64(count) > s.runtimeLimits().Value("stagingEntries") {
 			return errors.New("暂存文件数量超过限制")
 		}
 		if e.IsDir() {
@@ -673,7 +684,7 @@ func (s *Service) checkWriteBudget(dir string, maxBytes int64, maxFiles int) err
 		return err
 	}
 	free, err := freeDiskBytes(s.config.DataDir)
-	if err != nil || free < uint64(s.config.MinFreeMB)*(1<<20) {
+	if err != nil || free < uint64(s.runtimeLimits().Value("minFreeMB"))*(1<<20) {
 		return errors.New("暂存卷低于保留空间")
 	}
 	return nil

@@ -21,13 +21,15 @@ type Source struct {
 
 // Capabilities 返回协议和安全执行能力快照。
 type Capabilities struct {
-	Version         int          `json:"version"`                   // 获取协议版本。
-	InstanceID      string       `json:"instanceId"`                // 持久执行端身份。
-	Capabilities    []Capability `json:"capabilities"`              // 有界能力清单。
-	Sources         []Source     `json:"sources"`                   // 不含真实路径和凭据的来源清单。
-	MaxBytes        int64        `json:"maxBytes"`                  // 单任务字节上限。
-	MaxFiles        int          `json:"maxFiles"`                  // 单任务文件上限。
-	JMComicMaxPages int          `json:"jmcomicMaxPages,omitempty"` // 漫画插件独立页面上限，缺省时沿用旧版文件上限。
+	DownloadLimits   DownloadLimits `json:"downloadLimits,omitempty"`   // 执行端当前运行资源策略，旧执行端省略。
+	SettingsRevision string         `json:"settingsRevision,omitempty"` // 当前资源策略修订，用于预览一致性。
+	Version          int            `json:"version"`                    // 获取协议版本。
+	InstanceID       string         `json:"instanceId"`                 // 持久执行端身份。
+	Capabilities     []Capability   `json:"capabilities"`               // 有界能力清单。
+	Sources          []Source       `json:"sources"`                    // 不含真实路径和凭据的来源清单。
+	MaxBytes         int64          `json:"maxBytes"`                   // 单任务字节上限。
+	MaxFiles         int            `json:"maxFiles"`                   // 单任务文件上限。
+	JMComicMaxPages  int            `json:"jmcomicMaxPages,omitempty"`  // 漫画插件独立页面上限，缺省时沿用旧版文件上限。
 }
 
 // File 描述相对操作目录的普通文件及观测版本。
@@ -163,6 +165,7 @@ type JMComicSearchResponse struct {
 
 // Operation 是不含秘密的持久操作事实。
 type Operation struct {
+	ExecutionBudget *ExecutionBudget `json:"executionBudget,omitempty"` // 与不可变内容意图分离的实际执行预算。
 	ID              string           `json:"id"`                        // 全局幂等操作标识。
 	Kind            string           `json:"kind"`                      // web、remote 或 local。
 	State           string           `json:"state"`                     // queued/running/acquired/publishing/published/failed/canceled/recovery_required。

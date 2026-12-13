@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	contract "nas-content-manager/internal/collectioncontract"
 )
 
 // errUAVCandidate 只标记可换线路的网络、格式或内容错误，不包含本地存储失败。
@@ -162,6 +164,11 @@ func uavCandidateName(name string) bool {
 
 // uavResumeState 校验任务隔离目录，并判断是否存在yt-dlp的HLS续传账本。
 func uavResumeState(directory string) (bool, error) {
+	return uavResumeStateWithLimits(directory, contract.DefaultDownloadLimits())
+}
+
+// uavResumeStateWithLimits 保持同任务账本复核并使用当前字节和分片预算。
+func uavResumeStateWithLimits(directory string, limits contract.DownloadLimits) (bool, error) {
 	entries, err := os.ReadDir(directory)
 	if err != nil {
 		return false, errUAVStorage
@@ -177,7 +184,7 @@ func uavResumeState(directory string) (bool, error) {
 			completed = true
 		}
 		if name == "media.download.ytdl" {
-			if info.Size() < 1 || info.Size() > 64<<10 {
+			if info.Size() < 1 || info.Size() > limits.Value("uavLedgerBytes") {
 				return false, nil
 			}
 			file, openErr := os.Open(filepath.Join(directory, name))
@@ -185,13 +192,13 @@ func uavResumeState(directory string) (bool, error) {
 				return false, errUAVStorage
 			}
 			openedInfo, statErr := file.Stat()
-			if statErr != nil || !openedInfo.Mode().IsRegular() || !os.SameFile(info, openedInfo) || openedInfo.Size() > 64<<10 {
+			if statErr != nil || !openedInfo.Mode().IsRegular() || !os.SameFile(info, openedInfo) || openedInfo.Size() > limits.Value("uavLedgerBytes") {
 				file.Close()
 				return false, nil
 			}
-			data, readErr := io.ReadAll(io.LimitReader(file, (64<<10)+1))
+			data, readErr := io.ReadAll(io.LimitReader(file, (limits.Value("uavLedgerBytes"))+1))
 			closeErr := file.Close()
-			if readErr != nil || closeErr != nil || len(data) > 64<<10 {
+			if readErr != nil || closeErr != nil || int64(len(data)) > limits.Value("uavLedgerBytes") {
 				return false, errUAVStorage
 			}
 			var state struct {
@@ -201,7 +208,7 @@ func uavResumeState(directory string) (bool, error) {
 					} `json:"current_fragment"` // yt-dlp当前原生分片状态。
 				} `json:"downloader"` // 固定下载器的续传账本。
 			}
-			if json.Unmarshal(data, &state) != nil || state.Downloader.CurrentFragment.Index < 1 || state.Downloader.CurrentFragment.Index > 20000 {
+			if json.Unmarshal(data, &state) != nil || state.Downloader.CurrentFragment.Index < 1 || int64(state.Downloader.CurrentFragment.Index) > limits.Value("uavFragments") {
 				return false, nil
 			}
 			ledger = true

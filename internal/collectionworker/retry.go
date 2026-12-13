@@ -43,8 +43,8 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 409, "操作存在发布目录，必须先核对结果")
 		return
 	}
-	if saved.Attempts >= 3 && !s.canRetryJMComicCatalogue(saved, absolute) {
-		failJSON(w, 409, "此操作已达到三次执行上限，需要重新预览并明确新意图")
+	if int64(saved.Attempts) >= s.runtimeLimits().Value("maxAttempts") && !s.canRetryJMComicCatalogue(saved, absolute) {
+		failJSON(w, 409, "此操作已达到当前执行次数上限，可调整下载设置或重新预览")
 		return
 	}
 	if info, e := os.Lstat(target); e == nil {
@@ -60,9 +60,9 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case saved.Request.Kind == "uav" && saved.Request.UAVSite == "huangguo":
 			resume := false
-			if saved.UAVResumeHash != "" {
+			if s.runtimeLimits().Value("uavResume") == 1 && saved.UAVResumeHash != "" {
 				var resumeErr error
-				resume, resumeErr = uavResumeState(absolute)
+				resume, resumeErr = uavResumeStateWithLimits(absolute, s.runtimeLimits())
 				if resumeErr != nil {
 					failJSON(w, 409, "黄果暂存含非预期文件，已停止重试")
 					return
@@ -229,7 +229,7 @@ func (s *Service) deleteOperationHTTP(w http.ResponseWriter, r *http.Request) {
 
 // canRetryJMComicCatalogue 允许旧版目录误判耗尽次数且未开始写入的原漫画任务额外重试一次。
 func (s *Service) canRetryJMComicCatalogue(saved savedOperation, target string) bool {
-	if saved.Attempts != 3 || saved.Request.Kind != "jmcomic" || saved.Operation.State != "failed" || saved.Operation.Message != jmcomicInvalidCatalogue || saved.Preview.JMComic == nil || saved.Operation.JMComicProgress != nil || len(saved.Operation.Files) != 0 || saved.Operation.Bytes != 0 {
+	if s.runtimeLimits().Value("legacyCatalogueRecovery") != 1 || saved.Attempts != 3 || saved.Request.Kind != "jmcomic" || saved.Operation.State != "failed" || saved.Operation.Message != jmcomicInvalidCatalogue || saved.Preview.JMComic == nil || saved.Operation.JMComicProgress != nil || len(saved.Operation.Files) != 0 || saved.Operation.Bytes != 0 {
 		return false
 	}
 	// 旧任务必须没有任何检查点及阶段产物；只读取一个目录项就足以拒绝复用该例外。

@@ -31,12 +31,17 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 	var body io.Reader
 	if input != nil {
 		data, e := json.Marshal(input)
+		if raw, ok := input.(json.RawMessage); ok {
+			data, e = raw, nil
+		}
 		if e != nil {
 			return 500, e
 		}
 		body = bytes.NewReader(data)
 	}
-	request, err := http.NewRequestWithContext(ctx, method, a.config.Collection.WorkerURL+endpoint, body)
+	requestCtx, cancel := context.WithTimeout(ctx, time.Duration(a.collectionSettings().Values.Value("rpcSeconds"))*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(requestCtx, method, a.config.Collection.WorkerURL+endpoint, body)
 	if err != nil {
 		return 503, collectionProblem(503, "执行端配置不可用")
 	}
@@ -49,11 +54,19 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 		return 503, collectionProblem(503, "资源获取执行端暂不可达，请保留原请求编号后重试")
 	}
 	defer response.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(response.Body, 2<<20+1))
-	if err != nil || len(data) > 2<<20 {
+	responseLimit := a.collectionWorkerResponseLimit(requestCtx, endpoint)
+	data, err := io.ReadAll(io.LimitReader(response.Body, responseLimit+1))
+	if err != nil || int64(len(data)) > responseLimit {
 		return 502, collectionProblem(502, "执行端响应超过安全限制")
 	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		if endpoint == "/v1/settings" {
+			status := response.StatusCode
+			if status < 400 || status > 599 {
+				status = 502
+			}
+			return status, collectionProblem(status, collectionWorkerDiagnostic(data, "下载设置未保存，请保留原请求编号后重新读取或重试"))
+		}
 		if response.StatusCode == 404 {
 			return 404, collectionProblem(404, "执行端未找到该操作")
 		}
@@ -128,8 +141,13 @@ func (a *App) collectionWorkerReady(ctx context.Context) (collectioncontract.Cap
 	if _, err := a.collectionWorkerCall(ctx, "GET", "/v1/capabilities", nil, &caps); err != nil {
 		return caps, err
 	}
-	if caps.Version != collectioncontract.Version || caps.InstanceID == "" || len(caps.Capabilities) > 8 || len(caps.Sources) > 64 || caps.MaxBytes < 1 || caps.MaxFiles < 1 || caps.JMComicMaxPages < 0 || caps.JMComicMaxPages > collectioncontract.JMComicMaxPagesLimit {
+	if caps.Version != collectioncontract.Version || caps.InstanceID == "" || len(caps.Capabilities) > 8 || len(caps.Sources) > 64 || caps.MaxBytes < 1 || caps.MaxFiles < 1 || caps.JMComicMaxPages < 0 || caps.JMComicMaxPages > 100000 {
 		return caps, collectionProblem(503, "执行端协议或能力清单不兼容")
+	}
+	if len(caps.DownloadLimits) > 0 {
+		if err := a.collectionCacheSettings(caps.SettingsRevision, caps.InstanceID, caps.DownloadLimits); err != nil {
+			return caps, err
+		}
 	}
 	nonce, err := newDownloadUUID()
 	if err != nil {
@@ -161,6 +179,11 @@ func (a *App) collectionWorkerReady(ctx context.Context) (collectioncontract.Cap
 	if err != nil || string(data) != nonce {
 		return caps, collectionProblem(503, "执行端目录映射挑战失败")
 	}
+	if len(caps.DownloadLimits) == 0 {
+		// 旧执行端没有运行设置协议，清除其他实例的缓存并保留历史默认约束。
+		values := collectioncontract.DefaultDownloadLimits()
+		a.collections.settings.Store(&collectionSettingsSnapshot{InstanceID: caps.InstanceID, Values: values})
+	}
 	return caps, nil
 }
 
@@ -169,7 +192,7 @@ func (a *App) collectionValidateFiles(root string, relativeDir string, files []C
 	return a.collectionValidateFilesWithBudget(root, relativeDir, files, contentType, a.config.Collection.MaxFiles, a.config.Collection.MaxBytes)
 }
 
-// collectionValidateTaskFiles 在发布、入库和历史复核时沿用漫画任务接受的页面预算。
+// collectionValidateTaskFiles 在发布、入库和历史复核时沿用任务保存的实际执行预算。
 func (a *App) collectionValidateTaskFiles(task collectionTaskRecord, root string, relativeDir string, files []CollectionFile, contentType string) (int64, error) {
 	// 发布后的管理员回收记录只影响成品复核，不能被未发布执行端清单用于绕过检查。
 	a.recycleMu.RLock()
@@ -186,19 +209,11 @@ func (a *App) collectionValidateTaskFiles(task collectionTaskRecord, root string
 		}
 		files = active
 	}
-	if task.Kind != "jmcomic" {
-		return a.collectionValidateFiles(root, relativeDir, files, contentType)
+	maxFiles, maxBytes, err := a.collectionTaskBudget(task)
+	if err != nil {
+		return 0, err
 	}
-	var plan collectionPlan
-	if json.Unmarshal([]byte(task.Plan), &plan) != nil {
-		return 0, fmt.Errorf("漫画任务冻结预算不可用")
-	}
-	private, err := a.readCollectionPrivate(plan.PrivateID)
-	if err != nil || private.Request.Kind != "jmcomic" || private.Request.MaxFiles < 1 || private.Request.MaxFiles > collectioncontract.JMComicMaxPagesLimit || private.Request.MaxBytes < 1 {
-		return 0, fmt.Errorf("漫画任务冻结预算不可用")
-	}
-	// 来源后续编辑不改变已接受预算，字节限制仍受当前全局安全上限约束。
-	return a.collectionValidateFilesWithBudget(root, relativeDir, files, contentType, private.Request.MaxFiles, min(a.config.Collection.MaxBytes, private.Request.MaxBytes))
+	return a.collectionValidateFilesWithBudget(root, relativeDir, files, contentType, maxFiles, maxBytes)
 }
 
 // collectionValidateFilesWithBudget 复用同一路径和版本检查，只接收已核验的固定任务预算。

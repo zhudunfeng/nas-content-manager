@@ -89,7 +89,7 @@ and saving applies to new searches/previews while accepted tasks remain frozen.
 
 `CollectionSourceDialog` exposes the JMComic-only `jmcomicMaxPages` numeric
 setting, labeled in Chinese with an explanation that it limits the sum of
-selected chapter pages per task. Default1500, integers1–10000; save through
+selected chapter pages per task. New defaults and maximum use current download settings (`jmDefaultPages`/`jmCataloguePages`), initially1500/10000; save through
 source CRUD and populate the saved value on edit. Clear hidden page settings on
 type changes; other kinds must not submit this field. Full PATCH enable toggles
 preserve it. Preview shows server `jmcomic.maxPages` as the actual enforced
@@ -102,7 +102,7 @@ and `time` enums from the backend contract; filter changes abort old requests an
 clear results. Retain legacy query/page defaults. Do not expose ignored categories.
 
 Search uses native labeled checkboxes and an in-memory selection of at most
-`collectionBatchLimit` (10) albums, deduplicated by album ID. Pagination and a
+current `batchItems` (initially10) albums, deduplicated by album ID. Pagination and a
 same-condition refresh preserve selection. Keyword/filter/source changes clear
 it; source revision changes or disabling/removing the selected source also
 invalidate unsubmitted state. Closing/account unmount clears it without storage.
@@ -310,3 +310,7 @@ Password rule example: wrong — `password.length` as a UTF-8 byte count, `\W` a
 Password reveal: wrong — a default submit button inside a label containing both input and toggle, shared reveal state across fields, or replacing/trimming the bound secret. Correct — a labeled native input in `PasswordInput` with an independent default-hidden state, `type=button` toggle, and unchanged string model.
 
 For the character whitelist, reject any match of `/[^\x21-\x7e]/`. JavaScript `$` can match before a final line terminator, so a positive `^[\x21-\x7e]+$` test alone can accept an otherwise valid password followed by LF; keep explicit trailing-LF/CRLF regression cases.
+
+## Download runtime settings
+
+The capability page includes the independent66-field administrator card; follow [download runtime settings](../backend/download-settings-contract.md) for immutable draft/CAS, unknown-write retry, polling, account cleanup and dynamic source/search/batch constraints. Host save/apply restarts are a separate API.

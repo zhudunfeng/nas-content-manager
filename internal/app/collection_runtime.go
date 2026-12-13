@@ -13,7 +13,7 @@ import (
 
 // startCollections 为所有收集任务安装单个有限协调器，退出时遵循应用生命周期。
 func (a *App) startCollections() {
-	a.collections = &collectionManager{wake: make(chan struct{}, 1), client: &http.Client{Timeout: 25 * time.Second, Transport: &http.Transport{Proxy: nil, MaxIdleConns: 4, MaxConnsPerHost: 4}, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}}
+	a.collections = &collectionManager{wake: make(chan struct{}, 1), client: &http.Client{Transport: &http.Transport{Proxy: nil}, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}}
 	a.wg.Add(1)
 	a.collections.externalBusy = map[string]bool{}
 	a.collections.externalSlots = make(chan struct{}, 4)
@@ -162,10 +162,17 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 		_ = a.collectionSetState(ctx, &t, "reconciliation_required", t.ImportState, "执行端操作归属与计划不一致，已停止自动操作")
 		return
 	}
+	if err = a.collectionAdoptExecutionBudget(ctx, &t, private, op); err != nil {
+		_ = a.collectionSetState(ctx, &t, "reconciliation_required", t.ImportState, "执行端实例或实际预算不符合原任务，已停止自动操作")
+		return
+	}
 	if t.State == "retrying" && (op.State == "failed" || op.State == "canceled") {
 		_, err = a.collectionWorkerCall(ctx, "POST", "/v1/operations/"+t.ID+"/retry", struct{}{}, &op)
 		if err != nil {
 			_ = a.collectionSetState(ctx, &t, "failed", t.ImportState, "执行端未能重试该操作，请重新预览或检查来源")
+			return
+		}
+		if op.ID != t.ID || op.Kind != t.Kind || op.RequestHash != collectionDigest(collectionJSON(expectedRequest)) || a.collectionAdoptExecutionBudget(ctx, &t, private, op) != nil {
 			return
 		}
 	}
@@ -210,6 +217,9 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 				return
 			}
 			if op.State != "published" {
+				return
+			}
+			if op.ID != t.ID || op.Kind != t.Kind || op.RequestHash != collectionDigest(collectionJSON(expectedRequest)) || a.collectionAdoptExecutionBudget(ctx, &t, private, op) != nil {
 				return
 			}
 			if op.RelativeDir != "complete/"+t.ID {

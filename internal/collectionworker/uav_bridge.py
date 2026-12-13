@@ -45,6 +45,47 @@ LEGACY_CLASSES: dict[str, str] = {
 RESOLUTIONS = frozenset({"highest", "lowest", "1080", "720", "480", "360"})  # 目标画质；数值为高度上限。
 ROUTES = ("EVS", "FST", "VAS", "LUC", "VOE", "TV", "ST")  # SupJav固定播放线路顺序。
 ACCESS_FAILURE: str = ""  # 单请求安全认证诊断。
+RUNTIME_FIELDS: dict[str, tuple[int, int, int]] = {
+    "keywordCharacters": (120, 1, 2000),  # 查询字符预算。
+    "searchPages": (1000, 1, 100000),  # 查询页码预算。
+    "searchItems": (100, 1, 1000),  # 查询结果数量预算。
+    "uavSearchSeconds": (30, 1, 86300),  # 搜索与候选线路解析最长等待秒数。
+    "uavSocketSeconds": (20, 1, 3600),  # 视频网络等待秒数。
+    "uavManifestBytes": (524288, 1024, 8388608),  # 原始和规范HLS字节预算。
+    "uavFragments": (20000, 1, 200000),  # 有限完整HLS片段预算。
+    "uavManifestDepth": (4, 1, 32),  # HLS嵌套解析层数。
+    "uavOutputBytes": (1048576, 4096, 33554432),  # 桥接JSON输出字节预算。
+    "hgPageSize": (100, 1, 1000),  # 黄果逻辑页真实单集数量。
+    "hgListings": (10, 1, 1000),  # 重建搜索页最多列表数。
+    "hgSeries": (100, 1, 10000),  # 搜索展开作品数量。
+    "hgEpisodes": (5000, 1, 1000000),  # 含跳过页的实际检查集数。
+    "hgSeriesEpisodes": (1000, 1, 100000),  # 单作品实际剧集预算。
+    "hgSearchSeconds": (22, 1, 86200),  # 黄果展开总秒数。
+    "hgRequestSeconds": (12, 1, 3600),  # 黄果元数据单请求秒数。
+    "hgResponseBytes": (4194304, 1024, 67108864),  # 黄果页面和初始JSON字节预算。
+    "hgPlaybackBytes": (262144, 1024, 8388608),  # 匿名播放JSON字节预算。
+    "hgTransientRetries": (2, 0, 100),  # 暂时网络失败额外重试次数。
+    "hgRetryAfterSeconds": (10, 0, 3600),  # 重试等待秒数上限。
+}  # 固定范围由共享服务端契约同步。
+RUNTIME: dict[str, int] = {key: field[0] for key, field in RUNTIME_FIELDS.items()}  # 本次隔离运行快照。
+
+
+def configure_runtime(value: object) -> None:
+    """重新校验并应用可信数值快照，协议和来源授权不属于配置。"""
+    global RUNTIME, MAX_RESPONSE, MAX_MANIFEST, HUANGGUO_PAGE_SIZE, HUANGGUO_MAX_LISTINGS, HUANGGUO_MAX_SERIES, HUANGGUO_MAX_EPISODES, HUANGGUO_SEARCH_SECONDS
+    if not isinstance(value, dict) or set(value) - set(RUNTIME_FIELDS) or any(type(item) is not int for item in value.values()):
+        raise ValueError("请求格式无效")
+    selected: dict[str, int] = {}
+    for key, (default, minimum, maximum) in RUNTIME_FIELDS.items():
+        item: Any = value.get(key, default)
+        if type(item) is not int or not minimum <= item <= maximum:
+            raise ValueError("请求格式无效")
+        selected[key] = item
+    RUNTIME = selected
+    MAX_RESPONSE, MAX_MANIFEST = selected["hgResponseBytes"], selected["uavManifestBytes"]
+    HUANGGUO_PAGE_SIZE, HUANGGUO_MAX_LISTINGS = selected["hgPageSize"], selected["hgListings"]
+    HUANGGUO_MAX_SERIES, HUANGGUO_MAX_EPISODES = selected["hgSeries"], selected["hgEpisodes"]
+    HUANGGUO_SEARCH_SECONDS = selected["hgSearchSeconds"]
 
 
 def access_options(input_data: dict[str, Any]) -> dict[str, Any]:
@@ -209,11 +250,185 @@ def item_id(site: str, value: str) -> str:
 def huangguo_request_timeout() -> float:
     """黄果搜索传输服从剩余时限。"""
     if HUANGGUO_SEARCH_DEADLINE is None:
-        return 12.0
+        return float(RUNTIME["hgRequestSeconds"])
     remaining: float = HUANGGUO_SEARCH_DEADLINE - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("黄果搜索展开超时")
-    return min(12.0, remaining)
+    return min(float(RUNTIME["hgRequestSeconds"]), remaining)
+
+
+def configure_huangguo(module: Any) -> None:
+    """仅替换锁定包中的预算执行函数，保留原身份、授权、控制及解析规则。"""
+    import requests
+    from bs4 import BeautifulSoup
+
+    module._MAX_SERIES_PER_PAGE = RUNTIME["hgSeries"]
+    module._MAX_EPISODES_PER_SERIES = RUNTIME["hgSeriesEpisodes"]
+    module._MAX_EPISODES_PER_PAGE = RUNTIME["hgEpisodes"]
+    module._MAX_PAGE_EXPANSION_SECONDS = RUNTIME["hgSearchSeconds"]
+
+    def get(url: str, *, header_factory: Any = None, timeout: float = 20, page: bool = False, stream: bool = False) -> Any:
+        """逐跳保留固定来源验证，并按可信策略限制暂时失败重试。"""
+        session: Any = module._session("page" if page else "media")
+        attempt: int = 0
+        for _ in range(6):
+            module._check_control()
+            if page and not (module.canonical_url(url) or module.HuangguoBrowser.is_listing_url(url)):
+                raise ValueError("Unsupported Huangguo page redirect")
+            module._verify_public_destination(url)
+            headers: dict[str, str] = dict(module.config.headers)
+            if header_factory:
+                headers.update(header_factory(url))
+            while True:
+                module._check_control()
+                control: Any = getattr(module._local, "control", None)
+                request_timeout: float = float(RUNTIME["hgRequestSeconds"] if page else RUNTIME["uavSocketSeconds"])
+                if control and control["deadline"] is not None:
+                    request_timeout = max(0.01, min(request_timeout, control["deadline"] - time.monotonic()))
+                try:
+                    response: Any = session.get(url, headers=headers, timeout=request_timeout, allow_redirects=False,
+                                                stream=page or stream, _nas_response_kind="page" if page else "media", **module._proxy_kwargs())
+                except (requests.Timeout, requests.ConnectionError) as error:
+                    module._check_control()
+                    if isinstance(error, requests.exceptions.SSLError):
+                        raise RuntimeError("Huangguo TLS verification failed") from None
+                    if not page or attempt >= RUNTIME["hgTransientRetries"]:
+                        raise module.HuangguoTransientError() from None
+                    module._wait_controlled(min(1 + attempt, RUNTIME["hgRetryAfterSeconds"]))
+                    attempt += 1
+                    continue
+                except requests.RequestException:
+                    module._check_control()
+                    raise RuntimeError("Huangguo public request failed") from None
+                module._check_control_after_response(response)
+                if "challenge" in str(response.headers.get("cf-mitigated", "")).lower():
+                    response.close()
+                    raise module.MirrorsBlockedError("Huangguo requires manual public-site verification")
+                if response.status_code not in (408, 425, 429, 500, 502, 503, 504):
+                    break
+                status: int = response.status_code
+                delay: Any = module._retry_after(response.headers.get("Retry-After"))
+                response.close()
+                if not page or attempt >= RUNTIME["hgTransientRetries"] or delay is not None and delay > RUNTIME["hgRetryAfterSeconds"]:
+                    raise module.HuangguoTransientError(status, delay)
+                module._wait_controlled(delay if delay is not None else min(1 + attempt, RUNTIME["hgRetryAfterSeconds"]))
+                attempt += 1
+            if response.status_code in (301, 302, 303, 307, 308):
+                location: str = response.headers.get("Location", "")
+                response.close()
+                if not location:
+                    raise ValueError("Huangguo returned an invalid redirect")
+                url = urljoin(url, location)
+                continue
+            if response.status_code == 403:
+                response.close()
+                raise RuntimeError("Huangguo public access was refused (HTTP 403)")
+            return response
+        raise ValueError("Huangguo redirect limit exceeded")
+
+    def page_soup(url: str) -> Any:
+        """有界读取页面并保留固定挑战页识别。"""
+        response: Any = module._get(url, page=True)
+        try:
+            if response.status_code != 200:
+                raise ValueError(f"Huangguo page unavailable (HTTP {response.status_code})")
+            chunks: list[bytes] = []
+            size: int = 0
+            for chunk in response.iter_content(65536):
+                module._check_control()
+                size += len(chunk)
+                if size > RUNTIME["hgResponseBytes"]:
+                    raise ValueError("Huangguo page exceeds metadata limit")
+                chunks.append(chunk)
+            soup: Any = BeautifulSoup(b"".join(chunks), "html.parser")
+            title: str = soup.title.get_text(" ", strip=True).lower() if soup.title else ""
+            if "just a moment" in title or soup.select_one("#challenge-form"):
+                raise module.MirrorsBlockedError("Huangguo requires manual public-site verification")
+            return soup
+        except requests.RequestException:
+            module._check_control()
+            raise module.HuangguoTransientError() from None
+        finally:
+            response.close()
+
+    def initial_data(soup: Any, url: str) -> dict[str, Any]:
+        """按页面预算解析初始JSON，严格绑定作品和集号。"""
+        script: Any = soup.select_one('script#videoInitialData[type="application/json"]')
+        try:
+            payload: str = (script.string or script.get_text()) if script else ""
+            if len(payload.encode("utf-8")) > RUNTIME["hgResponseBytes"]:
+                raise ValueError("payload too large")
+            data: Any = json.loads(payload)
+            series_id, episode = module._video_parts(url)
+            if not isinstance(data, dict) or str(data.get("id")) != series_id or str(data.get("ep")) != str(episode):
+                raise ValueError("episode mismatch")
+            return data
+        except (ValueError, TypeError, AttributeError):
+            raise ValueError("Huangguo public episode metadata is invalid") from None
+
+    def playback_data(url: str) -> dict[str, Any]:
+        """解析新鲜匿名播放元数据，保留禁止跳转与全部身份校验。"""
+        parts: Any = module._video_parts(url)
+        if not parts:
+            raise ValueError("Unsupported Huangguo episode URL")
+        series_id, episode = parts
+        if len(series_id) > 19 or int(series_id) > 9223372036854775807 or episode > 2147483647:
+            raise ValueError("Huangguo episode identity is out of range")
+        endpoint: str = f"{module.HUANGGUO_ROOT}/api/videos/{series_id}/episodes/{episode}/playback"
+        session: Any = module._session("playback")
+        session.cookies.clear()
+        response: Any = None
+        try:
+            with module._operation(deadline=time.monotonic() + RUNTIME["hgRequestSeconds"]):
+                module._verify_public_destination(endpoint)
+                module._check_control()
+                remaining: float = module._local.control["deadline"] - time.monotonic()
+                response = session.post(endpoint, json={}, timeout=max(0.01, min(RUNTIME["hgRequestSeconds"], remaining)),
+                                        stream=True, allow_redirects=False, _nas_response_kind="playback",
+                                        headers={"User-Agent": module.config.headers["User-Agent"], "Referer": url, "Origin": module.HUANGGUO_ROOT},
+                                        **module._proxy_kwargs())
+                module._check_control()
+                if "challenge" in str(response.headers.get("cf-mitigated", "")).lower():
+                    raise module.MirrorsBlockedError("Huangguo requires manual public-site verification")
+                status: int = response.status_code
+                if status in (401, 403):
+                    raise RuntimeError("Huangguo anonymous playback access was refused")
+                if status in (408, 425, 429, 500, 502, 503, 504):
+                    raise module.HuangguoTransientError(status, module._retry_after(response.headers.get("Retry-After")))
+                if status != 200:
+                    raise ValueError(f"Huangguo playback metadata unavailable (HTTP {status})")
+                chunks: list[bytes] = []
+                size: int = 0
+                for chunk in response.iter_content(16384):
+                    module._check_control()
+                    size += len(chunk)
+                    if size > RUNTIME["hgPlaybackBytes"]:
+                        raise ValueError("Huangguo playback metadata exceeds size limit")
+                    chunks.append(chunk)
+                try:
+                    wrapper: Any = json.loads(b"".join(chunks))
+                except (ValueError, UnicodeError):
+                    raise ValueError("Huangguo playback metadata is not valid JSON") from None
+                if not isinstance(wrapper, dict) or not (wrapper.get("status") == 1 or wrapper.get("code") == 200):
+                    raise ValueError("Huangguo anonymous playback metadata was refused")
+                data: Any = wrapper.get("data")
+                if (not isinstance(data, dict) or str(data.get("id")) != series_id or str(data.get("ep")) != str(episode)
+                        or data.get("manifest_method") != "GET" or not isinstance(data.get("streams"), dict) or not isinstance(data.get("cdn"), dict)):
+                    raise ValueError("Huangguo playback metadata identity or format is invalid")
+                return data
+        except requests.exceptions.SSLError:
+            raise RuntimeError("Huangguo TLS verification failed") from None
+        except (requests.Timeout, requests.ConnectionError):
+            raise module.HuangguoTransientError() from None
+        except requests.RequestException:
+            raise RuntimeError("Huangguo playback metadata request failed") from None
+        finally:
+            if response is not None:
+                response.close()
+            session.cookies.clear()
+
+    module._get, module._page_soup = get, page_soup
+    module._initial_data, module._playback_data = initial_data, playback_data
 
 
 def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = None, site: str = "") -> list[Any]:
@@ -237,6 +452,18 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
     mode = options["accessMode"]
     entries = options["auth"]
     mirror = options["mirror"]
+
+    def request_timeout(previous: Any) -> float:
+        """应用单请求策略，并保留黄果操作域已有的更短截止时间。"""
+        if site == "huangguo":
+            limit: float = float(max(RUNTIME["hgRequestSeconds"], RUNTIME["uavSocketSeconds"]))
+            if type(previous) in {int, float} and previous > 0:
+                limit = min(limit, previous)
+        else:
+            limit = float(RUNTIME["hgRequestSeconds"] if site == "" else RUNTIME["uavSocketSeconds"])
+        if HUANGGUO_SEARCH_DEADLINE is not None:
+            limit = min(limit, huangguo_request_timeout())
+        return limit
     # 只修改进程内配置。
     config.CF_OVERRIDES = dict(entries) if mode != "anonymous" else {}
     if site in config.MIRRORS:
@@ -333,12 +560,14 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
     def request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
         """有界读取requests响应。"""
         session.trust_env = False
+        response_kind: Any = kwargs.pop("_nas_response_kind", "")
+        byte_limit: int = {"page": MAX_RESPONSE, "playback": RUNTIME["hgPlaybackBytes"], "media": MAX_MANIFEST}.get(response_kind, max(MAX_MANIFEST, MAX_RESPONSE, RUNTIME["hgPlaybackBytes"]))
         follow_redirects = kwargs.pop("allow_redirects", True)
-        kwargs.update(proxies=dict(proxies), timeout=12, stream=True, allow_redirects=False)
+        kwargs.update(proxies=dict(proxies), stream=True, allow_redirects=False)
         url = selected_url(str(url))
         for _ in range(6):
             # 保留黄果剩余时限。
-            kwargs["timeout"] = huangguo_request_timeout()
+            kwargs["timeout"] = request_timeout(kwargs.get("timeout"))
             restore_cookies = scoped_cookie_jar(session, str(url))
             try:
                 response = original_request(session, method, http_url(str(url)), **scoped_request(session, str(url), kwargs))
@@ -349,8 +578,8 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
                 for chunk in response.iter_content(65536):
                     huangguo_request_timeout()
                     content.extend(chunk)
-                    if len(content) > MAX_RESPONSE:
-                        raise ValueError("站点响应超过限制")
+                    if len(content) > byte_limit:
+                        raise ValueError("Huangguo playback metadata exceeds size limit" if response_kind == "playback" else "站点响应超过限制")
                 response._content = bytes(content)
                 response._content_consumed = True
             finally:
@@ -371,14 +600,17 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         """通过curl回调限制解压正文。"""
         kwargs.pop("proxy", None)
         follow_redirects = kwargs.pop("allow_redirects", True)
-        kwargs.update(proxies=dict(proxies), timeout=12, stream=False, allow_redirects=False)
+        kwargs.update(proxies=dict(proxies), stream=False, allow_redirects=False)
         url = selected_url(str(url))
         for _ in range(6):
             content = bytearray()
+            kwargs["timeout"] = request_timeout(kwargs.get("timeout"))
 
             def collect(chunk: bytes) -> int:
                 """达到预算即终止接收。"""
-                if len(content) + len(chunk) > MAX_RESPONSE:
+                if site == "huangguo":
+                    huangguo_request_timeout()
+                if len(content) + len(chunk) > max(MAX_MANIFEST, MAX_RESPONSE):
                     raise ValueError("站点响应超过限制")
                 content.extend(chunk)
                 return len(chunk)
@@ -438,11 +670,11 @@ def huangguo_search_error(error: Exception, stage: str) -> str:
     messages: dict[str, str] = {
         "Huangguo listing layout is unrecognized": "黄果搜索列表结构已变化（HG-S001），请检查站点更新后重试",
         "Huangguo listing exceeds the series safety limit": "黄果搜索作品数超过安全上限（HG-S002），请细化关键词后重试",
-        "Huangguo episode list exceeds the safety limit": "黄果单作品超过一千集安全上限（HG-S003），请改用所需单集链接预览",
+        "Huangguo episode list exceeds the safety limit": "黄果单作品超过当前集数预算（HG-S003），请调整预算或改用所需单集链接预览",
         "Huangguo public episode metadata is invalid": "黄果作品公开数据缺失或剧集身份不一致（HG-S004），请更换作品后重试",
         "Huangguo has no public playable episode links": "黄果作品页没有公开可用单集（HG-S005），请更换作品后重试",
-        "Huangguo page exceeds metadata limit": "黄果页面超过四兆字节元数据上限（HG-S006），请细化关键词后重试",
-        "站点响应超过限制": "黄果页面超过四兆字节元数据上限（HG-S006），请细化关键词后重试",
+        "Huangguo page exceeds metadata limit": "黄果页面超过当前元数据预算（HG-S006），请调整预算或细化关键词后重试",
+        "站点响应超过限制": "黄果页面超过当前元数据预算（HG-S006），请调整预算或细化关键词后重试",
         "Huangguo requires a public HTTPS destination": "黄果请求目标不符合公共网络策略（HG-S007），请检查站点入口",
         "Huangguo destination could not be verified": "黄果域名未解析到可验证的公网地址（HG-S008），请检查容器网络与域名解析",
         "Huangguo TLS verification failed": "黄果站点证书验证失败（HG-S009），请检查容器时间和证书环境",
@@ -536,7 +768,7 @@ def search_huangguo(query: str, page: int, module: Any, responses: list[Any]) ->
                             continue
                         if len(result) == HUANGGUO_PAGE_SIZE:
                             # 额外实际单集证明更多页。
-                            return {"site": "huangguo", "query": query, "page": page, "hasNext": True, "items": result}
+                            return {"site": "huangguo", "query": query, "page": page, "hasNext": page < RUNTIME["searchPages"], "items": result}
                         result.append({"videoId": video_id, "title": clean_text(item.get("title")), "duration": clean_text(item.get("duration"), 20)})
                 stage = "pagination"
                 next_url: str = huangguo_next_page(soup, actual_url, browser.page_url(base_url, listing_page + 1))
@@ -556,7 +788,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
     site = str(input_data.get("site", ""))
     query = str(input_data.get("query", "")).strip()
     page = input_data.get("page", 1)
-    if site not in modules or not 1 <= len(query) <= 120 or any(unicodedata.category(ch) == "Cc" for ch in query) or not isinstance(page, int) or isinstance(page, bool) or not 1 <= page <= 1000:
+    if site not in modules or not 1 <= len(query) <= RUNTIME["keywordCharacters"] or any(unicodedata.category(ch) == "Cc" for ch in query) or not isinstance(page, int) or isinstance(page, bool) or not 1 <= page <= RUNTIME["searchPages"]:
         raise ValueError("搜索参数无效")
     module = modules[site]
     if site == "huangguo":
@@ -583,7 +815,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
         url = browser.page_url(browser.search_url(query), page)
     items = browser.fetch_page(url)
     candidates = [response for response in responses if urlsplit(str(response.url)).path == urlsplit(url).path and int(response.status_code) == 200]
-    if not candidates or not isinstance(items, list) or len(items) > 100:
+    if not candidates or not isinstance(items, list) or len(items) > RUNTIME["searchItems"]:
         raise ValueError("站点搜索响应无效")
     response = candidates[-1]
     soup = BeautifulSoup(response.content, "html.parser")
@@ -607,14 +839,14 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
             has_next = True
         if site == "supjav" and candidate.scheme == "https" and candidate.hostname == "supjav.com" and candidate.path == urlsplit(browser.page_url(browser.search_url(query), page + 1)).path and params.get("s") == [query] and not candidate.fragment and not candidate.username and not candidate.password and candidate.port in {None, 443}:
             has_next = True
-    return {"site": site, "query": query, "page": page, "hasNext": has_next and page < 1000, "items": result}
+    return {"site": site, "query": query, "page": page, "hasNext": has_next and page < RUNTIME["searchPages"], "items": result}
 
 
 def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str], Any] | None = None, ts_only: bool = False, resolution: str = "highest", huangguo_ts: bool = False) -> tuple[str, str]:
     """按画质有界解析有限完整HLS。"""
     import requests
     import m3u8
-    for _ in range(4):
+    for _ in range(RUNTIME["uavManifestDepth"]):
         if urlsplit(http_url(url)).scheme != "https":
             raise ValueError("HLS仅支持HTTPS清单与资源")
         response = media_get(http_url(url)) if media_get is not None else requests.get(http_url(url), headers=headers)
@@ -638,7 +870,7 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str
             selected = select_variant(choices, resolution)
             url = http_url(selected.absolute_uri)
             continue
-        if not playlist.is_endlist or not playlist.segments or len(playlist.segments) > 20000:
+        if not playlist.is_endlist or not playlist.segments or len(playlist.segments) > RUNTIME["uavFragments"]:
             raise ValueError("仅支持有限完整HLS")
         for segment in playlist.segments:
             if segment.gap_tag or segment.parts or segment.duration is None or not math.isfinite(segment.duration) or segment.duration <= 0:
@@ -671,7 +903,7 @@ def resolve_manifest(url: str, headers: dict[str, str], media_get: Callable[[str
 
 def resolve_supjav(crawler: Any, video_id: str, source_offset: int = 0, route: str = "auto", resolution: str = "highest") -> dict[str, Any]:
     """核验固定线路与实际来源头。"""
-    deadline = time.monotonic() + 22
+    deadline = time.monotonic() + RUNTIME["uavSearchSeconds"]
     sources = list(getattr(crawler, "_hls_sources", []) or [])
     if len(sources) > 6:
         raise ValueError("SupJav播放线路超过允许范围")
@@ -883,8 +1115,9 @@ def main() -> None:
     if len(raw) > 65536:
         raise ValueError("请求过大")
     input_data = json.loads(raw)
-    if not isinstance(input_data, dict) or set(input_data) - {"action", "site", "query", "page", "videoId", "proxy", "sourceOffset", "uavOptions", "uavUrl", "allowPrivate"} or "sourceOffset" in input_data and input_data.get("action") != "resolve" or type(input_data.get("allowPrivate", False)) is not bool:
+    if not isinstance(input_data, dict) or set(input_data) - {"action", "site", "query", "page", "videoId", "proxy", "sourceOffset", "uavOptions", "uavUrl", "allowPrivate", "runtimeLimits"} or "sourceOffset" in input_data and input_data.get("action") != "resolve" or type(input_data.get("allowPrivate", False)) is not bool:
         raise ValueError("请求格式无效")
+    configure_runtime(input_data.get("runtimeLimits", {}))
     if sys.version_info < (3, 12) or importlib.metadata.version("uav-downloader") != VERSION:
         raise ValueError("固定依赖版本不符")
     provenance = json.loads(importlib.metadata.distribution("uav-downloader").read_text("direct_url.json") or "{}")
@@ -901,6 +1134,7 @@ def main() -> None:
             output: dict[str, Any] = {"version": VERSION, "commit": COMMIT, "protocolVersion": 1}
         else:
             configure_network(input_data.get("allowPrivate", False), huangguo)
+            configure_huangguo(huangguo)
             options = access_options(input_data)
             responses = install_transport(str(input_data.get("proxy", "")), config, options, str(input_data.get("site", "")))
             if input_data.get("action") == "search":
@@ -910,7 +1144,7 @@ def main() -> None:
             else:
                 raise ValueError("动作不允许")
     encoded = json.dumps(output, ensure_ascii=True, separators=(",", ":"))
-    if len(encoded) > 1 << 20:
+    if len(encoded) > RUNTIME["uavOutputBytes"]:
         raise ValueError("响应过大")
     sys.stdout.write(encoded)
 

@@ -18,7 +18,13 @@ func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	input := collectioncontract.UAVSearchRequest{Site: public.Site, Query: public.Query, Page: public.Page, UAVOptions: public.UAVOptions.privateOptions()}
-	input, err := collectioncontract.NormalizeUAVSearch(input)
+	caps, err := a.collectionWorkerReady(r.Context())
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	limits := a.collectionSettings().Values
+	input, err = collectioncontract.NormalizeUAVSearchWithLimits(input, limits)
 	if err != nil {
 		fail(w, 400, err.Error())
 		return
@@ -39,11 +45,6 @@ func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	caps, err := a.collectionWorkerReady(r.Context())
-	if err != nil {
-		collectionFail(w, err)
-		return
-	}
 	available := false
 	for _, capability := range caps.Capabilities {
 		if capability.Kind == "uav" && capability.Available {
@@ -59,7 +60,7 @@ func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	if err = collectioncontract.ValidateUAVSearchResponse(input, output); err != nil {
+	if err = collectioncontract.ValidateUAVSearchResponseWithLimits(input, output, limits); err != nil {
 		fail(w, 502, "视频插件搜索响应格式无效或超出安全限制")
 		return
 	}

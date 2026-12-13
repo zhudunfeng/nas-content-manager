@@ -308,6 +308,10 @@ func (a *App) security(next http.Handler) http.Handler {
 				return
 			}
 			bodyLimit := int64(64 << 10)
+			if r.Method == http.MethodPost && r.URL.Path == "/api/collection/previews" {
+				// 漫画显式选章按已核验输入预算传输，其他协议字段仍由预览处理器逐项拒绝。
+				bodyLimit = max(bodyLimit, a.collectionSettings().Values.Value("jmInputBytes"))
+			}
 			// 仅精确二进制分片路由放宽正文，控制JSON保持64KiB。
 			if uploadBinaryPath(r) {
 				bodyLimit = 16 << 20

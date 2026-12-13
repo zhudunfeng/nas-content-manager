@@ -108,6 +108,11 @@ func collectionJMComicAddresses(raw json.RawMessage, kind string, previous *coll
 
 // collectionJMComicPageBudget 核验来源页面预算，旧编辑缺省时保留已保存值。
 func collectionJMComicPageBudget(raw json.RawMessage, kind string, previous int) (int, error) {
+	return collectionJMComicPageBudgetWithLimits(raw, kind, previous, collectioncontract.DefaultDownloadLimits())
+}
+
+// collectionJMComicPageBudgetWithLimits 使用当前目录预算，新来源采用设置中的默认页数。
+func collectionJMComicPageBudgetWithLimits(raw json.RawMessage, kind string, previous int, limits collectioncontract.DownloadLimits) (int, error) {
 	if kind != "jmcomic" {
 		if raw != nil {
 			return 0, fmt.Errorf("只有JMComic漫画来源可配置下载页数预算")
@@ -118,11 +123,11 @@ func collectionJMComicPageBudget(raw json.RawMessage, kind string, previous int)
 		if previous > 0 {
 			return previous, nil
 		}
-		return collectioncontract.DefaultJMComicMaxPages, nil
+		return int(limits.Value("jmDefaultPages")), nil
 	}
 	var pages int
-	if json.Unmarshal(raw, &pages) != nil || pages < 1 || pages > collectioncontract.JMComicMaxPagesLimit {
-		return 0, fmt.Errorf("漫画单次下载最大页数必须为1–10000的整数")
+	if json.Unmarshal(raw, &pages) != nil || pages < 1 || pages > int(limits.Value("jmCataloguePages")) {
+		return 0, fmt.Errorf("漫画单次下载最大页数必须为1至%d的整数", limits.Value("jmCataloguePages"))
 	}
 	return pages, nil
 }
@@ -139,10 +144,6 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	input := collectioncontract.JMComicSearchRequest{Query: public.Query, Page: public.Page, OrderBy: public.OrderBy, Time: public.Time}
-	if err := collectioncontract.NormalizeJMComicSearch(&input); err != nil {
-		fail(w, 400, err.Error())
-		return
-	}
 	source, err := a.collectionSourceByID(r.Context(), r.PathValue("id"))
 	if err != nil || source.Kind != "jmcomic" {
 		fail(w, 404, "漫画插件来源不存在")
@@ -160,6 +161,11 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
+	limits := a.collectionSettings().Values
+	if err = collectioncontract.NormalizeJMComicSearchWithLimits(&input, limits); err != nil {
+		fail(w, 400, err.Error())
+		return
+	}
 	available := false
 	for _, capability := range caps.Capabilities {
 		if capability.Kind == "jmcomic" && capability.Available {
@@ -175,7 +181,7 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || len(output.Items) > 100 {
+	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || len(output.Items) > int(limits.Value("searchItems")) {
 		fail(w, 502, "漫画插件搜索响应格式无效")
 		return
 	}
@@ -184,7 +190,7 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	for i := range output.Items {
 		item := &output.Items[i]
-		if !collectioncontract.ValidJMComicAlbumID(item.AlbumID) || !utf8.ValidString(item.Title) || len(item.Title) > 1024 || strings.ContainsAny(item.Title, "\x00\r\n") || len(item.Tags) > 20 {
+		if !collectioncontract.ValidJMComicAlbumID(item.AlbumID) || !utf8.ValidString(item.Title) || len(item.Title) > 1024 || strings.ContainsAny(item.Title, "\x00\r\n") || len(item.Tags) > int(limits.Value("jmTags")) {
 			fail(w, 502, "漫画插件返回的结果超出安全限制")
 			return
 		}
@@ -208,7 +214,12 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 
 // collectionValidJMComicMetadata 在控制面再次验证目录顺序、选择绑定与预算标志。
 func collectionValidJMComicMetadata(metadata *collectioncontract.JMComicMetadata, request collectioncontract.PreviewRequest) bool {
-	if metadata == nil || metadata.AlbumID != request.AlbumID || len(metadata.Chapters) < 1 || len(metadata.Chapters) > 10000 || len(metadata.SelectedChapterIDs) < 1 || metadata.PageCount < 1 || metadata.PageCount > 10000 || metadata.OverBudget != (metadata.PageCount > request.MaxFiles) || metadata.MaxPages != 0 && metadata.MaxPages != request.MaxFiles {
+	return collectionValidJMComicMetadataWithLimits(metadata, request, collectioncontract.DefaultDownloadLimits())
+}
+
+// collectionValidJMComicMetadataWithLimits 按当前完整目录预算核验新预览，保留身份与完整性规则。
+func collectionValidJMComicMetadataWithLimits(metadata *collectioncontract.JMComicMetadata, request collectioncontract.PreviewRequest, limits collectioncontract.DownloadLimits) bool {
+	if metadata == nil || metadata.AlbumID != request.AlbumID || len(metadata.Chapters) < 1 || len(metadata.Chapters) > int(limits.Value("jmCatalogueChapters")) || len(metadata.SelectedChapterIDs) < 1 || metadata.PageCount < 1 || metadata.PageCount > int(limits.Value("jmCataloguePages")) || metadata.OverBudget != (metadata.PageCount > request.MaxFiles) || metadata.MaxPages != 0 && metadata.MaxPages != request.MaxFiles {
 		return false
 	}
 	if collectioncontract.ValidateJMComicChapters(metadata.SelectedChapterIDs) != nil {
@@ -222,7 +233,7 @@ func collectionValidJMComicMetadata(metadata *collectioncontract.JMComicMetadata
 	seen := map[string]bool{}
 	pages, total := 0, 0
 	for _, chapter := range metadata.Chapters {
-		if !collectioncontract.ValidJMComicAlbumID(chapter.ID) || seen[chapter.ID] || chapter.PageCount < 1 || chapter.PageCount > 10000-total || !utf8.ValidString(chapter.Title) || len(chapter.Title) > 1024 || strings.ContainsAny(chapter.Title, "\x00\r\n") {
+		if !collectioncontract.ValidJMComicAlbumID(chapter.ID) || seen[chapter.ID] || chapter.PageCount < 1 || chapter.PageCount > int(limits.Value("jmCataloguePages"))-total || !utf8.ValidString(chapter.Title) || len(chapter.Title) > 1024 || strings.ContainsAny(chapter.Title, "\x00\r\n") {
 			return false
 		}
 		seen[chapter.ID] = true
@@ -265,7 +276,14 @@ func (a *App) collectionAttachJMComicProgress(ctx context.Context, task *collect
 		return
 	}
 	progress := operation.JMComicProgress
-	if progress == nil || progress.TotalPages < 1 || progress.TotalPages > request.MaxFiles || progress.CompletedPages < 0 || progress.CompletedPages > progress.TotalPages || progress.Bytes < 0 || progress.Bytes > request.MaxBytes || progress.ReusedPages < 0 || progress.ReusedPages > progress.CompletedPages {
+	maxFiles, maxBytes := request.MaxFiles, request.MaxBytes
+	if budget := plan.ExecutionBudget; collectionValidExecutionBudget(budget, request) {
+		maxFiles, maxBytes = budget.MaxFiles, budget.MaxBytes
+	}
+	if budget := operation.ExecutionBudget; collectionValidExecutionBudget(budget, request) {
+		maxFiles, maxBytes = budget.MaxFiles, budget.MaxBytes
+	}
+	if progress == nil || progress.TotalPages < 1 || progress.TotalPages > maxFiles || progress.CompletedPages < 0 || progress.CompletedPages > progress.TotalPages || progress.Bytes < 0 || progress.Bytes > maxBytes || progress.ReusedPages < 0 || progress.ReusedPages > progress.CompletedPages {
 		return
 	}
 	task.JMComicProgress = progress

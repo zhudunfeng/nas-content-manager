@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"nas-content-manager/internal/collectioncontract"
@@ -22,7 +23,7 @@ type CollectionSource struct {
 	RootID               string                                   `json:"rootId"`                         // 已授权的本地或执行端来源根。
 	Path                 string                                   `json:"path"`                           // 根内相对目录。
 	AllowPrivate         bool                                     `json:"allowPrivate"`                   // 是否明确允许来源访问私网。
-	JMComicMaxPages      int                                      `json:"jmcomicMaxPages,omitempty"`      // 漫画单任务所选章节总页数预算，默认1500，范围1–10000。
+	JMComicMaxPages      int                                      `json:"jmcomicMaxPages,omitempty"`      // 漫画单任务所选章节总页数预算，新来源默认和最高值由运行设置提供。
 	JMComicAddresses     *collectioncontract.JMComicAddresses     `json:"jmcomicAddresses,omitempty"`     // 漫画来源完整地址配置，缺省沿用锁定依赖默认行为。
 	JMComicAddressStatus *collectioncontract.JMComicAddressStatus `json:"jmcomicAddressStatus,omitempty"` // 最近一次实际客户端发现的地址快照，独立于任务和配置身份。
 	RefreshMinutes       int                                      `json:"refreshMinutes"`                 // RSS 收取间隔分钟数。
@@ -174,14 +175,15 @@ type collectionTaskRecord struct {
 
 // collectionManager 串行协调有限获取作业，不占用扫描任务队列。
 type collectionManager struct {
-	mu            sync.Mutex      // 仅串行化业务写入，不覆盖网络操作。
-	refreshMu     sync.Mutex      // 同一时刻只刷新一个有界 RSS 来源。
-	wake          chan struct{}   // 合并唤醒。
-	client        *http.Client    // 独立超时和重定向策略。
-	verifyAfter   int64           // 周期完整性检查的行号游标，避免旧成品占满检查窗口。
-	externalBusy  map[string]bool // 来源写操作占用，锁内变更且不跨网络持锁。
-	externalSlots chan struct{}   // 外部有界网络请求并发上限。
-	deleting      map[string]bool // 删除网络核对期间的任务占用，防止并发重试或取消改变原任务。
+	mu            sync.Mutex                                 // 仅串行化业务写入，不覆盖网络操作。
+	refreshMu     sync.Mutex                                 // 同一时刻只刷新一个有界 RSS 来源。
+	wake          chan struct{}                              // 合并唤醒。
+	client        *http.Client                               // 独立超时和重定向策略。
+	settings      atomic.Pointer[collectionSettingsSnapshot] // 已核验执行端设置的不可变快照。
+	verifyAfter   int64                                      // 周期完整性检查的行号游标，避免旧成品占满检查窗口。
+	externalBusy  map[string]bool                            // 来源写操作占用，锁内变更且不跨网络持锁。
+	externalSlots chan struct{}                              // 外部有界网络请求并发上限。
+	deleting      map[string]bool                            // 删除网络核对期间的任务占用，防止并发重试或取消改变原任务。
 }
 
 // collectionSelect 为内部任务提供稳定的读取顺序。

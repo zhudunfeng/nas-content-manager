@@ -155,7 +155,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 			}
 			return existing
 		}
-		if len(routes) >= 20002 {
+		if int64(len(routes)) >= downloadContextLimits(ctx).Value("uavResources") {
 			rewriteErr = errors.New("视频清单资源数量超限")
 			return ""
 		}
@@ -259,7 +259,7 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 		if requestRange != "" {
 			request.Header.Set("Range", requestRange)
 		}
-		response, transportErr := p.transport.RoundTrip(request)
+		response, transportErr := p.runtime.Load().transport.RoundTrip(request)
 		if transportErr != nil {
 			if errors.Is(transportErr, errNetworkPolicyDenied) {
 				resource.PolicyDenied.Store(true)

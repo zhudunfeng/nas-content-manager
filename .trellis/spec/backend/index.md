@@ -39,6 +39,8 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 26. For local uploads, schema11, chunk recovery or writable media publication, read [Local upload contract](./upload-contract.md).
 27. For video series, schema12, download grouping, episode metadata or sequential episode navigation, read [Video series contract](./video-series-contract.md).
 
+28. For editable download budgets, safe running-task policy updates and independent execution budgets, read [Download runtime settings](./download-settings-contract.md).
+
 ## Quality Check
 
 Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scripts/verify.py` workflow when API/storage/media behavior changes. See the runtime contract for boundary assertions. Remove only newly generated temporary unit-test files after execution per AGENTS.md; preserve the reusable integration harness.

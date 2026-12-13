@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api, createRequestId, errorMessage, isAbort } from '../api'
-import { collectionBatchLimit, collectionKindLabels, collectionTime } from '../collection'
+import { collectionKindLabels, collectionTime } from '../collection'
+import { downloadLimit, useDownloadLimits } from '../download-limits'
 import { extension, formatSize } from '../format'
 import type { CollectionCapabilities, CollectionKind, CollectionPreview, CollectionSource, CollectionTask, ContentType, Library } from '../types'
 import CollectionTargetFields from './CollectionTargetFields.vue'
@@ -35,6 +36,9 @@ interface Props {
   /** 预选的来源类型。 */ initialKind?: CollectionKind
 }
 const props = defineProps<Props>()
+/** 网页链接批次与漫画视频共用执行端的当前批次预算。 */
+const downloadLimits = useDownloadLimits((): CollectionCapabilities | null => props.capabilities)
+const collectionBatchLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'batchItems'))
 const emit = defineEmits<{ close: []; created: []; 'open-task': [task: CollectionTask] }>()
 const availableSources = computed<CollectionSource[]>((): CollectionSource[] => props.sources.filter((source: CollectionSource): boolean => source.enabled && source.kind !== 'rss' && source.kind !== 'jmcomic' && source.kind !== 'uav'))
 const firstSource: CollectionSource | undefined = availableSources.value.find((source: CollectionSource): boolean => source.id === props.initialSourceId) || availableSources.value.find((source: CollectionSource): boolean => source.kind === props.initialKind) || availableSources.value[0]
@@ -98,7 +102,7 @@ async function previewAll(): Promise<void> {
   if (busy.value || locked.value || !selectedSource.value || unavailableReason.value) return
   error.value = ''
   const inputs: string[] = selectedSource.value.kind === 'web' ? urls.value.split(/\r?\n/).map((value: string): string => value.trim()).filter((value: string): boolean => !!value) : ['']
-  if (!inputs.length || inputs.length > collectionBatchLimit) { error.value = `每批请输入 1–${collectionBatchLimit} 条链接，一行一条。`; return }
+  if (!inputs.length || inputs.length > collectionBatchLimit.value) { error.value = `每批请输入 1–${collectionBatchLimit.value} 条链接，一行一条。`; return }
   if (selectedSource.value.kind === 'web' && inputs.some((value: string): boolean => !/^https?:\/\//i.test(value))) { error.value = '网页入口仅接受 HTTP(S) 页面链接。'; return }
   if (selectedSource.value.kind === 'external' && !finalFilesConfirmed.value) { error.value = '请先确认选定目录中的文件已经由外部应用完成。'; return }
   if (path.value.split(/[\\/]/).some((segment: string): boolean => segment === '..') || /^[\\/]|^[a-zA-Z]:/.test(path.value)) { error.value = '请输入根目录以内的相对路径。'; return }
@@ -151,7 +155,7 @@ onBeforeUnmount((): void => { controller.abort(); urls.value = ''; for (const ro
         <p v-if="!availableSources.length" class="section-note">还没有启用的网页或文件来源。关闭此窗口后，先添加对应来源。</p>
         <p v-if="unavailableReason" class="error-box" role="alert">{{ unavailableReason }} 请检查来源与服务端部署配置后重试。</p>
         <template v-if="selectedSource?.kind === 'web'">
-          <label>页面链接<textarea v-model="urls" required rows="4" maxlength="16384" :disabled="busy || locked" spellcheck="false" placeholder="https://…&#10;每行一个链接" @input="invalidate"></textarea><span class="field-hint">每批最多 {{ collectionBatchLimit }} 条，单链接单条目；不递归播放列表或频道，不处理需登录或 DRM 内容。</span></label>
+          <label>页面链接<textarea v-model="urls" required rows="4" :maxlength="Math.max(16384, collectionBatchLimit * 2049)" :disabled="busy || locked" spellcheck="false" placeholder="https://…&#10;每行一个链接" @input="invalidate"></textarea><span class="field-hint">每批最多 {{ collectionBatchLimit }} 条，单链接单条目；不递归播放列表或频道，不处理需登录或 DRM 内容。</span></label>
           <label>输出类型<select v-model="profile" :disabled="busy || locked"><option value="video">保存视频</option><option value="audio">提取音频</option></select><span class="field-hint">使用执行端固定推荐格式；格式列表仅用于预览，不接受任意工具参数。</span></label>
         </template>
         <template v-else-if="selectedSource">

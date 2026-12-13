@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api, errorMessage, isAbort } from '../api'
-import { collectionDecisionLabel, collectionExternalUrl, collectionImportLabel, collectionJMComicDefaultMaxPages, collectionKindIcons, collectionKindLabels, collectionPageSize, collectionStateLabel, collectionTime } from '../collection'
+import { collectionDecisionLabel, collectionExternalUrl, collectionImportLabel, collectionKindIcons, collectionKindLabels, collectionPageSize, collectionStateLabel, collectionTime } from '../collection'
+import { downloadLimit } from '../download-limits'
 import { formatSize, typeLabels } from '../format'
 import type { CollectionCandidate, CollectionCandidatePage, CollectionCapabilities, CollectionKind, CollectionSource, CollectionSourceInput, CollectionSubscription, CollectionSubscriptionInput, CollectionTask, CollectionTaskPage, Item, Library } from '../types'
 import CollectionAcquireDialog from './CollectionAcquireDialog.vue'
@@ -251,7 +252,7 @@ async function refreshSource(source: CollectionSource, backfill: boolean = false
 /** 来源停用只停止新意图，完整公开配置保留不含 URL。 */
 async function toggleSource(source: CollectionSource): Promise<void> {
   const body: CollectionSourceInput = { kind: source.kind, name: source.name, enabled: !source.enabled, rootId: source.rootId, path: source.path, allowPrivate: source.allowPrivate, refreshMinutes: source.refreshMinutes, outputProfile: source.outputProfile, externalUrl: source.externalUrl, externalService: source.externalService || '', revision: source.revision }
-  if (source.kind === 'jmcomic') { body.jmcomicMaxPages = source.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages; if (source.jmcomicAddresses) body.jmcomicAddresses = source.jmcomicAddresses }
+  if (source.kind === 'jmcomic') { body.jmcomicMaxPages = source.jmcomicMaxPages ?? downloadLimit(capabilities.value?.downloadLimits, 'jmDefaultPages'); if (source.jmcomicAddresses) body.jmcomicAddresses = source.jmcomicAddresses }
   if (await mutate(source.id, `/collection/sources/${encodeURIComponent(source.id)}`, body, 'PATCH')) feedback.value = source.enabled ? '来源已停用，历史任务与媒体保留。' : '来源已启用。'
 }
 /** 暂停和恢复订阅保留原有规则及目标。 */

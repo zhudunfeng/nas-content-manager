@@ -523,6 +523,7 @@ export interface CollectionWorkerSource {
 }
 /** 收集模块的平台与目录能力。 */
 export interface CollectionCapabilities {
+  /** 执行端当前下载预算；缺失表示旧版执行端未提供运行设置。 */ downloadLimits?: Record<string, number>
   /** 锁定依赖的漫画地址默认配置，由服务端统一提供。 */ jmcomicAddressDefaults?: JMComicAddresses
   /** 各固定适配器的实际能力。 */ capabilities: CollectionCapability[]
   /** 执行端已经配置的来源。 */ workerSources: CollectionWorkerSource[]
@@ -581,7 +582,7 @@ export interface CollectionSourceInput {
   /** 预配置目录或连接编号。 */ rootId: string
   /** 根目录以内的相对路径。 */ path: string
   /** 此来源是否允许私网。 */ allowPrivate: boolean
-  /** 仅漫画来源可配置的最大下载页数，整数1–10000。 */ jmcomicMaxPages?: number
+  /** 漫画来源单次选章页数，范围以当前执行端目录预算为准。 */ jmcomicMaxPages?: number
   /** 仅漫画来源可配置的完整地址；省略保留原值。 */ jmcomicAddresses?: JMComicAddresses
   /** RSS 刷新间隔分钟数。 */ refreshMinutes: number
   /** 输出规格或本地导入模式。 */ outputProfile: string

@@ -8,6 +8,8 @@ controller implements it. Ordinary CLI and Docker service processes expose a
 truthful read-only deployment view. They cannot write another process's profile,
 modify compose/environment files, or operate arbitrary host commands.
 
+The same page renders independent worker-owned [download runtime settings](./download-settings-contract.md) through `/api/collection/settings`. They are editable without host restart in desktop, CLI and Docker modes. Do not route them through CapabilityHost or profile apply.
+
 The same frontend page also renders app-owned local upload settings via the
 separate `/api/uploads/settings` API. That boolean is editable by administrators
 in every deployment mode and takes effect immediately; it is not a

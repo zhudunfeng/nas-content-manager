@@ -93,6 +93,11 @@ func ValidUAVVideoID(site string, id string) bool {
 
 // NormalizeUAVSearch 规范化搜索并拒绝控制字符及越界页码。
 func NormalizeUAVSearch(input UAVSearchRequest) (UAVSearchRequest, error) {
+	return NormalizeUAVSearchWithLimits(input, DefaultDownloadLimits())
+}
+
+// NormalizeUAVSearchWithLimits 使用当前运行策略校验真实搜索参数。
+func NormalizeUAVSearchWithLimits(input UAVSearchRequest, limits DownloadLimits) (UAVSearchRequest, error) {
 	input.Query = strings.TrimSpace(input.Query)
 	if !UAVSearchableSite(input.Site) {
 		return input, fmt.Errorf("视频搜索站点不受支持")
@@ -100,8 +105,8 @@ func NormalizeUAVSearch(input UAVSearchRequest) (UAVSearchRequest, error) {
 	if err := ValidateUAVOptions(input.Site, input.UAVOptions); err != nil {
 		return input, err
 	}
-	if !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) < 1 || utf8.RuneCountInString(input.Query) > 120 {
-		return input, fmt.Errorf("视频搜索关键词需要1–120个字符")
+	if !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) < 1 || int64(utf8.RuneCountInString(input.Query)) > limits.Value("keywordCharacters") {
+		return input, fmt.Errorf("视频搜索关键词需要1–%d个字符", limits.Value("keywordCharacters"))
 	}
 	for _, ch := range input.Query {
 		if unicode.IsControl(ch) {
@@ -111,15 +116,20 @@ func NormalizeUAVSearch(input UAVSearchRequest) (UAVSearchRequest, error) {
 	if input.Page == 0 {
 		input.Page = 1
 	}
-	if input.Page < 1 || input.Page > 1000 {
-		return input, fmt.Errorf("视频搜索页码需要在1–1000之间")
+	if input.Page < 1 || int64(input.Page) > limits.Value("searchPages") {
+		return input, fmt.Errorf("视频搜索页码需要在1–%d之间", limits.Value("searchPages"))
 	}
 	return input, nil
 }
 
 // ValidateUAVSearchResponse 独立验证桥接的来源、条数和文本边界。
 func ValidateUAVSearchResponse(input UAVSearchRequest, output UAVSearchResponse) error {
-	if output.Site != input.Site || output.Query != input.Query || output.Page != input.Page || len(output.Items) > 100 {
+	return ValidateUAVSearchResponseWithLimits(input, output, DefaultDownloadLimits())
+}
+
+// ValidateUAVSearchResponseWithLimits 独立核对实际执行策略对应的响应数量。
+func ValidateUAVSearchResponseWithLimits(input UAVSearchRequest, output UAVSearchResponse, limits DownloadLimits) error {
+	if output.Site != input.Site || output.Query != input.Query || output.Page != input.Page || int64(len(output.Items)) > limits.Value("searchItems") {
 		return fmt.Errorf("视频搜索响应超过允许范围")
 	}
 	seen := map[string]bool{}

@@ -15,11 +15,12 @@ const uavProgressTemplate = "download:UAV_PROGRESS\t%(progress.status)s\t%(progr
 
 // uavProgressOutput 流式消费下载进度；普通工具输出仍使用原有累计预算。
 type uavProgressOutput struct {
-	pending  []byte                     // 至多4096字节的当前行，不累计保存历史进度。
-	dropping bool                       // 超长固定进度行丢弃至下一换行后恢复。
-	ordinary *limitedOutput             // 非进度标准输出的原有64KiB边界。
-	maxBytes int64                      // 当前线路允许的传输字节上限。
-	consume  func(contract.UAVProgress) // 已严格校验的数值快照回调，不接收原文。
+	pending      []byte                     // 至多4096字节的当前行，不累计保存历史进度。
+	dropping     bool                       // 超长固定进度行丢弃至下一换行后恢复。
+	ordinary     *limitedOutput             // 非进度标准输出的原有64KiB边界。
+	maxBytes     int64                      // 当前线路允许的传输字节上限。
+	maxFragments int                        // 当前执行快照允许的有限片段数量。
+	consume      func(contract.UAVProgress) // 已严格校验的数值快照回调，不接收原文。
 }
 
 // Write 接受任意管道分块，超长进度行不会破坏后续正常行或随时长增长内存。
@@ -62,7 +63,7 @@ func (output *uavProgressOutput) Write(data []byte) (int, error) {
 func (output *uavProgressOutput) flush() error {
 	line := strings.TrimSuffix(string(output.pending), "\r")
 	if strings.HasPrefix(line, "UAV_PROGRESS\t") {
-		if progress, ok := parseUAVToolProgress(line, output.maxBytes); ok {
+		if progress, ok := parseUAVToolProgressWithLimit(line, output.maxBytes, output.maxFragments); ok {
 			output.consume(progress)
 		}
 		return nil
@@ -83,6 +84,14 @@ func (output *uavProgressOutput) finish() error {
 
 // parseUAVToolProgress 严格读取固定TSV数字，不接受估算总量、NA、负数或非整数。
 func parseUAVToolProgress(line string, maxBytes int64) (contract.UAVProgress, bool) {
+	return parseUAVToolProgressWithLimit(line, maxBytes, 20000)
+}
+
+// parseUAVToolProgressWithLimit 在固定进度协议内接受本次设置允许的片段数量。
+func parseUAVToolProgressWithLimit(line string, maxBytes int64, maxFragments int) (contract.UAVProgress, bool) {
+	if maxFragments == 0 {
+		maxFragments = 20000
+	}
 	parts := strings.Split(line, "\t")
 	if len(parts) != 6 || parts[0] != "UAV_PROGRESS" || (parts[1] != "downloading" && parts[1] != "finished") {
 		return contract.UAVProgress{}, false
@@ -104,7 +113,7 @@ func parseUAVToolProgress(line string, maxBytes int64) (contract.UAVProgress, bo
 		numbers[index] = value
 	}
 	progress := contract.UAVProgress{Stage: "downloading", DownloadedBytes: numbers[0], TotalBytes: numbers[1], CompletedFragments: int(numbers[2]), TotalFragments: int(numbers[3])}
-	if maxBytes < 1 || progress.DownloadedBytes > maxBytes || progress.TotalBytes > maxBytes || (progress.TotalBytes > 0 && progress.DownloadedBytes > progress.TotalBytes) || numbers[2] > 20000 || numbers[3] > 20000 || numbers[2] > numbers[3] {
+	if maxBytes < 1 || progress.DownloadedBytes > maxBytes || progress.TotalBytes > maxBytes || (progress.TotalBytes > 0 && progress.DownloadedBytes > progress.TotalBytes) || numbers[2] > int64(maxFragments) || numbers[3] > int64(maxFragments) || numbers[2] > numbers[3] {
 		return contract.UAVProgress{}, false
 	}
 	return progress, true
@@ -115,7 +124,7 @@ func (s *Service) updateUAVProgress(id string, progress contract.UAVProgress) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	saved, ok := s.ops[id]
-	if !ok || saved.Operation.Kind != "uav" || saved.Operation.State != "running" || progress.Attempt < 1 || progress.Attempt > 7 {
+	if !ok || saved.Operation.Kind != "uav" || saved.Operation.State != "running" || saved.RestartRequested || progress.Attempt < 1 || progress.Attempt > max(7, 1+int(saved.ExecutionLimits.Value("uavFullRetries"))) {
 		return
 	}
 	switch progress.Stage {
@@ -123,7 +132,8 @@ func (s *Service) updateUAVProgress(id string, progress contract.UAVProgress) {
 	default:
 		return
 	}
-	if progress.DownloadedBytes < 0 || progress.DownloadedBytes > saved.Request.MaxBytes/2 || progress.TotalBytes < 0 || progress.TotalBytes > saved.Request.MaxBytes/2 || progress.CompletedFragments < 0 || progress.TotalFragments < 0 || progress.TotalFragments > 20000 {
+	maxBytes := uavSourceBudget(s.executionRequest(saved).MaxBytes, saved.ExecutionLimits)
+	if progress.DownloadedBytes < 0 || progress.DownloadedBytes > maxBytes || progress.TotalBytes < 0 || progress.TotalBytes > maxBytes || progress.CompletedFragments < 0 || progress.TotalFragments < 0 || int64(progress.TotalFragments) > saved.ExecutionLimits.Value("uavFragments") {
 		return
 	}
 	previous := saved.Operation.UAVProgress

@@ -8,6 +8,7 @@ import EngineSetupDialog from './EngineSetupDialog.vue'
 import PasswordInput from './PasswordInput.vue'
 import Icon from './Icon.vue'
 import UploadSettingsCard from './UploadSettingsCard.vue'
+import DownloadSettingsCard from './DownloadSettingsCard.vue'
 import './collection.css'
 import './automation.css'
 
@@ -160,6 +161,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(timer); controller?.
     <p v-if="error" class="error-box" role="alert">{{ error }}</p>
     <p v-if="feedback" class="automation-feedback" role="status">{{ feedback }}</p>
     <UploadSettingsCard />
+    <DownloadSettingsCard />
     <template v-if="settings">
       <p class="section-note">{{ settings.message }}</p>
       <p v-if="settings.restartPending" class="automation-feedback" role="status">存在已保存且等待应用的设置。应用会重新启动服务，当前播放和下载协调可能短暂中断。</p>

@@ -34,6 +34,7 @@ var jmcomicBridge string
 
 // jmcomicInput 是仅由执行端生成的一次性Python调用，不对浏览器开放。
 type jmcomicInput struct {
+	RuntimeLimits    contract.DownloadLimits    `json:"runtimeLimits,omitempty"`    // 受信执行策略，不属于内容请求摘要。
 	JMComicAddresses *contract.JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 来源或接受任务中冻结的完整目标配置。
 	Action           string                     `json:"action"`                     // 固定probe/search/album/download动作。
 	Query            string                     `json:"query,omitempty"`            // 已验证关键词。
@@ -205,6 +206,9 @@ func (s *Service) callJMComic(ctx context.Context, input jmcomicInput, dir strin
 	if input.Action != "probe" {
 		input.Proxy = s.networkProxy(ctx).url
 	}
+	if input.Action != "probe" {
+		input.RuntimeLimits = bridgeRuntimeLimits(s.limitsForContext(ctx), "jmcomic")
+	}
 	data, err := json.Marshal(input)
 	if err != nil {
 		return errors.New("漫画插件请求编码失败")
@@ -216,7 +220,7 @@ func (s *Service) callJMComic(ctx context.Context, input jmcomicInput, dir strin
 	if err != nil {
 		return err
 	}
-	body, err := s.runTool(ctx, s.jmcomicPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, dir, bytes.NewReader(data), 256<<10, input.Action != "probe")
+	body, err := s.runTool(ctx, s.jmcomicPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, dir, bytes.NewReader(data), int(s.limitsForContext(ctx).Value("jmOutputBytes")), input.Action != "probe")
 	if err != nil {
 		return err
 	}
@@ -263,7 +267,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	if err := contract.NormalizeJMComicSearch(&input); err != nil {
+	if err := contract.NormalizeJMComicSearchWithLimits(&input, s.limitsForContext(r.Context())); err != nil {
 		failJSON(w, 400, err.Error())
 		return
 	}
@@ -271,14 +275,13 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 503, s.jmcomicCapability().Reason)
 		return
 	}
-	select {
-	case s.webSlots <- struct{}{}:
-		defer func() { <-s.webSlots }()
-	default:
+	if s.acquireQuerySlot() {
+		defer s.releaseQuerySlot()
+	} else {
 		failJSON(w, 429, "漫画搜索正在繁忙，请稍后重试")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), runtimeDuration(s.limitsForContext(r.Context()), "jmSearchSeconds"))
 	ctx = withPluginNetwork(ctx, "jmcomic", input.AllowPrivate)
 	if input.AllowPrivate {
 		s.logger.Info("漫画搜索使用来源授权的NAS私网策略")
@@ -292,7 +295,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 502, reason)
 		return
 	}
-	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || len(output.Items) > 100 {
+	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || int64(len(output.Items)) > s.limitsForContext(r.Context()).Value("searchItems") {
 		failJSON(w, 502, "漫画搜索响应超过允许范围")
 		return
 	}
@@ -305,7 +308,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	for i := range output.Items {
 		item := &output.Items[i]
-		if !validJMComicAlbumID(item.AlbumID) || len(item.Tags) > 20 {
+		if !validJMComicAlbumID(item.AlbumID) || int64(len(item.Tags)) > s.limitsForContext(r.Context()).Value("jmTags") {
 			failJSON(w, 502, "漫画搜索返回无效编号或标签")
 			return
 		}
@@ -331,7 +334,7 @@ func (s *Service) previewJMComic(ctx context.Context, input contract.PreviewRequ
 	if album.AlbumID != input.AlbumID || album.Files != 0 {
 		return result, errors.New("漫画编号、页数或章节不符，请使用完整漫画编号且检查预算")
 	}
-	metadata, err := jmcomicMetadata(album, input.ChapterIDs, input.MaxFiles)
+	metadata, err := jmcomicMetadataWithLimits(album, input.ChapterIDs, input.MaxFiles, s.limitsForContext(ctx))
 	if err != nil {
 		return result, err
 	}
@@ -371,7 +374,12 @@ func jmcomicIdentity(album jmcomicAlbum, selection []string) string {
 
 // jmcomicMetadata 独立核验全本目录、唯一选择与页数，超操作预算仍允许只读目录。
 func jmcomicMetadata(album jmcomicAlbum, selection []string, maxFiles int) (*contract.JMComicMetadata, error) {
-	if album.PageCount < 1 || album.PageCount > 10000 || len(album.Chapters) < 1 || len(album.Chapters) > 10000 || len(album.ChapterDetails) != len(album.Chapters) {
+	return jmcomicMetadataWithLimits(album, selection, maxFiles, contract.DefaultDownloadLimits())
+}
+
+// jmcomicMetadataWithLimits 核对当前执行预算中的完整漫画目录。
+func jmcomicMetadataWithLimits(album jmcomicAlbum, selection []string, maxFiles int, limits contract.DownloadLimits) (*contract.JMComicMetadata, error) {
+	if album.PageCount < 1 || int64(album.PageCount) > limits.Value("jmCataloguePages") || len(album.Chapters) < 1 || int64(len(album.Chapters)) > limits.Value("jmCatalogueChapters") || len(album.ChapterDetails) != len(album.Chapters) {
 		return nil, errors.New("漫画目录或页数超过绝对限制")
 	}
 	if err := contract.ValidateJMComicChapters(selection); err != nil {
@@ -386,7 +394,7 @@ func jmcomicMetadata(album jmcomicAlbum, selection []string, maxFiles int) (*con
 	total := 0
 	for i, id := range album.Chapters {
 		chapter := &metadata.Chapters[i]
-		if !validJMComicAlbumID(id) || seen[id] || chapter.ID != id || chapter.PageCount < 1 || chapter.PageCount > 10000-total {
+		if !validJMComicAlbumID(id) || seen[id] || chapter.ID != id || chapter.PageCount < 1 || int64(chapter.PageCount) > limits.Value("jmCataloguePages")-int64(total) {
 			return nil, errors.New("漫画章节编号或实际页数无效")
 		}
 		seen[id] = true
@@ -419,7 +427,7 @@ func equalStrings(left []string, right []string) bool {
 
 // sameJMComicMetadata 对比冻结目录的章节页数和选择，不让旧全本摘要兼容性掩盖目录漂移。
 func sameJMComicMetadata(left *contract.JMComicMetadata, right *contract.JMComicMetadata) bool {
-	if left == nil || right == nil || left.AlbumID != right.AlbumID || left.PageCount != right.PageCount || left.OverBudget != right.OverBudget || len(left.Chapters) != len(right.Chapters) || !equalStrings(left.SelectedChapterIDs, right.SelectedChapterIDs) {
+	if left == nil || right == nil || left.AlbumID != right.AlbumID || left.PageCount != right.PageCount || len(left.Chapters) != len(right.Chapters) || !equalStrings(left.SelectedChapterIDs, right.SelectedChapterIDs) {
 		return false
 	}
 	for i, chapter := range left.Chapters {
@@ -466,10 +474,14 @@ func (s *Service) fetchJMComic(ctx context.Context, input contract.OperationRequ
 		s.updateJMComicProgress(input.ID, checkpoint, expected.JMComic.PageCount, input.MaxBytes)
 	}()
 	var album jmcomicAlbum
-	if err := s.callJMComic(ctx, jmcomicInput{Action: "download", AlbumID: input.AlbumID, ChapterIDs: input.ChapterIDs, OutputDir: target, MaxBytes: input.MaxBytes, MaxFiles: input.MaxFiles, CheckpointDir: checkpoint, Binding: digestJSON([]string{requestHash(input), expected.Identity}), JMComicAddresses: input.JMComicAddresses}, target, &album); err != nil {
+	contentHash, _ := ctx.Value(downloadIdentityKey{}).(string)
+	if contentHash == "" {
+		contentHash = requestHash(input)
+	}
+	if err := s.callJMComic(ctx, jmcomicInput{Action: "download", AlbumID: input.AlbumID, ChapterIDs: input.ChapterIDs, OutputDir: target, MaxBytes: input.MaxBytes, MaxFiles: input.MaxFiles, CheckpointDir: checkpoint, Binding: digestJSON([]string{contentHash, expected.Identity}), JMComicAddresses: input.JMComicAddresses}, target, &album); err != nil {
 		return err
 	}
-	metadata, err := jmcomicMetadata(album, input.ChapterIDs, input.MaxFiles)
+	metadata, err := jmcomicMetadataWithLimits(album, input.ChapterIDs, input.MaxFiles, s.limitsForContext(ctx))
 	if err != nil {
 		return err
 	}
@@ -512,7 +524,7 @@ func (s *Service) fetchJMComic(ctx context.Context, input contract.OperationRequ
 			return errors.New("漫画产物包含重复、未选章节或非完整页序")
 		}
 		delete(expectedPages, key)
-		if err := verifyJMComicImage(filepath.Join(target, filepath.FromSlash(file.Path))); err != nil {
+		if err := verifyJMComicImageWithLimit(filepath.Join(target, filepath.FromSlash(file.Path)), s.limitsForContext(ctx).Value("jmImagePixels")); err != nil {
 			return err
 		}
 	}
@@ -587,14 +599,17 @@ func (s *Service) updateJMComicProgress(id string, directory string, total int, 
 }
 
 // verifyJMComicImage 独立解析真实图片头和尺寸，不能仅信任Python报告或文件后缀。
-func verifyJMComicImage(name string) error {
+func verifyJMComicImage(name string) error { return verifyJMComicImageWithLimit(name, 40000000) }
+
+// verifyJMComicImageWithLimit 保持独立栅格校验并使用执行快照像素预算。
+func verifyJMComicImageWithLimit(name string, pixels int64) error {
 	file, err := os.Open(name)
 	if err != nil {
 		return errors.New("漫画图片无法读取")
 	}
 	defer file.Close()
 	config, format, err := image.DecodeConfig(io.LimitReader(file, 1<<20))
-	if err != nil || (format != "jpeg" && format != "png" && format != "gif") || config.Width < 1 || config.Height < 1 || int64(config.Width)*int64(config.Height) > 40000000 {
+	if err != nil || (format != "jpeg" && format != "png" && format != "gif") || config.Width < 1 || config.Height < 1 || int64(config.Width)*int64(config.Height) > pixels {
 		return errors.New("漫画图片格式或尺寸无效")
 	}
 	return nil

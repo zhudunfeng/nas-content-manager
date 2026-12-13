@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { api, errorMessage, isAbort } from '../api'
-import { collectionJMComicDefaultMaxPages, collectionJMComicMaxPagesLimit, collectionKindLabels } from '../collection'
+import { collectionKindLabels } from '../collection'
+import { downloadLimit, useDownloadLimits } from '../download-limits'
 import { collectionComponentLocalEntry } from '../collection-components'
 import type { CollectionComponent } from '../collection-components'
 import type { CollectionCapabilities, CollectionExternalService, CollectionKind, CollectionSource, CollectionSourceInput, CollectionUAVAuth, CollectionWorkerSource } from '../types'
@@ -19,6 +20,10 @@ interface Props {
   /** 预选的新来源类型。 */ initialKind?: CollectionKind
 }
 const props = defineProps<Props>()
+/** 来源页数跟随执行端预算，旧来源仍保留显式设置。 */
+const downloadLimits = useDownloadLimits((): CollectionCapabilities | null => props.capabilities)
+const collectionJMComicDefaultMaxPages = computed<number>((): number => downloadLimit(downloadLimits.value, 'jmDefaultPages'))
+const collectionJMComicMaxPagesLimit = computed<number>((): number => downloadLimit(downloadLimits.value, 'jmCataloguePages'))
 const emit = defineEmits<{ close: []; saved: [source: CollectionSource] }>()
 const kind = ref<CollectionKind>(props.source?.kind || props.initialKind || 'rss')
 const name = ref<string>(props.source?.name || (props.initialKind === 'jmcomic' ? 'JMComic 漫画' : props.initialKind === 'uav' ? 'UAV 视频插件' : ''))
@@ -29,13 +34,16 @@ const path = ref<string>(props.source?.path || '')
 /** 私网权限属于当前来源，默认关闭，切换类型时重置。 */
 const allowPrivate = ref<boolean>(props.source?.allowPrivate || false)
 /** 每本漫画所选章节的总页面预算，旧来源和新建来源使用默认值。 */
-const jmcomicMaxPages = ref<number>(props.source?.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages)
+const jmcomicMaxPages = ref<number>(props.source?.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages.value)
+/** 补读到的新默认值只更新尚未编辑的新来源，不能覆盖用户草稿。 */
+const jmcomicBudgetEdited = ref<boolean>(false)
+watch(collectionJMComicDefaultMaxPages, (value: number): void => { if (!props.source && !jmcomicBudgetEdited.value) jmcomicMaxPages.value = value })
 /** 地址草稿由独立字段组件管理，切换来源类型时卸载清理。 */
 const jmcomicAddressFields = ref<InstanceType<typeof CollectionJMComicAddressFields> | null>(null)
 /** 地址检测进行时禁止同时保存来源，避免竞争同一配置快照。 */
 const jmcomicRefreshing = ref<boolean>(false)
 /** 未保存的来源名称、授权、预算和启用状态必须先保存，再检测其地址。 */
-const jmcomicRefreshAllowed = computed<boolean>((): boolean => !!props.source && props.source.name === name.value.trim() && props.source.enabled === enabled.value && props.source.allowPrivate === allowPrivate.value && (props.source.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages) === jmcomicMaxPages.value)
+const jmcomicRefreshAllowed = computed<boolean>((): boolean => !!props.source && props.source.name === name.value.trim() && props.source.enabled === enabled.value && props.source.allowPrivate === allowPrivate.value && (props.source.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages.value) === jmcomicMaxPages.value)
 const refreshMinutes = ref<number>(props.source?.refreshMinutes || 30)
 const outputProfile = ref<string>(props.source?.outputProfile || 'video')
 const localMode = ref<'register' | 'copy'>(!props.source || props.source.rootId.startsWith('media-') ? 'register' : 'copy')
@@ -77,7 +85,8 @@ function changeKind(): void {
   url.value = ''
   path.value = ''
   allowPrivate.value = false
-  jmcomicMaxPages.value = collectionJMComicDefaultMaxPages
+  jmcomicMaxPages.value = collectionJMComicDefaultMaxPages.value
+  jmcomicBudgetEdited.value = false
   outputProfile.value = 'video'
   localMode.value = 'register'
   baseUrl.value = ''
@@ -145,7 +154,7 @@ async function connectDeployed(component: CollectionComponent): Promise<void> {
 /** 创建或乐观修订来源，地址仅通过提交写入。 */
 async function save(): Promise<void> {
   if (saving.value || jmcomicRefreshing.value) return
-  if (kind.value === 'jmcomic' && (!Number.isInteger(jmcomicMaxPages.value) || jmcomicMaxPages.value < 1 || jmcomicMaxPages.value > collectionJMComicMaxPagesLimit)) { error.value = '漫画单次下载最大页数必须为1–10000的整数。'; return }
+  if (kind.value === 'jmcomic' && (!Number.isSafeInteger(jmcomicMaxPages.value) || jmcomicMaxPages.value < 1 || jmcomicMaxPages.value > collectionJMComicMaxPagesLimit.value)) { error.value = `漫画单次下载最大页数必须为1–${collectionJMComicMaxPagesLimit.value}的整数。`; return }
   if (usesAPI.value && externalMode.value === 'deploy') return
   if (usesDirectory.value && !usesAPI.value && !rootId.value) { error.value = '请先选择已配置的受控目录或连接。'; return }
   if (usesAPI.value && !clearConnection.value && !keepsConnection.value && (!baseUrl.value.trim() || !apiKey.value.trim())) { error.value = '请填写服务地址和已有 API 凭据。'; return }
@@ -220,7 +229,7 @@ onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value 
       <p v-if="kind === 'web'" class="section-note">网页来源使用固定获取工具。具体链接在“网页与文件”中逐条预览；首期不递归播放列表、不上传 Cookie。</p>
       <p v-if="kind === 'jmcomic'" class="section-note">使用 JMComic-Crawler-Python 固定插件搜索与下载漫画。默认地址已提供，可在“站点与图片地址配置”中修改。保存后按关键词或编号预览，再确认导入漫画库；插件依赖和网络能力由独立获取执行端检测。</p>
       <CollectionJMComicAddressFields v-if="kind === 'jmcomic'" ref="jmcomicAddressFields" :addresses="source?.jmcomicAddresses" :defaults="capabilities?.jmcomicAddressDefaults" :status="source?.jmcomicAddressStatus" :source-id="source?.id" :source-revision="source?.revision" :can-refresh="jmcomicRefreshAllowed" :disabled="saving" @refreshing="jmcomicRefreshing = $event" />
-      <div v-if="kind === 'jmcomic'" class="collection-budget-field"><label for="source-jmcomic-max-pages">单次下载最大页数</label><input id="source-jmcomic-max-pages" v-model.number="jmcomicMaxPages" type="number" min="1" :max="collectionJMComicMaxPagesLimit" step="1" required :disabled="saving" aria-describedby="source-jmcomic-max-pages-hint" /><span id="source-jmcomic-max-pages-hint" class="field-hint">默认 {{ collectionJMComicDefaultMaxPages }} 页，可设为 1–{{ collectionJMComicMaxPagesLimit }} 的整数。每个任务按选中章节的总页数计算，批量中的每本独立计数；旧版执行端可能进一步限制，预览显示实际预算。保存后对新预览生效，已提交任务沿用原预算。</span></div>
+      <div v-if="kind === 'jmcomic'" class="collection-budget-field"><label for="source-jmcomic-max-pages">单次下载最大页数</label><input id="source-jmcomic-max-pages" v-model.number="jmcomicMaxPages" type="number" @input="jmcomicBudgetEdited = true" min="1" :max="collectionJMComicMaxPagesLimit" step="1" required :disabled="saving" aria-describedby="source-jmcomic-max-pages-hint" /><span id="source-jmcomic-max-pages-hint" class="field-hint">新来源默认 {{ collectionJMComicDefaultMaxPages }} 页，可设为 1–{{ collectionJMComicMaxPagesLimit }} 的整数。每个任务按选中章节总页数计算，批量中的每本独立计数，预览显示实际预算。来源修改用于新预览；全局运行策略可在能力设置中即时调整。</span></div>
       <label v-if="kind === 'jmcomic' || kind === 'uav'" class="collection-check"><input v-model="allowPrivate" type="checkbox" :disabled="saving" /><span>允许此插件访问 NAS 私网<span class="field-hint">允许此来源的搜索、预览和下载连接你管理的 NAS 内网或本机 HTTP(S) 服务。默认关闭；链路本地、元数据和保留地址仍会拒绝。修改只影响新的搜索和预览，已提交任务沿用原授权。</span></span></label>
       <template v-if="kind === 'uav'">
         <p class="section-note">UAV-Downloader 支持五个站点的关键词搜索，以及固定兼容站点的单视频链接。默认匿名访问；镜像、播放线路和画质在视频预览中选择。获取执行端独立检测插件依赖。</p>

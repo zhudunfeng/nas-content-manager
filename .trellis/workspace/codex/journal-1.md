@@ -346,3 +346,34 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 12: 下载限制前端即时配置与安全恢复
+
+**Date**: 2026-12-13
+**Task**: 下载限制前端即时配置与安全恢复
+**Branch**: `auto`
+
+### Summary
+
+交付66项动态设置，原请求/实际预算分离，同任务安全恢复，JM106/黄果56/UAV137/地址72/core56及Vue通过；临时单测已清理。真实站点/Docker/NAS与原生HLS网络专项待验，未提交部署。来源 .trellis/tasks/12-13-download-runtime-settings/summary.md
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

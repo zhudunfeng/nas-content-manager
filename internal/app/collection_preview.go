@@ -239,6 +239,9 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		}
 		// 预览与后续执行保存相同的双方最小预算，避免执行端规范化后改变意图摘要。
 		request := collectioncontract.PreviewRequest{Kind: s.Kind, Profile: input.Profile, SourceID: s.RootID, Path: filepath.ToSlash(filepath.Join(filepath.FromSlash(s.Path), filepath.FromSlash(input.Path))), MaxBytes: min(a.config.Collection.MaxBytes, caps.MaxBytes), MaxFiles: min(a.config.Collection.MaxFiles, caps.MaxFiles)}
+		if s.Kind == "jmcomic" || s.Kind == "uav" {
+			request.MaxBytes, request.MaxFiles = caps.MaxBytes, caps.MaxFiles
+		}
 		if s.Kind != "web" && s.Kind != "jmcomic" && s.Kind != "uav" {
 			request.Profile = ""
 			p.Profile = ""
@@ -264,7 +267,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 			if workerPages == 0 {
 				workerPages = caps.MaxFiles
 			}
-			request.MaxFiles = min(s.JMComicMaxPages, workerPages, collectioncontract.JMComicMaxPagesLimit)
+			request.MaxFiles = min(s.JMComicMaxPages, workerPages, 100000)
 			request.AlbumID = input.AlbumID
 			// 把地址配置与来源修订一起冻结，旧任务重试不读取后来编辑的地址。
 			request.JMComicAddresses = s.JMComicAddresses
@@ -296,7 +299,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		_, err = a.collectionWorkerCall(r.Context(), "POST", "/v1/previews", request, &preview)
 		if err == nil && s.Kind == "jmcomic" {
 			jmcomicAddressStatus = preview.JMComicAddressStatus
-			if !collectionValidJMComicMetadata(preview.JMComic, request) {
+			if !collectionValidJMComicMetadataWithLimits(preview.JMComic, request, a.collectionSettings().Values) {
 				err = collectionProblem(502, "执行端漫画章节目录无效")
 			} else {
 				// 老执行端未返回展示预算时，由已冻结请求补足，不改变其请求摘要。
@@ -316,7 +319,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				// 视频标题沿用搜索契约的UTF-8字节预算，避免合法长中文标题无法预览。
 				titleLimit = 1200
 			}
-			if preview.Identity == "" || preview.ID == "" || collectionExpired(preview.ExpiresAt) || len(preview.Files) > a.config.Collection.MaxFiles || len(preview.Title) > titleLimit {
+			if preview.Identity == "" || preview.ID == "" || collectionExpired(preview.ExpiresAt) || len(preview.Files) > request.MaxFiles || len(preview.Title) > titleLimit {
 				err = collectionProblem(502, "执行端预览缺少有效身份或超过限制")
 			} else {
 				p.Kind = s.Kind
@@ -329,6 +332,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				}
 				private.Identity = preview.Identity
 				private.WorkerInstance = caps.InstanceID
+				private.SettingsRevision = caps.SettingsRevision
 				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs, UAVOptions: request.UAVOptions, UAVURL: request.UAVURL, AllowPrivate: request.AllowPrivate, JMComicAddresses: request.JMComicAddresses}
 			}
 		}
@@ -381,6 +385,15 @@ func (a *App) collectionCreateTask(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "请求编号、媒体类型或目标库无效")
 		return
 	}
+	var snapshotBody string
+	var snapshot CollectionPreview
+	if a.db.QueryRowContext(r.Context(), "SELECT body FROM collection_previews WHERE id=?", input.PreviewID).Scan(&snapshotBody) == nil && json.Unmarshal([]byte(snapshotBody), &snapshot) == nil && (snapshot.Kind == "jmcomic" || snapshot.Kind == "uav") {
+		// 在写锁外刷新实时设置；原UUID的已受理结果仍在下方优先返回。
+		var settings collectioncontract.DownloadSettingsView
+		if _, settingsErr := a.collectionWorkerCall(r.Context(), http.MethodGet, "/v1/settings", nil, &settings); settingsErr == nil {
+			_ = a.collectionValidateSettingsView(settings)
+		}
+	}
 	a.collections.mu.Lock()
 	defer a.collections.mu.Unlock()
 	var body, ref, expires, sourceID string
@@ -413,6 +426,10 @@ func (a *App) collectionCreateTask(w http.ResponseWriter, r *http.Request) {
 	s, err := a.collectionSourceByID(r.Context(), sourceID)
 	if err != nil || !s.Enabled || s.Revision != revision || collectionExpired(expires) {
 		fail(w, 409, "来源已变化、停用或预览已过期，请重新预览")
+		return
+	}
+	if private.SettingsRevision != "" && private.SettingsRevision != a.collectionSettings().Revision {
+		fail(w, 409, "下载设置已变化，请按当前预算重新预览")
 		return
 	}
 	if input.LibraryID == 0 && !input.CreateLibrary {

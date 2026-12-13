@@ -82,7 +82,7 @@ func localFiles(ctx context.Context, src SourceConfig, selected string, maxBytes
 			return ctx.Err()
 		}
 		visited++
-		if visited > 20000 {
+		if int64(visited) > downloadContextLimits(ctx).Value("directoryEntries") {
 			return errors.New("扫描条目超过限制")
 		}
 		if walkErr != nil {
@@ -286,7 +286,7 @@ func inspectFiles(ctx context.Context, dir string, maxBytes int64, maxFiles int)
 	defer root.Close()
 	err = fs.WalkDir(root.FS(), ".", func(name string, e fs.DirEntry, walkErr error) error {
 		visited++
-		if visited > 20000 {
+		if int64(visited) > downloadContextLimits(ctx).Value("directoryEntries") {
 			return errors.New("产物条目过多")
 		}
 		if walkErr != nil {
@@ -343,7 +343,8 @@ func (s *Service) publishHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	staging := filepath.Join(s.config.DataDir, "staging", saved.Operation.ID)
 	complete := filepath.Join(s.config.DataDir, "complete", saved.Operation.ID)
-	files, err := inspectFiles(r.Context(), staging, saved.Request.MaxBytes, saved.Request.MaxFiles)
+	budgetInput := s.executionRequest(saved)
+	files, err := inspectFiles(context.WithValue(r.Context(), downloadContextKey{}, saved.ExecutionLimits), staging, budgetInput.MaxBytes, budgetInput.MaxFiles)
 	if err != nil || !manifestEqual(saved.Operation.Files, files) {
 		failJSON(w, 409, "产物清单或文件版本已经改变")
 		return
@@ -385,7 +386,8 @@ func (s *Service) recoverPublish(saved *savedOperation) {
 	_, stageErr := os.Lstat(staging)
 	_, completeErr := os.Lstat(complete)
 	if os.IsNotExist(stageErr) && completeErr == nil {
-		files, err := inspectFiles(s.ctx, complete, saved.Request.MaxBytes, saved.Request.MaxFiles)
+		budgetInput := s.executionRequest(*saved)
+		files, err := inspectFiles(context.WithValue(s.ctx, downloadContextKey{}, saved.ExecutionLimits), complete, budgetInput.MaxBytes, budgetInput.MaxFiles)
 		if err == nil && manifestEqual(saved.Operation.Files, files) {
 			saved.Operation.State = "published"
 			saved.Operation.RelativeDir = "complete/" + saved.Operation.ID
@@ -394,7 +396,8 @@ func (s *Service) recoverPublish(saved *savedOperation) {
 		return
 	}
 	if stageErr == nil && os.IsNotExist(completeErr) {
-		files, err := inspectFiles(s.ctx, staging, saved.Request.MaxBytes, saved.Request.MaxFiles)
+		budgetInput := s.executionRequest(*saved)
+		files, err := inspectFiles(context.WithValue(s.ctx, downloadContextKey{}, saved.ExecutionLimits), staging, budgetInput.MaxBytes, budgetInput.MaxFiles)
 		if err == nil && manifestEqual(saved.Operation.Files, files) {
 			saved.Operation.State = "acquired"
 			saved.Operation.Message = "发布尚未移动产物，等待重新确认发布"
@@ -481,7 +484,7 @@ func (s *Service) reserveSpace(bytes int64) error {
 	if err != nil {
 		return errors.New("无法确认暂存卷剩余空间")
 	}
-	if uint64(bytes)+uint64(s.config.MinFreeMB)*(1<<20) > free {
+	if uint64(bytes)+uint64(s.runtimeLimits().Value("minFreeMB"))*(1<<20) > free {
 		return fmt.Errorf("暂存卷空间不足或低于保留限制")
 	}
 	return nil

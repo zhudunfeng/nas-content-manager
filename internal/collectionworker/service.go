@@ -26,51 +26,57 @@ import (
 
 // savedOperation 私密持久记录将请求和公开响应一起原子写入专用目录。
 type savedOperation struct {
-	Request            contract.OperationRequest `json:"request"`                 // 不公开的获准请求。
-	Operation          contract.Operation        `json:"operation"`               // 可回显的脱敏状态。
-	Preview            contract.Preview          `json:"preview"`                 // 提交时锁定的来源版本与内容身份。
-	Attempts           int                       `json:"attempts"`                // 本意图已明确启动的执行次数，最多三次。
-	UAVResumeHash      string                    `json:"uavResumeHash,omitempty"` // 黄果HLS续传绑定的安全播放清单摘要，不保存清单或签名地址。
+	ExecutionLimits    contract.DownloadLimits   `json:"executionLimits,omitempty"`  // 本次执行资源策略，独立于原始请求摘要。
+	RestartRequested   bool                      `json:"restartRequested,omitempty"` // 等待自有进程退出后按新策略恢复。
+	RuntimeResumes     int                       `json:"runtimeResumes,omitempty"`   // 设置更新引起的安全恢复次数，不计入用户尝试。
+	Request            contract.OperationRequest `json:"request"`                    // 不公开的获准请求。
+	Operation          contract.Operation        `json:"operation"`                  // 可回显的脱敏状态。
+	Preview            contract.Preview          `json:"preview"`                    // 提交时锁定的来源版本与内容身份。
+	Attempts           int                       `json:"attempts"`                   // 本意图已明确启动的执行次数，最多三次。
+	UAVResumeHash      string                    `json:"uavResumeHash,omitempty"`    // 黄果HLS续传绑定的安全播放清单摘要，不保存清单或签名地址。
 	uavProgressSavedAt time.Time                 // 视频进度上次尝试持久化的时间，只用于本次进程节流。
 }
 
 // savedPreview 保存有效预览及其绑定输入，服务退出后需要重新预览。
 type savedPreview struct {
-	Request  contract.PreviewRequest // 固定参数快照。
-	Response contract.Preview        // 对外预览。
-	Until    time.Time               // 自动过期时间。
+	SettingsRevision string                  // 生成预览时的运行策略修订。
+	Request          contract.PreviewRequest // 固定参数快照。
+	Response         contract.Preview        // 对外预览。
+	Until            time.Time               // 自动过期时间。
 }
 
 // Service 管理本实例持久操作、有限执行并发和受控网络代理。
 type Service struct {
-	config        Config                        // 已验证的部署参数。
-	logger        *slog.Logger                  // 脱敏中文业务日志。
-	token         string                        // 专用认证令牌，不输出日志。
-	instanceID    string                        // 持久实例身份。
-	ctx           context.Context               // 服务生命周期。
-	cancel        context.CancelFunc            // 关闭准入和执行。
-	mu            sync.Mutex                    // 保护操作、预览和执行句柄。
-	ops           map[string]savedOperation     // 有界持久操作索引。
-	previews      map[string]savedPreview       // 有界临时预览。
-	active        map[string]context.CancelFunc // 当前归属操作的取消句柄。
-	wg            sync.WaitGroup                // 等待全部获取和后台请求退出。
-	webSlots      chan struct{}                 // 有界预览并发预算。
-	proxy         *publicProxy                  // 所有网页工具请求使用的有界公共网络代理。
-	privateProxy  *publicProxy                  // 仅显式授权固定插件使用的独立私网代理。
-	ytdlp         string                        // 已探测固定网页工具。
-	rclone        string                        // 已探测固定复制工具。
-	ffmpeg        string                        // 已探测固定后处理工具。
-	ytdlpVersion  string                        // 非私密版本说明。
-	rcloneVersion string                        // 非私密版本说明。
-	jmcomicPython string                        // 已解析且通过固定版本探测的受信Python。
-	jmcomicReason string                        // 本地运行时不可用的脱敏中文原因，不含真实路径。
-	uavPython     string                        // 已通过固定版本探测的视频插件独立解释器。
-	uavReason     string                        // 视频运行时或工具不可用的脱敏中文原因，不含解释器路径或工具原文。
-	lease         *workerLease                  // 专用数据根独占锁。
-	closing       bool                          // 已关闭HTTP处理器准入。
-	requests      sync.WaitGroup                // 已获准处理器数量，保护退出后的文件和锁释放。
-	closeOnce     sync.Once                     // 保证关闭过程只执行一次。
-	closeErr      error                         // 完整退出的持久错误结果。
+	downloadRuntime downloadRuntime               // 原子不可变资源策略快照。
+	queryActive     int                           // 搜索预览动态准入计数，由mu保护。
+	queryCancels    map[string]context.CancelFunc // 设置变更时取消旧策略下只读查询，由mu保护。
+	config          Config                        // 已验证的部署参数。
+	logger          *slog.Logger                  // 脱敏中文业务日志。
+	token           string                        // 专用认证令牌，不输出日志。
+	instanceID      string                        // 持久实例身份。
+	ctx             context.Context               // 服务生命周期。
+	cancel          context.CancelFunc            // 关闭准入和执行。
+	mu              sync.Mutex                    // 保护操作、预览和执行句柄。
+	ops             map[string]savedOperation     // 有界持久操作索引。
+	previews        map[string]savedPreview       // 有界临时预览。
+	active          map[string]context.CancelFunc // 当前归属操作的取消句柄。
+	wg              sync.WaitGroup                // 等待全部获取和后台请求退出。
+	proxy           *publicProxy                  // 所有网页工具请求使用的有界公共网络代理。
+	privateProxy    *publicProxy                  // 仅显式授权固定插件使用的独立私网代理。
+	ytdlp           string                        // 已探测固定网页工具。
+	rclone          string                        // 已探测固定复制工具。
+	ffmpeg          string                        // 已探测固定后处理工具。
+	ytdlpVersion    string                        // 非私密版本说明。
+	rcloneVersion   string                        // 非私密版本说明。
+	jmcomicPython   string                        // 已解析且通过固定版本探测的受信Python。
+	jmcomicReason   string                        // 本地运行时不可用的脱敏中文原因，不含真实路径。
+	uavPython       string                        // 已通过固定版本探测的视频插件独立解释器。
+	uavReason       string                        // 视频运行时或工具不可用的脱敏中文原因，不含解释器路径或工具原文。
+	lease           *workerLease                  // 专用数据根独占锁。
+	closing         bool                          // 已关闭HTTP处理器准入。
+	requests        sync.WaitGroup                // 已获准处理器数量，保护退出后的文件和锁释放。
+	closeOnce       sync.Once                     // 保证关闭过程只执行一次。
+	closeErr        error                         // 完整退出的持久错误结果。
 }
 
 // Run 启动窄协议HTTP服务，并在退出时等待自有执行进程与请求释放。
@@ -153,9 +159,13 @@ func New(ctx context.Context, config Config, logger *slog.Logger) (*Service, err
 		return nil, err
 	}
 	workCtx, cancel := context.WithCancel(ctx)
-	s := &Service{config: config, logger: logger, token: token, ctx: workCtx, cancel: cancel, ops: map[string]savedOperation{}, previews: map[string]savedPreview{}, active: map[string]context.CancelFunc{}, webSlots: make(chan struct{}, 2), lease: lease}
+	s := &Service{config: config, logger: logger, token: token, ctx: workCtx, cancel: cancel, ops: map[string]savedOperation{}, previews: map[string]savedPreview{}, active: map[string]context.CancelFunc{}, lease: lease}
 	s.instanceID, err = loadInstanceID(config.DataDir)
 	if err != nil {
+		s.Close()
+		return nil, err
+	}
+	if err = s.loadDownloadSettings(); err != nil {
 		s.Close()
 		return nil, err
 	}
@@ -175,6 +185,8 @@ func New(ctx context.Context, config Config, logger *slog.Logger) (*Service, err
 		s.Close()
 		return nil, fmt.Errorf("无法建立插件NAS私网授权代理")
 	}
+	s.proxy.setRuntimeLimits(s.runtimeLimits())
+	s.privateProxy.setRuntimeLimits(s.runtimeLimits())
 	s.initJMComic()
 	s.initUAV()
 	entries, err := os.ReadDir(filepath.Join(config.DataDir, "private-state"))
@@ -186,13 +198,13 @@ func New(ctx context.Context, config Config, logger *slog.Logger) (*Service, err
 		if !strings.HasSuffix(entry.Name(), ".json") || entry.IsDir() {
 			continue
 		}
-		if len(s.ops) >= 10000 {
+		if len(s.ops) >= 1000000 {
 			s.Close()
-			return nil, fmt.Errorf("获取历史超过10000条，请先按保留策略归档")
+			return nil, fmt.Errorf("获取历史超过可分配记录范围，请先按保留策略归档")
 		}
 		p := filepath.Join(config.DataDir, "private-state", entry.Name())
 		info, statErr := os.Lstat(p)
-		if statErr != nil || !info.Mode().IsRegular() || info.Size() > 2<<20 {
+		if statErr != nil || !info.Mode().IsRegular() || info.Size() > 256<<20 {
 			s.Close()
 			return nil, fmt.Errorf("获取历史文件不安全")
 		}
@@ -203,6 +215,7 @@ func New(ctx context.Context, config Config, logger *slog.Logger) (*Service, err
 			return nil, fmt.Errorf("获取历史文件损坏，需要恢复备份")
 		}
 		if saved.Operation.State == "running" || saved.Operation.State == "canceling" {
+			saved.RestartRequested = false
 			saved.Operation.State = "recovery_required"
 			saved.Operation.Message = "执行端重启，旧操作结果待核对；未自动重新获取"
 		}
@@ -247,6 +260,8 @@ func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]bool{"ok": true}) })
 	mux.HandleFunc("GET /v1/capabilities", s.capabilitiesHTTP)
+	mux.HandleFunc("GET /v1/settings", s.getDownloadSettings)
+	mux.HandleFunc("PUT /v1/settings", s.putDownloadSettings)
 	mux.HandleFunc("POST /v1/previews", s.previewHTTP)
 	mux.HandleFunc("POST /v1/jmcomic/search", s.jmcomicSearchHTTP)
 	mux.HandleFunc("POST /v1/jmcomic/addresses", s.jmcomicAddressesHTTP)
@@ -280,11 +295,34 @@ func (s *Service) Handler() http.Handler {
 		s.requests.Add(1)
 		s.mu.Unlock()
 		defer s.requests.Done()
-		ctx, cancel := context.WithCancel(r.Context())
+		state := s.runtimeState()
+		ctx, cancel := context.WithCancel(context.WithValue(r.Context(), downloadContextKey{}, state.Values))
+		ctx = context.WithValue(ctx, downloadRevisionKey{}, state.Revision)
+		if r.Method == http.MethodPost && (r.URL.Path == "/v1/previews" || r.URL.Path == "/v1/jmcomic/search" || r.URL.Path == "/v1/uav/search" || r.URL.Path == "/v1/jmcomic/addresses") {
+			id := rand.Text()
+			s.mu.Lock()
+			if s.queryCancels == nil {
+				s.queryCancels = map[string]context.CancelFunc{}
+			}
+			s.queryCancels[id] = cancel
+			if state.Revision != s.runtimeState().Revision {
+				cancel()
+			}
+			s.mu.Unlock()
+			defer func() { s.mu.Lock(); delete(s.queryCancels, id); s.mu.Unlock() }()
+		}
 		stop := context.AfterFunc(s.ctx, cancel)
 		defer func() { stop(); cancel() }()
 		r = r.WithContext(ctx)
-		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		bodyLimit := int64(64 << 10)
+		if r.Method == http.MethodPost && r.URL.Path == "/v1/previews" {
+			bodyLimit = max(bodyLimit, state.Values.Value("jmInputBytes"))
+		}
+		if r.Method == http.MethodPost && r.URL.Path == "/v1/operations" {
+			// 原已受理的长选章请求需要在设置缩小后仍可按原UUID对账；新请求仍受有效预览约束。
+			bodyLimit = 1 << 20
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, bodyLimit)
 		mux.ServeHTTP(w, r)
 	})
 }
@@ -296,6 +334,8 @@ func (s *Service) capabilitiesHTTP(w http.ResponseWriter, r *http.Request) {
 
 // Capabilities 生成不含真实来源路径和秘密的执行端能力。
 func (s *Service) Capabilities() contract.Capabilities {
+	state := s.runtimeState()
+	limits := state.Values
 	webReady := s.ytdlp != "" && s.ffmpeg != ""
 	remoteReady := s.rclone != "" && regularPrivateConfig(s.config.RcloneConfigFile)
 	webReason := ""
@@ -310,7 +350,7 @@ func (s *Service) Capabilities() contract.Capabilities {
 	for _, src := range s.config.Sources {
 		sources = append(sources, contract.Source{ID: src.ID, Kind: src.Kind, Name: src.Name})
 	}
-	return contract.Capabilities{Version: contract.Version, InstanceID: s.instanceID, Capabilities: []contract.Capability{{Kind: "web", Available: webReady, Reason: webReason, Version: s.ytdlpVersion}, {Kind: "remote", Available: remoteReady, Reason: remoteReason, Version: s.rcloneVersion}, {Kind: "local", Available: true, Reason: "", Version: "native-copy-v1"}, s.jmcomicCapability(), s.uavCapability()}, Sources: sources, MaxBytes: s.config.MaxBytes, MaxFiles: s.config.MaxFiles, JMComicMaxPages: contract.JMComicMaxPagesLimit}
+	return contract.Capabilities{Version: contract.Version, InstanceID: s.instanceID, Capabilities: []contract.Capability{{Kind: "web", Available: webReady, Reason: webReason, Version: s.ytdlpVersion}, {Kind: "remote", Available: remoteReady, Reason: remoteReason, Version: s.rcloneVersion}, {Kind: "local", Available: true, Reason: "", Version: "native-copy-v1"}, s.jmcomicCapability(), s.uavCapability()}, Sources: sources, MaxBytes: limits.Value("maxBytes"), MaxFiles: int(limits.Value("maxFiles")), JMComicMaxPages: int(limits.Value("jmCataloguePages")), DownloadLimits: limits.Clone(), SettingsRevision: state.Revision}
 }
 
 // startHTTP 先检查幂等记录，再在有效预览和预算约束下保存待执行意图。
@@ -323,8 +363,24 @@ func (s *Service) startHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 400, "操作标识必须为安全UUID")
 		return
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	limits := s.runtimeLimits().Clone()
+	previous, exists := s.ops[input.ID]
+	// 已受理的原UUID必须先按原预算对账，后续设置缩小不能把未知结果误判为新请求。
+	if exists {
+		limits["maxBytes"] = max(limits.Value("maxBytes"), previous.Request.MaxBytes)
+		limits["maxFiles"] = max(limits.Value("maxFiles"), int64(previous.Request.MaxFiles))
+		limits["jmCataloguePages"] = max(limits.Value("jmCataloguePages"), int64(previous.Request.MaxFiles))
+		if input.MaxBytes == 0 {
+			input.MaxBytes = previous.Request.MaxBytes
+		}
+		if input.MaxFiles == 0 {
+			input.MaxFiles = previous.Request.MaxFiles
+		}
+	}
 	previewRequest := requestPreview(input)
-	if err := s.validateRequest(&previewRequest); err != nil {
+	if err := s.validateRequestWithLimits(&previewRequest, limits); err != nil {
 		failJSON(w, 400, err.Error())
 		return
 	}
@@ -334,8 +390,6 @@ func (s *Service) startHTTP(w http.ResponseWriter, r *http.Request) {
 	input.Path = previewRequest.Path
 	input.VideoID = previewRequest.VideoID
 	input.UAVURL = previewRequest.UAVURL
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	if saved, ok := s.ops[input.ID]; ok {
 		canonicalJMComicSelection(&input, saved.Request.ChapterIDs)
 		hash := requestHash(input)
@@ -346,8 +400,8 @@ func (s *Service) startHTTP(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, saved.Operation)
 		return
 	}
-	if len(s.ops) >= 10000 {
-		failJSON(w, 409, "获取历史已达上限，请按保留策略归档")
+	if int64(len(s.ops)) >= s.runtimeLimits().Value("maxOperations") {
+		failJSON(w, 409, "获取任务记录已达当前容量，请调整下载设置或按保留策略归档")
 		return
 	}
 	p, ok := s.previews[input.PreviewID]
@@ -355,7 +409,7 @@ func (s *Service) startHTTP(w http.ResponseWriter, r *http.Request) {
 		canonicalJMComicSelection(&input, p.Request.ChapterIDs)
 		previewRequest.ChapterIDs = input.ChapterIDs
 	}
-	if !ok || time.Now().After(p.Until) || previewHash(p.Request) != previewHash(previewRequest) {
+	if !ok || p.SettingsRevision != s.runtimeState().Revision || time.Now().After(p.Until) || previewHash(p.Request) != previewHash(previewRequest) {
 		failJSON(w, 409, "预览已过期或参数改变，请重新预览")
 		return
 	}
@@ -462,13 +516,16 @@ func (s *Service) scheduler() {
 		case <-ticker.C:
 			s.mu.Lock()
 			for id, saved := range s.ops {
-				if len(s.active) >= s.config.MaxConcurrent {
+				if len(s.active) >= int(s.runtimeLimits().Value("maxConcurrent")) {
 					break
 				}
 				if saved.Operation.State != "queued" {
 					continue
 				}
 				ctx, cancel := context.WithCancel(s.ctx)
+				s.setExecutionBudgetLocked(&saved)
+				ctx = context.WithValue(ctx, downloadContextKey{}, saved.ExecutionLimits)
+				ctx = context.WithValue(ctx, downloadIdentityKey{}, saved.Operation.RequestHash)
 				saved.Operation.State = "running"
 				saved.Operation.Message = "正在获取资源"
 				if err := s.saveLocked(&saved); err != nil {
@@ -498,6 +555,34 @@ func (s *Service) execute(ctx context.Context, saved savedOperation) {
 	if cancel != nil {
 		cancel()
 	}
+	if current.RestartRequested && current.Operation.State == "running" && s.ctx.Err() == nil {
+		// acquire返回意味着进程树和监控均已退出，才允许同任务重新排队。
+		if errors.Is(err, errUAVProcess) {
+			current.RestartRequested = false
+			current.Operation.State = "recovery_required"
+			current.Operation.Message = "旧进程尚未完整退出，下载设置恢复已暂停"
+		} else if resumeErr := s.prepareRuntimeResume(&current); resumeErr != nil {
+			current.RestartRequested = false
+			current.Operation.State = "failed"
+			current.Operation.Message = safeExecutionError(resumeErr)
+		} else {
+			current.RestartRequested = false
+			current.RuntimeResumes++
+			current.Operation.State = "queued"
+			current.Operation.Message = "当前阶段已安全停止，等待使用新下载设置恢复"
+			current.Operation.JMComicProgress = nil
+			current.Operation.UAVProgress = nil
+			current.Operation.Bytes = 0
+			current.Operation.Files = []contract.File{}
+		}
+		if saveErr := s.saveLocked(&current); saveErr != nil {
+			s.logger.Error("下载设置恢复事实暂未保存，调度前将再次持久化", "operation", id)
+		}
+		// 旧进程已确认退出，内存不能保留伪活动状态；调度器先保存running后才启动新进程。
+		s.ops[id] = current
+		return
+	}
+	current.RestartRequested = false
 	if err == nil && current.Operation.State != "canceling" {
 		current.Operation.State = "acquired"
 		current.Operation.Message = "获取完成，等待控制面验证发布"
@@ -515,12 +600,18 @@ func (s *Service) execute(ctx context.Context, saved savedOperation) {
 		current.Operation.State = "canceled"
 		current.Operation.Message = "操作已取消，源文件和暂存数据保留"
 	}
+	if errors.Is(err, errUAVProcess) {
+		// 用户取消也不能越过完整退出屏障，不允许以canceled状态开启第二次执行。
+		current.Operation.State = "recovery_required"
+		current.Operation.Message = "执行进程尚未确认完整退出，保留数据并暂停重试"
+	}
 	if s.ctx.Err() != nil && err != nil {
 		current.Operation.State = "recovery_required"
 		current.Operation.Message = "获取服务退出，保留数据并等待显式对账"
 	}
 	if saveErr := s.saveLocked(&current); saveErr != nil {
 		s.logger.Error("资源获取状态保存失败", "operation", id)
+		s.ops[id] = current
 		return
 	}
 	s.ops[id] = current

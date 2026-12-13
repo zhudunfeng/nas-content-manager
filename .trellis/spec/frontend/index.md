@@ -26,6 +26,8 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 13. For local uploads, read [Local upload contract](../backend/upload-contract.md); preserve the two-slot queue, HTTP-compatible bounded hashing, full acknowledged-part verification on reselection and distinct publication/import states.
 14. For video-series browsing, episode correction or automatic next-episode playback, read [Video series contract](../backend/video-series-contract.md) and retain the original player/progress lifecycle.
 
+14. For the download runtime card and dynamic source/search/batch budgets, read [Download runtime settings](../backend/download-settings-contract.md).
+
 ## Quality Check
 
 Run `npm --prefix web run build`, which already includes `typecheck`; use `npm --prefix web run typecheck` alone when only a type check is needed. Do not execute both for the same build. For UI/reader changes, check real endpoints in a browser at 375/768/1024/1440 widths, both themes, error/empty states, keyboard/dialog behavior, and reader progress. See `docs/verification.md` for actual executed coverage.

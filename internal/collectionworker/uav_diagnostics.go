@@ -65,10 +65,10 @@ var uavHuangguoBridgeMessages = map[string]bool{
 	"黄果预览连接暂时不可用（HG-R054），请检查容器网络后重试":             true,
 	"黄果搜索列表结构已变化（HG-S001），请检查站点更新后重试":             true,
 	"黄果搜索作品数超过安全上限（HG-S002），请细化关键词后重试":            true,
-	"黄果单作品超过一千集安全上限（HG-S003），请改用所需单集链接预览":         true,
+	"黄果单作品超过当前集数预算（HG-S003），请调整下载设置或改用单集链接预览":     true,
 	"黄果作品公开数据缺失或剧集身份不一致（HG-S004），请更换作品后重试":        true,
 	"黄果作品页没有公开可用单集（HG-S005），请更换作品后重试":             true,
-	"黄果页面超过四兆字节元数据上限（HG-S006），请细化关键词后重试":          true,
+	"黄果页面超过当前元数据预算（HG-S006），请调整下载设置或细化关键词":        true,
 	"黄果请求目标不符合公共网络策略（HG-S007），请检查站点入口":            true,
 	"黄果域名未解析到可验证的公网地址（HG-S008），请检查容器网络与域名解析":      true,
 	"黄果站点证书验证失败（HG-S009），请检查容器时间和证书环境":            true,
@@ -189,6 +189,11 @@ func validateHuangguoMedia(id string, media uavMedia) error {
 
 // validateHuangguoMediaForNetwork 保留独立身份与清单校验，仅授权意图接受私网服务端口语法。
 func validateHuangguoMediaForNetwork(id string, media uavMedia, allowPrivate bool) error {
+	return validateHuangguoMediaWithLimits(id, media, allowPrivate, contract.DefaultDownloadLimits())
+}
+
+// validateHuangguoMediaWithLimits 保留身份、网络与有限清单条件，采用本次清单预算。
+func validateHuangguoMediaWithLimits(id string, media uavMedia, allowPrivate bool, limits contract.DownloadLimits) error {
 	switch {
 	case media.Site != "huangguo":
 		return errors.New("黄果预览响应站点身份不匹配（HG-V101），请核对执行端版本")
@@ -196,8 +201,8 @@ func validateHuangguoMediaForNetwork(id string, media uavMedia, allowPrivate boo
 		return errors.New("黄果预览响应单集编号不匹配（HG-V102），请重新预览并核对执行端版本")
 	case len(media.Title) > 1200:
 		return errors.New("黄果预览标题超过文本长度限制（HG-V103），请检查站点页面结构")
-	case len(media.Manifest) > 512<<10:
-		return errors.New("黄果预览媒体清单超过512KiB（HG-V104），请更换单集或稍后重试")
+	case int64(len(media.Manifest)) > limits.Value("uavManifestBytes"):
+		return errors.New("黄果预览媒体清单超过当前预算（HG-V104），请调整下载设置或更换单集")
 	case !validUAVURLForNetwork(media.MediaURL, allowPrivate):
 		return errors.New("黄果预览媒体地址不符合网络策略（HG-V105），请检查站点播放来源")
 	case len(media.Headers) > 2:
@@ -249,7 +254,7 @@ func uavBridgeProcessError(input uavInput, err error) error {
 	case errors.Is(err, context.Canceled):
 		return fmt.Errorf("黄果%s请求已取消（HG-P206），请重新发起请求", stage)
 	case errors.Is(err, errUAVProcess):
-		return fmt.Errorf("黄果%s子进程未完整退出（HG-P208），请检查执行端进程状态", stage)
+		return fmt.Errorf("黄果%s子进程未完整退出（HG-P208），请检查执行端进程状态：%w", stage, errUAVProcess)
 	default:
 		return fmt.Errorf("黄果%s进程异常退出且未返回诊断（HG-P209），请检查执行端运行时", stage)
 	}
