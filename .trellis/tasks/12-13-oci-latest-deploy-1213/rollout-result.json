@@ -1,0 +1,32 @@
+{
+  "startedUTC": "2026-12-13T06:49:26.889413+00:00",
+  "commit": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af",
+  "targets": [
+    "nas-collection-worker",
+    "nas"
+  ],
+  "backupComplete": true,
+  "passed": true,
+  "databaseBefore": {
+    "schema": 12,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 4,
+      "items": 16,
+      "collection_sources": 3,
+      "collection_tasks": 15
+    }
+  },
+  "stateBackupBytes": 1078233,
+  "databaseBackupSha256": "cb4862403f54e7bea6fdc7e008ee724fb281068cc2bbe2e447b3dd930cc53aa6",
+  "health": {
+    "status": "ok"
+  },
+  "workerSettingsFields": 66,
+  "actualImagesAndUnchangedContainersVerified": true,
+  "finishedUTC": "2026-12-13T06:49:35.018801+00:00",
+  "effectiveConfigurationUnchangedExceptImages": true,
+  "rollbackScope": "镜像和源码配置；数据库及私密状态保留单独备份，不自动覆盖新写入"
+}

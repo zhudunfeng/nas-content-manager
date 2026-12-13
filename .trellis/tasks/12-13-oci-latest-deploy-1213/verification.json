@@ -1,0 +1,430 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-13T06:50:18.891940+00:00",
+  "commit": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af",
+  "sourceFiles": 444,
+  "containerCount": 14,
+  "updated": [
+    {
+      "name": "/nas-nas-1",
+      "image": "nas-content-manager:oracle-20261213-a546716",
+      "imageId": "sha256:66fbc4a677e714e4d597d9cce2e9817a1b5ec8f1979081cb6ff0fdd50b6d474f",
+      "architecture": "arm64",
+      "revision": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af"
+    },
+    {
+      "name": "/nas-nas-collection-worker-1",
+      "image": "nas-collection-worker:oracle-20261213-a546716",
+      "imageId": "sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f",
+      "architecture": "arm64",
+      "revision": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af"
+    }
+  ],
+  "unchangedContainerNames": [
+    "/n8n-n8n-1",
+    "/nas-nas-https-1",
+    "/n8n-task-runners-1",
+    "/n8n-postgres-1",
+    "/nas-nas-admin-ingress-1",
+    "/nas-engine-5431ef82c23e-radarr",
+    "/nas-engine-5431ef82c23e-sonarr",
+    "/nas-engine-5431ef82c23e-autobangumi",
+    "/nas-engine-5431ef82c23e-moviepilot",
+    "/nas-engine-5431ef82c23e-jackett",
+    "/nas-engine-5431ef82c23e-qbittorrent",
+    "/nas-nas-engine-helper-1"
+  ],
+  "mountsEnvironmentAndPortsPreserved": true,
+  "database": {
+    "schema": 12,
+    "check": [
+      [
+        "ok"
+      ]
+    ],
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 4,
+      "items": 16,
+      "collection_sources": 3,
+      "collection_tasks": 15
+    }
+  },
+  "authStatus": {
+    "setupRequired": false,
+    "user": null,
+    "version": "0.1.0"
+  },
+  "publicHealth": {
+    "status": 200,
+    "server": "cloudflare",
+    "cfRay": "a69308977b8ad1c7-KIX"
+  },
+  "workerSettings": {
+    "fieldCount": 66,
+    "valueCount": 66,
+    "revision": "initial",
+    "source": "deployment",
+    "applying": 0
+  },
+  "workerCapabilities": {
+    "downloadLimits": {
+      "acquireSeconds": 2700,
+      "batchItems": 10,
+      "directoryEntries": 20001,
+      "hgEpisodes": 5000,
+      "hgListings": 10,
+      "hgPageSize": 100,
+      "hgPlaybackBytes": 262144,
+      "hgRequestSeconds": 12,
+      "hgResponseBytes": 4194304,
+      "hgRetryAfterSeconds": 10,
+      "hgSearchSeconds": 22,
+      "hgSeries": 100,
+      "hgSeriesEpisodes": 1000,
+      "hgTransientRetries": 2,
+      "jmCatalogueChapters": 10000,
+      "jmCataloguePages": 10000,
+      "jmCheckpointBytes": 4194304,
+      "jmDefaultPages": 1500,
+      "jmEmptyChapterAttempts": 4,
+      "jmImageConcurrent": 1,
+      "jmImagePixels": 40000000,
+      "jmInputBytes": 16384,
+      "jmOutputBytes": 262144,
+      "jmPhotoConcurrent": 1,
+      "jmRequestRetries": 1,
+      "jmRequestSeconds": 20,
+      "jmReusePages": 1,
+      "jmSearchSeconds": 20,
+      "jmTags": 20,
+      "keywordCharacters": 120,
+      "legacyCatalogueRecovery": 1,
+      "maxAttempts": 3,
+      "maxBytes": 21474836480,
+      "maxConcurrent": 2,
+      "maxFiles": 1000,
+      "maxOperations": 10000,
+      "maxPreviews": 256,
+      "minFreeMB": 512,
+      "monitorMS": 500,
+      "networkConcurrent": 24,
+      "networkConnectSeconds": 12,
+      "networkHeaderSeconds": 30,
+      "networkHostConcurrent": 8,
+      "networkTLSSeconds": 15,
+      "previewSeconds": 75,
+      "previewTTLSeconds": 300,
+      "queryConcurrent": 2,
+      "rpcSeconds": 90,
+      "searchItems": 100,
+      "searchPages": 1000,
+      "stagingEntries": 40100,
+      "uavExtractorRetries": 1,
+      "uavFragmentConcurrent": 1,
+      "uavFragmentRetries": 1,
+      "uavFragments": 20000,
+      "uavFullRetries": 1,
+      "uavLedgerBytes": 65536,
+      "uavManifestBytes": 524288,
+      "uavManifestDepth": 4,
+      "uavOutputBytes": 1048576,
+      "uavResources": 20002,
+      "uavResume": 1,
+      "uavRetries": 1,
+      "uavSearchSeconds": 30,
+      "uavSocketSeconds": 20,
+      "uavSourcePercent": 50
+    },
+    "settingsRevision": "initial",
+    "version": 1,
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF",
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "sources": [],
+    "maxBytes": 21474836480,
+    "maxFiles": 1000,
+    "jmcomicMaxPages": 10000
+  },
+  "anonymousSettingsDenied": [
+    {
+      "entry": "host",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "entry": "host",
+      "method": "PUT",
+      "status": 401
+    },
+    {
+      "entry": "public",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "entry": "public",
+      "method": "PUT",
+      "status": 401
+    }
+  ],
+  "staticFiles": [
+    {
+      "path": "/favicon.svg",
+      "sha256": "a0a5cb6c7afe182b3316d8c6fb1b10526d3c57a6ca3031144dae1f8dd50ecebc",
+      "edgeExact": true
+    },
+    {
+      "path": "/",
+      "sha256": "73ad0a3899edcb7735bc697545ad79e429d2e8b81eb9f38fd6e6f682f5c3258c",
+      "edgeExact": false
+    },
+    {
+      "path": "/assets/ItemAlbumPicker-DXTS6Vlz.css",
+      "sha256": "bcc29634d5ea9a2b61bed36a8637c9aa384256ea9b0116d862e5cc2e1fd1c321",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/MediaAlbums-BrXPFvn8.css",
+      "sha256": "20cedbe0239d188c89d8cdee92abbea4df6da1bab180bc5d4be2abd0f70ffa4e",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/AttentionCenter-EY--0SLW.js",
+      "sha256": "d8452ecbf8c38f156da18ef7d99fec6d6ec8e5de9d700b776df9c68fffaecf08",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/_commonjsHelpers-Cpj98o6Y.js",
+      "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/RecycleBin-D788EjRP.css",
+      "sha256": "eb3aeb7933f3e3a8b48550650fc313793497dae9d5ff482ed50fa77c44a25111",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/VideoSeriesBrowser-D16K-Tpf.js",
+      "sha256": "824e4b73b8f8a6787a26f2b3291eb183806bf284e1d1958e70c76106f6309350",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-Bz7kZdPb.js",
+      "sha256": "fae5d57040353120e97285bc41914e0ae5b71f00950d1b013c2ef00c50024ee7",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/RecycleSettings-Cmybb9hM.js",
+      "sha256": "1f643da32490abaa7b6c822e798dbffc4e44fed9682e641f97c811c17dad0d60",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/VideoEpisodeList-Dl5_0qm6.css",
+      "sha256": "14086c6c2871607631fc122eb7a3c029a0c1a21aa958403f6978d3d60b728291",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/LocalUploadCenter-C7mz2YID.js",
+      "sha256": "a088d939fd7437d00c4b52c840bc3aa5aaf0a23a8313171e790b6463560732eb",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/VideoEpisodeList-BmDpll4i.js",
+      "sha256": "9066f2ce02a20d3f2df7c38eb58f92de89a41543a5f19e7e4407f3e2881e45c1",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/collection-BEtmEhqU.css",
+      "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/ItemEpisodeEditor-CXm4TYbK.css",
+      "sha256": "734080de4880a11aa7301a4dd6dbead0e0c7f3e66dbce7362163b99a141c1595",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/DownloadCenter-DKUEJHjy.js",
+      "sha256": "06a7a7ee98c1a57447b7af411f778e97cb5273b6e4e56429d83914edb8f61b64",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/RecycleBin-D6viUTzQ.js",
+      "sha256": "67c8a8c2e02599995b68a03a4776d3ea4751cab00f277662f2cbb05ba77a5ae5",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/engines-r9_5URJw.js",
+      "sha256": "6dac2fbb0e67bea4bc280a8b72d899a352b6b1d04c95bea7fa637f03465d4eca",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/index-Ch3sysvL.js",
+      "sha256": "0a9d67f2a761b8c7d24897aa53de29f60fa1a4e9b16351f11233de8e4d761c1d",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/CollectionCenter-DcWhKT5l.css",
+      "sha256": "17c1764545e33788076c7dddea57bf3a1f892a40e763ed84cd8d180b779765b4",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/ItemEpisodeEditor-DaJi8Sby.js",
+      "sha256": "b47729ebf7f94aedea2aa1bb6c39d5f6766fcecf21a1341000bf756c28a62d38",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/ReaderDialog-CMBxoWoA.css",
+      "sha256": "7d49473d1aec12b833eb124a715a2ccabdbf9dff02661f9ff9ac05fbec9f5853",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/upload-hash.worker-BYMukc6o.js",
+      "sha256": "538f094540800ec5c6eef901c3c5fe3859794b9eb5eddcb52baa9f49c0ccdd54",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/src-DN8bIy64.js",
+      "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/AccountSecurity-DA0x_vhy.css",
+      "sha256": "2ada1dbe2e5c53acff5ca26feedb4580324a75d1e2bb30ceed3e3f96f615f9d9",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/CollectionCenter-BJrhfa3K.js",
+      "sha256": "0ae51c265c424070041669a1664fc1537c9105bcb0d43e7d455205e3d4661563",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/ReaderDialog-PLTJccuN.js",
+      "sha256": "d2aa1c57870637c9d5c25c078dbac7c5bbe270db8d048620528d19abfbce933e",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/FamilySharing-Du0yRaQB.js",
+      "sha256": "949f2cc7e809826f93938f8b9e600c724ec92df079a7a359f4f867018c6c713a",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/FamilySharing-CYRTka79.css",
+      "sha256": "023a6d844dab7f3cc3ea70860e6cbbe52715f7af3f80078c380d23168caa7be1",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/AutoImportCenter-BsR4RKqF.js",
+      "sha256": "24739751ad8b7d6b49e198e5573253f739a65b59f16f16f209356beb53ee3de7",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/CapabilitySettings-Di3eF6te.css",
+      "sha256": "5a767620e2ed999ee6a5bc05e61a7c6182e1813309522e62532f0fa478ad42ed",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/VideoSeriesBrowser-CPAXqhNI.css",
+      "sha256": "800dddd2b4d9103f34d5bb4c1c4323357dc4273e1852466b7708dfdee3f7da73",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/RecycleSettings-DbAZZSz7.css",
+      "sha256": "e212e00635ede103a2faa07651eebc679997fe9211d4b91c7b9e5dc5eaed5517",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/LocalUploadCenter-CUY-kE-S.css",
+      "sha256": "593147ce66fdd3f926d935e5dfda3066fe8d73bb0a7d997afc6f822d785421c3",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-CfgHD4ik.js",
+      "sha256": "92c2281bc51c65f8541b1fcf19848caeb2e06679bad43555af25b41076847bec",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/CapabilitySettings-BMy3X155.js",
+      "sha256": "5bf6e934a5e22889dc7b3852afa282b31c7d13f5069ceec2748947130e897a6d",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/mpegts-Ch31hpGy.js",
+      "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/AccountSecurity-DuxJ0uiO.js",
+      "sha256": "92bb9b126778a9b6bee85f7609aa89cc71ec1fb798a2c367022757cfe621ea1e",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/index-DYSvp4Ms.css",
+      "sha256": "4b6b87376c5b8a1890e397dbd401d13c3a2aba024a0d32b66ae0798f60c09aa3",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/download-limits-BIMvjKpI.js",
+      "sha256": "52c9329425ca5ee9ce7b93d5b8f816f46284cf2fb88a0a79cb82285c4f5cd9c9",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/MediaAlbums-DdpqgNYI.js",
+      "sha256": "a0f03ffaaa8fd155c72aa4b06acbdfc19b911422ffb5340d1aad8693beece1b2",
+      "edgeExact": true
+    },
+    {
+      "path": "/assets/ItemAlbumPicker-BwHW80f7.js",
+      "sha256": "3b2ca79ed568585ffbf3d983a3ac618a33528bee13a3353e15ad22c90bcbd40c",
+      "edgeExact": true
+    }
+  ],
+  "otherDomains": [
+    {
+      "domain": "moviepilot.adun01.ccwu.cc",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "domain": "n8n.adun01.ccwu.cc",
+      "path": "/healthz/readiness",
+      "status": 200
+    }
+  ],
+  "limits": [
+    "未使用个人账号执行真实站点搜索或媒体下载",
+    "前端设置的实际保存操作保留给用户，未修改现有下载策略"
+  ]
+}

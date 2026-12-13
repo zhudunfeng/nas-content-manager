@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "result": {
+    "integrity": "ok",
+    "schema": 12,
+    "users": 1
+  },
+  "copiedStoppedWalInsteadOfLiveDatabase": true
+}

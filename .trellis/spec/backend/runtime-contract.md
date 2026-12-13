@@ -166,6 +166,39 @@ Good: a Compose-normalized writable upload bind with omitted `read_only` passes 
 
 Wrong: require `read_only` to be present in Compose's rendered mount JSON, or delete the previous image tags before preserving them. Correct: interpret only an omitted `read_only` as Compose's writable default, reject explicit read-only mounts, export old owned images to the data disk before an authorized cleanup, and document `docker load` as the first rollback step.
 
+## Scenario: Updating owned OCI application images
+
+### 1. Scope / Trigger
+
+Applies to updates of the existing OCI NAS stack, including a coupled app/worker release beside helper-managed products, Caddy and the independent n8n project.
+
+### 2. Signatures
+
+Build frozen source in a separate staging directory with an immutable release tag and `org.opencontainers.image.revision`. Stop only changed owned services, then apply `docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 120 nas-collection-worker nas`. Use existing worker Bearer authentication over protected stdin to read `/v1/settings` and `/v1/capabilities`.
+
+### 3. Contracts
+
+Finish builds before downtime. Keep old images, effective configuration, source membership and a private state backup. A stopped WAL database and all present sidecars may be copied together while all owners remain stopped; open only that isolated writable copy and export with SQLite backup semantics. Never use this procedure to copy a live main file or ignore its WAL. Preserve mounts, environment mappings, helper identity and unrelated containers. Mark publication before the first source write; track original and newly introduced files for complete source rollback. Attempt configuration recovery even if a rollback stop fails. Same-schema image rollback preserves post-release writes; historical database restoration is a separate decision.
+
+### 4. Validation & Error Matrix
+
+- Read-only SQLite mount fails after shutdown: retain stopped snapshot and recover service; verify backup using an isolated copy, without weakening the production data mount.
+- Partial source publication fails: restore original source/configuration and remove only owned new files; do not leave a mixed build tree.
+- Worker is running without a HEALTHCHECK: require authenticated read-only probes before reporting ready.
+- A rollback step fails: record each result; never report service or state restoration without verification.
+
+### 5. Good / Base / Bad Cases
+
+Good: rebuild changed app/worker, compare actual image IDs/revisions and preserve the other container IDs. Base: unchanged helper source and locks allow retaining its original image. Bad: recreate the entire stack, infer worker readiness from running, or call a retained database backup automatic state recovery.
+
+### 6. Tests Required
+
+Verify source hashes, actual ARM64 image identity, normal shutdown, snapshot integrity/FKs, preserved account/data counts, authenticated worker settings/capabilities, anonymous app API denial, HTTPS health and frontend hashes. Compare mounts/ports and environment as mappings, plus unchanged proxy files and unrelated container identities. Keep production acceptance distinct from historical local integration results.
+
+### 7. Wrong vs Correct
+
+Wrong: assume a stopped WAL database always opens on a read-only directory, or set the rollback flag after copying all source. Correct: operate on a complete stopped snapshot in isolation and arm source recovery before the first mutation. Evidence: `.trellis/tasks/12-13-oci-latest-deploy-1213/{summary.md,backup-fix-probe.json,rollout-result.json,verification.json}`.
+
 ## Scenario: OCI public ingress for a Compose deployment
 
 ### 1. Scope / Trigger

@@ -1,0 +1,14 @@
+{
+  "timeUTC": "2026-12-13T06:44:22.968891+00:00",
+  "results": [
+    {
+      "image": "nas-content-manager:oracle-20261213-a546716",
+      "exitCode": 0
+    },
+    {
+      "image": "nas-collection-worker:oracle-20261213-a546716",
+      "exitCode": 0
+    }
+  ],
+  "complete": true
+}

@@ -1,0 +1,39 @@
+{
+  "database": {
+    "schema": 12,
+    "check": "ok",
+    "counts": {
+      "users": 1,
+      "libraries": 4,
+      "items": 16,
+      "collection_sources": 3,
+      "collection_tasks": 15
+    },
+    "jobs": [
+      [
+        "completed",
+        118
+      ]
+    ],
+    "collectionTasks": [
+      [
+        "completed",
+        14
+      ],
+      [
+        "failed",
+        1
+      ]
+    ]
+  },
+  "sizes": {
+    "data": "5.6M",
+    "collection/data/private-state": "1.3M",
+    "collection/secrets": "8.0K",
+    "engines/connections": "16K"
+  },
+  "workerStates": {
+    "published": 14,
+    "failed": 1
+  }
+}

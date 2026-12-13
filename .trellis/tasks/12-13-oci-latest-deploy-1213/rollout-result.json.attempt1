@@ -1,0 +1,13 @@
+{
+  "startedUTC": "2026-12-13T06:46:20.189907+00:00",
+  "commit": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af",
+  "targets": [
+    "nas-collection-worker",
+    "nas"
+  ],
+  "backupComplete": false,
+  "passed": false,
+  "rollbackServicesRestored": true,
+  "errorType": "RuntimeError",
+  "rollbackErrors": []
+}

@@ -1,0 +1,24 @@
+{
+  "startedUTC": "2026-12-13T06:49:26.889413+00:00",
+  "commit": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af",
+  "targets": [
+    "nas-collection-worker",
+    "nas"
+  ],
+  "backupComplete": true,
+  "passed": false,
+  "databaseBefore": {
+    "schema": 12,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 4,
+      "items": 16,
+      "collection_sources": 3,
+      "collection_tasks": 15
+    }
+  },
+  "stateBackupBytes": 1078233,
+  "databaseBackupSha256": "cb4862403f54e7bea6fdc7e008ee724fb281068cc2bbe2e447b3dd930cc53aa6"
+}

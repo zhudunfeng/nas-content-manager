@@ -377,3 +377,34 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 13: OCI部署 auto 最新下载设置与地址配置
+
+**Date**: 2026-12-13
+**Task**: OCI部署 auto 最新下载设置与地址配置
+**Branch**: `auto`
+
+### Summary
+
+auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器身份不变；42份资源与数据库完整性通过，66项设置接口认证探测通过。首次SQLite只读备份失败已保留证据并修正独立副本备份，私密材料仅留服务器。来源 .trellis/tasks/12-13-oci-latest-deploy-1213/summary.md；未提交未归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
