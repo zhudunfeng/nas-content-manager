@@ -1,0 +1,4 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "HLS中继、续传与完整性边界"}
+{"file": ".trellis/spec/backend/download-settings-contract.md", "reason": "保留动态运行设置"}

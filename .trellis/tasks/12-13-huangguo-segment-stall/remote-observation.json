@@ -1,0 +1,70 @@
+{
+  "operations": [
+    {
+      "id": "28be12e0-591c-4dcd-97c7-47b6c92bd58b",
+      "state": "running",
+      "createdAt": "2026-12-13T07:06:45.724445062Z",
+      "updatedAt": "2026-12-13T07:25:48.403474868Z",
+      "uavProgress": {
+        "stage": "downloading",
+        "attempt": 1,
+        "downloadedBytes": 53094976,
+        "totalBytes": 0,
+        "completedFragments": 13,
+        "totalFragments": 73,
+        "updatedAt": "2026-12-13T07:25:48.403472308Z"
+      },
+      "site": "huangguo",
+      "staging": {
+        "files": 3,
+        "bytes": 56381838,
+        "fragmentFiles": 1
+      }
+    },
+    {
+      "id": "52989ada-46ab-4d77-8061-7f740ff5f361",
+      "state": "published",
+      "createdAt": "2026-12-12T06:39:58.670626783Z",
+      "updatedAt": "2026-12-13T06:49:30.545312359Z",
+      "uavProgress": {
+        "stage": "ready",
+        "attempt": 1,
+        "downloadedBytes": 170136176,
+        "totalBytes": 0,
+        "completedFragments": 82,
+        "totalFragments": 82,
+        "updatedAt": "2026-12-12T08:12:50.960595065Z"
+      },
+      "site": "huangguo",
+      "staging": {
+        "files": 0,
+        "bytes": 0,
+        "fragmentFiles": 0
+      }
+    }
+  ],
+  "settings": {
+    "uavFragmentConcurrent": 1,
+    "uavSocketSeconds": 40,
+    "uavRetries": 2,
+    "uavFragmentRetries": 2,
+    "networkConcurrent": 24,
+    "networkHostConcurrent": 8,
+    "acquireSeconds": 2700
+  },
+  "downloaders": [
+    {
+      "pid": 58,
+      "options": {
+        "--socket-timeout": "40",
+        "--retries": "2",
+        "--fragment-retries": "2",
+        "--concurrent-fragments": "1"
+      }
+    },
+    {
+      "pid": 78,
+      "options": {}
+    }
+  ]
+}

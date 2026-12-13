@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "oldImage": "nas-collection-worker:oracle-20261213-a546716",
+  "oldImageId": "sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f",
+  "backupFiles": {
+    "state.before.private.tar.gz": {
+      "bytes": 630243,
+      "sha256": "00cd5eba96ce33ef5dcd594874b47caefff9db4c26ccd38c0f3d7029c6b1d1a6"
+    },
+    "library.before.db": {
+      "bytes": 1216512,
+      "sha256": "f82e7331508e7a2f74702045c2f846e41ae10b66d1012c9b654a57667be08d6c"
+    },
+    "source.before.tar.gz": {
+      "bytes": 77178,
+      "sha256": "f6572a265345e1ba7ac75738bb77202b1819659fb03f795e6342a9a6a0c4a61a"
+    },
+    "compose.host.yaml.before": {
+      "bytes": 2106,
+      "sha256": "6995799a2e102c37760e19db2baae8e66a9d49dbbc0df034cdfdef059a537a55"
+    },
+    "baseline.private.json": {
+      "bytes": 150900,
+      "sha256": "85b784fa481ef9361e9ebd30443b91460f4549e3eb52071a06dd03c42713bdf7"
+    }
+  },
+  "privateServerOnly": true,
+  "restorationScope": "镜像、Compose及本轮源码；历史数据库恢复另行决策，备份不含全部媒体和其他产品卷"
+}

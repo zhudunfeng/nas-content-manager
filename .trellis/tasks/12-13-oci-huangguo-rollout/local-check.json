@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "python38ScriptsParsed": 13,
+  "frozenProductPatchUnchanged": true,
+  "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+  "actualRemoteAcceptancePassed": true,
+  "probePassed": true,
+  "rangeChecks": 18,
+  "unchangedContainers": 13,
+  "temporaryTestsRemoved": true,
+  "diffCheckPassed": true
+}

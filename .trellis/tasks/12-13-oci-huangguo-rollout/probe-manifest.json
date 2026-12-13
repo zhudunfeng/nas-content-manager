@@ -1,0 +1,86 @@
+{
+  "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+  "archiveSha256": "21ed77f914e69fe496f47d7314af60107e86c42ace813a48f6b9ac4b108bf691",
+  "archiveBytes": 7266906,
+  "files": {
+    "probe.test": {
+      "sha256": "0600df2f64c2c4df762c9bc4b9fee5bca04c1f71af13df91e354986fa0909e9e",
+      "bytes": 12274459
+    },
+    "media/seg-00.ts": {
+      "sha256": "6c75bf1f35fd1468cb39efcecdb25df2fc474813658941235931fa3f440e4eda",
+      "bytes": 47188
+    },
+    "media/seg-01.ts": {
+      "sha256": "2c8b00539e1718e31de3a597b9c83cd6839087dbb786f7f06f6521a0f9f74fa4",
+      "bytes": 47000
+    },
+    "media/seg-02.ts": {
+      "sha256": "fc4f67e26ad9562e30362be3316b84f53212fd89462221fa50a26493bee184ba",
+      "bytes": 49820
+    },
+    "media/seg-03.ts": {
+      "sha256": "0a0b643136704186696bcd177195d03c87f26e675a5aa1a6ff2a2538e133ac7e",
+      "bytes": 54708
+    },
+    "media/seg-04.ts": {
+      "sha256": "a3fbe2cf7f5433f3e04971d99d5f0b5cafc7b4116d81342ad09bd199d312e995",
+      "bytes": 49632
+    },
+    "media/seg-05.ts": {
+      "sha256": "bd9b050072f042a55b3e98f3e03d364ced73e2d15ec7bb226bb194124360f6e9",
+      "bytes": 47000
+    },
+    "media/seg-06.ts": {
+      "sha256": "9b0366713b6f64dca11ec4b2fdb0c4b2dd12348d9c691dc79978d75f74266aca",
+      "bytes": 51136
+    },
+    "media/seg-07.ts": {
+      "sha256": "8c0a88f5f9f00caaf5312b97e0ff8bd3c7e3df021daf2bf83950378c9eb61f84",
+      "bytes": 55836
+    },
+    "media/seg-08.ts": {
+      "sha256": "68bb82287581e0bcd633df0a1c8063efbf5482b2b9e4d02830bebeb2dbc4481b",
+      "bytes": 47564
+    },
+    "media/seg-09.ts": {
+      "sha256": "883fe623002981e3479857eee2aa30ff1e171e76a5c04ae2de024a535f0487b5",
+      "bytes": 46436
+    },
+    "media/seg-10.ts": {
+      "sha256": "962adf51f0b0f85186fc75a436539eabe1404845ad5d35254557138d9c860880",
+      "bytes": 49256
+    },
+    "media/seg-11.ts": {
+      "sha256": "1c2f0ecb1cdb67c7424b83fbda673ee2b1ff9fac59fadec2baf267c1189790d0",
+      "bytes": 50948
+    }
+  },
+  "verifierSha256": "c0a7b3709c7f8e554c1c9e830dd762c2c2f7fe7dd4380605710a269de8f31783",
+  "goTestSourceSha256": "5aa18be7714f89dc124ee5380f48661f008341d3eaeeafb5aed2927f648d3889",
+  "sourceFileCount": 445,
+  "architecture": "linux-arm64",
+  "expectedBytes": 596524,
+  "expectedSha256": "70a423759b7112815d321faa63a43623f9c101e013478f196b54dd9b62270767",
+  "temporaryTestRemoved": true,
+  "compile": {
+    "argv": [
+      "<absolute-path>",
+      "-C",
+      "<repo>\\.runtime\\deploy\\oci-huangguo-20261213\\probe-build\\source",
+      "test",
+      "-c",
+      "-mod=readonly",
+      "-overlay",
+      "<repo>\\.runtime\\deploy\\oci-huangguo-20261213\\probe-build\\overlay.json",
+      "-o",
+      "<repo>\\.runtime\\deploy\\oci-huangguo-20261213\\probe.test",
+      ".<absolute-path>"
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "log": "logs/compile-arm64.log",
+    "durationSeconds": 8.815
+  },
+  "scope": "冻结源码的交叉编译测试程序，尚未在OCI执行，不等同于服务二进制原位测试"
+}

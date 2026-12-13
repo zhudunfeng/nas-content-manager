@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 13
+- **Total Sessions**: 15
 - **Last Active**: 2026-12-13
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~410 | Active |
+| `journal-1.md` | ~473 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,8 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 15 | 2026-12-13 | OCI上线Huangguo分片恢复修复 | - | `auto` |
+| 14 | 2026-12-13 | 修复 Huangguo 并发分片尾部恢复 | - | `auto` |
 | 13 | 2026-12-13 | OCI部署 auto 最新下载设置与地址配置 | - | `auto` |
 | 12 | 2026-12-13 | 下载限制前端即时配置与安全恢复 | - | `auto` |
 | 11 | 2026-12-13 | JMComic动态地址与自动更新回显 | - | `auto` |

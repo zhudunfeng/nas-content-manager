@@ -408,3 +408,67 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 14: 修复 Huangguo 并发分片尾部恢复
+
+**Date**: 2026-12-13
+**Task**: 修复 Huangguo 并发分片尾部恢复
+**Branch**: `auto`
+
+### Summary
+
+修复分片内部开放式Range重试被中继拒绝；真实四并发十二片末尾断流恢复、18项边界及137项UAV集成通过。Windows/ARM64构建及独立审查通过；未部署OCI。任务证据：.trellis/tasks/12-13-huangguo-segment-stall/summary.md
+
+### Main Changes
+
+`uav_relay.go` 新增受预算和末尾校验约束的开放范围恢复，保留200整片重写和闭区间严格206的区别；新增可复用真实下载器/中继验证，并回写UAV规范与验证说明。详见本任务summary.md和verification.json。
+
+### Git Commits
+
+(No commits - implementation remains in the working tree)
+
+### Testing
+
+- [OK] 四并发十二片末尾断流恢复，596524字节及摘要一致，完整封装/解码通过；18项范围边界、137项UAV core通过。
+- [OK] Go vet/全部包编译、Windows和Linux ARM64 worker构建、独立审查、临时Go覆盖源清理与连接信息隐私检查通过。
+
+### Status
+
+[OK] **Local implementation completed; task retained for review**
+
+### Next Steps
+
+- OCI容器尚未更新；后续部署须保留生产状态和回退镜像，任务记录未提交、未归档。
+
+
+## Session 15: OCI上线Huangguo分片恢复修复
+
+**Date**: 2026-12-13
+**Task**: OCI上线Huangguo分片恢复修复
+**Branch**: `auto`
+
+### Summary
+
+16:23仅更新采集worker；445文件冻结含未提交补丁，ARM64镜像及实际二进制核验；OCI内四并发十二片/完整解码/18边界通过。13个其他容器、66设置、17操作及197594478字节失败分片保持；公网健康和数据库通过。证据：.trellis/tasks/12-13-oci-huangguo-rollout/summary.md。未提交或归档。
+
+### Main Changes
+
+仅更新OCI采集worker，主应用持续运行；当前未提交补丁通过445文件摘要及镜像标签标识。备份、回退材料和验收见 `.trellis/tasks/12-13-oci-huangguo-rollout/summary.md`。私密材料只留服务器。
+
+### Git Commits
+
+(No commits - deployed working-tree patch; records remain uncommitted)
+
+### Testing
+
+- [OK] OCI ARM64候选运行时四并发十二片恢复、完整解码及18项边界通过，实际worker镜像/二进制核对一致。
+- [OK] 14容器运行，13个其他容器身份保持；66设置、17操作、原失败分片、schema12与原业务数量保持，NAS/MoviePilot/n8n公开检查通过。
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 上线完成；原失败任务未自动重试，用户可自行点击重试。旧镜像及服务器私密备份保留，未提交、未归档。

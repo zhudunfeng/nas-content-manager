@@ -32,9 +32,12 @@ const uavJableMediaAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (
 // uavManifestURI 仅识别受上游m3u8解析验证过的双引号URI属性。
 var uavManifestURI = regexp.MustCompile(`URI="([^"\r\n]*)"`)
 
-// uavRequestRange 和 uavResponseRange 仅支持明确的单字节区间，不允许后缀或多区间语义。
+// uavRequestRange 和 uavResponseRange 校验明确的单字节区间，不允许后缀或多区间语义。
 var uavRequestRange = regexp.MustCompile(`^bytes=([0-9]+)-([0-9]+)$`)
 var uavResponseRange = regexp.MustCompile(`^bytes ([0-9]+)-([0-9]+)/([0-9]+)$`)
+
+// uavResumeRange 只允许从明确偏移读到资源末尾，兼容下载器同次分片断流重试。
+var uavResumeRange = regexp.MustCompile(`^bytes=([0-9]+)-$`)
 
 // parseUAVRange 在访问上游前限制唯一明确的起止位置及长度预算。
 func parseUAVRange(value string, maxBytes int64) (int64, int64, error) {
@@ -60,6 +63,34 @@ func validUAVRangeResponse(response *http.Response, start int64, end int64) bool
 	actualEnd, endErr := strconv.ParseInt(parts[2], 10, 64)
 	total, totalErr := strconv.ParseInt(parts[3], 10, 64)
 	return startErr == nil && endErr == nil && totalErr == nil && actualStart == start && actualEnd == end && total > end
+}
+
+// parseUAVResumeRange 在发起请求前限制开放范围起点，不允许负数、后缀或预算外续传。
+func parseUAVResumeRange(value string, maxBytes int64) (int64, error) {
+	parts := uavResumeRange.FindStringSubmatch(value)
+	if len(parts) != 2 {
+		return 0, errors.New("视频分片续传范围无效")
+	}
+	start, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil || maxBytes < 1 || start >= maxBytes {
+		return 0, errors.New("视频分片续传范围超限")
+	}
+	return start, nil
+}
+
+// uavResumeResponseEnd 只承认起点匹配、覆盖到真实末尾且总长未超预算的206续传。
+func uavResumeResponseEnd(response *http.Response, start int64, maxBytes int64) (int64, bool) {
+	parts := uavResponseRange.FindStringSubmatch(response.Header.Get("Content-Range"))
+	if response.StatusCode != http.StatusPartialContent || len(parts) != 4 {
+		return 0, false
+	}
+	actualStart, startErr := strconv.ParseInt(parts[1], 10, 64)
+	end, endErr := strconv.ParseInt(parts[2], 10, 64)
+	total, totalErr := strconv.ParseInt(parts[3], 10, 64)
+	if startErr != nil || endErr != nil || totalErr != nil || actualStart != start || end < start || total <= end || end != total-1 || total > maxBytes {
+		return 0, false
+	}
+	return end, response.ContentLength < 0 || response.ContentLength == end-start+1
 }
 
 // validUAVCDN 独立限制短期访问元数据，不允许注入额外头或跨源扩展。
@@ -228,9 +259,16 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	requestRange := r.Header.Get("Range")
 	var rangeStart, rangeEnd int64
+	resumeRange := false
 	if requestRange != "" {
 		var rangeErr error
 		rangeStart, rangeEnd, rangeErr = parseUAVRange(requestRange, resource.MaxBytes)
+		if rangeErr != nil && !resource.Key {
+			// 原生下载器即使首次使用--no-continue，单片内部重试仍会发送bytes=n-。
+			// 密钥必须完整获取，开放范围只用于普通媒体资源。
+			rangeStart, rangeErr = parseUAVResumeRange(requestRange, resource.MaxBytes)
+			resumeRange = rangeErr == nil
+		}
 		if rangeErr != nil {
 			http.Error(w, "range rejected", http.StatusBadRequest)
 			return
@@ -287,7 +325,18 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "media unavailable", http.StatusBadGateway)
 			return
 		}
-		if requestRange != "" && !validUAVRangeResponse(response, rangeStart, rangeEnd) || requestRange == "" && response.StatusCode != http.StatusOK {
+		validRange := requestRange == "" && response.StatusCode == http.StatusOK
+		if resumeRange {
+			if response.StatusCode == http.StatusPartialContent {
+				rangeEnd, validRange = uavResumeResponseEnd(response, rangeStart, resource.MaxBytes)
+			} else {
+				// 200明确表示服务器完整重发，下载器会清空本片部分文件后重写，不能伪装为206。
+				validRange = response.StatusCode == http.StatusOK && response.Header.Get("Content-Range") == ""
+			}
+		} else if requestRange != "" {
+			validRange = validUAVRangeResponse(response, rangeStart, rangeEnd)
+		}
+		if !validRange {
 			http.Error(w, "media range rejected", http.StatusBadGateway)
 			return
 		}
@@ -313,13 +362,14 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set(header, value)
 			}
 		}
-		if requestRange != "" {
+		partialResponse := requestRange != "" && response.StatusCode == http.StatusPartialContent
+		if partialResponse {
 			w.Header().Set("Content-Length", strconv.FormatInt(rangeEnd-rangeStart+1, 10))
 		}
 		w.WriteHeader(response.StatusCode)
 		if r.Method != "HEAD" {
 			limit := resource.MaxBytes
-			if requestRange != "" {
+			if partialResponse {
 				limit = rangeEnd - rangeStart + 1
 				// 保留最后一字节至上游完整结束，防止下载器先满足Content-Length而忽略随后中止。
 				if _, copyErr := io.CopyN(w, response.Body, limit-1); copyErr != nil {

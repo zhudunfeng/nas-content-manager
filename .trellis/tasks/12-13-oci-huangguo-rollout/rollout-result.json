@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "startedUTC": "2026-12-13T08:23:34.187276+00:00",
+  "target": "nas-collection-worker",
+  "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+  "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+  "changedSourceFiles": [
+    "docs/verification.md",
+    "internal/collectionworker/uav_relay.go",
+    "scripts/verify_uav_fragments.py"
+  ],
+  "backupComplete": true,
+  "mainApplicationRestarted": false,
+  "stagingBefore": {
+    "files": 3,
+    "bytes": 197594478,
+    "sha256": "1e7eefa2c16912916cb1aae1078e05b02ea1d2ce2c19233d9580630df1279d91"
+  },
+  "databaseBefore": {
+    "schema": 12,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 4,
+      "items": 18,
+      "collection_sources": 3,
+      "collection_tasks": 17
+    }
+  },
+  "databaseSnapshotSha256": "f82e7331508e7a2f74702045c2f846e41ae10b66d1012c9b654a57667be08d6c",
+  "stateBackupBytes": 630243,
+  "finishedUTC": "2026-12-13T08:23:37.365468+00:00",
+  "workerReady": true,
+  "settingsPreserved": true,
+  "stagingPreserved": true,
+  "otherContainerIdentitiesPreserved": true,
+  "rollbackScope": "恢复镜像、Compose及本轮源码；不自动覆盖数据库和新业务写入"
+}

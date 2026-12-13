@@ -1,0 +1,12 @@
+{
+  "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+  "complete": true,
+  "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+  "commit": "09dfb95aae48bae33241cba67ffa8be6572fd928",
+  "workingTreePatch": true,
+  "exitCode": 0,
+  "imageId": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+  "architecture": "arm64",
+  "workerBinarySha256": "f372e8fd7a72365c649d4b2b5126da7f360109d8977e2dea6952e0e398b373f8",
+  "timeUTC": "2026-12-13T08:13:02.851017+00:00"
+}

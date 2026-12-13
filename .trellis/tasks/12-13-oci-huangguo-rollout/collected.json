@@ -1,0 +1,516 @@
+{
+  "build-result.json": {
+    "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+    "complete": true,
+    "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+    "commit": "09dfb95aae48bae33241cba67ffa8be6572fd928",
+    "workingTreePatch": true,
+    "exitCode": 0,
+    "imageId": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+    "architecture": "arm64",
+    "workerBinarySha256": "f372e8fd7a72365c649d4b2b5126da7f360109d8977e2dea6952e0e398b373f8",
+    "timeUTC": "2026-12-13T08:13:02.851017+00:00"
+  },
+  "backup-result.json": {
+    "passed": false,
+    "startedUTC": "2026-12-13T08:23:34.187276+00:00",
+    "target": "nas-collection-worker",
+    "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+    "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+    "changedSourceFiles": [
+      "docs/verification.md",
+      "internal/collectionworker/uav_relay.go",
+      "scripts/verify_uav_fragments.py"
+    ],
+    "backupComplete": true,
+    "mainApplicationRestarted": false,
+    "stagingBefore": {
+      "files": 3,
+      "bytes": 197594478,
+      "sha256": "1e7eefa2c16912916cb1aae1078e05b02ea1d2ce2c19233d9580630df1279d91"
+    },
+    "databaseBefore": {
+      "schema": 12,
+      "integrity": "ok",
+      "foreignKeyViolations": 0,
+      "counts": {
+        "users": 1,
+        "libraries": 4,
+        "items": 18,
+        "collection_sources": 3,
+        "collection_tasks": 17
+      }
+    },
+    "databaseSnapshotSha256": "f82e7331508e7a2f74702045c2f846e41ae10b66d1012c9b654a57667be08d6c",
+    "stateBackupBytes": 630243
+  },
+  "rollout-result.json": {
+    "passed": true,
+    "startedUTC": "2026-12-13T08:23:34.187276+00:00",
+    "target": "nas-collection-worker",
+    "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+    "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+    "changedSourceFiles": [
+      "docs/verification.md",
+      "internal/collectionworker/uav_relay.go",
+      "scripts/verify_uav_fragments.py"
+    ],
+    "backupComplete": true,
+    "mainApplicationRestarted": false,
+    "stagingBefore": {
+      "files": 3,
+      "bytes": 197594478,
+      "sha256": "1e7eefa2c16912916cb1aae1078e05b02ea1d2ce2c19233d9580630df1279d91"
+    },
+    "databaseBefore": {
+      "schema": 12,
+      "integrity": "ok",
+      "foreignKeyViolations": 0,
+      "counts": {
+        "users": 1,
+        "libraries": 4,
+        "items": 18,
+        "collection_sources": 3,
+        "collection_tasks": 17
+      }
+    },
+    "databaseSnapshotSha256": "f82e7331508e7a2f74702045c2f846e41ae10b66d1012c9b654a57667be08d6c",
+    "stateBackupBytes": 630243,
+    "finishedUTC": "2026-12-13T08:23:37.365468+00:00",
+    "workerReady": true,
+    "settingsPreserved": true,
+    "stagingPreserved": true,
+    "otherContainerIdentitiesPreserved": true,
+    "rollbackScope": "恢复镜像、Compose及本轮源码；不自动覆盖数据库和新业务写入"
+  },
+  "probe-result.json": {
+    "passed": true,
+    "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+    "network": "none",
+    "productionVolumesMounted": false,
+    "testProgramIsServiceBinary": false,
+    "scope": "真实OCI ARM64和候选镜像运行时；冻结生产源码交叉编译探针；仅离线回环TLS，不代表真实站点下载",
+    "exitCode": 0,
+    "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+    "imageId": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+    "probeBinarySha256": "0600df2f64c2c4df762c9bc4b9fee5bca04c1f71af13df91e354986fa0909e9e",
+    "cases": {
+      "resume": {
+        "calls": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "canceled": false,
+        "completeExactBytes": true,
+        "downloadSucceeded": true,
+        "downloaderKind": "installed-fixed-library-launcher",
+        "downloaderVersion": "2026.10.26",
+        "downstreamOpenRanges": 2,
+        "durationMillis": 841,
+        "expectedBytes": 596524,
+        "fullDecode": true,
+        "interrupted": 2,
+        "mode": "resume",
+        "openRanges": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "outputBytes": 596524,
+        "outputSha256": "70a423759b7112815d321faa63a43623f9c101e013478f196b54dd9b62270767",
+        "peakConcurrent": 4,
+        "realPinnedYtdlp": true,
+        "realProductionRelay": true
+      },
+      "ignore": {
+        "calls": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "canceled": false,
+        "completeExactBytes": true,
+        "downloadSucceeded": true,
+        "downloaderKind": "installed-fixed-library-launcher",
+        "downloaderVersion": "2026.10.26",
+        "downstreamOpenRanges": 2,
+        "durationMillis": 847,
+        "expectedBytes": 596524,
+        "fullDecode": true,
+        "interrupted": 2,
+        "mode": "ignore",
+        "openRanges": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "outputBytes": 596524,
+        "outputSha256": "70a423759b7112815d321faa63a43623f9c101e013478f196b54dd9b62270767",
+        "peakConcurrent": 4,
+        "realPinnedYtdlp": true,
+        "realProductionRelay": true
+      },
+      "permanent": {
+        "calls": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "canceled": false,
+        "completeExactBytes": false,
+        "downloadSucceeded": false,
+        "downloaderKind": "installed-fixed-library-launcher",
+        "downloaderVersion": "2026.10.26",
+        "downstreamOpenRanges": 0,
+        "durationMillis": 765,
+        "expectedBytes": 596524,
+        "fullDecode": false,
+        "interrupted": 0,
+        "mode": "permanent",
+        "openRanges": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "outputBytes": 0,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "peakConcurrent": 4,
+        "realPinnedYtdlp": true,
+        "realProductionRelay": true
+      },
+      "cancel": {
+        "calls": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "canceled": true,
+        "completeExactBytes": false,
+        "downloadSucceeded": false,
+        "downloaderKind": "installed-fixed-library-launcher",
+        "downloaderVersion": "2026.10.26",
+        "downstreamOpenRanges": 0,
+        "durationMillis": 668,
+        "expectedBytes": 596524,
+        "fullDecode": false,
+        "interrupted": 0,
+        "mode": "cancel",
+        "openRanges": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "outputBytes": 0,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "peakConcurrent": 4,
+        "realPinnedYtdlp": true,
+        "realProductionRelay": true
+      },
+      "boundaries": {
+        "checks": 18,
+        "expectedChecks": 18
+      }
+    },
+    "ownedContainerRemoved": true,
+    "timeUTC": "2026-12-13T08:21:45.775235+00:00"
+  },
+  "verification.json": {
+    "passed": true,
+    "timeUTC": "2026-12-13T08:23:58.507329+00:00",
+    "sourceDigest": "d62cac3057d68587be67b57fa6c446f68096e3a94963ee9654591e8c85811d2e",
+    "sourceFiles": 445,
+    "updated": [
+      {
+        "name": "/nas-nas-collection-worker-1",
+        "image": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+        "imageId": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+        "architecture": "arm64",
+        "workerBinarySha256": "f372e8fd7a72365c649d4b2b5126da7f360109d8977e2dea6952e0e398b373f8"
+      }
+    ],
+    "containerCount": 14,
+    "unchangedContainerNames": [
+      "/nas-nas-1",
+      "/n8n-n8n-1",
+      "/nas-nas-https-1",
+      "/n8n-task-runners-1",
+      "/n8n-postgres-1",
+      "/nas-nas-admin-ingress-1",
+      "/nas-engine-5431ef82c23e-radarr",
+      "/nas-engine-5431ef82c23e-sonarr",
+      "/nas-engine-5431ef82c23e-autobangumi",
+      "/nas-engine-5431ef82c23e-moviepilot",
+      "/nas-engine-5431ef82c23e-jackett",
+      "/nas-engine-5431ef82c23e-qbittorrent",
+      "/nas-nas-engine-helper-1"
+    ],
+    "mountsEnvironmentPortsAndProxyPreserved": true,
+    "mainApplicationRestarted": false,
+    "settingsPreserved": {
+      "fields": 66,
+      "revision": "SCCV4DOQEBIL62RJ7R7SK3EFD5",
+      "applying": 0
+    },
+    "capabilities": {
+      "downloadLimits": {
+        "acquireSeconds": 2700,
+        "batchItems": 10,
+        "directoryEntries": 20001,
+        "hgEpisodes": 5000,
+        "hgListings": 10,
+        "hgPageSize": 100,
+        "hgPlaybackBytes": 262144,
+        "hgRequestSeconds": 12,
+        "hgResponseBytes": 4194304,
+        "hgRetryAfterSeconds": 10,
+        "hgSearchSeconds": 22,
+        "hgSeries": 100,
+        "hgSeriesEpisodes": 1000,
+        "hgTransientRetries": 2,
+        "jmCatalogueChapters": 10000,
+        "jmCataloguePages": 10000,
+        "jmCheckpointBytes": 4194304,
+        "jmDefaultPages": 2500,
+        "jmEmptyChapterAttempts": 4,
+        "jmImageConcurrent": 1,
+        "jmImagePixels": 40000000,
+        "jmInputBytes": 16384,
+        "jmOutputBytes": 262144,
+        "jmPhotoConcurrent": 1,
+        "jmRequestRetries": 1,
+        "jmRequestSeconds": 20,
+        "jmReusePages": 1,
+        "jmSearchSeconds": 20,
+        "jmTags": 20,
+        "keywordCharacters": 120,
+        "legacyCatalogueRecovery": 1,
+        "maxAttempts": 3,
+        "maxBytes": 21474836480,
+        "maxConcurrent": 2,
+        "maxFiles": 2000,
+        "maxOperations": 10000,
+        "maxPreviews": 256,
+        "minFreeMB": 512,
+        "monitorMS": 500,
+        "networkConcurrent": 24,
+        "networkConnectSeconds": 12,
+        "networkHeaderSeconds": 30,
+        "networkHostConcurrent": 8,
+        "networkTLSSeconds": 15,
+        "previewSeconds": 75,
+        "previewTTLSeconds": 300,
+        "queryConcurrent": 2,
+        "rpcSeconds": 90,
+        "searchItems": 100,
+        "searchPages": 1000,
+        "stagingEntries": 40100,
+        "uavExtractorRetries": 2,
+        "uavFragmentConcurrent": 1,
+        "uavFragmentRetries": 2,
+        "uavFragments": 20000,
+        "uavFullRetries": 2,
+        "uavLedgerBytes": 65536,
+        "uavManifestBytes": 524288,
+        "uavManifestDepth": 4,
+        "uavOutputBytes": 1048576,
+        "uavResources": 20002,
+        "uavResume": 1,
+        "uavRetries": 2,
+        "uavSearchSeconds": 30,
+        "uavSocketSeconds": 40,
+        "uavSourcePercent": 50
+      },
+      "settingsRevision": "SCCV4DOQEBIL62RJ7R7SK3EFD5",
+      "version": 1,
+      "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF",
+      "capabilities": [
+        {
+          "kind": "web",
+          "available": true,
+          "reason": "",
+          "version": "2026.10.26"
+        },
+        {
+          "kind": "remote",
+          "available": false,
+          "reason": "未配置可运行的rclone及其专用配置",
+          "version": "rclone v1.60.1-DEV"
+        },
+        {
+          "kind": "local",
+          "available": true,
+          "reason": "",
+          "version": "native-copy-v1"
+        },
+        {
+          "kind": "jmcomic",
+          "available": true,
+          "reason": "",
+          "version": "2.7.12"
+        },
+        {
+          "kind": "uav",
+          "available": true,
+          "reason": "",
+          "version": "3.8.4"
+        }
+      ],
+      "sources": [],
+      "maxBytes": 21474836480,
+      "maxFiles": 2000,
+      "jmcomicMaxPages": 10000
+    },
+    "operationsPreserved": 17,
+    "stagingPreserved": {
+      "files": 3,
+      "bytes": 197594478,
+      "sha256": "1e7eefa2c16912916cb1aae1078e05b02ea1d2ce2c19233d9580630df1279d91"
+    },
+    "database": {
+      "schema": 12,
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "foreignKeyViolations": 0,
+      "counts": {
+        "users": 1,
+        "libraries": 4,
+        "items": 18,
+        "collection_sources": 3,
+        "collection_tasks": 17
+      }
+    },
+    "publicChecks": [
+      {
+        "entry": "host",
+        "health": 200,
+        "anonymousSettingsGetPut": 401
+      },
+      {
+        "entry": "public",
+        "health": 200,
+        "anonymousSettingsGetPut": 401
+      }
+    ],
+    "otherDomains": [
+      {
+        "domain": "moviepilot.adun01.ccwu.cc",
+        "path": "/",
+        "status": 200
+      },
+      {
+        "domain": "n8n.adun01.ccwu.cc",
+        "path": "/healthz/readiness",
+        "status": 200
+      }
+    ],
+    "limits": [
+      "没有发起或重试生产站点下载；用户可自行重试原失败任务",
+      "ARM64分片证据来自候选镜像运行时内的冻结源码测试程序，服务程序身份另由镜像和二进制摘要核验"
+    ]
+  },
+  "retention.json": {
+    "passed": true,
+    "oldImage": "nas-collection-worker:oracle-20261213-a546716",
+    "oldImageId": "sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f",
+    "backupFiles": {
+      "state.before.private.tar.gz": {
+        "bytes": 630243,
+        "sha256": "00cd5eba96ce33ef5dcd594874b47caefff9db4c26ccd38c0f3d7029c6b1d1a6"
+      },
+      "library.before.db": {
+        "bytes": 1216512,
+        "sha256": "f82e7331508e7a2f74702045c2f846e41ae10b66d1012c9b654a57667be08d6c"
+      },
+      "source.before.tar.gz": {
+        "bytes": 77178,
+        "sha256": "f6572a265345e1ba7ac75738bb77202b1819659fb03f795e6342a9a6a0c4a61a"
+      },
+      "compose.host.yaml.before": {
+        "bytes": 2106,
+        "sha256": "6995799a2e102c37760e19db2baae8e66a9d49dbbc0df034cdfdef059a537a55"
+      },
+      "baseline.private.json": {
+        "bytes": 150900,
+        "sha256": "85b784fa481ef9361e9ebd30443b91460f4549e3eb52071a06dd03c42713bdf7"
+      }
+    },
+    "privateServerOnly": true,
+    "restorationScope": "镜像、Compose及本轮源码；历史数据库恢复另行决策，备份不含全部媒体和其他产品卷"
+  }
+}
