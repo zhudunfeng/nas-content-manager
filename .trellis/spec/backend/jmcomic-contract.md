@@ -43,6 +43,7 @@ the empty value must not change hashes for historical operations.
   falls back to its generic advertised `MaxFiles`. Do not raise generic source
   defaults or silently clamp a displayed source value without exposing the
   effective preview budget. Byte, disk and time ceilings remain independent.
+- The entire catalogue is independently limited to10000 pages before chapter selection: bridge `album_data` validates the full `album.page_count` and every chapter, and `jmcomicMetadata` bounds the full summed catalogue. Selecting fewer chapters cannot bypass an oversized full catalogue. Bridge input/output limits (16KiB/256KiB) and the shared20000-entry directory traversal guard can reject pathological chapter layouts before the advertised page ceiling; do not promise that every10000-page arrangement is admissible.
 - Preview, operation, acquisition, file monitoring, progress, publish/import
   and historical verification must honor the frozen JMComic `MaxFiles`, including
   values above the generic default1000. Changing source settings invalidates new
@@ -145,6 +146,17 @@ action-specific schemas and unknown-field rejection.
 The worker selects an authenticated loopback proxy using the frozen per-source permission and explicitly
 sets it for upstream bootstrap, API and image traffic under the [plugin NAS private network contract](plugin-private-network-contract.md); inherited environment
 proxy exclusions cannot grant private-network access.
+
+The bridge fixes `client.impl=api` without overriding `client.domain`.
+The pinned dependency supplies a shuffled default API pool and enables API
+domain discovery in `JmApiClient.after_init`; a successful discovery replaces
+the default pool, while failed discovery retains it. Image hosts may also be
+updated from `/setting`. Diagnose target selection from the exact hash-verified
+dependency and the actual request context: an HTML redirect/publication URL,
+a header Referer, or the first default candidate does not prove which node a
+running operation contacted. Keep raw upstream URLs out of business logs as
+required below. Source evidence: `internal/collectionworker/jmcomic_bridge.py`
+and the pinned wheel's `jm_config.py`, `jm_option.py`, `jm_client_impl.py`.
 
 The fixed synchronous API client treats a successful `/chapter` response with
 an empty `images` array as a transient node failure. It may call the original

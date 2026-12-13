@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 9
+- **Total Sessions**: 10
 - **Last Active**: 2026-12-13
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~286 | Active |
+| `journal-1.md` | ~317 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 10 | 2026-12-13 | 分析 JMComic 与 Huangguo 下载限制 | - | `auto` |
 | 9 | 2026-12-13 | OCI 免费计算与存储额度只读核查 | - | `auto` |
 | 8 | 2026-12-12 | OCI 部署 n8n 与独立 HTTPS 域名 | - | `auto` |
 | 7 | 2026-12-12 | 增加 MoviePilot HTTPS 域名代理 | - | `auto` |

@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "运行策略与不可变内容意图分离，任务发布和入库保持一致"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "漫画预算、桥接和页面恢复约束"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "视频有限HLS、分片恢复、进度和解码约束"}
+{"file": ".trellis/spec/backend/capability-settings-contract.md", "reason": "前端复用设置页但使用独立热更新接口"}
