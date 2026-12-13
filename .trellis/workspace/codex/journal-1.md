@@ -315,3 +315,34 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 11: JMComic动态地址与自动更新回显
+
+**Date**: 2026-12-13
+**Task**: JMComic动态地址与自动更新回显
+**Branch**: `auto`
+
+### Summary
+
+交付来源六类地址动态编辑、默认开启API与图床更新、实际地址和时间前端回显；72项地址集成、106项基础回归、97项浏览器和真实2.7.12依赖离线验证通过，Go/Vue构建通过。配置与观察分离、任务冻结、Windows压缩启动及同秒迟到快照排序规则已写入spec。证据与边界见.trellis/tasks/12-13-jmcomic-address-settings/summary.md和verification.md。未提交、未部署、未访问真实站点。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

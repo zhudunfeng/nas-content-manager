@@ -267,6 +267,156 @@ class BrowserCheck:
         self.page.keyboard.press('Escape')
 
 
+class AddressSettingsCheck(BrowserCheck):
+    """独立验证来源地址编辑与实际观察回显，不重复下载和阅读回归。"""
+
+    def open_editor(self) -> None:
+        """打开本次创建来源的地址编辑器，沿用原生单弹窗生命周期。"""
+        card = self.page.locator('.collection-card').filter(has=self.page.get_by_role('heading', name=self.source_name, exact=True))
+        card.get_by_role('button', name='编辑', exact=True).click()
+        expect(self.page.get_by_role('dialog', name='编辑收集来源')).to_be_visible()
+        self.page.get_by_text('站点与图片地址配置', exact=True).click()
+        expect(self.page.locator('#jmcomic-address-apiDomains')).to_be_visible()
+        expect(self.page.locator('dialog[open]')).to_have_count(1)
+
+    def save_editor(self) -> dict[str, Any]:
+        """通过正式来源接口保存，读取响应确认后关闭自动进入的搜索弹窗。"""
+        with self.page.expect_response(lambda response: '/api/collection/sources' in response.url and response.request.method in ('POST', 'PATCH')) as accepted:
+            self.page.get_by_role('button', name='保存来源', exact=True).click()
+        self.check(accepted.value.ok, '真实来源接口接受地址表单保存')
+        source: dict[str, Any] = accepted.value.json()['source']
+        expect(self.page.get_by_role('dialog', name='JMComic 漫画搜索与下载')).to_be_visible()
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('dialog[open]')).to_have_count(0)
+        return source
+
+    def refresh_actual(self) -> dict[str, Any]:
+        """通过真实应用与执行端刷新已保存来源，不模拟发现成功结果。"""
+        button = self.page.get_by_role('button', name='刷新自动更新结果', exact=True)
+        expect(button).to_be_enabled()
+        with self.page.expect_response('**/jmcomic/addresses/refresh') as observed:
+            button.click()
+        self.check(observed.value.ok, '真实应用和执行端完成显式地址刷新')
+        expect(self.page.get_by_text('已刷新执行端实际地址；填写的配置保持不变。', exact=True)).to_be_visible()
+        return observed.value.json()['source']['jmcomicAddressStatus']
+
+    def settings_flow(self) -> None:
+        """验证默认开启、六类地址保存回显、恢复默认与独立实际地址观察。"""
+        self.page.get_by_role('navigation', name='收集分区').get_by_role('button', name='来源', exact=True).click()
+        defaults: dict[str, Any] = self.page.evaluate("""async () => (await (await fetch('/api/collection/capabilities')).json()).jmcomicAddressDefaults""")
+        self.check(defaults['autoUpdateApi'] and defaults['autoUpdateImages'], '真实能力接口默认开启API和图床自动更新')
+        self.page.get_by_role('button', name='添加来源', exact=True).click()
+        self.page.get_by_label('来源类型', exact=False).select_option('jmcomic')
+        self.source_name = '地址配置浏览器验证' + time.strftime('%H%M%S')
+        self.page.get_by_label('来源名称', exact=False).fill(self.source_name)
+        self.page.get_by_text('站点与图片地址配置', exact=True).click()
+        api_auto = self.page.get_by_role('checkbox', name='自动发现 API 域名', exact=False)
+        image_auto = self.page.get_by_role('checkbox', name='自动更新图床域名', exact=False)
+        expect(api_auto).to_be_checked()
+        expect(image_auto).to_be_checked()
+        expect(self.page.locator('#jmcomic-address-apiDomains')).to_have_value('\n'.join(defaults['apiDomains']))
+        self.check(self.page.get_by_role('button', name='刷新自动更新结果', exact=True).count() == 0, '新建未保存来源不提供地址联网刷新')
+        created = self.save_editor()
+        self.check(created['jmcomicAddresses'] == defaults, '默认开启的完整地址配置经真实来源接口保存')
+        self.open_editor()
+        custom: dict[str, Any] = {
+            'apiDomains': ['manual-api.example.com', 'backup-api.example.com:443'],
+            'imageDomains': ['manual-images.example.com'],
+            'htmlDomains': ['manual-html.example.com'],
+            'domainServerUrls': ['https://manual-discovery.example.com/nodes'],
+            'redirectUrl': 'https://manual-entry.example.com/go',
+            'publicationUrl': 'https://manual-publication.example.com/',
+            'autoUpdateApi': False, 'autoUpdateImages': False,
+        }  # 本地协议样例只记录配置，不连接这些示例域名。
+        api_auto.uncheck()
+        image_auto.uncheck()
+        for field in ('apiDomains', 'imageDomains', 'htmlDomains', 'domainServerUrls'):
+            self.page.locator('#jmcomic-address-' + field).fill('\n'.join(custom[field]))
+        self.page.locator('#jmcomic-address-redirect').fill(custom['redirectUrl'])
+        self.page.locator('#jmcomic-address-publication').fill(custom['publicationUrl'])
+        expect(self.page.get_by_role('button', name='刷新自动更新结果', exact=True)).to_be_disabled()
+        self.check(True, '未保存地址或自动更新策略修改时禁止刷新旧配置')
+        saved = self.save_editor()
+        self.check(saved['jmcomicAddresses'] == custom, 'API图床网页更新入口跳转及发布页六组配置完整持久化')
+        self.open_editor()
+        for field in ('apiDomains', 'imageDomains', 'htmlDomains', 'domainServerUrls'):
+            expect(self.page.locator('#jmcomic-address-' + field)).to_have_value('\n'.join(custom[field]))
+        expect(self.page.locator('#jmcomic-address-redirect')).to_have_value(custom['redirectUrl'])
+        expect(self.page.locator('#jmcomic-address-publication')).to_have_value(custom['publicationUrl'])
+        expect(api_auto).not_to_be_checked()
+        expect(image_auto).not_to_be_checked()
+        self.check(True, '重新编辑来源回显全部手动地址及关闭策略')
+        manual_status = self.refresh_actual()
+        self.check(manual_status['addresses'] == custom, '关闭自动更新时实际地址回显手动配置')
+        expect(self.page.locator('.jmcomic-address-table')).to_contain_text('manual-api.example.com')
+        original_api: str = self.page.locator('#jmcomic-address-apiDomains').input_value()
+        self.page.locator('#jmcomic-address-apiDomains').fill(original_api + '\nunsaved.example.com')
+        expect(self.page.get_by_role('button', name='刷新自动更新结果', exact=True)).to_be_disabled()
+        self.page.locator('#jmcomic-address-apiDomains').fill(original_api)
+        expect(self.page.get_by_role('button', name='刷新自动更新结果', exact=True)).to_be_enabled()
+        self.page.get_by_role('button', name='恢复默认地址', exact=True).click()
+        expect(api_auto).to_be_checked()
+        expect(image_auto).to_be_checked()
+        expect(self.page.locator('#jmcomic-address-apiDomains')).to_have_value('\n'.join(defaults['apiDomains']))
+        expect(self.page.get_by_role('button', name='刷新自动更新结果', exact=True)).to_be_disabled()
+        restored = self.save_editor()
+        self.check(restored['jmcomicAddresses'] == defaults, '恢复默认仅改草稿并在保存后持久生效')
+        self.open_editor()
+        actual = self.refresh_actual()
+        self.check(actual['addresses']['apiDomains'] == ['discovered-api.example.com'] and actual['addresses']['imageDomains'] == ['discovered-images.example.com'], '真实执行端协议样例的自动更新结果在前端回显')
+        expect(self.page.locator('.jmcomic-address-table')).to_contain_text('discovered-api.example.com')
+        expect(self.page.locator('.jmcomic-address-table')).to_contain_text('discovered-images.example.com')
+        expect(self.page.locator('.jmcomic-address-observed time')).to_have_attribute('datetime', actual['updatedAt'])
+        expect(self.page.locator('#jmcomic-address-apiDomains')).to_have_value('\n'.join(defaults['apiDomains']))
+        self.check(True, '实际API图床与更新时间独立展示且不覆盖已保存配置草稿')
+
+        def refresh_failed(route: Route) -> None:
+            """仅模拟浏览器收到的502，明确不作为执行端故障验证。"""
+            route.fulfill(status=502, json={'error': '地址自动更新暂时失败，请稍后重试'})
+
+        self.page.route('**/jmcomic/addresses/refresh', refresh_failed)
+        try:
+            self.page.get_by_role('button', name='刷新自动更新结果', exact=True).click()
+            expect(self.page.get_by_text('地址自动更新暂时失败，请稍后重试', exact=False)).to_be_visible()
+            expect(self.page.locator('.jmcomic-address-table')).to_contain_text('discovered-api.example.com')
+            expect(self.page.locator('.jmcomic-address-table')).to_contain_text('discovered-images.example.com')
+            expect(self.page.locator('#jmcomic-address-apiDomains')).to_have_value('\n'.join(defaults['apiDomains']))
+            self.check(True, 'UI-only502模拟：刷新失败保留上次实际地址和当前草稿并显示新错误')
+        finally:
+            self.page.unroute('**/jmcomic/addresses/refresh', refresh_failed)
+        self.page.keyboard.press('Escape')
+        # 重新加载正式来源列表，证明观察状态可从服务端恢复，而非仅留在字段组件内存。
+        self.page.reload()
+        expect(self.page.get_by_role('button', name='漫画搜索下载', exact=True)).to_be_enabled(timeout=30000)
+        self.page.get_by_role('navigation', name='收集分区').get_by_role('button', name='来源', exact=True).click()
+
+    def address_layout(self, width: int, theme: str) -> None:
+        """检查地址表单及已观察状态在各尺寸主题下无溢出并保持焦点。"""
+        self.page.set_viewport_size({'width': width, 'height': 960})
+        if self.page.locator('html').get_attribute('data-theme') != theme:
+            self.page.get_by_role('button', name='切换到浅色主题' if theme == 'light' else '切换到深色主题').click()
+        self.open_editor()
+        expect(self.page.locator('.jmcomic-address-table')).to_contain_text('discovered-api.example.com')
+        metrics: dict[str, bool] = self.page.evaluate('''() => {
+          const dialog = document.querySelector('dialog[open]');
+          const form = dialog.querySelector('.collection-form');
+          const fields = dialog.querySelector('.jmcomic-address-fields');
+          return {document: document.documentElement.scrollWidth <= innerWidth,
+            dialog: dialog.scrollWidth <= dialog.clientWidth + 1,
+            form: form.scrollWidth <= form.clientWidth + 1,
+            fields: fields.scrollWidth <= fields.clientWidth + 1};
+        }''')
+        self.check(all(metrics.values()), f'{width}px {theme}地址配置和自动更新结果无横向溢出')
+        self.page.locator('.jmcomic-address-fields').screenshot(path=str(self.output / f'addresses-{width}-{theme}.png'))
+        for _ in range(8):
+            self.page.keyboard.press('Tab')
+            self.check(self.page.evaluate("() => !document.hasFocus() || !!document.activeElement.closest('dialog[open]')"), '地址编辑器键盘焦点留在当前弹窗或浏览器工具栏')
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('dialog[open]')).to_have_count(0)
+        card = self.page.locator('.collection-card').filter(has=self.page.get_by_role('heading', name=self.source_name, exact=True))
+        self.check(card.get_by_role('button', name='编辑', exact=True).evaluate('(node) => node === document.activeElement'), f'{width}px {theme}地址编辑Escape关闭后恢复来源编辑按钮焦点')
+
+
 class AdvancedCheck(BrowserCheck):
     """复用原漫画页面检查并独立标注拦截响应的界面专项。"""
 
@@ -451,7 +601,7 @@ class AdvancedCheck(BrowserCheck):
 def main() -> None:
     """只连接本任务明确提供的隔离回环实例，关闭自有浏览器并写结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', choices=('core', 'advanced'), default='core', help='只运行所选场景：core为基础入口与阅读，advanced为筛选、选章、批量和进度')
+    parser.add_argument('--case', choices=('core', 'advanced', 'address-settings'), default='core', help='只运行所选场景：core为基础入口与阅读，advanced为筛选选章批量进度，address-settings为地址编辑和自动更新回显')
     parser.add_argument('--info', type=Path, required=True, help='verify_jmcomic.py --serve生成的隔离browser.json')
     parser.add_argument('--browser', type=Path, default=Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), help='本机受信浏览器可执行文件')
     args = parser.parse_args()
@@ -483,9 +633,14 @@ def main() -> None:
                 page.locator('#auth-password').fill(credentials['password'])
                 page.get_by_role('button', name='进入内容空间').click()
                 expect(page.get_by_role('button', name='漫画搜索下载', exact=True)).to_be_enabled(timeout=30000)
-                check = AdvancedCheck(page, output) if args.case == 'advanced' else BrowserCheck(page, output)
+                check = AdvancedCheck(page, output) if args.case == 'advanced' else AddressSettingsCheck(page, output) if args.case == 'address-settings' else BrowserCheck(page, output)
                 # 每次只运行明确选择的场景，避免基础流程随高级专项重复执行。
-                if isinstance(check, AdvancedCheck):
+                if isinstance(check, AddressSettingsCheck):
+                    check.settings_flow()
+                    for width in (375, 768, 1024, 1440):
+                        for theme in ('light', 'dark'):
+                            check.address_layout(width, theme)
+                elif isinstance(check, AdvancedCheck):
                     check.filters()
                     for width in (375, 768, 1024, 1440):
                         for theme in ('light', 'dark'):

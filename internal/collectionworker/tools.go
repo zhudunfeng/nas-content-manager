@@ -145,6 +145,14 @@ func (s *Service) runToolOutput(ctx context.Context, executable string, args []s
 
 // validateRequest 规范化固定业务输入并确认来源预算，不执行下载或复制。
 func (s *Service) validateRequest(input *contract.PreviewRequest) error {
+	if input.JMComicAddresses != nil {
+		if input.Kind != "jmcomic" {
+			return errors.New("只有漫画来源可配置漫画目标地址")
+		}
+		if err := contract.ValidateJMComicAddresses(input.JMComicAddresses); err != nil {
+			return err
+		}
+	}
 	if input.AllowPrivate && input.Kind != "uav" && input.Kind != "jmcomic" {
 		return errors.New("只有UAV与JMComic固定插件可使用NAS私网授权")
 	}

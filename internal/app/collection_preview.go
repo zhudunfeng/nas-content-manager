@@ -207,6 +207,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	}
 	p := CollectionPreview{ID: id, SourceID: s.ID, Title: s.Name, Profile: input.Profile, Files: []CollectionFile{}, Formats: []CollectionFormat{}, Warnings: []string{}, ExpiresAt: collectionFuture(15)}
 	private := collectionPrivate{SourceRevision: s.Revision}
+	var jmcomicAddressStatus *collectioncontract.JMComicAddressStatus // 只持久至来源的观测快照，不参与预览和任务身份。
 	private.TargetMode = input.Mode
 	if s.Kind == "web" || s.Kind == "jmcomic" || s.Kind == "uav" {
 		private.TargetMode = "acquire"
@@ -265,6 +266,8 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 			}
 			request.MaxFiles = min(s.JMComicMaxPages, workerPages, collectioncontract.JMComicMaxPagesLimit)
 			request.AlbumID = input.AlbumID
+			// 把地址配置与来源修订一起冻结，旧任务重试不读取后来编辑的地址。
+			request.JMComicAddresses = s.JMComicAddresses
 			request.ChapterIDs = input.ChapterIDs
 			request.Path = ""
 			request.SourceID = ""
@@ -292,6 +295,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		var preview collectioncontract.Preview
 		_, err = a.collectionWorkerCall(r.Context(), "POST", "/v1/previews", request, &preview)
 		if err == nil && s.Kind == "jmcomic" {
+			jmcomicAddressStatus = preview.JMComicAddressStatus
 			if !collectionValidJMComicMetadata(preview.JMComic, request) {
 				err = collectionProblem(502, "执行端漫画章节目录无效")
 			} else {
@@ -325,7 +329,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				}
 				private.Identity = preview.Identity
 				private.WorkerInstance = caps.InstanceID
-				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs, UAVOptions: request.UAVOptions, UAVURL: request.UAVURL, AllowPrivate: request.AllowPrivate}
+				private.Request = collectioncontract.OperationRequest{Kind: request.Kind, URL: request.URL, Profile: request.Profile, SourceID: request.SourceID, Path: request.Path, MaxBytes: request.MaxBytes, MaxFiles: request.MaxFiles, PreviewID: preview.ID, AlbumID: request.AlbumID, UAVSite: request.UAVSite, VideoID: request.VideoID, ChapterIDs: request.ChapterIDs, UAVOptions: request.UAVOptions, UAVURL: request.UAVURL, AllowPrivate: request.AllowPrivate, JMComicAddresses: request.JMComicAddresses}
 			}
 		}
 	} else {
@@ -340,6 +344,12 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		current, currentErr := a.collectionSourceByID(r.Context(), s.ID)
 		if currentErr != nil || !current.Enabled || current.Revision != s.Revision {
 			fail(w, 409, "插件来源已变化或停用，请重新预览")
+			return
+		}
+	}
+	if s.Kind == "jmcomic" {
+		if _, err = a.collectionSaveJMComicAddressStatus(r.Context(), s, jmcomicAddressStatus); err != nil {
+			collectionFail(w, err)
 			return
 		}
 	}

@@ -34,19 +34,20 @@ var jmcomicBridge string
 
 // jmcomicInput 是仅由执行端生成的一次性Python调用，不对浏览器开放。
 type jmcomicInput struct {
-	Action        string   `json:"action"`                  // 固定probe/search/album/download动作。
-	Query         string   `json:"query,omitempty"`         // 已验证关键词。
-	Page          int      `json:"page,omitempty"`          // 已验证页码。
-	AlbumID       string   `json:"albumId,omitempty"`       // 已验证漫画编号。
-	OutputDir     string   `json:"outputDir,omitempty"`     // 本操作独占暂存绝对目录。
-	MaxBytes      int64    `json:"maxBytes,omitempty"`      // 实际字节预算。
-	MaxFiles      int      `json:"maxFiles,omitempty"`      // 实际图片数预算。
-	Proxy         string   `json:"proxy,omitempty"`         // 执行端自行生成的受控公网代理。
-	OrderBy       string   `json:"orderBy,omitempty"`       // 固定搜索排序。
-	Time          string   `json:"time,omitempty"`          // 固定搜索时间范围。
-	ChapterIDs    []string `json:"chapterIds,omitempty"`    // 显式选章，空表示全本。
-	CheckpointDir string   `json:"checkpointDir,omitempty"` // 本操作私密检查点目录，永不发布。
-	Binding       string   `json:"binding,omitempty"`       // 请求与预览联合绑定摘要。
+	JMComicAddresses *contract.JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 来源或接受任务中冻结的完整目标配置。
+	Action           string                     `json:"action"`                     // 固定probe/search/album/download动作。
+	Query            string                     `json:"query,omitempty"`            // 已验证关键词。
+	Page             int                        `json:"page,omitempty"`             // 已验证页码。
+	AlbumID          string                     `json:"albumId,omitempty"`          // 已验证漫画编号。
+	OutputDir        string                     `json:"outputDir,omitempty"`        // 本操作独占暂存绝对目录。
+	MaxBytes         int64                      `json:"maxBytes,omitempty"`         // 实际字节预算。
+	MaxFiles         int                        `json:"maxFiles,omitempty"`         // 实际图片数预算。
+	Proxy            string                     `json:"proxy,omitempty"`            // 执行端自行生成的受控公网代理。
+	OrderBy          string                     `json:"orderBy,omitempty"`          // 固定搜索排序。
+	Time             string                     `json:"time,omitempty"`             // 固定搜索时间范围。
+	ChapterIDs       []string                   `json:"chapterIds,omitempty"`       // 显式选章，空表示全本。
+	CheckpointDir    string                     `json:"checkpointDir,omitempty"`    // 本操作私密检查点目录，永不发布。
+	Binding          string                     `json:"binding,omitempty"`          // 请求与预览联合绑定摘要。
 }
 
 // jmcomicBridgeFailure 是固定Python桥接器唯一允许返回的错误响应。
@@ -84,13 +85,14 @@ func safeJMComicBridgeDiagnostic(message string) string {
 
 // jmcomicAlbum 保存受审查的漫画身份与完整性元信息。
 type jmcomicAlbum struct {
-	AlbumID            string                    `json:"albumId"`            // 上游规范漫画编号。
-	Title              string                    `json:"title"`              // 非活动纯文本标题。
-	PageCount          int                       `json:"pageCount"`          // 全部章节声明的图片数。
-	Chapters           []string                  `json:"chapters"`           // 固定顺序章节编号，用于预览版本绑定。
-	Files              int                       `json:"files"`              // 下载完成时实际图片数量。
-	ChapterDetails     []contract.JMComicChapter `json:"chapterDetails"`     // 全本有序章节与页数。
-	SelectedChapterIDs []string                  `json:"selectedChapterIds"` // 上游顺序规范化后的实际选章。
+	JMComicAddressStatus *contract.JMComicAddressStatus `json:"jmcomicAddressStatus,omitempty"` // 目录查询后的实际地址观察，不参与旧内容摘要。
+	AlbumID              string                         `json:"albumId"`                        // 上游规范漫画编号。
+	Title                string                         `json:"title"`                          // 非活动纯文本标题。
+	PageCount            int                            `json:"pageCount"`                      // 全部章节声明的图片数。
+	Chapters             []string                       `json:"chapters"`                       // 固定顺序章节编号，用于预览版本绑定。
+	Files                int                            `json:"files"`                          // 下载完成时实际图片数量。
+	ChapterDetails       []contract.JMComicChapter      `json:"chapterDetails"`                 // 全本有序章节与页数。
+	SelectedChapterIDs   []string                       `json:"selectedChapterIds"`             // 上游顺序规范化后的实际选章。
 }
 
 // initJMComic 只在显式启用时探测固定依赖，失败仅关闭本插件。
@@ -210,7 +212,11 @@ func (s *Service) callJMComic(ctx context.Context, input jmcomicInput, dir strin
 	if dir == "" {
 		dir = filepath.Join(s.config.DataDir, "private-state")
 	}
-	body, err := s.runTool(ctx, s.jmcomicPython, []string{"-I", "-B", "-X", "utf8", "-c", jmcomicBridge}, dir, bytes.NewReader(data), 256<<10, input.Action != "probe")
+	program, err := fixedBridgeProgram(jmcomicBridge)
+	if err != nil {
+		return err
+	}
+	body, err := s.runTool(ctx, s.jmcomicPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, dir, bytes.NewReader(data), 256<<10, input.Action != "probe")
 	if err != nil {
 		return err
 	}
@@ -280,7 +286,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
 	var output contract.JMComicSearchResponse
-	if err := s.callJMComic(ctx, jmcomicInput{Action: "search", Query: input.Query, Page: input.Page, OrderBy: input.OrderBy, Time: input.Time}, "", &output); err != nil {
+	if err := s.callJMComic(ctx, jmcomicInput{Action: "search", Query: input.Query, Page: input.Page, OrderBy: input.OrderBy, Time: input.Time, JMComicAddresses: input.JMComicAddresses}, "", &output); err != nil {
 		reason := safeExecutionError(err)
 		s.logger.Warn("漫画搜索未完成", "page", input.Page, "reason", reason)
 		failJSON(w, 502, reason)
@@ -288,6 +294,10 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || len(output.Items) > 100 {
 		failJSON(w, 502, "漫画搜索响应超过允许范围")
+		return
+	}
+	if err := contract.ValidateJMComicAddressStatus(output.JMComicAddressStatus); err != nil {
+		failJSON(w, 502, "漫画地址更新结果无效，请稍后重试")
 		return
 	}
 	if output.Items == nil {
@@ -315,7 +325,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 func (s *Service) previewJMComic(ctx context.Context, input contract.PreviewRequest) (contract.Preview, error) {
 	result := contract.Preview{Files: []contract.File{}, Formats: []contract.Format{}}
 	var album jmcomicAlbum
-	if err := s.callJMComic(ctx, jmcomicInput{Action: "album", AlbumID: input.AlbumID, ChapterIDs: input.ChapterIDs}, "", &album); err != nil {
+	if err := s.callJMComic(ctx, jmcomicInput{Action: "album", AlbumID: input.AlbumID, ChapterIDs: input.ChapterIDs, JMComicAddresses: input.JMComicAddresses}, "", &album); err != nil {
 		return result, err
 	}
 	if album.AlbumID != input.AlbumID || album.Files != 0 {
@@ -326,6 +336,10 @@ func (s *Service) previewJMComic(ctx context.Context, input contract.PreviewRequ
 		return result, err
 	}
 	result.Title = safeTitle(album.Title)
+	if err := contract.ValidateJMComicAddressStatus(album.JMComicAddressStatus); err != nil {
+		return result, errors.New("漫画地址更新结果无效，请稍后重试")
+	}
+	result.JMComicAddressStatus = album.JMComicAddressStatus
 	result.JMComic = metadata
 	result.Identity = jmcomicIdentity(album, input.ChapterIDs)
 	return result, nil
@@ -452,7 +466,7 @@ func (s *Service) fetchJMComic(ctx context.Context, input contract.OperationRequ
 		s.updateJMComicProgress(input.ID, checkpoint, expected.JMComic.PageCount, input.MaxBytes)
 	}()
 	var album jmcomicAlbum
-	if err := s.callJMComic(ctx, jmcomicInput{Action: "download", AlbumID: input.AlbumID, ChapterIDs: input.ChapterIDs, OutputDir: target, MaxBytes: input.MaxBytes, MaxFiles: input.MaxFiles, CheckpointDir: checkpoint, Binding: digestJSON([]string{requestHash(input), expected.Identity})}, target, &album); err != nil {
+	if err := s.callJMComic(ctx, jmcomicInput{Action: "download", AlbumID: input.AlbumID, ChapterIDs: input.ChapterIDs, OutputDir: target, MaxBytes: input.MaxBytes, MaxFiles: input.MaxFiles, CheckpointDir: checkpoint, Binding: digestJSON([]string{requestHash(input), expected.Identity}), JMComicAddresses: input.JMComicAddresses}, target, &album); err != nil {
 		return err
 	}
 	metadata, err := jmcomicMetadata(album, input.ChapterIDs, input.MaxFiles)

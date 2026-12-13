@@ -1,6 +1,7 @@
 """使用真实固定依赖和下载器离线核验桥接，替换元数据/图片传输并禁止真实联网。"""
 from __future__ import annotations
 
+import base64
 import importlib.metadata
 import io
 import json
@@ -9,6 +10,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import zlib
 from types import SimpleNamespace
 from typing import Any
 from uuid import uuid4
@@ -98,6 +100,7 @@ def api_response(self: Any, url: str, *args: Any, **kwargs: Any) -> Any:
 
 ORIGINAL_CLIENT: Any = None  # main中保存真实选项创建客户端实现。
 ORIGINAL_DECODE: Any = None  # main中保存真实上游图片重排与保存实现。
+ORIGINAL_DOMAINS: Any = None  # 保存真实域名解析以验证自定义配置，不替换解析规则。
 
 
 def capture_client(self: Any, *args: Any, **kwargs: Any) -> Any:
@@ -168,9 +171,78 @@ def verify_atomic_replacement(namespace: dict[str, Any]) -> None:
         os.replace = original
 
 
+def verify_address_configuration(namespace: dict[str, Any]) -> None:
+    """核验真实上游模块地址覆盖和独立更新开关，不访问任何目标站点。"""
+    config: dict[str, Any] = {"apiDomains": ["api.example.com"], "imageDomains": ["images.example.com"],
+        "htmlDomains": ["web.example.com"], "domainServerUrls": [], "redirectUrl": "https://entry.example.com/go",
+        "publicationUrl": "https://pub.example.com", "autoUpdateApi": False, "autoUpdateImages": False}
+    configure: Any = namespace.get("configure_addresses")
+    assert callable(configure), "桥接尚未支持动态地址配置"
+    previous: dict[str, Any] = {key: getattr(jm.JmModuleConfig, key) for key in (
+        "DOMAIN_API_LIST", "DOMAIN_IMAGE_LIST", "DOMAIN_HTML_LIST", "API_URL_DOMAIN_SERVER_LIST",
+        "JM_REDIRECT_URL", "JM_PUB_URL", "FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN", "DOMAIN_API_UPDATED_LIST", "APP_HEADERS_TEMPLATE", "APP_HEADERS_IMAGE", "HTML_HEADERS_TEMPLATE")}
+    previous_cookies: Any = jm.JmModuleConfig.APP_COOKIES
+    proxy_count: int = len(PROXIES)
+    previous_domains: Any = jm.JmOption.decide_client_domain
+    previous_server: Any = jm.JmApiClient.req_api_domain_server
+    previous_api: Any = jm.JmApiClient.req_api
+
+    def updated_nodes(self: Any, url: str) -> list[str]:
+        """只替换域名文件的传输解码结果，保留实际发现与替换逻辑。"""
+        assert url == "https://nodes.example.com/list"
+        return ["updated-api.example.com"]
+
+    def updated_settings(self: Any, url: str, *args: Any, **kwargs: Any) -> Any:
+        """提供真实setting解析可读的图床观察，避免任何外部连接。"""
+        if url == "/setting":
+            return SimpleNamespace(model_data=jm.AdvancedDict({"jm3_version": jm.JmMagicConstants.APP_VERSION, "img_host": "updated-image.example.com"}), resp=SimpleNamespace(cookies={"fixture": "offline"}))
+        return previous_api(self, url, *args, **kwargs)
+    try:
+        assert configure(jm, config) == config
+        assert jm.JmModuleConfig.DOMAIN_API_LIST == config["apiDomains"]
+        assert jm.JmModuleConfig.DOMAIN_IMAGE_LIST == config["imageDomains"]
+        assert jm.JmModuleConfig.DOMAIN_HTML_LIST == config["htmlDomains"]
+        assert jm.JmModuleConfig.JM_REDIRECT_URL == config["redirectUrl"]
+        assert jm.JmModuleConfig.JM_PUB_URL == config["publicationUrl"]
+        assert jm.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN is False
+        assert jm.JmModuleConfig.APP_HEADERS_IMAGE["Referer"] == "https://api.example.com"
+        auto: dict[str, Any] = {**config, "autoUpdateApi": True, "domainServerUrls": ["https://nodes.example.com/list"]}
+        configure(jm, auto)
+        assert jm.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN is True
+        assert jm.JmModuleConfig.API_URL_DOMAIN_SERVER_LIST == auto["domainServerUrls"]
+        assert jm.JmModuleConfig.DOMAIN_API_UPDATED_LIST is None
+        for invalid in (None, {}, {**config, "apiDomains": ["https://bad.example.com/path"]}, {**config, "autoUpdateApi": None}, {**config, "redirectUrl": "http://entry.example.com"}):
+            expect_failure(lambda: configure(jm, invalid))
+        jm.JmOption.decide_client_domain = ORIGINAL_DOMAINS
+        jm.JmApiClient.req_api_domain_server = updated_nodes
+        jm.JmApiClient.req_api = updated_settings
+        for api_auto, images_auto in ((False, False), (True, True), (True, False), (False, True)):
+            jm.JmModuleConfig.APP_COOKIES = None  # 每组模拟独立真实子进程，不复用setting缓存。
+            selected: dict[str, Any] = {**config, "autoUpdateApi": api_auto, "autoUpdateImages": images_auto, "domainServerUrls": ["https://nodes.example.com/list"]}
+            status: dict[str, Any] = action(namespace, {"action": "addresses", "proxy": "http://user:secret@127.0.0.1:19001", "jmcomicAddresses": selected}, f"addresses-{api_auto}-{images_auto}")
+            expected_api: str = "updated-api.example.com" if api_auto else "api.example.com"
+            expected_image: str = "updated-image.example.com" if images_auto else "images.example.com"
+            assert status["addresses"]["apiDomains"][0] == expected_api
+            assert status["addresses"]["imageDomains"][0] == expected_image
+            assert status["addresses"]["autoUpdateApi"] is api_auto
+            assert status["addresses"]["autoUpdateImages"] is images_auto
+            assert len(status["updatedAt"]) == 27 and status["updatedAt"][-8] == "." and status["updatedAt"].endswith("Z"), "实际地址观察必须保留UTC微秒，避免同秒并发排序丢失"
+            _, candidates = jm.JmcomicText.parse_jm_media_url("https://original.example.com/media/photos/101/00001.jpg", prefer_original=False)
+            assert candidates[0] == expected_image and "original.example.com" not in candidates
+        assert PROXIES[proxy_count:] and all(item == {"http": "http://user:secret@127.0.0.1:19001", "https": "http://user:secret@127.0.0.1:19001"} for item in PROXIES[proxy_count:])
+    finally:
+        del PROXIES[proxy_count:]
+        jm.JmOption.decide_client_domain = previous_domains
+        jm.JmApiClient.req_api_domain_server = previous_server
+        jm.JmApiClient.req_api = previous_api
+        jm.JmModuleConfig.APP_COOKIES = previous_cookies
+        for key, value in previous.items():
+            setattr(jm.JmModuleConfig, key, value)
+
+
 def main() -> None:
     """覆盖真实依赖导入、搜索、重定向、多章解码、部分失败与协议脱敏。"""
-    global BASE, MODE, jm, Image, ORIGINAL_CLIENT, ORIGINAL_DECODE
+    global BASE, MODE, jm, Image, ORIGINAL_CLIENT, ORIGINAL_DECODE, ORIGINAL_DOMAINS
     import curl_cffi.requests
     import jmcomic as jm
     from PIL import Image
@@ -180,10 +252,13 @@ def main() -> None:
     BASE.mkdir(mode=0o700, exist_ok=False)
     ORIGINAL_CLIENT = jm.JmOption.new_jm_client
     ORIGINAL_DECODE = jm.JmImageTool.decode_and_save
+    ORIGINAL_DOMAINS = jm.JmOption.decide_client_domain
     source: str = (ROOT / "internal/collectionworker/jmcomic_bridge.py").read_text(encoding="utf-8")
     # 单独子进程不注入替身，真实核验生产使用的隔离启动参数和stdin/stdout协议。
+    program: str = "import base64,zlib;exec(zlib.decompress(base64.b64decode('" + base64.b64encode(zlib.compress(source.encode("utf-8"), 9)).decode("ascii") + "')))"
+    assert len(program) < 24000, "固定桥接必须给Windows命令行预留路径空间"
     probe: subprocess.CompletedProcess[bytes] = subprocess.run(
-        [sys.executable, "-I", "-B", "-X", "utf8", "-c", source], input=b'{"action":"probe"}',
+        [sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}',
         cwd=BASE, capture_output=True, timeout=10, check=True)
     assert json.loads(probe.stdout) == {"version": "2.7.12", "protocolVersion": 1} and not probe.stderr
     curl_cffi.requests.Session.request = deny_network
@@ -199,6 +274,7 @@ def main() -> None:
     jm.JmImageTool.decode_and_save = classmethod(count_decode)
     namespace: dict[str, Any] = {"__name__": "jmcomic_bridge_offline_check"}
     exec(compile(source, "jmcomic_bridge.py", "exec"), namespace)
+    verify_address_configuration(namespace)
     generic: str = "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"
     # 使用真实固定依赖的异常类型，验证分类不读取其中的原始地址和响应。
     raw_error: str = "https://private.invalid/path token=fixture-secret"
@@ -232,7 +308,9 @@ def main() -> None:
     MODE = "empty-on-first-node"
     CHAPTER_NODES.clear()
     recovered: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "album-failover")
-    assert recovered == preview and CHAPTER_NODES == ["fixture.invalid", "backup.invalid"]
+    # 两次预览的实际观测时间独立变化，只比较漫画内容与候选地址语义。
+    assert {key: value for key, value in recovered.items() if key != "jmcomicAddressStatus"} == {key: value for key, value in preview.items() if key != "jmcomicAddressStatus"}
+    assert recovered["jmcomicAddressStatus"]["addresses"] == preview["jmcomicAddressStatus"]["addresses"] and CHAPTER_NODES == ["fixture.invalid", "backup.invalid"]
     CHAPTER_NODES.clear()
     recovered_download: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "download-failover")
     assert recovered_download["files"] == 4 and CHAPTER_NODES == ["fixture.invalid", "backup.invalid"]
@@ -373,7 +451,7 @@ def main() -> None:
     assert not NETWORK_CALLS
     verify_atomic_replacement(namespace)
     report: dict[str, Any] = {"dependency": "jmcomic==2.7.12", "realDownloader": True, "isolatedSubprocessProbe": True,
-        "realClientConstruction": True, "networkOverridden": ["domain discovery", "album/photo metadata", "search response", "image response"],
+        "realClientConstruction": True, "bootstrapCharacters": len(program), "addressConfiguration": "all four API/image update combinations, real option domain resolution, discovery flow and frontend status envelope", "networkOverridden": ["domain-list transport response", "album/photo metadata", "search response", "image response"],
         "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search pagination and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "empty chapter failover, exhausted retry and nonempty mismatch", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
     (BASE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))

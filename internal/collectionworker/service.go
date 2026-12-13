@@ -249,6 +249,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/capabilities", s.capabilitiesHTTP)
 	mux.HandleFunc("POST /v1/previews", s.previewHTTP)
 	mux.HandleFunc("POST /v1/jmcomic/search", s.jmcomicSearchHTTP)
+	mux.HandleFunc("POST /v1/jmcomic/addresses", s.jmcomicAddressesHTTP)
 	mux.HandleFunc("POST /v1/uav/search", s.uavSearchHTTP)
 	mux.HandleFunc("POST /v1/operations", s.startHTTP)
 	mux.HandleFunc("GET /v1/operations", s.listHTTP)
@@ -599,7 +600,7 @@ func safeOperationID(id string) bool {
 
 // requestPreview 从不可变获取意图抽取预览绑定字段。
 func requestPreview(r contract.OperationRequest) contract.PreviewRequest {
-	return contract.PreviewRequest{Kind: r.Kind, URL: r.URL, Profile: r.Profile, SourceID: r.SourceID, Path: r.Path, MaxBytes: r.MaxBytes, MaxFiles: r.MaxFiles, AlbumID: r.AlbumID, UAVSite: r.UAVSite, VideoID: r.VideoID, ChapterIDs: r.ChapterIDs, UAVOptions: r.UAVOptions, UAVURL: r.UAVURL, AllowPrivate: r.AllowPrivate}
+	return contract.PreviewRequest{Kind: r.Kind, URL: r.URL, Profile: r.Profile, SourceID: r.SourceID, Path: r.Path, MaxBytes: r.MaxBytes, MaxFiles: r.MaxFiles, AlbumID: r.AlbumID, UAVSite: r.UAVSite, VideoID: r.VideoID, ChapterIDs: r.ChapterIDs, UAVOptions: r.UAVOptions, UAVURL: r.UAVURL, AllowPrivate: r.AllowPrivate, JMComicAddresses: r.JMComicAddresses}
 }
 
 // canonicalJMComicSelection 在集合完全相同时复用已冻结的上游顺序，不改变全本的旧意图。

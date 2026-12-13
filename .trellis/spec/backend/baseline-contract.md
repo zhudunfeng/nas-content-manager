@@ -22,7 +22,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --self-
 Local cases are `core,account,downloads,search,engines,external,components,collection,release`; the default is `core`. Optional controls are `--root`, `--port`, `--timeout`, `--startup-timeout`, and `--large-file`. The artifact directory supplies `nas[.exe]` and, for collection, `nas-collection-worker[.exe]`. Core calls `verify.py --base-url ... --root ...`; that verifier has no `--binary` parameter. Account calls `verify_account.py --binary ... --root ... --offline` with historical schema fixtures, actual account requests and the isolated offline-maintenance verifier; the standalone account script without `--offline` remains online-only. Collection also needs `--worker-binary`. Release invokes only the existing release self-test.
 
 Specialized plugin selection stays outside baseline: `verify_jmcomic.py --case
-core|advanced|space|page-budget`, `verify_jmcomic_browser.py --case core|advanced`,
+core|advanced|space|page-budget|address-settings`, `verify_jmcomic_browser.py --case core|advanced|address-settings`,
 and `verify_uav.py --case core|access`. Each command accepts one choice, owns a
 new run root, and reports its selected case with only actual assertions.
 

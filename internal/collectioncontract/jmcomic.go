@@ -28,6 +28,9 @@ func ValidJMComicAlbumID(value string) bool {
 
 // NormalizeJMComicSearch 在两端共用同一关键词和页码边界。
 func NormalizeJMComicSearch(input *JMComicSearchRequest) error {
+	if err := ValidateJMComicAddresses(input.JMComicAddresses); err != nil {
+		return err
+	}
 	input.Query = strings.TrimSpace(input.Query)
 	if !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) < 1 || utf8.RuneCountInString(input.Query) > 120 {
 		return fmt.Errorf("漫画搜索关键词需要1–120个字符")

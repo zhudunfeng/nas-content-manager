@@ -26,6 +26,7 @@ func (a *App) collectionRoutes(mux *http.ServeMux) {
 	register("POST /api/collection/sources/{id}/test", a.collectionTestSource)
 	register("POST /api/collection/sources/{id}/refresh", a.collectionRefreshSource)
 	register("POST /api/collection/sources/{id}/jmcomic/search", a.collectionJMComicSearch)
+	register("POST /api/collection/sources/{id}/jmcomic/addresses/refresh", a.collectionRefreshJMComicAddresses)
 	register("POST /api/collection/sources/{id}/uav/search", a.collectionUAVSearch)
 	register("GET /api/collection/subscriptions", a.collectionListSubscriptions)
 	register("POST /api/collection/subscriptions", a.collectionSaveSubscription)
@@ -85,7 +86,7 @@ func (a *App) collectionCapabilities(w http.ResponseWriter, r *http.Request) {
 		caps = append(caps, worker.Capabilities...)
 		sources = append(sources, worker.Sources...)
 	}
-	respond(w, 200, map[string]any{"capabilities": caps, "workerSources": sources, "roots": roots, "workerReady": err == nil, "workerReason": reason})
+	respond(w, 200, map[string]any{"capabilities": caps, "workerSources": sources, "roots": roots, "workerReady": err == nil, "workerReason": reason, "jmcomicAddressDefaults": collectioncontract.DefaultJMComicAddresses()})
 }
 
 // collectionListSources 返回不含私密 URL 的来源快照。
@@ -193,6 +194,12 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, err.Error())
 		return
 	}
+	// 地址属于来源修订，省略编辑保留旧配置，不能由搜索或预览临时替换。
+	jmcomicAddresses, err := collectionJMComicAddresses(input.JMComicAddresses, input.Kind, old.JMComicAddresses)
+	if err != nil {
+		fail(w, 400, err.Error())
+		return
+	}
 	// 普通编辑缺省服务字段时保留旧连接，移除必须有显式授权。
 	if input.Kind == "external" && input.ExternalService == "" && old.ExternalService != "" && !input.ClearConnection {
 		input.ExternalService = old.ExternalService
@@ -226,6 +233,11 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 	s.ExternalService, s.APIConfigured = input.ExternalService, externalRef != ""
 	s.UAVAuthHosts = uavHosts
 	s.JMComicMaxPages = jmcomicMaxPages
+	s.JMComicAddresses = jmcomicAddresses
+	// 展示快照不改变配置修订；地址或网络授权改变后，不能继续展示旧发现结果。
+	if collectionJSON(old.JMComicAddresses) == collectionJSON(s.JMComicAddresses) && old.AllowPrivate == s.AllowPrivate {
+		s.JMComicAddressStatus = old.JMComicAddressStatus
+	}
 	if input.URL != "" {
 		if err = a.writeCollectionPrivate(id, collectionPrivate{URL: input.URL}); err != nil {
 			collectionFail(w, err)
@@ -277,6 +289,9 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uavCommitted = true
+	if s.Kind == "jmcomic" && input.JMComicAddresses != nil {
+		a.logger.Info("漫画来源目标地址配置已保存", "sourceId", id, "apiCount", len(s.JMComicAddresses.APIDomains), "imageCount", len(s.JMComicAddresses.ImageDomains), "autoUpdateApi", s.JMComicAddresses.AutoUpdateAPI, "autoUpdateImages", s.JMComicAddresses.AutoUpdateImages)
+	}
 	if s.Kind == "jmcomic" && (status == 201 || old.JMComicMaxPages != s.JMComicMaxPages) {
 		a.logger.Info("漫画来源下载页数预算已保存", "sourceId", id, "maxPages", s.JMComicMaxPages)
 	}

@@ -76,6 +76,17 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 
 ### JMComic advanced flow
 
+`CollectionJMComicAddressFields` is embedded in the source dialog. Populate all
+six address categories from saved `jmcomicAddresses` or the server's
+`jmcomicAddressDefaults`; default API discovery and image auto-update are on.
+Keep editable configuration separate from `jmcomicAddressStatus`, which shows
+actual API/image candidates and update time. Explicit refresh uses the saved
+source, is disabled for unsaved edits, and must not overwrite the draft. Preserve
+the last successful observation on error; reject late source/session responses,
+cancel on unmount and clear account state. No GET/open action triggers discovery.
+Source toggles preserve address configuration. Reset affects only the draft,
+and saving applies to new searches/previews while accepted tasks remain frozen.
+
 `CollectionSourceDialog` exposes the JMComic-only `jmcomicMaxPages` numeric
 setting, labeled in Chinese with an explanation that it limits the sum of
 selected chapter pages per task. Default1500, integers1–10000; save through

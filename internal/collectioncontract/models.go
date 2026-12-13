@@ -47,61 +47,65 @@ type Format struct {
 
 // PreviewRequest 是无任意命令参数的预览输入。
 type PreviewRequest struct {
-	Kind         string      `json:"kind"`                   // web、remote、local 或固定漫画插件 jmcomic。
-	URL          string      `json:"url,omitempty"`          // 仅网页类型的公共 HTTP(S) 链接。
-	Profile      string      `json:"profile,omitempty"`      // 网页输出 video/audio，漫画插件固定 comic。
-	SourceID     string      `json:"sourceId,omitempty"`     // 执行端预配置的来源标识。
-	Path         string      `json:"path,omitempty"`         // 来源下允许的相对路径。
-	MaxBytes     int64       `json:"maxBytes,omitempty"`     // 请求字节预算，不能超过执行端上限。
-	MaxFiles     int         `json:"maxFiles,omitempty"`     // 请求文件预算，不能超过执行端上限。
-	AlbumID      string      `json:"albumId,omitempty"`      // JMComic 专用漫画正整数编号。
-	UAVSite      string      `json:"uavSite,omitempty"`      // UAV 专用固定站点标识。
-	VideoID      string      `json:"videoId,omitempty"`      // UAV 专用站点内视频编号。
-	ChapterIDs   []string    `json:"chapterIds,omitempty"`   // JMComic 明确选中的章节编号，空表示全本。
-	UAVOptions   *UAVOptions `json:"uavOptions,omitempty"`   // UAV私密访问和固定播放选择。
-	UAVURL       string      `json:"uavUrl,omitempty"`       // UAV固定适配器的规范单视频入口，旧请求省略。
-	AllowPrivate bool        `json:"allowPrivate,omitempty"` // 仅由来源授权注入的插件私网权限，省略时保持旧请求摘要。
+	JMComicAddresses *JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 来源冻结的漫画地址配置，旧请求省略以保留摘要。
+	Kind             string            `json:"kind"`                       // web、remote、local 或固定漫画插件 jmcomic。
+	URL              string            `json:"url,omitempty"`              // 仅网页类型的公共 HTTP(S) 链接。
+	Profile          string            `json:"profile,omitempty"`          // 网页输出 video/audio，漫画插件固定 comic。
+	SourceID         string            `json:"sourceId,omitempty"`         // 执行端预配置的来源标识。
+	Path             string            `json:"path,omitempty"`             // 来源下允许的相对路径。
+	MaxBytes         int64             `json:"maxBytes,omitempty"`         // 请求字节预算，不能超过执行端上限。
+	MaxFiles         int               `json:"maxFiles,omitempty"`         // 请求文件预算，不能超过执行端上限。
+	AlbumID          string            `json:"albumId,omitempty"`          // JMComic 专用漫画正整数编号。
+	UAVSite          string            `json:"uavSite,omitempty"`          // UAV 专用固定站点标识。
+	VideoID          string            `json:"videoId,omitempty"`          // UAV 专用站点内视频编号。
+	ChapterIDs       []string          `json:"chapterIds,omitempty"`       // JMComic 明确选中的章节编号，空表示全本。
+	UAVOptions       *UAVOptions       `json:"uavOptions,omitempty"`       // UAV私密访问和固定播放选择。
+	UAVURL           string            `json:"uavUrl,omitempty"`           // UAV固定适配器的规范单视频入口，旧请求省略。
+	AllowPrivate     bool              `json:"allowPrivate,omitempty"`     // 仅由来源授权注入的插件私网权限，省略时保持旧请求摘要。
 }
 
 // Preview 是有时效且绑定输入版本的预览。
 type Preview struct {
-	ID         string           `json:"id"`                // 随机预览标识。
-	Title      string           `json:"title"`             // 安全展示标题。
-	Identity   string           `json:"identity"`          // 不含私密链接的来源身份摘要。
-	Files      []File           `json:"files"`             // 已验证文件清单，网页或漫画下载前可为空。
-	Formats    []Format         `json:"formats"`           // 固定输出配置。
-	TotalBytes int64            `json:"totalBytes"`        // 已知总字节数；未知时为零。
-	ExpiresAt  string           `json:"expiresAt"`         // UTC 预览失效时间。
-	JMComic    *JMComicMetadata `json:"jmcomic,omitempty"` // 漫画章节目录和冻结的选择。
+	JMComicAddressStatus *JMComicAddressStatus `json:"jmcomicAddressStatus,omitempty"` // 本次客户端实际地址观察，不作为内容身份。
+	ID                   string                `json:"id"`                             // 随机预览标识。
+	Title                string                `json:"title"`                          // 安全展示标题。
+	Identity             string                `json:"identity"`                       // 不含私密链接的来源身份摘要。
+	Files                []File                `json:"files"`                          // 已验证文件清单，网页或漫画下载前可为空。
+	Formats              []Format              `json:"formats"`                        // 固定输出配置。
+	TotalBytes           int64                 `json:"totalBytes"`                     // 已知总字节数；未知时为零。
+	ExpiresAt            string                `json:"expiresAt"`                      // UTC 预览失效时间。
+	JMComic              *JMComicMetadata      `json:"jmcomic,omitempty"`              // 漫画章节目录和冻结的选择。
 }
 
 // OperationRequest 锁定一次不可变获取意图。
 type OperationRequest struct {
-	ID           string      `json:"id"`                     // 调用方持久保存的 UUID 幂等标识。
-	Kind         string      `json:"kind"`                   // 固定获取类型。
-	URL          string      `json:"url,omitempty"`          // 仅后台私密请求中的链接，不在响应回显。
-	Profile      string      `json:"profile,omitempty"`      // 固定视频、音频或漫画输出配置。
-	SourceID     string      `json:"sourceId,omitempty"`     // 已授权来源标识。
-	Path         string      `json:"path,omitempty"`         // 来源相对路径。
-	MaxBytes     int64       `json:"maxBytes,omitempty"`     // 本次字节预算。
-	MaxFiles     int         `json:"maxFiles,omitempty"`     // 本次文件预算。
-	PreviewID    string      `json:"previewId"`              // 绑定的有效预览。
-	AlbumID      string      `json:"albumId,omitempty"`      // JMComic 专用漫画正整数编号。
-	UAVSite      string      `json:"uavSite,omitempty"`      // UAV 专用固定站点标识。
-	VideoID      string      `json:"videoId,omitempty"`      // UAV 专用站点内视频编号。
-	ChapterIDs   []string    `json:"chapterIds,omitempty"`   // JMComic 明确选章，空表示全本。
-	UAVOptions   *UAVOptions `json:"uavOptions,omitempty"`   // 从预览冻结的视频私密访问和播放选择。
-	UAVURL       string      `json:"uavUrl,omitempty"`       // 已审核固定适配器的规范视频入口。
-	AllowPrivate bool        `json:"allowPrivate,omitempty"` // 从预览冻结的插件私网权限，不受后续来源编辑影响。
+	JMComicAddresses *JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 接受预览时固定的漫画地址，重试不读取新来源。
+	ID               string            `json:"id"`                         // 调用方持久保存的 UUID 幂等标识。
+	Kind             string            `json:"kind"`                       // 固定获取类型。
+	URL              string            `json:"url,omitempty"`              // 仅后台私密请求中的链接，不在响应回显。
+	Profile          string            `json:"profile,omitempty"`          // 固定视频、音频或漫画输出配置。
+	SourceID         string            `json:"sourceId,omitempty"`         // 已授权来源标识。
+	Path             string            `json:"path,omitempty"`             // 来源相对路径。
+	MaxBytes         int64             `json:"maxBytes,omitempty"`         // 本次字节预算。
+	MaxFiles         int               `json:"maxFiles,omitempty"`         // 本次文件预算。
+	PreviewID        string            `json:"previewId"`                  // 绑定的有效预览。
+	AlbumID          string            `json:"albumId,omitempty"`          // JMComic 专用漫画正整数编号。
+	UAVSite          string            `json:"uavSite,omitempty"`          // UAV 专用固定站点标识。
+	VideoID          string            `json:"videoId,omitempty"`          // UAV 专用站点内视频编号。
+	ChapterIDs       []string          `json:"chapterIds,omitempty"`       // JMComic 明确选章，空表示全本。
+	UAVOptions       *UAVOptions       `json:"uavOptions,omitempty"`       // 从预览冻结的视频私密访问和播放选择。
+	UAVURL           string            `json:"uavUrl,omitempty"`           // 已审核固定适配器的规范视频入口。
+	AllowPrivate     bool              `json:"allowPrivate,omitempty"`     // 从预览冻结的插件私网权限，不受后续来源编辑影响。
 }
 
 // JMComicSearchRequest 只允许有界关键词与页码，不接受站点或命令参数。
 type JMComicSearchRequest struct {
-	Query        string `json:"query"`                  // 1–120 个字符的关键词或漫画编号。
-	Page         int    `json:"page"`                   // 从 1 开始的结果页，最大 1000。
-	OrderBy      string `json:"orderBy,omitempty"`      // 排序白名单 mr/mv/mp/tf，省略沿用上游最新排序。
-	Time         string `json:"time,omitempty"`         // 时间白名单 a/t/w/m，省略表示全部时间。
-	AllowPrivate bool   `json:"allowPrivate,omitempty"` // 主服务按漫画来源注入的私网授权，公开搜索不接受此字段。
+	JMComicAddresses *JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 服务端从来源注入的地址，公开搜索禁止直接指定。
+	Query            string            `json:"query"`                      // 1–120 个字符的关键词或漫画编号。
+	Page             int               `json:"page"`                       // 从 1 开始的结果页，最大 1000。
+	OrderBy          string            `json:"orderBy,omitempty"`          // 排序白名单 mr/mv/mp/tf，省略沿用上游最新排序。
+	Time             string            `json:"time,omitempty"`             // 时间白名单 a/t/w/m，省略表示全部时间。
+	AllowPrivate     bool              `json:"allowPrivate,omitempty"`     // 主服务按漫画来源注入的私网授权，公开搜索不接受此字段。
 }
 
 // JMComicChapter 是按上游顺序排列且不含来源地址的章节目录。
@@ -149,11 +153,12 @@ type JMComicSearchItem struct {
 
 // JMComicSearchResponse 保存一次有界的搜索结果页。
 type JMComicSearchResponse struct {
-	Query   string              `json:"query"`   // 已规范化的请求关键词。
-	Page    int                 `json:"page"`    // 当前结果页。
-	Total   int                 `json:"total"`   // 上游报告的有限结果数量。
-	HasNext bool                `json:"hasNext"` // 是否存在下一页。
-	Items   []JMComicSearchItem `json:"items"`   // 最多 100 条结果，空结果为数组。
+	JMComicAddressStatus *JMComicAddressStatus `json:"jmcomicAddressStatus,omitempty"` // 搜索使用的实际地址观察，供管理员来源页回显。
+	Query                string                `json:"query"`                          // 已规范化的请求关键词。
+	Page                 int                   `json:"page"`                           // 当前结果页。
+	Total                int                   `json:"total"`                          // 上游报告的有限结果数量。
+	HasNext              bool                  `json:"hasNext"`                        // 是否存在下一页。
+	Items                []JMComicSearchItem   `json:"items"`                          // 最多 100 条结果，空结果为数组。
 }
 
 // Operation 是不含秘密的持久操作事实。

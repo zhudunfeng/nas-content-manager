@@ -10,6 +10,7 @@ import Icon from './Icon.vue'
 import PasswordInput from './PasswordInput.vue'
 import CollectionComponentDeploy from './CollectionComponentDeploy.vue'
 import CollectionUAVAuthFields from './CollectionUAVAuthFields.vue'
+import CollectionJMComicAddressFields from './CollectionJMComicAddressFields.vue'
 
 /** 来源配置只接收公开字段，秘密永不预填。 */
 interface Props {
@@ -29,6 +30,12 @@ const path = ref<string>(props.source?.path || '')
 const allowPrivate = ref<boolean>(props.source?.allowPrivate || false)
 /** 每本漫画所选章节的总页面预算，旧来源和新建来源使用默认值。 */
 const jmcomicMaxPages = ref<number>(props.source?.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages)
+/** 地址草稿由独立字段组件管理，切换来源类型时卸载清理。 */
+const jmcomicAddressFields = ref<InstanceType<typeof CollectionJMComicAddressFields> | null>(null)
+/** 地址检测进行时禁止同时保存来源，避免竞争同一配置快照。 */
+const jmcomicRefreshing = ref<boolean>(false)
+/** 未保存的来源名称、授权、预算和启用状态必须先保存，再检测其地址。 */
+const jmcomicRefreshAllowed = computed<boolean>((): boolean => !!props.source && props.source.name === name.value.trim() && props.source.enabled === enabled.value && props.source.allowPrivate === allowPrivate.value && (props.source.jmcomicMaxPages ?? collectionJMComicDefaultMaxPages) === jmcomicMaxPages.value)
 const refreshMinutes = ref<number>(props.source?.refreshMinutes || 30)
 const outputProfile = ref<string>(props.source?.outputProfile || 'video')
 const localMode = ref<'register' | 'copy'>(!props.source || props.source.rootId.startsWith('media-') ? 'register' : 'copy')
@@ -137,7 +144,7 @@ async function connectDeployed(component: CollectionComponent): Promise<void> {
 }
 /** 创建或乐观修订来源，地址仅通过提交写入。 */
 async function save(): Promise<void> {
-  if (saving.value) return
+  if (saving.value || jmcomicRefreshing.value) return
   if (kind.value === 'jmcomic' && (!Number.isInteger(jmcomicMaxPages.value) || jmcomicMaxPages.value < 1 || jmcomicMaxPages.value > collectionJMComicMaxPagesLimit)) { error.value = '漫画单次下载最大页数必须为1–10000的整数。'; return }
   if (usesAPI.value && externalMode.value === 'deploy') return
   if (usesDirectory.value && !usesAPI.value && !rootId.value) { error.value = '请先选择已配置的受控目录或连接。'; return }
@@ -148,12 +155,20 @@ async function save(): Promise<void> {
     if (!uavAuth.value.length) { error.value = '请填写至少一个域名会话；清空已有配置请选择“清空全部已保存会话”。'; return }
     if (new Set(uavAuth.value.map((entry: CollectionUAVAuth): string => entry.host)).size !== uavAuth.value.length || uavAuth.value.some((entry: CollectionUAVAuth): boolean => !/^cf_clearance=[A-Za-z0-9._~+/%=-]{1,2048}$/.test(entry.cookie) || !entry.userAgent || entry.userAgent.length > 512 || /[^\x20-\x7e]/.test(entry.userAgent))) { error.value = '会话域名不能重复；Cookie 需为 cf_clearance=有效值，User-Agent 需为 1–512 个可打印英文字符。'; return }
   }
+  // 地址在保存时读取并验证，不能把未保存编辑提前用于搜索或预览。
+  let jmcomicAddresses: CollectionSourceInput['jmcomicAddresses']
+  if (kind.value === 'jmcomic') {
+    try {
+      if (!jmcomicAddressFields.value) throw new Error('漫画地址配置尚未就绪，请关闭后重试。')
+      jmcomicAddresses = jmcomicAddressFields.value.readAddresses()
+    } catch (failure: unknown) { error.value = errorMessage(failure); return }
+  }
   saving.value = true
   error.value = ''
   const input: CollectionSourceInput = { kind: kind.value, name: name.value.trim(), enabled: enabled.value, rootId: rootId.value, path: path.value.trim(), allowPrivate: allowPrivate.value, refreshMinutes: refreshMinutes.value, outputProfile: outputProfile.value, externalUrl: externalUrl.value.trim(), externalService: kind.value === 'external' ? externalService.value : '' }
   // 固定插件来源保留当前显式网络授权，并清理其他类型表单的目录与链接。
   if (kind.value === 'jmcomic' || kind.value === 'uav') Object.assign(input, { rootId: '', path: '', outputProfile: '', externalUrl: '' })
-  if (kind.value === 'jmcomic') input.jmcomicMaxPages = jmcomicMaxPages.value
+  if (kind.value === 'jmcomic') { input.jmcomicMaxPages = jmcomicMaxPages.value; input.jmcomicAddresses = jmcomicAddresses }
   if (usesAPI.value && (baseUrl.value.trim() || apiKey.value.trim()) && !clearConnection.value) input.connection = { baseUrl: baseUrl.value.trim(), apiKey: apiKey.value.trim() }
   if (kind.value === 'external' && props.source?.apiConfigured && (clearConnection.value || !externalService.value)) input.clearConnection = true
   if (kind.value === 'rss' && url.value.trim()) input.url = url.value.trim()
@@ -203,7 +218,8 @@ onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value 
         <label class="collection-check"><input v-model="allowPrivate" type="checkbox" :disabled="saving" /><span>允许此来源访问私网<span class="field-hint">仅用于你明确管理的 NAS 私网 RSS 服务，其他来源仍受独立网络策略限制。</span></span></label>
       </template>
       <p v-if="kind === 'web'" class="section-note">网页来源使用固定获取工具。具体链接在“网页与文件”中逐条预览；首期不递归播放列表、不上传 Cookie。</p>
-      <p v-if="kind === 'jmcomic'" class="section-note">使用 JMComic-Crawler-Python 固定插件搜索与下载漫画。保存后可按关键词或编号预览，再确认导入漫画库；不需要填写站点地址或账号。插件依赖和网络能力由独立获取执行端检测。</p>
+      <p v-if="kind === 'jmcomic'" class="section-note">使用 JMComic-Crawler-Python 固定插件搜索与下载漫画。默认地址已提供，可在“站点与图片地址配置”中修改。保存后按关键词或编号预览，再确认导入漫画库；插件依赖和网络能力由独立获取执行端检测。</p>
+      <CollectionJMComicAddressFields v-if="kind === 'jmcomic'" ref="jmcomicAddressFields" :addresses="source?.jmcomicAddresses" :defaults="capabilities?.jmcomicAddressDefaults" :status="source?.jmcomicAddressStatus" :source-id="source?.id" :source-revision="source?.revision" :can-refresh="jmcomicRefreshAllowed" :disabled="saving" @refreshing="jmcomicRefreshing = $event" />
       <div v-if="kind === 'jmcomic'" class="collection-budget-field"><label for="source-jmcomic-max-pages">单次下载最大页数</label><input id="source-jmcomic-max-pages" v-model.number="jmcomicMaxPages" type="number" min="1" :max="collectionJMComicMaxPagesLimit" step="1" required :disabled="saving" aria-describedby="source-jmcomic-max-pages-hint" /><span id="source-jmcomic-max-pages-hint" class="field-hint">默认 {{ collectionJMComicDefaultMaxPages }} 页，可设为 1–{{ collectionJMComicMaxPagesLimit }} 的整数。每个任务按选中章节的总页数计算，批量中的每本独立计数；旧版执行端可能进一步限制，预览显示实际预算。保存后对新预览生效，已提交任务沿用原预算。</span></div>
       <label v-if="kind === 'jmcomic' || kind === 'uav'" class="collection-check"><input v-model="allowPrivate" type="checkbox" :disabled="saving" /><span>允许此插件访问 NAS 私网<span class="field-hint">允许此来源的搜索、预览和下载连接你管理的 NAS 内网或本机 HTTP(S) 服务。默认关闭；链路本地、元数据和保留地址仍会拒绝。修改只影响新的搜索和预览，已提交任务沿用原授权。</span></span></label>
       <template v-if="kind === 'uav'">
@@ -231,7 +247,7 @@ onBeforeUnmount((): void => { controller.abort(); url.value = ''; baseUrl.value 
       </template>
       <label v-if="kind !== 'external'" class="collection-check"><input v-model="enabled" type="checkbox" :disabled="saving" /><span>启用来源<span class="field-hint">停用后不产生新的收集；历史任务与媒体保留。</span></span></label>
       <p v-if="error" class="error-box" role="alert">{{ error }}</p>
-      <div class="dialog-actions"><button class="secondary-button" type="button" @click="emit('close')">{{ usesAPI && externalMode === 'deploy' ? '关闭' : '取消' }}</button><button v-if="!usesAPI || externalMode === 'connect'" class="primary-button" type="submit" :disabled="saving || !name.trim()"><Icon name="check" />{{ saving ? '保存中…' : usesAPI && !clearConnection ? '保存并检测' : '保存来源' }}</button></div>
+      <div class="dialog-actions"><button class="secondary-button" type="button" @click="emit('close')">{{ usesAPI && externalMode === 'deploy' ? '关闭' : '取消' }}</button><button v-if="!usesAPI || externalMode === 'connect'" class="primary-button" type="submit" :disabled="saving || jmcomicRefreshing || !name.trim()"><Icon name="check" />{{ saving ? '保存中…' : usesAPI && !clearConnection ? '保存并检测' : '保存来源' }}</button></div>
     </form>
   </DialogShell>
 </template>

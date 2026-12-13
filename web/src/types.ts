@@ -523,11 +523,28 @@ export interface CollectionWorkerSource {
 }
 /** 收集模块的平台与目录能力。 */
 export interface CollectionCapabilities {
+  /** 锁定依赖的漫画地址默认配置，由服务端统一提供。 */ jmcomicAddressDefaults?: JMComicAddresses
   /** 各固定适配器的实际能力。 */ capabilities: CollectionCapability[]
   /** 执行端已经配置的来源。 */ workerSources: CollectionWorkerSource[]
   /** 可只读登记的授权根目录。 */ roots: { /** 根目录编号。 */ id: string; /** 显示名称。 */ name: string; /** 已授权根路径。 */ path: string }[]
   /** 执行端是否已连接。 */ workerReady: boolean
   /** 执行端中文诊断。 */ workerReason: string
+}
+/** 单个漫画来源的完整目标地址和自动发现策略。 */
+export interface JMComicAddresses {
+  /** API 候选主机，支持主机端口，每组最多8个。 */ apiDomains: string[]
+  /** 图片候选主机，每组最多8个。 */ imageDomains: string[]
+  /** 网页候选主机，空列表使用跳转入口发现。 */ htmlDomains: string[]
+  /** 获取最新 API 域名的完整 HTTPS 入口。 */ domainServerUrls: string[]
+  /** 网页域名发现的完整 HTTPS 跳转入口。 */ redirectUrl: string
+  /** 网页地址发布页的完整 HTTPS 入口。 */ publicationUrl: string
+  /** 是否从配置入口更新 API 候选域名。 */ autoUpdateApi: boolean
+  /** 是否接纳 API 设置响应中的最新图床。 */ autoUpdateImages: boolean
+}
+/** 最近一次通过执行端实际观察到的漫画地址，不替代保存配置。 */
+export interface JMComicAddressStatus {
+  /** 该次客户端实际使用的地址和策略快照。 */ addresses: JMComicAddresses
+  /** 服务端记录此次观察的时间。 */ updatedAt: string
 }
 /** 不包含私密来源地址的收集来源。 */
 export interface CollectionSource {
@@ -541,6 +558,8 @@ export interface CollectionSource {
   /** 根目录以内的相对路径。 */ path: string
   /** 是否明确允许此来源的私网访问。 */ allowPrivate: boolean
   /** 漫画单次任务所选章节总页数预算，旧来源默认1500。 */ jmcomicMaxPages?: number
+  /** 此漫画来源保存的地址配置，缺省沿用锁定依赖默认值。 */ jmcomicAddresses?: JMComicAddresses
+  /** 当前保存配置最近的地址观察结果，未检测时缺省。 */ jmcomicAddressStatus?: JMComicAddressStatus
   /** RSS 刷新间隔，单位分钟。 */ refreshMinutes: number
   /** 网页输出规格或本地导入模式。 */ outputProfile: string
   /** 最近成功时间。 */ lastSuccessAt: string
@@ -563,6 +582,7 @@ export interface CollectionSourceInput {
   /** 根目录以内的相对路径。 */ path: string
   /** 此来源是否允许私网。 */ allowPrivate: boolean
   /** 仅漫画来源可配置的最大下载页数，整数1–10000。 */ jmcomicMaxPages?: number
+  /** 仅漫画来源可配置的完整地址；省略保留原值。 */ jmcomicAddresses?: JMComicAddresses
   /** RSS 刷新间隔分钟数。 */ refreshMinutes: number
   /** 输出规格或本地导入模式。 */ outputProfile: string
   /** 无凭据、无查询参数的公开应用入口。 */ externalUrl: string

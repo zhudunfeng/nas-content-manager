@@ -14,7 +14,9 @@ This adapter adds no separate migration: sources use existing JSON and tasks use
 POST /api/collection/sources              # existing source CRUD, kind=jmcomic
 POST /api/collection/sources/{id}/test     # dependency/shared-root check only
 POST /api/collection/sources/{id}/jmcomic/search
+POST /api/collection/sources/{id}/jmcomic/addresses/refresh # {} -> {source,jmcomicAddressStatus}
 POST /v1/jmcomic/search                   # private authenticated worker API
+POST /v1/jmcomic/addresses                # private saved-address observation
 POST /api/collection/previews             # {sourceId, albumId, chapterIds?}
 POST /api/collection/tasks                # existing durable task protocol
 ```
@@ -27,6 +29,35 @@ the empty value must not change hashes for historical operations.
 ## 3. Contracts
 
 ### Source, search, preview and task
+
+- Optional source `jmcomicAddresses` is a complete strict object defined in
+  `collectioncontract.JMComicAddresses`: `apiDomains`, `imageDomains`,
+  `htmlDomains`, `domainServerUrls`, `redirectUrl`, `publicationUrl`,
+  `autoUpdateApi`, `autoUpdateImages`. Both update flags default true. Sources
+  and capabilities expose this administrator configuration for editing. Omitted
+  edits preserve it; absent historical objects preserve dependency defaults.
+  Reject null, missing/unknown/duplicate members, wrong types and use on another
+  source kind. Each list has at most8 entries; API/images require1, HTML may be
+  empty, and discovery URLs require1 when API discovery is on. Domains are bare
+  hosts/ports up to253 bytes; endpoints are HTTPS up to1024 bytes without user,
+  query or fragment. Total JSON is at most8KiB. DNS/IP admission stays in the
+  existing authenticated proxy; custom addresses never grant private access.
+- Inject configured addresses from the source into searches/previews and freeze
+  them in `OperationRequest`. Optional fields use `omitempty`, preserving legacy
+  absent-field JSON/hashes. Public search/preview/task DTOs still reject direct
+  address injection. New requests apply saved changes without a restart; accepted
+  tasks/retries retain their original configuration.
+- `jmcomicAddressStatus:{addresses:JMComicAddresses,updatedAt:RFC3339}` is a
+  separate observation on sources/search/worker preview responses, never content
+  identity. Validate returned addresses and timestamp before persisting. Explicit
+  refresh uses the saved source plus `allowPrivate`, shared search slots and a
+  bounded timeout. Source revision/enabled CAS rejects late observations; no
+  revision increment for observation, and only strictly newer observations replace
+  older ones (equal timestamps are rejected too). The bridge emits UTC microseconds
+  to order updates within a second. Address/authorization changes clear them. Failed refresh retains the last
+  successful snapshot; GET/list does not initiate discovery. Default discovery
+  failure can fall back for search but returns no new observation. The frontend
+  shows actual API/image lists and time independently from editable saved values.
 
 - Sources accept a name, enabled flag and explicit `allowPrivate` (default false), under the [plugin NAS private network contract](plugin-private-network-contract.md). Directory, URL,
   external service/connection, and connection-reset fields are
@@ -147,16 +178,25 @@ The worker selects an authenticated loopback proxy using the frozen per-source p
 sets it for upstream bootstrap, API and image traffic under the [plugin NAS private network contract](plugin-private-network-contract.md); inherited environment
 proxy exclusions cannot grant private-network access.
 
-The bridge fixes `client.impl=api` without overriding `client.domain`.
-The pinned dependency supplies a shuffled default API pool and enables API
+The bridge fixes `client.impl=api`; configured addresses override the pinned
+module's API/image/HTML pools, discovery endpoints and webpage entries inside
+the isolated child. Missing configuration retains the shuffled default pool.
+The pinned dependency enables API
 domain discovery in `JmApiClient.after_init`; a successful discovery replaces
 the default pool, while failed discovery retains it. Image hosts may also be
 updated from `/setting`. Diagnose target selection from the exact hash-verified
-dependency and the actual request context: an HTML redirect/publication URL,
+dependency, saved configuration and actual request context: an HTML redirect/publication URL,
 a header Referer, or the first default candidate does not prove which node a
 running operation contacted. Keep raw upstream URLs out of business logs as
 required below. Source evidence: `internal/collectionworker/jmcomic_bridge.py`
 and the pinned wheel's `jm_config.py`, `jm_option.py`, `jm_client_impl.py`.
+Keep API and image auto-update switches independent: the fixed client's setting
+hook retains authentication/version handling while only registering `img_host`
+when allowed. Image candidates use configured hosts, without reintroducing the
+original image URL host. Derive header Referer values from configured domains.
+Both embedded Python bridges use `fixedBridgeProgram`, a zlib/base64 bootstrap
+with a24000-character guard. Verify the actual Windows child launch after source
+growth; raw `-c <full script>` can exceed CreateProcess limits.
 
 The fixed synchronous API client treats a successful `/chapter` response with
 an empty `images` array as a transient node failure. It may call the original
@@ -238,6 +278,9 @@ renders the durable message and requires no JMComic-specific error surface.
 | Selected total exactly at the frozen page budget | Eligible for ordinary complete acquisition |
 | Well-formed but unknown chapter in upstream catalogue | 422 |
 | Missing or wrong-kind source | 404 |
+| Invalid/null/incomplete/duplicate address object | 400, no saved mutation |
+| Address refresh during source edit | 409, no stale observation replacement |
+| Failed discovery, invalid status or timestamp | 502 for explicit refresh; retain last successful observation |
 | Disabled source or changed revision after search | 409 |
 | Worker search concurrency exhausted | 429 |
 | Plugin disabled or dependency unavailable | 503, other worker capabilities remain available |
@@ -272,6 +315,20 @@ renders the durable message and requires no JMComic-specific error surface.
   shrink an accepted operation, or silently truncate a1501-page default selection.
 
 ## 6. Tests Required
+
+- `verify_jmcomic.py --case address-settings`: address defaults, create/edit/read,
+  strict rejection, source toggles, refresh observation/config separation,
+  search/preview server injection, old preview invalidation, frozen accepted
+  download/retry, restart and delayed-refresh CAS. Keep the fixture SHA256-only
+  address call records separate from real bridge evidence.
+- `verify_jmcomic_browser.py --case address-settings`: all address fields,
+  default enabled flags, persistence/default reset, independent actual values and
+  timestamp, dirty-form refresh admission, error retention, eight width/theme
+  combinations and Escape focus restoration.
+- `verify_jmcomic_bridge.py`: real locked dependency and all four API/image
+  update combinations with only domain-file/setting transport substituted;
+  actual option resolution, node replacement and image candidates. Execute the
+  compressed child probe and preserve the command-length guard.
 
 - `scripts/verify_jmcomic.py`: real app and worker with a protocol tool fixture;
   assert auth/origin, paging/empty/error, validation, fixed source rules,

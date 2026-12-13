@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
 import json
@@ -118,6 +119,72 @@ def proxy_address(value: object) -> str:
     return value
 
 
+def configure_addresses(jmcomic: Any, value: object) -> dict[str, Any]:
+    """应用由服务端校验的完整地址快照，依赖模块仅在本次隔离子进程内修改。"""
+    fields: set[str] = {"apiDomains", "imageDomains", "htmlDomains", "domainServerUrls", "redirectUrl", "publicationUrl", "autoUpdateApi", "autoUpdateImages"}
+    if not isinstance(value, dict) or set(value) != fields or len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > 8192:
+        raise ValueError("invalid addresses")
+    for key in ("autoUpdateApi", "autoUpdateImages"):
+        if type(value[key]) is not bool:
+            raise ValueError("invalid addresses")
+    for key in ("apiDomains", "imageDomains", "htmlDomains", "domainServerUrls"):
+        entries: object = value[key]
+        if (not isinstance(entries, list) or len(entries) > 8
+                or (key in ("apiDomains", "imageDomains") or key == "domainServerUrls" and value["autoUpdateApi"]) and not entries):
+            raise ValueError("invalid addresses")
+        if any(not isinstance(entry, str) for entry in entries) or len({entry.lower() for entry in entries}) != len(entries):
+            raise ValueError("invalid addresses")
+        for entry in entries:
+            validate_address(entry, key == "domainServerUrls")
+    for key in ("redirectUrl", "publicationUrl"):
+        validate_address(value[key], True)
+    config: Any = jmcomic.JmModuleConfig
+    config.DOMAIN_API_LIST = list(value["apiDomains"])
+    config.DOMAIN_IMAGE_LIST = list(value["imageDomains"])
+    config.DOMAIN_HTML_LIST = list(value["htmlDomains"])
+    config.API_URL_DOMAIN_SERVER_LIST = list(value["domainServerUrls"])
+    config.JM_REDIRECT_URL, config.JM_PUB_URL = value["redirectUrl"], value["publicationUrl"]
+    config.DOMAIN_API_UPDATED_LIST = None  # 地址发现缓存不跨本次配置复用。
+    config.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = value["autoUpdateApi"]
+    config.APP_HEADERS_TEMPLATE = {**config.APP_HEADERS_TEMPLATE, "Referer": "https://" + value["apiDomains"][0]}
+    config.APP_HEADERS_IMAGE = {**config.APP_HEADERS_IMAGE, "Referer": "https://" + value["apiDomains"][0]}
+    config.HTML_HEADERS_TEMPLATE = {**config.HTML_HEADERS_TEMPLATE, "referer": "https://" + (value["htmlDomains"][0] if value["htmlDomains"] else urlsplit(value["redirectUrl"]).netloc) + "/"}
+    return value
+
+
+def validate_address(value: object, endpoint: bool) -> None:
+    """再次核验桥接协议地址语法；真正DNS与IP权限仍由认证代理执行。"""
+    if not isinstance(value, str) or not value or value != value.strip() or len(value) > (1024 if endpoint else 253) or re.search(r"[\s\\\x00-\x1f]", value):
+        raise ValueError("invalid addresses")
+    parsed: Any = urlsplit(value if endpoint else "https://" + value)
+    if parsed.scheme != "https" or parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment or "#" in value or "?" in value or not parsed.hostname:
+        raise ValueError("invalid addresses")
+    if not endpoint and (parsed.path or parsed.netloc != value):
+        raise ValueError("invalid addresses")
+    if parsed.port is not None and not 1 <= parsed.port <= 65535:
+        raise ValueError("invalid addresses")
+
+
+def address_status(jmcomic: Any, client: Any, settings: dict[str, Any] | None) -> dict[str, Any] | None:
+    """返回有界实际地址观察，展示更新结果，不参与资源内容身份。"""
+    config: Any = jmcomic.JmModuleConfig
+    if config.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN and config.DOMAIN_API_UPDATED_LIST == []:
+        return None  # API发现失败仍可用默认节点搜索，但不能覆盖上次成功更新事实。
+    addresses: dict[str, Any] = {"apiDomains": list(client.domain_list), "imageDomains": list(config.DOMAIN_IMAGE_LIST)[:8],
+        "htmlDomains": list(config.DOMAIN_HTML_LIST or []), "domainServerUrls": list(config.API_URL_DOMAIN_SERVER_LIST),
+        "redirectUrl": config.JM_REDIRECT_URL, "publicationUrl": config.JM_PUB_URL,
+        "autoUpdateApi": settings["autoUpdateApi"] if settings else config.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN,
+        "autoUpdateImages": settings["autoUpdateImages"] if settings else config.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN}
+    # 上游返回的节点也必须符合有限结构，禁止原始任意响应直接回显。
+    for key in ("apiDomains", "imageDomains"):
+        if not 1 <= len(addresses[key]) <= 8:
+            raise ValueError("invalid addresses")
+        for entry in addresses[key]:
+            validate_address(entry, False)
+    # 保留UTC微秒供控制面排序，同秒内后到的旧快照不能因时间截断而覆盖新值。
+    return {"addresses": addresses, "updatedAt": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")}
+
+
 def run(request: dict[str, Any]) -> dict[str, Any]:
     """用固定选项调度探测、搜索、预览或完整漫画下载。"""
     # 导入和上游日志均被外层重定向，只有最后的协议 JSON 可以写入标准输出。
@@ -135,8 +202,25 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("invalid probe")
         return {"version": VERSION, "protocolVersion": 1}
 
+    settings: dict[str, Any] | None = configure_addresses(jmcomic, request["jmcomicAddresses"]) if "jmcomicAddresses" in request else None
+
     class FixedApiClient(jmcomic.JmApiClient):
         """沿用固定 API 客户端，在真实章节返回空目录时有限切换节点。"""
+
+        def setting(self) -> jmcomic.JmApiResp:
+            """将图床更新与API发现开关分离，保持上游认证和版本处理。"""
+            if settings is None:
+                return super().setting()
+            previous: bool = jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN
+            jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = False
+            try:
+                response: jmcomic.JmApiResp = super().setting()
+            finally:
+                jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = previous
+            if settings["autoUpdateImages"]:
+                jmcomic.JmModuleConfig.register_image_domain(response.model_data.get("img_host", None))
+                jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST = jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST[:8]
+            return response
 
         def req_api(self, url: str, get: bool = True, require_success: bool = True, **kwargs: Any) -> jmcomic.JmApiResp:
             """仅重试成功响应中的空章节，不重试或掩盖不匹配的非空目录。"""
@@ -243,7 +327,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         "plugins": {"dependencies_strategy": "failed-fast"},  # 禁止运行时自动安装依赖。
     })
     if action == "search":
-        if not {"action", "query", "page", "proxy"} <= set(request) or set(request) - {"action", "query", "page", "proxy", "orderBy", "time"}:
+        if not {"action", "query", "page", "proxy"} <= set(request) or set(request) - {"action", "query", "page", "proxy", "orderBy", "time", "jmcomicAddresses"}:
             raise ValueError("invalid search")
         query: object = request.get("query")
         page: int = integer(request.get("page"), 1, 1000)
@@ -254,7 +338,8 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         period: object = request.get("time", "a")
         if order not in ("mr", "mv", "mp", "tf") or period not in ("a", "t", "w", "m"):
             raise ValueError("invalid search filter")
-        result: Any = option.new_jm_client().search_site(query, page=page, order_by=order, time=period)
+        client: Any = option.new_jm_client()
+        result: Any = client.search_site(query, page=page, order_by=order, time=period)
         items: list[dict[str, Any]] = []
         for aid, title, tags in result.iter_id_title_tag():
             if len(items) == 100:
@@ -262,14 +347,24 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             items.append({"albumId": album_id(str(aid)), "title": text(title, 160),
                           "tags": [text(tag, 160) for tag in list(tags)[:20]]})
         return {"query": query, "page": page, "total": integer(result.total, 0, 100000000),
-                "hasNext": page < integer(result.page_count, 0, 100000000), "items": items}
+                "hasNext": page < integer(result.page_count, 0, 100000000), "items": items,
+                "jmcomicAddressStatus": address_status(jmcomic, client, settings)}
+    if action == "addresses":
+        if set(request) - {"action", "proxy", "jmcomicAddresses"}:
+            raise ValueError("invalid request")
+        client: Any = option.new_jm_client()
+        if jmcomic.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN and not jmcomic.JmModuleConfig.DOMAIN_API_UPDATED_LIST:
+            raise ValueError("address discovery failed")
+        return address_status(jmcomic, client, settings)
     if action == "album":
-        if not {"action", "albumId", "proxy"} <= set(request) or set(request) - {"action", "albumId", "proxy", "chapterIds"}:
+        if not {"action", "albumId", "proxy"} <= set(request) or set(request) - {"action", "albumId", "proxy", "chapterIds", "jmcomicAddresses"}:
             raise ValueError("invalid album request")
         client: Any = option.new_jm_client()
-        return album_data(client.get_album_detail(requested_id), client, selection)
+        metadata: dict[str, Any] = album_data(client.get_album_detail(requested_id), client, selection)
+        metadata["jmcomicAddressStatus"] = address_status(jmcomic, client, settings)
+        return metadata
     required: set[str] = {"action", "albumId", "outputDir", "maxBytes", "maxFiles", "proxy"}
-    if action != "download" or not required <= set(request) or set(request) - required - {"chapterIds", "checkpointDir", "binding"}:
+    if action != "download" or not required <= set(request) or set(request) - required - {"chapterIds", "checkpointDir", "binding", "jmcomicAddresses"}:
         raise ValueError("invalid action")
     if ("checkpointDir" in request) != ("binding" in request):
         raise ValueError("incomplete checkpoint request")
@@ -479,7 +574,9 @@ def safe_error(error: BaseException) -> str:
         return "漫画目录信息无效，请重新预览后重试"
     if reason == "invalid proxy":
         return "漫画执行端网络代理不可用，请检查运行配置"
-    if reason in {"request too large", "invalid request", "invalid probe", "invalid search", "invalid query", "invalid search filter", "invalid album request", "invalid action", "response too large", "invalid binding"}:
+    if reason == "address discovery failed":
+        return "漫画来源网络连接失败，请检查网络后重试"
+    if reason in {"request too large", "invalid request", "invalid probe", "invalid search", "invalid query", "invalid search filter", "invalid album request", "invalid action", "response too large", "invalid binding", "invalid addresses"}:
         return "漫画请求参数无效，请重新预览后重试"
     return generic
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -30,6 +31,7 @@ FIXTURE_GO: str = r'''// 此文件仅由隔离验证脚本生成，不编入应�
 package main
 
 import (
+    "crypto/sha256"
     "encoding/json"
     "fmt"
     "image"
@@ -57,6 +59,7 @@ type request struct {
     MaxBytes int64 `json:"maxBytes"` // 总字节预算。
     MaxFiles int `json:"maxFiles"` // 文件数量预算。
     Proxy string `json:"proxy"` // 真实worker分配的公网代理，不在样例中使用网络。
+    JMComicAddresses json.RawMessage `json:"jmcomicAddresses"` // 来源冻结的地址配置，只记录摘要用于验证跨层透传。
 }
 
 // chapterInfo 保存固定协议样例的完整章节目录。
@@ -105,6 +108,17 @@ func progress(input request, completed int, total int, bytes int64) {
     os.Exit(6)
 }
 
+// addressStatus 用固定本地域名模拟依赖发现结果，独立于输入配置摘要。
+func addressStatus(input request) map[string]any {
+    addresses := map[string]any{"apiDomains":[]string{"discovered-api.example.com"},"imageDomains":[]string{"discovered-images.example.com"},"htmlDomains":[]string{},"domainServerUrls":[]string{"https://discovery.example.com/nodes"},"redirectUrl":"https://entry.example.com/go","publicationUrl":"https://publication.example.com/","autoUpdateApi":true,"autoUpdateImages":true}
+    if len(input.JMComicAddresses) > 0 {
+        if json.Unmarshal(input.JMComicAddresses,&addresses) != nil { os.Exit(2) }
+        if enabled, _ := addresses["autoUpdateApi"].(bool); enabled { addresses["apiDomains"] = []string{"discovered-api.example.com"} }
+        if enabled, _ := addresses["autoUpdateImages"].(bool); enabled { addresses["imageDomains"] = []string{"discovered-images.example.com"} }
+    }
+    return map[string]any{"addresses":addresses,"updatedAt":time.Now().UTC().Format(time.RFC3339Nano)}
+}
+
 // main 用固定本地图片模拟桥接协议，不执行传入的Python代码或访问站点。
 func main() {
     var input request
@@ -114,12 +128,32 @@ func main() {
     directory := filepath.Dir(executable)
     log, err := os.OpenFile(filepath.Join(directory, "calls.jsonl"), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600)
     if err != nil { os.Exit(2) }
-    _ = json.NewEncoder(log).Encode(map[string]any{"action":input.Action,"albumId":input.AlbumID,"page":input.Page,"orderBy":input.OrderBy,"time":input.Time,"chapterIds":input.ChapterIDs,"maxFiles":input.MaxFiles,"hasCheckpoint":input.CheckpointDir!="","hasBinding":len(input.Binding)==64,"proxyMatchesEnvironment":input.Proxy!="" && input.Proxy==os.Getenv("HTTPS_PROXY")})
+    addressesHash := ""
+    if len(input.JMComicAddresses) > 0 {
+        // 只记录规范对象的摘要，验证证据和业务日志均不出现目标地址。
+        var addresses map[string]any
+        if json.Unmarshal(input.JMComicAddresses,&addresses) != nil { os.Exit(2) }
+        canonical, err := json.Marshal(addresses)
+        if err != nil { os.Exit(2) }
+        addressesHash = fmt.Sprintf("%x",sha256.Sum256(canonical))
+    }
+    _ = json.NewEncoder(log).Encode(map[string]any{"action":input.Action,"albumId":input.AlbumID,"page":input.Page,"orderBy":input.OrderBy,"time":input.Time,"chapterIds":input.ChapterIDs,"maxFiles":input.MaxFiles,"hasCheckpoint":input.CheckpointDir!="","hasBinding":len(input.Binding)==64,"proxyMatchesEnvironment":input.Proxy!="" && input.Proxy==os.Getenv("HTTPS_PROXY"),"addressesHash":addressesHash})
     _ = log.Close()
     var output any
     switch input.Action {
     case "probe":
         output = map[string]any{"version":"2.7.12","protocolVersion":1}
+    case "addresses":
+        if input.Proxy == "" { os.Exit(3) }
+        if _, err := os.Stat(filepath.Join(directory,"slow-addresses")); err == nil {
+            if os.WriteFile(filepath.Join(directory,"addresses-entered"),[]byte("entered"),0600) != nil { os.Exit(2) }
+            time.Sleep(2*time.Second)
+        }
+        output = addressStatus(input)
+        if fixed, err := os.ReadFile(filepath.Join(directory,"address-status-override.json")); err == nil {
+            if json.Unmarshal(fixed,&output) != nil { os.Exit(2) }
+        }
+        if _, err := os.Stat(filepath.Join(directory,"invalid-address-status")); err == nil { output.(map[string]any)["updatedAt"] = "invalid fixture timestamp" }
     case "search":
         if input.Proxy == "" { os.Exit(3) }
         if input.Query == "error" { os.Exit(4) }
@@ -136,7 +170,7 @@ func main() {
             items = append(items, map[string]any{"albumId":"1001","title":"本地样例漫画：多章顺序与中文标题","tags":[]string{"隔离样例","无真实站点"}})
             items = append(items, map[string]any{"albumId":"1002","title":"第二部样例漫画","tags":[]string{}})
         } else if input.Page == 2 { items = append(items,map[string]any{"albumId":"1003","title":"后续页样例漫画","tags":[]string{"分页"}}) }
-        output = map[string]any{"query":input.Query,"page":input.Page,"total":total,"hasNext":hasNext,"items":items}
+        output = map[string]any{"query":input.Query,"page":input.Page,"total":total,"hasNext":hasNext,"items":items,"jmcomicAddressStatus":addressStatus(input)}
     case "album", "download":
         if input.Proxy == "" { os.Exit(3) }
         if input.AlbumID == "1999" { os.Exit(4) }
@@ -204,6 +238,7 @@ func main() {
             if input.AlbumID == "1007" { if os.WriteFile(filepath.Join(input.OutputDir,"unexpected.txt"),[]byte("not an image"),0600) != nil { os.Exit(5) } }
         }
         output = map[string]any{"albumId":input.AlbumID,"title":title,"pageCount":pageCount,"chapters":chapterIDs,"files":files,"chapterDetails":details,"selectedChapterIds":selection}
+        if input.Action == "album" { output.(map[string]any)["jmcomicAddressStatus"] = addressStatus(input) }
     default:
         os.Exit(2)
     }
@@ -867,11 +902,159 @@ class PageBudgetHarness(JMComicHarness):
         print(f'漫画页面预算验证通过：{self.client.passed}项；1500张真实样例图片完成发布入库与阅读。', flush=True)
 
 
+class JMComicAddressSettingsHarness(JMComicHarness):
+    """验证来源地址动态保存、服务端注入和已接受任务的冻结配置。"""
+
+    def source_input(self, source: dict[str, Any]) -> dict[str, Any]:
+        """生成旧客户端兼容的完整来源提交体，地址可显式增加或保持省略。"""
+        return {key: source[key] for key in ('kind', 'name', 'enabled', 'rootId', 'path', 'allowPrivate', 'refreshMinutes', 'outputProfile', 'externalUrl', 'revision')}
+
+    def address_hash(self, addresses: dict[str, Any]) -> str:
+        """以与Go样例相同的规范JSON计算摘要，不把地址写入日志。"""
+        return hashlib.sha256(json.dumps(addresses, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+    def calls(self) -> list[dict[str, Any]]:
+        """读取本次隔离样例调用记录，仅包含安全摘要和固定计数。"""
+        record: Path = self.fixture_dir / 'calls.jsonl'  # 尚未调用桥接时没有记录文件。
+        return [json.loads(line) for line in record.read_text(encoding='utf-8').splitlines()] if record.exists() else []
+
+    def save_addresses(self, source: dict[str, Any], addresses: dict[str, Any]) -> dict[str, Any]:
+        """通过正式来源修订接口替换完整地址配置。"""
+        return self.client.json('/api/collection/sources/' + source['id'], 'PATCH', dict(self.source_input(source), jmcomicAddresses=addresses))['source']
+
+    def run_jmcomic(self) -> None:
+        """覆盖新旧来源、严格校验、即时生效、失败重试及双服务重启。"""
+        source: dict[str, Any] = self.initialize()
+        endpoint: str = '/api/collection/sources/' + source['id'] + '/jmcomic/search'  # 管理员来源级搜索。
+        refresh_endpoint: str = '/api/collection/sources/' + source['id'] + '/jmcomic/addresses/refresh'  # 刷新只接收已保存来源的空请求。
+        caps: dict[str, Any] = self.client.json('/api/collection/capabilities')
+        defaults: dict[str, Any] = caps.get('jmcomicAddressDefaults', {})
+        self.client.check(set(defaults) == {'apiDomains', 'imageDomains', 'htmlDomains', 'domainServerUrls', 'redirectUrl', 'publicationUrl', 'autoUpdateApi', 'autoUpdateImages'}, '能力提供完整可编辑地址默认值')
+        self.client.check(bool(defaults['apiDomains']) and bool(defaults['imageDomains']) and defaults['autoUpdateApi'] and defaults['autoUpdateImages'], '默认域名池与原自动更新行为保持一致')
+        self.client.check('jmcomicAddresses' not in source, '旧客户端新建来源省略地址保持旧协议JSON')
+        self.client.check(not any(call['action'] == 'addresses' for call in self.calls()), '读取能力或打开来源不隐式执行地址刷新')
+        self.client.check(Client(self.base).request(refresh_endpoint, 'POST', {})[0] == 401, '地址刷新要求管理员认证')
+        self.client.check(self.client.request(refresh_endpoint, 'POST', {}, {'Origin': 'https://foreign.invalid'})[0] == 403, '地址刷新保留同源保护')
+        self.client.check(self.client.request(refresh_endpoint, 'POST', {'jmcomicAddresses': defaults})[0] == 400, '地址刷新拒绝浏览器临时配置')
+        refreshed: dict[str, Any] = self.client.json(refresh_endpoint, 'POST', {})
+        source = refreshed['source']
+        self.client.check(refreshed['jmcomicAddressStatus']['addresses']['apiDomains'] == ['discovered-api.example.com'] and source['revision'] == 1, '手动刷新回显自动发现地址但不增加来源配置修订')
+        self.client.json(endpoint, 'POST', {'query': 'fixture', 'page': 1})
+        self.client.check(self.calls()[-1]['addressesHash'] == '', '缺省来源搜索不增加地址字段或改变旧请求')
+        custom: dict[str, Any] = {'apiDomains': ['api-one.example.com', 'api-two.example.com:443'], 'imageDomains': ['images.example.com'], 'htmlDomains': ['html.example.com'], 'domainServerUrls': ['https://discovery.example.com/nodes'], 'redirectUrl': 'https://entry.example.com/go', 'publicationUrl': 'https://publication.example.com/', 'autoUpdateApi': False, 'autoUpdateImages': False}
+        created: dict[str, Any] = self.source('jmcomic', '新建地址配置来源', jmcomicAddresses=custom)
+        self.client.check(created['jmcomicAddresses'] == custom and created['revision'] == 1, '新建来源可直接提交完整地址配置并保存')
+        source = self.save_addresses(source, custom)
+        self.client.check('jmcomicAddressStatus' not in source, '修改来源地址后清除旧发现快照')
+        self.client.check(source['jmcomicAddresses'] == custom, '来源保存后完整回显各组地址与独立开关')
+        self.client.check(next(item for item in self.client.json('/api/collection/sources')['sources'] if item['id'] == source['id'])['jmcomicAddresses'] == custom, '来源列表读取已持久地址配置')
+        stale_revision: int = source['revision'] - 1  # 旧修订不能覆盖后来保存的地址。
+        self.client.check(self.client.request('/api/collection/sources/' + source['id'], 'PATCH', dict(self.source_input(source), revision=stale_revision, jmcomicAddresses=defaults))[0] == 409, '地址编辑仍服从来源修订冲突检查')
+        searched: dict[str, Any] = self.client.json(endpoint, 'POST', {'query': 'fixture', 'page': 1})
+        self.client.check(self.calls()[-1]['addressesHash'] == self.address_hash(custom), '保存地址后新搜索无需重启即透传新配置')
+        self.client.check(searched['jmcomicAddressStatus']['addresses'] == custom, '关闭自动更新的搜索回显实际手动地址')
+        source = self.set_source_enabled(source, False)
+        self.client.check(source['jmcomicAddresses'] == custom, '旧客户端省略地址停用来源时保留已保存配置')
+        self.client.check(self.client.request(refresh_endpoint, 'POST', {})[0] == 409, '已停用来源不能触发地址刷新')
+        source = self.set_source_enabled(source, True)
+        self.client.check(source['jmcomicAddresses'] == custom, '重新启用来源保留地址配置')
+        for invalid in (None, {}, [], 'invalid', dict(custom, apiDomains=[]), dict(custom, apiDomains=['https://bad.example.com/path']), dict(custom, apiDomains=['same.example.com', 'same.example.com']), dict(custom, domainServerUrls=[], autoUpdateApi=True), dict(custom, redirectUrl='http://entry.example.com/'), dict(custom, publicationUrl='https://user:pass@example.com/'), dict(custom, autoUpdateImages=None), dict(custom, unknown='field')):
+            self.client.check(self.client.request('/api/collection/sources/' + source['id'], 'PATCH', dict(self.source_input(source), jmcomicAddresses=invalid))[0] == 400, '非法地址对象被原子拒绝且不保存')
+        other: dict[str, Any] = dict(self.source_input(source), kind='web', name='不可接收漫画地址的网页来源', jmcomicAddresses=custom)
+        other.pop('revision', None)
+        self.client.check(self.client.request('/api/collection/sources', 'POST', other)[0] == 400, '其他来源类型不能接收漫画地址配置')
+        self.client.check(self.client.request(endpoint, 'POST', {'query': 'fixture', 'page': 1, 'jmcomicAddresses': custom})[0] == 400, '公开搜索不能绕过来源临时注入地址')
+        self.client.check(self.client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'albumId': '1001', 'jmcomicAddresses': custom})[0] == 400, '公开预览不能临时注入地址')
+        stale_preview: dict[str, Any] = self.preview(source, '1001')
+        self.client.check(self.calls()[-1]['addressesHash'] == self.address_hash(custom), '元数据预览沿用服务端注入地址配置')
+        observed: dict[str, Any] = next(item for item in self.client.json('/api/collection/sources')['sources'] if item['id'] == source['id'])
+        self.client.check(observed['jmcomicAddressStatus']['addresses'] == custom and observed['revision'] == source['revision'], '预览成功后来源回显实际地址且不使原预览失效')
+        flag: Path = self.fixture_dir / 'fail-download'  # 仅使本次1008协议样例首次下载失败。
+        flag.write_text('controlled first-attempt failure', encoding='utf-8')
+        failed, frozen_body = self.create(source, '1008')
+        failed = self.wait_collection(failed['id'], lambda task: task['state'] == 'failed')
+        _, before = self.worker_request('/v1/operations/' + failed['id'])
+        changed: dict[str, Any] = dict(custom, apiDomains=['new-api.example.com'], imageDomains=['new-images.example.com'], autoUpdateApi=True, autoUpdateImages=True)
+        source = self.save_addresses(source, changed)
+        self.client.check('jmcomicAddressStatus' not in source, '地址和自动更新开关变化后立即清除旧回显')
+        self.client.json(endpoint, 'POST', {'query': 'fixture', 'page': 1})
+        self.client.check(self.calls()[-1]['addressesHash'] == self.address_hash(changed), '地址和发现开关修改后新搜索立即使用新配置')
+        refreshed = self.client.json(refresh_endpoint, 'POST', {})
+        self.client.check(refreshed['jmcomicAddressStatus']['addresses']['apiDomains'] == ['discovered-api.example.com'] and refreshed['source']['jmcomicAddresses'] == changed, '自动更新地址与管理员配置分别回显且刷新不覆盖配置')
+        invalid_status: Path = self.fixture_dir / 'invalid-address-status'  # 非法worker回显不能覆盖最近一次有效观察。
+        invalid_status.write_text('controlled invalid address status', encoding='utf-8')
+        try:
+            self.client.check(self.client.request(refresh_endpoint, 'POST', {})[0] == 502, '无效地址观察返回明确失败而不是伪造成功')
+            unchanged: dict[str, Any] = next(item for item in self.client.json('/api/collection/sources')['sources'] if item['id'] == source['id'])
+            self.client.check(unchanged['jmcomicAddressStatus'] == refreshed['jmcomicAddressStatus'], '地址刷新失败保留上次有效快照和观察时间')
+        finally:
+            invalid_status.unlink(missing_ok=True)
+        stale_body: dict[str, Any] = {'requestId': str(uuid.uuid4()), 'previewId': stale_preview['id'], 'contentType': 'comic', 'createLibrary': True, 'libraryId': 0}
+        self.client.check(self.client.request('/api/collection/tasks', 'POST', stale_body)[0] == 409, '来源地址变更使旧未接受预览失效')
+        flag.unlink()
+        self.client.json('/api/collection/tasks/' + failed['id'] + '/actions', 'POST', {'action': 'retry', 'revision': failed['revision']})
+        retried = self.wait_collection(failed['id'], lambda task: task['state'] == 'failed' or task['importState'] == 'imported')
+        _, after = self.worker_request('/v1/operations/' + failed['id'])
+        downloads: list[dict[str, Any]] = [call for call in self.calls() if call['action'] == 'download' and call['albumId'] == '1008']
+        self.client.check(retried['importState'] == 'imported' and len(downloads) == 2 and all(call['addressesHash'] == self.address_hash(custom) for call in downloads) and before['requestHash'] == after['requestHash'], '失败任务重试保留原地址及请求摘要并完成发布入库')
+        self.verify_reader(retried)
+        self.client.check(self.client.json('/api/collection/tasks', 'POST', frozen_body)['task']['id'] == failed['id'], '地址编辑后已接受的原UUID仍幂等返回原任务')
+        self.stop()
+        self.stop_worker()
+        self.start_worker()
+        self.start()
+        self.client.json('/api/login', 'POST', self.credentials)
+        restored: dict[str, Any] = next(item for item in self.client.json('/api/collection/sources')['sources'] if item['id'] == source['id'])
+        self.client.check(restored['jmcomicAddresses'] == changed, '应用与执行端重启后保留完整地址配置')
+        self.client.check(restored['jmcomicAddressStatus']['addresses']['apiDomains'] == ['discovered-api.example.com'], '实际发现地址快照经过双服务重启后仍可回显')
+        self.client.json(endpoint, 'POST', {'query': 'fixture', 'page': 1})
+        self.client.check(self.calls()[-1]['addressesHash'] == self.address_hash(changed), '重启后新的搜索使用持久地址设置')
+        restored_task: dict[str, Any] = self.client.json('/api/collection/tasks/' + failed['id'])['task']
+        self.client.check(restored_task['importState'] == 'imported' and restored_task['itemIds'] == retried['itemIds'], '重启后原冻结地址任务和入库媒体关联保持有效')
+        slow: Path = self.fixture_dir / 'slow-addresses'  # 本机确定性并发刷新，确保修改发生在网络工作期间。
+        entered: Path = self.fixture_dir / 'addresses-entered'
+        slow.write_text('controlled delayed address refresh', encoding='utf-8')
+        try:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pending = pool.submit(self.client.request, refresh_endpoint, 'POST', {})
+                deadline: float = time.monotonic() + 10
+                while not entered.exists() and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.client.check(entered.exists(), '并发刷新样例已进入真实worker桥接调用')
+                restored = self.save_addresses(restored, custom)
+                self.client.check(pending.result(timeout=20)[0] == 409, '刷新期间修改来源时旧地址快照CAS拒绝写回')
+            latest: dict[str, Any] = next(item for item in self.client.json('/api/collection/sources')['sources'] if item['id'] == source['id'])
+            self.client.check(latest['jmcomicAddresses'] == custom and 'jmcomicAddressStatus' not in latest, '过期刷新不能恢复已清除的旧快照或覆盖新配置')
+        finally:
+            slow.unlink(missing_ok=True)
+        override: Path = self.fixture_dir / 'address-status-override.json'  # 固定同秒时间，确定性验证迟到响应的存储顺序。
+        original_status: dict[str, Any] = {'addresses': custom, 'updatedAt': '2026-12-13T00:00:00.500000Z'}
+        try:
+            override.write_text(json.dumps(original_status), encoding='utf-8')
+            self.client.check(self.client.json(refresh_endpoint, 'POST', {})['jmcomicAddressStatus'] == original_status, '清空观察后可保存首个带微秒时间的有效快照')
+            replacement: dict[str, Any] = {**custom, 'apiDomains': ['late-response.example.com']}
+            for stamp in ('2026-12-13T00:00:00.500000Z', '2026-12-13T00:00:00.499999Z'):
+                override.write_text(json.dumps({'addresses': replacement, 'updatedAt': stamp}), encoding='utf-8')
+                self.client.check(self.client.json(refresh_endpoint, 'POST', {})['jmcomicAddressStatus'] == original_status, '同秒相等或更早的迟到快照不能覆盖已保存的实际地址')
+            newer_status: dict[str, Any] = {'addresses': replacement, 'updatedAt': '2026-12-13T00:00:00.500001Z'}
+            override.write_text(json.dumps(newer_status), encoding='utf-8')
+            self.client.check(self.client.json(refresh_endpoint, 'POST', {})['jmcomicAddressStatus'] == newer_status, '同秒内较新的微秒快照可以更新前端回显')
+        finally:
+            override.unlink(missing_ok=True)
+        public: str = json.dumps({'preview': stale_preview, 'task': restored_task}, ensure_ascii=False)
+        logs: str = '\n'.join(path.read_text(encoding='utf-8', errors='replace') for path in (self.root / 'worker.log', self.root / 'application.log'))
+        self.client.check(all(host not in public and host not in logs for host in custom['apiDomains'] + changed['apiDomains'] + custom['imageDomains']), '任务预览响应和业务日志不泄露地址配置')
+        evidence: dict[str, Any] = {'realApplication': True, 'realWorker': True, 'pythonBridgeExecuted': False, 'upstreamProtocolFixture': True, 'addressHashesOnly': True, 'realSiteSearch': False, 'realSiteDownload': False, 'assertions': self.client.passed}
+        (self.root / 'address-settings-evidence.json').write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding='utf-8')
+        print(f'漫画地址设置集成验证通过：{self.client.passed}项；真实应用与worker、固定图片协议样例，未访问真实站点。', flush=True)
+
+
 CASES: dict[str, type[JMComicHarness]] = {
     'core': JMComicHarness,  # 基础漫画搜索、任务、发布、阅读与恢复回归。
     'advanced': AdvancedJMComicHarness,  # 高级筛选、选章、进度与冻结身份回归。
     'space': JMComicSpaceHarness,  # 暂存卷实际可用空间、保留余量与原任务重试。
     'page-budget': PageBudgetHarness,  # 来源页数预算及一千五百张实际图片发布回归。
+    'address-settings': JMComicAddressSettingsHarness,  # 来源全部地址动态配置、冻结和重启回归。
 }  # 每次只选择一个独立隔离场景，不隐式连跑基础或其他专项。
 
 

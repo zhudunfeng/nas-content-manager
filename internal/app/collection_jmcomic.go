@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -11,6 +12,99 @@ import (
 
 	"nas-content-manager/internal/collectioncontract"
 )
+
+// collectionSaveJMComicAddressStatus 在来源修订仍一致时保存观测快照，不修改配置版本或任务身份。
+func (a *App) collectionSaveJMComicAddressStatus(ctx context.Context, source CollectionSource, status *collectioncontract.JMComicAddressStatus) (CollectionSource, error) {
+	if status != nil {
+		updatedAt, err := time.Parse(time.RFC3339Nano, status.UpdatedAt)
+		if err != nil || updatedAt.IsZero() || len(status.UpdatedAt) > 40 || collectioncontract.ValidateJMComicAddressStatus(status) != nil {
+			return source, collectionProblem(502, "漫画插件地址快照无效，请稍后重新刷新")
+		}
+	}
+	a.collections.mu.Lock()
+	defer a.collections.mu.Unlock()
+	current, err := a.collectionSourceByID(ctx, source.ID)
+	if err != nil || current.Kind != "jmcomic" || !current.Enabled || current.Revision != source.Revision {
+		return source, collectionProblem(409, "漫画来源已变化或停用，请重新读取后刷新")
+	}
+	if status == nil {
+		return current, nil
+	}
+	// 同修订的多个请求只接纳较新的观测结果，避免慢请求覆盖后来完成的快照。
+	if current.JMComicAddressStatus != nil {
+		previousTime, previousErr := time.Parse(time.RFC3339Nano, current.JMComicAddressStatus.UpdatedAt)
+		currentTime, _ := time.Parse(time.RFC3339Nano, status.UpdatedAt)
+		if previousErr == nil && !currentTime.After(previousTime) {
+			return current, nil
+		}
+	}
+	current.JMComicAddressStatus = status
+	if _, err = a.db.ExecContext(ctx, "UPDATE collection_sources SET body=? WHERE id=?", collectionJSON(current), source.ID); err != nil {
+		return source, err
+	}
+	return current, nil
+}
+
+// collectionRefreshJMComicAddresses 显式刷新已保存来源的实际地址，不接收浏览器临时配置。
+func (a *App) collectionRefreshJMComicAddresses(w http.ResponseWriter, r *http.Request) {
+	var public map[string]json.RawMessage
+	if !decodeJSON(w, r, &public) {
+		return
+	}
+	if public == nil || len(public) != 0 {
+		fail(w, 400, "漫画地址刷新只接受空配置对象")
+		return
+	}
+	source, err := a.collectionSourceByID(r.Context(), r.PathValue("id"))
+	if err != nil || source.Kind != "jmcomic" {
+		fail(w, 404, "漫画插件来源不存在")
+		return
+	}
+	if !source.Enabled {
+		fail(w, 409, "漫画插件来源已停用")
+		return
+	}
+	input := struct {
+		JMComicAddresses *collectioncontract.JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 仅注入来源已保存地址。
+		AllowPrivate     bool                                 `json:"allowPrivate,omitempty"`     // 仅使用来源已保存网络权限。
+	}{source.JMComicAddresses, source.AllowPrivate}
+	var status collectioncontract.JMComicAddressStatus
+	if _, err = a.collectionWorkerCall(r.Context(), "POST", "/v1/jmcomic/addresses", input, &status); err != nil {
+		collectionFail(w, err)
+		return
+	}
+	current, err := a.collectionSaveJMComicAddressStatus(r.Context(), source, &status)
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	a.logger.Info("漫画来源实际地址已刷新", "sourceId", source.ID, "apiCount", len(status.Addresses.APIDomains), "imageCount", len(status.Addresses.ImageDomains))
+	respond(w, 200, map[string]any{"source": current, "jmcomicAddressStatus": current.JMComicAddressStatus})
+}
+
+// collectionJMComicAddresses 严格校验来源完整地址对象，旧客户端省略时保留原配置。
+func collectionJMComicAddresses(raw json.RawMessage, kind string, previous *collectioncontract.JMComicAddresses) (*collectioncontract.JMComicAddresses, error) {
+	if kind != "jmcomic" {
+		if raw != nil {
+			return nil, fmt.Errorf("只有JMComic漫画来源可配置漫画目标地址")
+		}
+		return nil, nil
+	}
+	if raw == nil {
+		return previous, nil
+	}
+	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		return nil, fmt.Errorf("漫画地址配置必须为完整对象，不能为null")
+	}
+	var addresses collectioncontract.JMComicAddresses
+	if json.Unmarshal(raw, &addresses) != nil {
+		return nil, fmt.Errorf("漫画地址配置格式无效，请提供完整地址对象")
+	}
+	if err := collectioncontract.ValidateJMComicAddresses(&addresses); err != nil {
+		return nil, err
+	}
+	return &addresses, nil
+}
 
 // collectionJMComicPageBudget 核验来源页面预算，旧编辑缺省时保留已保存值。
 func collectionJMComicPageBudget(raw json.RawMessage, kind string, previous int) (int, error) {
@@ -60,6 +154,7 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	// 私网访问只能来自当前来源的管理员授权，公开搜索参数不能提升权限。
 	input.AllowPrivate = source.AllowPrivate
+	input.JMComicAddresses = source.JMComicAddresses
 	caps, err := a.collectionWorkerReady(r.Context())
 	if err != nil {
 		collectionFail(w, err)
@@ -103,9 +198,8 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	current, err := a.collectionSourceByID(r.Context(), source.ID)
-	if err != nil || !current.Enabled || current.Revision != source.Revision {
-		fail(w, 409, "漫画来源已变化或停用，请重新搜索")
+	if _, err = a.collectionSaveJMComicAddressStatus(r.Context(), source, output.JMComicAddressStatus); err != nil {
+		collectionFail(w, err)
 		return
 	}
 	a.logger.Info("漫画来源搜索已完成", "sourceId", source.ID, "page", input.Page, "count", len(output.Items))
