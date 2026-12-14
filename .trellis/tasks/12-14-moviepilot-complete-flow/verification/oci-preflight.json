@@ -1,0 +1,40 @@
+{
+  "checkedOn": "2026-12-14",
+  "directOciCli": "OCI CLI 3.98.0 authenticated",
+  "computeInstance": {
+    "displayName": "ADUN003",
+    "lifecycleState": "RUNNING"
+  },
+  "instanceAgentPlugins": [
+    {
+      "status": "RUNNING",
+      "name": "Custom Logs Monitoring"
+    },
+    {
+      "status": "RUNNING",
+      "name": "Cloud Guard Workload Protection"
+    },
+    {
+      "status": "STOPPED",
+      "name": "Vulnerability Scanning"
+    },
+    {
+      "status": "STOPPED",
+      "name": "Block Volume Management"
+    },
+    {
+      "status": "RUNNING",
+      "name": "Compute Instance Monitoring"
+    },
+    {
+      "status": "STOPPED",
+      "name": "Bastion"
+    }
+  ],
+  "instanceAgentRunCommand": {
+    "readOnlyProbe": "accepted and visible",
+    "cancelled": true,
+    "executionCompleted": false
+  },
+  "sensitiveValuesReadOrRecorded": false
+}
