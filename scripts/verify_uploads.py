@@ -683,6 +683,7 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
         failed: dict[str, Any] = wait_upload(harness, upload['id'], {'failed', 'blocked', 'recovery_required'})
         harness.check(not failed['itemIds'] and failed['importState'] != 'imported' and not (harness.volume / 'complete' / kind / upload['id']).exists(), '失败：' + name + '不发布、不入库且不产生可读成品')
         cancel(harness, upload['id'])
+    verify_dynamic_image_pixel_limit(harness, destinations)
     verify_import_retry(harness, destinations['image'], sources['image'])
     current = detail(harness, published['id'])
     result: dict[str, Any] = api(harness.client, '/api/uploads/' + published['id'] + '/cancel', 'POST', {'revision': current['revision'], 'requestId': operation_id()})['upload']
@@ -708,6 +709,10 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
     harness.start()
     expired: dict[str, Any] = wait_upload(harness, expiring['id'], {'expired'})
     harness.check(not expired['itemIds'] and not (harness.volume / 'staging' / expiring['id']).exists(), '清理：过期故障夹具在真实重启后只清理未发布会话')
+    # 动态预算场景最后明确保存关闭，随后重启并覆盖环境开关时才能验证部署关闭边界。
+    save_upload_pixel_limit(harness, 80_000_000)
+    before_disable: dict[str, Any] = api(harness.client, '/api/uploads/settings')
+    api(harness.client, '/api/uploads/settings', 'PUT', {'revision': before_disable['revision'], 'requestId': operation_id(), 'enabled': False, 'maxImagePixels': before_disable['maxImagePixels']})
     harness.stop()
     harness.overrides['NAS_UPLOAD_ENABLED'] = 'false'
     harness.start()
@@ -718,6 +723,10 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
     harness.stop()
     harness.overrides.pop('NAS_UPLOAD_ENABLED')
     if shutil.disk_usage(harness.volume).free < 1024 ** 4:
+        # 先恢复保存开关，再单独重启注入容量保底，避免关闭偏好把预期507遮蔽为503。
+        harness.start()
+        save_upload_pixel_limit(harness, 80_000_000, True)
+        harness.stop()
         harness.overrides['NAS_UPLOAD_MIN_FREE_GIB'] = '1024'
         harness.start()
         rows = manifest_rows(sources['image'])
@@ -729,6 +738,43 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
         with closing(harness.database()) as database:
             after_count: int = database.execute('SELECT COUNT(*) FROM uploads').fetchone()[0]
         harness.check(before_count == after_count, '容量：显式保底超过卷空闲量时创建返回507，未创建会话或确认正文')
+
+
+def save_upload_pixel_limit(harness: UploadHarness, max_image_pixels: int, enabled: bool | None = None) -> dict[str, Any]:
+    """通过管理员设置 API 即时保存并重试图片像素预算。"""
+    before: dict[str, Any] = api(harness.client, '/api/uploads/settings')
+    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': before['enabled'] if enabled is None else enabled, 'maxImagePixels': max_image_pixels}
+    value: dict[str, Any] = api(harness.client, '/api/uploads/settings', 'PUT', body)
+    repeated: dict[str, Any] = api(harness.client, '/api/uploads/settings', 'PUT', body)
+    if value != repeated or value['maxImagePixels'] != max_image_pixels:
+        raise AssertionError('图片像素预算保存或相同请求重试不稳定')
+    return value
+
+
+def verify_dynamic_image_pixel_limit(harness: UploadHarness, destinations: dict[str, dict[str, Any]]) -> None:
+    """验证动态像素预算同时保护图片和漫画散图且放行预算内正文。"""
+    save_upload_pixel_limit(harness, 1_000_000)
+    too_large: Path = harness.sources / '超过一百万像素.png'
+    within_limit: Path = harness.sources / '低于一百万像素.png'
+    make_png(too_large, 31, 1100, 1000)
+    make_png(within_limit, 32, 900, 1000)
+    for kind, name in (('image', '超预算图片.png'), ('comic', '作品/第01话/超预算散图.png')):
+        rows: list[dict[str, Any]] = manifest_rows({name: too_large})
+        upload: dict[str, Any] = create(harness, destinations[kind], rows, '动态像素上限')
+        transfer(harness, upload, rows, {name: too_large})
+        current: dict[str, Any] = detail(harness, upload['id'])
+        api(harness.client, '/api/uploads/' + upload['id'] + '/complete', 'POST', {'revision': current['revision'], 'requestId': operation_id()}, 202)
+        failed: dict[str, Any] = wait_upload(harness, upload['id'], {'failed', 'blocked', 'recovery_required'})
+        harness.check('超过100万像素限制' in failed['error'] and not failed['itemIds'] and not (harness.volume / 'complete' / kind / upload['id']).exists(), '像素上限：' + kind + '有效图片超过动态100万预算，错误反映设置且不会发布')
+        cancel(harness, upload['id'])
+    rows = manifest_rows({'阈值内图片.png': within_limit})
+    upload = create(harness, destinations['image'], rows, '动态阈值以内')
+    transfer(harness, upload, rows, {'阈值内图片.png': within_limit})
+    current = detail(harness, upload['id'])
+    api(harness.client, '/api/uploads/' + upload['id'] + '/complete', 'POST', {'revision': current['revision'], 'requestId': operation_id()}, 202)
+    valid: dict[str, Any] = wait_upload(harness, upload['id'], {'published'}, True)
+    harness.check(valid['itemCount'] == 1 and valid['importState'] == 'imported', '像素上限：未超过动态预算且完整解码的PNG正常发布入库')
+    save_upload_pixel_limit(harness, 80_000_000)
 
 
 def verify_backup_offline(harness: UploadHarness, password: str) -> None:

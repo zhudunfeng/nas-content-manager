@@ -9,8 +9,8 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 | Endpoint | Contract |
 | --- | --- |
 | `GET /api/uploads/capabilities` | Flat `{enabled,reason,chunkBytes,maxFileBytes,maxBatchBytes,maxFiles,maxConcurrency,targets,supportedTypes}` |
-| `GET /api/uploads/settings` | Flat `{revision:string,enabled:boolean,available:boolean,reason:string,source:default\|deployment\|saved}` |
-| `PUT /api/uploads/settings` | Exactly `{revision:string,requestId:string,enabled:boolean}` →200 current settings; administrator-only app preference, no restart |
+| `GET /api/uploads/settings` | Flat `{revision:string,enabled:boolean,maxImagePixels:int64,available:boolean,reason:string,source:default\|deployment\|saved}` |
+| `PUT /api/uploads/settings` | `{revision:string,requestId:string,enabled:boolean,maxImagePixels?:int64}` →200 current settings; administrator-only app preferences, no restart. Omitted `maxImagePixels` preserves the current value for older clients. |
 | `POST /api/uploads/targets` | `{requestId,contentType}` →200/201 `{target}`; target has `id,contentType,libraryId,displayName` |
 | `POST /api/uploads` | `{requestId,targetId,contentType,fileCount,totalBytes,title}` →201 or identical retry200 `{upload}` |
 | `PUT /api/uploads/{id}/manifest/{page}` | Zero-based sequential page; `{files:[{clientFileId,relativePath,sizeBytes,lastModifiedMs}]}` →201 or identical retry200 `{files}` |
@@ -41,6 +41,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 - Saving off linearizes with upload control mutations, final part confirmation and final publication. Background work pauses instead of recording disabled state as a disk failure. Keep already acknowledged parts and states; re-enabling resumes eligible work. Existing published media remains readable through the shared gate. Settings UI freezes revision/requestId/enabled after unknown results, locks editing and retries the complete original request. It is independent of the desktop host form's editable flag.
 - Long network bodies and publication hashes hold neither the settings commit gate nor a session lock that a gate holder may wait for. Reacquire gate then session lock before final publication. `updateWorkError(ctx, ...)` checks the original worker context inside the gate before changing failure facts, so rapid off/on cannot revive a cancelled worker. `unconfirmPart` uses the same gate and preserves confirmations while disabled or cancelled.
 - Format budgets: image32MiB with actual decoding/pixel budget; TXT16MiB UTF-8/GB18030 with paragraph budget; EPUB64MiB compressed/5000 entries/32MiB entry/256MiB expanded; CBZ2GiB compressed and expanded/10000 pages/32MiB page, no encryption/ZIP64. Video uses existing bounded native probe, without promising automatic transcoding.
+- Image and comic-scatter validation reads the active persisted `maxImagePixels` snapshot before full decoding. Default is80,000,000 pixels; accepted settings are1,000,000–400,000,000 in1,000,000-pixel increments. The existing32MiB compressed image-body limit remains independent. Raising the budget increases per-image decode memory use.
 - EPUB checks include well-formed container/package XML (each at most1MiB, depth64 and200000 tokens), unambiguous required metadata/manifest/spine, safe existing referenced entries and valid bounded spine reading documents. XHTML/SVG reading entries retain the32MiB entry budget. A valid ZIP or image header alone does not prove readable media.
 
 ## 4. Validation & Error Matrix
@@ -80,6 +81,44 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 Wrong: mark a received final part as100% complete, scan staging, retry failed import while retaining the old failed `scan:<jobId>`, or accept a reselected file based on name/mtime.
 
 Correct: acknowledge synced part facts, separately persist processing/publication/index coverage, keep staging behind the shared gate, clear stale failed scan references on a permitted retry, and rehash every acknowledged part before resuming missing data.
+
+## Scenario: Dynamic local-upload image pixel budget
+
+### 1. Scope / Trigger
+- Trigger: administrators can change the decoded pixel budget for uploaded images and comic scatter images without restarting the service.
+
+### 2. Signatures
+- `GET /api/uploads/settings` returns `maxImagePixels` with the existing revision, enabled, availability, reason and source fields.
+- `PUT /api/uploads/settings` accepts strict `{revision,requestId,enabled,maxImagePixels?}` and returns the current full settings snapshot.
+- `maxImagePixels` is an integer from1,000,000 through400,000,000, divisible by1,000,000. Default is80,000,000.
+
+### 3. Contracts
+- Persist the pixel budget alongside the upload preference and idempotency receipts. Older persisted schema-1 files without the field load with the80,000,000 default; older request bodies may omit it to preserve the current budget.
+- Saving the full settings object uses the existing administrator boundary, revision compare-and-swap, exact retry receipt, durable replace and immediate activation. Update the in-memory atomic budget only after persistence succeeds.
+- The frontend displays units as `万像素` and sends the exact pixel integer. Image and comic scatter files share the same live budget. Keep body-size and complete image decoding validation unchanged.
+- The decode error reports the active configured limit in `万像素`; invalid正文 and over-budget dimensions never publish.
+
+### 4. Validation & Error Matrix
+- Anonymous/viewer or cross-origin save → existing401/403 boundaries.
+- Missing legacy pixel field → preserve current budget; null, noninteger, below1,000,000, above400,000,000, or non-million step →400 without changing settings.
+- Stale revision or changed request-ID reuse →409; identical complete retry → current snapshot without reapplying historical intent.
+- Invalid actual image body or image dimensions above current budget → failed processing with a Chinese error; no publication or indexing.
+
+### 5. Good/Base/Bad Cases
+- Good: save400,000,000 and read it back after restart; save1,000,000 and reject a valid1.1-million-pixel image while accepting a0.9-million-pixel image.
+- Base: an old settings file and old enabled-only request keep the80,000,000 default/current budget.
+- Bad: a valid image header with corrupted body, an out-of-range setting, or an over-budget comic scatter page must not publish.
+
+### 6. Tests Required
+- `scripts/verify_upload_settings.py`: default, maximum, bounds/step, persistence/restart, strict malformed values, legacy omitted field, authorization, revision and exact retry.
+- `scripts/verify_uploads.py`: actual image and comic-scatter uploads above/below a reduced budget; assert dynamic Chinese error and no published path for rejection.
+- `scripts/verify_uploads_browser.py`: default8000 display, maximum40000 display/save/reload, input-bound feedback, and exact full-body retry after unknown response.
+
+### 7. Wrong vs Correct
+#### Wrong
+Keep the decoder's80,000,000 literal while displaying an adjustable value, or update the in-memory value before durable settings replace succeeds.
+#### Correct
+Persist one authoritative integer budget, expose it in the settings DTO, atomically activate it after a successful save, and pass its snapshot through image and comic-scatter validation before full decode.
 
 Wrong: only change the environment default to true while still requiring an unset root, expose the app switch only in desktop host configuration, or write `config.Uploads.Enabled` concurrently from HTTP.
 

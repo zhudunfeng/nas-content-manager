@@ -46,10 +46,17 @@ func uploadJSONShape(data []byte, kind reflect.Type) error {
 			return fmt.Errorf("需要对象")
 		}
 		fields := map[string]reflect.Type{}
+		required := map[string]bool{}
 		for index := 0; index < kind.NumField(); index++ {
 			field := kind.Field(index)
-			name := strings.Split(field.Tag.Get("json"), ",")[0]
+			tag := field.Tag.Get("json")
+			parts := strings.Split(tag, ",")
+			name := parts[0]
+			if name == "-" {
+				continue
+			}
 			fields[name] = field.Type
+			required[name] = len(parts) < 2 || parts[1] != "omitempty"
 		}
 		seen := map[string]bool{}
 		for decoder.More() {
@@ -66,7 +73,14 @@ func uploadJSONShape(data []byte, kind reflect.Type) error {
 			}
 		}
 		token, err = decoder.Token()
-		if err != nil || token != json.Delim('}') || len(seen) != len(fields) {
+		missingRequired := false
+		for name, isRequired := range required {
+			if isRequired && !seen[name] {
+				missingRequired = true
+				break
+			}
+		}
+		if err != nil || token != json.Delim('}') || missingRequired {
 			return fmt.Errorf("字段缺失")
 		}
 		if _, err = decoder.Token(); err != io.EOF {

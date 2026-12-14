@@ -394,8 +394,8 @@ Uploads require an administrator and a dedicated writable root. They are enabled
 | Method and route | Request / response |
 | --- | --- |
 | `GET /api/uploads/capabilities` | Flat `{enabled,reason,chunkBytes,maxFileBytes,maxBatchBytes,maxFiles,maxConcurrency,targets,supportedTypes}` |
-| `GET /api/uploads/settings` | Flat `{revision,enabled,available,reason,source}`; preference and actual readiness are separate |
-| `PUT /api/uploads/settings` | Exactly `{revision,requestId,enabled}` →200 current settings; application-owned persistent hot switch |
+| `GET /api/uploads/settings` | Flat `{revision,enabled,maxImagePixels,available,reason,source}`; preference, image budget and actual readiness are separate |
+| `PUT /api/uploads/settings` | `{revision,requestId,enabled,maxImagePixels?}` →200 current settings; administrator-only persistent settings apply immediately. `maxImagePixels` defaults to 80000000, accepts 1000000–400000000 in 1000000-pixel steps, and omission preserves the current value for older clients. |
 | `POST /api/uploads/targets` | `{requestId,contentType}` →200/201 `{target}`; one managed library per type |
 | `POST /api/uploads` | `{requestId,targetId,contentType,fileCount,totalBytes,title}` →201 `{upload}`, identical retry200 |
 | `PUT /api/uploads/{id}/manifest/{page}` | Zero-based sequential pages, `{files:[{clientFileId,relativePath,sizeBytes,lastModifiedMs}]}`; maximum64 files/page |

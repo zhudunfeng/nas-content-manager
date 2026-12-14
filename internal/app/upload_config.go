@@ -6,6 +6,15 @@ import (
 	"strconv"
 )
 
+const defaultUploadMaxImagePixels int64 = 80_000_000 // 本地上传图片默认像素预算。
+const minUploadMaxImagePixels int64 = 1_000_000      // 管理员可设置的最低图片像素预算。
+const maxUploadMaxImagePixels int64 = 400_000_000    // 本地上传图片允许配置的最高像素预算。
+
+// validUploadMaxImagePixels 检查管理员设置的图片预算范围和百万像素步进。
+func validUploadMaxImagePixels(pixels int64) bool {
+	return pixels >= minUploadMaxImagePixels && pixels <= maxUploadMaxImagePixels && pixels%minUploadMaxImagePixels == 0
+}
+
 // UploadConfig 固定上传写入边界，所有大小在加载时转成字节。
 type UploadConfig struct {
 	Enabled          bool   // NAS_UPLOAD_ENABLED，默认启用，作为前端尚未保存时的初始值。

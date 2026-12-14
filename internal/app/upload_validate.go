@@ -21,15 +21,19 @@ import (
 )
 
 // validateUploadImage 校验实际图像格式、尺寸和像素预算，不按扩展名猜正文。
-func validateUploadImage(reader io.Reader, name string) error {
-	// 正文最大32MiB；先检查像素预算再完整解码，防止仅合法图片头被发布。
+func validateUploadImage(reader io.Reader, name string, maxPixels int64) error {
+	// 正文最大32MiB；先检查当前像素预算再完整解码，防止仅合法图片头被发布。
 	data, err := io.ReadAll(io.LimitReader(reader, maxPageBytes+1))
 	if err != nil || int64(len(data)) > maxPageBytes {
 		return fmt.Errorf("图片正文超过32MiB或不可读取")
 	}
 	config, format, err := image.DecodeConfig(bytes.NewReader(data))
-	if err != nil || config.Width <= 0 || config.Height <= 0 || int64(config.Width)*int64(config.Height) > 80_000_000 {
-		return fmt.Errorf("图片正文无效或超过8000万像素限制")
+	if err != nil || config.Width <= 0 || config.Height <= 0 {
+		return fmt.Errorf("图片正文无效或超过%d万像素限制", maxPixels/10_000)
+	}
+	// 用除法比较像素乘积，避免恶意超大尺寸头部导致int64乘法溢出。
+	if int64(config.Width) > maxPixels/int64(config.Height) {
+		return fmt.Errorf("图片正文无效或超过%d万像素限制", maxPixels/10_000)
 	}
 	ext := strings.ToLower(filepath.Ext(name))
 	allowed := map[string]string{".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".gif": "gif", ".webp": "webp"}
@@ -74,7 +78,7 @@ func validateUploadText(file *os.File) error {
 }
 
 // validateUploadCBZ 逐页实际解压并核对CRC、长度、图像格式和总量预算。
-func validateUploadCBZ(ctx context.Context, file *os.File) error {
+func validateUploadCBZ(ctx context.Context, file *os.File, maxPixels int64) error {
 	pages, err := archivePages(file)
 	if err != nil {
 		return err
@@ -88,7 +92,7 @@ func validateUploadCBZ(ctx context.Context, file *os.File) error {
 			return fmt.Errorf("漫画页面无法解压")
 		}
 		buffer := bufio.NewReader(io.LimitReader(reader, maxPageBytes+1))
-		e = validateUploadImage(buffer, page.Name)
+		e = validateUploadImage(buffer, page.Name, maxPixels)
 		if e == nil {
 			_, e = io.CopyBuffer(io.Discard, buffer, make([]byte, 64<<10))
 		}
@@ -196,6 +200,8 @@ func (m *uploadManager) validateUploadVideo(ctx context.Context, name string) er
 
 // validateFile 在固定根句柄内读取合并后的正文，视频工具只接收已验证绝对路径。
 func (m *uploadManager) validateFile(ctx context.Context, u Upload, f UploadFile, name string) error {
+	// 整理阶段读取已持久生效的预算，图片和漫画散图共享同一限制。
+	maxImagePixels := m.maxImagePixels.Load()
 	file, err := m.root.Open(name)
 	if err != nil {
 		return fmt.Errorf("合并文件不可读")
@@ -203,9 +209,9 @@ func (m *uploadManager) validateFile(ctx context.Context, u Upload, f UploadFile
 	defer file.Close()
 	switch {
 	case u.ContentType == "image" || u.ContentType == "comic" && isImage(f.RelativePath):
-		return validateUploadImage(io.LimitReader(file, 32<<20), f.RelativePath)
+		return validateUploadImage(io.LimitReader(file, 32<<20), f.RelativePath, maxImagePixels)
 	case u.ContentType == "comic":
-		return validateUploadCBZ(ctx, file)
+		return validateUploadCBZ(ctx, file, maxImagePixels)
 	case strings.EqualFold(filepath.Ext(f.RelativePath), ".txt"):
 		return validateUploadText(file)
 	case strings.EqualFold(filepath.Ext(f.RelativePath), ".epub"):
