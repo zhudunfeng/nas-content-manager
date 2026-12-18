@@ -1,0 +1,814 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-18T16:13:09.697390+00:00",
+  "hosts": [
+    {
+      "host": "nas.adun01.ccwu.cc",
+      "originCertificateVerified": true,
+      "certificateSAN": [
+        [
+          "DNS",
+          "nas.adun01.ccwu.cc"
+        ]
+      ],
+      "certificateNotAfter": "Mar 12 09:58:53 2027 GMT",
+      "cloudflareVerified": true,
+      "health": 200,
+      "htmlMatchesBackend": true,
+      "staticAssets": [
+        {
+          "path": "/assets/index-Ch3sysvL.js",
+          "sha256": "0a9d67f2a761b8c7d24897aa53de29f60fa1a4e9b16351f11233de8e4d761c1d"
+        },
+        {
+          "path": "/assets/index-DYSvp4Ms.css",
+          "sha256": "4b6b87376c5b8a1890e397dbd401d13c3a2aba024a0d32b66ae0798f60c09aa3"
+        }
+      ],
+      "anonymousProtectedStatus": 401,
+      "httpRedirects": [],
+      "originCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "alias",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ],
+      "publicCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "alias",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "host": "nas1.adun01.ccwu.cc",
+      "originCertificateVerified": true,
+      "certificateSAN": [
+        [
+          "DNS",
+          "nas1.adun01.ccwu.cc"
+        ]
+      ],
+      "certificateNotAfter": "Mar 18 15:13:26 2027 GMT",
+      "cloudflareVerified": true,
+      "health": 200,
+      "htmlMatchesBackend": true,
+      "staticAssets": [
+        {
+          "path": "/assets/index-Ch3sysvL.js",
+          "sha256": "0a9d67f2a761b8c7d24897aa53de29f60fa1a4e9b16351f11233de8e4d761c1d"
+        },
+        {
+          "path": "/assets/index-DYSvp4Ms.css",
+          "sha256": "4b6b87376c5b8a1890e397dbd401d13c3a2aba024a0d32b66ae0798f60c09aa3"
+        }
+      ],
+      "anonymousProtectedStatus": 401,
+      "httpRedirects": [
+        {
+          "path": "origin",
+          "status": 308,
+          "location": "https://nas1.adun01.ccwu.cc/healthz?nas-alias-probe=1"
+        },
+        {
+          "path": "public",
+          "status": 308,
+          "location": "https://nas1.adun01.ccwu.cc/healthz?nas-alias-probe=1"
+        }
+      ],
+      "originCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ],
+      "publicCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "host": "nas2.adun01.ccwu.cc",
+      "originCertificateVerified": true,
+      "certificateSAN": [
+        [
+          "DNS",
+          "nas2.adun01.ccwu.cc"
+        ]
+      ],
+      "certificateNotAfter": "Mar 18 15:13:26 2027 GMT",
+      "cloudflareVerified": true,
+      "health": 200,
+      "htmlMatchesBackend": true,
+      "staticAssets": [
+        {
+          "path": "/assets/index-Ch3sysvL.js",
+          "sha256": "0a9d67f2a761b8c7d24897aa53de29f60fa1a4e9b16351f11233de8e4d761c1d"
+        },
+        {
+          "path": "/assets/index-DYSvp4Ms.css",
+          "sha256": "4b6b87376c5b8a1890e397dbd401d13c3a2aba024a0d32b66ae0798f60c09aa3"
+        }
+      ],
+      "anonymousProtectedStatus": 401,
+      "httpRedirects": [
+        {
+          "path": "origin",
+          "status": 308,
+          "location": "https://nas2.adun01.ccwu.cc/healthz?nas-alias-probe=1"
+        },
+        {
+          "path": "public",
+          "status": 308,
+          "location": "https://nas2.adun01.ccwu.cc/healthz?nas-alias-probe=1"
+        }
+      ],
+      "originCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ],
+      "publicCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ]
+    }
+  ],
+  "backendPort": 8090,
+  "administratorCreated": false,
+  "realCredentialLoginTested": false,
+  "direct8090Cases": [
+    {
+      "case": "absent",
+      "status": 400
+    },
+    {
+      "case": "exact",
+      "status": 400
+    },
+    {
+      "case": "same-origin",
+      "status": 400
+    },
+    {
+      "case": "cross-site",
+      "status": 403
+    },
+    {
+      "case": "duplicate-fetch",
+      "status": 403
+    },
+    {
+      "case": "wrong-scheme",
+      "status": 403
+    },
+    {
+      "case": "wrong-port",
+      "status": 403
+    },
+    {
+      "case": "foreign",
+      "status": 403
+    },
+    {
+      "case": "empty",
+      "status": 403
+    },
+    {
+      "case": "null",
+      "status": 403
+    },
+    {
+      "case": "path",
+      "status": 403
+    },
+    {
+      "case": "query",
+      "status": 403
+    },
+    {
+      "case": "fragment",
+      "status": 403
+    },
+    {
+      "case": "userinfo",
+      "status": 403
+    },
+    {
+      "case": "comma-list",
+      "status": 403
+    },
+    {
+      "case": "space-list",
+      "status": 403
+    },
+    {
+      "case": "alias",
+      "status": 403
+    },
+    {
+      "case": "duplicate-valid-foreign",
+      "status": 403
+    },
+    {
+      "case": "duplicate-foreign-valid",
+      "status": 403
+    },
+    {
+      "case": "duplicate-valid-valid",
+      "status": 403
+    },
+    {
+      "case": "duplicate-valid-empty",
+      "status": 403
+    },
+    {
+      "case": "duplicate-empty-valid",
+      "status": 403
+    },
+    {
+      "case": "forged-forwarded",
+      "status": 403
+    }
+  ],
+  "originalProducts": {
+    "moviepilot": 200,
+    "n8nReadiness": 200,
+    "n8nSetupGate": [
+      {
+        "path": "/setup",
+        "status": 401
+      },
+      {
+        "path": "/rest/owner/setup",
+        "status": 401
+      },
+      {
+        "path": "/REST/OWNER/SETUP",
+        "status": 401
+      },
+      {
+        "path": "/rest/owner/setup/",
+        "status": 401
+      }
+    ]
+  },
+  "containers": {
+    "onlyProxyRecreated": true,
+    "otherContainerCount": 13,
+    "otherIdsImagesEnvMountsPreserved": true,
+    "allRunning": true,
+    "portsAndCertificateMountsPreserved": true
+  },
+  "composeOverlayAndEnvUnchanged": true,
+  "statusUnchanged": true
+}

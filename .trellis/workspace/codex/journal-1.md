@@ -472,3 +472,34 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 ### Next Steps
 
 - 上线完成；原失败任务未自动重试，用户可自行点击重试。旧镜像及服务器私密备份保留，未提交、未归档。
+
+
+## Session 16: OCI NAS 双 HTTPS 域名上线
+
+**Date**: 2026-12-19
+**Task**: OCI NAS 双 HTTPS 域名上线
+**Branch**: `auto`
+
+### Summary
+
+已将 nas1/nas2.adun01.ccwu.cc 反代现有8090；严格每站Origin验证后转换，应用与Compose不变。48项隔离预检和165项发布后来源检查、证书/Cloudflare/资源/旧站点全部通过，仅重建Caddy，其余13容器保持。记录 .trellis/tasks/12-14-nas-alias-https/summary.md；私有连接仅ssh instabox；未使用真实凭据登录、未下载媒体、未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

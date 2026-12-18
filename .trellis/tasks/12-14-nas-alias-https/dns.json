@@ -1,0 +1,108 @@
+{
+  "caddyVersion": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+  "dns": {
+    "nas.adun01.ccwu.cc": {
+      "status": 200,
+      "body": {
+        "Status": 0,
+        "TC": false,
+        "RD": true,
+        "RA": true,
+        "AD": false,
+        "CD": false,
+        "Question": [
+          {
+            "name": "nas.adun01.ccwu.cc",
+            "type": 1
+          }
+        ],
+        "Answer": [
+          {
+            "name": "nas.adun01.ccwu.cc",
+            "type": 1,
+            "TTL": 300,
+            "data": "172.67.206.169"
+          },
+          {
+            "name": "nas.adun01.ccwu.cc",
+            "type": 1,
+            "TTL": 300,
+            "data": "104.21.85.144"
+          }
+        ]
+      },
+      "cloudflare": true
+    },
+    "nas1.adun01.ccwu.cc": {
+      "status": 200,
+      "body": {
+        "Status": 0,
+        "TC": false,
+        "RD": true,
+        "RA": true,
+        "AD": false,
+        "CD": false,
+        "Question": [
+          {
+            "name": "nas1.adun01.ccwu.cc",
+            "type": 1
+          }
+        ],
+        "Answer": [
+          {
+            "name": "nas1.adun01.ccwu.cc",
+            "type": 1,
+            "TTL": 300,
+            "data": "172.67.206.169"
+          },
+          {
+            "name": "nas1.adun01.ccwu.cc",
+            "type": 1,
+            "TTL": 300,
+            "data": "104.21.85.144"
+          }
+        ]
+      },
+      "cloudflare": true
+    },
+    "nas2.adun01.ccwu.cc": {
+      "status": 200,
+      "body": {
+        "Status": 0,
+        "TC": false,
+        "RD": true,
+        "RA": true,
+        "AD": false,
+        "CD": false,
+        "Question": [
+          {
+            "name": "nas2.adun01.ccwu.cc",
+            "type": 1
+          }
+        ],
+        "Answer": [
+          {
+            "name": "nas2.adun01.ccwu.cc",
+            "type": 1,
+            "TTL": 300,
+            "data": "104.21.85.144"
+          },
+          {
+            "name": "nas2.adun01.ccwu.cc",
+            "type": 1,
+            "TTL": 300,
+            "data": "172.67.206.169"
+          }
+        ]
+      },
+      "cloudflare": true
+    }
+  },
+  "canonicalHealth": {
+    "status": 200,
+    "body": {
+      "status": "ok"
+    },
+    "cloudflare": true
+  }
+}

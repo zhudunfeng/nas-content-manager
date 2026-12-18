@@ -278,6 +278,38 @@ Verify the origin certificate's SAN, issuer and validity with normal CA checks, 
 
 Wrong: `caddy reload` with `admin off`, restart a stale bind after atomic editing, delete certificate volumes, or use `curl -k` as certificate evidence. Correct: back up the host file, validate from a fresh temporary container, recreate only `nas-https`, check health and real HTTPS, and retain certificate data. Sources: `.trellis/tasks/12-12-cloudflare-nas-https/{summary.md,maintenance.md,https-verification.json,origin-check.json,final-check.json}`.
 
+## Scenario: Additional NAS hostnames with the existing single-origin application
+
+### 1. Scope / Trigger
+
+Additional NAS hostnames must retain their URLs and reach the same8090 application without replacing its pinned image. Adding proxy hostnames alone serves GET but fails browser writes against the configured unique `NAS_PUBLIC_ORIGIN`.
+
+### 2. Signatures
+
+Use separate exact-host Caddy sites. Within an explicit `route`, reject a present Origin unless the **entire** `{http.request.header.Origin}` equals that site's full approved HTTPS origin, conditionally convert only that exact value to the existing canonical origin, then `reverse_proxy nas:8090`. The deployment fragment and executable probes are recorded under `.trellis/tasks/12-14-nas-alias-https/`.
+
+### 3. Contracts
+
+Keep the main app's `NAS_PUBLIC_ORIGIN`, `NAS_COOKIE_SECURE=true`, image, direct8090 listener and configuration unchanged. Keep an absent Origin absent and preserve Fetch Metadata, Cookie and Host. The gateway checks every supplied Origin, including on GET; wrong/sibling/canonical origins on an alias are rejected. Host-only cookies require a separate login for each hostname. Do not share or copy browser sessions.
+
+Caddy v2.11.9 joins the complete header value slice with commas for the placeholder; a single exact CEL equality therefore rejects duplicate values and comma lists. Normal `header` and `header_regexp` matchers accept any matching value and cannot establish uniqueness. Use `header Origin *` only for presence, including an explicit empty field, followed by the full-value equality check. Explicit route ordering must put rejection before conversion. Other Caddy versions require equivalent source/runtime verification.
+
+### 4. Validation & Error Matrix
+
+Empty setup JSON with an exact allowed Origin or absent Origin reaches the app's400 parameter validation without account mutation. Empty/null, wrong scheme/port, foreign/canonical/sibling values, path/query/fragment/userinfo, duplicate headers and comma/space lists yield403. Exact Origin plus cross-site Fetch Metadata remains403 in the app. Forged forwarding headers cannot admit a rejected request. Keep the original canonical and direct8090 behavior unchanged.
+
+### 5. Good / Base / Bad Cases
+
+Good: strict per-alias admission precedes conditional translation and real pinned-image probes pass. Base: existing sites and application config remain byte-identical while only new sites are appended. Bad: unconditionally replace Origin, use an any-value matcher as an allowlist, clear the configured application origin, or treat a working login page as write-boundary proof.
+
+### 6. Tests Required
+
+Validate the complete candidate with the deployed image and existing protected n8n environment. Before touching production, run the same alias rules in an unpublished temporary container and test actual separate Origin fields in both orders, double-valid, allowed-plus-empty and an empty single field. Then check normal-CA origin/public HTTPS, Cloudflare response identity, health, backend HTML and asset hashes, HTTP redirects retaining hostname/path/query, protected anonymous401 and the original products. Compare other container IDs, image IDs, environment mappings, destination-keyed mount mappings, ports and persistent certificate mounts. No credential login or real media download is needed for this configuration acceptance.
+
+### 7. Wrong vs Correct
+
+Wrong: convert a matching value from a duplicate-header request and hide the other value from the application. Correct: reject the complete invalid value collection first, convert only a unique exact per-site HTTPS origin, and retain all other application protections. Back up the exact live file, validate, recreate only the proxy, and roll back only when the current file still matches this rollout's candidate. Sources: task `research/origin.md`, `deploy/aliases.caddy`, `preflight.json` and final deployment/verification evidence.
+
 ## Scenario: Independent n8n beside the OCI NAS deployment
 
 ### 1. Scope / Trigger
