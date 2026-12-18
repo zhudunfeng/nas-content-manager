@@ -1,0 +1,55 @@
+{
+  "result": {
+    "startedUTC": "2026-12-18T17:19:40.307738+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "c9637eebc346abcca529984cb1942825a14bda47",
+    "sourceSha256": "d8019ee27820effc11291cbbe368bd002ab7b56bf6b6309a91eba6724b6e4ee2",
+    "complete": true,
+    "passed": true,
+    "phase": "complete",
+    "results": [
+      {
+        "phase": "backend-and-frontend-build",
+        "exitCode": 0,
+        "elapsedSeconds": 91.41
+      },
+      {
+        "phase": "go-vet-and-test",
+        "exitCode": 0,
+        "elapsedSeconds": 114.21
+      },
+      {
+        "phase": "runtime-image-build",
+        "exitCode": 0,
+        "elapsedSeconds": 2.37
+      }
+    ],
+    "imageRef": "nas-content-manager:oracle-20261219-c9637ee",
+    "imageId": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+    "imageArch": "arm64",
+    "binarySha256": "24fc094e8a3e9317fa1580f44b27bb42f90dc5ea7776a3449323d9c7e96f8e78",
+    "finishedUTC": "2026-12-18T17:23:08.644254+00:00"
+  },
+  "processExists": false,
+  "logTail": [
+    "#24 [runtime 2/5] RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg curl tini     && rm -rf /var/lib/apt/lists/*     && groupadd --gid 1000 nas && useradd --uid 1000 --gid nas --no-create-home nas     && mkdir -p /data /uploads /media /app/web/dist && chown nas:nas /data /uploads",
+    "#24 CACHED",
+    "",
+    "#25 [runtime 3/5] WORKDIR /app",
+    "#25 CACHED",
+    "",
+    "#26 [runtime 4/5] COPY --from=backend /out/nas /app/nas",
+    "#26 DONE 0.2s",
+    "",
+    "#27 [runtime 5/5] COPY --from=frontend /src/web/dist /app/web/dist",
+    "#27 DONE 0.1s",
+    "",
+    "#28 exporting to image",
+    "#28 exporting layers 0.1s done",
+    "#28 writing image sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97 done",
+    "#28 naming to docker.io/library/nas-content-manager:oracle-20261219-c9637ee done",
+    "#28 DONE 0.1s",
+    "OCI原生NAS镜像与Go检查全部完成，尚未切换生产服务。"
+  ]
+}

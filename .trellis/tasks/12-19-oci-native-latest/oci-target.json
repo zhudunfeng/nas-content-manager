@@ -1,0 +1,12 @@
+{
+  "timeUTC": "2026-12-18T17:13:21.761541+00:00",
+  "instance": "ADUN003",
+  "instanceId": "ocid1.instance.oc1.ap-osaka-1.anvwsljr3wblooqcze7ic3mfufzyocq6u3k6vpcbwe3yzvf524ol6e2l7dcq",
+  "state": "RUNNING",
+  "shape": "VM.Standard.A1.Flex",
+  "ocpus": 2.0,
+  "memoryGB": 12.0,
+  "region": "ap-osaka-1",
+  "matchesPrivateSshTarget": true,
+  "cloudConfigurationChanged": false
+}

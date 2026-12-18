@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-18T17:24:25.381654+00:00",
+  "image": "nas-content-manager:oracle-20261219-c9637ee",
+  "imageId": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+  "architecture": "arm64",
+  "commit": "c9637eebc346abcca529984cb1942825a14bda47",
+  "sourceSha256": "d8019ee27820effc11291cbbe368bd002ab7b56bf6b6309a91eba6724b6e4ee2",
+  "binarySha256": "24fc094e8a3e9317fa1580f44b27bb42f90dc5ea7776a3449323d9c7e96f8e78",
+  "runnerImageId": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+  "runnerVersions": {
+    "python": [
+      3,
+      11,
+      2
+    ],
+    "sqlite": "3.40.1"
+  },
+  "networkDisabled": true,
+  "productionMountsUsed": false,
+  "suites": [
+    {
+      "suite": "settings",
+      "assertions": 78,
+      "passed": true,
+      "rawResult": "/opt/nas-content-manager/.runtime/deploy/native-20261219-c9637ee-v2/candidate-scratch/verify/settings/result.json"
+    },
+    {
+      "suite": "lifecycle",
+      "assertions": 56,
+      "passed": true,
+      "rawResult": "/opt/nas-content-manager/.runtime/deploy/native-20261219-c9637ee-v2/candidate-scratch/verify/lifecycle/result.json"
+    }
+  ],
+  "assertions": 134,
+  "productionServicesChanged": false,
+  "limits": [
+    "隔离夹具账号不属于生产账号；没有真实站点下载或真实生产上传",
+    "原始脚本的targetNAS及边界文字保持不变；本记录仅补充实际OCI ARM64候选执行上下文"
+  ]
+}

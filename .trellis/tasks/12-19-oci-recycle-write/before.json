@@ -1,0 +1,1918 @@
+{
+  "timeUTC": "2026-12-18T21:09:42.247215+00:00",
+  "appImage": "nas-content-manager:oracle-20261219-c9637ee",
+  "appImageId": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+  "appConfiguredUser": "1000:1000",
+  "appActualUser": "uid=1000(nas) gid=1000(nas) groups=1000(nas)",
+  "mounts": [
+    {
+      "target": "/run/nas-collection",
+      "source": "/opt/nas-content-manager/collection/secrets",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/uploads",
+      "source": "/opt/nas-content-manager/uploads",
+      "readWrite": true,
+      "type": "bind"
+    },
+    {
+      "target": "/media",
+      "source": "/opt/nas-content-manager/media",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/collection-media",
+      "source": "/opt/nas-content-manager/engines/collection-media",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/run/nas-engines",
+      "source": "/opt/nas-content-manager/engines/connections",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/collection/complete",
+      "source": "/opt/nas-content-manager/collection/data/complete",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/collection",
+      "source": "/opt/nas-content-manager/collection/data",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/data",
+      "source": "/opt/nas-content-manager/data",
+      "readWrite": true,
+      "type": "bind"
+    },
+    {
+      "target": "/downloads",
+      "source": "/opt/nas-content-manager/engines/downloads",
+      "readWrite": false,
+      "type": "bind"
+    },
+    {
+      "target": "/run/nas-engine-helper",
+      "source": "/opt/nas-content-manager/run/engine-helper",
+      "readWrite": false,
+      "type": "bind"
+    }
+  ],
+  "composeNasVolumes": [
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/data",
+      "target": "/data",
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/uploads",
+      "target": "/uploads",
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/media",
+      "target": "/media",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/engines/downloads",
+      "target": "/downloads",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/engines/collection-media",
+      "target": "/collection-media",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/engines/connections",
+      "target": "/run/nas-engines",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/run/engine-helper",
+      "target": "/run/nas-engine-helper",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/collection/data",
+      "target": "/collection",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/collection/data/complete",
+      "target": "/collection/complete",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    },
+    {
+      "type": "bind",
+      "source": "/opt/nas-content-manager/collection/secrets",
+      "target": "/run/nas-collection",
+      "read_only": true,
+      "bind": {
+        "create_host_path": true
+      }
+    }
+  ],
+  "envAccessModes": {
+    "MEDIA_ACCESS_MODE": null,
+    "DOWNLOAD_ACCESS_MODE": null,
+    "COLLECTION_ACCESS_MODE": null
+  },
+  "hostOverlay": "# 本机完整部署覆盖；叠加基础、托管引擎和采集三个文件。\nservices:\n  # 主应用只持有媒体读取和专属数据写入权限。\n  nas:\n    # 镜像标签固定到本次 auto 提交。\n    image: nas-content-manager:oracle-20261219-c9637ee\n    volumes:\n      # 业务数据库、缓存与个人状态。\n      - /opt/nas-content-manager/data:/data\n      # 上传分片和成品使用独立可写目录。\n      - /opt/nas-content-manager/uploads:/uploads:rw\n      # 普通媒体默认只读。\n      - /opt/nas-content-manager/media:/media:ro\n      # 主应用只读助手私有控制 socket。\n      - /opt/nas-content-manager/run/engine-helper:/run/nas-engine-helper:ro\n      # 采集状态根始终只读。\n      - /opt/nas-content-manager/collection/data:/collection:ro\n      # 映射实际 complete 子树，避免同一个卷根遮盖完成区。\n      - /opt/nas-content-manager/collection/data/complete:/collection/complete:ro\n      # 私有令牌由执行端创建。\n      - /opt/nas-content-manager/collection/secrets:/run/nas-collection:ro\n    environment:\n      # 四类已授权根必须在叠加配置后全部保留。\n      NAS_MEDIA_ROOTS: /media:/downloads/complete:/collection-media/library:/collection/complete\n      # 当前以 HTTP 直连，浏览器能够接收登录 Cookie。\n      NAS_COOKIE_SECURE: \"false\"\n  # 助手持有 Docker 权限并管理固定模板的额外服务。\n  nas-engine-helper:\n    # 与主应用使用同一冻结提交。\n    image: nas-engine-helper:oracle-20261212-da80933\n    volumes:\n      # IPC 使用可核对的专属宿主目录。\n      - /opt/nas-content-manager/run/engine-helper:/ipc\n  # 执行端内置网页、漫画与视频采集工具。\n  nas-collection-worker:\n    # 与主应用使用同一冻结提交。\n    image: nas-collection-worker:oracle-20261213-hg-d62cac3057\n    volumes:\n      # 执行端独占采集数据写入。\n      - /opt/nas-content-manager/collection/data:/collection\n      # 令牌与来源私密配置独立持久化。\n      - /opt/nas-content-manager/collection/secrets:/run/nas-collection\n",
+  "composeCollection": "# 多来源获取可选覆盖：docker compose -f compose.yaml -f compose.collection.yaml up -d --build。\nservices:\n  # 媒体服务仍不持有 Docker socket，所有获取写入交给独立执行端。\n  nas:\n    volumes:\n      # 采集状态根始终只读，避免应用写入暂存和私密状态。\n      - collection_data:/collection:ro\n      # COLLECTION_ACCESS_MODE 默认只读；设为 rw 时仅开放完成子树回收写入。\n      - collection_data:/collection/complete:${COLLECTION_ACCESS_MODE:-ro}\n      # 只读令牌目录，令牌由执行端创建。\n      - collection_secrets:/run/nas-collection:ro\n    environment:\n      # 只授权原媒体与完成区。\n      NAS_MEDIA_ROOTS: ${COLLECTION_MEDIA_ROOTS:-/media:/collection/complete}\n      # 固定同一 Compose 网络中的获取服务。\n      NAS_COLLECTION_WORKER_URL: http://nas-collection-worker:8092\n      # 当前部署专用秘密引用。\n      NAS_COLLECTION_WORKER_TOKEN_FILE: /run/nas-collection/token\n      # 主应用侧只读数据根映射。\n      NAS_COLLECTION_READ_ROOT: /collection\n      # 仅显式允许本机容器网络 HTTP，跨主机应使用 TLS。\n      NAS_COLLECTION_WORKER_ALLOW_HTTP: \"true\"\n    # 实际就绪仍由能力探测和映射探针验证。\n    depends_on:\n      - nas-collection-worker\n    # 与引擎覆盖文件叠加时保留各自网络，获取服务只加入自身网络。\n    networks:\n      - collection_bridge\n  # 不挂 Docker socket、宿主根或用户媒体写目录。\n  nas-collection-worker:\n    # 本地构建名称；发布时使用维护者核验的固定摘要。\n    image: nas-collection-worker:0.1.0\n    build:\n      # 仓库根作为构建上下文。\n      context: .\n      # 专用工具和执行服务镜像。\n      dockerfile: Dockerfile.collection-worker\n    # 重启后保留状态对账，手动停止后不自动恢复。\n    restart: unless-stopped\n    volumes:\n      # 获取数据与秘密分离，只有执行端写入。\n      - collection_data:/collection\n      # 管理员可在专用卷配置 sources.json 与 rclone.conf。\n      - collection_secrets:/run/nas-collection\n    # 禁止通过 setuid 获得更多权限。\n    security_opt:\n      - no-new-privileges:true\n    # 给受管进程停止和文件释放留出时间。\n    stop_grace_period: 30s\n    # 不通过宿主端口暴露控制面。\n    networks:\n      - collection_bridge\n    logging:\n      # 获取日志只记录脱敏阶段。\n      driver: local\n      options:\n        # 单日志最多 10 MiB。\n        max-size: \"10m\"\n        # 最多保留三份。\n        max-file: \"3\"\nnetworks:\n  # 允许受控出站获取；不共享 Docker 管理权限。\n  collection_bridge:\n    # 默认由 Compose project 分配独立名称。\n    driver: bridge\nvolumes:\n  # Linux 本地持久卷，不应将 SQLite 状态置于网络文件系统。\n  collection_data:\n  # 凭据需独立备份和权限管理。\n  collection_secrets:\n",
+  "libraries": [
+    {
+      "id": 1,
+      "type": "comic",
+      "path": "/collection/complete",
+      "items": 162
+    },
+    {
+      "id": 2,
+      "type": "image",
+      "path": "/uploads/complete/image",
+      "items": 2
+    },
+    {
+      "id": 3,
+      "type": "video",
+      "path": "/collection/complete",
+      "items": 15
+    },
+    {
+      "id": 4,
+      "type": "image",
+      "path": "/media",
+      "items": 0
+    },
+    {
+      "id": 5,
+      "type": "video",
+      "path": "/uploads/complete/video",
+      "items": 3
+    }
+  ],
+  "counts": {
+    "users": 1,
+    "libraries": 5,
+    "items": 182,
+    "collection_tasks": 133,
+    "recycle_entries": 0
+  },
+  "schema": 12,
+  "databaseIntegrity": "ok",
+  "recycleStates": [],
+  "affectedParentCount": 132,
+  "parentPermissions": [
+    {
+      "index": 0,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 1,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 2,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 3,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 4,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 5,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 6,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 7,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 8,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 9,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 10,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 11,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 12,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 13,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 14,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 15,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 16,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 17,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 18,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 19,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 20,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 21,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 22,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 23,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 24,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 25,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 26,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 27,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 28,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 29,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 30,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 31,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 32,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 33,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 34,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 35,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 36,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 37,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 38,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 39,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 40,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 41,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 42,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 43,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 44,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 45,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 46,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 47,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 48,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 49,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 50,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 51,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 52,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 53,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 54,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 55,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 56,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 57,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 58,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 59,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 60,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 61,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 62,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 63,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 64,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 65,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 66,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 67,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 68,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 69,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 70,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 71,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 72,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 73,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 74,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 75,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 76,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 77,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 78,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 79,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 80,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 81,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 82,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 83,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 84,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 85,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 86,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 87,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 88,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 89,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 90,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 91,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 92,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 93,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 94,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 95,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 96,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 97,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 98,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 99,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 100,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 101,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 102,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 103,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 104,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 105,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 106,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 107,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 108,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 109,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 110,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 111,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 112,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 113,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 114,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 115,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 116,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 117,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 118,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 119,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 120,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 121,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 122,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 123,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 124,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 125,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 126,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 127,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 128,
+      "types": [
+        "comic"
+      ],
+      "mountTarget": "/collection/complete",
+      "mountRW": false,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 129,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/uploads",
+      "mountRW": true,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 130,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/uploads",
+      "mountRW": true,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    },
+    {
+      "index": 131,
+      "types": [
+        "video"
+      ],
+      "mountTarget": "/uploads",
+      "mountRW": true,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "device": 2049
+    }
+  ],
+  "errorCount": 2,
+  "errorCategories": {
+    "read-only file system": 2
+  },
+  "containerCount": 14,
+  "containers": [
+    {
+      "id": "688137db46bfdc0a449ef946cf4b71d7a9764523aff75e9ceac648d6bf7e5565",
+      "name": "/nas-nas-1",
+      "image": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+      "service": "nas",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7",
+      "name": "/nas-nas-https-1",
+      "image": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df",
+      "service": "nas-https",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "850ce39cde8017f70cface73c99d9c3408127607908f2d8401b018aac0b8cba5",
+      "name": "/nas-nas-collection-worker-1",
+      "image": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+      "service": "nas-collection-worker",
+      "state": "running",
+      "health": null
+    },
+    {
+      "id": "b123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631",
+      "name": "/n8n-n8n-1",
+      "image": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "service": "n8n",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "f0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1",
+      "name": "/n8n-task-runners-1",
+      "image": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "service": "task-runners",
+      "state": "running",
+      "health": null
+    },
+    {
+      "id": "8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3",
+      "name": "/n8n-postgres-1",
+      "image": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "a29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434",
+      "name": "/nas-nas-admin-ingress-1",
+      "image": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "service": "nas-admin-ingress",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767",
+      "name": "/nas-engine-5431ef82c23e-radarr",
+      "image": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8",
+      "service": null,
+      "state": "running",
+      "health": null
+    },
+    {
+      "id": "02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da",
+      "name": "/nas-engine-5431ef82c23e-sonarr",
+      "image": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f",
+      "service": null,
+      "state": "running",
+      "health": null
+    },
+    {
+      "id": "bed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a",
+      "name": "/nas-engine-5431ef82c23e-autobangumi",
+      "image": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47",
+      "service": null,
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "cbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2",
+      "name": "/nas-engine-5431ef82c23e-moviepilot",
+      "image": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb",
+      "service": null,
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d",
+      "name": "/nas-engine-5431ef82c23e-jackett",
+      "image": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf",
+      "service": null,
+      "state": "running",
+      "health": null
+    },
+    {
+      "id": "48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9",
+      "name": "/nas-engine-5431ef82c23e-qbittorrent",
+      "image": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b",
+      "service": null,
+      "state": "running",
+      "health": null
+    },
+    {
+      "id": "5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c",
+      "name": "/nas-nas-engine-helper-1",
+      "image": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "service": "nas-engine-helper",
+      "state": "running",
+      "health": null
+    }
+  ],
+  "proxyHashes": {
+    "deploy/Caddyfile": "17757b7b6dddc21d70a35034cc814a30a811947e7b21917a4683e1104dfdfe06",
+    "deploy/compose.https.yaml": "a87fd4da3b0dccf39e23079a2fcacea9b7c0aa68c0d8d615cca3e54b8660f592"
+  }
+}

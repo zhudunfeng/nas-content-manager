@@ -503,3 +503,53 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 17: OCI 原机构建并上线 NAS 最新修改
+
+**Date**: 2026-12-19
+**Task**: OCI 原机构建并上线 NAS 最新修改
+**Branch**: `auto`
+
+### Summary
+
+按用户要求在OCI原生ARM64 Docker构建auto/c9637ee，仅更新nas；前端类型/Vite和Go vet/test通过，134候选及142源站/公网来源检查通过，新像素设置懒加载资源三域名一致。其余13容器、schema12业务事实及worker/上传设置保持。精确Git归档需禁用autocrlf；回退只恢复镜像/源码不覆盖新DB写入。证据 .trellis/tasks/12-19-oci-native-latest/summary.md；实际连接仅ssh instabox；未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 18: OCI 漫画与视频回收目录写权限修复
+
+**Date**: 2026-12-14（客户端日期；目标机观测时间保留在验收JSON的UTC字段）
+**Task**: `.trellis/tasks/12-19-oci-recycle-write/`
+**Branch**: `auto`
+
+### Summary
+
+OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模式，并仅在私有环境启用完成子树RW，重建同镜像NAS。根因、实际交付、复用决策和边界见 [任务总结](../../tasks/12-19-oci-recycle-write/summary.md)，恢复流程见 [维护说明](../../tasks/12-19-oci-recycle-write/maintenance.md)。长期规则见 [回收合同](../../spec/backend/recycle-contract.md)。
+
+### Testing
+
+[应用证据](../../tasks/12-19-oci-recycle-write/apply-result.json) 和 [最终验收](../../tasks/12-19-oci-recycle-write/verification.json) 均通过：129个父目录可写、漫画和视频两组文件/目录移动还原探针通过并清理、两个状态根拒写；13个其他容器、182媒体等业务事实与设置保持，三个NAS域名和原产品正常。独立检查见 [review.md](../../tasks/12-19-oci-recycle-write/review.md)，[隐私扫描](../../tasks/12-19-oci-recycle-write/privacy-check.json) 无秘密命中。无产品代码变更，未运行全量Go/Vue测试。
+
+### Status and Next Steps
+
+线上修复与目标验收已完成；没有调用真实媒体回收API或移动用户媒体，用户可刷新重试。未提交Git或归档；当前任务指针保留给并行漫画分集规划。用户可在审阅这些运维记录与规范后自行提交。

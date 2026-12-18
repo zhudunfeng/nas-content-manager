@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 16
-- **Last Active**: 2026-12-19
+- **Total Sessions**: 18
+- **Last Active**: 2026-12-14
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~505 | Active |
+| `journal-1.md` | ~603 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,8 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 18 | 2026-12-14 | OCI 漫画与视频回收目录写权限修复 | - | `auto` |
+| 17 | 2026-12-19 | OCI 原机构建并上线 NAS 最新修改 | - | `auto` |
 | 16 | 2026-12-19 | OCI NAS 双 HTTPS 域名上线 | - | `auto` |
 | 15 | 2026-12-13 | OCI上线Huangguo分片恢复修复 | - | `auto` |
 | 14 | 2026-12-13 | 修复 Huangguo 并发分片尾部恢复 | - | `auto` |

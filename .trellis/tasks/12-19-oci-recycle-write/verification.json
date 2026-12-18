@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-18T21:23:09.706477+00:00",
+  "containers": {
+    "onlyNasRecreated": true,
+    "imagePreserved": true,
+    "otherContainerCount": 13,
+    "otherIdsImagesEnvMountsPreserved": true,
+    "onlyCompleteMountPermissionChanged": true,
+    "allRunning": true
+  },
+  "permissions": {
+    "runtimeUser": "1000:1000",
+    "collectionParentCount": 129,
+    "allParentsMatchExpectedWriteAccess": true,
+    "writeExpected": true,
+    "realMediaMoved": false,
+    "representativeProbes": [
+      {
+        "kind": "comic",
+        "fileAndDirectoryRenameRestore": true,
+        "inodeAndBytesPreserved": true,
+        "temporaryPayloadRemoved": true
+      },
+      {
+        "kind": "video",
+        "fileAndDirectoryRenameRestore": true,
+        "inodeAndBytesPreserved": true,
+        "temporaryPayloadRemoved": true
+      }
+    ],
+    "readonlyStateRoot": {
+      "testedDirectories": 2,
+      "allWritesRefused": true,
+      "temporaryPayloadRetained": false
+    }
+  },
+  "database": {
+    "schema": 12,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 182,
+      "collection_sources": 3,
+      "collection_tasks": 133,
+      "uploads": 13,
+      "upload_files": 7,
+      "upload_parts": 9,
+      "recycle_entries": 0,
+      "recycle_settings": 1
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "c734074e94ead2fa35385d66966579ab257bcf96cdf140d45be3159eb8acce77",
+      "collection_tasks": "ac0068f19f12a8dcbf8a41e6af9eee0bc1c811718ee3bd24a66e9adee8e28880",
+      "uploads": "4868299688019800064c4a9f284af95e84a569bd6bbb4619192c5f5f4dfde3de",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca"
+    }
+  },
+  "businessDataAndMediaPreserved": true,
+  "workerAndUploadSettingsPreserved": true,
+  "onlyCompleteMountReadOnlyFlagChanged": true,
+  "stateRootReadOnly": true,
+  "hosts": [
+    {
+      "host": "nas.adun01.ccwu.cc",
+      "originCertificateVerified": true,
+      "publicCertificateVerified": true,
+      "cloudflareVerified": true,
+      "health": 200,
+      "page": 200,
+      "anonymousRecycleGates": [
+        {
+          "path": "/api/recycle-bin",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/recycle-bin/settings",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/recycle-bin/settings",
+          "method": "PUT",
+          "status": 401
+        }
+      ]
+    },
+    {
+      "host": "nas1.adun01.ccwu.cc",
+      "originCertificateVerified": true,
+      "publicCertificateVerified": true,
+      "cloudflareVerified": true,
+      "health": 200,
+      "page": 200,
+      "anonymousRecycleGates": [
+        {
+          "path": "/api/recycle-bin",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/recycle-bin/settings",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/recycle-bin/settings",
+          "method": "PUT",
+          "status": 401
+        }
+      ]
+    },
+    {
+      "host": "nas2.adun01.ccwu.cc",
+      "originCertificateVerified": true,
+      "publicCertificateVerified": true,
+      "cloudflareVerified": true,
+      "health": 200,
+      "page": 200,
+      "anonymousRecycleGates": [
+        {
+          "path": "/api/recycle-bin",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/recycle-bin/settings",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/recycle-bin/settings",
+          "method": "PUT",
+          "status": 401
+        }
+      ]
+    }
+  ],
+  "realMediaRecycleAPICalled": false,
+  "administratorOrSessionCreated": false,
+  "originalProducts": {
+    "moviepilot": 200,
+    "n8nReadiness": 200,
+    "n8nSetupGate": [
+      {
+        "path": "/setup",
+        "status": 401
+      },
+      {
+        "path": "/rest/owner/setup",
+        "status": 401
+      },
+      {
+        "path": "/REST/OWNER/SETUP",
+        "status": 401
+      },
+      {
+        "path": "/rest/owner/setup/",
+        "status": 401
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "startedUTC": "2026-12-18T17:32:44.625186+00:00",
+  "commit": "c9637eebc346abcca529984cb1942825a14bda47",
+  "sourceSha256": "d8019ee27820effc11291cbbe368bd002ab7b56bf6b6309a91eba6724b6e4ee2",
+  "targets": [
+    "nas"
+  ],
+  "backupComplete": true,
+  "sourceFilesPublished": [
+    "docs/api.md",
+    "docs/uploads.md",
+    "docs/verification.md",
+    "internal/app/upload_config.go",
+    "internal/app/upload_json.go",
+    "internal/app/upload_settings.go",
+    "internal/app/upload_store.go",
+    "internal/app/upload_validate.go",
+    "scripts/verify_upload_settings.py",
+    "scripts/verify_uploads.py",
+    "scripts/verify_uploads_browser.py",
+    "web/src/components/UploadSettingsCard.vue",
+    "web/src/uploads.ts"
+  ],
+  "rollbackErrors": [],
+  "databaseBefore": {
+    "schema": 12,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 181,
+      "collection_sources": 3,
+      "collection_tasks": 133,
+      "uploads": 12,
+      "upload_files": 6,
+      "upload_parts": 8
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "86a55128511e34823da6e088ab202a523eb8db511f0f6bc84979555e2c5a1813",
+      "collection_tasks": "ac0068f19f12a8dcbf8a41e6af9eee0bc1c811718ee3bd24a66e9adee8e28880",
+      "uploads": "6e728b657e0585a3aaf17210ccb67ee54859acd832cb20e25307198382b028c8"
+    }
+  },
+  "stateBackupBytes": 9000686,
+  "databaseBackupSHA256": "279a9bb492d8c0c545f21ee71b8c6557d3f2db86ba610fe1468ce3409a62e8f8",
+  "imageRef": "nas-content-manager:oracle-20261219-c9637ee",
+  "imageId": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+  "containers": {
+    "onlyNasRecreated": true,
+    "otherContainerCount": 13,
+    "otherIdsImagesEnvMountsPreserved": true,
+    "portsAndNetworksPreserved": true,
+    "allRunning": true
+  },
+  "workerSettingsAndOperationsPreserved": true,
+  "uploadSettingsPreserved": true,
+  "effectiveConfigurationUnchangedExceptNasImage": true,
+  "finishedUTC": "2026-12-18T17:32:53.707931+00:00",
+  "rollbackScope": "仅镜像、源码与机器镜像引用；不自动恢复历史数据库或覆盖发布后的写入"
+}

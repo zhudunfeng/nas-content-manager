@@ -184,12 +184,18 @@ For a worker-only patch, leave the main application running. Require existing op
 
 An authorized uncommitted fix must be overlaid on the frozen Git archive and recorded as such, with a complete file manifest and content digest (for this deployment, `io.qiku.source-sha256` and `io.qiku.working-tree-patch=true`). A HEAD revision label alone does not identify dirty source. Server operational scripts must support the detected host interpreter (this OCI host uses Python3.8; use `os.path.commonpath` or a version guard rather than unconditionally calling `Path.is_relative_to`). Distinguish a frozen-source ARM64 test executable in the candidate runtime from the actual deployed service binary; verify the latter independently by image and executable digest.
 
+On Windows, freeze committed source with `git -c core.autocrlf=false archive` and compare each archive member against the exact `git show <commit>:<path>` blob before upload. Git archive can otherwise apply checkout newline conversion. Record the immutable complete source-manifest digest and build on OCI from that isolated tree. Diagnose CRLF-only differences separately from actual code changes; do not rewrite hundreds of unchanged live files or rebuild an accepted worker solely because a previous deployment tree has different newlines. An unchanged worker decision also needs its dependency closure/build inputs plus actual accepted image and executable identity. Publish only the reviewed semantic change membership; keep deployment-owned `.env`, overlays and Caddy out of general source replacement.
+
+For a NAS-only release, retain the worker, helper, products and proxy identities. Build the main image natively on OCI, run the frozen Go checks in its backend build stage, and bind candidate validation to `build.complete && build.passed`, actual ARM64 image ID, revision/content labels and extracted binary SHA256. The reusable upload verifiers require modern Python/SQLite (`Path.is_relative_to`, STRICT schema), so use a trusted existing worker runtime as an isolated test runner with `--network none`, read-only source/binary mounts and a new task-owned writable scratch root; never mount production data or tokens. `verify_upload_settings.py --binary <candidate>` plus `verify_uploads.py --binary <candidate> --case lifecycle` exercise settings compatibility and actual image/comic pixel admission. Preserve their raw limitation text and add the OCI execution context separately.
+
 ### 4. Validation & Error Matrix
 
 - Read-only SQLite mount fails after shutdown: retain stopped snapshot and recover service; verify backup using an isolated copy, without weakening the production data mount.
 - Partial source publication fails: restore original source/configuration and remove only owned new files; do not leave a mixed build tree.
 - Worker is running without a HEALTHCHECK: require authenticated read-only probes before reporting ready.
 - A rollback step fails: record each result; never report service or state restoration without verification.
+- Byte manifests differ only because an archive applied CRLF conversion: regenerate an exact Git-blob archive before building, retain the diagnostic separately, and re-evaluate actual service scope. Do not call newline-only drift a product fix.
+- Host Python cannot run the reusable verifier: use a verified modern container interpreter and SQLite without production mounts, rather than modifying the verifier or weakening the checks.
 
 ### 5. Good / Base / Bad Cases
 
@@ -199,9 +205,13 @@ Good: rebuild changed app/worker, compare actual image IDs/revisions and preserv
 
 Verify source hashes, actual ARM64 image identity, normal shutdown, snapshot integrity/FKs, preserved account/data counts, authenticated worker settings/capabilities, anonymous app API denial, HTTPS health and frontend hashes. Compare mounts/ports and environment as mappings, plus unchanged proxy files and unrelated container identities. Keep production acceptance distinct from historical local integration results.
 
+Before any downtime, execute the exact read-only schema/count/immutable-field queries that the rollout will use against the live database via modern SQLite. Capture the files to be replaced and their original hashes immediately before cutover; recheck after stopping and before each write. This detects concurrent edits during the recorded window; do not claim coverage of an earlier build window without an earlier captured baseline. When updating only NAS, verify the existing worker executable digest and settings/operation facts remain unchanged and revalidate all canonical/alias public hosts against the new frontend assets.
+
 ### 7. Wrong vs Correct
 
 Wrong: assume a stopped WAL database always opens on a read-only directory, or set the rollback flag after copying all source. Correct: operate on a complete stopped snapshot in isolation and arm source recovery before the first mutation. Evidence: `.trellis/tasks/12-13-oci-latest-deploy-1213/{summary.md,backup-fix-probe.json,rollout-result.json,verification.json}`.
+
+Wrong: report the latest Git label while building converted/unverified archive bytes or reuse an unbound candidate executable. Correct: verify exact archive blobs, manifest/content labels, OCI build termination and candidate/deployed binary identities independently. Sources: `.trellis/tasks/12-19-oci-native-latest/{research/release-scope.md,source-manifest.json,staging.json,build-evidence.json,candidate-result.json,preflight.json,review.md}` plus final cutover/verification evidence.
 
 ## Scenario: OCI public ingress for a Compose deployment
 

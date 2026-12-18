@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/recycle-contract.md", "reason": "只开放完成子挂载并保护真实媒体"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "配置差异和其它13容器保持"}

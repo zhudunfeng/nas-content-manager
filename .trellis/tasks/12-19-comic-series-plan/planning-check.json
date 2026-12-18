@@ -1,0 +1,28 @@
+{
+  "scope": "planning documents only; no feature acceptance",
+  "date": "2026-12-19",
+  "status": "passed",
+  "markdownFiles": [
+    ".trellis/tasks/12-19-comic-series-plan/design.md",
+    ".trellis/tasks/12-19-comic-series-plan/implementation-plan.md",
+    ".trellis/tasks/12-19-comic-series-plan/prd.md",
+    ".trellis/tasks/12-19-comic-series-plan/research/download-chapter-flow.md",
+    ".trellis/tasks/12-19-comic-series-plan/research/library-reader-flow.md",
+    ".trellis/tasks/12-19-comic-series-plan/summary.md"
+  ],
+  "markdownLinkCount": 12,
+  "contextReferenceCount": 22,
+  "checks": [
+    "UTF-8 readable",
+    "no trailing whitespace",
+    "fenced blocks closed",
+    "relative Markdown links exist",
+    "JSON/JSONL parse",
+    "context references exist",
+    "related source files exist",
+    "task remains planning",
+    "current task matches"
+  ],
+  "featureTestsExecuted": false,
+  "errors": []
+}
