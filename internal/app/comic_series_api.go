@@ -19,13 +19,43 @@ func (a *App) comicSeriesRoutes(mux *http.ServeMux) {
 }
 
 // comicSeriesError 保持统一不存在语义与脱敏中文错误，不把无权作品编号暴露给调用方。
-func (a *App) comicSeriesError(w http.ResponseWriter, err error) {
+func (a *App) comicSeriesError(w http.ResponseWriter, r *http.Request, err error) {
+	// 只有原请求和实际读取错误均为取消时，才结束已被调用方废弃的读取。
+	if errors.Is(r.Context().Err(), context.Canceled) && comicReadCancellation(err) {
+		a.logger.Debug("漫画漫集读取请求已取消")
+		return
+	}
+
 	if errors.Is(err, sql.ErrNoRows) {
 		fail(w, 404, "漫画或漫集不存在或暂不可读")
 		return
 	}
 	a.logger.Error("漫画漫集读取失败", "error", err)
 	fail(w, 500, "漫画漫集暂时无法读取")
+}
+
+// comicReadCancellation 只认可全部叶子均为取消的错误链，不能掩盖Join中的真实故障。
+func comicReadCancellation(err error) bool {
+	if err == context.Canceled {
+		return true
+	}
+	switch wrapped := err.(type) {
+	case interface{ Unwrap() []error }:
+		children := wrapped.Unwrap()
+		if len(children) == 0 {
+			return false
+		}
+		for _, child := range children {
+			if !comicReadCancellation(child) {
+				return false
+			}
+		}
+		return true
+	case interface{ Unwrap() error }:
+		return comicReadCancellation(wrapped.Unwrap())
+	default:
+		return false
+	}
 }
 
 // comicQueryValues 校验搜索及媒体库筛选，搜索模式由参数绑定而非SQL拼接构造。
@@ -85,12 +115,12 @@ func (a *App) listComicEntries(w http.ResponseWriter, r *http.Request) {
 	args := []any{userID, pattern, libraryID}
 	var total int64
 	if err := a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM entries WHERE matches>0"+progressCondition, args...).Scan(&total); err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	rows, err := a.db.QueryContext(r.Context(), cte+"SELECT kind,entry_id,item_id FROM entries WHERE matches>0"+progressCondition+" ORDER BY "+order+" LIMIT ?4 OFFSET ?5", append(args, size, (page-1)*size)...)
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	type entryKey struct {
@@ -108,15 +138,31 @@ func (a *App) listComicEntries(w http.ResponseWriter, r *http.Request) {
 	}
 	readErr, closeErr := rows.Err(), rows.Close()
 	if err = errors.Join(err, readErr, closeErr); err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	entries := []ComicEntry{}
+	seriesIDs := []int64{}
+	for _, key := range keys {
+		if key.kind == "series" {
+			seriesIDs = append(seriesIDs, key.id)
+		}
+	}
+	// 同页作品共享一次实时摘要查询，避免每张卡片重复聚合全库及发布清单。
+	summaries, err := a.comicSeriesSummaries(r.Context(), userID, seriesIDs, pattern)
+	if err != nil {
+		a.comicSeriesError(w, r, err)
+		return
+	}
 	for _, key := range keys {
 		entry := ComicEntry{Kind: key.kind}
 		if key.kind == "series" {
 			var series ComicSeriesSummary
-			series, err = a.comicSeriesSummary(r.Context(), userID, key.id, pattern)
+			var present bool
+			series, present = summaries[key.id]
+			if !present {
+				err = sql.ErrNoRows
+			}
 			entry.Series = &series
 		} else {
 			var item Item
@@ -124,7 +170,7 @@ func (a *App) listComicEntries(w http.ResponseWriter, r *http.Request) {
 			entry.Item = &item
 		}
 		if err != nil {
-			a.comicSeriesError(w, err)
+			a.comicSeriesError(w, r, err)
 			return
 		}
 		entries = append(entries, entry)
@@ -152,18 +198,18 @@ func (a *App) getComicSeries(w http.ResponseWriter, r *http.Request) {
 	userID := currentUser(r).ID
 	series, err := a.comicSeriesSummary(r.Context(), userID, id, pattern)
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	cte := a.comicVisibleCTE()
 	var total int64
 	if err = a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM chapters WHERE series_id=?4 AND chapter_match=1", userID, pattern, 0, id).Scan(&total); err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	chapters, err := a.readComicChapterRows(r.Context(), userID, cte+"SELECT chapter_id,chapter_order,chapter_title,page_count,version_count,id FROM chapters WHERE series_id=?4 AND chapter_match=1 ORDER BY chapter_order,chapter_id,id LIMIT ?5 OFFSET ?6", userID, pattern, 0, id, size, (page-1)*size)
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	respond(w, 200, map[string]any{"series": series, "chapters": chapters, "total": total, "page": page, "pageSize": size})
@@ -192,16 +238,16 @@ func (a *App) getComicChapterVersions(w http.ResponseWriter, r *http.Request) {
 	var total int64
 	args := []any{userID, "", 0, id, chapterID}
 	if err := a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM visible WHERE series_id=?4 AND chapter_id=?5", args...).Scan(&total); err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	if total == 0 {
-		a.comicSeriesError(w, sql.ErrNoRows)
+		a.comicSeriesError(w, r, sql.ErrNoRows)
 		return
 	}
 	rows, err := a.db.QueryContext(r.Context(), cte+"SELECT id FROM ranked WHERE series_id=?4 AND chapter_id=?5 ORDER BY preference LIMIT ?6 OFFSET ?7", append(args, size, (page-1)*size)...)
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	ids := []int64{}
@@ -214,14 +260,14 @@ func (a *App) getComicChapterVersions(w http.ResponseWriter, r *http.Request) {
 	}
 	readErr, closeErr := rows.Err(), rows.Close()
 	if err = errors.Join(err, readErr, closeErr); err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	items := []Item{}
 	for _, itemID := range ids {
 		item, readErr := a.comicReadItem(r.Context(), userID, itemID)
 		if readErr != nil {
-			a.comicSeriesError(w, readErr)
+			a.comicSeriesError(w, r, readErr)
 			return
 		}
 		items = append(items, item)
@@ -288,12 +334,12 @@ func (a *App) getComicChapter(w http.ResponseWriter, r *http.Request) {
 	userID := currentUser(r).ID
 	item, err := a.comicReadItem(r.Context(), userID, id)
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	file, err := a.openSource(item)
 	if err != nil {
-		a.comicSeriesError(w, sql.ErrNoRows)
+		a.comicSeriesError(w, r, sql.ErrNoRows)
 		return
 	}
 	_ = file.Close()
@@ -304,7 +350,7 @@ func (a *App) getComicChapter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	previous, err := a.comicNeighbor(r.Context(), userID, chapter, false)
@@ -313,7 +359,7 @@ func (a *App) getComicChapter(w http.ResponseWriter, r *http.Request) {
 		next, err = a.comicNeighbor(r.Context(), userID, chapter, true)
 	}
 	if err != nil {
-		a.comicSeriesError(w, err)
+		a.comicSeriesError(w, r, err)
 		return
 	}
 	respond(w, 200, map[string]any{"chapter": chapter, "previousItemId": previous, "nextItemId": next})

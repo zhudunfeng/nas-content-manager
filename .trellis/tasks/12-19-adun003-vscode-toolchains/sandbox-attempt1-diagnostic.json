@@ -1,0 +1,15 @@
+{
+  "homeEntries": [
+    ".bashrc",
+    ".g",
+    ".local",
+    ".nvm",
+    ".profile",
+    ".sdkman"
+  ],
+  "stateMarkers": [
+    "88430494647b5bfc066c55bec9c268deb04eb71cf9e91cb59699614d8b595696.complete"
+  ],
+  "failureExcerpt": "SDKMAN=正在将预装开发工具补入持久HOME，保留已有工具及版本选择。\n预装开发工具初始化完成。\n/home/coder/.sdkman/src/sdkman-main.sh: line 30: $2: unbound variable\n\n",
+  "rawImageMetadataRetainedInPrivateServerLog": true
+}

@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "unreadableReport": true,
+  "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n  File \"reviewed-remote-script\", line 2, in <module>\n  File \"remote-maintenance\", line 121, in <module>\n  File \"remote-maintenance\", line 92, in main\n  File \"remote-maintenance\", line 25, in run\nRuntimeError: python3 验收失败；退出码 1\n",
+  "returncode": 1,
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_acceptance.py": "51c1fd8a3d8fb772b5d55dbe54558c41f394620d6c197acf9adfa6af380162aa",
+    ".trellis\\tasks\\12-19-adun003-nas-data-migration\\research\\identity-runtime-audit.py": "cf487358e1c621e78d499b0e89451180cd31d7bacd948762b56b57adf8b1feb3"
+  },
+  "localSourcesUnchanged": true
+}

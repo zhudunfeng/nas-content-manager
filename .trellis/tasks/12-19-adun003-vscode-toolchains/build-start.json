@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "phase": "build-start",
+  "time": "2026-12-19T10:40:44.118524+00:00",
+  "tag": "nas-code-server-dev:toolchains-fd47bfc7ef3348a7",
+  "sourceHashes": {
+    "Dockerfile": "6d3090fed4f28b7478cf57bac661e48850467acfbfad3a853eb034ff7e1cf4a2",
+    ".dockerignore": "3b48126ae13474b81f1eeee5d838ae48db094b933e7c0549e7d6e7b4794b9d58",
+    "install-toolchains.sh": "8d89708e3bc5729d625226c7ff3322e61b17da86ad7e01057b1fc990bf46ea2d",
+    "bootstrap.py": "b3cda057cd221f55cf7478fb336767ac2eeffe3d73d4b6bc07d3ebbedc4ba431",
+    "environment.sh": "5d9765fb1f42c681889ddecf4349731d6b49de2cef3f1cacedf2b956f44612f1",
+    "toolchains.env": "88430494647b5bfc066c55bec9c268deb04eb71cf9e91cb59699614d8b595696",
+    "compose.yaml": "599ceb84f41fa1f218936bf69743b1e70029965b92c8d84490fa6ba200d0ea0c"
+  },
+  "fingerprint": "fd47bfc7ef3348a77159bf0e61008406615c5ab357fe99207c82a39d248b8912",
+  "contextContainsCredentials": false,
+  "composeRuntimeBoundaryPreserved": true,
+  "workerPid": 130464
+}

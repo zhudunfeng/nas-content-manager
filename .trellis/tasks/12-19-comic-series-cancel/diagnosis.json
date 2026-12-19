@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T05:36:06.229676+00:00",
+  "sinceUTC": "2026-12-19T05:17:45Z",
+  "errorClasses": {
+    "context canceled": 16
+  },
+  "comicSeriesErrors": [
+    {
+      "time": "2026-12-19T05:24:29.189359023Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:25:08.052213279Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:25:56.179087724Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:26:36.150171118Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:27:39.906937087Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:27:49.988972349Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:28:24.035931881Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:28:34.824969147Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:29:41.409498886Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:30:02.484508642Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:31:03.917548546Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:31:48.434573684Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:33:30.607851839Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:34:04.399566942Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:34:40.913116476Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    },
+    {
+      "time": "2026-12-19T05:34:57.582822342Z",
+      "level": "ERROR",
+      "msg": "漫画漫集读取失败",
+      "error": "context canceled"
+    }
+  ],
+  "appImageId": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+  "appHealth": "healthy",
+  "appRestartCount": 0,
+  "appOOMKilled": false,
+  "fullLogsExported": false,
+  "productionChanged": false
+}

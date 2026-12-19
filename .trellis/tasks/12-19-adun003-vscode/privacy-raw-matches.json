@@ -1,0 +1,32 @@
+{
+  "passed": false,
+  "scannedTrackedAndUnignoredTextFiles": 2061,
+  "matches": [
+    {
+      "path": ".trellis/tasks/12-19-adun003-data-volume/research/iscsi-mount.md",
+      "fields": [
+        "User"
+      ]
+    },
+    {
+      "path": ".trellis/tasks/12-19-adun003-data-volume/systemd-acceptance-final.json",
+      "fields": [
+        "User"
+      ]
+    },
+    {
+      "path": ".trellis/tasks/12-19-adun003-data-volume/systemd-acceptance.json",
+      "fields": [
+        "User"
+      ]
+    },
+    {
+      "path": ".github/workflows/cross-platform.yml",
+      "fields": [
+        "User"
+      ]
+    }
+  ],
+  "stagedMatches": [],
+  "privateRecordsIgnoredAndUntracked": true
+}

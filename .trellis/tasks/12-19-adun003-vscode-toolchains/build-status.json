@@ -1,0 +1,26 @@
+{
+  "phase": "build-status",
+  "state": "completed",
+  "tag": "nas-code-server-dev:toolchains-fd47bfc7ef3348a7",
+  "logBytes": 1632,
+  "progress": [
+    "#1 DONE 0.0s",
+    "#2 DONE 0.0s",
+    "#3 DONE 0.0s",
+    "#4 DONE 0.0s",
+    "#5 DONE 0.0s",
+    "#9 DONE 0.0s",
+    "#10 DONE 0.2s",
+    "#11 DONE 0.1s",
+    "#12 DONE 0.1s"
+  ],
+  "passed": true,
+  "exitCode": 0,
+  "time": "2026-12-19T10:40:44.870962+00:00",
+  "image": {
+    "id": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+    "architecture": "arm64",
+    "size": 2275280598,
+    "created": "2026-12-19T10:40:44.677394536Z"
+  }
+}

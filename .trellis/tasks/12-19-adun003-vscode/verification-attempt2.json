@@ -1,0 +1,31 @@
+{
+  "phase": "verification",
+  "time": "2026-12-19T09:26:41.109805+00:00",
+  "passed": false,
+  "publicHealth": {
+    "status": 200,
+    "cloudflare": true,
+    "cacheControl": "no-store",
+    "body": {
+      "status": "alive",
+      "lastHeartbeat": 1797672380122
+    }
+  },
+  "anonymousEditor": 302,
+  "loginPage": 200,
+  "wrongPasswordRejected": true,
+  "correctPasswordLogin": 302,
+  "cookieFlags": [
+    {
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "authenticatedEditor": {
+    "status": 200,
+    "bytes": 6261,
+    "rocketLoaderRewrite": false
+  },
+  "error": "AssertionError: 响应超出验收大小预算"
+}

@@ -1,0 +1,40 @@
+# Independent code-server toolchain review
+
+## Scope and current conclusion
+
+Reviewed the task PRD, official-source research, `deploy/vscode/` image/Compose/bootstrap sources, maintenance document, deployment contract and ignored `vscode_toolchains_*` operation scripts. No remote commands were executed by this reviewer. Source review, focused local validation, the final ARM64 build, offline sandbox, production functional checks, recreation/persistence and public acceptance evidence all pass after the fixes below. No unresolved implementation or runtime acceptance blocker remains. The parent performs the final privacy scan and server maintenance-document publication separately.
+
+## Findings (fixed)
+
+1. **Partial seed files survived a failed copy.** The original `merge_missing` wrote directly to the final path. An isolated injected I/O error left three bytes of a21-byte source; retry skipped the existing partial file. The implementer changed regular-file publication to a same-directory temporary file, complete copy/metadata/fsync and atomic no-clobber hard link, with temporary cleanup. Exact completion-marker contents are validated and published through the same helper. Independent failure/retry and racing-user-file checks now pass.
+2. **An interrupted shell hook could be mistaken for complete configuration.** The implementer now requires each begin marker to correspond to an exact complete source block. A partial block, including an additional partial block after a complete block, fails without rewriting the user's file or reaching a completion marker. Both cases independently reproduced and verified fixed.
+3. **Directory/file collisions were silently skipped.** The implementer changed incompatible ordinary path types to explicit initialization errors, preserving the existing path. Intentional destination symlinks remain untouched and are not traversed. Both directory/file directions independently verified.
+4. **Sandbox interactive-shell checks could finish successfully after an earlier failed assertion.** The parent added `set -e`, an explicit command loop and separate `declare -F` checks for sdk/nvm. Noninteractive executable resolution likewise checks each tool. Reviewed the corrected operation script; actual sandbox evidence remains required.
+5. **Maintenance text described the old direct entrypoint and optional default toolchains.** This reviewer updated the document and spec to reflect the ordinary-user bootstrap and built-in languages. The build example now uses a separate, quoted candidate tag, inspects the immutable image ID and requires accepted `.env` publication afterward; rebuilding must not retag the existing accepted image.
+6. **A background build timeout could leave status permanently running.** The parent added exception handling and result publication in `finally`; status can report an explicit failure for a timed-out worker instead of waiting for a result that cannot appear. Source path reviewed; no artificial production timeout was triggered.
+7. **First sandbox smoke imposed unsupported `nounset` on SDKMAN!.** `sandbox-attempt1.json` records failure and its diagnostic records successful offline bootstrap followed by upstream `sdkman-main.sh` reading an unset positional parameter. The parent retained that failed attempt, removed only `-u` from the harness while retaining errexit/pipefail, safely removed the isolated sample directory and repeated the same exact image. The corrected sandbox passed; no image change was used to conceal this harness compatibility failure.
+
+## Findings (not fixed)
+
+None. The source and actual runtime evidence support this task's deployment criteria within the limits below.
+
+## Verification
+
+- `review-local-check.json`: Python3.8 AST plus in-memory compilation for13 current Python files; Bash syntax for3 files; scoped whitespace check; seven focused failure, preservation and idempotence assertions. Bootstrap source SHA256 is recorded there and still matches the fault-injection evidence.
+- All local commands used `python -B scripts/project_env.py -- ...`; isolated temporary probes were removed and no unit-test classes remain.
+- No Go/backend/frontend product files changed for this task; product test suites are not evidence for this infrastructure-only change and were not rerun by the reviewer.
+- Deployment boundary review: retained UID/GID1000, read-only root, two existing guarded binds, resource limits, private editor network, password gate and no published editor port. `.dockerignore` denies all except the named build files; image sources contain no service credentials or user code.
+- Official artifact pins and installation layouts are documented in `research/toolchain-installation.md`; the native OCI build passed and its recorded runtime build manifest matches the selected tool versions.
+- `build-status.json` and `sandbox.json` agree on immutable ARM64 image `sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533`. The sandbox ran without a network as UID1000 with read-only root and deployed limits. Java and Go compiled and ran; Node executed; uv created an offline Python3.13 environment with usable SSL/SQLite. Interactive sdk/nvm and executable resolution without an interactive shell passed; repeated startup retained user shell edits and all sample files were cleaned.
+- Reviewed the parent's added runtime, public-wrapper, sandbox-retry, persistence and finalizer scripts. They use narrow independent paths, compare actual image/source identities, protect the auth configuration and other containers, and publish whitelisted facts. No additional operation-script blocker found.
+- `rollout.json`: the same accepted image compiled/ran all language samples in the existing production HOME; authentication/Caddy hashes, bindings and restrictions were retained; all other14 containers kept their IDs/start times.
+- `persistence.json`: a subsequent editor recreation retained manager-directory identities, selected versions, shell/authentication configuration and independent HOME/workspace probe bytes. Both actual binds match host device/inode identity, probes were cleaned and all15 containers were running with every configured health check healthy.
+- `verification.json`: real Cloudflare HTTPS and normally validated origin TLS; HTTP308; anonymous login gate; rejected incorrect password and accepted correct password; editor200 and three actual JS/CSS downloads; Secure/HttpOnly cookies and clearing logout; same-origin authenticated WebSocket101, anonymous401 and foreign-origin403. All five existing public sites returned200.
+- `runtime.json`: final container `470a31562b216dcad23de707c83930514dfc6e9a3313c52740b0f7a2452b559d` uses accepted image `sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533`, ARM64, UID1000, read-only root,2GiB memory,1.5CPU,512 processes and no editor host port. Both network peers are the expected editor and existing Caddy; all15 containers are healthy and other14 unchanged from the original baseline.
+- Independently checked all seven final phase reports, matching image IDs, final container identity and every local/build/runtime source hash. The result is appended to `review-local-check.json`.
+
+## Acceptance limits
+
+This task did not validate browser rendering, a real application repository, extension installation, installation of extra language versions, instance reboot, missing-volume startup or scheduled backups. The successful compiler/interpreter samples and raw WebSocket upgrade must not be represented as those broader checks. Existing data, runtime restrictions and service boundaries were preserved; no Docker daemon restart, Caddy/DNS modification or instance reboot was required.
+
+The two superseded successful build candidates and the failed first sandbox attempt remain separately recorded. Their earlier results are not rewritten as acceptance of the final source. Privacy/local completion reports and server README publication are the parent's final bookkeeping steps, not additional runtime mutations required by this review.

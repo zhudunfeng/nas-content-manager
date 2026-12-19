@@ -1,0 +1,98 @@
+{
+  "phase": "verify",
+  "timeUTC": "2026-12-19T08:36:01Z",
+  "passed": true,
+  "bootIdBefore": "0613c070-fc96-49b1-b724-5f515aefb6a3",
+  "bootIdAfter": "168acf58-3a4c-4e9c-8d54-4d44683c97e3",
+  "all14OriginalContainersAutomaticallyRunning": true,
+  "allContainerIdsImagesSettingsPreserved": true,
+  "explicitBindInodesVerified": 7,
+  "workerOperationsOnlyRestartUpdatedAt": 143,
+  "iscsiSessionRestored": true,
+  "expectedUUID": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+  "mountBeforeDocker": true,
+  "mountActiveMicroseconds": 9886202,
+  "dockerActiveMicroseconds": 34792766,
+  "bootGuardActuallyExecutedSuccessfully": true,
+  "rootFilesystemPreserved": true,
+  "instanceRebootTested": true,
+  "manualRecoveryPerformed": false,
+  "containerSummary": [
+    {
+      "name": "n8n-n8n-1",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "n8n-postgres-1",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "n8n-task-runners-1",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-engine-5431ef82c23e-autobangumi",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "nas-engine-5431ef82c23e-jackett",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-engine-5431ef82c23e-moviepilot",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "nas-engine-5431ef82c23e-qbittorrent",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-engine-5431ef82c23e-radarr",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-engine-5431ef82c23e-sonarr",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-nas-1",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "nas-nas-admin-ingress-1",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "nas-nas-collection-worker-1",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-nas-engine-helper-1",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "nas-nas-https-1",
+      "running": true,
+      "health": "healthy"
+    }
+  ],
+  "df": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        98G  5.9G   93G   6% /mnt/data\n/dev/sda1        49G   23G   26G  48% /\n",
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_reboot.py": "8505a870060b4262dd21d2df014145309f0775c655665820296aa27cfccb705c",
+    ".runtime\\ops\\adun003_nas_migration.py": "896a39f80f5e6d45111f90d36418b019647ecff0d3a6c1fac3c90e07025df051"
+  },
+  "localSourcesUnchanged": true
+}

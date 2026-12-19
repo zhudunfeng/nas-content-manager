@@ -1,0 +1,146 @@
+{
+  "passed": true,
+  "runtimeIdentityAudit": {
+    "passed": true,
+    "readOnly": true,
+    "schema": 13,
+    "counts": {
+      "uploadRoots": 1,
+      "uploadTargets": 2,
+      "uploads": 13,
+      "sessionMarkers": 1,
+      "recycleRows": 1,
+      "recyclePages": 33,
+      "unmappedRecycleRows": 0
+    },
+    "operatorUid": 1000,
+    "operatorReadTraversePassed": true,
+    "checkedDirectories": 12,
+    "checkedMarkerAndDatabaseFiles": 36,
+    "recycleEvidenceSHA256": "6e1f23d5a90cd7c02daa233db21311ef0a1ae1425e133da10f8a802cf2c560d2",
+    "mediaRestoredOrDeleted": false,
+    "uploadCreated": false,
+    "productChecksWeakened": false
+  },
+  "stableBusinessTables": {
+    "users": true,
+    "sessions": true,
+    "libraries": true,
+    "items": true,
+    "library_grants": true,
+    "user_items": true,
+    "progress": true,
+    "upload_targets": true,
+    "uploads": true,
+    "upload_files": true,
+    "upload_parts": true,
+    "upload_manifest_pages": true,
+    "recycle_entries": true,
+    "recycle_settings": true,
+    "comic_series": true,
+    "comic_task_chapters": true,
+    "comic_chapter_items": true,
+    "media_albums": true,
+    "media_album_items": true,
+    "video_series": true,
+    "video_episodes": true,
+    "video_download_series": true
+  },
+  "databaseSchema": 13,
+  "dockerBootDependencyVerified": true,
+  "bootGuardPassed": true,
+  "hosts": [
+    {
+      "host": "nas.adun01.ccwu.cc",
+      "httpsHealth": 200,
+      "htmlSHA256": "f3b6823bf3b6f70aac478fc2297a0d5346f0a53038147b4ca6263d4017b4bfb5",
+      "normalizedHTML": {
+        "sha256": "0b2b60271e20e30bce0b749bca034a6632cdaa7d9545f5652d5cab43083c5488",
+        "analyticsScriptsRemoved": 1
+      },
+      "htmlMatchesOriginAfterOnlyAnalyticsAndWhitespace": true,
+      "assetBytesMatchOrigin": true,
+      "assets": [
+        {
+          "path": "/assets/index-BCCgQTr8.css",
+          "sha256": "e1faca797154dc8e0571a99998e47708b9fe08b4c12857a36145fa5e8f772b8b"
+        },
+        {
+          "path": "/assets/index-BHWIbINC.js",
+          "sha256": "6862278d6f53fbf6bc2bbc16eb629892e98d901eda7b4e9444cc77f007eaf5f7"
+        }
+      ],
+      "anonymousProtectedStatus": 401,
+      "originAssertions": 32
+    },
+    {
+      "host": "nas1.adun01.ccwu.cc",
+      "httpsHealth": 200,
+      "htmlSHA256": "f3b6823bf3b6f70aac478fc2297a0d5346f0a53038147b4ca6263d4017b4bfb5",
+      "normalizedHTML": {
+        "sha256": "0b2b60271e20e30bce0b749bca034a6632cdaa7d9545f5652d5cab43083c5488",
+        "analyticsScriptsRemoved": 1
+      },
+      "htmlMatchesOriginAfterOnlyAnalyticsAndWhitespace": true,
+      "assetBytesMatchOrigin": true,
+      "assets": [
+        {
+          "path": "/assets/index-BCCgQTr8.css",
+          "sha256": "e1faca797154dc8e0571a99998e47708b9fe08b4c12857a36145fa5e8f772b8b"
+        },
+        {
+          "path": "/assets/index-BHWIbINC.js",
+          "sha256": "6862278d6f53fbf6bc2bbc16eb629892e98d901eda7b4e9444cc77f007eaf5f7"
+        }
+      ],
+      "anonymousProtectedStatus": 401,
+      "originAssertions": 32
+    },
+    {
+      "host": "nas2.adun01.ccwu.cc",
+      "httpsHealth": 200,
+      "htmlSHA256": "f3b6823bf3b6f70aac478fc2297a0d5346f0a53038147b4ca6263d4017b4bfb5",
+      "normalizedHTML": {
+        "sha256": "0b2b60271e20e30bce0b749bca034a6632cdaa7d9545f5652d5cab43083c5488",
+        "analyticsScriptsRemoved": 1
+      },
+      "htmlMatchesOriginAfterOnlyAnalyticsAndWhitespace": true,
+      "assetBytesMatchOrigin": true,
+      "assets": [
+        {
+          "path": "/assets/index-BCCgQTr8.css",
+          "sha256": "e1faca797154dc8e0571a99998e47708b9fe08b4c12857a36145fa5e8f772b8b"
+        },
+        {
+          "path": "/assets/index-BHWIbINC.js",
+          "sha256": "6862278d6f53fbf6bc2bbc16eb629892e98d901eda7b4e9444cc77f007eaf5f7"
+        }
+      ],
+      "anonymousProtectedStatus": 401,
+      "originAssertions": 32
+    }
+  ],
+  "startupErrors": [],
+  "startupLogChecks": [
+    {
+      "container": "nas-nas-1",
+      "stdoutBytes": 2203,
+      "stderrBytes": 0,
+      "structuredEntries": 19
+    },
+    {
+      "container": "nas-nas-collection-worker-1",
+      "stdoutBytes": 623,
+      "stderrBytes": 0,
+      "structuredEntries": 4
+    }
+  ],
+  "instanceRebootTested": false,
+  "productionLoginCreated": false,
+  "actualUploadOrDownloadCreated": false,
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_acceptance.py": "2811d8ed36c44bcb6b3dfe3f932b2596bab81ee50cc2ec3c2bcd0359686488d0",
+    ".trellis\\tasks\\12-19-adun003-nas-data-migration\\research\\identity-runtime-audit.py": "cf487358e1c621e78d499b0e89451180cd31d7bacd948762b56b57adf8b1feb3"
+  },
+  "localSourcesUnchanged": true
+}

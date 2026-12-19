@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T06:09:04.192992+00:00",
+  "observedSinceUTC": "2026-12-19T06:05:56.524038+00:00",
+  "errorClasses": {},
+  "temporaryUnitSourcesRemoved": [
+    {
+      "path": "cancel_test.go",
+      "sha256": "96d6284fc8f23c6e4b72f021aac4de0a0f66fc531c829fdfcd42aab4d0c6c716"
+    },
+    {
+      "path": "optimized-source/comic_cancel_task_test.go",
+      "sha256": "2e7a4dc53a1ee997c476235fafeef7e2d8938acfb8ef58b7261ac2df04ecb444"
+    },
+    {
+      "path": "optimized-v2-source/comic_cancel_task_test.go",
+      "sha256": "c1a7e00730cf1a31fb9389f942d42b33bb3061192a792a0d42e4517138f0303e"
+    },
+    {
+      "path": "baseline-actual/probe_test.go",
+      "sha256": "83c506874c442194478bc2f3bd514a61bce33029325e1a2e4fc62e7a1b3bcb36"
+    }
+  ],
+  "backupAndProbeBinaryRetained": true,
+  "productionMediaChanged": false,
+  "productionSessionsCreated": false,
+  "limits": [
+    "Read-only observation window does not guarantee future traffic has no errors",
+    "Cancellation behavior is independently established by actual ARM64 handler tests"
+  ]
+}

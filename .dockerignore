@@ -6,6 +6,17 @@
 .env
 data
 media
+# OCI 真实数据及旧路径兼容软链接均不得进入镜像构建上下文。
+collection
+uploads
+engines
+run
+nas_data
+# 原系统盘迁移回退副本必须留在运行主机，不进入镜像或源码发布包。
+*.pre-migration-*
+*.migration-backup-*
+nas-data-migration-*.tar
+nas-data-migration-*.tar.*
 bin
 **/node_modules
 web/dist

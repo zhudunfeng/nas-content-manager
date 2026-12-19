@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "unreadableReport": true,
+  "stderr": "Traceback (most recent call last):\n  File \"E:\\GoLandProjects\\nas-content-manager\\.runtime\\deploy\\oracle-admin-20261212\\ssh_direct.py\", line 51, in <module>\n    main()\n    ~~~~^^\n  File \"E:\\GoLandProjects\\nas-content-manager\\.runtime\\deploy\\oracle-admin-20261212\\ssh_direct.py\", line 25, in main\n    connection.connect((host, port))\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。\nkex_exchange_identification: Connection closed by remote host\n",
+  "returncode": 255,
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_reboot.py": "8505a870060b4262dd21d2df014145309f0775c655665820296aa27cfccb705c",
+    ".runtime\\ops\\adun003_nas_migration.py": "896a39f80f5e6d45111f90d36418b019647ecff0d3a6c1fac3c90e07025df051"
+  },
+  "localSourcesUnchanged": true
+}

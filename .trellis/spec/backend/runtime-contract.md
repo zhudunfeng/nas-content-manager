@@ -213,6 +213,45 @@ Wrong: assume a stopped WAL database always opens on a read-only directory, or s
 
 Wrong: report the latest Git label while building converted/unverified archive bytes or reuse an unbound candidate executable. Correct: verify exact archive blobs, manifest/content labels, OCI build termination and candidate/deployed binary identities independently. Sources: `.trellis/tasks/12-19-oci-native-latest/{research/release-scope.md,source-manifest.json,staging.json,build-evidence.json,candidate-result.json,preflight.json,review.md}` plus final cutover/verification evidence.
 
+## Scenario: OCI release with an incompatible schema downgrade
+
+### 1. Scope / Trigger
+
+Applies when a NAS-only release raises `PRAGMA user_version`, including the comic schema12→13 upgrade. A successful same-schema image rollback procedure cannot be copied unchanged.
+
+### 2. Signatures
+
+- Build and bind the native ARM64 candidate by frozen source digest, image ID and extracted `/app/nas` SHA256.
+- Generate a live read-only SQLite `backup()` into an isolated writable clone for rehearsal. Before cutover, stop only NAS, confirm exit/PID0, copy all existing DB/WAL/SHM members into a new private directory and generate a verified consistent backup there.
+- Cutover remains `docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 120 nas`; keep other service identities and configuration.
+
+### 3. Contracts
+
+Rehearse with the actual candidate executable, no network, no production media or tokens and an isolated clone. Compare sorted full-row digests of all old tables and the exact added table set; do not export rows. At production cutover, separately preserve credential/session, media, per-user progress, accepted collection, upload, worker-operation and settings facts.
+
+Recovery must stop and confirm the current NAS has PID0 **before** determining the database schema from a complete stopped copy. Reading schema12 while migration is still running does not authorize a downgrade: it could commit13 before the later stop. Version probing failures must not bypass a separate bounded availability attempt using the current verified compatible configuration. Never automatically restore historical database bytes over post-release writes.
+
+### 4. Validation & Error Matrix
+
+| State after confirmed stop | Recovery |
+| --- | --- |
+| Old supported schema12 | Guarded restoration of this release's source/image/config may restart the old application |
+| New schema13 | Preserve and restart the validated schema13 candidate; refuse old image downgrade |
+| Unknown/unreadable schema | Refuse downgrade and database overwrite; retain diagnostics, independently attempt current verified configuration |
+| Source/config changed by another actor | Refuse to overwrite; report recovery result honestly |
+
+### 5. Good / Base / Bad Cases
+
+Good: clone12→13 preserves every old table, then production keeps original user/progress/task facts and only NAS changes. Base: a same-schema release retains its existing guarded image recovery. Bad: inspect schema12 before stopping a migrating process and then restore the schema12 image against a committed13 database.
+
+### 6. Tests Required
+
+Require clone integrity/FK checks and old-table row preservation, exact image/binary binding, production backup SHA, before/after immutable business facts, unchanged non-target containers and current canonical/alias asset/Origin checks. A verifier's exit0 is insufficient: its actual report name and schema must be read; some reusable protocol reports omit an `artifact` field and need separate read-only executable/command binding. Keep failed orchestration diagnostics and already passed reports; do not rerun or rewrite them merely to fix the collector.
+
+### 7. Wrong vs Correct
+
+Wrong: use a schema12 image as the universal fallback, or call homepage asset checks an exhaustive lazy-import traversal. Correct: choose recovery after stopping and inspecting actual schema, bind actual executable identity, and state exactly which entry and dynamic assets were checked. Evidence: `.trellis/tasks/12-19-oci-latest-comic-series/{review.md,candidate-result.json,preflight.json,rollout-result.json,verification.json,deploy/runbook.md}`.
+
 ## Scenario: OCI public ingress for a Compose deployment
 
 ### 1. Scope / Trigger

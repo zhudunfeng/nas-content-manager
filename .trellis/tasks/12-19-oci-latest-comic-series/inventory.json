@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T05:05:00.717076+00:00",
+  "appImageId": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+  "appImageRef": "nas-content-manager:comic-preview-1498282-c4cb8d5d",
+  "workerImageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "workerImageRef": "nas-collection-worker:comic-preview-1498282-c4cb8d5d",
+  "workerBinarySHA256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+  "containerCount": 14,
+  "database": {
+    "schema": 12,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 192,
+      "collection_sources": 3,
+      "collection_tasks": 143,
+      "uploads": 13,
+      "upload_files": 7,
+      "upload_parts": 9,
+      "recycle_entries": 0,
+      "recycle_settings": 1
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "9697fccb9e65254531bbe1f1831a6c36c3e05e94c4967443d727bfcb8ff52c83",
+      "collection_tasks": "f6fde7acc362e49cb797b707a64915bfe75a7c3c18a5a16ca10561dcad4534f5",
+      "uploads": "4868299688019800064c4a9f284af95e84a569bd6bbb4619192c5f5f4dfde3de",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "workerOperationCount": 143,
+  "workerReady": true,
+  "productionServicesChanged": false
+}

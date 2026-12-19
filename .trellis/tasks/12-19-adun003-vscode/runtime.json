@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "phase": "runtime-final",
+  "time": "2026-12-19T09:30:05.127366+00:00",
+  "containersRunning": 15,
+  "allConfiguredHealthChecksHealthy": true,
+  "originalNonProxyContainersUnchanged": 13,
+  "codeServerId": "c381c24bb2188940d7c97def80324571729d128959b789a664564fa92ae61e02",
+  "version": "4.150.0 1728082c60d40a36e4ded3a6f8e36432f4af3453 with Code 1.150.0",
+  "restartPolicy": {
+    "Name": "unless-stopped",
+    "MaximumRetryCount": 0
+  },
+  "user": "1000:1000",
+  "readOnlyRoot": true,
+  "portsPublished": false,
+  "networkPeers": [
+    "nas-nas-https-1",
+    "vscode-code-server-1"
+  ],
+  "actualMounts": [
+    {
+      "source": "/mnt/data/vscode_data/workspace",
+      "destination": "/workspace",
+      "writable": true,
+      "deviceInodeMatches": true
+    },
+    {
+      "source": "/mnt/data/vscode_data/home",
+      "destination": "/home/coder",
+      "writable": true,
+      "deviceInodeMatches": true
+    }
+  ],
+  "mount": {
+    "target": "/mnt/data",
+    "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+    "fstype": "ext4",
+    "size": "97.9G",
+    "avail": "92G"
+  },
+  "secretPermissions": {
+    "accessRecord": "root:0600",
+    "runtimeConfiguration": "1000:0600"
+  },
+  "certificate": {
+    "subjectAltName": [
+      [
+        "DNS",
+        "vscode.adun01.ccwu.cc"
+      ]
+    ],
+    "issuer": [
+      [
+        [
+          "countryName",
+          "US"
+        ]
+      ],
+      [
+        [
+          "organizationName",
+          "Let's Encrypt"
+        ]
+      ],
+      [
+        [
+          "commonName",
+          "YE1"
+        ]
+      ]
+    ],
+    "notAfter": "Mar 19 08:26:25 2027 GMT"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "phase": "proxy-rollout-attempt2",
+  "reason": "代理重建后严格运行字段断言失败并触发原配置回退；原始脚本未保留具体断言信息，不能将该次发布记为通过。",
+  "rollbackEvidence": "proxy-rollback-diagnostic.json",
+  "rollbackRestoredBothFiles": true,
+  "other13ContainersUnchanged": true,
+  "resolution": "挂载按目标路径、环境按键值比较；每项断言增加独立原因并将异常写服务器私有报告。后续单独保留成功或失败验收。"
+}

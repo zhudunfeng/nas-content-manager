@@ -1,0 +1,9 @@
+# 默认不发送任何服务器私密文件、用户数据、运维备份或未审阅资源。
+*
+# 仅允许派生镜像构建明确依赖的固定源文件。
+!Dockerfile
+!install-toolchains.sh
+!bootstrap.py
+!environment.sh
+!toolchains.env
+!.dockerignore

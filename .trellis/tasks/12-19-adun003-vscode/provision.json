@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "phase": "provision",
+  "time": "2026-12-19T09:20:24.150800+00:00",
+  "version": "4.150.0",
+  "image": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
+  "architecture": "arm64",
+  "mountUUID": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+  "dataRoot": "/mnt/data/vscode_data",
+  "containerId": "72b58fd3eb9da9f5ed75b47ddd300bb92b68c7725feaaca2e19e5d34924185fc",
+  "healthy": true,
+  "user": "1000:1000",
+  "portsPublished": false,
+  "network": "vscode_proxy",
+  "passwordHashed": true,
+  "credentialPath": "/opt/vscode/secrets/access.json",
+  "unchangedExistingContainers": 14,
+  "composeSHA256": "c05e4821a1c13366d513a7f310d129a25895bba6e7294abfca578114c53a215f"
+}

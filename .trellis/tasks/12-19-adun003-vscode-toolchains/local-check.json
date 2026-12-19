@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "python38AstAndInMemoryCompile": 14,
+  "bashSyntax": 3,
+  "composeAndBuildContextBoundaries": true,
+  "sourceMatchesReviewedBuiltAndDeployedBytes": true,
+  "taskContextValidated": true,
+  "gitDiffCheckPassed": true,
+  "gitDiffDiagnosticLines": 8,
+  "generatedUnitTestClassesRetained": false
+}

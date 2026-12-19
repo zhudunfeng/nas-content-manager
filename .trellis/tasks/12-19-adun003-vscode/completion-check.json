@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "realDeploymentReports": [
+    "provision",
+    "proxy",
+    "secure-cookie",
+    "persistence",
+    "verification",
+    "runtime"
+  ],
+  "finalRuntimeTime": "2026-12-19T09:30:05.127366+00:00",
+  "independentReview": "review.md",
+  "localChecks": "local-check.json",
+  "privacyChecks": "privacy-check.json",
+  "credentialFile": ".trellis/local/vscode-access.txt",
+  "passwordIncludedInEvidence": false,
+  "instanceRebootPerformed": false,
+  "browserRendered": false,
+  "realDevelopmentTaskExecuted": false,
+  "allCurrentAcceptanceCriteriaPassed": true
+}

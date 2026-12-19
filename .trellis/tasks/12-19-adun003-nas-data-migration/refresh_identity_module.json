@@ -1,0 +1,11 @@
+{
+  "phase": "refresh_identity_module",
+  "ok": true,
+  "timeUTC": "2026-12-19T07:51:03Z",
+  "result": {
+    "identityModuleSHA256": "0bf5bbc102dba22b1dae28e1ffc6964c84ae61df005f055ea120c9ac6ffea4f0",
+    "dataChanged": false
+  },
+  "checks": [],
+  "operationScriptSha256": "8103e4bdf525205ec17947aa93cc39ddcf5f85394baa316673d828adb9ea25da"
+}

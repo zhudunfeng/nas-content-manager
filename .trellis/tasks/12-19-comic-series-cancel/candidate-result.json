@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T06:04:20.827078+00:00",
+  "commit": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee",
+  "sourceSha256": "6029b98db39058ad1960f253d0338d381910200f6e437545cb41a8aaad68d081",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:comic-cancel-6029b98d",
+      "imageId": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+      "binarySha256": "d7c7e61e574abd9aaaa36e7d586f53e88aa4676b205254cf590c9e7db2d5aad7",
+      "architecture": "arm64"
+    }
+  },
+  "workerImageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "workerBinarySHA256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+  "suites": [
+    {
+      "name": "comic-series",
+      "passed": true,
+      "assertions": 79,
+      "artifactFieldPresent": true,
+      "jobsIdlePrecondition": true
+    }
+  ],
+  "migration": {
+    "passed": true,
+    "schema": 13,
+    "schemaChange": false
+  },
+  "cancellationAndRealErrorTestsPassed": true,
+  "pathBoundaryTestsPassed": true,
+  "temporaryUnitSourceRemoved": true,
+  "firstFailedReportRetained": true,
+  "httpResponsesOrAssertionsModified": false,
+  "writesRetried": false,
+  "productionServicesChanged": false,
+  "productionMediaMounted": false,
+  "productionSessionCreated": false,
+  "realComicDownloaded": false
+}

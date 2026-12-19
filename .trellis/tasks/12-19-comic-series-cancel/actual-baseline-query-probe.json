@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "baselineExitCode": 1,
+  "observations": [
+    "production_probe_test.go:50: COMIC_PROBE status=500 elapsed_ms=45016 total=null body_sha256=0e0c38be25ddcb0f6cb8be9474bac9f2395cb9ca8f7ddbd548cecede03834a4b errorLog=true"
+  ],
+  "sameCloneAndActualConfigAsOptimizedV2": true,
+  "sameResources": {
+    "cpus": 2,
+    "memory": "3g"
+  },
+  "productionChanged": false
+}

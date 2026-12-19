@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "observations": [
+    "comic_cancel_task_test.go:202: COMIC_PROBE status=200 elapsed_ms=5436 total=124 body_sha256=6358c6f65b9e40d85e58df6cf7f131665cfc8398fc33df86d87d9439f7611d80 errorLog=false",
+    "comic_cancel_task_test.go:202: COMIC_PROBE status=200 elapsed_ms=5401 total=124 body_sha256=6358c6f65b9e40d85e58df6cf7f131665cfc8398fc33df86d87d9439f7611d80 errorLog=false",
+    "comic_cancel_task_test.go:202: COMIC_PROBE status=200 elapsed_ms=5472 total=124 body_sha256=6358c6f65b9e40d85e58df6cf7f131665cfc8398fc33df86d87d9439f7611d80 errorLog=false",
+    "comic_cancel_task_test.go:241: COMIC_EQUIVALENCE matched=true items=172 sha256=66e96fb9976e94cd630e2c2cc0f322d80840f6c2b4b99975e82c986b7d5fc142"
+  ],
+  "sameDatabaseCloneAsBaseline": true,
+  "actualProductionPathConfiguration": true,
+  "baselineFirstRequestExceededMilliseconds": 45000,
+  "sourceHashes": {
+    "comic_series_api.go": "e1ff3f6acb82bed6ccf1e659c6922444d4a8c7585a481df5ae61e1b76b2db490",
+    "comic_series_store.go": "244c8675625c1a41163c52213c93d261b85aab2651e46dedf8175da94e26177b"
+  },
+  "networkDisabled": true,
+  "productionChanged": false
+}

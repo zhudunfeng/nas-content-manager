@@ -1,0 +1,990 @@
+{
+  "phase": "identity-apply",
+  "ok": true,
+  "timeUTC": "2026-12-19T08:01:44Z",
+  "result": {
+    "passed": true,
+    "applied": true,
+    "fullTreeEquivalentBeforeChanges": true,
+    "treeObjects": 28906,
+    "treeManifestSHA256Before": "703e179321023e6a90425e7dbec52f01b67ec806c5b614186d4088da7306dead",
+    "sourceDatabaseBytesUnchanged": true,
+    "sourceMarkersUnchanged": true,
+    "planSHA256": "58d462c005d6fd539d74f879c2a0f38cbfce78df1c7676ba1df19581c967968e",
+    "counts": {
+      "uploadRoots": 1,
+      "uploadTargets": 2,
+      "uploadRows": 13,
+      "sessionMarkers": 1,
+      "recycleRows": 1,
+      "recyclePages": 33,
+      "untouchedRecycleRows": 0
+    },
+    "identityMappings": 41,
+    "databaseBefore": {
+      "schema": 13,
+      "schemaSHA256": "6efde7e54083dac5b3ddff46fd9ad1b838bfb55f96a5d5790f088f722fb8ace6",
+      "tables": {
+        "acquisition_target_preferences": {
+          "count": 2,
+          "sha256": "334b479bbb92cea2d8d4f06e215968266fd38ad6f23fa54056d4b3c339d853bb"
+        },
+        "attention_items": {
+          "count": 13,
+          "sha256": "e8f547145c7f8f68b027bcf1ad37d68585c63d48f331121fd0b80be20094e03d"
+        },
+        "backup_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_policy": {
+          "count": 1,
+          "sha256": "1f7e2da57e60ece382c52d9dfef3d1823c8bbd4cadfbd02cc11e8566df882eec"
+        },
+        "backup_request_keys": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_runs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_store": {
+          "count": 1,
+          "sha256": "c91740738c03985f003b939d62bcded6e18fcf9b37a4763820eb1221168968eb"
+        },
+        "collection_candidates": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_actions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_choices": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_connections": {
+          "count": 1,
+          "sha256": "b8c1cdfa30bf17d9190b0d4ddb55aa75673086687472d5b3ede01c34c08d1493"
+        },
+        "collection_import_mappings": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_import_observations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_previews": {
+          "count": 169,
+          "sha256": "722825d3351661b06dc88ae3899923c27d19b648ffbe1e919c15e4a2e9a863c1"
+        },
+        "collection_sources": {
+          "count": 3,
+          "sha256": "eca3974a75567e9b753c09cf1e592ec45548c159714fb37fa3791ec500689129"
+        },
+        "collection_subscriptions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_task_events": {
+          "count": 1010,
+          "sha256": "2d0bacd621fa14cff84b0aa8b26325ad4e8c8c3632ab14da1450526822373103"
+        },
+        "collection_tasks": {
+          "count": 143,
+          "sha256": "fca12685d849eb9c7868b1d90d4505707e7516dbf67c59db4c609a3633a809c0"
+        },
+        "comic_chapter_items": {
+          "count": 172,
+          "sha256": "ff5c89eaef77a323317b3346684cc6aa950ef4c4ebb9ac99883c7d621fc895fb"
+        },
+        "comic_series": {
+          "count": 124,
+          "sha256": "1e8e11b26bc57bb955723419b0c18b0c72100e1dc22a258ddb7e67cd66fe7f10"
+        },
+        "comic_task_chapters": {
+          "count": 172,
+          "sha256": "34cfa0627ef8f9a9bb7722a0b62442b9beb624bfb88eb5c5f71fb8abf401ccce"
+        },
+        "download_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "download_operations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "downloads": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "items": {
+          "count": 192,
+          "sha256": "57bca4c9b965a9ccd30a2c3cb4be92e1c8e51a27e6eb8bffd4499d2d9d91c58d"
+        },
+        "jobs": {
+          "count": 1034,
+          "sha256": "404c63fc19828d8dd7a7825b38e8c5004bf38350675f09bd49ade654500d7282"
+        },
+        "libraries": {
+          "count": 5,
+          "sha256": "f03354b291da980e693c79d623f67415cc32ba9417d06270a1e1be45240e89e7"
+        },
+        "library_grants": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_album_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_albums": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "progress": {
+          "count": 60,
+          "sha256": "d60773bd46aa998aeb282d5be349e19bed8c9d98924acf6abaa8009397388b1e"
+        },
+        "recycle_entries": {
+          "count": 1,
+          "sha256": "4a2bc2b926b76f9ccb1878f861cc1e9312fbfd547fb075cf447f1f576ddb39a8"
+        },
+        "recycle_settings": {
+          "count": 1,
+          "sha256": "fba7c9c3890362aa1523dbbda1edd0967491bf1ea6c34f24f93015fa6b64e74e"
+        },
+        "sessions": {
+          "count": 7,
+          "sha256": "4fda1246d52dc637a6ddf49b69d39dd586ac763f92a5de20ec1a20a9c22dac4d"
+        },
+        "sqlite_sequence": {
+          "count": 8,
+          "sha256": "72e9f688e85d524c24200154af10c105d6c929586a9133b31efb10b7bbedf1d7"
+        },
+        "upload_files": {
+          "count": 7,
+          "sha256": "56aa2616efe31ca10704546d1011892e9e370658590431adecac19804dabc1cf"
+        },
+        "upload_manifest_pages": {
+          "count": 7,
+          "sha256": "0486471cc5c29728294adb5ace7e7b4ca01dbe0b36770f2a0330c7259170c2c7"
+        },
+        "upload_parts": {
+          "count": 9,
+          "sha256": "8e832a29e252ffd5946756eb75871611882e26a02c5e362c499dea31dde3e5b4"
+        },
+        "upload_targets": {
+          "count": 2,
+          "sha256": "19a7226aaabbbaf313ff0a640547f4ce42be4a631103943805f1b3b94989a0e1"
+        },
+        "uploads": {
+          "count": 13,
+          "sha256": "43181bc8385fce9fd17c3c68844337ac18e848ca669684a29921bd23256634a7"
+        },
+        "user_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "users": {
+          "count": 1,
+          "sha256": "258684411439e4cb423a6136766fdcb13e6db78ef817a481715f59b401d98ac5"
+        },
+        "video_download_series": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "video_episodes": {
+          "count": 15,
+          "sha256": "4c9e1fd490fedc4cf36af2fd67fb23992d330a77d16b0ad35c486ddd52f1c71f"
+        },
+        "video_series": {
+          "count": 4,
+          "sha256": "a2afd2963ee46630fb27717e15007ebe2c42fa4ebb8233917e777919ad3dde8a"
+        }
+      }
+    },
+    "databaseExpectedAfter": {
+      "schema": 13,
+      "schemaSHA256": "6efde7e54083dac5b3ddff46fd9ad1b838bfb55f96a5d5790f088f722fb8ace6",
+      "tables": {
+        "acquisition_target_preferences": {
+          "count": 2,
+          "sha256": "334b479bbb92cea2d8d4f06e215968266fd38ad6f23fa54056d4b3c339d853bb"
+        },
+        "attention_items": {
+          "count": 13,
+          "sha256": "e8f547145c7f8f68b027bcf1ad37d68585c63d48f331121fd0b80be20094e03d"
+        },
+        "backup_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_policy": {
+          "count": 1,
+          "sha256": "1f7e2da57e60ece382c52d9dfef3d1823c8bbd4cadfbd02cc11e8566df882eec"
+        },
+        "backup_request_keys": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_runs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_store": {
+          "count": 1,
+          "sha256": "c91740738c03985f003b939d62bcded6e18fcf9b37a4763820eb1221168968eb"
+        },
+        "collection_candidates": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_actions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_choices": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_connections": {
+          "count": 1,
+          "sha256": "b8c1cdfa30bf17d9190b0d4ddb55aa75673086687472d5b3ede01c34c08d1493"
+        },
+        "collection_import_mappings": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_import_observations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_previews": {
+          "count": 169,
+          "sha256": "722825d3351661b06dc88ae3899923c27d19b648ffbe1e919c15e4a2e9a863c1"
+        },
+        "collection_sources": {
+          "count": 3,
+          "sha256": "eca3974a75567e9b753c09cf1e592ec45548c159714fb37fa3791ec500689129"
+        },
+        "collection_subscriptions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_task_events": {
+          "count": 1010,
+          "sha256": "2d0bacd621fa14cff84b0aa8b26325ad4e8c8c3632ab14da1450526822373103"
+        },
+        "collection_tasks": {
+          "count": 143,
+          "sha256": "fca12685d849eb9c7868b1d90d4505707e7516dbf67c59db4c609a3633a809c0"
+        },
+        "comic_chapter_items": {
+          "count": 172,
+          "sha256": "ff5c89eaef77a323317b3346684cc6aa950ef4c4ebb9ac99883c7d621fc895fb"
+        },
+        "comic_series": {
+          "count": 124,
+          "sha256": "1e8e11b26bc57bb955723419b0c18b0c72100e1dc22a258ddb7e67cd66fe7f10"
+        },
+        "comic_task_chapters": {
+          "count": 172,
+          "sha256": "34cfa0627ef8f9a9bb7722a0b62442b9beb624bfb88eb5c5f71fb8abf401ccce"
+        },
+        "download_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "download_operations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "downloads": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "items": {
+          "count": 192,
+          "sha256": "57bca4c9b965a9ccd30a2c3cb4be92e1c8e51a27e6eb8bffd4499d2d9d91c58d"
+        },
+        "jobs": {
+          "count": 1034,
+          "sha256": "404c63fc19828d8dd7a7825b38e8c5004bf38350675f09bd49ade654500d7282"
+        },
+        "libraries": {
+          "count": 5,
+          "sha256": "f03354b291da980e693c79d623f67415cc32ba9417d06270a1e1be45240e89e7"
+        },
+        "library_grants": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_album_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_albums": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "progress": {
+          "count": 60,
+          "sha256": "d60773bd46aa998aeb282d5be349e19bed8c9d98924acf6abaa8009397388b1e"
+        },
+        "recycle_entries": {
+          "count": 1,
+          "sha256": "ee3c036df4bcd858d536be5c109e718cdd74cf7d5f92aa336815f4dd1a1203f2"
+        },
+        "recycle_settings": {
+          "count": 1,
+          "sha256": "fba7c9c3890362aa1523dbbda1edd0967491bf1ea6c34f24f93015fa6b64e74e"
+        },
+        "sessions": {
+          "count": 7,
+          "sha256": "4fda1246d52dc637a6ddf49b69d39dd586ac763f92a5de20ec1a20a9c22dac4d"
+        },
+        "sqlite_sequence": {
+          "count": 8,
+          "sha256": "72e9f688e85d524c24200154af10c105d6c929586a9133b31efb10b7bbedf1d7"
+        },
+        "upload_files": {
+          "count": 7,
+          "sha256": "56aa2616efe31ca10704546d1011892e9e370658590431adecac19804dabc1cf"
+        },
+        "upload_manifest_pages": {
+          "count": 7,
+          "sha256": "0486471cc5c29728294adb5ace7e7b4ca01dbe0b36770f2a0330c7259170c2c7"
+        },
+        "upload_parts": {
+          "count": 9,
+          "sha256": "8e832a29e252ffd5946756eb75871611882e26a02c5e362c499dea31dde3e5b4"
+        },
+        "upload_targets": {
+          "count": 2,
+          "sha256": "b44ba5dc9f34ddae79c507d5493f1e42c880fb4d511a8d9b929fd73da3275d84"
+        },
+        "uploads": {
+          "count": 13,
+          "sha256": "f017b1e8c079c3292d1b0da2f635db4d6c59456cdd2dad085af0c55b575524e3"
+        },
+        "user_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "users": {
+          "count": 1,
+          "sha256": "258684411439e4cb423a6136766fdcb13e6db78ef817a481715f59b401d98ac5"
+        },
+        "video_download_series": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "video_episodes": {
+          "count": 15,
+          "sha256": "4c9e1fd490fedc4cf36af2fd67fb23992d330a77d16b0ad35c486ddd52f1c71f"
+        },
+        "video_series": {
+          "count": 4,
+          "sha256": "a2afd2963ee46630fb27717e15007ebe2c42fa4ebb8233917e777919ad3dde8a"
+        }
+      }
+    },
+    "databaseActualAfter": {
+      "schema": 13,
+      "schemaSHA256": "6efde7e54083dac5b3ddff46fd9ad1b838bfb55f96a5d5790f088f722fb8ace6",
+      "tables": {
+        "acquisition_target_preferences": {
+          "count": 2,
+          "sha256": "334b479bbb92cea2d8d4f06e215968266fd38ad6f23fa54056d4b3c339d853bb"
+        },
+        "attention_items": {
+          "count": 13,
+          "sha256": "e8f547145c7f8f68b027bcf1ad37d68585c63d48f331121fd0b80be20094e03d"
+        },
+        "backup_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_policy": {
+          "count": 1,
+          "sha256": "1f7e2da57e60ece382c52d9dfef3d1823c8bbd4cadfbd02cc11e8566df882eec"
+        },
+        "backup_request_keys": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_runs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_store": {
+          "count": 1,
+          "sha256": "c91740738c03985f003b939d62bcded6e18fcf9b37a4763820eb1221168968eb"
+        },
+        "collection_candidates": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_actions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_choices": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_connections": {
+          "count": 1,
+          "sha256": "b8c1cdfa30bf17d9190b0d4ddb55aa75673086687472d5b3ede01c34c08d1493"
+        },
+        "collection_import_mappings": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_import_observations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_previews": {
+          "count": 169,
+          "sha256": "722825d3351661b06dc88ae3899923c27d19b648ffbe1e919c15e4a2e9a863c1"
+        },
+        "collection_sources": {
+          "count": 3,
+          "sha256": "eca3974a75567e9b753c09cf1e592ec45548c159714fb37fa3791ec500689129"
+        },
+        "collection_subscriptions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_task_events": {
+          "count": 1010,
+          "sha256": "2d0bacd621fa14cff84b0aa8b26325ad4e8c8c3632ab14da1450526822373103"
+        },
+        "collection_tasks": {
+          "count": 143,
+          "sha256": "fca12685d849eb9c7868b1d90d4505707e7516dbf67c59db4c609a3633a809c0"
+        },
+        "comic_chapter_items": {
+          "count": 172,
+          "sha256": "ff5c89eaef77a323317b3346684cc6aa950ef4c4ebb9ac99883c7d621fc895fb"
+        },
+        "comic_series": {
+          "count": 124,
+          "sha256": "1e8e11b26bc57bb955723419b0c18b0c72100e1dc22a258ddb7e67cd66fe7f10"
+        },
+        "comic_task_chapters": {
+          "count": 172,
+          "sha256": "34cfa0627ef8f9a9bb7722a0b62442b9beb624bfb88eb5c5f71fb8abf401ccce"
+        },
+        "download_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "download_operations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "downloads": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "items": {
+          "count": 192,
+          "sha256": "57bca4c9b965a9ccd30a2c3cb4be92e1c8e51a27e6eb8bffd4499d2d9d91c58d"
+        },
+        "jobs": {
+          "count": 1034,
+          "sha256": "404c63fc19828d8dd7a7825b38e8c5004bf38350675f09bd49ade654500d7282"
+        },
+        "libraries": {
+          "count": 5,
+          "sha256": "f03354b291da980e693c79d623f67415cc32ba9417d06270a1e1be45240e89e7"
+        },
+        "library_grants": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_album_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_albums": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "progress": {
+          "count": 60,
+          "sha256": "d60773bd46aa998aeb282d5be349e19bed8c9d98924acf6abaa8009397388b1e"
+        },
+        "recycle_entries": {
+          "count": 1,
+          "sha256": "ee3c036df4bcd858d536be5c109e718cdd74cf7d5f92aa336815f4dd1a1203f2"
+        },
+        "recycle_settings": {
+          "count": 1,
+          "sha256": "fba7c9c3890362aa1523dbbda1edd0967491bf1ea6c34f24f93015fa6b64e74e"
+        },
+        "sessions": {
+          "count": 7,
+          "sha256": "4fda1246d52dc637a6ddf49b69d39dd586ac763f92a5de20ec1a20a9c22dac4d"
+        },
+        "sqlite_sequence": {
+          "count": 8,
+          "sha256": "72e9f688e85d524c24200154af10c105d6c929586a9133b31efb10b7bbedf1d7"
+        },
+        "upload_files": {
+          "count": 7,
+          "sha256": "56aa2616efe31ca10704546d1011892e9e370658590431adecac19804dabc1cf"
+        },
+        "upload_manifest_pages": {
+          "count": 7,
+          "sha256": "0486471cc5c29728294adb5ace7e7b4ca01dbe0b36770f2a0330c7259170c2c7"
+        },
+        "upload_parts": {
+          "count": 9,
+          "sha256": "8e832a29e252ffd5946756eb75871611882e26a02c5e362c499dea31dde3e5b4"
+        },
+        "upload_targets": {
+          "count": 2,
+          "sha256": "b44ba5dc9f34ddae79c507d5493f1e42c880fb4d511a8d9b929fd73da3275d84"
+        },
+        "uploads": {
+          "count": 13,
+          "sha256": "f017b1e8c079c3292d1b0da2f635db4d6c59456cdd2dad085af0c55b575524e3"
+        },
+        "user_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "users": {
+          "count": 1,
+          "sha256": "258684411439e4cb423a6136766fdcb13e6db78ef817a481715f59b401d98ac5"
+        },
+        "video_download_series": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "video_episodes": {
+          "count": 15,
+          "sha256": "4c9e1fd490fedc4cf36af2fd67fb23992d330a77d16b0ad35c486ddd52f1c71f"
+        },
+        "video_series": {
+          "count": 4,
+          "sha256": "a2afd2963ee46630fb27717e15007ebe2c42fa4ebb8233917e777919ad3dde8a"
+        }
+      }
+    },
+    "fullTableRowsEqualExceptExactPlannedIdentities": true,
+    "databaseMaskedBefore": {
+      "schema": 13,
+      "schemaSHA256": "6efde7e54083dac5b3ddff46fd9ad1b838bfb55f96a5d5790f088f722fb8ace6",
+      "tables": {
+        "acquisition_target_preferences": {
+          "count": 2,
+          "sha256": "334b479bbb92cea2d8d4f06e215968266fd38ad6f23fa54056d4b3c339d853bb"
+        },
+        "attention_items": {
+          "count": 13,
+          "sha256": "e8f547145c7f8f68b027bcf1ad37d68585c63d48f331121fd0b80be20094e03d"
+        },
+        "backup_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_policy": {
+          "count": 1,
+          "sha256": "1f7e2da57e60ece382c52d9dfef3d1823c8bbd4cadfbd02cc11e8566df882eec"
+        },
+        "backup_request_keys": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_runs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_store": {
+          "count": 1,
+          "sha256": "c91740738c03985f003b939d62bcded6e18fcf9b37a4763820eb1221168968eb"
+        },
+        "collection_candidates": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_actions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_choices": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_connections": {
+          "count": 1,
+          "sha256": "b8c1cdfa30bf17d9190b0d4ddb55aa75673086687472d5b3ede01c34c08d1493"
+        },
+        "collection_import_mappings": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_import_observations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_previews": {
+          "count": 169,
+          "sha256": "722825d3351661b06dc88ae3899923c27d19b648ffbe1e919c15e4a2e9a863c1"
+        },
+        "collection_sources": {
+          "count": 3,
+          "sha256": "eca3974a75567e9b753c09cf1e592ec45548c159714fb37fa3791ec500689129"
+        },
+        "collection_subscriptions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_task_events": {
+          "count": 1010,
+          "sha256": "2d0bacd621fa14cff84b0aa8b26325ad4e8c8c3632ab14da1450526822373103"
+        },
+        "collection_tasks": {
+          "count": 143,
+          "sha256": "fca12685d849eb9c7868b1d90d4505707e7516dbf67c59db4c609a3633a809c0"
+        },
+        "comic_chapter_items": {
+          "count": 172,
+          "sha256": "ff5c89eaef77a323317b3346684cc6aa950ef4c4ebb9ac99883c7d621fc895fb"
+        },
+        "comic_series": {
+          "count": 124,
+          "sha256": "1e8e11b26bc57bb955723419b0c18b0c72100e1dc22a258ddb7e67cd66fe7f10"
+        },
+        "comic_task_chapters": {
+          "count": 172,
+          "sha256": "34cfa0627ef8f9a9bb7722a0b62442b9beb624bfb88eb5c5f71fb8abf401ccce"
+        },
+        "download_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "download_operations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "downloads": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "items": {
+          "count": 192,
+          "sha256": "57bca4c9b965a9ccd30a2c3cb4be92e1c8e51a27e6eb8bffd4499d2d9d91c58d"
+        },
+        "jobs": {
+          "count": 1034,
+          "sha256": "404c63fc19828d8dd7a7825b38e8c5004bf38350675f09bd49ade654500d7282"
+        },
+        "libraries": {
+          "count": 5,
+          "sha256": "f03354b291da980e693c79d623f67415cc32ba9417d06270a1e1be45240e89e7"
+        },
+        "library_grants": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_album_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_albums": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "progress": {
+          "count": 60,
+          "sha256": "d60773bd46aa998aeb282d5be349e19bed8c9d98924acf6abaa8009397388b1e"
+        },
+        "recycle_entries": {
+          "count": 1,
+          "sha256": "b6fe2458b5f7e82f1c2245ac13bb44554f94c281a61cfb6726a80451ee6042e1"
+        },
+        "recycle_settings": {
+          "count": 1,
+          "sha256": "fba7c9c3890362aa1523dbbda1edd0967491bf1ea6c34f24f93015fa6b64e74e"
+        },
+        "sessions": {
+          "count": 7,
+          "sha256": "4fda1246d52dc637a6ddf49b69d39dd586ac763f92a5de20ec1a20a9c22dac4d"
+        },
+        "sqlite_sequence": {
+          "count": 8,
+          "sha256": "72e9f688e85d524c24200154af10c105d6c929586a9133b31efb10b7bbedf1d7"
+        },
+        "upload_files": {
+          "count": 7,
+          "sha256": "56aa2616efe31ca10704546d1011892e9e370658590431adecac19804dabc1cf"
+        },
+        "upload_manifest_pages": {
+          "count": 7,
+          "sha256": "0486471cc5c29728294adb5ace7e7b4ca01dbe0b36770f2a0330c7259170c2c7"
+        },
+        "upload_parts": {
+          "count": 9,
+          "sha256": "8e832a29e252ffd5946756eb75871611882e26a02c5e362c499dea31dde3e5b4"
+        },
+        "upload_targets": {
+          "count": 2,
+          "sha256": "cc2b89f7d55ad1061852ebb8febd3e478235774e943f7ae813b3fcb1e76ca638"
+        },
+        "uploads": {
+          "count": 13,
+          "sha256": "795be63f93ef328a50e4f0615b27f7a7f382e7618b0738acee2e870c15a95108"
+        },
+        "user_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "users": {
+          "count": 1,
+          "sha256": "258684411439e4cb423a6136766fdcb13e6db78ef817a481715f59b401d98ac5"
+        },
+        "video_download_series": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "video_episodes": {
+          "count": 15,
+          "sha256": "4c9e1fd490fedc4cf36af2fd67fb23992d330a77d16b0ad35c486ddd52f1c71f"
+        },
+        "video_series": {
+          "count": 4,
+          "sha256": "a2afd2963ee46630fb27717e15007ebe2c42fa4ebb8233917e777919ad3dde8a"
+        }
+      }
+    },
+    "databaseMaskedAfter": {
+      "schema": 13,
+      "schemaSHA256": "6efde7e54083dac5b3ddff46fd9ad1b838bfb55f96a5d5790f088f722fb8ace6",
+      "tables": {
+        "acquisition_target_preferences": {
+          "count": 2,
+          "sha256": "334b479bbb92cea2d8d4f06e215968266fd38ad6f23fa54056d4b3c339d853bb"
+        },
+        "attention_items": {
+          "count": 13,
+          "sha256": "e8f547145c7f8f68b027bcf1ad37d68585c63d48f331121fd0b80be20094e03d"
+        },
+        "backup_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_policy": {
+          "count": 1,
+          "sha256": "1f7e2da57e60ece382c52d9dfef3d1823c8bbd4cadfbd02cc11e8566df882eec"
+        },
+        "backup_request_keys": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_runs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "backup_store": {
+          "count": 1,
+          "sha256": "c91740738c03985f003b939d62bcded6e18fcf9b37a4763820eb1221168968eb"
+        },
+        "collection_candidates": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_actions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_choices": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_external_connections": {
+          "count": 1,
+          "sha256": "b8c1cdfa30bf17d9190b0d4ddb55aa75673086687472d5b3ede01c34c08d1493"
+        },
+        "collection_import_mappings": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_import_observations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_previews": {
+          "count": 169,
+          "sha256": "722825d3351661b06dc88ae3899923c27d19b648ffbe1e919c15e4a2e9a863c1"
+        },
+        "collection_sources": {
+          "count": 3,
+          "sha256": "eca3974a75567e9b753c09cf1e592ec45548c159714fb37fa3791ec500689129"
+        },
+        "collection_subscriptions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "collection_task_events": {
+          "count": 1010,
+          "sha256": "2d0bacd621fa14cff84b0aa8b26325ad4e8c8c3632ab14da1450526822373103"
+        },
+        "collection_tasks": {
+          "count": 143,
+          "sha256": "fca12685d849eb9c7868b1d90d4505707e7516dbf67c59db4c609a3633a809c0"
+        },
+        "comic_chapter_items": {
+          "count": 172,
+          "sha256": "ff5c89eaef77a323317b3346684cc6aa950ef4c4ebb9ac99883c7d621fc895fb"
+        },
+        "comic_series": {
+          "count": 124,
+          "sha256": "1e8e11b26bc57bb955723419b0c18b0c72100e1dc22a258ddb7e67cd66fe7f10"
+        },
+        "comic_task_chapters": {
+          "count": 172,
+          "sha256": "34cfa0627ef8f9a9bb7722a0b62442b9beb624bfb88eb5c5f71fb8abf401ccce"
+        },
+        "download_files": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "download_operations": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "downloads": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "items": {
+          "count": 192,
+          "sha256": "57bca4c9b965a9ccd30a2c3cb4be92e1c8e51a27e6eb8bffd4499d2d9d91c58d"
+        },
+        "jobs": {
+          "count": 1034,
+          "sha256": "404c63fc19828d8dd7a7825b38e8c5004bf38350675f09bd49ade654500d7282"
+        },
+        "libraries": {
+          "count": 5,
+          "sha256": "f03354b291da980e693c79d623f67415cc32ba9417d06270a1e1be45240e89e7"
+        },
+        "library_grants": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_album_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "media_albums": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "progress": {
+          "count": 60,
+          "sha256": "d60773bd46aa998aeb282d5be349e19bed8c9d98924acf6abaa8009397388b1e"
+        },
+        "recycle_entries": {
+          "count": 1,
+          "sha256": "b6fe2458b5f7e82f1c2245ac13bb44554f94c281a61cfb6726a80451ee6042e1"
+        },
+        "recycle_settings": {
+          "count": 1,
+          "sha256": "fba7c9c3890362aa1523dbbda1edd0967491bf1ea6c34f24f93015fa6b64e74e"
+        },
+        "sessions": {
+          "count": 7,
+          "sha256": "4fda1246d52dc637a6ddf49b69d39dd586ac763f92a5de20ec1a20a9c22dac4d"
+        },
+        "sqlite_sequence": {
+          "count": 8,
+          "sha256": "72e9f688e85d524c24200154af10c105d6c929586a9133b31efb10b7bbedf1d7"
+        },
+        "upload_files": {
+          "count": 7,
+          "sha256": "56aa2616efe31ca10704546d1011892e9e370658590431adecac19804dabc1cf"
+        },
+        "upload_manifest_pages": {
+          "count": 7,
+          "sha256": "0486471cc5c29728294adb5ace7e7b4ca01dbe0b36770f2a0330c7259170c2c7"
+        },
+        "upload_parts": {
+          "count": 9,
+          "sha256": "8e832a29e252ffd5946756eb75871611882e26a02c5e362c499dea31dde3e5b4"
+        },
+        "upload_targets": {
+          "count": 2,
+          "sha256": "cc2b89f7d55ad1061852ebb8febd3e478235774e943f7ae813b3fcb1e76ca638"
+        },
+        "uploads": {
+          "count": 13,
+          "sha256": "795be63f93ef328a50e4f0615b27f7a7f382e7618b0738acee2e870c15a95108"
+        },
+        "user_items": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "users": {
+          "count": 1,
+          "sha256": "258684411439e4cb423a6136766fdcb13e6db78ef817a481715f59b401d98ac5"
+        },
+        "video_download_series": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "video_episodes": {
+          "count": 15,
+          "sha256": "4c9e1fd490fedc4cf36af2fd67fb23992d330a77d16b0ad35c486ddd52f1c71f"
+        },
+        "video_series": {
+          "count": 4,
+          "sha256": "a2afd2963ee46630fb27717e15007ebe2c42fa4ebb8233917e777919ad3dde8a"
+        }
+      }
+    },
+    "markerChanges": 2,
+    "schemaUnchanged": true,
+    "productIdentityChecksWeakened": false
+  },
+  "checks": [
+    {
+      "command": [
+        "docker",
+        "ps",
+        "-aq",
+        "--no-trunc"
+      ],
+      "returncode": 0,
+      "stdout": "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3\n535642ab55fe11195d50f5df1469bbaf01e85e0dcd30818d65292fcb391bcdb2\n9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7\nb123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631\nf0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1\n8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3\na29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434\n2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767\n02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da\nbed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a\ncbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2\n95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d\n48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9\n5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "inspect",
+        "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "docker",
+        "run",
+        "--rm"
+      ],
+      "returncode": 0
+    }
+  ],
+  "operationScriptSha256": "8103e4bdf525205ec17947aa93cc39ddcf5f85394baa316673d828adb9ea25da",
+  "collectionNote": "远端成功后本地脚本因后续verify编辑触发hash守护，未重跑apply；从受限服务器只读取回原始报告"
+}

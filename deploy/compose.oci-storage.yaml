@@ -1,0 +1,65 @@
+# OCI 数据盘覆盖：必须放在现有 COMPOSE_FILE 列表最后，不改变镜像、网络或容器内部路径。
+# NAS_STORAGE_ROOT：数据盘真实根目录；部署前须通过 scripts/verify_oci_storage.py 校验卷 UUID。
+services:
+  # NAS 主服务仅把持久化宿主来源切换到数据盘。
+  nas:
+    volumes:
+      # 数据库、缓存和私密业务状态保留原 /data 容器路径及读写权限。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/data
+        target: /data
+        read_only: false
+        bind:
+          # 缺少已迁移目录时失败，禁止 Docker 在系统盘创建空目录。
+          create_host_path: false
+      # 上传分片和成品仍共用 /uploads 的同一文件系统。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/uploads
+        target: /uploads
+        read_only: false
+        bind:
+          # 禁止缺盘或路径拼写错误时自动创建源目录。
+          create_host_path: false
+      # 采集状态根只读；只在下方显式开放已完成子树。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/collection/data
+        target: /collection
+        read_only: true
+        bind:
+          # 采集状态必须来自已验证迁移目录。
+          create_host_path: false
+      # OCI_COLLECTION_COMPLETE_READ_ONLY：默认 true；仅原 COLLECTION_ACCESS_MODE=rw 时显式设 false。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/collection/data/complete
+        target: /collection/complete
+        read_only: ${OCI_COLLECTION_COMPLETE_READ_ONLY:-true}
+        bind:
+          # 完成区不得在错误宿主卷上新建。
+          create_host_path: false
+      # 主应用只读使用执行端令牌，凭据内容不进入部署包。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/collection/secrets
+        target: /run/nas-collection
+        read_only: true
+        bind:
+          # 已有令牌目录必须存在，禁止重新初始化身份。
+          create_host_path: false
+  # 采集执行端继续写入原容器目录，宿主来源改为真实数据盘路径。
+  nas-collection-worker:
+    volumes:
+      # 暂存、操作记录和完成产物保持同一采集数据根。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/collection/data
+        target: /collection
+        read_only: false
+        bind:
+          # 数据目录缺失应报错而非建立新的空状态。
+          create_host_path: false
+      # 执行端保留凭据目录写权限。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/collection/secrets
+        target: /run/nas-collection
+        read_only: false
+        bind:
+          # 令牌来源必须是迁移后的已有目录。
+          create_host_path: false

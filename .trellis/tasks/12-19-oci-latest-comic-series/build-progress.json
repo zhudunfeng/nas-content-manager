@@ -1,0 +1,57 @@
+{
+  "result": {
+    "passed": true,
+    "complete": true,
+    "phase": "complete",
+    "startedUTC": "2026-12-19T05:08:03.701405+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee",
+    "sourceSha256": "0409ce31e9dcadbcd482ef9ec18fc25a43dc8e5f4a019b11bfbbb790a6238480",
+    "results": [
+      {
+        "phase": "frontend-typecheck-and-go-build",
+        "exitCode": 0,
+        "elapsedSeconds": 72.74
+      },
+      {
+        "phase": "go-vet-and-test",
+        "exitCode": 0,
+        "elapsedSeconds": 114.74
+      },
+      {
+        "phase": "nas-image-build",
+        "exitCode": 0,
+        "elapsedSeconds": 43.35
+      }
+    ],
+    "images": {
+      "nas": {
+        "reference": "nas-content-manager:oci-comic-series-0409ce31",
+        "imageId": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+        "binarySha256": "1ccbb5e309ceeaefa61d1908e3e96e348b0ea17b6476d1b932e580f0dce109b6",
+        "architecture": "arm64"
+      }
+    },
+    "finishedUTC": "2026-12-19T05:11:54.838658+00:00"
+  },
+  "processExists": false,
+  "logTail": [
+    "",
+    "#25 [runtime 3/5] WORKDIR /app",
+    "#25 DONE 0.0s",
+    "",
+    "#26 [runtime 4/5] COPY --from=backend /out/nas /app/nas",
+    "#26 DONE 0.3s",
+    "",
+    "#27 [runtime 5/5] COPY --from=frontend /src/web/dist /app/web/dist",
+    "#27 DONE 0.1s",
+    "",
+    "#28 exporting to image",
+    "#28 exporting layers",
+    "#28 exporting layers 1.0s done",
+    "#28 writing image sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048 done",
+    "#28 naming to docker.io/library/nas-content-manager:oci-comic-series-0409ce31 done",
+    "#28 DONE 1.0s"
+  ]
+}

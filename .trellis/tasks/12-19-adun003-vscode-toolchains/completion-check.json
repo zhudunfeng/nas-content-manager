@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "allActualReportsPassed": true,
+  "allReportImageIdsMatch": true,
+  "reviewedBuiltAndDeployedSourceHashesMatch": true,
+  "publicAuthenticationAndWebSocketPassed": true,
+  "toolchainsCompiledOrExecutedInSandboxAndProduction": true,
+  "userStatePreservedAfterRecreation": true,
+  "other14ContainersUnchanged": true,
+  "secretsNotPublished": true,
+  "gitCommitted": false,
+  "archived": false
+}

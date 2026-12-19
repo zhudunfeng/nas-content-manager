@@ -1,0 +1,12 @@
+# VS Code 网页入口；自动管理 HTTPS，并由 Caddy 默认将 HTTP 跳转到 HTTPS。
+vscode.adun01.ccwu.cc {
+    # 压缩编辑器文本资源，WebSocket 升级保持代理默认行为。
+    encode zstd gzip
+    # 明确禁止中间缓存保存登录页面和已认证的工作区响应。
+    header >Cache-Control "no-store"
+    # 专属 Docker 网络中访问编辑器，Host、Origin 和 Cookie 保留原值。
+    reverse_proxy code-server:8080 {
+        # 固定上游版本的登录Cookie缺少Secure，逐条保留原值并限定为HTTPS发送。
+        header_down Set-Cookie "^(.*)$" "$1; Secure"
+    }
+}

@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "phase": "runtime-final",
+  "time": "2026-12-19T10:52:12.026070+00:00",
+  "containerId": "470a31562b216dcad23de707c83930514dfc6e9a3313c52740b0f7a2452b559d",
+  "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+  "imageTag": "nas-code-server-dev:toolchains-fd47bfc7ef3348a7",
+  "architecture": "arm64",
+  "imageSizeBytes": 2275280598,
+  "buildManifest": {
+    "versions": {
+      "SDKMAN_VERSION": "5.24.1",
+      "SDKMAN_NATIVE_VERSION": "0.8.1",
+      "JAVA_VERSION": "21.0.13.0+9-tem",
+      "NVM_VERSION": "0.40.3",
+      "NODE_VERSION": "24.24.0",
+      "UV_VERSION": "0.14.0",
+      "PYTHON_VERSION": "3.13.18",
+      "G_VERSION": "1.8.0",
+      "GO_VERSION": "1.27.5"
+    },
+    "binarySha256": {
+      "java": "2e4c2fdce6f45af4e637564128a66a03ceeb539971df3ffec791a9588552de67",
+      "javac": "7ccf5005d7a2ffd7231fa166f52edf5fb89775ab544e3344c8b5c7da872cefb4",
+      "node": "b8f5804352b9aa4f85b08680b5f0f9d98b3fa1f8962ba6666b81bc9d4e1bc04d",
+      "python3": "d489e883ca221eb56b901f43d7f66de2475740e873e71be9d0b0f1d4e2f621c2",
+      "uv": "1c81ecede7d5ccfe2fe9bb7d1b768582f25d02090fe56ac93e519828d1710c04",
+      "uvx": "bdc9196c7e545a9390b33ea8d0531a4b1e367d53ef1f91645cb06caedb73d947",
+      "g": "1e1e6ac649242a287f1d86ec2cb5cee742fb734087e68b88c357c1281be2e753",
+      "go": "0aca13891532a4677713f842e174ec88a1021d201694a2ff7dea3ecebcad54a7"
+    },
+    "sdkmanCandidateCacheSha256": "b413ec3261e5988be7d3be239cd225820f436269e22d08509ffc9306414f88fa"
+  },
+  "sourceHashes": {
+    "Dockerfile": "6d3090fed4f28b7478cf57bac661e48850467acfbfad3a853eb034ff7e1cf4a2",
+    ".dockerignore": "3b48126ae13474b81f1eeee5d838ae48db094b933e7c0549e7d6e7b4794b9d58",
+    "install-toolchains.sh": "8d89708e3bc5729d625226c7ff3322e61b17da86ad7e01057b1fc990bf46ea2d",
+    "bootstrap.py": "b3cda057cd221f55cf7478fb336767ac2eeffe3d73d4b6bc07d3ebbedc4ba431",
+    "environment.sh": "5d9765fb1f42c681889ddecf4349731d6b49de2cef3f1cacedf2b956f44612f1",
+    "toolchains.env": "88430494647b5bfc066c55bec9c268deb04eb71cf9e91cb59699614d8b595696",
+    "compose.yaml": "599ceb84f41fa1f218936bf69743b1e70029965b92c8d84490fa6ba200d0ea0c"
+  },
+  "codeServerVersion": "4.150.0 1728082c60d40a36e4ded3a6f8e36432f4af3453 with Code 1.150.0",
+  "user": "1000:1000",
+  "readOnlyRoot": true,
+  "portsPublished": false,
+  "memoryLimitBytes": 2147483648,
+  "nanoCpus": 1500000000,
+  "pidsLimit": 512,
+  "restartPolicy": {
+    "Name": "unless-stopped",
+    "MaximumRetryCount": 0
+  },
+  "networkPeers": [
+    "nas-nas-https-1",
+    "vscode-code-server-1"
+  ],
+  "unchangedOtherContainers": 14,
+  "containersRunning": 15,
+  "allConfiguredHealthChecksHealthy": true,
+  "dataRoot": "/mnt/data/vscode_data",
+  "toolchainStorageUsage": "353M\t/mnt/data/vscode_data/home/.sdkman\n208M\t/mnt/data/vscode_data/home/.nvm\n288M\t/mnt/data/vscode_data/home/.g\n82M\t/mnt/data/vscode_data/home/.local/share/uv/python",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        49G   27G   23G  55% /\n/dev/sdb1        98G  6.8G   92G   7% /mnt/data"
+}

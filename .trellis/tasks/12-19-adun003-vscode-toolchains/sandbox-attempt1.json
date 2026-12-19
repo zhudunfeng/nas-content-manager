@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "phase": "sandbox",
+  "time": "2026-12-19T10:41:09.122259+00:00",
+  "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+  "network": "none",
+  "readOnlyRoot": true,
+  "uid": "1000:1000",
+  "error": "RuntimeError: 候选工具链命令失败，查看服务器 sandbox.private.log；退出码1"
+}

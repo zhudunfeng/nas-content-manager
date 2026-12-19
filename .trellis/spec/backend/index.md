@@ -41,6 +41,8 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 
 28. For editable download budgets, safe running-task policy updates and independent execution budgets, read [Download runtime settings](./download-settings-contract.md).
 29. For automatic comic works, frozen download chapter mappings, schema13 or comic chapter navigation, read [Comic series contract](./comic-series-contract.md).
+30. For OCI iSCSI data-volume connection, filesystem preparation or persistent mounts, read [OCI storage contract](./oci-storage-contract.md).
+31. For the independent OCI browser editor, persistent workspace, code-server authentication or its Caddy domain, read [OCI VS Code contract](./oci-vscode-contract.md).
 
 ## Quality Check
 
@@ -52,6 +54,8 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [OCI storage contract](./oci-storage-contract.md) | Exact data-volume identity, filesystem preservation, UUID mounts and iSCSI startup dependencies | Operational contract |
+| [OCI VS Code contract](./oci-vscode-contract.md) | Independent code-server, direct data-volume binds, authentication cookies and HTTPS/WebSocket acceptance | Deployed and verified |
 | [Comic series contract](./comic-series-contract.md) | Schema13, download chapter identity, automatic grouped comic list and original-reader navigation | Implemented locally; target pending |
 | [Video series contract](./video-series-contract.md) | Schema12, library-local series, shared scanner identification, download grouping and original-player navigation | Implemented locally; target pending |
 | [Local upload contract](./upload-contract.md) | Schema11, four local media types, bounded chunk transfer, durable publication and actual import coverage | Implemented locally; target pending |

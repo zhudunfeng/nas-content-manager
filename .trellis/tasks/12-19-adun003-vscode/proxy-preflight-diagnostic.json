@@ -1,0 +1,21 @@
+{
+  "network": {
+    "name": "vscode_proxy",
+    "ipam": {},
+    "external": true
+  },
+  "beforeProxyNetworks": {
+    "engine_bridge": null,
+    "n8n_proxy": null
+  },
+  "afterProxyNetworks": {
+    "engine_bridge": null,
+    "n8n_proxy": null,
+    "vscode_proxy": null
+  },
+  "changedTopKeys": [
+    "networks",
+    "services"
+  ],
+  "productionCaddyUnchanged": true
+}

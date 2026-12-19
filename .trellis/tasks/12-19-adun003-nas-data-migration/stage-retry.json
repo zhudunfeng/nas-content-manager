@@ -1,0 +1,28 @@
+{
+  "phase": "stage",
+  "ok": true,
+  "timeUTC": "2026-12-19T07:40:41Z",
+  "result": {
+    "files": {
+      "deploy/compose.oci-storage.yaml": "235858345051ca4941a5d96c884af6e94f2bad63e4fe6f5fb6ee596fabdc2abc",
+      "scripts/verify_oci_storage.py": "0fc7d604fdcaae00e07d58e2ca45ec3328aea1de050812fde7f8bc7c2fbe0398",
+      "scripts/deploy_oci.py": "4017a1156e6f550b72c52499001d61d05799828c34e51d8730ac96fa62fa7434",
+      "deploy/systemd/docker-oci-storage.conf": "3a8d688b3f15fafd5d2822cec3d5d3be98137f50daf9f9894c70799ec5e4fb07",
+      "docs/oci-storage-deployment.md": "17dcc58cd603f994753ee91b4e9cc86893707d9f67b65cc7844aa0386ac305c2",
+      ".dockerignore": "b8e15a5013df31e289bbcbac75f53852c39da5cd7e33c1c823e5be564ce0a4ef"
+    },
+    "effectiveComposeOnlyExpectedBindingsChanged": true,
+    "environmentInstalled": false
+  },
+  "checks": [
+    {
+      "command": [
+        "docker",
+        "compose",
+        "--env-file"
+      ],
+      "returncode": 0
+    }
+  ],
+  "operationScriptSha256": "70d4c361339e0909edb3de0112463b0bd333373d3ce8ba2e30f249ba65f961f6"
+}

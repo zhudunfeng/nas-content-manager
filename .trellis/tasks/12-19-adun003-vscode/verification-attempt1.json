@@ -1,0 +1,26 @@
+{
+  "phase": "verification",
+  "time": "2026-12-19T09:25:39.976221+00:00",
+  "passed": false,
+  "publicHealth": {
+    "status": 200,
+    "cloudflare": true,
+    "cacheControl": "no-store",
+    "body": {
+      "status": "alive",
+      "lastHeartbeat": 1797672303728
+    }
+  },
+  "anonymousEditor": 302,
+  "loginPage": 200,
+  "wrongPasswordRejected": true,
+  "correctPasswordLogin": 302,
+  "cookieFlags": [
+    {
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "error": "AssertionError: 公网Cookie安全标志缺失"
+}

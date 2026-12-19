@@ -1,0 +1,83 @@
+{
+  "phase": "verification",
+  "time": "2026-12-19T09:29:23.751388+00:00",
+  "passed": true,
+  "publicHealth": {
+    "status": 200,
+    "cloudflare": true,
+    "cacheControl": "no-store",
+    "body": {
+      "status": "alive",
+      "lastHeartbeat": 1797672526940
+    }
+  },
+  "anonymousEditor": 302,
+  "loginPage": 200,
+  "wrongPasswordRejected": true,
+  "correctPasswordLogin": 302,
+  "cookieFlags": [
+    {
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "authenticatedEditor": {
+    "status": 200,
+    "bytes": 6261,
+    "rocketLoaderRewrite": false
+  },
+  "assets": [
+    {
+      "path": "/stable-1728082c60d40a36e4ded3a6f8e36432f4af3453/static/out/vs/code/browser/workbench/workbench.css",
+      "status": 200,
+      "bytes": 2326184,
+      "sha256": "1b16ed737812ba382f46ae651c9edf15482fa39e255f008521a54d6af7ee0820"
+    },
+    {
+      "path": "/stable-1728082c60d40a36e4ded3a6f8e36432f4af3453/static/out/nls.messages.js",
+      "status": 200,
+      "bytes": 1602922,
+      "sha256": "ec449774abd95e56c7a2e96a12125bd4b6152b2c6c74bb9ee9d05270e8944c17"
+    },
+    {
+      "path": "/stable-1728082c60d40a36e4ded3a6f8e36432f4af3453/static/out/vs/code/browser/workbench/workbench.js",
+      "status": 200,
+      "bytes": 26277142,
+      "sha256": "8d582d428043a96f797208c388c7235e211fb2feb7ef4e63988b319fef4dd66c"
+    }
+  ],
+  "websocketAuthenticated": 101,
+  "websocketAnonymous": 401,
+  "websocketForeignOrigin": 403,
+  "httpRedirect": 308,
+  "originTLSVerified": true,
+  "existingSites": [
+    {
+      "host": "nas.adun01.ccwu.cc",
+      "status": 200
+    },
+    {
+      "host": "nas1.adun01.ccwu.cc",
+      "status": 200
+    },
+    {
+      "host": "nas2.adun01.ccwu.cc",
+      "status": 200
+    },
+    {
+      "host": "moviepilot.adun01.ccwu.cc",
+      "status": 200
+    },
+    {
+      "host": "n8n.adun01.ccwu.cc",
+      "status": 200
+    }
+  ],
+  "logout": {
+    "status": 302,
+    "cookieCleared": true,
+    "secure": true,
+    "httpOnly": true
+  }
+}

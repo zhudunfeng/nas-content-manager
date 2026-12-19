@@ -1,0 +1,8 @@
+{
+  "passed": false,
+  "failure": "AssertionError:438,241,35",
+  "assertions": 59,
+  "failureLabels": [
+    "漫集集成验收失败：AssertionError:438,241,35 DELETE /api/items/6 状态应为 200，实际为 409"
+  ]
+}

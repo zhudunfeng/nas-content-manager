@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "observations": [
+    "comic_cancel_task_test.go:142: COMIC_PROBE status=200 elapsed_ms=1840 total=0 errorLog=false",
+    "comic_cancel_task_test.go:142: COMIC_PROBE status=200 elapsed_ms=7124 total=124 errorLog=false",
+    "comic_cancel_task_test.go:142: COMIC_PROBE status=200 elapsed_ms=7253 total=124 errorLog=false"
+  ],
+  "sameDatabaseCloneAsBaseline": true,
+  "baselineFirstRequestExceededMilliseconds": 45000,
+  "sourceHashes": {
+    "comic_series_api.go": "569c1557213b33a175419d2540f54337c4edd34744edf911eb8ec058a2673c03",
+    "comic_series_store.go": "aabecd0e6d990efad3fe12fa33f288a3923721e3e6cc74f4fa55d3ac692fc3a5"
+  },
+  "networkDisabled": true,
+  "productionChanged": false
+}

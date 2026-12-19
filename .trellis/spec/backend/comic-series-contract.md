@@ -33,6 +33,9 @@ Applies to `comic_series_*.go`, JMComic task acceptance/import and historical pu
 - Reader chapter changes snapshot and save old progress, stop old image/observer callbacks and abort stale work before handing off. Save failure retains the current chapter and offers retry. Preserve chapter-local zero-based pages, continuous groups and the shared single-image request queue. There is no implicit end-of-page chapter advance.
 - Continue uses current-account original progress; a no-longer-visible recent chapter falls back with a message. Completed works offer rereading the first chapter from zero without resetting other chapter progress. Aggregate completion uses the last zero-based page, not an approximate UI percentage.
 - New requests are aborted/generation-bound on account or navigation changes. Only the comic category uses the mixed projection; home, favorites and private albums keep original Items. Series cards must not execute whole-work favorite/delete using their cover Item.
+- `comicSeriesError(w http.ResponseWriter, r *http.Request, err error)` treats a read as ordinary cancellation only when the original request is canceled and every leaf of the wrapped/joined error is `context.Canceled`. Stop without response writes or ERROR; DEBUG is permitted. A live request's cancellation error, deadline, mixed cancellation/real failure or database fault keeps500 and diagnostics; missing rows keep404.
+- Before expanding directory manifests, `comicSQLTaskContainsItem(itemPath string, taskPath string) string` prefilters normalized Item directories equal to or below task final_path at a complete `/` boundary. Keep direct-image paths, task/root/library identity, ready/selected/current-manifest/removed flags, per-task size sum and maximum mtime equality. This is only a candidate filter; `a` cannot own `ab`. Reuse Windows normalization from `videoSQLPath`.
+- `comicSeriesSummaries(ctx context.Context, userID int64, ids []int64, pattern string)` reads at most96 page IDs with bound parameters and the same select/scanner as the single method. Preserve page order through an ID map, fail missing entries consistently, close rows before further single-connection reads and keep eligibility live without cross-request caching.
 
 ## 4. Validation & Error Matrix
 
@@ -41,6 +44,8 @@ Applies to `comic_series_*.go`, JMComic task acceptance/import and historical pu
 | Missing or stale session |401 |
 | Unknown/invisible series, chapter or original Item |404 without existence disclosure |
 | Invalid IDs/search/sort/pagination |400, bounded work |
+| Canceled request with only cancellation error leaves |Stop promptly; no error response write/ERROR |
+| Mixed cancellation/actual failure or live-request deadline/read failure |Preserve server diagnostics and500 |
 | Empty eligible result |Empty arrays with correct total; no empty series card |
 | Missing frozen chapter mapping |Skip association/backfill; keep original Item and record safe reason |
 | Ready revoked, recycled, missing or grant revoked |Remove from count, cover, directory and next/previous consistently |
@@ -59,6 +64,7 @@ Applies to `comic_series_*.go`, JMComic task acceptance/import and historical pu
 - Browser verifier: actual service responses and decoded images, chapter/versions selection, continue/reread and saved API progress, first/last and cross-page navigation, stale/error responses,375/768/1024/1440 and both themes. Separate UI fault injection from acquisition evidence.
 - Verify genuine previous-head migration, conflicts/future refusal, exact STRICT/nonhidden structure, current snapshot and offline reset preserving all three tables. Run original core/JMComic/family/recycle/private-album/upload/video-series regressions as appropriate against the final artifact.
 - Go format/vet/test/build and frontend production build. Remove newly generated temporary unit sources after meaningful execution; retain reusable integration harnesses. Local fixture evidence does not establish actual site or NAS behavior.
+- Cancellation checks cover all four read handlers before query and while waiting for the real single SQLite connection, response writes, wrapped/joined cancellation, mixed failure, live-request error/deadline, missing404 and healthy200. Performance changes need old/new publication-predicate Item-set equality on the same read-only clone, optimized complete-response stability and actual-config/resource-controlled timings. Predicate-set equality alone is not an ACL/recycle/missing projection test. Keep exploratory roots separate. Evidence: `.trellis/tasks/12-19-comic-series-cancel/`.
 
 ## 7. Wrong vs Correct
 
@@ -69,3 +75,7 @@ Correct: persist the accepted full-catalogue mapping, bind exact published index
 Wrong: increment only the startup schema constant and declare backup/offline support inherited.
 
 Correct: add exact table probes and explicit maintenance version support with preservation and future-version regressions.
+
+Wrong: treat every `errors.Is(err, context.Canceled)` as harmless, unfold all historical manifests per Item, or use zero-result timing with an extra overlapping root as a production baseline.
+
+Correct: bind cancellation to the original request and all error leaves, prefilter owning tasks while retaining exact publication checks, batch page summaries and compare equal database/configuration/resource conditions with explicit result identities.
