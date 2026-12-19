@@ -12,7 +12,7 @@ interface Props { /** 首次打开时的任务。 */ initialTask: CollectionTask
 /** 服务端支持的固定任务操作。 */
 type TaskAction = 'cancel' | 'retry' | 'retry_import'
 const props = defineProps<Props>()
-const emit = defineEmits<{ close: []; updated: [task: CollectionTask]; deleted: [id: string]; 'open-item': [item: Item]; 'open-download': [id: string]; 're-preview': [task: CollectionTask] }>()
+const emit = defineEmits<{ close: []; updated: [task: CollectionTask]; deleted: [id: string]; 'open-item': [item: Item]; 'open-download': [id: string]; 'open-comic-series': [id: number]; 're-preview': [task: CollectionTask] }>()
 const task = ref<CollectionTask>(props.initialTask)
 const events = ref<CollectionEvent[]>([])
 const loading = ref<boolean>(true)
@@ -245,6 +245,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
       <p v-if="feedback" class="collection-feedback" role="status">{{ feedback }}</p>
       <p v-if="actionError" class="error-box" role="alert">{{ actionError }} 结果不确定时，重试保留原修订号。<button class="text-button" :disabled="busy" @click="restart">重新读取任务</button></p>
       <div class="collection-actions">
+        <button v-if="detailLoaded && task.comicSeriesId" type="button" class="primary-button" @click="emit('open-comic-series', task.comicSeriesId)"><Icon name="list" />查看漫集</button>
         <button v-if="task.downloadId" class="primary-button" @click="emit('open-download', task.downloadId)"><Icon name="download" />前往下载详情与选文件</button>
         <button v-if="collectionCanCancel(task)" class="secondary-button" :disabled="busy" @click="performAction('cancel')">{{ busy ? '提交中…' : '取消获取' }}</button>
         <button v-if="collectionCanRetry(task)" class="secondary-button" :disabled="busy" @click="performAction('retry')">重试获取</button>

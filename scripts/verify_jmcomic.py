@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -658,6 +659,7 @@ class AdvancedJMComicHarness(JMComicHarness):
         """观察真实应用页面快照并校验单次获取内的单调进度与修订稳定。"""
         deadline: float = time.monotonic() + 90  # 有界等待发布和实际扫描。
         snapshots: list[dict[str, Any]] = []  # 仅保存安全字段，用于独立复核。
+        durable_snapshots: list[dict[str, int | bool]] = []  # 独立持久快照区分首次预算采纳和页面进度。
         task: dict[str, Any] = {}  # 最后一次真实应用事实。
         while time.monotonic() < deadline:
             task = self.client.json('/api/collection/tasks/' + task_id)['task']
@@ -672,14 +674,32 @@ class AdvancedJMComicHarness(JMComicHarness):
                 if snapshots and any(progress[key] < snapshots[-1][key] for key in ('completedPages', 'bytes', 'reusedPages')):
                     raise AssertionError('同一次获取的页面进度发生回退')
                 snapshots.append(dict(progress, state=task['state'], revision=task['revision']))
+                # 详情与worker进度跨请求读取；持久修订必须与同一SQLite行的预算事实一同判断。
+                with closing(sqlite3.connect(self.root / 'data/library.db')) as database:
+                    row: tuple[str, int, str] | None = database.execute('SELECT state,revision,plan FROM collection_tasks WHERE id=?', (task_id,)).fetchone()
+                if row is not None and row[0] == 'acquiring':
+                    plan: dict[str, Any] = json.loads(row[2])
+                    durable_snapshots.append({'revision': row[1], 'budgetFrozen': isinstance(plan.get('executionBudget'), dict), 'completedPages': progress['completedPages']})
             if task['state'] == 'failed' or task['importState'] == 'imported':
                 break
             time.sleep(.1)
         self.client.check(task.get('importState') == 'imported', '所选章节经过真实获取、完整性校验、发布和扫描后完成入库')
         self.client.check(len({snapshot['completedPages'] for snapshot in snapshots}) >= 3 and any(0 < snapshot['completedPages'] < expected_pages for snapshot in snapshots), '运行期间实际观察到多个不同且未完成的页面进度')
         self.client.check(bool(snapshots) and all(snapshot['totalPages'] == expected_pages and snapshot['reusedPages'] == 0 for snapshot in snapshots), '协议样例快照保持冻结总页数，未冒充真实Python缓存复用')
-        active_revisions: set[int] = {snapshot['revision'] for snapshot in snapshots if snapshot['state'] == 'acquiring'}  # 页面进度不应逐页写入业务修订。
-        self.client.check(len(active_revisions) == 1, '获取中的逐页进度不反复修改持久任务操作版本')
+        (self.root / ('progress-revisions-' + task_id + '.json')).write_text(json.dumps(durable_snapshots, ensure_ascii=False, indent=2), encoding='utf-8')
+        by_budget: dict[bool, set[int]] = {}  # 固定预算阶段内页面进度不得增加业务修订。
+        for snapshot in durable_snapshots:
+            by_budget.setdefault(bool(snapshot['budgetFrozen']), set()).add(int(snapshot['revision']))
+        stable: bool = bool(by_budget) and all(len(revisions) == 1 for revisions in by_budget.values())
+        if len(by_budget) == 2:
+            stable = stable and min(by_budget[True]) == min(by_budget[False]) + 1
+            frozen_seen: bool = False
+            for snapshot in durable_snapshots:
+                if snapshot['budgetFrozen']:
+                    frozen_seen = True
+                elif frozen_seen:
+                    stable = False
+        self.client.check(stable, '固定执行预算阶段的逐页进度不改修订，仅允许首次采纳预算增加一次修订')
         return task, snapshots
 
     def verify_selected_publication(self, task: dict[str, Any], expected_paths: set[str], album_id: str = '1010') -> dict[str, Any]:

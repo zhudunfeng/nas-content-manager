@@ -7,11 +7,12 @@ import type { AttentionAction } from './automation'
 import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from './format'
 import { newPasswordHint, validNewPassword } from './password'
 import { bindSessionUser, broadcastSessionChange, invalidateSession, sessionChangeKey, sessionGeneration } from './session'
-import type { ContentType, Item, ItemPage, Job, Library, Settings, Stats, User, ViewName } from './types'
+import type { ComicEntry, ComicEntryPage, ContentType, Item, ItemPage, Job, Library, Settings, Stats, User, ViewName } from './types'
 import type { UploadType } from './uploads'
 import Icon from './components/Icon.vue'
 import PasswordInput from './components/PasswordInput.vue'
 import MediaCard from './components/MediaCard.vue'
+import ComicSeriesCard from './components/ComicSeriesCard.vue'
 import LibraryDialog from './components/LibraryDialog.vue'
 import DialogShell from './components/DialogShell.vue'
 import OriginalDownloadButton from './components/OriginalDownloadButton.vue'
@@ -42,6 +43,8 @@ const MediaAlbums = defineAsyncComponent((): Promise<typeof import('./components
 const ItemAlbumPicker = defineAsyncComponent((): Promise<typeof import('./components/ItemAlbumPicker.vue')> => import('./components/ItemAlbumPicker.vue'))
 /** 视频剧集与季集编辑按需加载，普通内容列表保持轻量。 */
 const VideoSeriesBrowser = defineAsyncComponent((): Promise<typeof import('./components/VideoSeriesBrowser.vue')> => import('./components/VideoSeriesBrowser.vue'))
+/** 漫集章节只在打开作品时加载。 */
+const ComicSeriesPanel = defineAsyncComponent((): Promise<typeof import('./components/ComicSeriesPanel.vue')> => import('./components/ComicSeriesPanel.vue'))
 const ItemEpisodeEditor = defineAsyncComponent((): Promise<typeof import('./components/ItemEpisodeEditor.vue')> => import('./components/ItemEpisodeEditor.vue'))
 // 本地上传队列仅在管理员首次打开时加载，关闭面板继续持有本页队列。
 const LocalUploadCenter = defineAsyncComponent((): Promise<typeof import('./components/LocalUploadCenter.vue')> => import('./components/LocalUploadCenter.vue'))
@@ -74,6 +77,14 @@ const sort = ref<string>('recent')
 const libraryFilter = ref<string>('')
 const page = ref<number>(1)
 const items = ref<Item[]>([])
+/** 漫画分类由服务端聚合后返回，普通条目仍持有原Item。 */
+const comicEntries = ref<ComicEntry[]>([])
+/** 同页打开的漫集编号。 */
+const activeComicSeriesId = ref<number | null>(null)
+/** 个人进度和发布事实变化后刷新当前章目录。 */
+const comicRefreshKey = ref<number>(0)
+/** 从作品返回时恢复原漫画列表滚动位置。 */
+let comicListScroll: number = 0
 const continuing = ref<Item[]>([])
 const total = ref<number>(0)
 const loading = ref<boolean>(false)
@@ -140,6 +151,7 @@ const pageDescription = computed<string>((): string => {
 })
 const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1)
 const imageItems = computed<Item[]>((): Item[] => (view.value === 'albums' ? albumImageItems.value : items.value).filter((item: Item): boolean => item.type === 'image'))
+const hasContent = computed<boolean>((): boolean => view.value === 'comic' ? comicEntries.value.length > 0 : items.value.length > 0)
 const isAdmin = computed<boolean>((): boolean => status.value.user?.role === 'admin')
 const visibleSecondaryNav = computed<Navigation[]>((): Navigation[] => secondaryNav.filter((entry: Navigation): boolean => isAdmin.value || entry.id === 'favorites' || entry.id === 'albums'))
 
@@ -247,6 +259,7 @@ async function loadItems(silent: boolean = false): Promise<void> {
   contentController?.abort()
   if (view.value === 'video' && videoMode.value === 'series') { loading.value = false; return }
   const controller: AbortController = new AbortController()
+  const generation: number = sessionGeneration()
   contentController = controller
   if (!silent) loading.value = true
   contentError.value = ''
@@ -256,16 +269,27 @@ async function loadItems(silent: boolean = false): Promise<void> {
   if (debouncedSearch.value) query.set('q', debouncedSearch.value)
   if (libraryFilter.value) query.set('libraryId', libraryFilter.value)
   try {
-    const result = await api<ItemPage>(`/items?${query}`, 'GET', undefined, controller.signal)
-    if (controller.signal.aborted) return
-    items.value = result.items
-    total.value = result.total
+    if (view.value === 'comic') {
+      query.delete('type')
+      const result: ComicEntryPage = await api<ComicEntryPage>(`/comic-entries?${query}`, 'GET', undefined, controller.signal)
+      if (controller.signal.aborted || generation !== sessionGeneration() || contentController !== controller) return
+      if (page.value > 1 && (page.value - 1) * 48 >= result.total) { page.value = Math.max(1, Math.ceil(result.total / 48)); return }
+      comicEntries.value = result.entries
+      items.value = result.entries.flatMap((entry: ComicEntry): Item[] => entry.kind === 'item' ? [entry.item] : [])
+      total.value = result.total
+      comicRefreshKey.value++
+    } else {
+      const result: ItemPage = await api<ItemPage>(`/items?${query}`, 'GET', undefined, controller.signal)
+      if (controller.signal.aborted || generation !== sessionGeneration() || contentController !== controller) return
+      items.value = result.items
+      total.value = result.total
+    }
     if (homeShelves.value) {
       const progressResult = await api<ItemPage>('/items?sort=progress&page=1&pageSize=12', 'GET', undefined, controller.signal)
       if (controller.signal.aborted) return
       continuing.value = progressResult.items.filter((item: Item): boolean => !!item.progress && item.type !== 'image' && progressPercent(item) < 99.5).slice(0, 6)
     }
-  } catch (error: unknown) { if (!isAbort(error)) contentError.value = errorMessage(error) }
+  } catch (error: unknown) { if (!isAbort(error) && generation === sessionGeneration() && contentController === controller) contentError.value = errorMessage(error) }
   finally { if (contentController === controller) loading.value = false }
 }
 
@@ -387,6 +411,29 @@ function openVideoSeries(seriesId: number): void {
   requestedSeriesId.value = seriesId
 }
 
+/** 从列表或下载任务进入同一漫画页面的作品目录。 */
+async function openComicSeries(id: number): Promise<void> {
+  const generation: number = sessionGeneration()
+  selected.value = null
+  if (view.value !== 'comic') { navigate('comic'); await nextTick() }
+  if (!status.value.user || generation !== sessionGeneration()) return
+  comicListScroll = window.scrollY
+  activeComicSeriesId.value = id
+  window.scrollTo({ top: 0 })
+}
+
+/** 返回漫画列表时保留筛选、分页和原滚动位置。 */
+async function backToComics(): Promise<void> {
+  const generation: number = sessionGeneration()
+  activeComicSeriesId.value = null
+  await loadItems(true)
+  await nextTick()
+  if (generation === sessionGeneration() && status.value.user && view.value === 'comic') window.scrollTo({ top: comicListScroll })
+}
+
+/** 作品按钮可仅重读第一章，不修改其他章节已有进度。 */
+function readComic(item: Item, restart: boolean): void { void startReading(item, false, restart) }
+
 /** 合集成员沿用内容详情，并把该成员页作为图片翻阅范围。 */
 function openAlbumItem(item: Item, context: Item[]): void {
   albumImageItems.value = context.filter((entry: Item): boolean => entry.type === 'image')
@@ -495,7 +542,7 @@ async function saveTags(): Promise<void> {
 }
 
 /** 进入沉浸模式前保存列表位置，关闭后恢复。 */
-async function startReading(item: Item, autoplay: boolean = false): Promise<void> {
+async function startReading(item: Item, autoplay: boolean = false, restart: boolean = false): Promise<void> {
   const generation: number = sessionGeneration()
   if (item.missing) { notify('源文件暂不可用，请检查媒体挂载并重新扫描'); return }
   readingController?.abort()
@@ -511,14 +558,14 @@ async function startReading(item: Item, autoplay: boolean = false): Promise<void
     await nextTick()
     if (request.signal.aborted || sequence !== readingRequest || generation !== sessionGeneration() || !status.value.user) return
     readingAutoplay.value = autoplay
-    reading.value = result.item
+    reading.value = restart && result.item.type === 'comic' ? { ...result.item, progress: null } : result.item
   } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
 /** 视频切集已由阅读器读取当前权限和视频；旧进度落盘后直接交接新实例。 */
 function navigateReading(item: Item, autoplay: boolean = false): void {
   if (!status.value.user) return
-  if (reading.value?.type === 'video' && item.type === 'video') {
+  if ((reading.value?.type === 'video' && item.type === 'video') || (reading.value?.type === 'comic' && item.type === 'comic')) {
     readingRequest++
     readingController?.abort()
     readingAutoplay.value = autoplay
@@ -625,6 +672,10 @@ function expireSession(): void {
   showUploads.value = false
   uploadLoaded.value = false
   items.value = []
+  comicEntries.value = []
+  activeComicSeriesId.value = null
+  comicRefreshKey.value = 0
+  comicListScroll = 0
   continuing.value = []
   selected.value = null
   reading.value = null
@@ -715,6 +766,7 @@ watch([view, debouncedSearch, sort, libraryFilter, page, videoMode], (): void =>
   else if (isContentView.value) void loadItems()
   else void refreshMetadata()
 })
+watch([view, debouncedSearch, sort, libraryFilter], (): void => { activeComicSeriesId.value = null })
 watch(selected, (item: Item | null): void => { if (!item) detailError.value = '' })
 onMounted((): void => {
   restoreHash()
@@ -757,7 +809,7 @@ onBeforeUnmount((): void => {
     <a href="#main-content" class="skip-link">跳转到主要内容</a>
     <aside class="sidebar"><button class="brand brand-button" aria-label="栖库首页" @click="navigate('home')"><div class="brand-mark"><Icon name="comic" :size="26" /></div><span>栖库<small>QIKU</small></span></button><span class="nav-caption">我的内容空间</span><nav aria-label="主要导航"><button v-for="entry in primaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="navCount(entry.id)">{{ navCount(entry.id).toLocaleString() }}</small></button></nav><div class="nav-divider" /><nav aria-label="内容管理"><button v-for="entry in visibleSecondaryNav" :key="entry.id" class="nav-item" :aria-label="entry.label" :class="{ active: view === entry.id }" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)"><Icon :name="entry.icon" /><span>{{ entry.label }}</span><small v-if="entry.id === 'jobs' && activeJobs.length" class="task-count">{{ activeJobs.length }}</small></button></nav><div class="sidebar-bottom"><div class="local-badge"><Icon name="storage" /><div><span>私有内容库</span><small>{{ stats.total.toLocaleString() }} 个内容 · {{ formatSize(stats.totalSize) }}</small></div><span class="status-dot" /></div><button class="nav-item" aria-label="设置" :class="{ active: view === 'settings' }" @click="navigate('settings')"><Icon name="settings" /><span>设置</span></button><div class="profile-row"><span class="avatar">{{ status.user.username.slice(0, 1).toUpperCase() }}</span><div><strong>{{ status.user.username }}</strong><small>{{ isAdmin ? '空间管理员' : '只读成员' }}</small></div><button class="icon-button" aria-label="退出登录" @click="logout"><Icon name="logout" :size="18" /></button></div></div></aside>
     <div class="main-column"><header class="topbar"><button class="mobile-brand" aria-label="返回首页" @click="navigate('home')"><Icon name="comic" :size="24" />栖库</button><label class="search-field"><Icon name="search" /><input ref="searchInput" v-model="search" aria-label="搜索内容、文件名或标签" placeholder="搜索内容、文件名或标签…" /><kbd>⌘ / Ctrl K</kbd><button v-if="search" class="search-clear icon-button" aria-label="清除搜索" @click="search = ''"><Icon name="close" :size="16" /></button></label><div class="topbar-actions"><button class="icon-button" :aria-label="`切换到${theme === 'dark' ? '浅色' : '深色'}主题`" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" /></button><button class="icon-button mobile-manage" :aria-label="isAdmin ? '媒体库与设置' : '账号设置'" @click="navigate(isAdmin && view !== 'libraries' ? 'libraries' : 'settings')"><Icon name="settings" /></button><button v-if="isAdmin" class="primary-button add-top" @click="showLibraryDialog = true"><Icon name="plus" /><span>添加媒体库</span></button></div></header>
-      <main id="main-content" class="main-content" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">{{ view === 'home' ? 'YOUR PRIVATE COLLECTION' : view === 'favorites' ? 'COLLECTED WITH LOVE' : isContentView ? 'EXPLORE YOUR LIBRARY' : 'MAKE IT YOURS' }}</span><h1>{{ pageTitle }}<span v-if="view === 'home' && !debouncedSearch" class="heading-dot">.</span></h1><p>{{ pageDescription }}</p></div><div class="page-heading-actions"><button v-if="isAdmin && (uploadLoaded || ['video', 'comic', 'novel', 'image', 'libraries'].includes(view))" class="secondary-button" aria-haspopup="dialog" :aria-expanded="showUploads" @click="openUploads"><Icon name="upload" />本地上传</button><button v-if="['libraries', 'jobs', 'settings'].includes(view)" class="secondary-button" @click="view === 'settings' ? loadSettings() : refreshMetadata()"><Icon name="refresh" />刷新</button><span v-else-if="isContentView && stats.total && (view !== 'video' || videoMode === 'all')" class="collection-count">{{ total.toLocaleString() }} 个内容</span></div></div>
+      <main id="main-content" class="main-content" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">{{ view === 'home' ? 'YOUR PRIVATE COLLECTION' : view === 'favorites' ? 'COLLECTED WITH LOVE' : isContentView ? 'EXPLORE YOUR LIBRARY' : 'MAKE IT YOURS' }}</span><h1>{{ pageTitle }}<span v-if="view === 'home' && !debouncedSearch" class="heading-dot">.</span></h1><p>{{ pageDescription }}</p></div><div class="page-heading-actions"><button v-if="isAdmin && (uploadLoaded || ['video', 'comic', 'novel', 'image', 'libraries'].includes(view))" class="secondary-button" aria-haspopup="dialog" :aria-expanded="showUploads" @click="openUploads"><Icon name="upload" />本地上传</button><button v-if="['libraries', 'jobs', 'settings'].includes(view)" class="secondary-button" @click="view === 'settings' ? loadSettings() : refreshMetadata()"><Icon name="refresh" />刷新</button><span v-else-if="isContentView && stats.total && (view !== 'video' || videoMode === 'all')" class="collection-count">{{ total.toLocaleString() }} {{ view === 'comic' ? '部漫画' : '个内容' }}</span></div></div>
         <div v-if="isAdmin && activeJobs.length && view !== 'jobs'" class="scan-banner" role="status"><span class="loader" /><span>{{ activeJobs.length }} 个后台任务正在处理<span class="desktop-only"> · 新内容会陆续出现在媒体库</span></span><button class="text-button" @click="navigate('jobs')">查看任务<Icon name="chevron" :size="16" /></button></div>
         <p v-if="metadataError" class="error-box content-error" role="alert"><Icon name="warning" />媒体库信息暂未加载：{{ metadataError }}<button class="text-button" @click="refreshMetadata">重试</button></p>
         <p v-if="contentError" class="error-box content-error" role="alert"><Icon name="warning" />{{ contentError }}<button class="text-button" @click="isContentView ? loadItems() : view === 'settings' ? loadSettings() : refreshMetadata()">重试</button></p>
@@ -765,18 +817,20 @@ onBeforeUnmount((): void => {
           <nav v-if="view === 'video'" class="video-view-switch" aria-label="视频浏览方式"><button type="button" :class="{ active: videoMode === 'all' }" :aria-pressed="videoMode === 'all'" @click="videoMode = 'all'; requestedSeriesId = null">全部视频</button><button type="button" :class="{ active: videoMode === 'series' }" :aria-pressed="videoMode === 'series'" @click="videoMode = 'series'"><Icon name="list" :size="17" />剧集</button></nav>
           <div v-if="homeShelves && libraries.length" class="type-shortcuts"><button v-for="(label, key) in typeLabels" :key="key" :class="`shortcut-${key}`" @click="navigate(key)"><span class="shortcut-icon"><Icon :name="key" :size="24" /></span><span>{{ label }}<small>{{ stats[key].toLocaleString() }} 个{{ key === 'video' ? '视频' : key === 'image' ? '瞬间' : key === 'comic' ? '故事' : '作品' }}</small></span><Icon name="arrow" :size="18" /></button></div>
           <section v-if="homeShelves && continuing.length" class="shelf"><div class="section-heading"><h2>继续观看、收听与阅读<span>CONTINUE</span></h2></div><div class="continue-grid"><MediaCard v-for="item in continuing" :key="item.id" :item="item" wide @open="startReading" @favorite="toggleFavorite" /></div></section>
-          <div v-if="libraries.length" class="content-toolbar"><div><h2 v-if="homeShelves">最近添加<span class="section-english">RECENTLY ADDED</span></h2><span v-else-if="view !== 'video' || videoMode === 'all'" class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}{{ total }} 个结果</span><span v-else class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}按剧集浏览</span></div><div class="filter-controls"><select v-model="libraryFilter" aria-label="筛选媒体库" @change="page = 1"><option value="">全部媒体库</option><option v-for="library in filteredLibraries" :key="library.id" :value="String(library.id)">{{ library.name }}</option></select><select v-if="view !== 'video' || videoMode === 'all'" v-model="sort" aria-label="内容排序"><option value="recent">最近添加</option><option value="title">标题顺序</option><option value="progress">最近播放 / 阅读</option></select></div></div>
-          <VideoSeriesBrowser v-if="view === 'video' && videoMode === 'series'" :key="status.user.id" :query="debouncedSearch" :library-id="libraryFilter" :admin="isAdmin" :refresh-key="seriesRefreshKey" :initial-series-id="requestedSeriesId" @open-item="openDetails" @play-item="startReading($event, true)" />
+          <div v-if="libraries.length && !activeComicSeriesId" class="content-toolbar"><div><h2 v-if="homeShelves">最近添加<span class="section-english">RECENTLY ADDED</span></h2><span v-else-if="view !== 'video' || videoMode === 'all'" class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}{{ total }} 个结果</span><span v-else class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}按剧集浏览</span></div><div class="filter-controls"><select v-model="libraryFilter" aria-label="筛选媒体库" @change="page = 1"><option value="">全部媒体库</option><option v-for="library in filteredLibraries" :key="library.id" :value="String(library.id)">{{ library.name }}</option></select><select v-if="view !== 'video' || videoMode === 'all'" v-model="sort" aria-label="内容排序"><option value="recent">最近添加</option><option value="title">标题顺序</option><option value="progress">最近播放 / 阅读</option></select></div></div>
+          <ComicSeriesPanel v-if="view === 'comic' && activeComicSeriesId" :key="`${status.user.id}-${activeComicSeriesId}`" :series-id="activeComicSeriesId" :refresh-key="comicRefreshKey" @back="backToComics" @read="readComic" @details="openDetails" />
+          <VideoSeriesBrowser v-else-if="view === 'video' && videoMode === 'series'" :key="status.user.id" :query="debouncedSearch" :library-id="libraryFilter" :admin="isAdmin" :refresh-key="seriesRefreshKey" :initial-series-id="requestedSeriesId" @open-item="openDetails" @play-item="startReading($event, true)" />
           <template v-else>
-          <div v-if="loading && !items.length" class="media-grid" aria-label="正在加载内容" aria-busy="true"><div v-for="skeleton in 8" :key="skeleton" class="skeleton-card"><div /><span /><small /></div></div>
-          <div v-else-if="!items.length && !contentError && !metadataError" class="empty-state" :class="{ 'welcome-empty': !libraries.length }"><div class="empty-art" aria-hidden="true"><span /><div><Icon :name="!libraries.length ? 'folder' : view === 'favorites' ? 'heart' : debouncedSearch ? 'search' : view === 'home' ? 'book' : view" :size="48" /></div><span /></div><span class="eyebrow">{{ !libraries.length ? '一切从这里开始' : debouncedSearch ? 'SEARCH YOUR COLLECTION' : '留一点空间，给喜欢的内容' }}</span><h2>{{ !libraries.length ? isAdmin ? '让你的收藏，在这里相遇' : '尚未分配媒体库' : debouncedSearch ? '没有找到匹配的内容' : view === 'favorites' ? '把喜欢的内容，留在手边' : activeJobs.length ? '正在整理你的内容' : '这里还没有内容' }}</h2><p>{{ !libraries.length ? isAdmin ? '添加 NAS 上的媒体目录，栖库会自动建立索引。\n原文件保持原样，浏览与阅读从此更简单。' : '请联系管理员，为你的账号分配媒体库。授权后重新登录即可浏览。' : debouncedSearch ? '试试其他关键词，或切换媒体库筛选。' : view === 'favorites' ? '点亮内容卡片上的爱心，喜欢的影像、音乐和文字会收集在这里。' : activeJobs.length ? '扫描在后台进行，发现的内容会陆续显示。你可以先去看看任务进度。' : isAdmin ? '请检查此目录的格式是否支持，或添加一个新的媒体库。' : '这个媒体库暂时没有内容，请等待管理员完成整理。' }}</p><button v-if="isAdmin && (!libraries.length || (!debouncedSearch && view !== 'favorites'))" class="primary-button" @click="!libraries.length || !activeJobs.length ? showLibraryDialog = true : navigate('jobs')"><Icon :name="activeJobs.length ? 'jobs' : 'plus'" />{{ activeJobs.length ? '查看后台任务' : '添加第一个媒体库' }}</button><button v-if="debouncedSearch" class="secondary-button" @click="search = ''; libraryFilter = ''">清除筛选</button><div v-if="!libraries.length" class="supported-types"><span><Icon name="video" />视频直放</span><span><Icon name="image" />图片浏览</span><span><Icon name="comic" />漫画阅读</span><span><Icon name="novel" />TXT / EPUB</span><span><Icon name="music" />音乐播放</span></div></div>
+          <div v-if="loading && !hasContent" class="media-grid" aria-label="正在加载内容" aria-busy="true"><div v-for="skeleton in 8" :key="skeleton" class="skeleton-card"><div /><span /><small /></div></div>
+          <div v-else-if="!hasContent && !contentError && !metadataError" class="empty-state" :class="{ 'welcome-empty': !libraries.length }"><div class="empty-art" aria-hidden="true"><span /><div><Icon :name="!libraries.length ? 'folder' : view === 'favorites' ? 'heart' : debouncedSearch ? 'search' : view === 'home' ? 'book' : view" :size="48" /></div><span /></div><span class="eyebrow">{{ !libraries.length ? '一切从这里开始' : debouncedSearch ? 'SEARCH YOUR COLLECTION' : '留一点空间，给喜欢的内容' }}</span><h2>{{ !libraries.length ? isAdmin ? '让你的收藏，在这里相遇' : '尚未分配媒体库' : debouncedSearch ? '没有找到匹配的内容' : view === 'favorites' ? '把喜欢的内容，留在手边' : activeJobs.length ? '正在整理你的内容' : '这里还没有内容' }}</h2><p>{{ !libraries.length ? isAdmin ? '添加 NAS 上的媒体目录，栖库会自动建立索引。\n原文件保持原样，浏览与阅读从此更简单。' : '请联系管理员，为你的账号分配媒体库。授权后重新登录即可浏览。' : debouncedSearch ? '试试其他关键词，或切换媒体库筛选。' : view === 'favorites' ? '点亮内容卡片上的爱心，喜欢的影像、音乐和文字会收集在这里。' : activeJobs.length ? '扫描在后台进行，发现的内容会陆续显示。你可以先去看看任务进度。' : isAdmin ? '请检查此目录的格式是否支持，或添加一个新的媒体库。' : '这个媒体库暂时没有内容，请等待管理员完成整理。' }}</p><button v-if="isAdmin && (!libraries.length || (!debouncedSearch && view !== 'favorites'))" class="primary-button" @click="!libraries.length || !activeJobs.length ? showLibraryDialog = true : navigate('jobs')"><Icon :name="activeJobs.length ? 'jobs' : 'plus'" />{{ activeJobs.length ? '查看后台任务' : '添加第一个媒体库' }}</button><button v-if="debouncedSearch" class="secondary-button" @click="search = ''; libraryFilter = ''">清除筛选</button><div v-if="!libraries.length" class="supported-types"><span><Icon name="video" />视频直放</span><span><Icon name="image" />图片浏览</span><span><Icon name="comic" />漫画阅读</span><span><Icon name="novel" />TXT / EPUB</span><span><Icon name="music" />音乐播放</span></div></div>
+          <div v-else-if="view === 'comic' && comicEntries.length" class="media-grid book-grid" :aria-busy="loading"><template v-for="entry in comicEntries" :key="entry.kind === 'series' ? `series:${entry.series.id}` : `item:${entry.item.id}`"><ComicSeriesCard v-if="entry.kind === 'series'" :series="entry.series" @open="openComicSeries" /><MediaCard v-else :item="entry.item" @open="openDetails" @favorite="toggleFavorite" /></template></div>
           <div v-else-if="items.length" class="media-grid" :class="{ 'photo-grid': view === 'image', 'music-grid': view === 'music', 'book-grid': view === 'novel' || view === 'comic' }" :aria-busy="loading"><MediaCard v-for="item in items" :key="item.id" :item="item" @open="openDetails" @favorite="toggleFavorite" /></div>
           <div v-if="total > 48" class="pagination"><button class="secondary-button" :disabled="page <= 1 || loading" @click="changePage(-1)"><Icon name="back" />上一页</button><span>第 {{ page }} / {{ Math.ceil(total / 48) }} 页</span><button class="secondary-button" :disabled="page * 48 >= total || loading" @click="changePage(1)">下一页<Icon name="chevron" /></button></div>
           </template>
         </template>
         <MediaAlbums v-else-if="view === 'albums'" :key="status.user.id" :refresh-key="albumRefreshKey" @open-item="openAlbumItem" />
         <DownloadCenter v-else-if="isAdmin && view === 'downloads'" :initial-download-id="requestedDownloadId" @open-item="openDetails" @opened-download="requestedDownloadId = ''" />
-        <CollectionCenter v-else-if="isAdmin && view === 'collection'" :initial-task-id="requestedCollectionTaskId" :initial-source-id="requestedSourceId" @opened-target="requestedCollectionTaskId = ''; requestedSourceId = ''" @open-item="openDetails" @open-downloads="openCollectionDownload" />
+        <CollectionCenter v-else-if="isAdmin && view === 'collection'" :initial-task-id="requestedCollectionTaskId" :initial-source-id="requestedSourceId" @opened-target="requestedCollectionTaskId = ''; requestedSourceId = ''" @open-item="openDetails" @open-downloads="openCollectionDownload" @open-comic-series="openComicSeries" />
         <CapabilitySettings v-else-if="isAdmin && view === 'capabilities'" @open-sources="navigate('collection')" @open-imports="navigate('auto-import')" />
         <AttentionCenter v-else-if="isAdmin && view === 'attention'" @open="openAttentionAction" />
         <AutoImportCenter v-else-if="isAdmin && view === 'auto-import'" :initial-mapping-id="requestedMappingId" @opened="requestedMappingId = ''" @open-sources="navigate('collection')" @open-tasks="navigate('collection')" />

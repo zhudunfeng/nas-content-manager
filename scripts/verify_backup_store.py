@@ -59,7 +59,7 @@ def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:
             policy = database.execute('SELECT * FROM backup_policy').fetchall()
             store = database.execute('SELECT * FROM backup_store').fetchall()
             strict = dict(database.execute("SELECT name,strict FROM pragma_table_list WHERE name LIKE 'backup_%'"))
-            check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,) and len(strict) == 5 and all(value == 1 for value in strict.values()), '新库经过真实迁移成为schema12，五张备份表均为STRICT')
+            check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,) and len(strict) == 5 and all(value == 1 for value in strict.values()), '新库经过真实迁移成为当前schema，五张备份表均为STRICT')
             check(len(policy) == 1 and policy[0][:8] == (1, 1, 0, 3, 0, 7, 10737418240, 1) and policy[0][8] == policy[0][11] and policy[0][9:11] == (None, None), '唯一默认策略关闭、每日03点UTC、保留7份10GiB且同一次初始化时间')
             check(len(store) == 1 and re.fullmatch('[0-9a-f]{32}', store[0][1]) is not None and store[0][2:] == (0, 0, 0, None, 'null', 'null', None, None, None), '唯一存储身份为32位随机小写hex，根未绑定且摘要与轮转授权为空')
             original_store = store[0][1]
@@ -89,10 +89,10 @@ def run_suite(binary: Path, root: Path, console: WindowsConsole | None) -> None:
         check(legacy.client.request('/api/stats')[0] == 200, '真实v5升级后原Cookie继续有效，迁移没有重置会话')
         with closing(sqlite3.connect(legacy_source)) as database:
             preserved = all(sorted(database.execute('SELECT ' + original_columns[table] + ' FROM "' + table.replace('"', '""') + '"').fetchall(), key=repr) == values for table, values in old[2].items() if table != 'sqlite_sequence')
-            check(preserved and database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,), '真实v5升12保留每张原表全部原列、账号hash修订和会话字段')
+            check(preserved and database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,), '真实v5升级当前头保留每张原表全部原列、账号hash修订和会话字段')
             # 家庭账号改为自增主键，只允许系统序列表精确增加主管理员的计数。
             expected_sequences: list[tuple[str, int]] = sorted([*old[2].get('sqlite_sequence', []), ('users', 1)], key=repr)
-            check(sorted(database.execute('SELECT name,seq FROM sqlite_sequence').fetchall(), key=repr) == expected_sequences, '真实v5升12完整保留原自增计数且仅新增users主管理员计数')
+            check(sorted(database.execute('SELECT name,seq FROM sqlite_sequence').fetchall(), key=repr) == expected_sequences, '真实v5升级当前头完整保留原自增计数且仅新增users主管理员计数')
             check(database.execute('PRAGMA integrity_check(1)').fetchall() == [('ok',)] and not database.execute('PRAGMA foreign_key_check').fetchall(), '升级后的SQLite完整性和全部外键一致')
         legacy.close_process(True)
         check((sentinel / 'unknown.bin').read_bytes() == b'unknown-backup-must-stay' and not (legacy_source.parent / 'backups').exists(), '真实迁移不扫描删除未知pending哨兵，也不创建备份根')

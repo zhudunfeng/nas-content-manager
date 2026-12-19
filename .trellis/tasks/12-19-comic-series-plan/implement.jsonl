@@ -11,3 +11,5 @@
 {"file": ".trellis/tasks/12-19-comic-series-plan/design.md", "reason": "拟实施跨层契约，实施前确认用户阈值偏好"}
 {"file": ".trellis/tasks/12-19-comic-series-plan/research/download-chapter-flow.md", "reason": "下载章序和历史映射源码证据"}
 {"file": ".trellis/tasks/12-19-comic-series-plan/research/library-reader-flow.md", "reason": "列表分页与原阅读器接入证据"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "实际漫集身份、发布与导航契约"}
+{"file": ".trellis/tasks/12-19-comic-series-plan/wire-contract.md", "reason": "已实现前后端共同响应字段"}

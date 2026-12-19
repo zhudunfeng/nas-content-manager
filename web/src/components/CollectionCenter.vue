@@ -40,7 +40,7 @@ interface Props {
   /** 需要查看的来源。 */ initialSourceId?: string
 }
 const props = defineProps<Props>()
-const emit = defineEmits<{ 'open-item': [item: Item]; 'open-downloads': [id?: string]; 'opened-target': [] }>()
+const emit = defineEmits<{ 'open-item': [item: Item]; 'open-downloads': [id?: string]; 'open-comic-series': [id: number]; 'opened-target': [] }>()
 /** 仅在前台按完成后调度，正常轮询间隔六秒。 */
 const pollingMilliseconds: number = 6000
 /** 查询失败时减速，保留手动重试。 */
@@ -323,6 +323,8 @@ function taskDeleted(id: string): void {
 }
 /** 媒体详情沿用应用生命周期，确保不嵌套原生对话框。 */
 async function openItem(item: Item): Promise<void> { selectedTask.value = null; await nextTick(); if (!disposed) emit('open-item', item) }
+/** 关闭任务详情后再跳转漫集，保持单一原生弹窗。 */
+async function openComicSeries(id: number): Promise<void> { selectedTask.value = null; await nextTick(); if (!disposed) emit('open-comic-series', id) }
 /** 下载详情交给现有下载中心，并携带真实下载引用。 */
 async function openDownload(id: string): Promise<void> { selectedTask.value = null; await nextTick(); if (!disposed) emit('open-downloads', id) }
 watch([candidatePage, taskPage], (): void => { restart() })
@@ -383,7 +385,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
   <CollectionJMComicDialog v-if="jmcomicDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="jmcomicSourceId" :initial-album-id="jmcomicAlbumId" @close="jmcomicDialog = false; jmcomicAlbumId = ''" @created="restart(true)" @open-task="taskCreated" />
   <CollectionUAVDialog v-if="uavDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="uavSourceId" @close="uavDialog = false" @created="restart(true)" @open-task="taskCreated" />
   <CollectionAcquireDialog v-if="acquiring" :candidate="acquiring" :libraries="libraries" @close="acquiring = null" @created="taskCreated" />
-  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @deleted="taskDeleted" @open-item="openItem" @open-download="openDownload" @re-preview="rePreviewComic" />
+  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @deleted="taskDeleted" @open-item="openItem" @open-comic-series="openComicSeries" @open-download="openDownload" @re-preview="rePreviewComic" />
   <CollectionExternalPanel v-if="externalSource" :key="externalSource.id" :source="externalSource" @close="externalSource = null" @edit="editExternal" @import="importExternal" />
   <DialogShell v-if="backfillSource" title="确认历史回填" @close="backfillSource = null"><div class="collection-form"><p>回填“{{ backfillSource.name }}”的有界历史条目。历史资源将成为可审查候选，确认前不会按普通首次基线忽略。</p><label class="collection-check collection-consent"><input v-model="backfillConsent" type="checkbox" /><span>我需要审查该来源当前可回填的历史条目</span></label><p v-if="actionError" class="error-box" role="alert">{{ actionError }}</p><div class="dialog-actions"><button class="secondary-button" @click="backfillSource = null">取消</button><button class="primary-button" :disabled="!backfillConsent || !!busyId" @click="refreshSource(backfillSource, true)">{{ busyId ? '回填中…' : '确认历史回填' }}</button></div></div></DialogShell>
   <DialogShell v-if="rulePreview" title="订阅规则试运行" @close="rulePreview = null"><div class="collection-form"><p>“{{ rulePreview.name }}”匹配 {{ rulePreview.matched }} 条。此次试运行没有创建获取任务。</p><div v-for="candidate in rulePreview.candidates" :key="candidate.id" class="collection-preview-row"><strong>{{ candidate.title }}</strong><p class="field-hint">{{ collectionDecisionLabel(candidate.decision) }} · {{ candidate.reason }}</p></div><p v-if="!rulePreview.candidates.length" class="field-hint">当前保存的候选中没有匹配。可先收取来源或调整规则。</p><div class="dialog-actions"><button class="secondary-button" @click="rulePreview = null">关闭</button></div></div></DialogShell>

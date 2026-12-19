@@ -2,11 +2,13 @@
 
 ## 1. Scope / Trigger
 
+Automatic grouping of published chapter Items follows the [Comic series contract](./comic-series-contract.md). Preserve this adapter's original identities, directory layout and publication requirements; task acceptance freezes separate chapter mappings without rewriting private request hashes.
+
 Read this contract for the fixed `jmcomic` collection source, Python bridge,
 search API, worker packaging, or comic-image publication. Also read
 [Collection contract](collection-contract.md). This is a fixed optional adapter,
 not a runtime plugin-upload system. The application does not execute Python.
-This adapter adds no separate migration: sources use existing JSON and tasks use existing kinds. The current shared database head is7 under [Family sharing](family-sharing-contract.md).
+This adapter adds no separate migration: sources use existing JSON and tasks use existing kinds. The current shared database head is13 under [Comic series](comic-series-contract.md).
 
 ## 2. Signatures
 

@@ -277,6 +277,7 @@ func (a *App) routes() http.Handler {
 	a.mediaAlbumRoutes(mux)
 	a.uploadRoutes(mux)
 	a.videoSeriesRoutes(mux)
+	a.comicSeriesRoutes(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, http.StatusNotFound, "接口不存在") })
 	mux.HandleFunc("/", a.static)
 	return a.security(mux)

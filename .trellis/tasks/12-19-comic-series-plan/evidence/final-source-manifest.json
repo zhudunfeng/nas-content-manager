@@ -1,0 +1,99 @@
+{
+  "artifact": {
+    "path": ".runtime/bin/comic-series/nas-final.exe",
+    "bytes": 23651328,
+    "sha256": "ca9f26af29f88e446860f170e6111e2b00901d815ebae3d2f4b273a065804f26"
+  },
+  "files": [
+    {
+      "path": "internal/app/comic_series_api.go",
+      "bytes": 11200,
+      "sha256": "05d303643bc2ec5b78dde834bef053ccb736ad4e091119d8584bc57e16852ee5"
+    },
+    {
+      "path": "internal/app/comic_series_import.go",
+      "bytes": 11627,
+      "sha256": "1b909aa23a62ae52cf336a79c70e5dc64aa34804541c8c732cc1ac61da4b59e5"
+    },
+    {
+      "path": "internal/app/comic_series_models.go",
+      "bytes": 2662,
+      "sha256": "c29e973a9b9d1a9fc85a9d6608c7e80cbe829718d0cb93c6fad5f9281777e86a"
+    },
+    {
+      "path": "internal/app/comic_series_schema.go",
+      "bytes": 3880,
+      "sha256": "6f5bc860d0d0920ea154bd5262e15dfedae602cf939831f8f37d6944f5ecdb76"
+    },
+    {
+      "path": "internal/app/comic_series_store.go",
+      "bytes": 7942,
+      "sha256": "99beff15456520b4cf1e1df36cd6e3e2875ca2ff278b7d00f0aa384c5ea7678c"
+    },
+    {
+      "path": "internal/app/store.go",
+      "bytes": 9422,
+      "sha256": "2e4696673552ec224e05cd87951f9b947f2944667e91151b5fc25a26cc62ed29"
+    },
+    {
+      "path": "internal/app/backup_verify.go",
+      "bytes": 16772,
+      "sha256": "4fecb0b46084c01a82c176d90e790c5c18d4b730ba4be9fac0784c7bfa4f9e01"
+    },
+    {
+      "path": "internal/app/account_offline_store.go",
+      "bytes": 15460,
+      "sha256": "b91e0a713c2d945495408c8825eed51430d6de18d6fd54b18b526ac573811345"
+    },
+    {
+      "path": "web/src/App.vue",
+      "bytes": 74933,
+      "sha256": "12a6ecb8ef9ab2f41a22c5e126b976ce39b4c07d6b477fb0e65a8dd7bb9d2e3f"
+    },
+    {
+      "path": "web/src/components/ReaderDialog.vue",
+      "bytes": 62039,
+      "sha256": "7403d8cd939e1c78d5087720d24532f2270452c3817a14b89fad0a97192353b1"
+    },
+    {
+      "path": "web/src/components/ComicSeriesCard.vue",
+      "bytes": 1918,
+      "sha256": "ff7d6fe7f966912035155be684b45a578c3c1991062d87d2c41e1a6afdf5cde9"
+    },
+    {
+      "path": "web/src/components/ComicSeriesPanel.vue",
+      "bytes": 15584,
+      "sha256": "563855a1f70e84bb3f020fda6d771bdf4207956501fad896c31b8b6c538d97c6"
+    },
+    {
+      "path": "web/src/comic-series.ts",
+      "bytes": 659,
+      "sha256": "3956f84424c8bd8beeb1597b61828ded40cd20c1c61ebe860aa4e079df8f0146"
+    },
+    {
+      "path": "web/src/types.ts",
+      "bytes": 45667,
+      "sha256": "f2bf5dd4ae005f4de86355a77034c1a29a9ba6e3cb2314f431f1da817995e24c"
+    },
+    {
+      "path": "scripts/verify_comic_series.py",
+      "bytes": 35390,
+      "sha256": "a69af2a5b6be5278296161dc9f7910b75bbb7eca626b5ad130ee28a7e8c22b61"
+    },
+    {
+      "path": "scripts/verify_comic_series_browser.py",
+      "bytes": 15989,
+      "sha256": "ac4972f875f59d09d6daec8b2cd7511fe8d10c58156d032856e985ea3c042920"
+    },
+    {
+      "path": "scripts/verify_jmcomic.py",
+      "bytes": 105455,
+      "sha256": "bb79fe99e49680ddd0103d2014592038c2bdfd791c0388985b66a71db8d19181"
+    },
+    {
+      "path": "scripts/verify_schema.py",
+      "bytes": 5608,
+      "sha256": "cfca43f22fdf2853a8a163f83648f432a476cc01ab3f58f7987292e25a30074e"
+    }
+  ]
+}

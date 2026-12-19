@@ -40,6 +40,7 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 27. For video series, schema12, download grouping, episode metadata or sequential episode navigation, read [Video series contract](./video-series-contract.md).
 
 28. For editable download budgets, safe running-task policy updates and independent execution budgets, read [Download runtime settings](./download-settings-contract.md).
+29. For automatic comic works, frozen download chapter mappings, schema13 or comic chapter navigation, read [Comic series contract](./comic-series-contract.md).
 
 ## Quality Check
 
@@ -51,6 +52,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [Comic series contract](./comic-series-contract.md) | Schema13, download chapter identity, automatic grouped comic list and original-reader navigation | Implemented locally; target pending |
 | [Video series contract](./video-series-contract.md) | Schema12, library-local series, shared scanner identification, download grouping and original-player navigation | Implemented locally; target pending |
 | [Local upload contract](./upload-contract.md) | Schema11, four local media types, bounded chunk transfer, durable publication and actual import coverage | Implemented locally; target pending |
 | [Media album contract](./media-album-contract.md) | Schema10, personal same-type albums, live ACL/recycle projection and original reader integration | Implemented locally; target pending |
@@ -74,7 +76,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [Component deployment contract](./collection-component-contract.md) | Fixed Docker components, private volume ownership, persistent deployment and desktop v3 | Implemented |
 | [Regression baseline contract](./baseline-contract.md) | Isolated verifier orchestration, truthful evidence and target acceptance boundaries | Implemented |
 | [Family sharing contract](./family-sharing-contract.md) | Schema7, admin/viewer, library ACL, isolated state and browser account binding | Implemented locally; target pending |
-| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5–12 | Implemented locally; target pending |
+| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5–13 | Implemented locally; target pending |
 | [Database snapshot contract](./backup-contract.md) | Shared temporary lease, read-only SQLite verification, bounded cleanup and compatible download | Implemented locally; target pending |
 | [Backup storage contract](./backup-storage-contract.md) | Schema 6 five-table storage, disabled defaults, exact current-head probes and offline compatibility | Implemented locally; target pending |
 | [Backup root and publication contract](./backup-publish-contract.md) | Dedicated root, strict metadata, path/ACL identity and platform publication certainty; package-internal only | Implemented locally; target pending |

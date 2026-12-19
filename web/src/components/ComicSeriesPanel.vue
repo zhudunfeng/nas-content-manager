@@ -112,6 +112,7 @@ function toggleVersions(chapter: ComicChapter): void {
 async function resumeReading(): Promise<void> {
   if (!detail.value || opening.value || props.disabled) return
   const series: ComicSeriesSummary = detail.value.series
+  const seriesId: number = props.seriesId
   const id: number = series.allRead || series.resumeUnavailable ? series.firstItemId : series.resumeItemId ?? series.firstItemId
   openRequest?.abort()
   const current: AbortController = new AbortController()
@@ -120,7 +121,7 @@ async function resumeReading(): Promise<void> {
   failure.value = ''
   try {
     const result = await api<{ item: Item }>(`/items/${id}`, 'GET', undefined, current.signal)
-    if (!canApply(current) || openRequest !== current) return
+    if (!canApply(current) || openRequest !== current || props.seriesId !== seriesId) return
     if (result.item.type !== 'comic' || result.item.missing) throw new Error('章节暂不可读，请刷新目录。')
     emit('read', result.item, series.allRead)
   } catch (error: unknown) { if (canApply(current) && !isAbort(error)) failure.value = errorMessage(error) }
@@ -131,6 +132,10 @@ async function resumeReading(): Promise<void> {
 function readItem(item: Item): void { if (!props.disabled && !opening.value && item.id !== props.currentItemId) emit('read', item, false) }
 
 watch((): number => props.seriesId, (): void => {
+  openRequest?.abort()
+  openRequest = null
+  opening.value = false
+  failure.value = ''
   detail.value = null
   query.value = ''
   appliedQuery.value = ''

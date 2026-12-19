@@ -51,7 +51,7 @@ func supportsOfflineAccountSchema(version int64) bool {
 	return version == 5 || version == 6 || version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12 || version == 13)
 }
 
-// openOfflineAccountDatabase 只打开已核验的现有schema5至12，不执行迁移、任务恢复或缓存处理。
+// openOfflineAccountDatabase 只打开已核验的现有schema5至13，不执行迁移、任务恢复或缓存处理。
 func openOfflineAccountDatabase(ctx context.Context, path string) (*sql.DB, offlineAccountSnapshot, error) {
 	var empty offlineAccountSnapshot
 	uri, err := offlineDatabaseURI(path)
@@ -233,7 +233,9 @@ func validateOfflineAccountStructure(ctx context.Context, tx *sql.Tx) error {
 	}
 	if version == 13 {
 		// 漫集仅做结构核验，离线维护不得触发章节回填。
-		if err = checkComicSeriesSchemaStructure(ctx, tx); err != nil { return err }
+		if err = checkComicSeriesSchemaStructure(ctx, tx); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -1,9 +1,9 @@
 {
   "id": "comic-series-plan",
   "name": "comic-series-plan",
-  "title": "基于下载任务规划漫画多章节自动漫集",
-  "description": "规划下载任务驱动的多章节漫画自动漫集，交付源码研究、PRD、技术设计和实施验收计划；尚未实施。",
-  "status": "in_progress",
+  "title": "下载任务驱动的漫画多章节自动漫集",
+  "description": "实现自动漫集列表、冻结章节映射与历史安全回填、章目录/版本/原阅读器导航，以及schema13备份离线兼容。",
+  "status": "review",
   "dev_type": "fullstack",
   "scope": "comic-series",
   "package": null,
@@ -21,15 +21,17 @@
   "children": [],
   "parent": null,
   "relatedFiles": [
-    "internal/app/collection_preview.go",
-    "internal/app/collection_import.go",
-    "internal/app/items.go",
-    "internal/app/jobs.go",
-    "web/src/App.vue",
+    "internal/app/comic_series_schema.go",
+    "internal/app/comic_series_models.go",
+    "internal/app/comic_series_import.go",
+    "internal/app/comic_series_store.go",
+    "internal/app/comic_series_api.go",
+    "web/src/components/ComicSeriesCard.vue",
+    "web/src/components/ComicSeriesPanel.vue",
     "web/src/components/ReaderDialog.vue",
-    "web/src/components/CollectionTaskDialog.vue",
-    "web/src/types.ts"
+    "scripts/verify_comic_series.py",
+    "scripts/verify_comic_series_browser.py"
   ],
-  "notes": "用户已要求按计划实现。采用本地至少2个不同已发布入库且可读章节才展示漫集；进入实现、验证与规范更新阶段，未部署、未提交。",
+  "notes": "本地实现与独立检查完成；漫集API79/浏览器52、原阅读器80及相关回归通过。完整在线账号提前EOF测试仍WinError10054，单独记录；未部署、未归档，本会话未执行Git提交。见summary.md。",
   "meta": {}
 }

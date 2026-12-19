@@ -328,16 +328,24 @@ func (a *App) insertCollectionTask(ctx context.Context, t collectionTaskRecord) 
 	t.CreatedAt = now()
 	t.UpdatedAt = t.CreatedAt
 	chapters, err := a.frozenComicTaskChapters(ctx, t)
-	if err != nil { return t, err }
+	if err != nil {
+		return t, err
+	}
 	tx, err := a.db.BeginTx(ctx, nil)
-	if err != nil { return t, err }
+	if err != nil {
+		return t, err
+	}
 	defer tx.Rollback()
 	_, err = tx.ExecContext(ctx, `INSERT INTO collection_tasks(id,request_id,source_id,candidate_id,kind,title,content_type,state,import_state,message,revision,library_id,item_ids,created_at,updated_at,plan,fingerprint,local_root,final_path,create_library,files) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, t.ID, t.RequestID, t.SourceID, t.CandidateID, t.Kind, t.Title, t.ContentType, t.State, t.ImportState, t.Message, t.Revision, t.LibraryID, "[]", t.CreatedAt, t.UpdatedAt, t.Plan, t.Fingerprint, t.LocalRoot, t.FinalPath, t.CreateLibrary, collectionJSON(t.Files))
 	if err != nil {
 		return t, collectionProblem(409, "收集计划已存在或发生冲突，请刷新列表")
 	}
-	if err = saveComicTaskChapters(ctx, tx, t.ID, chapters); err != nil { return t, err }
-	if err = tx.Commit(); err != nil { return t, err }
+	if err = saveComicTaskChapters(ctx, tx, t.ID, chapters); err != nil {
+		return t, err
+	}
+	if err = tx.Commit(); err != nil {
+		return t, err
+	}
 	a.collectionEvent(ctx, t.ID, "queued", t.Message)
 	a.collections.collectionWake()
 	return t, nil
