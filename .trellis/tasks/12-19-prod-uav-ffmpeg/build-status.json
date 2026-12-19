@@ -1,0 +1,9 @@
+{
+  "complete": true,
+  "passed": true,
+  "exitCode": 0,
+  "elapsedSeconds": 38.43,
+  "imageId": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+  "architecture": "arm64",
+  "reference": "nas-collection-worker:ffmpeg-retry-5fb796d23c10"
+}

@@ -4,11 +4,17 @@
 
 The optional `uav` collection source adds a fixed Python integration across the Vue UI, Go application, worker, process boundary and deployment image. Read this contract with [Collection contract](./collection-contract.md). It does not introduce a plugin upload/command interface or a database migration: the current shared SQLite head is7 under [Family sharing](family-sharing-contract.md).
 
+The FFmpeg readiness message describes the running worker's startup result, not proof that its package is absent. Compare the authenticated `/v1/capabilities`, the worker's `--check-uav` diagnostic and the exact trusted FFmpeg executable under the worker UID/environment before installing or changing tools. A successful fresh diagnostic with an unavailable long-running worker can indicate a cached startup failure; historical timeout cannot be inferred without probe-category evidence.
+
 Searchable sites are **jable, missav, hanime1, huangguo and supjav**; the access extension also registers20 fixed URL-only adapters. The source identity is UAV-Downloader 3.8.4 at commit `d40f09457fbd38dd7dc94580637242afafaf3939` (Apache-2.0). The source archive SHA-256 is `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`. Never fetch mutable upstream code from a request or worker startup.
 
 Huangguo results represent individual episodes with logical pages of at most100 actual episodes. More than100 expanded episodes is ordinary pagination, not a format failure. Reconstruct later pages within a shared time/work budget; exceeding that budget must fail explicitly rather than silently omit episodes. The [UAV access contract](uav-access-contract.md) extends this foundation with exact-host browser sessions, anonymous/authenticated/auto access, strict mirrors/providers, resolution preferences and20 fixed URL-only legacy adapters. No upstream account/password login exists to port. The upstream GUI/queue and recursive batch downloads remain outside this adapter.
 
 ## 2. Signatures
+
+Internal startup helpers are `(*Service).probeVersion(executable string, args ...string) (string, error)` and `(*Service).probeFFmpeg() bool`. Existing `version` callers retain their string-only interface. FFmpeg initialization retries only the same canonical executable, at most three attempts with250-ms cancellable waits, retaining each ten-second probe,4096-byte stdout budget, bounded stderr and safe ASCII first-line validation. Cancellation or uncertain process cleanup ends retries immediately. No runtime capability mutation, network access or alternate-tool discovery is added. Logs contain only fixed Chinese failure categories and attempt counts. Persistent failures remain unavailable; transient first/second failures may recover. Additional failed startup latency includes two extra probe budgets plus unchanged cleanup bounds.
+
+Required regression cases: healthy first attempt, first/second failure followed by success, persistent failure limited to three launches, invalid/empty/control/non-ASCII/oversized output, cancellation before/during a probe and absence of raw paths/stderr in logs. Native deployment must also verify authenticated capabilities and actual local remux/full decode as the normal container UID. Wrong: install tools on the host or relax validation merely because a cached capability is false. Correct: diagnose the executing container, retain strict bounds and repair startup recovery. Actual production evidence: `.trellis/tasks/12-19-prod-uav-ffmpeg/`.
 
 ```go
 // NormalizeUAVSearch 统一应用与执行端的关键词、站点和分页校验。

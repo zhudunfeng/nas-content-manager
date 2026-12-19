@@ -855,3 +855,34 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Next Steps
 
 - None - task complete
+
+
+## Session 27: 修复NAS视频插件FFmpeg启动探测并生产发布
+
+**Date**: 2026-12-19
+**Task**: 修复NAS视频插件FFmpeg启动探测并生产发布
+**Branch**: `auto`
+
+### Summary
+
+完成有界启动重试与安全分类日志；OCI原机ARM64构建，隔离和生产能力/本地封装完整解码通过，143操作业务字段及其他14容器保持。证据：.trellis/tasks/12-19-prod-uav-ffmpeg/summary.md。未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

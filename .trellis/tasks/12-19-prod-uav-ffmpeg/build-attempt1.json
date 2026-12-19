@@ -1,0 +1,24 @@
+{
+  "complete": true,
+  "passed": false,
+  "exitCode": 1,
+  "elapsedSeconds": 1.17,
+  "failureTail": [
+    "#3 ERROR: pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed",
+    "",
+    "#2 [internal] load metadata for docker.io/library/golang:1.27.4-bookworm",
+    "#2 CANCELED",
+    "------",
+    " > [internal] load metadata for docker.io/library/sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd:",
+    "------",
+    "Dockerfile:11",
+    "--------------------",
+    "   9 |     RUN CGO_ENABLED=0 GOMAXPROCS=2 go build -p 2 -trimpath -ldflags=\"-s -w\" -o /out/nas-collection-worker ./cmd/nas-collection-worker",
+    "  10 |     # 继承生产精确镜像，Python、FFmpeg、权限和配置全部保持。",
+    "  11 | >>> FROM sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+    "  12 |     COPY --from=builder /out/nas-collection-worker /app/nas-collection-worker",
+    "  13 |     ",
+    "--------------------",
+    "ERROR: failed to solve: sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd: failed to resolve source metadata for docker.io/library/sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd: pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed"
+  ]
+}

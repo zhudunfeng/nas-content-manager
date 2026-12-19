@@ -1,0 +1,8 @@
+{
+  "started": true,
+  "pid": 280003,
+  "parentImageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "parentReferenceVerified": true,
+  "productionContainersUnchanged": true,
+  "previousFailureRetained": true
+}

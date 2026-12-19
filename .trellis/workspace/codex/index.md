@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 26
+- **Total Sessions**: 27
 - **Last Active**: 2026-12-19
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~857 | Active |
+| `journal-1.md` | ~888 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 27 | 2026-12-19 | 修复NAS视频插件FFmpeg启动探测并生产发布 | - | `auto` |
 | 26 | 2026-12-19 | ADUN003 code-server Java Node Python Go 工具链上线 | - | `auto` |
 | 25 | 2026-12-19 | ADUN003 code-server HTTPS与数据盘部署验收 | - | `auto` |
 | 24 | 2026-12-19 | ADUN003正常重启与数据盘自动恢复验收 | - | `auto` |

@@ -1,0 +1,12 @@
+{
+  "started": true,
+  "pid": 277215,
+  "reference": "nas-collection-worker:ffmpeg-retry-5fb796d23c10",
+  "runtimeBaseImage": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "patches": {
+    "internal/collectionworker/tools.go": "a4692062128e93064894158e1722371d3ebfa7075efccbff7e2e41c97e2c00ec",
+    "internal/collectionworker/uav.go": "f2c36601ec4b4e031354c6bc2998c3d50ec4a54d50f4b9a240610ae4d9d32c93"
+  },
+  "productionSourceUnchanged": true,
+  "containersUnchanged": true
+}
