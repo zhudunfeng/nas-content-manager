@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-18T23:36:56.864035+00:00",
+  "commit": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12",
+  "sourceSha256": "c4cb8d5d110a19a9cff7750f5165fdfc01e6edd8c85b2fc5e509ebcedc2c2d8c",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:comic-preview-1498282-c4cb8d5d",
+      "imageId": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+      "binarySha256": "de09f43359904e036ccf303b816bfd0ddd22bba1865ea49f8f4634c869e9138b",
+      "architecture": "arm64"
+    },
+    "nas-collection-worker": {
+      "reference": "nas-collection-worker:comic-preview-1498282-c4cb8d5d",
+      "imageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "binarySha256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+      "architecture": "arm64"
+    }
+  },
+  "offlineBridge": {
+    "passed": true,
+    "realNetworkCalls": 0,
+    "checks": [
+      "probe",
+      "search pagination and actual order/time query",
+      "numeric redirect",
+      "empty search",
+      "album chapter page counts",
+      "bounded current directory and reported total difference",
+      "empty chapter failover and exhausted retry",
+      "duplicate source pages and chapter alias rejection",
+      "canonical selected chapters and selected completeness",
+      "invalid/duplicate selection rejection",
+      "4-page 2-chapter real decode",
+      "gif preservation",
+      "partial rejection with both matching and differing reported totals",
+      "private page progress",
+      "3-page verified resume with only 1 actual image fetch",
+      "corrupt/unreceipted page refetch",
+      "checkpoint metadata digest rejection",
+      "real source semantics and request binding drift rejection",
+      "tampered content digest refetch",
+      "hardlink/sidecar rejection",
+      "retained staging page/byte budget rejection",
+      "file/byte budget rejection",
+      "safe partial-failure protocol error",
+      "explicit proxy binding",
+      "bounded atomic replacement contention retry"
+    ]
+  },
+  "offlineAPI": [
+    {
+      "passed": true,
+      "case": "catalogue-count",
+      "assertions": 27,
+      "realApplication": true,
+      "realWorker": true,
+      "pythonBridgeExecuted": false,
+      "upstreamProtocolFixture": true,
+      "realSiteSearch": false,
+      "realSiteDownload": false,
+      "dockerExecuted": false
+    },
+    {
+      "passed": true,
+      "case": "core",
+      "assertions": 107,
+      "realApplication": true,
+      "realWorker": true,
+      "pythonBridgeExecuted": false,
+      "upstreamProtocolFixture": true,
+      "realSiteSearch": false,
+      "realSiteDownload": false,
+      "dockerExecuted": false
+    }
+  ],
+  "realPreview": {
+    "albumId": "1498282",
+    "status": 200,
+    "pageCount": 182,
+    "reportedPageCount": 185,
+    "chapters": 1,
+    "metadataOnly": true,
+    "originalControlledProxy": true,
+    "isolatedContainerRemoved": true
+  },
+  "productionVolumesMounted": false,
+  "productionSessionCreated": false,
+  "realDownloadTriggered": false
+}

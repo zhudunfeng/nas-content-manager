@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "startedUTC": "2026-12-18T23:37:32.227202+00:00",
+  "sourceSha256": "c4cb8d5d110a19a9cff7750f5165fdfc01e6edd8c85b2fc5e509ebcedc2c2d8c",
+  "targets": [
+    "nas",
+    "nas-collection-worker"
+  ],
+  "backupComplete": true,
+  "rollbackErrors": [],
+  "sourceFilesPublished": [
+    "internal/collectionworker/jmcomic_bridge.py",
+    "internal/collectionworker/jmcomic.go",
+    "internal/collectioncontract/models.go",
+    "internal/app/collection_jmcomic.go",
+    "internal/app/collection_preview.go",
+    "internal/app/collection_worker.go",
+    "web/src/types.ts",
+    "scripts/verify_jmcomic.py",
+    "scripts/verify_jmcomic_bridge.py",
+    "scripts/verify_jmcomic_browser.py",
+    "docs/api.md",
+    "docs/jmcomic.md"
+  ],
+  "databaseBackupSHA256": "ec45ef1b32a2644e8f23f632878ecd008f017e21335150471bbbdc60dc9c5301",
+  "finishedUTC": "2026-12-18T23:37:41.665591+00:00",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:comic-preview-1498282-c4cb8d5d",
+      "imageId": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+      "binarySha256": "de09f43359904e036ccf303b816bfd0ddd22bba1865ea49f8f4634c869e9138b",
+      "architecture": "arm64"
+    },
+    "nas-collection-worker": {
+      "reference": "nas-collection-worker:comic-preview-1498282-c4cb8d5d",
+      "imageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "binarySha256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+      "architecture": "arm64"
+    }
+  },
+  "containers": {
+    "onlyNasAndWorkerRecreated": true,
+    "otherContainerCount": 12,
+    "otherIdsImagesEnvMountsPreserved": true,
+    "portsNetworksAndAllMountsPreserved": true,
+    "completeRemainsWritable": true,
+    "stateRootRemainsReadOnly": true,
+    "allRunning": true
+  },
+  "effectiveConfigChangedOnlyTwoImages": true,
+  "workerSettingsAndInstancePreserved": true,
+  "businessComparisons": {
+    "database": true,
+    "workerFacts": false,
+    "protectedFiles": true,
+    "settings": true
+  },
+  "businessStateStable": false,
+  "requiresReadOnlyReview": true,
+  "realDownloadTriggered": false,
+  "databaseAutomaticallyRestored": false
+}

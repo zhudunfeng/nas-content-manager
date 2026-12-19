@@ -1,0 +1,68 @@
+{
+  "result": {
+    "passed": true,
+    "complete": true,
+    "phase": "complete",
+    "startedUTC": "2026-12-18T23:28:43.885155+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12",
+    "sourceSha256": "c4cb8d5d110a19a9cff7750f5165fdfc01e6edd8c85b2fc5e509ebcedc2c2d8c",
+    "results": [
+      {
+        "phase": "frontend-typecheck-and-go-build",
+        "exitCode": 0,
+        "elapsedSeconds": 73.9
+      },
+      {
+        "phase": "go-vet-and-test",
+        "exitCode": 0,
+        "elapsedSeconds": 115.6
+      },
+      {
+        "phase": "nas-image-build",
+        "exitCode": 0,
+        "elapsedSeconds": 2.47
+      },
+      {
+        "phase": "worker-image-build",
+        "exitCode": 0,
+        "elapsedSeconds": 43.5
+      }
+    ],
+    "images": {
+      "nas": {
+        "reference": "nas-content-manager:comic-preview-1498282-c4cb8d5d",
+        "imageId": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+        "binarySha256": "de09f43359904e036ccf303b816bfd0ddd22bba1865ea49f8f4634c869e9138b",
+        "architecture": "arm64"
+      },
+      "nas-collection-worker": {
+        "reference": "nas-collection-worker:comic-preview-1498282-c4cb8d5d",
+        "imageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+        "binarySha256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+        "architecture": "arm64"
+      }
+    },
+    "finishedUTC": "2026-12-18T23:32:39.904342+00:00"
+  },
+  "processExists": false,
+  "logTail": [
+    "",
+    "#30 [stage-2 10/12] COPY deploy/uav-requirements.txt deploy/uav-build-requirements.txt /app/",
+    "#30 DONE 0.1s",
+    "",
+    "#31 [stage-2 11/12] RUN ldconfig",
+    "#31 DONE 0.7s",
+    "",
+    "#32 [stage-2 12/12] COPY docs/third-party-notices.md /app/third-party-notices.md",
+    "#32 DONE 0.1s",
+    "",
+    "#33 exporting to image",
+    "#33 exporting layers",
+    "#33 exporting layers 1.0s done",
+    "#33 writing image sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd done",
+    "#33 naming to docker.io/library/nas-collection-worker:comic-preview-1498282-c4cb8d5d done",
+    "#33 DONE 1.0s"
+  ]
+}

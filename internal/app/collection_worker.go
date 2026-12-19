@@ -78,9 +78,13 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 			return 409, collectionProblem(409, "执行端计划冲突或预览已过期，请重新预览")
 		}
 		if response.StatusCode == 422 {
-			if preview, ok := input.(collectioncontract.PreviewRequest); ok && preview.Kind == "uav" {
+			if preview, ok := input.(collectioncontract.PreviewRequest); ok && (preview.Kind == "uav" || preview.Kind == "jmcomic") {
 				message := collectionWorkerDiagnostic(data, "执行端无法处理该资源，请检查来源、工具或网页支持情况")
-				a.logger.Warn("UAV视频预览被执行端拒绝", "site", preview.UAVSite, "videoId", preview.VideoID, "reason", message)
+				if preview.Kind == "jmcomic" {
+					a.logger.Warn("漫画预览被执行端拒绝", "albumId", preview.AlbumID, "reason", message)
+				} else {
+					a.logger.Warn("UAV视频预览被执行端拒绝", "site", preview.UAVSite, "videoId", preview.VideoID, "reason", message)
+				}
 				return 422, collectionProblem(422, message)
 			}
 			return 422, collectionProblem(422, "执行端无法处理该资源，请检查来源、工具或网页支持情况")

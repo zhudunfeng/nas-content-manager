@@ -1,0 +1,31 @@
+{
+  "albumId": "1498282",
+  "sameProductionImage": true,
+  "productionVolumesMounted": false,
+  "originalControlledProxyUsed": true,
+  "status": 422,
+  "error": "漫画目录信息无效，请重新预览后重试",
+  "pageCount": null,
+  "events": [
+    {
+      "function": "album_data",
+      "reason": "inconsistent chapter pages",
+      "pages": 185,
+      "chapters": [
+        "1498282"
+      ],
+      "details": [
+        {
+          "id": "1498282",
+          "pageCount": 182
+        }
+      ],
+      "albumId": "1498282",
+      "declaredPages": 185,
+      "htmlCandidateCount": 0,
+      "independentHTML": []
+    }
+  ],
+  "logsRetainedPrivately": true,
+  "isolatedContainerRemoved": true
+}

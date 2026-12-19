@@ -174,6 +174,10 @@ func main() {
     case "album", "download":
         if input.Proxy == "" { os.Exit(3) }
         if input.AlbumID == "1999" { os.Exit(4) }
+        if input.AlbumID == "1035" {
+            _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"漫画或章节不存在，请核对编号并重新预览"})
+            return
+        }
         details := chapters(input.AlbumID)
         if input.AlbumID == "1012" { if _, err := os.Stat(filepath.Join(directory,"metadata-drift")); err == nil { details[0].PageCount = 1; details[1].PageCount = 3 } }
         chapterIDs := []string{}
@@ -220,7 +224,7 @@ func main() {
                 directory := filepath.Join(input.OutputDir,fmt.Sprintf("%05d",chapterIndex+1))
                 if os.MkdirAll(directory,0700) != nil { os.Exit(5) }
                 for index := 0; index < chapter.PageCount; index++ {
-                    if input.AlbumID == "1006" && files == 3 { break }
+                    if (input.AlbumID == "1006" || input.AlbumID == "1031") && files == 3 { break }
                     if input.AlbumID == "1010" { time.Sleep(850*time.Millisecond) }
                     path := filepath.Join(directory,fmt.Sprintf("%05d.jpg",index+1))
                     file, err := os.Create(path)
@@ -238,6 +242,9 @@ func main() {
             if input.AlbumID == "1007" { if os.WriteFile(filepath.Join(input.OutputDir,"unexpected.txt"),[]byte("not an image"),0600) != nil { os.Exit(5) } }
         }
         output = map[string]any{"albumId":input.AlbumID,"title":title,"pageCount":pageCount,"chapters":chapterIDs,"files":files,"chapterDetails":details,"selectedChapterIds":selection}
+        // 来源总计仅用于差异提示，真实目录与输出完整性继续独立校验。
+        reported := map[string]int{"1030":7,"1031":7,"1032":-1,"1033":100001,"1034":4}
+        if count, exists := reported[input.AlbumID]; exists { output.(map[string]any)["reportedPageCount"] = count }
         if input.Action == "album" { output.(map[string]any)["jmcomicAddressStatus"] = addressStatus(input) }
     default:
         os.Exit(2)
@@ -406,6 +413,7 @@ class JMComicHarness(CollectionHarness):
         preview = self.preview(source, '1001')
         client.check(preview['kind'] == 'jmcomic' and preview['profile'] == 'comic' and preview['files'] == [], '漫画预览只读取元数据，固定漫画分类且不宣称已有图片')
         client.check(preview['title'] == first['items'][0]['title'], '搜索与漫画详情预览保留相同的漫画名称')
+        client.check('reportedPageCount' not in preview['jmcomic'], '来源统计匹配时省略新增观察字段，保持历史响应兼容')
         body = {'requestId': str(uuid.uuid4()), 'previewId': preview['id'], 'contentType': 'video', 'createLibrary': True, 'libraryId': 0}
         client.check(client.request('/api/collection/tasks', 'POST', body)[0] == 400, '漫画预览不能改用视频分类绕过入库约束')
         source = self.set_source_enabled(source, False)
@@ -550,6 +558,29 @@ class JMComicHarness(CollectionHarness):
         client.check(not unavailable['workerReady'] and bool(unavailable['workerReason']), '执行端离线返回清晰不可用状态')
         client.check(client.request(f'/api/items/{restored["itemIds"][0]}/comic')[0] == 200, '执行端离线也保留已发布漫画的阅读能力')
         print(f'漫画协议集成验证通过：{client.passed}项；真实应用与worker，固定上游协议样例，未执行真实站点下载。', flush=True)
+
+    def verify_catalogue_count_difference(self, source: dict[str, Any]) -> None:
+        """核对统计差异显式展示、选章总计和当前冻结目录实际缺页隔离。"""
+        differing: dict[str, Any] = self.preview(source, '1030')
+        metadata: dict[str, Any] = differing['jmcomic']
+        self.client.check(metadata['pageCount'] == 4 and metadata['reportedPageCount'] == 7, '统计不一致时按四页当前目录预览并保留来源七页标注')
+        warning: str = '来源标注全本 7 页，当前章节目录共 4 页；本次仅采集冻结目录列出的页面，未列出页面的完整性无法确认'
+        self.client.check(warning in differing['warnings'], '差异预览明确提示当前目录范围及未列出页面的完整性未知')
+        selected: dict[str, Any] = self.preview(source, '1030', ['12'])
+        self.client.check(selected['jmcomic']['pageCount'] == 2 and selected['jmcomic']['reportedPageCount'] == 7 and warning in selected['warnings'], '选章页数不误作全本统计，差异提示仍比较全部章节四页')
+        for album_id in ('1032', '1033', '1034'):
+            self.client.check(self.client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'albumId': album_id})[0] == 422, '负数、超过目录预算或冗余相同统计拒绝生成预览')
+        status, _, body = self.client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'albumId': '1035'})
+        self.client.check(status == 422 and json.loads(body)['error'] == '漫画或章节不存在，请核对编号并重新预览', '漫画预览422保留固定安全具体原因，避免被通用文案遮蔽')
+        task, _ = self.create(source, '1030')
+        imported: dict[str, Any] = self.wait_collection(task['id'], lambda item: item['importState'] == 'imported' or item['state'] == 'failed')
+        self.verify_reader(imported, 4)
+        self.client.check(imported['importState'] == 'imported' and self.download_count('1030') == 1, '统计差异不阻断完整当前四页目录的真实获取和独立发布入库')
+        incomplete, _ = self.create(source, '1031')
+        failed: dict[str, Any] = self.wait_collection(incomplete['id'], lambda item: item['state'] == 'failed')
+        self.client.check(not failed['itemIds'] and failed['importState'] != 'imported' and not (self.worker_root / 'complete' / failed['id']).exists(), '来源标注差异不能放行少于冻结四页目录的三页产物')
+        logs: str = '\n'.join(path.read_text(encoding='utf-8', errors='replace') for path in (self.root / 'worker.log', self.root / 'application.log'))
+        self.client.check('漫画来源标注页数与当前章节目录不一致' in logs and '漫画预览保留来源标注与章节目录的页数差异' in logs and '漫画预览被执行端拒绝' in logs, '两端用中文业务日志记录差异及安全预览错误')
 
     def serve_jmcomic(self) -> None:
         """保留隔离服务供浏览器检查；账号存私有文件，不打印凭据。"""
@@ -1049,12 +1080,25 @@ class JMComicAddressSettingsHarness(JMComicHarness):
         print(f'漫画地址设置集成验证通过：{self.client.passed}项；真实应用与worker、固定图片协议样例，未访问真实站点。', flush=True)
 
 
+class JMComicCatalogueCountHarness(JMComicHarness):
+    """独立验证目录统计差异，避免额外入库样例干扰基础场景固定目标编号。"""
+
+    def run_jmcomic(self) -> None:
+        """仅运行本次页数差异专项，复用真实应用、执行端和固定协议样例。"""
+        source: dict[str, Any] = self.initialize()
+        normal: dict[str, Any] = self.preview(source, '1001')
+        self.client.check('reportedPageCount' not in normal['jmcomic'], '相同页数旧响应省略新增可选字段')
+        self.verify_catalogue_count_difference(source)
+        print(f'漫画目录页数差异专项通过：{self.client.passed}项；真实应用与worker，固定上游协议样例。', flush=True)
+
+
 CASES: dict[str, type[JMComicHarness]] = {
     'core': JMComicHarness,  # 基础漫画搜索、任务、发布、阅读与恢复回归。
     'advanced': AdvancedJMComicHarness,  # 高级筛选、选章、进度与冻结身份回归。
     'space': JMComicSpaceHarness,  # 暂存卷实际可用空间、保留余量与原任务重试。
     'page-budget': PageBudgetHarness,  # 来源页数预算及一千五百张实际图片发布回归。
     'address-settings': JMComicAddressSettingsHarness,  # 来源全部地址动态配置、冻结和重启回归。
+    'catalogue-count': JMComicCatalogueCountHarness,  # 来源标注差异、可见警告与当前目录缺页隔离。
 }  # 每次只选择一个独立隔离场景，不隐式连跑基础或其他专项。
 
 

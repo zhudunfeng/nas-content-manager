@@ -3,7 +3,7 @@
   "name": "comic-series-plan",
   "title": "基于下载任务规划漫画多章节自动漫集",
   "description": "规划下载任务驱动的多章节漫画自动漫集，交付源码研究、PRD、技术设计和实施验收计划；尚未实施。",
-  "status": "planning",
+  "status": "in_progress",
   "dev_type": "fullstack",
   "scope": "comic-series",
   "package": null,
@@ -30,6 +30,6 @@
     "web/src/components/CollectionTaskDialog.vue",
     "web/src/types.ts"
   ],
-  "notes": "规划已交付，保持planning；暂按本地至少2个不同可读章节显示漫集。已询问用户阈值偏好，尚无答复。研究和实施验收清单见本任务目录，未实现、未部署、未提交、未归档。",
+  "notes": "用户已要求按计划实现。采用本地至少2个不同已发布入库且可读章节才展示漫集；进入实现、验证与规范更新阶段，未部署、未提交。",
   "meta": {}
 }

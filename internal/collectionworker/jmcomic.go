@@ -90,6 +90,7 @@ type jmcomicAlbum struct {
 	AlbumID              string                         `json:"albumId"`                        // 上游规范漫画编号。
 	Title                string                         `json:"title"`                          // 非活动纯文本标题。
 	PageCount            int                            `json:"pageCount"`                      // 全部章节声明的图片数。
+	ReportedPageCount    int                            `json:"reportedPageCount,omitempty"`    // 与实际目录不同时保留的来源全本页数标注。
 	Chapters             []string                       `json:"chapters"`                       // 固定顺序章节编号，用于预览版本绑定。
 	Files                int                            `json:"files"`                          // 下载完成时实际图片数量。
 	ChapterDetails       []contract.JMComicChapter      `json:"chapterDetails"`                 // 全本有序章节与页数。
@@ -344,6 +345,9 @@ func (s *Service) previewJMComic(ctx context.Context, input contract.PreviewRequ
 	}
 	result.JMComicAddressStatus = album.JMComicAddressStatus
 	result.JMComic = metadata
+	if metadata.ReportedPageCount != 0 {
+		s.logger.Warn("漫画来源标注页数与当前章节目录不一致，预览仅绑定目录内页面", "albumId", album.AlbumID, "reportedPages", album.ReportedPageCount, "cataloguePages", album.PageCount)
+	}
 	result.Identity = jmcomicIdentity(album, input.ChapterIDs)
 	return result, nil
 }
@@ -385,11 +389,14 @@ func jmcomicMetadataWithLimits(album jmcomicAlbum, selection []string, maxFiles 
 	if err := contract.ValidateJMComicChapters(selection); err != nil {
 		return nil, err
 	}
+	if album.ReportedPageCount < 0 || int64(album.ReportedPageCount) > limits.Value("jmCataloguePages") || album.ReportedPageCount != 0 && album.ReportedPageCount == album.PageCount {
+		return nil, errors.New("漫画来源标注页数无效")
+	}
 	wanted := make(map[string]bool, len(selection))
 	for _, id := range selection {
 		wanted[id] = true
 	}
-	metadata := &contract.JMComicMetadata{AlbumID: album.AlbumID, Chapters: append([]contract.JMComicChapter{}, album.ChapterDetails...), SelectedChapterIDs: []string{}, MaxPages: maxFiles}
+	metadata := &contract.JMComicMetadata{AlbumID: album.AlbumID, ReportedPageCount: album.ReportedPageCount, Chapters: append([]contract.JMComicChapter{}, album.ChapterDetails...), SelectedChapterIDs: []string{}, MaxPages: maxFiles}
 	seen := map[string]bool{}
 	total := 0
 	for i, id := range album.Chapters {

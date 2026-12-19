@@ -339,6 +339,10 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		if err = a.syncCollectionTitles(ctx, t); err != nil {
 			return
 		}
+		if err = a.syncCollectionComicChapters(ctx, t); err != nil {
+			a.logger.Warn("漫画章节关联暂未完成", "taskId", t.ID)
+			return
+		}
 		t.ItemIDs = ids
 		_ = a.collectionSetState(ctx, &t, "completed", "imported", "获取与媒体入库均已确认完成")
 		return

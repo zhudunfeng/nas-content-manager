@@ -103,7 +103,7 @@ the empty value must not change hashes for historical operations.
   per-chapter counts and selection before/after download, ignoring display titles.
   This rejects changed chapter distribution even when legacy total/identity remain
   unchanged. Old records without expanded metadata keep the legacy comparison.
-- Preview metadata is `jmcomic:{albumId,pageCount,maxPages?:number,chapters:[{id,title,pageCount}],
+- Preview metadata is `jmcomic:{albumId,pageCount,reportedPageCount?:number,maxPages?:number,chapters:[{id,title,pageCount}],
   selectedChapterIds,overBudget?:boolean}`. `pageCount` is selected total.
   An oversized full-album catalogue can return `overBudget:true`; creation and
   acquisition must reject that selection. A bounded smaller selection needs
@@ -203,12 +203,16 @@ an empty `images` array as a transient node failure. It may call the original
 client up to four times for that chapter and records a failed response node only
 if it belongs to the original client's candidates. The same authenticated proxy,
 upstream transport and caller timeout apply. Persistent empty lists report the
-fixed source-response error. A nonempty directory still has to match all chapter
-and album counts; do not invent pages from the album total or retry a count mismatch.
+fixed source-response error. A nonempty directory must retain the complete frozen
+chapter manifest. An album's source-reported aggregate can disagree with that
+manifest: use the complete current chapter catalogue for execution counts and
+expose the differing aggregate as described below; never invent missing pages
+or describe unlisted pages as downloaded.
 
 Album output retains `{albumId,title,pageCount,chapters:string[],files:int}` and
-adds `chapterDetails:[{id,title,pageCount}],selectedChapterIds`. Bridge `pageCount`
-remains the full-album total for legacy identity; public metadata uses the selected
+adds `chapterDetails:[{id,title,pageCount}],selectedChapterIds` and optional
+`reportedPageCount` only when the source aggregate differs. Bridge `pageCount`
+is the sum of the full current chapter catalogue for identity; public metadata uses the selected
 total. Metadata uses `files=0`. Download gets an operation-owned absolute staging directory,
 `maxBytes` and `maxFiles`; fixed numeric chapter/page names avoid title traversal.
 Use real upstream downloader hooks, finite concurrency, decoded JPEG/GIF pages,
@@ -346,7 +350,8 @@ renders the durable message and requires no JMComic-specific error surface.
   controlled offline transport: real search entities, downloader hooks, image
   conversion, partial failure, budgets and fixed path ordering. Assert fixed
   chapter-node failover for transient empty arrays, bounded exhaustion and
-  rejection of a nonempty count mismatch without further node retries. Assert fixed
+  explicit aggregate/catalogue mismatch reporting without extra node retries,
+  while missing frozen pages and catalogue drift still fail. Assert fixed
   exception categories using actual dependency exception types, a single safe
   error JSON response, and no raw exception content on stdout/stderr. Record precisely
   where transport is substituted. Probe/import alone is insufficient.
@@ -408,3 +413,82 @@ still uses the generic1000-file cap; read the current source budget on retry.
 
 Correct: display the effective preview limit, carry it in immutable `MaxFiles`
 through legacy gates; new runtime updates retain the original Request/hash while using a separately persisted actual ExecutionBudget for all execution/publication gates.
+
+## Scenario: Source aggregate differs from the current chapter catalogue
+
+### 1. Scope / Trigger
+
+JMComic's album `total_photos` and the complete chapter `images` catalogue can
+disagree. Live metadata for1498282 reported185 while its one current chapter
+listed182. This proves an inconsistency; it does not establish why three pages
+are absent or that the original work contains only182 pages.
+
+### 2. Signatures
+
+The bridge album response and shared `JMComicMetadata` may include
+`reportedPageCount?:number`. It describes the full album's source aggregate,
+not the selected chapter count. The application creates fixed Chinese notices
+in the existing public `CollectionPreview.warnings` array.
+
+### 3. Contracts
+
+- Fetch and validate every chapter before computing the full current catalogue
+  sum. Each chapter is nonempty, has the expected identity and remains bounded;
+  validate both the source aggregate and catalogue against the full budgets.
+- Use the current catalogue sum for bridge `pageCount`, frozen identity and all
+  execution/publication checks. The public `pageCount` remains the selected sum.
+  Emit `reportedPageCount` only on an actual aggregate/catalogue discrepancy;
+  omit it for matching/legacy data so ordinary historical identity bytes remain
+  compatible. Compare the source aggregate to the full chapter sum even when
+  the user selects a subset.
+- Show both numbers and explain that this acquisition includes only the current
+  frozen catalogue and cannot confirm unlisted pages. Generate that notice from
+  validated numbers, not arbitrary upstream warning text. Display it in single
+  and batch previews and log only fixed reasons, IDs and counts.
+- Execution must refetch and match the frozen complete chapter distribution and
+  selection. Every expected selected page must pass existing raster, byte,
+  checkpoint, manifest and publication checks. A successful result proves full
+  acquisition of that frozen catalogue, never acquisition of unlisted pages.
+- Do not silently turn an already accepted task into a different catalogue or
+  rewrite its immutable request. Existing mismatch failures require a new user
+  preview and submission; ordinary explicit retry rules still apply.
+- For JMComic preview422, preserve the existing bounded safe Chinese diagnostic
+  at the app boundary and log it. Unsafe messages and unrelated source types
+  retain their fallback behavior.
+
+### 4. Validation & Error Matrix
+
+| Condition | Result |
+| --- | --- |
+| Aggregate and full catalogue match | Existing metadata shape and identity; no mismatch notice |
+| Valid185 aggregate and182 current catalogue | Preview182, source aggregate185 and visible uncertainty notice |
+| Subset selected from a matching full catalogue | Selected count without a false aggregate discrepancy |
+| Empty chapter, invalid/duplicate/aliased ID or either full budget exceeded | Reject without a usable preview |
+| Changed frozen chapter distribution, incomplete or corrupted output | Fail without publication |
+| Safe/unsafe JMComic preview error | Preserve safe Chinese category / fixed fallback |
+
+### 5. Good / Base / Bad Cases
+
+Good: inspect the185/182 notice, explicitly submit the182-page current catalogue
+and publish only after all182 frozen pages pass. Base: matching counts preserve
+old behavior. Bad: label182 files as proof of the original185 pages, infer ads or
+deleted pages without evidence, fabricate three pages or drop missing frozen
+pages from the manifest.
+
+### 6. Tests Required
+
+Cover aggregate differences in both directions, selected/full catalogue counts,
+optional-field compatibility, invalid reported counts, full-budget admission,
+visible single/batch notices, safe422 propagation and actual missing frozen-page
+failure. Retain partial/corrupt/checkpoint/metadata-drift coverage. Separate
+offline fixture image acquisition from live metadata-only preview evidence;
+no real user media download is implied by a successful1498282 preview.
+
+### 7. Wrong vs Correct
+
+Wrong: equate an inconsistent album summary with proven truncation, then replace
+the cause with a generic unsupported-resource error; or silently accept a lower
+count as proof that the original work is complete. Correct: expose the difference
+and bind explicit acquisition to every page of the complete current catalogue.
+Evidence and the consciously revised completeness meaning are recorded in
+`.trellis/tasks/12-19-comic-preview-1498282/{prd.md,reproduction.json,research/page-count-contract.md}`.

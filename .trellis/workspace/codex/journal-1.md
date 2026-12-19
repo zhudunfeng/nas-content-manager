@@ -553,3 +553,22 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Status and Next Steps
 
 线上修复与目标验收已完成；没有调用真实媒体回收API或移动用户媒体，用户可刷新重试。未提交Git或归档；当前任务指针保留给并行漫画分集规划。用户可在审阅这些运维记录与规范后自行提交。
+
+
+## Session 19: 修复漫画1498282预览并在OCI上线
+
+**Date**: 2026-12-14（客户端日期；目标机UTC时间见JSON）
+**Task**: `.trellis/tasks/12-19-comic-preview-1498282/`
+**Branch**: `auto`
+
+### Delivery and Decisions
+
+漫画1498282专辑标注185与当前目录182不一致，旧等式拒绝预览，应用又隐藏具体422原因。已改为当前完整冻结目录计数，显示来源统计差异及未列出页面无法确认，保留逐页清单/损坏/缺页/漂移/预算发布门禁；安全422原因可见。详细实际交付、边界及来源见 [任务总结](../../tasks/12-19-comic-preview-1498282/summary.md)，维护/回退见 [runbook](../../tasks/12-19-comic-preview-1498282/deploy/runbook.md)。
+
+### Verification
+
+本地core107、专项27、真实依赖离线bridge、browser25与16截图通过；OCI原机构建与实际新镜像隔离回归通过，1498282元数据预览200/182+185。仅NAS和worker更新，其他12容器、回收RW/状态RO、数据库/来源配置/设置保持；3域名和142项Origin检查通过。142条worker文件字节差异只读确认均为既有启动operation.updatedAt刷新，其他字段与终态保持，0新增。原始false证据保留，复核无未决问题。来源：[completion-check](../../tasks/12-19-comic-preview-1498282/completion-check.json)、[独立检查](../../tasks/12-19-comic-preview-1498282/review.md)。
+
+### Status and Next Steps
+
+修复与上线完成，用户可刷新重试预览并依据差异提示决定是否采集当前目录。没有真实下载该作品或创建生产会话，不证明来源未列出的页面。未提交或归档，当前任务指针仍归并行漫画分集规划；用户可审阅后自行提交代码和记录。

@@ -1,0 +1,74 @@
+{
+  "production": {
+    "timeUTC": "2026-12-18T23:08:42.776879+00:00",
+    "albumId": "1498282",
+    "capabilityStatus": 200,
+    "jmcomicCapability": {
+      "kind": "jmcomic",
+      "available": true,
+      "reason": "",
+      "version": "2.7.12"
+    },
+    "workerImageId": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+    "workerImage": "nas-collection-worker:oracle-20261213-hg-d62cac3057",
+    "containerCount": 14,
+    "taskCountBefore": 142,
+    "previews": [
+      {
+        "sourceId": "1eff8e3e-fc82-4b6d-9308-e26b9a617104",
+        "status": 422,
+        "seconds": 1.403,
+        "safeError": "漫画目录信息无效，请重新预览后重试",
+        "pageCount": null,
+        "chapterCount": 0,
+        "addressesConfigured": true
+      }
+    ],
+    "downloadTaskCreated": false,
+    "productionSessionCreated": false
+  },
+  "isolated": {
+    "albumId": "1498282",
+    "sameProductionImage": true,
+    "productionVolumesMounted": false,
+    "originalControlledProxyUsed": true,
+    "status": 422,
+    "error": "漫画目录信息无效，请重新预览后重试",
+    "pageCount": null,
+    "events": [
+      {
+        "function": "album_data",
+        "reason": "inconsistent chapter pages",
+        "pages": 185,
+        "chapters": [
+          "1498282"
+        ],
+        "details": [
+          {
+            "id": "1498282",
+            "pageCount": 182
+          }
+        ],
+        "albumId": "1498282",
+        "declaredPages": 185
+      }
+    ],
+    "logsRetainedPrivately": true,
+    "isolatedContainerRemoved": true
+  },
+  "dependencyMetadataSource": {
+    "album": {
+      "__len__": "    def __len__(self):\n        return len(self.episode_list)\n",
+      "__init__": "    def __init__(self,\n                 album_id,\n                 scramble_id,\n                 name,\n                 episode_list,\n                 page_count,\n                 pub_date,\n                 update_date,\n                 likes,\n                 views,\n                 comment_count,\n                 works,\n                 actors,\n                 authors,\n                 tags,\n                 related_list=None,\n                 description='',\n                 is_favorite=False,\n                 liked=False,\n                 series_id='0',\n                 ):\n        super().__init__()\n        self.album_id: str = str(album_id)\n        self.series_id: str = str(series_id)\n        self.scramble_id: str = str(scramble_id)\n        self.name: str = str(name).strip()\n        self.description = str(description).strip()\n        self.page_count: int = int(page_count)  # 总页数\n        self.pub_date: str = pub_date  # 发布日期\n        self.update_date: str = update_date  # 更新日期\n\n        self.likes: str = likes  # [1K] 點擊喜歡\n        self.views: str = views  # [40K] 次觀看\n        self.comment_count: int = int(comment_count)  # 评论数\n        self.works: List[str] = works  # 作品\n        self.actors: List[str] = actors  # 登場人物\n        self.tags: List[str] = tags  # 標籤\n        self.authors: List[str] = authors  # 作者\n        self.is_favorite: bool = bool(is_favorite)  # 是否已收藏\n        self.liked: bool = bool(liked)  # 是否已点赞/喜欢\n\n        # 有的 album 没有章节，则自成一章。\n        episode_list: List[Tuple[str, str, str]]\n        if len(episode_list) == 0:\n            # photo_id, photo_index, photo_title, photo_pub_date\n            episode_list = [(album_id, \"1\", name)]\n        else:\n            episode_list = self.distinct_episode(episode_list)\n\n        self.episode_list = episode_list\n        self.related_list = related_list\n"
+    },
+    "photo": {
+      "__len__": "    def __len__(self):\n        return len(self.page_arr)\n",
+      "__init__": "    def __init__(self,\n                 photo_id,\n                 name,\n                 series_id,\n                 sort,\n                 tags='',\n                 scramble_id='',\n                 page_arr=None,\n                 data_original_domain=None,\n                 data_original_0=None,\n                 author=None,\n                 from_album=None,\n                 ):\n        super().__init__()\n        self.photo_id: str = str(photo_id)\n        self.scramble_id: str = str(scramble_id)\n        self.name: str = str(name).strip()\n        self.sort: int = int(sort)\n        self._tags: str = tags\n        self._series_id: int = int(series_id)\n\n        self._author: Optional[str] = author\n        self.from_album: JmAlbumDetail = from_album  # type: ignore\n        self.index = self.album_index\n\n        # 下面的属性和图片url有关\n        if isinstance(page_arr, str):\n            import json\n            page_arr = json.loads(page_arr)\n\n        # page_arr存放了该photo的所有图片文件名 img_name\n        self.page_arr: List[str] = page_arr\n        # 图片的cdn域名\n        self.data_original_domain: Optional[str] = data_original_domain\n        # 第一张图的URL\n        self.data_original_0 = data_original_0\n\n        # 2023-07-14\n        # 禁漫的图片url加上了一个参数v，如果没有带上这个参数v，图片会返回空数据\n        # 参数v的特点：\n        # 1. 值似乎是该photo的更新时间的时间戳，因此所有图片都使用同一个值\n        # 2. 值目前在网页端只在photo页面的图片标签的data-original属性出现\n        # 这里的模拟思路是，获取到第一个图片标签的data-original，\n        # 取出其query参数 → self.data_original_query_params, 该值未来会传递给 JmImageDetail\n        # self.data_original_query_params = self.get_data_original_query_params(data_original_0)\n        self.data_original_query_params = None\n"
+    },
+    "check_photo": "    def check_photo(self, photo: JmPhotoDetail):\n        \"\"\"\n        photo来源有两种:\n        1. album[?]\n        2. client.get_photo_detail(?)\n\n        其中，只有[2]是可以包含下载图片的url信息的。\n        本方法会检查photo是不是[1]，\n        如果是[1]，通过请求获取[2]，然后把2中的一些重要字段更新到1中\n\n        :param photo: 被检查的JmPhotoDetail对象\n        \"\"\"\n        # 检查 from_album\n        if photo.from_album is None:\n            photo.from_album = self.get_album_detail(photo.album_id)\n\n        # 检查 page_arr 和 data_original_domain\n        if photo.page_arr is None or photo.data_original_domain is None:\n            new = self.get_photo_detail(photo.photo_id, False)\n            new.from_album = photo.from_album\n            photo.__dict__.update(new.__dict__)\n",
+    "new_client": "    def new_jm_client(self,\n                      domain_list=None,\n                      impl=None,\n                      cache=None,\n                      domain_retry_strategy=None,\n                      **kwargs\n                      ) -> Union[JmHtmlClient, JmApiClient]:\n        \"\"\"\n        创建新的Client（客户端），不同Client之间的元数据不共享\n        \"\"\"\n        from copy import deepcopy\n\n        # 所有需要用到的 self.client 配置项如下\n        postman_conf: dict = deepcopy(self.client.postman.src_dict)  # postman dsl 配置\n\n        meta_data: dict = postman_conf['meta_data']  # 元数据\n\n        retry_times: int = self.client.retry_times  # 重试次数\n\n        cache: str = cache if cache is not None else self.client.cache  # 启用缓存\n\n        impl = impl or self.client.impl  # client_key\n\n        if isinstance(impl, type):\n            # eg: impl = JmHtmlClient\n            # noinspection PyUnresolvedReferences\n            impl = impl.client_key\n\n        # start construct client\n\n        # domain\n        def decide_domain_list():\n            nonlocal domain_list\n\n            if domain_list is None:\n                domain_list = self.client.domain\n\n            if not isinstance(domain_list, (list, str)):\n                # dict\n                domain_list = domain_list.get(impl, [])\n\n            if isinstance(domain_list, str):\n                # multi-lines text\n                domain_list = str_to_list(domain_list)\n\n            # list or str\n            if len(domain_list) == 0:\n                domain_list = self.decide_client_domain(impl)\n\n            return domain_list\n\n        explicit_cookies = kwargs.get('cookies')\n        # support kwargs overwrite meta_data\n        if len(kwargs) != 0:\n            meta_data.update(kwargs)\n\n        merged_cookies = self.resolve_auth_cookies(explicit_cookies)\n        if merged_cookies is not None:\n            meta_data['cookies'] = merged_cookies\n\n        # postman\n        postman = Postmans.create(data=postman_conf)\n\n        # client\n        clazz = JmModuleConfig.client_impl_class(impl)\n        if clazz == AbstractJmClient or not issubclass(clazz, AbstractJmClient):\n            raise NotImplementedError(clazz)\n\n        client: JmcomicClient = clazz(\n            postman=postman,\n            domain_list=decide_domain_list(),\n            retry_times=retry_times,\n            domain_retry_strategy=domain_retry_strategy,\n        )\n        client._username = self.auth.get('username')\n        client._user_id = self.auth.get('user_id')\n\n        # enable cache\n        CacheRegistry.enable_client_cache_on_condition(self, client, cache)\n\n        # noinspection PyTypeChecker\n        return client\n",
+    "build_client": "        def func_exec(*args, **kwargs):\n            target = args[0] if obj is None else obj\n            attr = getattr(target, field_name, sentinel)\n            if attr is not sentinel:\n                return attr\n\n            attr = func(*args, **kwargs)\n            setattr(target, field_name, attr)\n            return attr\n",
+    "html_constructor": "(postman: jmcomic.common.Postman, domain_list: List[str], retry_times=0, domain_retry_strategy=None)",
+    "html_photo": "    def get_photo_detail(self,\n                         photo_id,\n                         fetch_album=True,\n                         fetch_scramble_id=True,\n                         ) -> JmPhotoDetail:\n        photo: JmPhotoDetail = self.fetch_detail_entity(photo_id, 'photo')\n\n        # 一并获取该章节的所处本子\n        if fetch_album:\n            photo.from_album = self.get_album_detail(photo.album_id)\n\n        return photo\n"
+  }
+}

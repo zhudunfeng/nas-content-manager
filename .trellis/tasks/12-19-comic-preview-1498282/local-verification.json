@@ -1,0 +1,171 @@
+{
+  "passed": true,
+  "scope": "local-only",
+  "productFilesStable": true,
+  "commands": [
+    {
+      "command": "go test ./internal/collectioncontract ./internal/collectionworker ./internal/app",
+      "exitCode": 0,
+      "meaning": "包编译通过，无持久单元测试文件"
+    },
+    {
+      "command": "go vet ./internal/collectioncontract ./internal/collectionworker ./internal/app",
+      "exitCode": 0
+    },
+    {
+      "command": "go build -o .runtime/comic-preview-build/nas.exe ./cmd/nas",
+      "exitCode": 0
+    },
+    {
+      "command": "go build -o .runtime/comic-preview-build/nas-collection-worker.exe ./cmd/nas-collection-worker",
+      "exitCode": 0
+    },
+    {
+      "command": "npm --prefix web run typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": ".runtime/jmcomic-address-venv/Scripts/python.exe -B scripts/verify_jmcomic_bridge.py",
+      "exitCode": 0
+    },
+    {
+      "command": "python -B scripts/verify_jmcomic.py --binary .runtime/comic-preview-build/nas.exe --worker-binary .runtime/comic-preview-build/nas-collection-worker.exe --case catalogue-count",
+      "exitCode": 0
+    },
+    {
+      "command": "python -B scripts/verify_jmcomic.py --binary .runtime/comic-preview-build/nas.exe --worker-binary .runtime/comic-preview-build/nas-collection-worker.exe --case core",
+      "exitCode": 0
+    },
+    {
+      "command": "python -B scripts/verify_jmcomic_browser.py --case catalogue-count --info .runtime/verify/jmcomic-20261218T232339489497Z-e7bd48/browser.json",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "allCommandsPrefixedWith": "python -B scripts/project_env.py --",
+  "core": {
+    "path": ".runtime/verify/jmcomic-20261218T232229545567Z-f938b8/result.json",
+    "result": {
+      "passed": true,
+      "case": "core",
+      "assertions": 107,
+      "realApplication": true,
+      "realWorker": true,
+      "pythonBridgeExecuted": false,
+      "upstreamProtocolFixture": true,
+      "realSiteSearch": false,
+      "realSiteDownload": false,
+      "dockerExecuted": false
+    }
+  },
+  "catalogueCount": {
+    "path": ".runtime/verify/jmcomic-catalogue-count-20261218T232219662431Z-7b56bb/result.json",
+    "result": {
+      "passed": true,
+      "case": "catalogue-count",
+      "assertions": 27,
+      "realApplication": true,
+      "realWorker": true,
+      "pythonBridgeExecuted": false,
+      "upstreamProtocolFixture": true,
+      "realSiteSearch": false,
+      "realSiteDownload": false,
+      "dockerExecuted": false
+    }
+  },
+  "bridge": {
+    "path": ".runtime/verify/jmcomic-real-bridge-642249b9207a441abf1356677b3c4430/report.json",
+    "result": {
+      "dependency": "jmcomic==2.7.12",
+      "realDownloader": true,
+      "isolatedSubprocessProbe": true,
+      "realClientConstruction": true,
+      "bootstrapCharacters": 11662,
+      "addressConfiguration": "all four API/image update combinations, real option domain resolution, discovery flow and frontend status envelope",
+      "networkOverridden": [
+        "domain-list transport response",
+        "album/photo metadata",
+        "search response",
+        "image response"
+      ],
+      "realNetworkCalls": 0,
+      "passed": [
+        "probe",
+        "search pagination and actual order/time query",
+        "numeric redirect",
+        "empty search",
+        "album chapter page counts",
+        "bounded current directory and reported total difference",
+        "empty chapter failover and exhausted retry",
+        "duplicate source pages and chapter alias rejection",
+        "canonical selected chapters and selected completeness",
+        "invalid/duplicate selection rejection",
+        "4-page 2-chapter real decode",
+        "gif preservation",
+        "partial rejection with both matching and differing reported totals",
+        "private page progress",
+        "3-page verified resume with only 1 actual image fetch",
+        "corrupt/unreceipted page refetch",
+        "checkpoint metadata digest rejection",
+        "real source semantics and request binding drift rejection",
+        "tampered content digest refetch",
+        "hardlink/sidecar rejection",
+        "retained staging page/byte budget rejection",
+        "file/byte budget rejection",
+        "safe partial-failure protocol error",
+        "explicit proxy binding",
+        "bounded atomic replacement contention retry"
+      ]
+    },
+    "transportSubstituted": true,
+    "realSiteAccess": false
+  },
+  "browser": {
+    "path": ".runtime/verify/jmcomic-20261218T232339489497Z-e7bd48/browser-catalogue-count-072421/result.json",
+    "passed": true,
+    "assertions": 25,
+    "widths": [
+      375,
+      768,
+      1024,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "singleAndBatchWarningVisible": true,
+    "interceptedResponses": false,
+    "screenshots": 16,
+    "pageErrors": [],
+    "reportingNote": "原报告复用模板误标controlledUIResponses=true；专项没有路由拦截，源码已改为该case输出false，原证据未覆盖。此改动只纠正报告分类。",
+    "isolatedServeProcessStopped": true
+  },
+  "initialFailedExperiment": {
+    "path": ".runtime/verify/jmcomic-20261218T232126825263Z-c0db55/result.json",
+    "reason": "首次将新目录差异任务插入core前段，改变原基础样例目标库编号/异步时机，导致既有冲突意图断言失败。已拆独立catalogue-count场景，原core重跑107项通过，未因此改变产品逻辑。"
+  },
+  "sourceSHA256": {
+    "internal/collectionworker/jmcomic_bridge.py": "7d02361f47539507f4533c4b64a4be4f7803f27cf99a03f6788de71d46a086a0",
+    "internal/collectionworker/jmcomic.go": "62c921ea7f3862b1203bd4247453cbcb8cd08d6df56e5edbc898bf967fb5e715",
+    "internal/collectioncontract/models.go": "159862db1018610cfadaf9c46f4b73a3a1de52506c5f0c9cc6ad8ec41aa21088",
+    "internal/app/collection_jmcomic.go": "b820f8dee2e74e723ab540dcb645d57e8b2b5de144f6bd173a5d0de8e5bf232c",
+    "internal/app/collection_preview.go": "eecf3fc3a6871c0d2d39d2b81e01d7e4f062179f7e2ad8577eacab3357fce1d1",
+    "internal/app/collection_worker.go": "08b941b09991b6242294ed3c4689da19063baf70bd5c196e5fa8ada1a7ba4814",
+    "web/src/types.ts": "9384c1964577d788b2eed7254eb0e127394d0392b1e21c8b099b9a81c9fcb5f5",
+    "scripts/verify_jmcomic.py": "9934515dab74e6b4b6bc2c742b9852af8bf66508d1a5046572cdc335fb0b9a50",
+    "scripts/verify_jmcomic_bridge.py": "246373d4ea3d0f0ebcd248b5a8236534cb515212bd11258a45ada534b3f69d8d",
+    "scripts/verify_jmcomic_browser.py": "e24271daf25cf23979058408ce3e6c60c2f3d6038d84b22deb3de671d42acd4e"
+  },
+  "generatedUnitTestSources": [],
+  "productionTouchedByImplementer": false,
+  "real1498282RetestedByImplementer": false,
+  "remaining": [
+    "父代理以OCI隔离/线上证据确认真实1498282预览及提示",
+    "当前目录完整不代表来源未列出的页面已获取",
+    "未由本代理执行Git提交、任务归档或生产账户/真实媒体操作"
+  ]
+}

@@ -48,7 +48,7 @@ func offlineDatabaseURI(path string) (string, error) {
 
 // supportsOfflineAccountSchema 显式限定已核对账号写入前提的迁移版本，不随最新头自动扩大。
 func supportsOfflineAccountSchema(version int64) bool {
-	return version == 5 || version == 6 || version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12)
+	return version == 5 || version == 6 || version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12 || version == 13)
 }
 
 // openOfflineAccountDatabase 只打开已核验的现有schema5至12，不执行迁移、任务恢复或缓存处理。
@@ -137,7 +137,7 @@ func validateOfflineAccountStructure(ctx context.Context, tx *sql.Tx) error {
 		"users":    {"id:INTEGER:0:1", "username:TEXT:1:0", "password_hash:TEXT:1:0", "auth_revision:INTEGER:1:0"},
 		"sessions": {"token_hash:TEXT:0:1", "user_id:INTEGER:1:0", "expires_at:TEXT:1:0", "session_id:TEXT:1:0", "created_at:TEXT:0:0", "client_browser:TEXT:1:0", "client_os:TEXT:1:0", "auth_revision:INTEGER:1:0"},
 	}
-	if version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12) {
+	if version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12 || version == 13) {
 		columns["users"] = append(columns["users"], "role:TEXT:1:0", "disabled:INTEGER:1:0")
 	}
 	for table, expected := range columns {
@@ -207,29 +207,33 @@ func validateOfflineAccountStructure(ctx context.Context, tx *sql.Tx) error {
 	if err != nil || references != 0 {
 		return errors.New("存在未知账号引用")
 	}
-	if version == 9 || version == 10 || (version == 11 || version == 12) {
+	if version == 9 || version == 10 || (version == 11 || version == 12 || version == 13) {
 		// 扩大离线版本支持前核对新增回收表，避免只修改user_version绕过当前头结构校验。
 		if err = checkRecycleSchemaStructure(ctx, tx); err != nil {
 			return err
 		}
 	}
-	if version == 10 || (version == 11 || version == 12) {
+	if version == 10 || (version == 11 || version == 12 || version == 13) {
 		// 合集仅引用用户编号，凭据更新不得改动成员关系；先核验新增表的实际结构。
 		if err = checkMediaAlbumSchemaStructure(ctx, tx); err != nil {
 			return err
 		}
 	}
-	if version == 11 || version == 12 {
+	if version == 11 || version == 12 || version == 13 {
 		// 上传表只记录正文归属和发布事实；维护仅核验结构，不恢复上传或删除临时片。
 		if err = checkUploadSchemaStructure(ctx, tx); err != nil {
 			return err
 		}
 	}
-	if version == 12 {
+	if version == 12 || version == 13 {
 		// 剧集元数据仅核验结构并原样保留，离线改密不得启动历史分集回填。
 		if err = checkVideoSeriesSchemaStructure(ctx, tx); err != nil {
 			return err
 		}
+	}
+	if version == 13 {
+		// 漫集仅做结构核验，离线维护不得触发章节回填。
+		if err = checkComicSeriesSchemaStructure(ctx, tx); err != nil { return err }
 	}
 	return nil
 }
@@ -242,7 +246,7 @@ func readOfflineAccount(ctx context.Context, tx *sql.Tx) (accountSnapshot, error
 		return account, err
 	}
 	query := "SELECT id,username,password_hash,auth_revision,typeof(id),typeof(username),typeof(password_hash),typeof(auth_revision) FROM users"
-	if version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12) {
+	if version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12 || version == 13) {
 		// 离线命令的既有目标固定为 ID1，新增成员不应改变重置对象或导致误删其他会话。
 		query += " WHERE id=1"
 	}
@@ -272,7 +276,7 @@ func readOfflineAccount(ctx context.Context, tx *sql.Tx) (accountSnapshot, error
 		return account, err
 	}
 	account.user.Role = "admin"
-	if version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12) {
+	if version == 7 || version == 8 || version == 9 || version == 10 || (version == 11 || version == 12 || version == 13) {
 		var disabled int
 		var roleType, disabledType string
 		if err = tx.QueryRowContext(ctx, "SELECT role,disabled,typeof(role),typeof(disabled) FROM users WHERE id=1").Scan(&account.user.Role, &disabled, &roleType, &disabledType); err != nil {

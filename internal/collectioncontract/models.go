@@ -119,12 +119,13 @@ type JMComicChapter struct {
 
 // JMComicMetadata 绑定可展示目录、实际选择和当前预算状态。
 type JMComicMetadata struct {
-	AlbumID            string           `json:"albumId"`              // 漫画编号。
-	PageCount          int              `json:"pageCount"`            // 本次选择的总页数，全本时为全本页数。
-	Chapters           []JMComicChapter `json:"chapters"`             // 全部章节目录，保留上游顺序。
-	SelectedChapterIDs []string         `json:"selectedChapterIds"`   // 本次实际章节，按上游顺序规范化。
-	OverBudget         bool             `json:"overBudget,omitempty"` // 超过本次页数预算，只能展示目录，不能创建获取操作。
-	MaxPages           int              `json:"maxPages,omitempty"`   // 预览与任务实际冻结的最大页数，旧执行端可能省略。
+	AlbumID            string           `json:"albumId"`                     // 漫画编号。
+	PageCount          int              `json:"pageCount"`                   // 本次选择的总页数，全本时为全本页数。
+	ReportedPageCount  int              `json:"reportedPageCount,omitempty"` // 来源标注的全本页数，仅与完整章节目录不同时展示，不替代冻结目录。
+	Chapters           []JMComicChapter `json:"chapters"`                    // 全部章节目录，保留上游顺序。
+	SelectedChapterIDs []string         `json:"selectedChapterIds"`          // 本次实际章节，按上游顺序规范化。
+	OverBudget         bool             `json:"overBudget,omitempty"`        // 超过本次页数预算，只能展示目录，不能创建获取操作。
+	MaxPages           int              `json:"maxPages,omitempty"`          // 预览与任务实际冻结的最大页数，旧执行端可能省略。
 }
 
 // JMComicProgress 是独立于最终产物字节数的已核验页面进度。

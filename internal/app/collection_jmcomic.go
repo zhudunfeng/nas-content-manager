@@ -246,6 +246,9 @@ func collectionValidJMComicMetadataWithLimits(metadata *collectioncontract.JMCom
 	if pages != metadata.PageCount || len(selected) != len(metadata.SelectedChapterIDs) || len(wanted) > 0 && len(selected) != len(wanted) {
 		return false
 	}
+	if metadata.ReportedPageCount < 0 || int64(metadata.ReportedPageCount) > limits.Value("jmCataloguePages") || metadata.ReportedPageCount != 0 && metadata.ReportedPageCount == total {
+		return false
+	}
 	for i := range selected {
 		if selected[i] != metadata.SelectedChapterIDs[i] {
 			return false

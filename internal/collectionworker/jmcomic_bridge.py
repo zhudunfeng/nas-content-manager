@@ -92,14 +92,19 @@ def album_data(album: Any, client: Any, selection: list[str]) -> dict[str, Any]:
     if len(set(selection)) != len(selection) or any(aid not in chapters for aid in selection):
         raise ValueError("invalid selection")
     details: list[dict[str, Any]] = []
-    for photo in album:
+    pages: int = 0
+    for expected_id, photo in zip(chapters, album):
         client.check_photo(photo)
-        details.append({"id": album_id(str(photo.photo_id)), "title": text(photo.name, 160),
-                        "pageCount": integer(len(photo), 1, MAX_FILES)})
-    pages: int = integer(album.page_count, 1, MAX_FILES)
-    if sum(chapter["pageCount"] for chapter in details) != pages:
-        raise ValueError("inconsistent chapter pages")
-    return {
+        if (album_id(str(photo.photo_id)) != expected_id or not isinstance(photo.page_arr, list)
+                or any(not isinstance(name, str) or not name for name in photo.page_arr)
+                or len(set(photo.page_arr)) != len(photo.page_arr)):
+            raise ValueError("invalid chapter pages")
+        count: int = integer(len(photo), 1, MAX_FILES - pages)
+        pages += count
+        details.append({"id": expected_id, "title": text(photo.name, 160), "pageCount": count})
+    reported_pages: int = integer(album.page_count, 1, MAX_FILES)
+    # 来源总统计和当前逐章目录可能不一致；冻结全部实际目录，另行展示差异而非补造页面。
+    result: dict[str, Any] = {
         "albumId": album_id(str(album.album_id)),
         "title": text(album.name, 160),
         "pageCount": pages,
@@ -108,6 +113,9 @@ def album_data(album: Any, client: Any, selection: list[str]) -> dict[str, Any]:
         "chapterDetails": details,
         "selectedChapterIds": [aid for aid in chapters if not selection or aid in selection],
     }
+    if reported_pages != pages:
+        result["reportedPageCount"] = reported_pages
+    return result
 
 
 def digest(value: Any) -> str:
@@ -618,7 +626,7 @@ def safe_error(error: BaseException) -> str:
         return "漫画下载未完整，请检查来源或重新选择章节后重试"
     if reason == "empty chapter pages":
         return "漫画来源响应无法解析，请稍后重试"
-    if reason in {"invalid album", "invalid number", "invalid chapters", "invalid selection", "inconsistent chapter pages", "invalid expected pages", "album alias forbidden", "checkpoint identity drift", "unexpected checkpoint page", "unselected image", "duplicate chapter", "duplicate expected page", "duplicate image", "duplicate completion"}:
+    if reason in {"invalid album", "invalid number", "invalid chapters", "invalid chapter pages", "invalid selection", "inconsistent chapter pages", "invalid expected pages", "album alias forbidden", "checkpoint identity drift", "unexpected checkpoint page", "unselected image", "duplicate chapter", "duplicate expected page", "duplicate image", "duplicate completion"}:
         return "漫画目录信息无效，请重新预览后重试"
     if reason == "invalid proxy":
         return "漫画执行端网络代理不可用，请检查运行配置"

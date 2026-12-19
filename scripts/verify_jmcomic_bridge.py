@@ -39,8 +39,9 @@ def deny_network(*args: Any, **kwargs: Any) -> Any:
 
 def make_album() -> jm.JmAlbumDetail:
     """创建真实上游实体，包含两章四页与不参与路径的危险标题。"""
+    reported: int = 7 if MODE in ("summary-overcount", "summary-partial") else 2 if MODE == "summary-undercount" else 0 if MODE == "summary-zero" else 4
     return jm.JmAlbumDetail("100", "0", "../../离线漫画", [("102", "20", "second"), ("101", "10", "first")],
-                            4, "", "", "0", "0", 0, [], [], ["fixture"], ["测试"])
+                            reported, "", "", "0", "0", 0, [], [], ["fixture"], ["测试"])
 
 
 def get_album(self: Any, value: str) -> jm.JmAlbumDetail:
@@ -59,15 +60,15 @@ def get_photo(self: Any, value: str, *args: Any, **kwargs: Any) -> jm.JmPhotoDet
         photo.scramble_id = "0"  # 代替独立的上游解码参数请求。
         photo.data_original_domain = "fixture.invalid"
         return photo
-    return jm.JmPhotoDetail(value, "../unsafe", "100", "10" if value == "101" else "20", scramble_id="1" if MODE == "metadata-drift" else "0",
-                            page_arr=["00001.png", "00002.gif" if value == "101" else "00002.png"],
+    return jm.JmPhotoDetail("103" if MODE == "chapter-alias" and value == "101" else value, "../unsafe", "100", "10" if value == "101" else "20", scramble_id="1" if MODE == "metadata-drift" else "0",
+                            page_arr=["00001.png", "00001.png" if MODE == "duplicate-source-page" else "00002.gif" if value == "101" else "00002.png"],
                             data_original_domain="fixture.invalid")
 
 
 def image_response(self: Any, url: str) -> jm.JmImageResp:
     """只替换图片传输层，真实传输响应仍由上游执行解码和格式转换。"""
     IMAGE_CALLS.append(url)
-    if MODE == "partial" and "/102/00002" in url:
+    if MODE in ("partial", "summary-partial") and "/102/00002" in url:
         raise RuntimeError("fixture raw source error must never escape protocol")
     target: io.BytesIO = io.BytesIO()
     Image.new("RGB", (16, 20), (45, 90, 130)).save(target, "GIF" if ".gif" in url else "PNG")
@@ -305,6 +306,17 @@ def main() -> None:
     preview: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "album")
     assert preview["chapters"] == ["101", "102"] and preview["pageCount"] == 4
     assert [chapter["pageCount"] for chapter in preview["chapterDetails"]] == [2, 2]
+    assert "reportedPageCount" not in preview
+    for mode, reported in (("summary-overcount", 7), ("summary-undercount", 2)):
+        MODE = mode
+        different: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, mode)
+        assert different["pageCount"] == 4 and different["reportedPageCount"] == reported
+        assert sum(chapter["pageCount"] for chapter in different["chapterDetails"]) == 4
+    for mode in ("summary-zero", "duplicate-source-page", "chapter-alias"):
+        MODE = mode
+        expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, mode))
+    MODE = "normal"
+    expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "proxy": proxy, "runtimeLimits": {"jmCataloguePages": 3}}, "catalogue-sum-over-budget"))
     # 空节点不产生错误预览，也不能跳过校验；切换后下载仍须完整通过。
     MODE = "empty-on-first-node"
     CHAPTER_NODES.clear()
@@ -325,7 +337,9 @@ def main() -> None:
     assert CHAPTER_NODES == ["fixture.invalid", "backup.invalid", "fixture.invalid", "backup.invalid"]
     MODE = "wrong-nonempty-count"
     CHAPTER_NODES.clear()
-    expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "wrong-nonempty-pages"))
+    differing: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "nonempty-directory-summary-difference")
+    # 非空目录与来源统计不一致不再等同于下载截断；显式保留统计供应用提示。
+    assert differing["pageCount"] == 3 and differing["reportedPageCount"] == 4
     assert CHAPTER_NODES == ["fixture.invalid"]
     MODE = "normal"
     selected: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "chapterIds": ["102"], "maxBytes": 1048576, "maxFiles": 2, "proxy": proxy}, "selected")
@@ -345,6 +359,11 @@ def main() -> None:
         with Image.open(file) as picture:
             assert picture.size == (16, 20) and picture.format in ("JPEG", "GIF")
             picture.verify()
+    MODE = "summary-overcount"
+    differing_download: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "summary-current-directory-download")
+    assert differing_download["files"] == differing_download["pageCount"] == 4 and differing_download["reportedPageCount"] == 7
+    MODE = "summary-partial"
+    expect_failure(lambda: action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "summary-current-directory-missing-page"))
     MODE = "partial"
     try:
         action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "partial")
@@ -453,7 +472,7 @@ def main() -> None:
     verify_atomic_replacement(namespace)
     report: dict[str, Any] = {"dependency": "jmcomic==2.7.12", "realDownloader": True, "isolatedSubprocessProbe": True,
         "realClientConstruction": True, "bootstrapCharacters": len(program), "addressConfiguration": "all four API/image update combinations, real option domain resolution, discovery flow and frontend status envelope", "networkOverridden": ["domain-list transport response", "album/photo metadata", "search response", "image response"],
-        "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search pagination and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "empty chapter failover, exhausted retry and nonempty mismatch", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
+        "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search pagination and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "bounded current directory and reported total difference", "empty chapter failover and exhausted retry", "duplicate source pages and chapter alias rejection", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection with both matching and differing reported totals", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
     (BASE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     print("真实桥接离线核验通过，证据：" + str(BASE / "report.json"))

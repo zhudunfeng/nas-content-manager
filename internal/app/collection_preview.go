@@ -305,6 +305,15 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				// 老执行端未返回展示预算时，由已冻结请求补足，不改变其请求摘要。
 				preview.JMComic.MaxPages = request.MaxFiles
 				p.JMComic = preview.JMComic
+				if preview.JMComic.ReportedPageCount != 0 {
+					cataloguePages := 0
+					for _, chapter := range preview.JMComic.Chapters {
+						cataloguePages += chapter.PageCount
+					}
+					// 差异提示由已校验数字生成，不能把来源未列出的页面当作已经获取。
+					p.Warnings = append(p.Warnings, fmt.Sprintf("来源标注全本 %d 页，当前章节目录共 %d 页；本次仅采集冻结目录列出的页面，未列出页面的完整性无法确认", preview.JMComic.ReportedPageCount, cataloguePages))
+					a.logger.Warn("漫画预览保留来源标注与章节目录的页数差异", "albumId", request.AlbumID, "reportedPages", preview.JMComic.ReportedPageCount, "cataloguePages", cataloguePages)
+				}
 				if len(request.ChapterIDs) > 0 {
 					request.ChapterIDs = append([]string{}, preview.JMComic.SelectedChapterIDs...)
 				}
