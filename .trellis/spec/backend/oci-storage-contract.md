@@ -49,7 +49,7 @@ Good: exact target, staged inspection, UUID mount, automatic node login and veri
 
 Capture pre-initialization signatures and device ancestry, actual mounted UUID/type/capacity, a uniquely named create/read/remove probe under the operator UID, persisted node startup and enabled services, generated systemd mount dependencies, unchanged root identity and unchanged production container IDs/StartedAt. Use bounded commands and retain failed evidence. Do not claim reboot acceptance from enabled flags or unit syntax checks; a reboot is a separate operational action.
 
-Operation-specific evidence and actual acceptance live in `.trellis/tasks/12-19-adun003-data-volume/`; the temporary operation scripts are ignored under `.runtime/ops/`.
+Operation-specific evidence and actual acceptance live in `.trellis/tasks/archive/2026-12/12-19-adun003-data-volume/`; the temporary operation scripts are ignored under `.runtime/ops/`.
 
 ## 7. Wrong vs Correct
 
@@ -93,4 +93,4 @@ An explicitly authorized later instance reboot is a separate acceptance stage: r
 
 ### 7. Wrong vs Correct
 
-Wrong: depend on links as deployment configuration and assume matching file hashes preserve physical ownership markers. Correct: use the explicit host overlay, retain links only for compatibility, and rebind only the exact identity fields justified by a stopped-copy plan. Source: .trellis/tasks/12-19-adun003-nas-data-migration/.
+Wrong: depend on links as deployment configuration and assume matching file hashes preserve physical ownership markers. Correct: use the explicit host overlay, retain links only for compatibility, and rebind only the exact identity fields justified by a stopped-copy plan. Source: .trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/.

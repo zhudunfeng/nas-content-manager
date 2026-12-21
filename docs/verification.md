@@ -6,7 +6,7 @@
 
 仅将采集执行端更新为 `nas-collection-worker:oracle-20261213-hg-d62cac3057`，主应用与其他13个容器身份保持。445份冻结源码含当前未提交分片修复，ARM64镜像、源码摘要及实际运行二进制独立核验。OCI候选镜像运行时内，冻结源码编译的ARM64测试程序通过四并发十二片末尾断流恢复、596524字节完整摘要、完整解码及18项范围边界；该隔离探针不是实际服务二进制，后者另由镜像与文件摘要确认。
 
-上线后web/JMComic/UAV能力、66项设置、17个原执行操作及约197.6MB失败分片保持；数据库schema12、完整性/外键通过，1用户、4媒体库、18媒体、3来源、17任务保持。NAS源站与公网健康200、匿名设置GET/PUT401、MoviePilot和n8n readiness200。在线SQLite一致性备份和旧镜像保留，仅本轮worker短暂重建；没有修改下载参数或触发真实站点重试。详见[部署验收与回退记录](../.trellis/tasks/12-13-oci-huangguo-rollout/summary.md)。
+上线后web/JMComic/UAV能力、66项设置、17个原执行操作及约197.6MB失败分片保持；数据库schema12、完整性/外键通过，1用户、4媒体库、18媒体、3来源、17任务保持。NAS源站与公网健康200、匿名设置GET/PUT401、MoviePilot和n8n readiness200。在线SQLite一致性备份和旧镜像保留，仅本轮worker短暂重建；没有修改下载参数或触发真实站点重试。详见[部署验收与回退记录](../.trellis/tasks/archive/2026-12/12-13-oci-huangguo-rollout/summary.md)。
 
 ## Huangguo 并发分片尾部恢复（2026-12-13，本地）
 
@@ -16,7 +16,7 @@
 
 既有真实应用/worker/FFmpeg 的 UAV core 协议夹具 137 项通过；桥接和下载器在该 core 场景为离线替身，真实下载器证据来自上述独立分片回归。core 首次本机请求遇到 WinError10054，显式将验证进程 urllib 代理设为空后完整通过，未修改产品网络策略。Go vet、全部包编译、Windows 主服务/worker 构建与 Linux ARM64 worker 交叉构建通过；空 Go 单测套件不计行为断言。
 
-汇总、红绿灯证据路径及产物摘要见[修复验证记录](../.trellis/tasks/12-13-huangguo-segment-stall/verification.json)。这些结果不代表真实站点或 OCI 运行验收；本轮没有部署容器、重试生产任务或进行生产媒体下载。
+汇总、红绿灯证据路径及产物摘要见[修复验证记录](../.trellis/tasks/archive/2026-12/12-13-huangguo-segment-stall/verification.json)。这些结果不代表真实站点或 OCI 运行验收；本轮没有部署容器、重试生产任务或进行生产媒体下载。
 
 ## 最新版本 Instabox 部署（2026-12-10 15:42）
 
@@ -26,7 +26,7 @@
 
 40 个新前端文件的公网、容器、本地摘要全部一致；真实 HTTPS 来源边界32项、Edge 1440×1000/390×844 登录页及原生同源空请求通过，无浏览器错误或失败请求。冻结 collectionworker 包另编 Linux 专项探针，在实际 Docker collection 网络验证6组私网连接、默认拒绝、代理认证隔离及保留地址策略；只读取真实 NAS 服务 healthz，没有生产任务或媒体写入，临时测试源和拥有的短期容器已清除。这不证明指定 NAS 媒体端点或真实上游下载。
 
-本地上传继续默认关闭；未自动修改任何来源的私网授权。未新建或重试生产下载，未执行生产影片播放或完整回退演练。系统盘最终约0.89GiB、数据盘约11.06GiB可用，未删除旧镜像或执行 prune。所有证据、输入及产物摘要、回退限制见[本次部署总结](../.trellis/tasks/12-10-instabox-latest-deploy-1210-r2/summary.md)，历史本地功能回归与本轮目标验证分别记载。
+本地上传继续默认关闭；未自动修改任何来源的私网授权。未新建或重试生产下载，未执行生产影片播放或完整回退演练。系统盘最终约0.89GiB、数据盘约11.06GiB可用，未删除旧镜像或执行 prune。所有证据、输入及产物摘要、回退限制见[本次部署总结](../.trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210-r2/summary.md)，历史本地功能回归与本轮目标验证分别记载。
 
 ## UAV / JMComic 来源 NAS 私网授权（2026-12-10，本地）
 
@@ -921,7 +921,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-10 浏览器大文件分片下载
 
-原文件达到64MiB且安全上下文提供保存接口时，按8MiB顺序Range读取和本地写盘；显示已写进度，支持当前片有界重试与取消。关闭阅读器后继续，账号切换取消；小文件及不支持接口的浏览器使用原生附件下载。后端逐片检查文件观察版本，保留现有鉴权和弱ETag。契约见`.trellis/spec/frontend/browser-download-contract.md`，完整范围见[任务验证记录](../.trellis/tasks/12-10-browser-chunk-download/verification.md)。
+原文件达到64MiB且安全上下文提供保存接口时，按8MiB顺序Range读取和本地写盘；显示已写进度，支持当前片有界重试与取消。关闭阅读器后继续，账号切换取消；小文件及不支持接口的浏览器使用原生附件下载。后端逐片检查文件观察版本，保留现有鉴权和弱ETag。契约见`.trellis/spec/frontend/browser-download-contract.md`，完整范围见[任务验证记录](../.trellis/tasks/archive/2026-12/12-10-browser-chunk-download/verification.md)。
 
 - 后端隔离核心64项通过，包含逐片重建、同秒mtime变化冲突、原生账号绑定、鉴权和5GiB偏移。最终前端Edge38项通过，覆盖65MiB+137字节的9片准确写入与读回、重试/取消/故障、跨详情全局状态、四宽度双主题及原生小文件下载。独立传输13个受控边界场景通过，具体证据分别保存在任务`verification/`及`research/check-report.md`。
 - Go vet/test/build、Vue严格类型与生产构建（233模块）、脚本AST、相关空白和Trellis上下文检查通过。Go包没有长期测试源，test仅为编译证据。临时传输测试和本次三个隔离验证目录已清理，保留精简证据与`scripts/verify_browser_download.py`，见任务`verification/cleanup.json`。
@@ -930,7 +930,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-10 四类本地上传与大文件分片
 
-视频、漫画CBZ/目录/散图、TXT/EPUB和图片共用持久分片协议，管理员显式启用专属可写根；前端默认两片并发、暂停及刷新重选逐片复核，后台独立记录整理、禁止覆盖发布和实际扫描入库。schema11新增五张STRICT表，快照和离线账号兼容同步。契约见`.trellis/spec/backend/upload-contract.md`，启用见[本地上传](uploads.md)，完整覆盖与边界见[验收记录](../.trellis/tasks/12-10-local-media-upload/acceptance.md)。
+视频、漫画CBZ/目录/散图、TXT/EPUB和图片共用持久分片协议，管理员显式启用专属可写根；前端默认两片并发、暂停及刷新重选逐片复核，后台独立记录整理、禁止覆盖发布和实际扫描入库。schema11新增五张STRICT表，快照和离线账号兼容同步。契约见`.trellis/spec/backend/upload-contract.md`，启用见[本地上传](uploads.md)，完整覆盖与边界见[验收记录](../.trellis/tasks/archive/2026-12/12-10-local-media-upload/acceptance.md)。
 
 - 同一最终主服务SHA256 `1518327149cf02c2c685e639c68a70cec6f1ee2ece0c76a361653a4835c4d442`：真实上传集成72项、Edge页面27项、独立缺陷复核9项全部通过。覆盖四类原接口/阅读入口、10000清单、101图片分页、乱序/重复/竞争片、真实重启/缺片revision、严格JSON、坏正文/EPUB、目录替换与未知内容保护，以及非空上传表快照/离线保留。证据在任务`verification/`，最终前端重构建与浏览器记录的全部资源摘要一致。
 - 5,386,535,035字节全部经HTTP上传、实际发布入库，并从原文件接口完整流式读回，SHA256一致；大文件6项通过。样本为短H264加合法容器填充，源夹具使用稀疏存储，不当成长影片或NAS性能。200ms采样的自有服务进程树RSS峰值约61.53MiB、上传卷逻辑大小约10.03GiB；传输93.470秒、整理发布入库39.771秒。见任务`verification/large-result.json`。
@@ -940,7 +940,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 视频剧集下载、入库与播放（2026-12-10）
 
-首版基础流程已实现：下载磁力/种子/搜种保存剧名季号意图，实际文件选择、发布、扫描后按剧集和季查看，支持人工纠错/排除/改名，原播放器支持选集、上下集和自动下一集。schema12新增三张STRICT表，快照和离线账号维护同步。使用见[视频剧集](video-series.md)，完整记录见[验收](../.trellis/tasks/12-10-video-series/acceptance.md)与[交付复盘](../.trellis/tasks/12-10-video-series/summary.md)。
+首版基础流程已实现：下载磁力/种子/搜种保存剧名季号意图，实际文件选择、发布、扫描后按剧集和季查看，支持人工纠错/排除/改名，原播放器支持选集、上下集和自动下一集。schema12新增三张STRICT表，快照和离线账号维护同步。使用见[视频剧集](video-series.md)，完整记录见[验收](../.trellis/tasks/archive/2026-12/12-10-video-series/acceptance.md)与[交付复盘](../.trellis/tasks/archive/2026-12/12-10-video-series/summary.md)。
 
 - 同一最终Go产物SHA256 `3db07f2d579734b2b2f4395c7b79e2be83646b68080c49150c211a83f522e4f9`：剧集接口32项、真实Edge剧集浏览器41项、原视频播放器40项、原功能10组733项通过。浏览器绑定实际隔离副本的最终生产前端集合摘要 `90530adddc3ef6855563fb773e97e7b869bf494c5caa08dbf7aa7e6babbc5d5d`；精简结果位于任务`evidence/`。
 - 正式种子表单填写归组意图，受控qB协议选择两集并真实发布扫描入库；真实短H264/AAC自然播完后下一集实际解码和时间推进、保存旧进度并释放旧源。跨季/跨页/同坐标不同版本、101集分页、人工修改重扫持久、回收/缺失/授权、重启、严格元数据、快照与实际11→12升级/冲突回滚/未来13拒绝均有对应断言。375/768/1024/1440宽度与双主题、成员观看、空态及明确受控503恢复通过。
@@ -952,7 +952,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-10 引擎管理媒体回收修复
 
-已发布并通过实际门禁的下载/采集媒体可以进入原回收、恢复和永久清理流程。持久化精确文件处置事实并推进任务修订，防止后台把合法回收误判为整批文件损坏；清理后同名重建仍不会复活。规则见`.trellis/spec/backend/recycle-contract.md`，完整记录见[验收](../.trellis/tasks/12-10-managed-media-recycle/acceptance.md)和[复盘](../.trellis/tasks/12-10-managed-media-recycle/summary.md)。
+已发布并通过实际门禁的下载/采集媒体可以进入原回收、恢复和永久清理流程。持久化精确文件处置事实并推进任务修订，防止后台把合法回收误判为整批文件损坏；清理后同名重建仍不会复活。规则见`.trellis/spec/backend/recycle-contract.md`，完整记录见[验收](../.trellis/tasks/archive/2026-12/12-10-managed-media-recycle/acceptance.md)和[复盘](../.trellis/tasks/archive/2026-12/12-10-managed-media-recycle/summary.md)。
 
 - 最终主服务SHA256 `bec5cdc8eac292330ffcdf32c56ca25012b1fd6ebbd3100f7e45f396f6e96f1b`：回收接口77项和真实Edge页面29项、核心64项（真实FFmpeg及5GiB稀疏Range）、在线/离线账号169项、家庭共享329项、备份存储18项通过。最终回收包含单/多文件、漫画子目录/整成品目录、精确字节、扫描隐藏、恢复原ID、清理后重建拒绝和重启；证据`.runtime/verify/managed-recycle-final-20261210/result.json`及任务`verification.json`。
 - 审查前构建另通过采集27项、下载42项；不混称最终产物结果。独立审查修复全回收根目录仍被授权和无依据空目标成功两处问题，临时真实SQLite测试通过并清源。Go格式/vet/test/build、Vue严格类型及生产构建、脚本AST、Compose默认ro/显式rw断言通过；清源后的Go test仅为全包编译证据。
@@ -961,7 +961,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 
 ## 2026-12-10 本地上传默认启用与前端开关
 
-本地上传现在默认启用，管理员可从“能力设置 → 本地上传”保存开关，即时生效并重启保留。CLI/Docker/桌面共用应用设置接口，原宿主表单所有权保留；默认原生独立目录和Compose上传持久卷一并提供。关闭保留确认片与已有内容，启用后继续处理，schema12不变。完整范围见[本轮验收](../.trellis/tasks/12-10-upload-settings/acceptance.md)和[复盘](../.trellis/tasks/12-10-upload-settings/summary.md)。
+本地上传现在默认启用，管理员可从“能力设置 → 本地上传”保存开关，即时生效并重启保留。CLI/Docker/桌面共用应用设置接口，原宿主表单所有权保留；默认原生独立目录和Compose上传持久卷一并提供。关闭保留确认片与已有内容，启用后继续处理，schema12不变。完整范围见[本轮验收](../.trellis/tasks/archive/2026-12/12-10-upload-settings/acceptance.md)和[复盘](../.trellis/tasks/archive/2026-12/12-10-upload-settings/summary.md)。
 
 - 统一最终主服务SHA256 `60ee1b89b95d0ab44bcc8af102df7a01023425cd79df2b8f82a805b607fb7962`：原上传接口72项、新设置6场景68项、真实Edge44项、核心五媒体及快照56项通过；最终桌面构建原能力设置19项通过。前端集合SHA256 `84402257cdd087f389f0b5eda4d2cbf6650f5b0d6cad56ee4d1251889e4700e8`，证据均在任务`verification/`。
 - 覆盖默认根保护、严格JSON、权限/CAS/owner回执、在途片关闭503、保留与恢复、快速切换、损坏设置、重启优先级，以及真实保存后丢响应的原请求重试。四类原上传/阅读流程和四宽度双主题通过；代表截图已回读，页面异常0。独立复核修复长hash挡开关、旧ctx误写失败及禁用后撤销分片确认，两项确定性交错各20轮通过并清源。
@@ -970,7 +970,7 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 以上为Windows回环HTTP、SQLite、实际Edge与受控桌面协议验收，未运行真实NAS/Linux/共享挂载、反代HTTPS、真实移动设备、多GiB吞吐或掉电窗口验收；CGO关闭环境未跑race detector。数据库快照不包含上传卷及开关JSON，完整备份须另存。未自动提交、归档或部署。
 ## 2026-12-19 漫集本地实现验收
 
-下载任务驱动的漫画自动漫集已在本机实现：至少两个不同的已发布入库可读章节自动收拢为一张卡片，支持分批补章、章节/版本分页、继续或重新阅读及原阅读器上下章。schema13新增三张STRICT表，备份精确结构与离线维护同步。详见[使用说明](comic-series.md)和[完整交付记录](../.trellis/tasks/12-19-comic-series-plan/summary.md)。
+下载任务驱动的漫画自动漫集已在本机实现：至少两个不同的已发布入库可读章节自动收拢为一张卡片，支持分批补章、章节/版本分页、继续或重新阅读及原阅读器上下章。schema13新增三张STRICT表，备份精确结构与离线维护同步。详见[使用说明](comic-series.md)和[完整交付记录](../.trellis/tasks/archive/2026-12/12-19-comic-series-plan/summary.md)。
 
 最终主服务SHA256为`ca9f26af29f88e446860f170e6111e2b00901d815ebae3d2f4b273a065804f26`。漫集API/数据/迁移79项、浏览器52项（含25项准备、27项页面断言）、四宽双主题16截图与0未处理异常通过；原漫画阅读器80项、核心64项及5GiB稀疏Range、下载门禁42项、家庭权限329项、回收77项、私人合集34项、视频剧集32项、上传schema16项、备份存储18项、离线账号86项及JMComic高级148项通过。摘要及运行根见任务`evidence/`和`completion-check.json`。独立检查修复历史冻结目录与原identity不符可能错误回填的边界，临时真实SQLite用例通过后已清除测试源码。
 

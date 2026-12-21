@@ -1,0 +1,440 @@
+[
+  {
+    "before": ".trellis/spec/backend/collection-contract.md",
+    "after": ".trellis/spec/backend/collection-contract.md",
+    "before_sha256": "ae2d17a259ce037ffd8bfc1500bd95dae5113d690fc26d5a5bbfbb920bc7237d",
+    "after_sha256": "2bf39eb1d9598f9af70c9c7a1ec5f5e31717a28c10a988f3b8f509aca9842443"
+  },
+  {
+    "before": ".trellis/spec/backend/comic-series-contract.md",
+    "after": ".trellis/spec/backend/comic-series-contract.md",
+    "before_sha256": "b4c85c845f7d04d0909c307a7072b7bfe9b33e208dfb54833f6a404306743d04",
+    "after_sha256": "5f43ff8a6b310ea4f3e25c6616a6688f2d65ddfe25fc17ab53078b7a88ff79ae"
+  },
+  {
+    "before": ".trellis/spec/backend/jmcomic-contract.md",
+    "after": ".trellis/spec/backend/jmcomic-contract.md",
+    "before_sha256": "fee6263cb9e588042a469f6c2b32a64a6ed33cd797b52d2e30911975ff65f53e",
+    "after_sha256": "127bb81e7d8a82198b451186065836ea7cd5b5106dc171ddc1c61f0db2146c4a"
+  },
+  {
+    "before": ".trellis/spec/backend/oci-storage-contract.md",
+    "after": ".trellis/spec/backend/oci-storage-contract.md",
+    "before_sha256": "fc21219f147eff04b3b9284f0407f219c1847f67088580b005a78c6ae44b3294",
+    "after_sha256": "48b499b572732f5ba3c4d55c1766aa1b686d33b876f55ed9784538e5a173c3c8"
+  },
+  {
+    "before": ".trellis/spec/backend/oci-vscode-contract.md",
+    "after": ".trellis/spec/backend/oci-vscode-contract.md",
+    "before_sha256": "19e3deb0cc34f64507d11056d9a2247c1f54d43f6d5b8d45909c8921d17d3fe0",
+    "after_sha256": "6c96947ec06e0bd01e1ea4db657b440a2a8ece2899329802756a819896800df4"
+  },
+  {
+    "before": ".trellis/spec/backend/recycle-contract.md",
+    "after": ".trellis/spec/backend/recycle-contract.md",
+    "before_sha256": "b19b27f854d9c2c07ec08b37c06f902c079b9a383421df16d58386210fcceee8",
+    "after_sha256": "2eee6475eef50a50825380e3720ecfe741bc68481860bc950aa67263785b71d3"
+  },
+  {
+    "before": ".trellis/spec/backend/runtime-contract.md",
+    "after": ".trellis/spec/backend/runtime-contract.md",
+    "before_sha256": "19df6ae0248f5604b6d8145fbe2b36fa608349a62356874858329830909c4080",
+    "after_sha256": "6a5bb05ed4b1e39c2ecd1129dea44a6316ca7468699ec1f25b4d63f5e8d605b8"
+  },
+  {
+    "before": ".trellis/spec/backend/uav-contract.md",
+    "after": ".trellis/spec/backend/uav-contract.md",
+    "before_sha256": "5b93b57f7eeaba33ee8cec7688a7141b2aed34d1331ad6efc282f07ee19aa6a1",
+    "after_sha256": "9c119432804d7ed72ed1c1c5312a0c1646758a89f82f87d340b528f0b14b734b"
+  },
+  {
+    "before": ".trellis/tasks/12-10-browser-chunk-download/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-browser-chunk-download/summary.md",
+    "before_sha256": "1a177d45b908896f25c8ad130ee5c8327bb2dfbf5faa386274e401cfbd92c2a9",
+    "after_sha256": "0c98c67aed048bf29a8b8cb90ccce77f7b5c800a0aa60aba07dadbd2bf6e8f54"
+  },
+  {
+    "before": ".trellis/tasks/12-10-browser-chunk-download/verification.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-browser-chunk-download/verification.md",
+    "before_sha256": "248255a5cf50fb9f37960e7d84678cc28bcfbb75ac77c0128b09467b4684fe07",
+    "after_sha256": "33517e5dfc7779c46e9ea12ff94413a05a003aacd1fa9791ed62f2bb13b8cd53"
+  },
+  {
+    "before": ".trellis/tasks/12-10-instabox-latest-deploy-1210-r2/local-build-checks.json",
+    "after": ".trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210-r2/local-build-checks.json",
+    "before_sha256": "d2f3686cce2998696680734972091a8188b56d8df31c59df7620e28a9f9ba50c",
+    "after_sha256": "e0da42a38faa5ef4e6666c592f9c87eed5c2e9a5e6e7f1f9f9fccaf2d3f7c40f"
+  },
+  {
+    "before": ".trellis/tasks/12-10-instabox-latest-deploy-1210-r2/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210-r2/prd.md",
+    "before_sha256": "5f94bb713ff5293e0a0c098a0e772b9fb723f9a1f594d687afce24b22ece6181",
+    "after_sha256": "1b5c6d8a070e271bf45c200fd4e8a9b0d121d7d412400599ac3d454c9475d060"
+  },
+  {
+    "before": ".trellis/tasks/12-10-jmcomic-page-budget/implement.jsonl",
+    "after": ".trellis/tasks/archive/2026-12/12-10-jmcomic-page-budget/implement.jsonl",
+    "before_sha256": "6f7cb75dbcb03c4970996727b5cc0dca02922c57c54450e151bdc1949e4f7f26",
+    "after_sha256": "56b34b8b90960706bfd10f65288b4e7a336af4f084e7fde49b62d04e39f5ea48"
+  },
+  {
+    "before": ".trellis/tasks/12-10-jmcomic-page-budget/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-jmcomic-page-budget/prd.md",
+    "before_sha256": "57bdb872b417c438b33ad831baa34f1b2cd5fb3cea380601d6d8201c79d2e53f",
+    "after_sha256": "789de10432702ce665e0bba8ba966bf016fefb2a8397493e65464d2e9f7e460e"
+  },
+  {
+    "before": ".trellis/tasks/12-10-jmcomic-page-budget/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-jmcomic-page-budget/summary.md",
+    "before_sha256": "f7255791b2aee4297dcc1a123e1f5d3d4962d3131af2690ceb11838403ef9f2a",
+    "after_sha256": "131b02287636672cc1a656f3afd07bed5f63b72cb2e9e5a50f96112d4f3830bc"
+  },
+  {
+    "before": ".trellis/tasks/12-10-local-media-upload/check.jsonl",
+    "after": ".trellis/tasks/archive/2026-12/12-10-local-media-upload/check.jsonl",
+    "before_sha256": "bad9f16bebc2585001974cb5564308c1d2f50376a481c3e05be2a145c23a4a41",
+    "after_sha256": "68c86cff0aeaabe1b7b6f3c2edc8e966bead766648ed9f4445d71502ea5f7f03"
+  },
+  {
+    "before": ".trellis/tasks/12-10-local-media-upload/implement.jsonl",
+    "after": ".trellis/tasks/archive/2026-12/12-10-local-media-upload/implement.jsonl",
+    "before_sha256": "d99d28a2861317f8acec61248577b30c3aff21c3f9761c4199aeb65997d48b62",
+    "after_sha256": "5f3bb04b708a36a3defbcb13419aaab44a0054fe894b3a74c04464aa0b4e9c0c"
+  },
+  {
+    "before": ".trellis/tasks/12-10-local-media-upload/verification/upload-verification.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-local-media-upload/verification/upload-verification.md",
+    "before_sha256": "af32af2da697a756ed4591da71b92c0e182c5968e7de6a2986a933e047ee2aeb",
+    "after_sha256": "0256bf122a2ccd5e3b3071fab972eed9b0af191f0ffc1b8945cb344adaf49661"
+  },
+  {
+    "before": ".trellis/tasks/12-10-managed-media-recycle/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-managed-media-recycle/prd.md",
+    "before_sha256": "6554ae3fed8dcc84b8292e7c7aa84b162e2ed8063b60adee6a43301920bfbd6d",
+    "after_sha256": "20086c766fe9b9e2056793900959b3347fb351c566115d1d5d7defb3e304ec78"
+  },
+  {
+    "before": ".trellis/tasks/12-10-managed-media-recycle/verification.json",
+    "after": ".trellis/tasks/archive/2026-12/12-10-managed-media-recycle/verification.json",
+    "before_sha256": "cf227cd18804fb0cd6c3d6085ce5a8eabfa1947f498b7bb6d3baa38bd24c18c1",
+    "after_sha256": "1dba58150e1870063e6476fba18a990f65f0e0e84348ad3ddc0f8a56d45c7ded"
+  },
+  {
+    "before": ".trellis/tasks/12-10-upload-settings/acceptance.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-upload-settings/acceptance.md",
+    "before_sha256": "9a7d9028537d4297865c961d79b2dcfe06aa6ed252bf8380a3a538fa276b96ff",
+    "after_sha256": "2b2490667902a1aaf7b7c09bec13d8daa28ed34262985d28f2e80bc25596b3ec"
+  },
+  {
+    "before": ".trellis/tasks/12-10-upload-settings/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-upload-settings/summary.md",
+    "before_sha256": "3a23ee7958ba2f001af1087b727ba3eb7c23bd3628c93087cc75e9902d8571e1",
+    "after_sha256": "0ded24927b39d5ef0d9537c7c81d2e18a4f6bdea6df5106ee2c868410863579e"
+  },
+  {
+    "before": ".trellis/tasks/12-10-video-series/acceptance.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-video-series/acceptance.md",
+    "before_sha256": "25a5bbb2a20fa6fa667652a7bad9a3a971fdd789ec5c969dd971e9bba4a82639",
+    "after_sha256": "01ef002abf96ecc08db291c9d30c9ff8e169f9c2489d21b086dee11fb0621f96"
+  },
+  {
+    "before": ".trellis/tasks/12-10-video-series/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-10-video-series/summary.md",
+    "before_sha256": "9116547f1ea0fe6ff3937ea8af484e7648176a1ed9bcb3328bfef05f3a4d542b",
+    "after_sha256": "d81a6cf0bd5a3bb9cdac6b14544d3d43ea38d3b6df903ae5ebe34c55459f7ac9"
+  },
+  {
+    "before": ".trellis/tasks/12-11-huangguo-download-retry/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-11-huangguo-download-retry/summary.md",
+    "before_sha256": "6e86092da48248f2998d916ff2315d403c4788ead24c2e1829f56b332ad15d79",
+    "after_sha256": "e18f1119ea0c7c4f400ba675061a23f985ebb96c977e790c62ba82d5ad48ad9b"
+  },
+  {
+    "before": ".trellis/tasks/12-11-job-task-recovery/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-11-job-task-recovery/summary.md",
+    "before_sha256": "998f722656e49d1314068b35d3a74c14d65471d9bed0d5590f739de0a29b42f5",
+    "after_sha256": "dc6dadaeab9b8039158b3d929eb963823d2db3faba8bf6702e84fd70051f428f"
+  },
+  {
+    "before": ".trellis/tasks/12-11-runtime-slim/research/cleanup-boundaries.md",
+    "after": ".trellis/tasks/archive/2026-12/12-11-runtime-slim/research/cleanup-boundaries.md",
+    "before_sha256": "a3c583d6470a2f71684b9b7c94d2613262b51e58c4f2c9153732ca233c77d787",
+    "after_sha256": "922d0bba10aa852e31c56278d2cc303715a966464e7c2e9701cec51807cc3667"
+  },
+  {
+    "before": ".trellis/tasks/12-11-validation-scripts-slim/research/validation-consumers.md",
+    "after": ".trellis/tasks/archive/2026-12/12-11-validation-scripts-slim/research/validation-consumers.md",
+    "before_sha256": "8fd3d5ac113b162d0840638cb6be9880caf76ea024499978969111a32a32042c",
+    "after_sha256": "635d008b44d20b5609c32b931d50ba505e01c8759f17e69992d531204ecbb599"
+  },
+  {
+    "before": ".trellis/tasks/12-12-oci-n8n-https/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-12-oci-n8n-https/prd.md",
+    "before_sha256": "2a55d139fb9d8d7092d10ae4cbbf8e7e78d8b521b609bba6790530d1ea1a2892",
+    "after_sha256": "68a00168e82a8487c1ffde32e71fcba67dacdc7a998691b2d8d0a79ccedc30c7"
+  },
+  {
+    "before": ".trellis/tasks/12-12-oci-n8n-https/research/n8n-deployment.md",
+    "after": ".trellis/tasks/archive/2026-12/12-12-oci-n8n-https/research/n8n-deployment.md",
+    "before_sha256": "bfb65c757490967545be6b8029e1f16cdf29c441f05cd2a4479c8eada104d018",
+    "after_sha256": "4d9d9c884174a16e6a5bc8d563d4341b64102187e4994b60598019a4d915c594"
+  },
+  {
+    "before": ".trellis/tasks/12-12-oci-n8n-https/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-12-oci-n8n-https/summary.md",
+    "before_sha256": "97882343c6457398b271b8eaf66a16960aea63ad1e08d130976b015945dd83c6",
+    "after_sha256": "bca73db39f5a9ed62756f3fef686cfda4ede2e2455c659c3e4feef420c0dcdfc"
+  },
+  {
+    "before": ".trellis/tasks/12-12-oracle-auto-compose/research/deployment-inventory.md",
+    "after": ".trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/research/deployment-inventory.md",
+    "before_sha256": "d4f903f6a7ff4f8132b8c9c8038fd8a7833ba1a8c1102ac8c9e5cfa63a8f10e8",
+    "after_sha256": "f98335b637a2b8f83cb72f7ec6a9a56f81b145a37cf086fb67142f29013ff80f"
+  },
+  {
+    "before": ".trellis/tasks/12-13-download-runtime-settings/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-13-download-runtime-settings/prd.md",
+    "before_sha256": "ab7c18346d67154acaf61512fcd7e0985e7ab04cd378df3eed50e8d21653b7f0",
+    "after_sha256": "be7db932626180cdc6a8eeb59522369273d386a48201a8a5df506d21c7bd0f89"
+  },
+  {
+    "before": ".trellis/tasks/12-13-download-runtime-settings/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-13-download-runtime-settings/summary.md",
+    "before_sha256": "86fd0945173f16615abd6916e7724e3313ec41e00f2cd8dbed469df3ec45cd69",
+    "after_sha256": "5c4b22293e3554a0a6864f355c10d2bd462c247f61465e656188a59734e12a2d"
+  },
+  {
+    "before": ".trellis/tasks/12-13-oci-free-quota-audit/research/free-tier-rules.md",
+    "after": ".trellis/tasks/archive/2026-12/12-13-oci-free-quota-audit/research/free-tier-rules.md",
+    "before_sha256": "36ecee7affe0ce2bf29026ada51448486b1ce9ab614e8ddf9b2a1fdbad93083c",
+    "after_sha256": "bc8a5c7eb8f098d536e10c4c017e47df1370935a748cd7799a72102fb0ead778"
+  },
+  {
+    "before": ".trellis/tasks/12-14-nas-alias-https/research/origin.md",
+    "after": ".trellis/tasks/archive/2026-12/12-14-nas-alias-https/research/origin.md",
+    "before_sha256": "9d2eea752ecb485c2108112c8e32e9dede935723c70ca699de8ebbf1672a1050",
+    "after_sha256": "43d0c3c54e2cda152647915d37f47c2d884de03df3bb2fcad0325f2f7c9f6e82"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-data-volume/completion-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-data-volume/completion-check.json",
+    "before_sha256": "7e84bc4568c5dc4f086d01486dd86b4386eb7a8574b40bdb521fe71707f6ad98",
+    "after_sha256": "56ef35ce8c5bed00ed8f2791bf0f9732075628bbca22b90ee4fdf61a175bf211"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-data-volume/research/iscsi-mount.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-data-volume/research/iscsi-mount.md",
+    "before_sha256": "bf1198e3b4f1ef60208d2695e09741c64fe6de6a7c54ec35ebc43b47cb0a186b",
+    "after_sha256": "f4bbd0d6a6bc2730ac5b749458bf87aa1b320ad957dc1630613fd548f399a376"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-data-volume/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-data-volume/summary.md",
+    "before_sha256": "7c9573e41d6dc2128043a9827ccdfc081765f9a7cffd4de265217af631c33ff3",
+    "after_sha256": "bbae4006c3f0c7a277877ac62a8a1192166b3cea7fb896861814e785cb8240c2"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-nas-data-migration/completion-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/completion-check.json",
+    "before_sha256": "d878ec34142bf16f30f0dc6800e4ba820b59ccfc4b6c5c87f2f91323d29b200d",
+    "after_sha256": "81ef02cb65b0d9991238b2cf61b7ff2218850d35cb995447da82d2bb06a77d2e"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-nas-data-migration/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/prd.md",
+    "before_sha256": "84fa073d13827d2b5d3ad467c5a542648d328158f1106e2547f98f0e3da7c52a",
+    "after_sha256": "ff981354b2550c1ba699a9ff8e55a569088f41ed243592f78c5c9607b3f98edd"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-nas-data-migration/research/identity-rebind-validation.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/research/identity-rebind-validation.json",
+    "before_sha256": "9422721d9676c107677a6de8c87185e49365c650828768cc37d5b897ab466670",
+    "after_sha256": "b177d04a0a9b0931336eed16de0b3cda042e6b2cde26f7c77f429351df0fc781"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-nas-data-migration/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/summary.md",
+    "before_sha256": "3b4fe740345310458e077eaa16bf10b65f974194e81765dbf52be7025479fa54",
+    "after_sha256": "a2b646029e33bf19b36a4f8633ca343c9f666d811b6ce8d9f2797a96e4672932"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-vscode-toolchains/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/prd.md",
+    "before_sha256": "28eb70de332308abd0397e7aa842a9ce73ebf0dffbb90a596fe1d4babe43348c",
+    "after_sha256": "777fad03cc31638733f8245ce9e71913a9f282ead44d129b03cec4f2605e74ae"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-vscode-toolchains/privacy-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/privacy-check.json",
+    "before_sha256": "54f1a42f740e03c6ed92d2a50d6138720c687659c9c239eedc611c9dcb4fd6d4",
+    "after_sha256": "c40c936d62ede0f066b874c4d486b25079442ff86a270bf38a446a5d9128bb1d"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-vscode-toolchains/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/summary.md",
+    "before_sha256": "6388d81c08a6ac6c1b0cec813f670b48ace5958c50cbaa7594393cb6a477c034",
+    "after_sha256": "1ae21afab0e7b36250b3067926f1e5b39aeb3095a1299c42769175d75bf39820"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-vscode/privacy-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-vscode/privacy-check.json",
+    "before_sha256": "c918fb1e4edabed37055506922a52e320d778672f95e369a52be6ff53b8d8e9e",
+    "after_sha256": "b3b4ff2e201507c963e53be21a2ce629862741766266b3e106fe951eae992300"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-vscode/privacy-raw-matches.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-vscode/privacy-raw-matches.json",
+    "before_sha256": "37992ddc9bcbff1b22a0ea5a1a178474a10bce34e924fcfdebb0e91c37739317",
+    "after_sha256": "80316e49e9236fe0e60f8cff361eb43da7855f2c9d93b9b09b26e70549302ca4"
+  },
+  {
+    "before": ".trellis/tasks/12-19-adun003-vscode/research/code-server.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-adun003-vscode/research/code-server.md",
+    "before_sha256": "ca77c4c6e8044af6d0eaaf32730e03e683477164e0b1cfdf83e8ec0c4f1e3cd0",
+    "after_sha256": "e2f0c47fd78084706449c37e14138b0794a0f4ec9c6dabff7c164165a0b86b97"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-preview-1498282/review.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-preview-1498282/review.md",
+    "before_sha256": "0088d98b2a1a96bf711a6a7def63fb0c11bdcce7f3e45833c7864c785e8e6906",
+    "after_sha256": "6f5df5c7bcbdd02cec0f7060a46e3cadce262dd7ab72455e9ef5a5f5558d0c2f"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-preview-1498282/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-preview-1498282/summary.md",
+    "before_sha256": "7034b258456765705610e6640a5e7ddff4c1635405e22da3d13095350cda430f",
+    "after_sha256": "dc1d5090dd8e057b5cf5ce1712614a0845098524577e836bf4aaf78fd0572a54"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-cancel/completion-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-cancel/completion-check.json",
+    "before_sha256": "ca298366e3267c1b9e43c825e1339d9ef4c26da4c43f61c6ba3b9523125ed84c",
+    "after_sha256": "e545e2cdfd2fc96d2ecee47756c17e0e5353aa2769c85f1c25a728e8367e61a9"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-cancel/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-cancel/prd.md",
+    "before_sha256": "923477911c87876eb99b3b8a57b35aa5aaf01868d17a6c2eb17fd1e130579381",
+    "after_sha256": "15ffe82d2f37baf513b60d04653cf9ef721544a23d03244dc82cad76d6bcf604"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-plan/check.jsonl",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-plan/check.jsonl",
+    "before_sha256": "a021e3b18fcfbec2abb98810150887704a7ab14bfa9358ed7fccc5a466a3a8bb",
+    "after_sha256": "70dde1ea1a1d87e506b7f9c17955d42b54ed67746c9184441abdb65eb4a5853d"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-plan/completion-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-plan/completion-check.json",
+    "before_sha256": "521a46d7c6cbf8516507af5b10b6c1161bd301e5717018db46767e9a180fadf1",
+    "after_sha256": "67f41b683213b9f0b8c5e27f1346afdc77df93107ca103b0b1eb58a0d990856b"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-plan/implement.jsonl",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-plan/implement.jsonl",
+    "before_sha256": "5bb69be93ac88445571077cc7966f995ecb79bfa4947393bf12629ec2ebfb477",
+    "after_sha256": "8c591893e5ce209973b4b32326ccd524e018825e990aabda463b7698c3e66c1e"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-plan/planning-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-plan/planning-check.json",
+    "before_sha256": "9881a2ca2d630c8ce26c50e0471f4743eaa8cbd36da8d3753d76aef21b7c8bfc",
+    "after_sha256": "5db618e319620f4f252e851b181cbf447b902d442de10ff7b7ec001bc34f69ca"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-plan/research/download-chapter-flow.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-plan/research/download-chapter-flow.md",
+    "before_sha256": "33727247ec4722414858a829b727c9de93bfe39bc8b181ff5d0f02a2564f9667",
+    "after_sha256": "957bcb307dc706de561fdd4da27367783fdfbb456ffad259810558c9a5691ca5"
+  },
+  {
+    "before": ".trellis/tasks/12-19-comic-series-plan/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-comic-series-plan/summary.md",
+    "before_sha256": "08fb73d2b0ac193baa11479460c10ab9059aae90a7bebefdb0b47dbce4d21804",
+    "after_sha256": "57942131418bfef94e230622b21dd5b9141930f5e957be04836af157ab6df7d8"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-latest-comic-series/completion-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-latest-comic-series/completion-check.json",
+    "before_sha256": "75c4155f82d41a2093ad8bc0233edd28c6fdd66ce27c86f9534a5996cd6d58c8",
+    "after_sha256": "35b63d728a7952e11339700dd24f88160bc9d37beab01ad6cf9a1e7c69973fb2"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-latest-comic-series/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-latest-comic-series/prd.md",
+    "before_sha256": "7219130919d5830eaea3aace2cf86e6008f5d44f9f0b2928996a502f76e3fe06",
+    "after_sha256": "75032f24d7c64ca5280cdfceafba747b7bb00d9823bb07ffaf6357835afa8556"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-latest-comic-series/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-latest-comic-series/summary.md",
+    "before_sha256": "82bd5a2d1ddbc53074bf7dc4457f916bc6d018e590bfb3405ce2c5987c8fad06",
+    "after_sha256": "2056f67be4afa875eb8b66ec1c38f6ee2c6551d015ac19f1e8dd4dc4cf0331be"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-native-latest/prd.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-native-latest/prd.md",
+    "before_sha256": "986767555a075ae0ec136a9d4884d89aac99bdb193213a6a4b4c257bdb519421",
+    "after_sha256": "9f6b062f915a2ab787aaca1248795f45d2c4a16f429efccc1fce86adf0f427f3"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-native-latest/research/release-scope.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-native-latest/research/release-scope.md",
+    "before_sha256": "940bc779875b79cf2b11ad08c47ec4a8b09e63ffd33517359aa8532b848f95ac",
+    "after_sha256": "35ed3c14d1392824e2b6296a31eed5e5271ab9ef1d2a1ee55a57310914717217"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-recycle-write/research/root-cause-contract.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-recycle-write/research/root-cause-contract.md",
+    "before_sha256": "d124627d60ece5efc7d56f39b136a38c1b6793b6acba5ac9cda57c1c46817f20",
+    "after_sha256": "c90e3ea673c4220c40205f3b2b11693275da10dbfeb3f268312e294f9dd84ef4"
+  },
+  {
+    "before": ".trellis/tasks/12-19-oci-recycle-write/summary.md",
+    "after": ".trellis/tasks/archive/2026-12/12-19-oci-recycle-write/summary.md",
+    "before_sha256": "338b65faf0a6cab0ea06accf4d3ba85702dea9dcadecfb1d92af7c4953d4c538",
+    "after_sha256": "fa172c60e0383c9de38cd83ecd473780c4065515ebe18ad66db69f1810271c4b"
+  },
+  {
+    "before": ".trellis/tasks/12-19-prod-uav-ffmpeg/completion-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-prod-uav-ffmpeg/completion-check.json",
+    "before_sha256": "7c4be6b4323b25cf7d114dfa0d18b99c0f903de405b9f8d7f0ec2d614f987ad3",
+    "after_sha256": "86b01ee12a399568136a0d8d2b0a41b134df81aef7199e944cdfd87345583f87"
+  },
+  {
+    "before": ".trellis/tasks/12-19-prod-uav-ffmpeg/privacy-check.json",
+    "after": ".trellis/tasks/archive/2026-12/12-19-prod-uav-ffmpeg/privacy-check.json",
+    "before_sha256": "3dab7f714966c1086cf33fbd2b02726ca795bb65ad13ccb77ac7896b6e4c9eaa",
+    "after_sha256": "2d4f000b9c0f0ed7e2bcfafabb9a71d56948092d884f847d1061952f9d600235"
+  },
+  {
+    "before": ".trellis/workspace/codex/journal-1.md",
+    "after": ".trellis/workspace/codex/journal-1.md",
+    "before_sha256": "9a86db1165e6bef271f27e81e178d25e91c57063ff6d1a9c7a257c95eab08cc6",
+    "after_sha256": "3bfc29aea3eade7e41c70a0b2fd230b487e6ea23a9860805d6f3185f03ff66a6"
+  },
+  {
+    "before": ".trellis/workspace/zdf/journal-1.md",
+    "after": ".trellis/workspace/zdf/journal-1.md",
+    "before_sha256": "b281929236b37f177dff19f297e200d4eea822cc5c68b14c5e29a94556d352b9",
+    "after_sha256": "f71df6c6bef27c6ca79856d7e79f307586d3b64524c3dd13542076d19ca8b684"
+  },
+  {
+    "before": "docs/instabox-deployment.md",
+    "after": "docs/instabox-deployment.md",
+    "before_sha256": "1b21d9a56f8580c44ee60ad358246bd10244c3c3f73fb10cfb66accdc06624a2",
+    "after_sha256": "8b704ad4153c519b700461c3b71ce0df846b35179795bc2136ae7338882f2e56"
+  },
+  {
+    "before": "docs/oci-vscode-deployment.md",
+    "after": "docs/oci-vscode-deployment.md",
+    "before_sha256": "b1b972f19c8e888777d7a1eec6be191cdc811103a9da02ad327e667bbe3fd203",
+    "after_sha256": "c0c9c8a0e2428220b9daef845932644fc6581033f532afee0f07c18a8cfebd51"
+  },
+  {
+    "before": "docs/verification.md",
+    "after": "docs/verification.md",
+    "before_sha256": "44a8286c7bdf6d9bebea55d3e83eaac6825b534305e25bc28504f4e7f7c977e7",
+    "after_sha256": "22687de2aa17b4f0d6fba7d4a4877cdda7e141556833c7a041d3a0396e12cc66"
+  }
+]

@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to `comic_series_*.go`, JMComic task acceptance/import and historical publication verification, schema13, comic browsing and the original reader's chapter navigation. Preserve original Item/file identity and per-account progress. Automatic public library organization is independent of private media albums. Implementation verification is recorded in `.trellis/tasks/12-19-comic-series-plan/`; target deployment requires separate evidence.
+Applies to `comic_series_*.go`, JMComic task acceptance/import and historical publication verification, schema13, comic browsing and the original reader's chapter navigation. Preserve original Item/file identity and per-account progress. Automatic public library organization is independent of private media albums. Implementation verification is recorded in `.trellis/tasks/archive/2026-12/12-19-comic-series-plan/`; target deployment requires separate evidence.
 
 ## 2. Signatures
 
@@ -64,7 +64,7 @@ Applies to `comic_series_*.go`, JMComic task acceptance/import and historical pu
 - Browser verifier: actual service responses and decoded images, chapter/versions selection, continue/reread and saved API progress, first/last and cross-page navigation, stale/error responses,375/768/1024/1440 and both themes. Separate UI fault injection from acquisition evidence.
 - Verify genuine previous-head migration, conflicts/future refusal, exact STRICT/nonhidden structure, current snapshot and offline reset preserving all three tables. Run original core/JMComic/family/recycle/private-album/upload/video-series regressions as appropriate against the final artifact.
 - Go format/vet/test/build and frontend production build. Remove newly generated temporary unit sources after meaningful execution; retain reusable integration harnesses. Local fixture evidence does not establish actual site or NAS behavior.
-- Cancellation checks cover all four read handlers before query and while waiting for the real single SQLite connection, response writes, wrapped/joined cancellation, mixed failure, live-request error/deadline, missing404 and healthy200. Performance changes need old/new publication-predicate Item-set equality on the same read-only clone, optimized complete-response stability and actual-config/resource-controlled timings. Predicate-set equality alone is not an ACL/recycle/missing projection test. Keep exploratory roots separate. Evidence: `.trellis/tasks/12-19-comic-series-cancel/`.
+- Cancellation checks cover all four read handlers before query and while waiting for the real single SQLite connection, response writes, wrapped/joined cancellation, mixed failure, live-request error/deadline, missing404 and healthy200. Performance changes need old/new publication-predicate Item-set equality on the same read-only clone, optimized complete-response stability and actual-config/resource-controlled timings. Predicate-set equality alone is not an ACL/recycle/missing projection test. Keep exploratory roots separate. Evidence: `.trellis/tasks/archive/2026-12/12-19-comic-series-cancel/`.
 
 ## 7. Wrong vs Correct
 

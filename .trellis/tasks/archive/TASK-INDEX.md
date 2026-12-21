@@ -1,10 +1,8 @@
-# 全部93项任务逐项导航
+# 全部 135 项任务逐项导航
 
-更新：2026-12-10（Asia/Shanghai）。既有67项归档全部保留，本批原活动25项加维护1项，总计93。状态列保存归档前事实；CLI的completed不表示交付或验收通过。
+更新：2026-12-21（Asia/Shanghai）。保留既有 93 项，归档原活动任务 42 项，总计 135。状态列保存归档前事实；CLI 的 `completed` 不表示已实现或已验收。
 
-历史67项的来源和状态见[12月2日快照](2026-12/12-02-all-tasks-archive/research/pre-archive-inventory.json)、[12月2日总结](2026-12/ARCHIVE-SUMMARY.md)和[11月总结](2026-11/ARCHIVE-SUMMARY.md)。最新25项见[原始快照](2026-12/12-10-all-tasks-archive-1210/research/pre-archive-inventory.json)，维护任务单列。
-
-当前交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)，最新批次全部决策、证据及未完成事项见[12月10日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)。每行提供PRD与总结入口。
+来源：[11 月总结](2026-11/ARCHIVE-SUMMARY.md)、[12 月 2 日总结](2026-12/ARCHIVE-SUMMARY.md)、[12 月 10 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 21 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)及[本批归档前快照](2026-12/ARCHIVE-AUDIT-2026-12-21/pre-archive-inventory.json)。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
 
 | 任务与PRD | 原状态 | 实际交付/后续要点 | 总结入口 |
 | --- | --- | --- | --- |
@@ -101,3 +99,50 @@
 | [12-10-plugin-nas-private-network](2026-12/12-10-plugin-nas-private-network/prd.md) | review | 按来源私网授权/冻结及隔离代理已本地验收；0c10796未有目标部署证据。 | [总结](2026-12/12-10-plugin-nas-private-network/summary.md) |
 | [12-10-video-stream-player](2026-12/12-10-video-stream-player/prd.md) | review | Range及FLV/TS MSE、受限续播/生命周期补丁；已随后续任务上线。 | [总结](2026-12/12-10-video-stream-player/summary.md) |
 | [12-10-all-tasks-archive-1210](2026-12/12-10-all-tasks-archive-1210/prd.md) | planning | 25原活动加维护自身归档、93项导航；只做文档/摘要/引用和隐私核验。 | [总结](2026-12/12-10-all-tasks-archive-1210/summary.md) |
+
+## 2026-12-21 批次（42 项）
+
+| 任务与 PRD | 原状态 | 实际交付 / 边界 | 总结入口 |
+| --- | --- | --- | --- |
+| [12-10-browser-chunk-download](2026-12/12-10-browser-chunk-download/prd.md) | review | 原文件达到 64 MiB 且浏览器支持时，以 8 MiB 顺序 Range 写盘 | [任务回顾](2026-12/12-10-browser-chunk-download/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-10-instabox-latest-deploy-1210-r2](2026-12/12-10-instabox-latest-deploy-1210-r2/prd.md) | review | 12 月 10 日通过 `ssh instabox` 发布 `17f6084` 三服务，schema 10→12 | [任务回顾](2026-12/12-10-instabox-latest-deploy-1210-r2/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-10-jmcomic-page-budget](2026-12/12-10-jmcomic-page-budget/prd.md) | completed | 默认预算 1500 页，来源可调 | [任务回顾](2026-12/12-10-jmcomic-page-budget/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-10-local-media-upload](2026-12/12-10-local-media-upload/prd.md) | review | 视频、漫画、小说、图片共用可恢复分片，独立可写根、确认账本、禁止覆盖发布及扫描入库 | [任务回顾](2026-12/12-10-local-media-upload/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-10-managed-media-recycle](2026-12/12-10-managed-media-recycle/prd.md) | review | 允许通过发布门禁的精确下载/采集条目回收 | [任务回顾](2026-12/12-10-managed-media-recycle/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-10-upload-settings](2026-12/12-10-upload-settings/prd.md) | review | 上传默认启用，专属持久卷 | [任务回顾](2026-12/12-10-upload-settings/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-10-video-series](2026-12/12-10-video-series/prd.md) | review | 下载意图→入库季集→纠错/分页→播放器选集与上下集 | [任务回顾](2026-12/12-10-video-series/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
+| [12-11-first-screen-loading](2026-12/12-11-first-screen-loading/prd.md) | planning | 仅有现状调查与计划：登录后首批媒体不应等待无关元数据 | [需求记录](2026-12/12-11-first-screen-loading/prd.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-huangguo-download-retry](2026-12/12-11-huangguo-download-retry/prd.md) | planning | 同任务优先按有效清单和分片账本续传 | [任务回顾](2026-12/12-11-huangguo-download-retry/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-instabox-latest-deploy-1211](2026-12/12-11-instabox-latest-deploy-1211/prd.md) | planning | 原状态 planning，证据为 `baf0ba6` 三服务已切换 | [任务回顾](2026-12/12-11-instabox-latest-deploy-1211/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-job-task-recovery](2026-12/12-11-job-task-recovery/prd.md) | review | 可恢复已取消的非 BT 任务并保留原操作 ID | [任务回顾](2026-12/12-11-job-task-recovery/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-recycle-write-fix](2026-12/12-11-recycle-write-fix/prd.md) | planning | 原状态 planning，已有生产变更：仅使同卷 `/collection/complete` 子挂载可写，父状态根和其他媒体仍只读。 | [任务回顾](2026-12/12-11-recycle-write-fix/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-runtime-slim](2026-12/12-11-runtime-slim/prd.md) | completed | 清理可重建的本机运行缓存，保留插件、唯一草稿、业务数据、源码包和实际验收 | [任务回顾](2026-12/12-11-runtime-slim/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-validation-scripts-slim](2026-12/12-11-validation-scripts-slim/prd.md) | completed | 合并 JMComic/UAV 重复入口，保留独立场景断言 | [任务回顾](2026-12/12-11-validation-scripts-slim/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-12-cloudflare-nas-https](2026-12/12-12-cloudflare-nas-https/prd.md) | completed | Caddy 接入 NAS HTTPS，Cloudflare Full (strict)，固定镜像及证书卷 | [任务回顾](2026-12/12-12-cloudflare-nas-https/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-12-日任务) |
+| [12-12-moviepilot-https](2026-12/12-12-moviepilot-https/prd.md) | completed | 新增独立 MoviePilot HTTPS，延用相同代理和源证书校验 | [任务回顾](2026-12/12-12-moviepilot-https/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-12-日任务) |
+| [12-12-oci-cli-install](2026-12/12-12-oci-cli-install/prd.md) | completed | 本机隔离安装 OCI CLI 3.98.0，校验安装包，既有用户 PATH 保留 | [任务回顾](2026-12/12-12-oci-cli-install/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-12-日任务) |
+| [12-12-oci-n8n-https](2026-12/12-12-oci-n8n-https/prd.md) | completed | 独立 n8n、runner、PostgreSQL 卷与网络 | [任务回顾](2026-12/12-12-oci-n8n-https/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-12-日任务) |
+| [12-12-oracle-admin-ingress](2026-12/12-12-oracle-admin-ingress/prd.md) | completed | OCI 规则和宿主桥接分层配置 | [任务回顾](2026-12/12-12-oracle-admin-ingress/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-12-日任务) |
+| [12-12-oracle-auto-compose](2026-12/12-12-oracle-auto-compose/prd.md) | completed | OCI ARM64 三自有服务及六个助手管理组件 | [任务回顾](2026-12/12-12-oracle-auto-compose/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-12-日任务) |
+| [12-13-download-runtime-settings](2026-12/12-13-download-runtime-settings/prd.md) | review | 管理端 66 项下载策略热更新 | [任务回顾](2026-12/12-13-download-runtime-settings/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-huangguo-segment-stall](2026-12/12-13-huangguo-segment-stall/prd.md) | review | 修正分片尾部断流续传 | [任务回顾](2026-12/12-13-huangguo-segment-stall/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-jmcomic-address-settings](2026-12/12-13-jmcomic-address-settings/prd.md) | completed | 来源级配置站点/API/图床，自发现和手动刷新显示实际生效快照 | [任务回顾](2026-12/12-13-jmcomic-address-settings/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-jmcomic-huangguo-download-limits](2026-12/12-13-jmcomic-huangguo-download-limits/prd.md) | completed | 只交付代码/文档分析：共享门禁与两插件的数值、入口与调用链 | [任务回顾](2026-12/12-13-jmcomic-huangguo-download-limits/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-jmcomic-target-address](2026-12/12-13-jmcomic-target-address/prd.md) | completed | 固定依赖源码分析明确默认 API 候选、图床与更新入口 | [任务回顾](2026-12/12-13-jmcomic-target-address/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-oci-free-quota-audit](2026-12/12-13-oci-free-quota-audit/prd.md) | completed | 当日只读核对实例、区间、配额、数据卷和费用 | [任务回顾](2026-12/12-13-oci-free-quota-audit/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-oci-huangguo-rollout](2026-12/12-13-oci-huangguo-rollout/prd.md) | completed | 仅发布 OCI worker `d62cac3057` 对应补丁，保留 NAS 及其他容器 | [任务回顾](2026-12/12-13-oci-huangguo-rollout/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-13-oci-latest-deploy-1213](2026-12/12-13-oci-latest-deploy-1213/prd.md) | completed | OCI 原生 ARM64 发布 `a546716` 的 NAS 与 worker | [任务回顾](2026-12/12-13-oci-latest-deploy-1213/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
+| [12-14-moviepilot-complete-flow](2026-12/12-14-moviepilot-complete-flow/prd.md) | planning | 计划及页面只读观察：用户要求先配置、不下载 | [需求记录](2026-12/12-14-moviepilot-complete-flow/prd.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-14-日任务) |
+| [12-14-nas-alias-https](2026-12/12-14-nas-alias-https/prd.md) | completed | 两条 NAS 入口别名并存 | [任务回顾](2026-12/12-14-nas-alias-https/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-14-日任务) |
+| [12-14-upload-image-pixel-limit](2026-12/12-14-upload-image-pixel-limit/prd.md) | review | 12 月 21 日最终移除上传图片/散图/CBZ 的解码和像素准入，保留 512 字节签名、32 MiB 单图与 CBZ 结构/CRC | [任务回顾](2026-12/12-14-upload-image-pixel-limit/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-14-日任务) |
+| [12-19-adun003-data-volume](2026-12/12-19-adun003-data-volume/prd.md) | completed | 受控确认 OCI 现有 iSCSI 卷身份及空白后挂载 `/mnt/data` | [任务回顾](2026-12/12-19-adun003-data-volume/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-adun003-nas-data-migration](2026-12/12-19-adun003-nas-data-migration/prd.md) | completed | collection/data/uploads 显式绑定新数据盘 | [任务回顾](2026-12/12-19-adun003-nas-data-migration/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-adun003-vscode](2026-12/12-19-adun003-vscode/prd.md) | completed | 独立 code-server、认证和数据盘 HOME/工作区，经专用入口访问 | [任务回顾](2026-12/12-19-adun003-vscode/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-adun003-vscode-toolchains](2026-12/12-19-adun003-vscode-toolchains/prd.md) | completed | 上线独立派生工具链镜像，新 Bash 可用 | [任务回顾](2026-12/12-19-adun003-vscode-toolchains/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-comic-preview-1498282](2026-12/12-19-comic-preview-1498282/prd.md) | completed | 以独立章节目录给出可选页数，来源展示页数差异显式显示 | [任务回顾](2026-12/12-19-comic-preview-1498282/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-comic-series-cancel](2026-12/12-19-comic-series-cancel/prd.md) | completed | 正常取消不报 500/ERROR，混合真实错误和 deadline 不吞 | [任务回顾](2026-12/12-19-comic-series-cancel/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-comic-series-plan](2026-12/12-19-comic-series-plan/prd.md) | review | 已实现，不是只有计划：多章成漫集、单章保持原入口、跨任务补章/版本/继续阅读，schema 13 同步备份和离线维护。 | [任务回顾](2026-12/12-19-comic-series-plan/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-oci-latest-comic-series](2026-12/12-19-oci-latest-comic-series/prd.md) | completed | OCI 原机构建 `0495ec6` 并仅更新 NAS | [任务回顾](2026-12/12-19-oci-latest-comic-series/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-oci-native-latest](2026-12/12-19-oci-native-latest/prd.md) | completed | OCI 原机 ARM64 发布 `c9637ee`，仅重建 NAS，保持 worker 和其他组件 | [任务回顾](2026-12/12-19-oci-native-latest/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-oci-recycle-write](2026-12/12-19-oci-recycle-write/prd.md) | completed | 最后生效的机器覆盖曾把完成区硬编码成只读 | [任务回顾](2026-12/12-19-oci-recycle-write/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-19-prod-uav-ffmpeg](2026-12/12-19-prod-uav-ffmpeg/prd.md) | completed | FFmpeg 实际已安装，初次探针失败后缓存清空 | [任务回顾](2026-12/12-19-prod-uav-ffmpeg/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |

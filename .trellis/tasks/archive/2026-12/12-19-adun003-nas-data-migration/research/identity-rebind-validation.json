@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "assertionGroups": 10,
+  "assertions": [
+    "完整旧新树相等，Linux真实目录inode不同",
+    "上传根、目标和两行会话身份仅映射目标根",
+    "忽略允许物理身份后全表哈希一致，非目标根和账号保持",
+    "已发布prepared缺失时映射实际整体rename后的成品目录身份",
+    "ready单文件和两页目录漫画完整身份及纳秒mtime检查通过",
+    "marker替换mtime与父目录mtime保持；chmod/chown调用显式模拟",
+    "真实SQLite事务CAS和全部行期望比较通过，源库原事实保持",
+    "错误旧物理身份拒绝",
+    "路径穿越拒绝",
+    "回收文件mtime与冻结manifest不符时拒绝"
+  ],
+  "linuxPython": "3.8.10",
+  "linuxSqlite": "3.31.1",
+  "realLinuxStat": true,
+  "chmodChownMockedForDrvfs": true,
+  "remoteOperations": false,
+  "mainHardcodedMountGuardExercised": false,
+  "fullSchema13StrictFixture": false,
+  "boundary": "本地WSL3.31.1 SQLite模拟所需表，DrvFS chmod/chown显式模拟；未覆盖实际schema13 STRICT、POSIX ACL、/old /new双文件系统挂载入口；实际生产镜像现代SQLite仍需父代理dry/apply验证",
+  "fixtureRoot": ".runtime/verify/identity-rebind-f7507f6688ea435f98b60ab6191f26fd",
+  "fixtureSource": ".trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/research/identity-rebind.py",
+  "databasePaths": [
+    ".runtime/verify/identity-rebind-f7507f6688ea435f98b60ab6191f26fd/old/data/library.db",
+    ".runtime/verify/identity-rebind-f7507f6688ea435f98b60ab6191f26fd/new/data/library.db"
+  ],
+  "modernSqliteSupplement": {
+    "version": "3.50.4",
+    "facts": [
+      {
+        "schema": 13,
+        "integrity": "ok"
+      },
+      {
+        "schema": 13,
+        "integrity": "ok"
+      }
+    ],
+    "boundary": "Windows现代SQLite只读复核同夹具DB，Linux实际schema13 STRICT仍留父代理可信镜像验收"
+  },
+  "temporaryFixtureSourcesRemoved": true,
+  "operationModuleSHA256": "e36e1ae1592b8cb621fa5adc72a289806c8956df3aa6ccf0544d1dad45fbf2bd",
+  "preparationFailures": [
+    "DrvFS完整copystat权限失败，未作为通过证据",
+    "仓库内自有64MiB ext4文件loop mount被WSL拒绝，未挂载；没有继续额外工具或镜像"
+  ]
+}

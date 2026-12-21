@@ -1,0 +1,31 @@
+{
+  "id": "adun003-vscode",
+  "name": "adun003-vscode",
+  "title": "ADUN003 VS Code 网页服务与 HTTPS 域名部署",
+  "description": "独立Compose部署到/opt/vscode，代码和数据直接绑定/mnt/data/vscode_data，通过vscode.adun01.ccwu.cc访问。",
+  "status": "completed",
+  "dev_type": "backend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "codex",
+  "assignee": "codex",
+  "createdAt": "2026-12-19",
+  "completedAt": "2026-12-21",
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "deploy/vscode/compose.yaml",
+    "deploy/vscode/vscode.caddy",
+    "docs/oci-vscode-deployment.md",
+    ".trellis/spec/backend/oci-vscode-contract.md"
+  ],
+  "notes": "独立网页编辑器部署、真实HTTPS认证/WS/退出与重建持久化验证完成；实际证据见completion-check.json。保留所有失败尝试，未提交或归档。",
+  "meta": {}
+}

@@ -1,0 +1,50 @@
+{
+  "note": "移动前已无法解析的 Markdown 文件链接，使用归档后的规范路径便于对照；不含外链或锚点。",
+  "missing": [
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": ".agents/skills/trellis-brainstorm/research/<topic-a>.md",
+      "count": 1
+    },
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": ".agents/skills/trellis-brainstorm/research/<topic-b>.md",
+      "count": 1
+    },
+    {
+      "source": ".claude/agents/trellis-research.md",
+      "target": ".claude/agents/url",
+      "count": 1
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": ".claude/skills/trellis-brainstorm/research/<topic-a>.md",
+      "count": 1
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": ".claude/skills/trellis-brainstorm/research/<topic-b>.md",
+      "count": 1
+    },
+    {
+      "source": ".cursor/agents/trellis-research.md",
+      "target": ".cursor/agents/url",
+      "count": 1
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": ".cursor/skills/trellis-brainstorm/research/<topic-a>.md",
+      "count": 1
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": ".cursor/skills/trellis-brainstorm/research/<topic-b>.md",
+      "count": 1
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/clash-dns.md",
+      "target": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/'PUT','/configs?force=true',{'path':str(m['RUNTIME']",
+      "count": 1
+    }
+  ]
+}

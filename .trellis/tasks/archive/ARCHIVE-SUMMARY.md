@@ -1,51 +1,32 @@
-# 全部任务总结与后续工作
+# Trellis 全任务总结与下一步
 
-更新：2026-12-10（Asia/Shanghai）。本页覆盖全部 **93项任务**：原历史归档67项、本批原活动25项、本次归档维护1项；归档后活动任务为0。逐项导航见[完整任务索引](TASK-INDEX.md)。
+截至 **2026-12-21（Asia/Shanghai）**，全项目 **135 项**任务均已归档：本轮 42 项，既有 93 项。归档关闭的是任务记录，不等于交付、上线或验收完成。历史产物/目标状态不是今天重新验证的状态。
 
-## 总结入口与证据
+- [全部 135 项逐项索引](TASK-INDEX.md)
+- [12 月 21 日的 42 项回顾](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)：每项原状态、实际交付、验证、约束、待办和来源。
+- 既有批次：[12 月 10 日项目快照](PROJECT-SNAPSHOT-2026-12-10.md)、[12 月 10 日逐项总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 2 日逐项总结](2026-12/ARCHIVE-SUMMARY.md)、[11 月逐项总结](2026-11/ARCHIVE-SUMMARY.md)。较早任务的独立总结未被本页替代。
 
-- [2026-12-10批次总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)：25项业务/运维任务及维护自身的实际交付、决策、验证和待办。
-- [2026-12-02历史总结](2026-12/ARCHIVE-SUMMARY.md)：原14项及维护任务，包含家庭共享、私有运行时和五项自动化。
-- [2026-11历史总结](2026-11/ARCHIVE-SUMMARY.md)：早期52项的系统基础、采集、下载及未完成路线。
-- [本轮维护与核验](2026-12/12-10-all-tasks-archive-1210/summary.md)：原状态/父子关系/摘要快照、路径修复、完整性和隐私检查。
+## 交付与证据边界
 
-本批原状态为review21、in_progress3、planning1。Simular Docker只有计划，Huangguo已有真实上线却仍为in_progress；归档CLI自动写completed不能证明交付。[原始快照](2026-12/12-10-all-tasks-archive-1210/research/pre-archive-inventory.json)保留这些事实。本轮只核对文档及归档，没有重跑产品测试或访问远端。旧总结按各自日期和环境保留，后续任务补充进展，不将历史本机结果升级为生产验收。
-
-## 当前交付地图
-
-| 领域 | 已有交付及证据 | 尚需区分的边界 |
+| 方向 | 实际交付及来源 | 验收边界 |
 | --- | --- | --- |
-| 媒体内核与家庭共享 | Go/SQLite、Vue、五类媒体、扫描/封面/鉴权Range、个人状态，admin/viewer及按库ACL；[runtime](../../spec/backend/runtime-contract.md)、[家庭](../../spec/backend/family-sharing-contract.md) | 当前schema10；快照需25张核心表，离线维护显式支持5–10。历史schema6/8结果不可当当前头结论 |
-| 下载/采集/自动化 | qB/Torznab、RSS、外部服务、持久冻结意图、独立发布/扫描、能力设置、偏好/需要处理/模板/成品入库；[收集](../../spec/backend/collection-contract.md)、[自动化](../../spec/backend/automation-contract.md) | Instabox qB/Jackett/MoviePilot已安装/API可连接，站点和真实载荷仍有缺口；容器运行不能代替完整业务验收 |
-| 插件及入库体验 | JMComic/UAV、目录/空间/Jable/黄果修复、获取标题精确入库、搜索最多10项多选、真实UAV进度；[最新批次](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[UAV](../../spec/backend/uav-contract.md)、[JMComic](../../spec/backend/jmcomic-contract.md) | 现场搜索/预览、隔离真实下载、本机协议各自记账；旧生产任务没有被本次归档自动恢复 |
-| 内容管理 | 同卷回收/恢复/保留期，个人漫画/视频/图片合集与原阅读器；[回收](../../spec/backend/recycle-contract.md)、[合集](../../spec/backend/media-album-contract.md) | 代码已随12月8/9日部署；普通媒体原只读挂载保持，生产回收rw及已登录合集交互不因部署而自动通过 |
-| 阅读与播放器 | 漫画300页默认分组/近屏加载/图片页码；MP4 Range，FLV/TS/M2TS按需MSE、控制/续播/重连；[网页](../../spec/frontend/app-contract.md)、[播放器](../../spec/frontend/video-playback-contract.md) | TS和无索引FLV顺播且不改旧进度；Safari/真移动/长片/M2TS专用样本仍需验。播放器已发布主应用 |
-| Windows私有运行时 | 显式启用后固定依赖准备、真实最终位置探针、离线复用和受控生命周期；[JMComic Windows](../../spec/backend/jmcomic-windows-contract.md)、[UAV Windows](../../spec/backend/uav-windows-contract.md) | 真实干净机、完整正式发行及不同平台验收不能由本机短样本或交叉编译代替 |
-| 插件NAS私网 | 每来源显式授权，服务端注入/冻结、认证隔离代理、全部DNS答案及IP端口限制；[私网合同](../../spec/backend/plugin-private-network-contract.md)、[本地证据](2026-12/12-10-plugin-nas-private-network/verification.json) | 本地实现/真实解析器/受控网络已验且提交0c10796；没有目标部署证据，容器路由与真实NAS服务仍待验 |
-| 部署与维护 | 固定来源、生产SQLite快照隔离预演、增量运行时复用、当前静态资源图及配置摘要核验；[部署合同](../../spec/backend/runtime-contract.md)、[操作文档](../../../docs/instabox-deployment.md) | 最新记录主应用为2ca7f22、worker为huangguo-r1、助手为b7864e8；本页只引用2026-12-10已有记录，没有重新读取线上状态 |
-| 备份基础 | 一致性快照、存储、专属根及受控发布内部基础；[快照](../../spec/backend/backup-contract.md)、[存储](../../spec/backend/backup-storage-contract.md)、[发布](../../spec/backend/backup-publish-contract.md) | 完整持久执行/调度/轮转/恢复闭环仍未交付，不能把临时快照当完整备份产品 |
+| 日常媒体与权限 | 原有多媒体阅读、账号与家庭共享、来源隔离、个人合集；本轮加剧集、漫集、管理媒体回收与分片上传/下载。见[历史快照](PROJECT-SNAPSHOT-2026-12-10.md)、[剧集](2026-12/12-10-video-series/acceptance.md)、[漫集](2026-12/12-19-comic-series-plan/verification-implementation.md)、[回收](2026-12/12-10-managed-media-recycle/acceptance.md)。 | 剧集和漫集保留原媒体及进度；本机多宽度和夹具并非真实站点、物理 NAS 或所有浏览器。 |
+| 上传与原文件 | [上传大文件](2026-12/12-10-local-media-upload/acceptance.md)有实际 5+ GB 往返，[原文件分片下载](2026-12/12-10-browser-chunk-download/verification.md)核验有界写盘及原生回退；[12 月 21 日改动](2026-12/12-14-upload-image-pixel-limit/summary.md)移除图片解码/像素准入，保留签名及字节/CBZ 边界。 | 去像素限制是本地实现验收，未见此版目标发布；此前 OCI 验收过旧规则，不能代替新版。损坏图片可通过上传但不保证可读。 |
+| 资源收集与下载 | [原任务恢复](2026-12/12-11-job-task-recovery/summary.md)、[运行参数](2026-12/12-13-download-runtime-settings/summary.md)、[JMComic 地址](2026-12/12-13-jmcomic-address-settings/verification.md)、[黄果分片](2026-12/12-13-huangguo-segment-stall/verification.json)、[FFmpeg 启动](2026-12/12-19-prod-uav-ffmpeg/verification.json)、[漫画预览页数差异](2026-12/12-19-comic-preview-1498282/verification.json)。 | 能力/元数据可用不等于真实载荷入库；不自动重试线上原任务。MoviePilot HTTPS 已配置，但[站点与下载器](2026-12/12-14-moviepilot-complete-flow/prd.md)没有配置完成证据。 |
+| 目标发布与运行 | [Instabox 三服务](2026-12/12-11-huangguo-download-retry/summary.md)、[OCI Compose](2026-12/12-12-oracle-auto-compose/verification.json)、[OCI 漫集 schema 13](2026-12/12-19-oci-latest-comic-series/verification.json)及[取消、慢查询修复](2026-12/12-19-comic-series-cancel/verification.json)；[NAS 多入口](2026-12/12-14-nas-alias-https/verification.json)、[n8n](2026-12/12-12-oci-n8n-https/verification.json)、[code-server 工具链](2026-12/12-19-adun003-vscode-toolchains/verification.json)。 | 分开检查真实镜像、身份、挂载、HTTPS/Origin、应用认证及业务写入；特定镜像或日期的上线报告不代表所有本地提交已上线。 |
+| 存储与备份 | [OCI 数据卷](2026-12/12-19-adun003-data-volume/summary.md)、[数据盘迁移及授权重启](2026-12/12-19-adun003-nas-data-migration/reboot-acceptance.json)、[完成区写权限](2026-12/12-19-oci-recycle-write/verification.json)已留证；既有数据库一致快照及存储基础见[备份规范](../../spec/backend/backup-contract.md)。 | 真实缺盘、整套故障回退和用户媒体写入未演练；卷、设置与媒体的独立备份、调度/轮转与恢复闭环不能由快照推断。 |
 
-最新部署证据：[12月9日schema10上线](2026-12/12-09-instabox-latest-deploy-1209/summary.md)、[黄果worker上线](2026-12/12-09-huangguo-response-fix/summary.md)、[12月10日播放器上线](2026-12/12-10-instabox-latest-deploy-1210/summary.md)。当前源码HEAD为0c10796，包含尚未记录目标发布的私网授权变更。
+## 以后应沿用的规则
 
-## 后续开发应保留的决策
+1. 冻结真正接受的请求和产物身份；重试保持原意图、原 revision 语义与权限。不要因进度或服务健康推断发布、入库或实际播放成功。见[采集](../../spec/backend/collection-contract.md)、[验收](../../spec/backend/baseline-contract.md)。
+2. 文件变更先写可核对的持久意图；只授权精确发布文件，只放开必要完成区。使用真实 Compose、运行 UID 和独占探针分别证明挂载与权限，不用用户媒体试错。见[回收](../../spec/backend/recycle-contract.md)、[OCI 存储](../../spec/backend/oci-storage-contract.md)。
+3. 发布只替换需更新的服务，并比对真实镜像、前端资源、状态和 schema；WAL/数据库回退先保全新写入，不以旧镜像回退自动覆盖现库。见[运行](../../spec/backend/runtime-contract.md)。
+4. 验收必须写清日期、目标、输入、产物版本与覆盖上限；保留失败、停止与未知状态。对当前产物缺少证据时重新验，不复制旧断言计数。详见[本批规范归纳](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#复用决策与长期规范)。
 
-1. **事实来源统一。** 任务UUID/body与发布门禁、实际扫描覆盖是权威事实；未知提交不换身份，409只导航原任务，进度100%不代表完成。见[收集](../../spec/backend/collection-contract.md)、[进度总结](2026-12/12-09-uav-download-progress/summary.md)。
-2. **身份和授权贯穿异步链路。** 库/路径/文件版本与任务revision精确绑定；前端成功、失败和循环都验证来源/账号代次。权限由保存来源注入，接受任务冻结意图；不能共享切换全局代理策略。见[标题](2026-12/12-09-uav-import-title/summary.md)、[私网](../../spec/backend/plugin-private-network-contract.md)。
-3. **文件操作先有持久意图与完整身份。** 回收目录manifest防止新增/替换页误删，恢复不覆盖；合集只管理个人关联且实时过滤ACL；显示标题不靠磁盘重命名。见[回收](../../spec/backend/recycle-contract.md)、[合集](../../spec/backend/media-album-contract.md)。
-4. **发布及回退绑定产物、schema和写入。** 两块盘空间分别核验，先隔离验证生产一致性副本，锁文件/基底与实际入口资源逐项核对；旧schema回退要评估新写入，同schema镜像回退不必自动覆盖数据库。见[runtime](../../spec/backend/runtime-contract.md)。
-5. **能力就绪与真实验收分开。** 固定Go压缩启动必须实际执行；认证、站点、下载、入库分别确认；真实解析器替代HTTP、本机网络和目标NAS不同。清源后Go空测试套件只证明编译。见[基线](../../spec/backend/baseline-contract.md)、[本批约束与来源](2026-12/ARCHIVE-SUMMARY-2026-12-10.md#可复用结论与长期规范)。
+## 下一步（须分别授权）
 
-上述持久规则已存在于对应spec；本轮只补归档引用核验清单和知识导航。真实SSH值仅在忽略的本地记录中，文档统一使用ssh instabox；[私有记录指南](../../spec/guides/private-connection-records-guide.md)区分工作区脱敏与历史清理，未重写Git历史。
+1. **新版上传发布与实际媒体验收**：决定新版是否发布，再验真实写权限、历史回执、大图与反代；补黄果、真实 JMComic/漫集、长片及回收业务闭环。[本批待办](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#优先下一步)
+2. **未落地的两项**：[首屏加载](2026-12/12-11-first-screen-loading/prd.md)先采样慢请求；[MoviePilot 配置](2026-12/12-14-moviepilot-complete-flow/prd.md)先站点、下载器与存储授权，真实下载另行批准。
+3. **可靠性及长期切片**：数据盘缺盘、灾备回退、入口授权/续期与长运行观测；继续 S03 备份与恢复、S04 离站通知、容量维护、首次向导及媒体元数据剩余切片。见[历史未完成项](PROJECT-SNAPSHOT-2026-12-10.md#未完成事项与建议下一步)。
 
-## 未完成事项与建议下一步
-
-| 顺序 | 后续事项 | 继续依据 |
-| --- | --- | --- |
-| 1 | 部署私网授权的主应用/前端/worker，再验Docker DNS/路由、新来源预览和真实服务 | [私网总结](2026-12/12-10-plugin-nas-private-network/summary.md)；0c10796提交不等于线上生效 |
-| 2 | 配置Jackett与MoviePilot站点认证/下载目录，选择真实资源验载荷及入库；明确恢复JMComic/UAV原失败任务 | [BT](2026-12/12-07-remote-bt-initialize/summary.md)、[MoviePilot](2026-12/12-07-remote-moviepilot/summary.md)、[空间父任务](2026-12/12-08-remote-jmcomic-space/prd.md)；父任务原清单未逐项闭合 |
-| 3 | 补目标回收rw/ACL、登录后的合集/重复任务UI/解码、故障恢复、长片/弱网/平台和回退演练 | [回收](2026-12/12-08-nas-content-recycle-bin/summary.md)、[播放器](2026-12/12-10-video-stream-player/verification.md)、[最新部署](2026-12/12-10-instabox-latest-deploy-1210/summary.md) |
-| 4 | Simular Box Docker安装与普通账户新会话验证 | [未实施计划](2026-12/12-08-simular-box-docker/summary.md)，先解决原平台可用访问条件 |
-| 5 | S03完整备份/恢复，S04离站通知、容量/历史维护，首次向导及收益测量 | [历史12月待办](2026-12/ARCHIVE-SUMMARY.md#未完成事项和下一步)、[11月路线](2026-11/ARCHIVE-SUMMARY.md)；已交付需要处理和部分自动化不能当通知/备份全部完成 |
-| 6 | 作品/系列与本地元数据、重关联、字幕轨道、批量维护等剩余切片 | [能力评估](2026-12/11-30-nas-capability-gap-assessment/assessment.md)；个人合集已补齐一部分组织需求，按当前实现重新拆最小切片 |
-
-最终材料与归档核验见[本次审计](2026-12/12-10-all-tasks-archive-1210/research/archive-verification.json)。本轮不自动暂存或提交，用户审阅后提交。
+归档核验见[审计报告](2026-12/ARCHIVE-AUDIT-2026-12-21/archive-verification.json)。真实 Instabox SSH 连接仅保存在忽略的本地记录，相关文档统一使用 `ssh instabox`。本轮未访问目标、重新测产品、自动暂存或提交。

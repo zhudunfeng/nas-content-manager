@@ -1,6 +1,6 @@
 # OCI VS Code 网页服务维护
 
-ADUN003 使用独立 Compose 项目 `/opt/vscode` 运行 code-server。访问入口为 `https://vscode.adun01.ccwu.cc`，使用独立访问密码登录；网页登录没有单独的用户名字段。此文档是维护约定，初始部署与验收见 `.trellis/tasks/12-19-adun003-vscode/`，开发工具链上线与重建验收见 `.trellis/tasks/12-19-adun003-vscode-toolchains/`，不能用模板存在代替运行证据。
+ADUN003 使用独立 Compose 项目 `/opt/vscode` 运行 code-server。访问入口为 `https://vscode.adun01.ccwu.cc`，使用独立访问密码登录；网页登录没有单独的用户名字段。此文档是维护约定，初始部署与验收见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode/`，开发工具链上线与重建验收见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/`，不能用模板存在代替运行证据。
 
 ## 部署与数据位置
 
@@ -77,7 +77,7 @@ Cloudflare 中该域名应指向同一 OCI 源站并开启代理，SSL/TLS 沿�
 
 ## Java、Node、Python 和 Go 开发工具
 
-`deploy/vscode/Dockerfile` 在固定官方 code-server 基础上构建开发镜像。`toolchains.env` 是管理器、默认运行时和校验值的单一版本清单；`install-toolchains.sh` 仅在镜像构建时下载工具。预置 SDKMAN! 与 Java21、nvm 与 Node24、uv 与 Python3.13，以及 voidint/g 与固定稳定 Go；实际补丁版本及原机构建结果见 `.trellis/tasks/12-19-adun003-vscode-toolchains/`。系统包含 C/C++ 编译器、make、pkg-config、zip/unzip 和常用原生扩展头文件。
+`deploy/vscode/Dockerfile` 在固定官方 code-server 基础上构建开发镜像。`toolchains.env` 是管理器、默认运行时和校验值的单一版本清单；`install-toolchains.sh` 仅在镜像构建时下载工具。预置 SDKMAN! 与 Java21、nvm 与 Node24、uv 与 Python3.13，以及 voidint/g 与固定稳定 Go；实际补丁版本及原机构建结果见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/`。系统包含 C/C++ 编译器、make、pkg-config、zip/unzip 和常用原生扩展头文件。
 
 已上线验收的版本：
 

@@ -209,9 +209,9 @@ Before any downtime, execute the exact read-only schema/count/immutable-field qu
 
 ### 7. Wrong vs Correct
 
-Wrong: assume a stopped WAL database always opens on a read-only directory, or set the rollback flag after copying all source. Correct: operate on a complete stopped snapshot in isolation and arm source recovery before the first mutation. Evidence: `.trellis/tasks/12-13-oci-latest-deploy-1213/{summary.md,backup-fix-probe.json,rollout-result.json,verification.json}`.
+Wrong: assume a stopped WAL database always opens on a read-only directory, or set the rollback flag after copying all source. Correct: operate on a complete stopped snapshot in isolation and arm source recovery before the first mutation. Evidence: `.trellis/tasks/archive/2026-12/12-13-oci-latest-deploy-1213/{summary.md,backup-fix-probe.json,rollout-result.json,verification.json}`.
 
-Wrong: report the latest Git label while building converted/unverified archive bytes or reuse an unbound candidate executable. Correct: verify exact archive blobs, manifest/content labels, OCI build termination and candidate/deployed binary identities independently. Sources: `.trellis/tasks/12-19-oci-native-latest/{research/release-scope.md,source-manifest.json,staging.json,build-evidence.json,candidate-result.json,preflight.json,review.md}` plus final cutover/verification evidence.
+Wrong: report the latest Git label while building converted/unverified archive bytes or reuse an unbound candidate executable. Correct: verify exact archive blobs, manifest/content labels, OCI build termination and candidate/deployed binary identities independently. Sources: `.trellis/tasks/archive/2026-12/12-19-oci-native-latest/{research/release-scope.md,source-manifest.json,staging.json,build-evidence.json,candidate-result.json,preflight.json,review.md}` plus final cutover/verification evidence.
 
 ## Scenario: OCI release with an incompatible schema downgrade
 
@@ -250,7 +250,7 @@ Require clone integrity/FK checks and old-table row preservation, exact image/bi
 
 ### 7. Wrong vs Correct
 
-Wrong: use a schema12 image as the universal fallback, or call homepage asset checks an exhaustive lazy-import traversal. Correct: choose recovery after stopping and inspecting actual schema, bind actual executable identity, and state exactly which entry and dynamic assets were checked. Evidence: `.trellis/tasks/12-19-oci-latest-comic-series/{review.md,candidate-result.json,preflight.json,rollout-result.json,verification.json,deploy/runbook.md}`.
+Wrong: use a schema12 image as the universal fallback, or call homepage asset checks an exhaustive lazy-import traversal. Correct: choose recovery after stopping and inspecting actual schema, bind actual executable identity, and state exactly which entry and dynamic assets were checked. Evidence: `.trellis/tasks/archive/2026-12/12-19-oci-latest-comic-series/{review.md,candidate-result.json,preflight.json,rollout-result.json,verification.json,deploy/runbook.md}`.
 
 ## Scenario: OCI public ingress for a Compose deployment
 
@@ -289,7 +289,7 @@ A local TUN may intercept raw sockets even when HTTP proxy variables are unset. 
 
 ### 7. Wrong vs Correct
 
-Wrong: specify8090 as both source and destination port, use the NSG itself as public source, or count unrelated background UDP as probe traffic. Correct: use public CIDR source with unrestricted source ports and the requested destination port, then separately verify each transport. Source: `.trellis/tasks/12-12-oracle-auto-compose/oci-network-before.json`, `oci-network-after.json`, and `public-check.json`.
+Wrong: specify8090 as both source and destination port, use the NSG itself as public source, or count unrelated background UDP as probe traffic. Correct: use public CIDR source with unrestricted source ports and the requested destination port, then separately verify each transport. Source: `.trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/oci-network-before.json`, `oci-network-after.json`, and `public-check.json`.
 
 ## Scenario: Cloudflare HTTPS in front of the OCI Compose app
 
@@ -325,7 +325,7 @@ Verify the origin certificate's SAN, issuer and validity with normal CA checks, 
 
 ### 7. Wrong vs Correct
 
-Wrong: `caddy reload` with `admin off`, restart a stale bind after atomic editing, delete certificate volumes, or use `curl -k` as certificate evidence. Correct: back up the host file, validate from a fresh temporary container, recreate only `nas-https`, check health and real HTTPS, and retain certificate data. Sources: `.trellis/tasks/12-12-cloudflare-nas-https/{summary.md,maintenance.md,https-verification.json,origin-check.json,final-check.json}`.
+Wrong: `caddy reload` with `admin off`, restart a stale bind after atomic editing, delete certificate volumes, or use `curl -k` as certificate evidence. Correct: back up the host file, validate from a fresh temporary container, recreate only `nas-https`, check health and real HTTPS, and retain certificate data. Sources: `.trellis/tasks/archive/2026-12/12-12-cloudflare-nas-https/{summary.md,maintenance.md,https-verification.json,origin-check.json,final-check.json}`.
 
 ## Scenario: Additional NAS hostnames with the existing single-origin application
 
@@ -335,7 +335,7 @@ Additional NAS hostnames must retain their URLs and reach the same8090 applicati
 
 ### 2. Signatures
 
-Use separate exact-host Caddy sites. Within an explicit `route`, reject a present Origin unless the **entire** `{http.request.header.Origin}` equals that site's full approved HTTPS origin, conditionally convert only that exact value to the existing canonical origin, then `reverse_proxy nas:8090`. The deployment fragment and executable probes are recorded under `.trellis/tasks/12-14-nas-alias-https/`.
+Use separate exact-host Caddy sites. Within an explicit `route`, reject a present Origin unless the **entire** `{http.request.header.Origin}` equals that site's full approved HTTPS origin, conditionally convert only that exact value to the existing canonical origin, then `reverse_proxy nas:8090`. The deployment fragment and executable probes are recorded under `.trellis/tasks/archive/2026-12/12-14-nas-alias-https/`.
 
 ### 3. Contracts
 
@@ -391,4 +391,4 @@ Check official image/version identity, effective Compose syntax, database role/m
 
 ### 7. Wrong vs Correct
 
-Wrong: compare environment arrays by order, copy full Docker environment into evidence, or back up only PostgreSQL while losing the credential encryption key. Correct: compare key/value mappings in memory and record equality only, export only known public configuration, and preserve database, n8n persistent folder and protected key files together. Sources: `.trellis/tasks/12-12-oci-n8n-https/{summary.md,maintenance.md,research/n8n-deployment.md,verification.json,persistence.json}`.
+Wrong: compare environment arrays by order, copy full Docker environment into evidence, or back up only PostgreSQL while losing the credential encryption key. Correct: compare key/value mappings in memory and record equality only, export only known public configuration, and preserve database, n8n persistent folder and protected key files together. Sources: `.trellis/tasks/archive/2026-12/12-12-oci-n8n-https/{summary.md,maintenance.md,research/n8n-deployment.md,verification.json,persistence.json}`.

@@ -28,7 +28,8 @@ python -B scripts/project_env.py -- python -B .trellis/scripts/task.py list
 
 ## Useful starting points
 
-- [All-task summary and next steps](../../tasks/archive/ARCHIVE-SUMMARY.md) — current delivery map and unresolved work; [complete task index](../../tasks/archive/TASK-INDEX.md) covers all 93 tasks as of 2026-12-10.
+- [All-task summary and next steps](../../tasks/archive/ARCHIVE-SUMMARY.md) — current delivery map and unresolved work; [complete task index](../../tasks/archive/TASK-INDEX.md) covers all 135 tasks as of 2026-12-21.
+- [December 21 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-21.md) — 42 task retrospectives with pre-archive states, real delivery evidence and outstanding checks, including archived plans with no implementation evidence.
 - [December 10 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md) — 25 original tasks plus archive maintenance, with production deployment evidence, planning-only work and unresolved acceptance kept distinct.
 - [December 2026 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY.md) — 14 original tasks plus the archive maintenance task, with original lifecycle/relationship evidence and local-versus-target validation boundaries.
 - [November 2026 archive summary](../../tasks/archive/2026-11/ARCHIVE-SUMMARY.md) — retrospective for the 50-task batch of 2026-11-27; preserves the distinction between archive status and delivery evidence.

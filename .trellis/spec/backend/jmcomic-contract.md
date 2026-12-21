@@ -493,4 +493,4 @@ the cause with a generic unsupported-resource error; or silently accept a lower
 count as proof that the original work is complete. Correct: expose the difference
 and bind explicit acquisition to every page of the complete current catalogue.
 Evidence and the consciously revised completeness meaning are recorded in
-`.trellis/tasks/12-19-comic-preview-1498282/{prd.md,reproduction.json,research/page-count-contract.md}`.
+`.trellis/tasks/archive/2026-12/12-19-comic-preview-1498282/{prd.md,reproduction.json,research/page-count-contract.md}`.

@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 30
-- **Last Active**: 2026-12-11
+- **Total Sessions**: 31
+- **Last Active**: 2026-12-21
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1119 | Active |
+| `journal-1.md` | ~1150 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 31 | 2026-12-21 | 归档全部 42 项活动任务并更新全项目回顾 | - | `auto` |
 | 30 | 2026-12-11 | 后台任务恢复与 JMComic 详情重试 | - | `auto` |
 | 29 | 2026-12-10 | 本地上传默认启用与前端开关 | - | `auto` |
 | 28 | 2026-12-10 | 修复已发布下载采集媒体回收 | - | `auto` |

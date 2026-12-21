@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-21",
+  "original_archive_tasks": 93,
+  "archived_now": 42,
+  "archived_total": 135,
+  "active_tasks": 0,
+  "checked_files": 688,
+  "preserved_old_file_count": 825,
+  "current_task_cleared": true,
+  "original_state_counts": {
+    "review": 11,
+    "completed": 26,
+    "planning": 5
+  },
+  "new_broken_links": [],
+  "remaining_preexisting_missing_links": [
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": ".agents/skills/trellis-brainstorm/research/<topic-a>.md",
+      "count": 1
+    },
+    {
+      "source": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "target": ".agents/skills/trellis-brainstorm/research/<topic-b>.md",
+      "count": 1
+    },
+    {
+      "source": ".claude/agents/trellis-research.md",
+      "target": ".claude/agents/url",
+      "count": 1
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": ".claude/skills/trellis-brainstorm/research/<topic-a>.md",
+      "count": 1
+    },
+    {
+      "source": ".claude/skills/trellis-brainstorm/SKILL.md",
+      "target": ".claude/skills/trellis-brainstorm/research/<topic-b>.md",
+      "count": 1
+    },
+    {
+      "source": ".cursor/agents/trellis-research.md",
+      "target": ".cursor/agents/url",
+      "count": 1
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": ".cursor/skills/trellis-brainstorm/research/<topic-a>.md",
+      "count": 1
+    },
+    {
+      "source": ".cursor/skills/trellis-brainstorm/SKILL.md",
+      "target": ".cursor/skills/trellis-brainstorm/research/<topic-b>.md",
+      "count": 1
+    },
+    {
+      "source": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/clash-dns.md",
+      "target": ".trellis/tasks/archive/2026-11/11-27-windows-uav-fake-ip-repair/research/'PUT','/configs?force=true',{'path':str(m['RUNTIME']",
+      "count": 1
+    }
+  ],
+  "repaired_preexisting_missing_links": 0,
+  "references_rewritten": 73,
+  "unexpected_file_drift": [],
+  "historical_drift": [],
+  "git_diff_check_passed": true,
+  "no_commit_or_stage": true,
+  "privacy": {
+    "scanned_working_files": 2135,
+    "scanned_staged_files": 0,
+    "working_hits": {},
+    "staged_hits": {},
+    "reachable_message_hits": {},
+    "private_record_ignored": true,
+    "private_record_tracked": false,
+    "git_history_files_not_rescanned": true
+  },
+  "scope": "只检查归档与历史材料；本轮未运行产品测试或连接目标实例。"
+}

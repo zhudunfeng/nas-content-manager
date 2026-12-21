@@ -1,0 +1,31 @@
+{
+  "id": "huangguo-segment-stall",
+  "name": "huangguo-segment-stall",
+  "title": "修复 Huangguo 并发分片下载末尾卡住",
+  "description": "",
+  "status": "completed",
+  "dev_type": "backend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "codex",
+  "assignee": "codex",
+  "createdAt": "2026-12-13",
+  "completedAt": "2026-12-21",
+  "branch": "auto",
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "internal/collectionworker/uav_relay.go",
+    "scripts/verify_uav_fragments.py",
+    ".trellis/spec/backend/uav-contract.md",
+    "docs/verification.md"
+  ],
+  "notes": "本地代码修复和验证完成；独立审查通过。未提交、未归档、未部署OCI，生产任务未更改。证据见summary.md、verification.json、review.md。",
+  "meta": {}
+}

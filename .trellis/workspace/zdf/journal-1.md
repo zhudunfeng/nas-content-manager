@@ -912,7 +912,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Main Changes
 
-实际交付、可复用决策、踩坑与约束、验证证据、后续目标验收见 .trellis/tasks/12-10-browser-chunk-download/summary.md 和 verification.md。
+实际交付、可复用决策、踩坑与约束、验证证据、后续目标验收见 .trellis/tasks/archive/2026-12/12-10-browser-chunk-download/summary.md 和 verification.md。
 长期规则见 .trellis/spec/frontend/browser-download-contract.md。
 系统保存选择器由真实OPFS句柄替代，未声称系统picker或真实NAS验收；现有常规构建输出和缓存保留。
 
@@ -941,7 +941,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-实现视频、漫画、小说、图片本地上传，schema11、独立分片SHA256、刷新重选复验、发布与实际入库分账、持久目录身份及默认关闭的独占可写根。统一产物本地上传72、浏览器27、独立复核9、5GiB全量6项和既有领域626项通过；5,386,535,035字节全部上传及完整读回摘要一致。来源 .trellis/tasks/12-10-local-media-upload/summary.md、acceptance.md、verification/ 与 .trellis/spec/backend/upload-contract.md。目标NAS/代理/掉电/真实ENOSPC未测；自有运行数据已清理，无临时单测源码。保持review待审阅提交，未部署或归档。
+实现视频、漫画、小说、图片本地上传，schema11、独立分片SHA256、刷新重选复验、发布与实际入库分账、持久目录身份及默认关闭的独占可写根。统一产物本地上传72、浏览器27、独立复核9、5GiB全量6项和既有领域626项通过；5,386,535,035字节全部上传及完整读回摘要一致。来源 .trellis/tasks/archive/2026-12/12-10-local-media-upload/summary.md、acceptance.md、verification/ 与 .trellis/spec/backend/upload-contract.md。目标NAS/代理/掉电/真实ENOSPC未测；自有运行数据已清理，无临时单测源码。保持review待审阅提交，未部署或归档。
 
 ### Main Changes
 
@@ -972,7 +972,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-剧集下载意图、自动入库、人工纠错及原播放器选集连播已实现。接口32、浏览器41、原播放器40、原10组733项通过，修复发布分页与FLV能力、ended开关竞态；总结 .trellis/tasks/12-10-video-series/summary.md，完整验收 acceptance.md。目标NAS/公网BT待验，任务review，未提交部署归档。
+剧集下载意图、自动入库、人工纠错及原播放器选集连播已实现。接口32、浏览器41、原播放器40、原10组733项通过，修复发布分页与FLV能力、ended开关竞态；总结 .trellis/tasks/archive/2026-12/12-10-video-series/summary.md，完整验收 acceptance.md。目标NAS/公网BT待验，任务review，未提交部署归档。
 
 ### Main Changes
 
@@ -1003,7 +1003,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-已从冻结434文件构建并更新三个自有服务；生产副本先验schema10到12，账号会话媒体任务及80私有配置保留；40公网资产、32来源边界、两尺寸Edge、Docker私网策略6组通过。完整证据/回退与边界见.trellis/tasks/12-10-instabox-latest-deploy-1210-r2/summary.md；连接仅使用ssh instabox。上传默认关闭，未下载或重试生产任务，未自动提交归档。
+已从冻结434文件构建并更新三个自有服务；生产副本先验schema10到12，账号会话媒体任务及80私有配置保留；40公网资产、32来源边界、两尺寸Edge、Docker私网策略6组通过。完整证据/回退与边界见.trellis/tasks/archive/2026-12/12-10-instabox-latest-deploy-1210-r2/summary.md；连接仅使用ssh instabox。上传默认关闭，未下载或重试生产任务，未自动提交归档。
 
 ### Main Changes
 
@@ -1034,7 +1034,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-已发布媒体精确放行，回收处置事实同事务持久化并保留兄弟文件发布。最终回收106项及核心/账号/家庭/备份通过，采集下载另验69项；独立审查修复全移除目录授权和空投影。证据 .trellis/tasks/12-10-managed-media-recycle/acceptance.md、summary.md、verification.json。规则已回写spec，任务review，未提交、归档或部署。
+已发布媒体精确放行，回收处置事实同事务持久化并保留兄弟文件发布。最终回收106项及核心/账号/家庭/备份通过，采集下载另验69项；独立审查修复全移除目录授权和空投影。证据 .trellis/tasks/archive/2026-12/12-10-managed-media-recycle/acceptance.md、summary.md、verification.json。规则已回写spec，任务review，未提交、归档或部署。
 
 ### Main Changes
 
@@ -1065,7 +1065,7 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-实现独立应用上传开关、默认安全根及Compose卷；保存即时生效并重启保留，关闭保留分片与原状态。统一产物接口72/设置68/Edge44/核心56，最终桌面能力19；Go/Vue/Compose通过。竞态与幂等决策已回写spec，验收和复盘见 .trellis/tasks/12-10-upload-settings/acceptance.md 与 summary.md。临时测试和本轮夹具已清理；真实NAS与掉电待验，保持review，未提交部署归档。
+实现独立应用上传开关、默认安全根及Compose卷；保存即时生效并重启保留，关闭保留分片与原状态。统一产物接口72/设置68/Edge44/核心56，最终桌面能力19；Go/Vue/Compose通过。竞态与幂等决策已回写spec，验收和复盘见 .trellis/tasks/archive/2026-12/12-10-upload-settings/acceptance.md 与 summary.md。临时测试和本轮夹具已清理；真实NAS与掉电待验，保持review，未提交部署归档。
 
 ### Main Changes
 
@@ -1096,7 +1096,38 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 
 ### Summary
 
-完成已取消收集任务恢复、JMComic 详情漫画编号和详情内重新预览；106 项集成与 47 项浏览器验证通过，真实站点和目标 NAS 未验收。回顾见 .trellis/tasks/12-11-job-task-recovery/summary.md。
+完成已取消收集任务恢复、JMComic 详情漫画编号和详情内重新预览；106 项集成与 47 项浏览器验证通过，真实站点和目标 NAS 未验收。回顾见 .trellis/tasks/archive/2026-12/12-11-job-task-recovery/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 31: 归档全部 42 项活动任务并更新全项目回顾
+
+**Date**: 2026-12-21
+**Task**: 归档全部 42 项活动任务并更新全项目回顾
+**Branch**: `auto`
+
+### Summary
+
+归档后共 135 项、活动 0；保存 42 项原状态、父子关系、688 份文件摘要及原当前任务。逐项区分实际交付、历史夹具/线上证据与未完成事项，汇总见 .trellis/tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-21.md。首屏及 MoviePilot 配置仅有计划/观察；新版图片上传仍需授权部署与目标验收。本轮只核验归档，不重跑产品测试或检查线上，未暂存/提交。
 
 ### Main Changes
 

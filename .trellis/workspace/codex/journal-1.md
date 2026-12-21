@@ -15,7 +15,7 @@
 
 ### Summary
 
-auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schema12/worker能力验收通过；公网TCP8090和TCP6881超时，主网卡未观察到对应SYN，带标记UDP探测未到达。浏览器URL校验强制中止，云规则实际字段待核对；保持任务in_progress，不归档不提交。总结 .trellis/tasks/12-12-oracle-auto-compose/summary.md，证据 verification.json 与 network-diagnosis.json。
+auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schema12/worker能力验收通过；公网TCP8090和TCP6881超时，主网卡未观察到对应SYN，带标记UDP探测未到达。浏览器URL校验强制中止，云规则实际字段待核对；保持任务in_progress，不归档不提交。总结 .trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/summary.md，证据 verification.json 与 network-diagnosis.json。
 
 ### Main Changes
 
@@ -46,7 +46,7 @@ auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schem
 
 ### Summary
 
-独立安装至 D:/devtools/oci-cli，官方 wheel 摘要、版本、帮助、NSG规则帮助、pip check 与用户 PATH 验证通过。云认证尚未配置，未更改云资源；父部署任务公网验收继续。证据 .trellis/tasks/12-12-oci-cli-install/verification.json，总结同目录 summary.md。未归档，未提交。
+独立安装至 D:/devtools/oci-cli，官方 wheel 摘要、版本、帮助、NSG规则帮助、pip check 与用户 PATH 验证通过。云认证尚未配置，未更改云资源；父部署任务公网验收继续。证据 .trellis/tasks/archive/2026-12/12-12-oci-cli-install/verification.json，总结同目录 summary.md。未归档，未提交。
 
 ### Main Changes
 
@@ -77,7 +77,7 @@ auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schem
 
 ### Summary
 
-OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端口，保留既有规则并补齐CIDR 0.0.0.0/0、源端口不限的TCP8090/TCP6881/UDP6881；独立回读7条规则。公网首页、健康、41份静态摘要、同源401/跨站403通过。UDP DHT未获应答，SSH握手关闭未重新验收容器；首次管理员及个性化配置仍待用户。证据 .trellis/tasks/12-12-oracle-auto-compose/oci-network-after.json、oci-network-final.json、public-check.json；总结同目录summary.md。任务交付完成，未归档或提交。
+OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端口，保留既有规则并补齐CIDR 0.0.0.0/0、源端口不限的TCP8090/TCP6881/UDP6881；独立回读7条规则。公网首页、健康、41份静态摘要、同源401/跨站403通过。UDP DHT未获应答，SSH握手关闭未重新验收容器；首次管理员及个性化配置仍待用户。证据 .trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/oci-network-after.json、oci-network-final.json、public-check.json；总结同目录summary.md。任务交付完成，未归档或提交。
 
 ### Main Changes
 
@@ -108,7 +108,7 @@ OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端�
 
 ### Summary
 
-已核对实例VNIC和单实例NSG，通过OCI新增来源0.0.0.0/0、源端口不限的有状态TCP19130与TCP19117，原八条规则保留，独立回读共十条。TCP探测握手完成但19130HTTP关闭、19117HTTP超时；SSH协商关闭，当前Docker映射未能重新读取。云端放行完成，未修改服务监听。证据 .trellis/tasks/12-12-oracle-admin-ingress/；总结同目录summary.md。未提交或归档。
+已核对实例VNIC和单实例NSG，通过OCI新增来源0.0.0.0/0、源端口不限的有状态TCP19130与TCP19117，原八条规则保留，独立回读共十条。TCP探测握手完成但19130HTTP关闭、19117HTTP超时；SSH协商关闭，当前Docker映射未能重新读取。云端放行完成，未修改服务监听。证据 .trellis/tasks/archive/2026-12/12-12-oracle-admin-ingress/；总结同目录summary.md。未提交或归档。
 
 ### Main Changes
 
@@ -139,7 +139,7 @@ OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端�
 
 ### Summary
 
-原MoviePilot19130与Jackett19117由固定助手管理且回环绑定。恢复物理网卡SSH后新增持久Compose服务nas-admin-ingress，仅绑定实际VNIC地址并转发这两个端口，保持原九容器身份/镜像/端口及助手ready。增加指定两端口宿主INPUT单条持久规则，复用本地固定镜像、UID1000、只读与有界资源。公网MoviePilot200、Jackett测试Cookie与重定向后登录页200、主应用健康200。证据 .trellis/tasks/12-12-oracle-admin-ingress/docker-after.json、docker-public-check.json，部署审阅副本同目录deploy/，回退同目录summary.md。任务完成，未提交或归档。
+原MoviePilot19130与Jackett19117由固定助手管理且回环绑定。恢复物理网卡SSH后新增持久Compose服务nas-admin-ingress，仅绑定实际VNIC地址并转发这两个端口，保持原九容器身份/镜像/端口及助手ready。增加指定两端口宿主INPUT单条持久规则，复用本地固定镜像、UID1000、只读与有界资源。公网MoviePilot200、Jackett测试Cookie与重定向后登录页200、主应用健康200。证据 .trellis/tasks/archive/2026-12/12-12-oracle-admin-ingress/docker-after.json、docker-public-check.json，部署审阅副本同目录deploy/，回退同目录summary.md。任务完成，未提交或归档。
 
 ### Main Changes
 
@@ -170,7 +170,7 @@ OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端�
 
 ### Summary
 
-已完成 Docker Caddy 标准80/443、有效自动证书、Cloudflare Full (strict)及HTTPS来源。真实入口41份资源核对（40份精确、首页已知Analytics转换）、32项来源断言通过；最终只读配置校验及11容器健康证据已保存。用户自行登录，自动化未使用凭据。维护/回退见 .trellis/tasks/12-12-cloudflare-nas-https/maintenance.md；总结和限制见同目录 summary.md。未提交Git或归档。
+已完成 Docker Caddy 标准80/443、有效自动证书、Cloudflare Full (strict)及HTTPS来源。真实入口41份资源核对（40份精确、首页已知Analytics转换）、32项来源断言通过；最终只读配置校验及11容器健康证据已保存。用户自行登录，自动化未使用凭据。维护/回退见 .trellis/tasks/archive/2026-12/12-12-cloudflare-nas-https/maintenance.md；总结和限制见同目录 summary.md。未提交Git或归档。
 
 ### Main Changes
 
@@ -201,7 +201,7 @@ OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端�
 
 ### Summary
 
-moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应的容器3000；DNS橙云已正确，未改云规则。仅HTTPS代理重建，其他十容器身份/镜像不变。有效证书、Cloudflare页面200及15份入口资源精确比较、原NAS健康和已有Chrome域名登录页已验证。配置、证据、回退与限制见 .trellis/tasks/12-12-moviepilot-https/summary.md。未登录或修改产品设置，未提交Git或归档。
+moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应的容器3000；DNS橙云已正确，未改云规则。仅HTTPS代理重建，其他十容器身份/镜像不变。有效证书、Cloudflare页面200及15份入口资源精确比较、原NAS健康和已有Chrome域名登录页已验证。配置、证据、回退与限制见 .trellis/tasks/archive/2026-12/12-12-moviepilot-https/summary.md。未登录或修改产品设置，未提交Git或归档。
 
 ### Main Changes
 
@@ -232,7 +232,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-已通过 ssh instabox 部署独立 /opt/n8n Compose：固定 n8n3.5.6、匹配外部运行器及 PostgreSQL18.7；Cloudflare n8n.adun01.ccwu.cc Proxied 与 Caddy HTTPS 完成。主就绪、broker/runner健康、9份资源、注册保护、空注册400及重建持久性通过；原NAS/MoviePilot正常，其他十旧容器身份不变。用户自行创建管理员，首次访问口令只存忽略的本机私有文件，未建账号或真实工作流。配置、证据、维护/回退与剩余验收见 .trellis/tasks/12-12-oci-n8n-https/summary.md；长期契约写入 runtime-contract；未Git提交或归档。
+已通过 ssh instabox 部署独立 /opt/n8n Compose：固定 n8n3.5.6、匹配外部运行器及 PostgreSQL18.7；Cloudflare n8n.adun01.ccwu.cc Proxied 与 Caddy HTTPS 完成。主就绪、broker/runner健康、9份资源、注册保护、空注册400及重建持久性通过；原NAS/MoviePilot正常，其他十旧容器身份不变。用户自行创建管理员，首次访问口令只存忽略的本机私有文件，未建账号或真实工作流。配置、证据、维护/回退与剩余验收见 .trellis/tasks/archive/2026-12/12-12-oci-n8n-https/summary.md；长期契约写入 runtime-contract；未Git提交或归档。
 
 ### Main Changes
 
@@ -263,7 +263,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-已核查大阪主区域全部可访问区间，ADUN003为1 OCPU/6GB，cp策略限制2/12；PAYG订阅与官方付费A1规则核对，卷150/200GB，尚余50GB。现有计算/卷报表费用0，两个非当前卷产生历史存储费0.032775661604SGD，GET404边界已记录。云资源无变更；完整查询、汇总对账、1728文件隐私扫描通过。来源 .trellis/tasks/12-13-oci-free-quota-audit/summary.md 与 verification.json。未归档、未提交。
+已核查大阪主区域全部可访问区间，ADUN003为1 OCPU/6GB，cp策略限制2/12；PAYG订阅与官方付费A1规则核对，卷150/200GB，尚余50GB。现有计算/卷报表费用0，两个非当前卷产生历史存储费0.032775661604SGD，GET404边界已记录。云资源无变更；完整查询、汇总对账、1728文件隐私扫描通过。来源 .trellis/tasks/archive/2026-12/12-13-oci-free-quota-audit/summary.md 与 verification.json。未归档、未提交。
 
 ### Main Changes
 
@@ -294,7 +294,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-完成源码静态限制清单，报告见 .trellis/tasks/12-13-jmcomic-huangguo-download-limits/research/download-limits.md。确认默认共享2任务、45分钟获取、UAV原文件半预算、常规3次执行、JMComic整本10000页硬上限与Huangguo续传摘要/搜索深度限制；补充3份既有spec。codegraph索引425文件，81条源码路径与行号引用静态核验通过，Trellis context验证及git diff --check通过；未执行实际下载或目标验收，业务代码未改，无新单元测试。
+完成源码静态限制清单，报告见 .trellis/tasks/archive/2026-12/12-13-jmcomic-huangguo-download-limits/research/download-limits.md。确认默认共享2任务、45分钟获取、UAV原文件半预算、常规3次执行、JMComic整本10000页硬上限与Huangguo续传摘要/搜索深度限制；补充3份既有spec。codegraph索引425文件，81条源码路径与行号引用静态核验通过，Trellis context验证及git diff --check通过；未执行实际下载或目标验收，业务代码未改，无新单元测试。
 
 ### Main Changes
 
@@ -325,7 +325,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-交付来源六类地址动态编辑、默认开启API与图床更新、实际地址和时间前端回显；72项地址集成、106项基础回归、97项浏览器和真实2.7.12依赖离线验证通过，Go/Vue构建通过。配置与观察分离、任务冻结、Windows压缩启动及同秒迟到快照排序规则已写入spec。证据与边界见.trellis/tasks/12-13-jmcomic-address-settings/summary.md和verification.md。未提交、未部署、未访问真实站点。
+交付来源六类地址动态编辑、默认开启API与图床更新、实际地址和时间前端回显；72项地址集成、106项基础回归、97项浏览器和真实2.7.12依赖离线验证通过，Go/Vue构建通过。配置与观察分离、任务冻结、Windows压缩启动及同秒迟到快照排序规则已写入spec。证据与边界见.trellis/tasks/archive/2026-12/12-13-jmcomic-address-settings/summary.md和verification.md。未提交、未部署、未访问真实站点。
 
 ### Main Changes
 
@@ -356,7 +356,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-交付66项动态设置，原请求/实际预算分离，同任务安全恢复，JM106/黄果56/UAV137/地址72/core56及Vue通过；临时单测已清理。真实站点/Docker/NAS与原生HLS网络专项待验，未提交部署。来源 .trellis/tasks/12-13-download-runtime-settings/summary.md
+交付66项动态设置，原请求/实际预算分离，同任务安全恢复，JM106/黄果56/UAV137/地址72/core56及Vue通过；临时单测已清理。真实站点/Docker/NAS与原生HLS网络专项待验，未提交部署。来源 .trellis/tasks/archive/2026-12/12-13-download-runtime-settings/summary.md
 
 ### Main Changes
 
@@ -387,7 +387,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器身份不变；42份资源与数据库完整性通过，66项设置接口认证探测通过。首次SQLite只读备份失败已保留证据并修正独立副本备份，私密材料仅留服务器。来源 .trellis/tasks/12-13-oci-latest-deploy-1213/summary.md；未提交未归档。
+auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器身份不变；42份资源与数据库完整性通过，66项设置接口认证探测通过。首次SQLite只读备份失败已保留证据并修正独立副本备份，私密材料仅留服务器。来源 .trellis/tasks/archive/2026-12/12-13-oci-latest-deploy-1213/summary.md；未提交未归档。
 
 ### Main Changes
 
@@ -418,7 +418,7 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 
 ### Summary
 
-修复分片内部开放式Range重试被中继拒绝；真实四并发十二片末尾断流恢复、18项边界及137项UAV集成通过。Windows/ARM64构建及独立审查通过；未部署OCI。任务证据：.trellis/tasks/12-13-huangguo-segment-stall/summary.md
+修复分片内部开放式Range重试被中继拒绝；真实四并发十二片末尾断流恢复、18项边界及137项UAV集成通过。Windows/ARM64构建及独立审查通过；未部署OCI。任务证据：.trellis/tasks/archive/2026-12/12-13-huangguo-segment-stall/summary.md
 
 ### Main Changes
 
@@ -450,11 +450,11 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 
 ### Summary
 
-16:23仅更新采集worker；445文件冻结含未提交补丁，ARM64镜像及实际二进制核验；OCI内四并发十二片/完整解码/18边界通过。13个其他容器、66设置、17操作及197594478字节失败分片保持；公网健康和数据库通过。证据：.trellis/tasks/12-13-oci-huangguo-rollout/summary.md。未提交或归档。
+16:23仅更新采集worker；445文件冻结含未提交补丁，ARM64镜像及实际二进制核验；OCI内四并发十二片/完整解码/18边界通过。13个其他容器、66设置、17操作及197594478字节失败分片保持；公网健康和数据库通过。证据：.trellis/tasks/archive/2026-12/12-13-oci-huangguo-rollout/summary.md。未提交或归档。
 
 ### Main Changes
 
-仅更新OCI采集worker，主应用持续运行；当前未提交补丁通过445文件摘要及镜像标签标识。备份、回退材料和验收见 `.trellis/tasks/12-13-oci-huangguo-rollout/summary.md`。私密材料只留服务器。
+仅更新OCI采集worker，主应用持续运行；当前未提交补丁通过445文件摘要及镜像标签标识。备份、回退材料和验收见 `.trellis/tasks/archive/2026-12/12-13-oci-huangguo-rollout/summary.md`。私密材料只留服务器。
 
 ### Git Commits
 
@@ -482,7 +482,7 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 
 ### Summary
 
-已将 nas1/nas2.adun01.ccwu.cc 反代现有8090；严格每站Origin验证后转换，应用与Compose不变。48项隔离预检和165项发布后来源检查、证书/Cloudflare/资源/旧站点全部通过，仅重建Caddy，其余13容器保持。记录 .trellis/tasks/12-14-nas-alias-https/summary.md；私有连接仅ssh instabox；未使用真实凭据登录、未下载媒体、未提交或归档。
+已将 nas1/nas2.adun01.ccwu.cc 反代现有8090；严格每站Origin验证后转换，应用与Compose不变。48项隔离预检和165项发布后来源检查、证书/Cloudflare/资源/旧站点全部通过，仅重建Caddy，其余13容器保持。记录 .trellis/tasks/archive/2026-12/12-14-nas-alias-https/summary.md；私有连接仅ssh instabox；未使用真实凭据登录、未下载媒体、未提交或归档。
 
 ### Main Changes
 
@@ -513,7 +513,7 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 
 ### Summary
 
-按用户要求在OCI原生ARM64 Docker构建auto/c9637ee，仅更新nas；前端类型/Vite和Go vet/test通过，134候选及142源站/公网来源检查通过，新像素设置懒加载资源三域名一致。其余13容器、schema12业务事实及worker/上传设置保持。精确Git归档需禁用autocrlf；回退只恢复镜像/源码不覆盖新DB写入。证据 .trellis/tasks/12-19-oci-native-latest/summary.md；实际连接仅ssh instabox；未提交或归档。
+按用户要求在OCI原生ARM64 Docker构建auto/c9637ee，仅更新nas；前端类型/Vite和Go vet/test通过，134候选及142源站/公网来源检查通过，新像素设置懒加载资源三域名一致。其余13容器、schema12业务事实及worker/上传设置保持。精确Git归档需禁用autocrlf；回退只恢复镜像/源码不覆盖新DB写入。证据 .trellis/tasks/archive/2026-12/12-19-oci-native-latest/summary.md；实际连接仅ssh instabox；未提交或归档。
 
 ### Main Changes
 
@@ -539,16 +539,16 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 ## Session 18: OCI 漫画与视频回收目录写权限修复
 
 **Date**: 2026-12-14（客户端日期；目标机观测时间保留在验收JSON的UTC字段）
-**Task**: `.trellis/tasks/12-19-oci-recycle-write/`
+**Task**: `.trellis/tasks/archive/2026-12/12-19-oci-recycle-write/`
 **Branch**: `auto`
 
 ### Summary
 
-OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模式，并仅在私有环境启用完成子树RW，重建同镜像NAS。根因、实际交付、复用决策和边界见 [任务总结](../../tasks/12-19-oci-recycle-write/summary.md)，恢复流程见 [维护说明](../../tasks/12-19-oci-recycle-write/maintenance.md)。长期规则见 [回收合同](../../spec/backend/recycle-contract.md)。
+OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模式，并仅在私有环境启用完成子树RW，重建同镜像NAS。根因、实际交付、复用决策和边界见 [任务总结](../../tasks/archive/2026-12/12-19-oci-recycle-write/summary.md)，恢复流程见 [维护说明](../../tasks/archive/2026-12/12-19-oci-recycle-write/maintenance.md)。长期规则见 [回收合同](../../spec/backend/recycle-contract.md)。
 
 ### Testing
 
-[应用证据](../../tasks/12-19-oci-recycle-write/apply-result.json) 和 [最终验收](../../tasks/12-19-oci-recycle-write/verification.json) 均通过：129个父目录可写、漫画和视频两组文件/目录移动还原探针通过并清理、两个状态根拒写；13个其他容器、182媒体等业务事实与设置保持，三个NAS域名和原产品正常。独立检查见 [review.md](../../tasks/12-19-oci-recycle-write/review.md)，[隐私扫描](../../tasks/12-19-oci-recycle-write/privacy-check.json) 无秘密命中。无产品代码变更，未运行全量Go/Vue测试。
+[应用证据](../../tasks/archive/2026-12/12-19-oci-recycle-write/apply-result.json) 和 [最终验收](../../tasks/archive/2026-12/12-19-oci-recycle-write/verification.json) 均通过：129个父目录可写、漫画和视频两组文件/目录移动还原探针通过并清理、两个状态根拒写；13个其他容器、182媒体等业务事实与设置保持，三个NAS域名和原产品正常。独立检查见 [review.md](../../tasks/archive/2026-12/12-19-oci-recycle-write/review.md)，[隐私扫描](../../tasks/archive/2026-12/12-19-oci-recycle-write/privacy-check.json) 无秘密命中。无产品代码变更，未运行全量Go/Vue测试。
 
 ### Status and Next Steps
 
@@ -558,16 +558,16 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ## Session 19: 修复漫画1498282预览并在OCI上线
 
 **Date**: 2026-12-14（客户端日期；目标机UTC时间见JSON）
-**Task**: `.trellis/tasks/12-19-comic-preview-1498282/`
+**Task**: `.trellis/tasks/archive/2026-12/12-19-comic-preview-1498282/`
 **Branch**: `auto`
 
 ### Delivery and Decisions
 
-漫画1498282专辑标注185与当前目录182不一致，旧等式拒绝预览，应用又隐藏具体422原因。已改为当前完整冻结目录计数，显示来源统计差异及未列出页面无法确认，保留逐页清单/损坏/缺页/漂移/预算发布门禁；安全422原因可见。详细实际交付、边界及来源见 [任务总结](../../tasks/12-19-comic-preview-1498282/summary.md)，维护/回退见 [runbook](../../tasks/12-19-comic-preview-1498282/deploy/runbook.md)。
+漫画1498282专辑标注185与当前目录182不一致，旧等式拒绝预览，应用又隐藏具体422原因。已改为当前完整冻结目录计数，显示来源统计差异及未列出页面无法确认，保留逐页清单/损坏/缺页/漂移/预算发布门禁；安全422原因可见。详细实际交付、边界及来源见 [任务总结](../../tasks/archive/2026-12/12-19-comic-preview-1498282/summary.md)，维护/回退见 [runbook](../../tasks/archive/2026-12/12-19-comic-preview-1498282/deploy/runbook.md)。
 
 ### Verification
 
-本地core107、专项27、真实依赖离线bridge、browser25与16截图通过；OCI原机构建与实际新镜像隔离回归通过，1498282元数据预览200/182+185。仅NAS和worker更新，其他12容器、回收RW/状态RO、数据库/来源配置/设置保持；3域名和142项Origin检查通过。142条worker文件字节差异只读确认均为既有启动operation.updatedAt刷新，其他字段与终态保持，0新增。原始false证据保留，复核无未决问题。来源：[completion-check](../../tasks/12-19-comic-preview-1498282/completion-check.json)、[独立检查](../../tasks/12-19-comic-preview-1498282/review.md)。
+本地core107、专项27、真实依赖离线bridge、browser25与16截图通过；OCI原机构建与实际新镜像隔离回归通过，1498282元数据预览200/182+185。仅NAS和worker更新，其他12容器、回收RW/状态RO、数据库/来源配置/设置保持；3域名和142项Origin检查通过。142条worker文件字节差异只读确认均为既有启动operation.updatedAt刷新，其他字段与终态保持，0新增。原始false证据保留，复核无未决问题。来源：[completion-check](../../tasks/archive/2026-12/12-19-comic-preview-1498282/completion-check.json)、[独立检查](../../tasks/archive/2026-12/12-19-comic-preview-1498282/review.md)。
 
 ### Status and Next Steps
 
@@ -582,7 +582,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-已在OCI原机构建并部署auto@0495ec6。122项候选回归及生产库副本41旧表迁移保持通过；NAS-only切换到schema13，其余13容器保持，3域名和142项Origin检查通过。备份与完整证据见 .trellis/tasks/12-19-oci-latest-comic-series/summary.md 和 completion-check.json；目标机UTC证据与客户端日期上下文分别保留。未提交、未归档，保留并行漫画任务指针。
+已在OCI原机构建并部署auto@0495ec6。122项候选回归及生产库副本41旧表迁移保持通过；NAS-only切换到schema13，其余13容器保持，3域名和142项Origin检查通过。备份与完整证据见 .trellis/tasks/archive/2026-12/12-19-oci-latest-comic-series/summary.md 和 completion-check.json；目标机UTC证据与客户端日期上下文分别保留。未提交、未归档，保留并行漫画任务指针。
 
 ### Main Changes
 
@@ -613,7 +613,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-已修复并部署auto@0495ec6上两个未提交补丁，源6029b98d。四handler正常取消不写ERROR/500，真实错误保留；任务路径预筛与同页摘要批量化，同副本实际配置旧请求45秒截止未完成、优化约5.4秒，172发布谓词Item集合一致。OCI候选79项含jobs-idle前置通过，schema13和16组事实/143操作保持，3域名142Origin通过，观察约188秒无ERROR。临时单元源已按路径清除，详情 .trellis/tasks/12-19-comic-series-cancel/summary.md；未提交/归档、保留并行任务指针，目标UTC与客户端日期分别保留。
+已修复并部署auto@0495ec6上两个未提交补丁，源6029b98d。四handler正常取消不写ERROR/500，真实错误保留；任务路径预筛与同页摘要批量化，同副本实际配置旧请求45秒截止未完成、优化约5.4秒，172发布谓词Item集合一致。OCI候选79项含jobs-idle前置通过，schema13和16组事实/143操作保持，3域名142Origin通过，观察约188秒无ERROR。临时单元源已按路径清除，详情 .trellis/tasks/archive/2026-12/12-19-comic-series-cancel/summary.md；未提交/归档、保留并行任务指针，目标UTC与客户端日期分别保留。
 
 ### Main Changes
 
@@ -644,7 +644,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-现有100GiB数据卷连接为精确目标设备，GPT/ext4挂载到/mnt/data，约98G可用，节点自动登录与UUID网络挂载和读写验收通过，原根及14容器身份和启动时间不变。历史初始化前fuser用法缺口已保留，挂载前修正新检查通过；未重启或缺盘测试。证据见.trellis/tasks/12-19-adun003-data-volume/summary.md；只使用ssh instabox私有入口，不提交不归档。
+现有100GiB数据卷连接为精确目标设备，GPT/ext4挂载到/mnt/data，约98G可用，节点自动登录与UUID网络挂载和读写验收通过，原根及14容器身份和启动时间不变。历史初始化前fuser用法缺口已保留，挂载前修正新检查通过；未重启或缺盘测试。证据见.trellis/tasks/archive/2026-12/12-19-adun003-data-volume/summary.md；只使用ssh instabox私有入口，不提交不归档。
 
 ### Main Changes
 
@@ -675,7 +675,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-三目录迁移和兼容软链完成，两个容器直接绑定新盘；22表与上传/回收身份保持，三域96条Origin断言通过，其他12容器保持。证据：.trellis/tasks/12-19-adun003-nas-data-migration/summary.md；未重启、未删除原副本、未提交。
+三目录迁移和兼容软链完成，两个容器直接绑定新盘；22表与上传/回收身份保持，三域96条Origin断言通过，其他12容器保持。证据：.trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/summary.md；未重启、未删除原副本、未提交。
 
 ### Main Changes
 
@@ -731,7 +731,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 两份维护脚本的 Python3.8 AST/编译、存储/Compose 拒绝矩阵和默认只检查行为均有隔离验证。身份转换 10 组夹具检查通过，WSL DrvFS 的 chmod/chown 有明确模拟边界，不能代替实际 Linux 静止副本校验；当前生产现代SQLite/full schema13的静止与运行态证据已补齐。临时夹具源已删除。产品代码和镜像未修改，本轮不重复 Go/前端构建。
 
-当前任务指针保持 `.trellis/tasks/12-19-comic-series-plan`，本轮不提交、不归档。目标 UTC 证据照原样保留，未为匹配客户端日期而改写时间。
+当前任务指针保持 `.trellis/tasks/archive/2026-12/12-19-comic-series-plan`，本轮不提交、不归档。目标 UTC 证据照原样保留，未为匹配客户端日期而改写时间。
 
 ## 未完成与下一步
 
@@ -763,7 +763,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-授权正常重启一次，iSCSI/UUID挂载在Docker前自动恢复，14原容器自动运行，7绑定、22表及三域96项Origin检查通过。证据：.trellis/tasks/12-19-adun003-nas-data-migration/reboot-completion-check.json。
+授权正常重启一次，iSCSI/UUID挂载在Docker前自动恢复，14原容器自动运行，7绑定、22表及三域96项Origin检查通过。证据：.trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/reboot-completion-check.json。
 
 ### Main Changes
 
@@ -774,7 +774,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 - 7处直接绑定仍指向新数据盘，143份worker操作仅启动updatedAt变化；22关键业务表和上传/回收身份保持。
 - 三个域名共96条Origin断言、页面资源及匿名访问边界通过，两容器23条结构化启动日志无ERROR。
 - 原未重启报告、前置expired白名单遗漏、重启中SSH拒绝及n8n预热报告保留；不把过渡失败改为成功。
-- 来源：.trellis/tasks/12-19-adun003-nas-data-migration/reboot-completion-check.json、reboot-verify-attempt3.json、reboot-acceptance.json、summary.md。
+- 来源：.trellis/tasks/archive/2026-12/12-19-adun003-nas-data-migration/reboot-completion-check.json、reboot-verify-attempt3.json、reboot-acceptance.json、summary.md。
 - 未测试真实缺盘启动或故障回退；旧副本保留，不提交、不归档，其他任务指针保持。
 
 
@@ -834,7 +834,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-通过ssh instabox原机构建固定来源ARM64派生镜像，预装SDKMAN Java21、nvm Node24、uv Python3.13、voidint-g Go1.27.5。断网新HOME及生产HOME编译执行、Bash与扩展PATH、重建持久化、公网认证/资源/WS均通过；15容器正常且其他14容器ID及启动时间不变。工具种子原子无覆盖初始化；中断复制/标记和shell块检测已审查。原失败与候选证据保留，维护文档/spec已同步。14脚本和3Shell检查及2094文本隐私扫描通过；未Git提交或归档。来源:.trellis/tasks/12-19-adun003-vscode-toolchains/summary.md
+通过ssh instabox原机构建固定来源ARM64派生镜像，预装SDKMAN Java21、nvm Node24、uv Python3.13、voidint-g Go1.27.5。断网新HOME及生产HOME编译执行、Bash与扩展PATH、重建持久化、公网认证/资源/WS均通过；15容器正常且其他14容器ID及启动时间不变。工具种子原子无覆盖初始化；中断复制/标记和shell块检测已审查。原失败与候选证据保留，维护文档/spec已同步。14脚本和3Shell检查及2094文本隐私扫描通过；未Git提交或归档。来源:.trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/summary.md
 
 ### Main Changes
 
@@ -865,7 +865,7 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 
 ### Summary
 
-完成有界启动重试与安全分类日志；OCI原机ARM64构建，隔离和生产能力/本地封装完整解码通过，143操作业务字段及其他14容器保持。证据：.trellis/tasks/12-19-prod-uav-ffmpeg/summary.md。未提交或归档。
+完成有界启动重试与安全分类日志；OCI原机ARM64构建，隔离和生产能力/本地封装完整解码通过，143操作业务字段及其他14容器保持。证据：.trellis/tasks/archive/2026-12/12-19-prod-uav-ffmpeg/summary.md。未提交或归档。
 
 ### Main Changes
 
