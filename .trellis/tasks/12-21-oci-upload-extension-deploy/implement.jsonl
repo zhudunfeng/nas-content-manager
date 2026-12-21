@@ -1,0 +1,5 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "OCI构建、候选、发布及回退"}
+{"file": ".trellis/spec/backend/oci-storage-contract.md", "reason": "数据盘UUID与直接绑定"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "本次上传准入行为"}

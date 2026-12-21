@@ -1,0 +1,346 @@
+{
+  "passed": true,
+  "instanceMatched": true,
+  "storageUUIDVerified": true,
+  "services": {
+    "nas": {
+      "containerId": "1dd8fa0e79e96072c3d585edb0798bd6b0467fa5c4dc57a3f0ca15541bc751c8",
+      "imageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+      "reference": "nas-content-manager:latest-6876bbbd51f4",
+      "architecture": "arm64",
+      "labels": {
+        "io.qiku.source-sha256": "6876bbbd51f442a5a1b3c560530414decf2152ff77e64c94633d817d532f8d36",
+        "org.opencontainers.image.revision": "8606076330341f8df0aea01e6212432caa205538"
+      },
+      "mounts": [
+        {
+          "destination": "/run/nas-engines",
+          "source": "/opt/nas-content-manager/engines/connections",
+          "writable": false
+        },
+        {
+          "destination": "/collection/complete",
+          "source": "/mnt/data/nas_data/collection/data/complete",
+          "writable": true
+        },
+        {
+          "destination": "/run/nas-collection",
+          "source": "/mnt/data/nas_data/collection/secrets",
+          "writable": false
+        },
+        {
+          "destination": "/run/nas-engine-helper",
+          "source": "/opt/nas-content-manager/run/engine-helper",
+          "writable": false
+        },
+        {
+          "destination": "/downloads",
+          "source": "/opt/nas-content-manager/engines/downloads",
+          "writable": false
+        },
+        {
+          "destination": "/data",
+          "source": "/mnt/data/nas_data/data",
+          "writable": true
+        },
+        {
+          "destination": "/collection",
+          "source": "/mnt/data/nas_data/collection/data",
+          "writable": false
+        },
+        {
+          "destination": "/uploads",
+          "source": "/mnt/data/nas_data/uploads",
+          "writable": true
+        },
+        {
+          "destination": "/media",
+          "source": "/opt/nas-content-manager/media",
+          "writable": false
+        },
+        {
+          "destination": "/collection-media",
+          "source": "/opt/nas-content-manager/engines/collection-media",
+          "writable": false
+        }
+      ]
+    },
+    "nas-collection-worker": {
+      "containerId": "b5dc5b99c24979e8804006aaa5225b3d1a24286ff02214e295aa321584512b6a",
+      "imageId": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+      "reference": "nas-collection-worker:ffmpeg-retry-5fb796d23c10",
+      "architecture": "arm64",
+      "labels": {
+        "io.qiku.source-sha256": "c4cb8d5d110a19a9cff7750f5165fdfc01e6edd8c85b2fc5e509ebcedc2c2d8c",
+        "org.opencontainers.image.revision": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12"
+      },
+      "mounts": [
+        {
+          "destination": "/collection",
+          "source": "/mnt/data/nas_data/collection/data",
+          "writable": true
+        },
+        {
+          "destination": "/run/nas-collection",
+          "source": "/mnt/data/nas_data/collection/secrets",
+          "writable": true
+        }
+      ]
+    },
+    "nas-engine-helper": {
+      "containerId": "5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c",
+      "imageId": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "reference": "nas-engine-helper:oracle-20261212-da80933",
+      "architecture": "arm64",
+      "labels": {},
+      "mounts": [
+        {
+          "destination": "/ipc",
+          "source": "/opt/nas-content-manager/run/engine-helper",
+          "writable": true
+        },
+        {
+          "destination": "/managed",
+          "source": "/opt/nas-content-manager/engines",
+          "writable": true
+        },
+        {
+          "destination": "/var/run/docker.sock",
+          "source": "/var/run/docker.sock",
+          "writable": true
+        }
+      ]
+    }
+  },
+  "containers": [
+    {
+      "name": "/nas-nas-1",
+      "id": "1dd8fa0e79e96072c3d585edb0798bd6b0467fa5c4dc57a3f0ca15541bc751c8",
+      "imageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-collection-worker-1",
+      "id": "b5dc5b99c24979e8804006aaa5225b3d1a24286ff02214e295aa321584512b6a",
+      "imageId": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+      "state": "running",
+      "health": null
+    },
+    {
+      "name": "/vscode-code-server-1",
+      "id": "470a31562b216dcad23de707c83930514dfc6e9a3313c52740b0f7a2452b559d",
+      "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-https-1",
+      "id": "fbc21a76e279c44c6ab3b8fef5739c520422c9faabefa86c6cb7ec6de8465938",
+      "imageId": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/n8n-n8n-1",
+      "id": "b123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631",
+      "imageId": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/n8n-task-runners-1",
+      "id": "f0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1",
+      "imageId": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "state": "running",
+      "health": null
+    },
+    {
+      "name": "/n8n-postgres-1",
+      "id": "8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3",
+      "imageId": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-admin-ingress-1",
+      "id": "a29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434",
+      "imageId": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-radarr",
+      "id": "2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767",
+      "imageId": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8",
+      "state": "running",
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-sonarr",
+      "id": "02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da",
+      "imageId": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f",
+      "state": "running",
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-autobangumi",
+      "id": "bed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a",
+      "imageId": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-moviepilot",
+      "id": "cbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2",
+      "imageId": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-jackett",
+      "id": "95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d",
+      "imageId": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf",
+      "state": "running",
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-qbittorrent",
+      "id": "48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9",
+      "imageId": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b",
+      "state": "running",
+      "health": null
+    },
+    {
+      "name": "/nas-nas-engine-helper-1",
+      "id": "5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c",
+      "imageId": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "state": "running",
+      "health": null
+    }
+  ],
+  "disk": {
+    "/": {
+      "availableBytes": 22724927488
+    },
+    "/mnt/data": {
+      "availableBytes": 95717851136
+    }
+  },
+  "workerCapabilities": {
+    "downloadLimits": {
+      "acquireSeconds": 7200,
+      "batchItems": 10,
+      "directoryEntries": 20001,
+      "hgEpisodes": 5000,
+      "hgListings": 10,
+      "hgPageSize": 100,
+      "hgPlaybackBytes": 262144,
+      "hgRequestSeconds": 12,
+      "hgResponseBytes": 4194304,
+      "hgRetryAfterSeconds": 10,
+      "hgSearchSeconds": 22,
+      "hgSeries": 100,
+      "hgSeriesEpisodes": 1000,
+      "hgTransientRetries": 2,
+      "jmCatalogueChapters": 10000,
+      "jmCataloguePages": 10000,
+      "jmCheckpointBytes": 4194304,
+      "jmDefaultPages": 10000,
+      "jmEmptyChapterAttempts": 4,
+      "jmImageConcurrent": 1,
+      "jmImagePixels": 40000000,
+      "jmInputBytes": 16384,
+      "jmOutputBytes": 262144,
+      "jmPhotoConcurrent": 1,
+      "jmRequestRetries": 1,
+      "jmRequestSeconds": 20,
+      "jmReusePages": 1,
+      "jmSearchSeconds": 60,
+      "jmTags": 20,
+      "keywordCharacters": 120,
+      "legacyCatalogueRecovery": 1,
+      "maxAttempts": 3,
+      "maxBytes": 21474836480,
+      "maxConcurrent": 2,
+      "maxFiles": 10000,
+      "maxOperations": 10000,
+      "maxPreviews": 3000,
+      "minFreeMB": 512,
+      "monitorMS": 500,
+      "networkConcurrent": 24,
+      "networkConnectSeconds": 12,
+      "networkHeaderSeconds": 30,
+      "networkHostConcurrent": 8,
+      "networkTLSSeconds": 15,
+      "previewSeconds": 75,
+      "previewTTLSeconds": 300,
+      "queryConcurrent": 2,
+      "rpcSeconds": 90,
+      "searchItems": 1000,
+      "searchPages": 10000,
+      "stagingEntries": 40100,
+      "uavExtractorRetries": 2,
+      "uavFragmentConcurrent": 1,
+      "uavFragmentRetries": 2,
+      "uavFragments": 20000,
+      "uavFullRetries": 2,
+      "uavLedgerBytes": 65536,
+      "uavManifestBytes": 524288,
+      "uavManifestDepth": 4,
+      "uavOutputBytes": 1048576,
+      "uavResources": 20002,
+      "uavResume": 1,
+      "uavRetries": 2,
+      "uavSearchSeconds": 30,
+      "uavSocketSeconds": 40,
+      "uavSourcePercent": 50
+    },
+    "settingsRevision": "5UEG352DPRVVOF5PZNQA476QKY",
+    "version": 1,
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF",
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "sources": [],
+    "maxBytes": 21474836480,
+    "maxFiles": 10000,
+    "jmcomicMaxPages": 10000
+  },
+  "operationStates": {
+    "published": 166,
+    "failed": 4
+  },
+  "localHealth": {
+    "status": "ok"
+  }
+}

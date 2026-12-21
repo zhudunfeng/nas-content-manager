@@ -1,0 +1,50 @@
+{
+  "python38AstPassed": true,
+  "files": {
+    "adapt.py": {
+      "sha256": "c34263e66dd80bd48a122e7109a631816c15ba117fda270aec2f15df221b53f2",
+      "bytes": 2117
+    },
+    "build.py": {
+      "sha256": "163947ac1ca2da0fa888fe5e0be6d2edb48102c905e017c8381b242adedc78bc",
+      "bytes": 4847
+    },
+    "candidate.py": {
+      "sha256": "9ac1a14ed9278c343d73caab8e23599ee91f9aedec7f0a6829b9987cf7026512",
+      "bytes": 10987
+    },
+    "freeze.py": {
+      "sha256": "8472e7c44d1fa8472d0074160fc088c60aabf8d0ffe9ed8b46913d52151e80c3",
+      "bytes": 3870
+    },
+    "ops.py": {
+      "sha256": "9e7b29bce9c15d7d1bb290d634f5a5f85c6a31ff1f5a993826d2999edd8b124a",
+      "bytes": 15939
+    },
+    "persist-operation-sources.py": {
+      "sha256": "4635a77a084b28a20b903516cdac6fefd5fe3a071c3720bb94c5744bccea374f",
+      "bytes": 2997
+    },
+    "progress.py": {
+      "sha256": "7cf613f78e257d109bc8734f3cd77a46ba5e72c6b9a133982c7b387aa5587039",
+      "bytes": 677
+    },
+    "rollout.py": {
+      "sha256": "6410b16845bfb4977114e4984fbad30571c7d49f0c67b5af48ec147867728e20",
+      "bytes": 17266
+    },
+    "stage.py": {
+      "sha256": "fd35328060859f725a9e87baf16689c771b27f0e9ed03113fbea34e7602aab8c",
+      "bytes": 6893
+    },
+    "verify.py": {
+      "sha256": "aca2cde5fd0c27ce7322a7a9d54b7ddf3c9ad0d75e9a39a4a35358a1b7801e87",
+      "bytes": 6201
+    },
+    "compatibility-program.txt": {
+      "sha256": "6641cf41ade1307792c292b07c69ce48422ecd06de318a890616feef3751f5f2",
+      "bytes": 1745
+    }
+  },
+  "remoteExecutedByImplementer": false
+}

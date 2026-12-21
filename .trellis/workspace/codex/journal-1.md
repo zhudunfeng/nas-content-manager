@@ -1010,3 +1010,34 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Next Steps
 
 - None - task complete
+
+
+## Session 32: OCI上线图片上传格式校验移除
+
+**Date**: 2026-12-21
+**Task**: OCI上线图片上传格式校验移除
+**Branch**: `auto`
+
+### Summary
+
+OCI ADUN003原机构建auto 93ed94b，仅NAS更新到latest-0736c2e812dd。候选151断言、数据库副本、三域44资产、真实运行进程与七处直接绑定通过；14非目标容器和业务事实保持。原设置schema12失败与隔离schema13适配分别保留；4项既有FK异常保持未修复。详见 .trellis/tasks/12-21-oci-upload-extension-deploy/summary.md。未自动重试历史任务、未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
