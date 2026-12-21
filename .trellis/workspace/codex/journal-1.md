@@ -948,3 +948,34 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Next Steps
 
 - None - task complete
+
+
+## Session 28: OCI ADUN003仅保留当前部署Docker镜像
+
+**Date**: 2026-12-19
+**Task**: OCI ADUN003仅保留当前部署Docker镜像
+**Branch**: `auto`
+
+### Summary
+
+按用户只保留最新版要求，删除17个未使用镜像，32减至15；15个容器身份及健康、公网4入口保持。构建缓存5.375GB未清理，未宣称实际磁盘释放。证据：.trellis/tasks/12-19-adun003-docker-image-cleanup/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
