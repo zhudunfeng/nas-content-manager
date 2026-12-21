@@ -1,0 +1,41 @@
+{
+  "result": {
+    "passed": false,
+    "complete": false,
+    "phase": "go-vet-and-compilation",
+    "startedUTC": "2026-12-21T12:55:43.937376+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "8606076330341f8df0aea01e6212432caa205538",
+    "sourceSha256": "6876bbbd51f442a5a1b3c560530414decf2152ff77e64c94633d817d532f8d36",
+    "runtimeBaseImageId": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+    "results": [
+      {
+        "phase": "frontend-typecheck-and-backend-build",
+        "exitCode": 0,
+        "elapsedSeconds": 90.04
+      }
+    ],
+    "images": {}
+  },
+  "logTail": [
+    "#19 28.56 dist/assets/src-DN8bIy64.js                                                         355.31 kB │ gzip: 109.88 kB",
+    "#19 28.56 ✓ built in 9.97s",
+    "#19 DONE 28.9s",
+    "",
+    "#20 [backend 7/8] COPY --from=frontend /src/web/dist ./internal/webassets/dist",
+    "#20 DONE 0.1s",
+    "",
+    "#21 [backend 8/8] RUN CGO_ENABLED=0 go build -trimpath -tags webembed -ldflags=\"-s -w\" -o /out/nas ./cmd/nas",
+    "#21 DONE 57.3s",
+    "",
+    "#22 exporting to image",
+    "#22 exporting layers",
+    "#22 exporting layers 0.6s done",
+    "#22 writing image sha256:9b10915b3983b48df987b49d3bf0f5c9e08c266cf764c73e59377b7f52146639",
+    "#22 writing image sha256:9b10915b3983b48df987b49d3bf0f5c9e08c266cf764c73e59377b7f52146639 0.0s done",
+    "#22 naming to docker.io/library/nas-latest-build:6876bbbd51f4 done",
+    "#22 DONE 0.7s",
+    "OCI 最新 NAS 构建阶段：go-vet-and-compilation"
+  ]
+}

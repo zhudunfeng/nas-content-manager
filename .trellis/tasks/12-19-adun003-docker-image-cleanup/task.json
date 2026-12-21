@@ -1,0 +1,28 @@
+{
+  "id": "adun003-docker-image-cleanup",
+  "name": "adun003-docker-image-cleanup",
+  "title": "清理ADUN003无用Docker镜像，仅保留当前部署版本",
+  "description": "用户明确要求只保留最新版；已删除17个未引用镜像，15个在用镜像和所有容器保持。",
+  "status": "completed",
+  "dev_type": "backend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "codex",
+  "assignee": "codex",
+  "createdAt": "2026-12-19",
+  "completedAt": "2026-12-19",
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    ".trellis/spec/backend/runtime-contract.md"
+  ],
+  "notes": "",
+  "meta": {}
+}

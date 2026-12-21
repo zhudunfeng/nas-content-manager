@@ -1,0 +1,249 @@
+{
+  "suites": {
+    "upload-settings-original": {
+      "passed": false,
+      "selectedCase": "all",
+      "scenarios": [
+        {
+          "name": "defaults",
+          "status": "failed",
+          "passed": false,
+          "assertions": 3
+        },
+        {
+          "name": "unknown-root",
+          "status": "not_run",
+          "passed": false,
+          "assertions": 0
+        },
+        {
+          "name": "deployment-off",
+          "status": "not_run",
+          "passed": false,
+          "assertions": 0
+        },
+        {
+          "name": "protected-media",
+          "status": "not_run",
+          "passed": false,
+          "assertions": 0
+        },
+        {
+          "name": "protected-backup",
+          "status": "not_run",
+          "passed": false,
+          "assertions": 0
+        },
+        {
+          "name": "corrupt-settings",
+          "status": "not_run",
+          "passed": false,
+          "assertions": 0
+        }
+      ],
+      "assertions": 3,
+      "startedAt": "2026-12-21T13:00:39.591+00:00",
+      "finishedAt": "2026-12-21T13:00:39.887+00:00",
+      "platform": "Linux-5.15.0-1081-oracle-aarch64-with-glibc2.36",
+      "source": {
+        "commit": null,
+        "dirty": null,
+        "changedEntries": null,
+        "reason": "Git元数据不可用，不能声称干净版本"
+      },
+      "artifact": {
+        "path": "<external>/nas",
+        "bytes": 16384160,
+        "sha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5"
+      },
+      "verifier": {
+        "path": "scripts/verify_upload_settings.py",
+        "bytes": 32861,
+        "sha256": "1035a38d14e4c4906821a2fe4694d63e342c5b32453b193993d745018399a793"
+      },
+      "runRoot": ".runtime/verify/upload-settings-original",
+      "cleanupFailed": false,
+      "payloadRetained": false,
+      "failure": "AssertionError:422,308,72,60",
+      "failureAssertion": "默认状态：设置及能力读取不建库，数据库保持 schema12",
+      "targetNAS": false,
+      "limits": [
+        "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+        "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+        "整理切换覆盖真实processing受理后快速开关，不强制调度每个内部发布窗口",
+        "浏览器交互、真实ENOSPC和挂载别名攻击由专门场景另验"
+      ]
+    },
+    "upload-settings-schema13": {
+      "passed": true,
+      "selectedCase": "all",
+      "scenarios": [
+        {
+          "name": "defaults",
+          "status": "passed",
+          "passed": true,
+          "assertions": 62
+        },
+        {
+          "name": "unknown-root",
+          "status": "passed",
+          "passed": true,
+          "assertions": 3
+        },
+        {
+          "name": "deployment-off",
+          "status": "passed",
+          "passed": true,
+          "assertions": 4
+        },
+        {
+          "name": "protected-media",
+          "status": "passed",
+          "passed": true,
+          "assertions": 3
+        },
+        {
+          "name": "protected-backup",
+          "status": "passed",
+          "passed": true,
+          "assertions": 3
+        },
+        {
+          "name": "corrupt-settings",
+          "status": "passed",
+          "passed": true,
+          "assertions": 3
+        }
+      ],
+      "assertions": 78,
+      "startedAt": "2026-12-21T13:00:40.315+00:00",
+      "finishedAt": "2026-12-21T13:00:47.314+00:00",
+      "platform": "Linux-5.15.0-1081-oracle-aarch64-with-glibc2.36",
+      "source": {
+        "commit": null,
+        "dirty": null,
+        "changedEntries": null,
+        "reason": "Git元数据不可用，不能声称干净版本"
+      },
+      "artifact": {
+        "path": "<external>/nas",
+        "bytes": 16384160,
+        "sha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5"
+      },
+      "verifier": {
+        "path": "scripts/verify_upload_settings.py",
+        "bytes": 32861,
+        "sha256": "4961ff6bf79bb316bc5f1e490bd3622f4af7a7778ec3f1ee8c051a2765fcd449"
+      },
+      "runRoot": ".runtime/verify/upload-settings-schema13",
+      "cleanupFailed": false,
+      "payloadRetained": false,
+      "failure": "",
+      "failureAssertion": "",
+      "targetNAS": false,
+      "limits": [
+        "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+        "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+        "整理切换覆盖真实processing受理后快速开关，不强制调度每个内部发布窗口",
+        "浏览器交互、真实ENOSPC和挂载别名攻击由专门场景另验"
+      ]
+    },
+    "upload-lifecycle": {
+      "passed": true,
+      "selectedCase": "lifecycle",
+      "assertions": 66,
+      "startedAt": "2026-12-21T13:00:47.861+00:00",
+      "finishedAt": "2026-12-21T13:01:18.109+00:00",
+      "platform": "Linux-5.15.0-1081-oracle-aarch64-with-glibc2.36",
+      "source": {
+        "commit": null,
+        "dirty": null,
+        "changedEntries": null,
+        "reason": "Git元数据不可用，不能声称干净版本"
+      },
+      "verifier": {
+        "path": "scripts/verify_uploads.py",
+        "bytes": 73188,
+        "sha256": "a6732a26266cb01630deb51962cd308d85f7f04fa300438e18e2dabbf7b75d2a"
+      },
+      "artifact": {
+        "path": "<external>/nas",
+        "bytes": 16384160,
+        "sha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5"
+      },
+      "runRoot": ".runtime/verify/upload-lifecycle",
+      "samples": {
+        "image": {
+          "照片.png": 3418
+        },
+        "comic": {
+          "自然页序.cbz": 14466,
+          "作品/第01话/1.png": 6848,
+          "作品/第01话/2.png": 7054,
+          "作品/第01话/10.png": 7345,
+          "作品/第02话/1.png": 7054
+        },
+        "novel": {
+          "中文故事.txt": 78,
+          "旧编码.txt": 32,
+          "海边.epub": 12943
+        },
+        "video": {
+          "真实视频.MP4": 13506
+        }
+      },
+      "cleanupFailed": false,
+      "payloadRetained": false,
+      "failure": "",
+      "targetNAS": false,
+      "limits": [
+        "真实本机隔离 HTTP、SQLite 和四类小型媒体，不代表 NAS/Linux/真实代理验收",
+        "四 GiB 项仅发送末片验证大偏移，未执行整部多 GiB 传输和性能测量",
+        "实际进程停止重启不等同于机器掉电或所有持久化窗口注入",
+        "本脚本不验证浏览器队列、只读文件系统、真实 ENOSPC 或挂载别名攻击"
+      ]
+    }
+  },
+  "lastCommandError": [
+    "                    \"IPAddress\": \"172.19.0.2\",",
+    "                    \"IPPrefixLen\": 16,",
+    "                    \"IPv6Gateway\": \"\",",
+    "                    \"GlobalIPv6Address\": \"\",",
+    "                    \"GlobalIPv6PrefixLen\": 0,",
+    "                    \"DNSNames\": [",
+    "                        \"nas-nas-engine-helper-1\",",
+    "                        \"nas-engine-helper\",",
+    "                        \"5d253fb103fa\"",
+    "                    ]",
+    "                }",
+    "            }",
+    "        }",
+    "    }",
+    "]",
+    "",
+    "[\"docker\", \"create\", \"sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005\"]",
+    "ccc61b532099e6bc5570013003a224ca07622588d49c061cf07acc6dcb3443db",
+    "",
+    "[\"docker\", \"cp\", \"ccc61b532099e6bc5570013003a224ca07622588d49c061cf07acc6dcb3443db:/app/nas\", \"/opt/nas-content-manager/.runtime/deploy/nas-latest-8606076/candidate/nas\"]",
+    "",
+    "[\"docker\", \"cp\", \"ccc61b532099e6bc5570013003a224ca07622588d49c061cf07acc6dcb3443db:/app/web/dist\", \"/opt/nas-content-manager/.runtime/deploy/nas-latest-8606076/candidate/web\"]",
+    "",
+    "[\"docker\", \"rm\", \"ccc61b532099e6bc5570013003a224ca07622588d49c061cf07acc6dcb3443db\"]",
+    "ccc61b532099e6bc5570013003a224ca07622588d49c061cf07acc6dcb3443db",
+    "",
+    "[\"docker\", \"create\", \"sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77\"]",
+    "9bdaa791768ba00d9b7570a348248dec1c21b74b4e31b8360ffa911501487e19",
+    "",
+    "[\"docker\", \"cp\", \"9bdaa791768ba00d9b7570a348248dec1c21b74b4e31b8360ffa911501487e19:/app/nas-collection-worker\", \"/opt/nas-content-manager/.runtime/deploy/nas-latest-8606076/candidate/nas-collection-worker\"]",
+    "",
+    "[\"docker\", \"rm\", \"9bdaa791768ba00d9b7570a348248dec1c21b74b4e31b8360ffa911501487e19\"]",
+    "9bdaa791768ba00d9b7570a348248dec1c21b74b4e31b8360ffa911501487e19",
+    "",
+    "[\"docker\", \"run\", \"--rm\", \"--network\", \"none\", \"--read-only\", \"--user\", \"0:0\", \"--mount\", \"type=bind,src=/mnt/data/nas_data/data,dst=/data,readonly\", \"--mount\", \"type=bind,src=/opt/nas-content-manager/.runtime/deploy/nas-latest-8606076/compatibility-clone,dst=/clone\", \"--entrypoint\", \"/usr/local/bin/python3\", \"sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77\", \"-B\", \"-c\", \"import os,sqlite3; os.umask(0o077); src=sqlite3.connect('file:/data/library.db?mode=ro',uri=True); dst=sqlite3.connect('/clone/library.db'); src.backup(dst); assert dst.execute('PRAGMA integrity_check').fetchall()==[('ok',)]; assert not dst.execute('PRAGMA foreign_key_check').fetchall(); dst.close(); src.close()\"]",
+    "Traceback (most recent call last):",
+    "  File \"<string>\", line 1, in <module>",
+    "AssertionError",
+    "",
+    ""
+  ]
+}

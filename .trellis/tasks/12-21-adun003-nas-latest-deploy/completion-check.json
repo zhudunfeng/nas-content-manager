@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "python38ScriptsParsed": 25,
+  "evidenceJSONValid": true,
+  "diffCheckPassed": true,
+  "privacyPassed": true,
+  "sourceIdentityBound": true,
+  "committed": false,
+  "archived": false
+}

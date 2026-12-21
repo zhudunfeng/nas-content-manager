@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "mountpoint": "/mnt/data",
+  "root": "/mnt/data/nas_data",
+  "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+  "filesystem": "ext4",
+  "readWrite": true,
+  "directoriesVerified": 6,
+  "operatorPermissionChecked": true,
+  "bootMode": false,
+  "instanceRebootTested": false,
+  "compose": {
+    "passed": true,
+    "explicitBindCount": 7,
+    "overlayLast": true,
+    "completeReadOnly": false,
+    "privateConfigurationPrinted": false
+  }
+}

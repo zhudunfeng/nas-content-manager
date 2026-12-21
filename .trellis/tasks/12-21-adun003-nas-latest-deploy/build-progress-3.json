@@ -1,0 +1,59 @@
+{
+  "result": {
+    "passed": true,
+    "complete": true,
+    "phase": "complete",
+    "startedUTC": "2026-12-21T12:55:43.937376+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "8606076330341f8df0aea01e6212432caa205538",
+    "sourceSha256": "6876bbbd51f442a5a1b3c560530414decf2152ff77e64c94633d817d532f8d36",
+    "runtimeBaseImageId": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+    "results": [
+      {
+        "phase": "frontend-typecheck-and-backend-build",
+        "exitCode": 0,
+        "elapsedSeconds": 90.04
+      },
+      {
+        "phase": "go-vet-and-compilation",
+        "exitCode": 0,
+        "elapsedSeconds": 70.42
+      },
+      {
+        "phase": "nas-runtime-image",
+        "exitCode": 0,
+        "elapsedSeconds": 0.98
+      }
+    ],
+    "images": {
+      "nas": {
+        "reference": "nas-content-manager:latest-6876bbbd51f4",
+        "imageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+        "binarySha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5",
+        "architecture": "arm64"
+      }
+    },
+    "finishedUTC": "2026-12-21T12:58:25.700474+00:00"
+  },
+  "logTail": [
+    "",
+    "#6 [stage-1 1/4] FROM docker.io/library/nas-content-manager:comic-cancel-6029b98d",
+    "#6 DONE 0.1s",
+    "",
+    "#7 [stage-1 2/4] RUN rm -rf /app/web/dist",
+    "#7 DONE 0.1s",
+    "",
+    "#8 [stage-1 3/4] COPY --from=compiled /out/nas /app/nas",
+    "#8 DONE 0.2s",
+    "",
+    "#9 [stage-1 4/4] COPY --from=compiled /src/internal/webassets/dist/ /app/web/dist/",
+    "#9 DONE 0.1s",
+    "",
+    "#10 exporting to image",
+    "#10 exporting layers 0.1s done",
+    "#10 writing image sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005 done",
+    "#10 naming to docker.io/library/nas-content-manager:latest-6876bbbd51f4 done",
+    "#10 DONE 0.1s"
+  ]
+}

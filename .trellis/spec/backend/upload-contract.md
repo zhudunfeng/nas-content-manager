@@ -97,6 +97,7 @@ Correct: acknowledge synced part facts, separately persist processing/publicatio
 - Keep strict historical schema-1 settings readable when top-level or receipt inputs contain `maxImagePixels`; do not activate or validate the old pixel range. New saves omit the top-level obsolete field while retained receipts preserve the original field's presence and value.
 - Continue administrator authorization, revision compare-and-swap, exact retry, durable replace and upload-switch gating. The obsolete field cannot restore a pixel limit or be silently discarded from exact request identity.
 - The frontend has no pixel input, draft, validation, hint or submit field. Unknown results still freeze the original revision/requestId/enabled request.
+- Failed uploads retain the historical error stored when processing failed; a policy upgrade does not silently rewrite past outcomes. Explicit `retry-processing` clears the old error and revalidates the retained parts under the current policy. When an old decode/pixel error persists after an upgrade, bind the running process digest and actual upload ID/time, then distinguish a historical card from a new failure before changing admission again. A file labelled `.jpg` can have a HEIC `ftypheic` header; removing pixel admission does not make it a supported JPEG or waive extension/signature consistency.
 
 ### 4. Validation & Error Matrix
 - Anonymous/viewer or cross-origin save → existing401/403 boundaries.
@@ -112,6 +113,7 @@ Correct: acknowledge synced part facts, separately persist processing/publicatio
 ### 6. Tests Required
 - `scripts/verify_upload_settings.py`: no response pixel field, strict malformed compatibility input, historical settings/receipts across restart, exact old/new request retries, authorization and revision checks.
 - `scripts/verify_uploads.py`: image/comic-scatter/CBZ fixtures demonstrate no decode/pixel admission, while signature/byte/archive checks and normal media reading still work. Disclose header-only fixtures separately from readable real large images.
+- Acceptance for a reported real image also compares its original SHA256 with the published production file and verifies the visible reader when an authorized existing session is available. Do not create duplicate production uploads merely to claim a test; keep existing-record evidence distinct from a newly initiated transfer. A stale historical failure must be retried explicitly rather than relabelled successful in SQLite.
 - `scripts/verify_uploads_browser.py`: absent pixel control, working switch save/reload, exact complete original retry, conflicts, keyboard controls, four widths and both themes.
 
 ### 7. Wrong vs Correct

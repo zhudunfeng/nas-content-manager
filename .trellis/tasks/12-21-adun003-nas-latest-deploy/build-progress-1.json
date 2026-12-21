@@ -1,0 +1,35 @@
+{
+  "result": {
+    "passed": false,
+    "complete": false,
+    "phase": "frontend-typecheck-and-backend-build",
+    "startedUTC": "2026-12-21T12:55:43.937376+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "8606076330341f8df0aea01e6212432caa205538",
+    "sourceSha256": "6876bbbd51f442a5a1b3c560530414decf2152ff77e64c94633d817d532f8d36",
+    "runtimeBaseImageId": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+    "results": [],
+    "images": {}
+  },
+  "logTail": [
+    "#19 28.56 dist/assets/AutoImportCenter-D3Ox6ADe.js                                             12.48 kB │ gzip:   5.16 kB",
+    "#19 28.56 dist/assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-IDPx-CJI.js        17.75 kB │ gzip:   7.03 kB",
+    "#19 28.56 dist/assets/MediaAlbums-COUFmhAR.js                                                  18.63 kB │ gzip:   6.10 kB",
+    "#19 28.56 dist/assets/CapabilitySettings-BDPEnSpx.js                                           23.85 kB │ gzip:   8.31 kB",
+    "#19 28.56 dist/assets/LocalUploadCenter-CARchltt.js                                            32.45 kB │ gzip:  11.85 kB",
+    "#19 28.56 dist/assets/DownloadCenter-8moiIGkM.js                                               49.26 kB │ gzip:  16.88 kB",
+    "#19 28.56 dist/assets/ReaderDialog-B63WpJy0.js                                                 87.15 kB │ gzip:  31.50 kB",
+    "#19 28.56 dist/assets/index-D-4EHcDE.js                                                       156.69 kB │ gzip:  58.58 kB",
+    "#19 28.56 dist/assets/CollectionCenter-D4he9lbz.js                                            224.28 kB │ gzip:  65.16 kB",
+    "#19 28.56 dist/assets/mpegts-Ch31hpGy.js                                                      277.24 kB │ gzip:  64.28 kB",
+    "#19 28.56 dist/assets/src-DN8bIy64.js                                                         355.31 kB │ gzip: 109.88 kB",
+    "#19 28.56 ✓ built in 9.97s",
+    "#19 DONE 28.9s",
+    "",
+    "#20 [backend 7/8] COPY --from=frontend /src/web/dist ./internal/webassets/dist",
+    "#20 DONE 0.1s",
+    "",
+    "#21 [backend 8/8] RUN CGO_ENABLED=0 go build -trimpath -tags webembed -ldflags=\"-s -w\" -o /out/nas ./cmd/nas"
+  ]
+}

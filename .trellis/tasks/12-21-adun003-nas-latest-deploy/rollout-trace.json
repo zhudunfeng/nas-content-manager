@@ -1,0 +1,48 @@
+{
+  "commands": [
+    {
+      "line": 51047,
+      "prefix": [
+        "docker",
+        "compose",
+        "stop",
+        "-t",
+        "60",
+        "nas"
+      ]
+    },
+    {
+      "line": 62127,
+      "prefix": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "--no-deps",
+        "--no-build"
+      ]
+    },
+    {
+      "line": 67032,
+      "prefix": [
+        "docker",
+        "compose",
+        "stop",
+        "-t",
+        "60",
+        "nas"
+      ]
+    },
+    {
+      "line": 72341,
+      "prefix": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "--no-deps",
+        "--no-build"
+      ]
+    }
+  ]
+}

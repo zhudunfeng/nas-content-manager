@@ -886,3 +886,65 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Next Steps
 
 - None - task complete
+
+
+## Session 28: ADUN003上线auto最新NAS上传修改
+
+**Date**: 2026-12-21
+**Task**: ADUN003上线auto最新NAS上传修改
+**Branch**: `auto`
+
+### Summary
+
+已原机构建并部署auto 8606076/源码6876bbbd；隔离144项上传行为、44精确资产、三域HTTPS及七存储绑定通过；14非目标容器和数据库/worker事实保持。保留原schema断言失败及DNS空值误判回退，独立retry-1成功。既有4外键异常未改，详细证据和回退在.trellis/tasks/12-21-adun003-nas-latest-deploy/summary.md。无提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 29: 复核图片上传旧像素提示与HEIC误标
+
+**Date**: 2026-12-21
+**Task**: 复核图片上传旧像素提示与HEIC误标
+**Branch**: `auto`
+
+### Summary
+
+确认实际运行新NAS binary942d31fb；用户头像2.png线上已入库，原文件SHA17c2ec19与本地附件及生产账本相同，已有Chrome实际图片显示正常。旧任务像素error来自升级前持久记录，一条显式重试后揭示两张jpg实际ftypheic格式不一致。未新建上传、改产品或重复部署；证据与限制见.trellis/tasks/12-21-upload-stale-pixel-error/summary.md，规格已补历史错误和真实文件验收边界。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

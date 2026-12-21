@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 27
-- **Last Active**: 2026-12-19
+- **Total Sessions**: 29
+- **Last Active**: 2026-12-21
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~888 | Active |
+| `journal-1.md` | ~950 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,8 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 29 | 2026-12-21 | 复核图片上传旧像素提示与HEIC误标 | - | `auto` |
+| 28 | 2026-12-21 | ADUN003上线auto最新NAS上传修改 | - | `auto` |
 | 27 | 2026-12-19 | 修复NAS视频插件FFmpeg启动探测并生产发布 | - | `auto` |
 | 26 | 2026-12-19 | ADUN003 code-server Java Node Python Go 工具链上线 | - | `auto` |
 | 25 | 2026-12-19 | ADUN003 code-server HTTPS与数据盘部署验收 | - | `auto` |

@@ -1,0 +1,10 @@
+{
+  "/usr/local/bin/python3": {
+    "exitCode": 1,
+    "result": null
+  },
+  "/usr/bin/python3": {
+    "exitCode": 1,
+    "result": null
+  }
+}

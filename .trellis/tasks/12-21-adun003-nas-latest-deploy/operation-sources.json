@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "files": [
+    {
+      "name": "build.py",
+      "oldSHA256": "59f58e357b6ac943ae7962f31d9a83ae4d65b7b67c8212003888543a18bf8df3",
+      "sha256": "59f58e357b6ac943ae7962f31d9a83ae4d65b7b67c8212003888543a18bf8df3",
+      "replacingStageOps": false
+    },
+    {
+      "name": "candidate-resume.py",
+      "oldSHA256": null,
+      "sha256": "d8d13981976cdd4fb04dfe38394b7359fc7d5202120e0042aaeb8e74943c56ae",
+      "replacingStageOps": false
+    },
+    {
+      "name": "candidate.py",
+      "oldSHA256": null,
+      "sha256": "54c7595ba31ef241da019aaa551965f717ffe9097747abd0c8ba1792627c24ad",
+      "replacingStageOps": false
+    },
+    {
+      "name": "compatibility-program.txt",
+      "oldSHA256": null,
+      "sha256": "e0e54a6e4a0d1520cceedfccf8c34cd9c6dbf4c3c69cec29423912009060a9b0",
+      "replacingStageOps": false
+    },
+    {
+      "name": "freeze.py",
+      "oldSHA256": null,
+      "sha256": "45b1af62714a35eb14bd6b237c5f6f867cb44b84c655a8b9cd7cbcc365a1fad0",
+      "replacingStageOps": false
+    },
+    {
+      "name": "ops.py",
+      "oldSHA256": "3a94af1cdc9c10d03d82cdaeadba4cc1c8cdd589d90c9e7e6394eacb0ab7aad8",
+      "sha256": "ad3b1cdde8e07261b4935b8d53e59d47b2e81b2d7d198f7a630a6a25918690f7",
+      "replacingStageOps": true
+    },
+    {
+      "name": "persist-operation-sources.py",
+      "oldSHA256": null,
+      "sha256": "5b6040fc1f807260c6961d16c453d59eeda120d3d2abe0fa900d6297055be79f",
+      "replacingStageOps": false
+    },
+    {
+      "name": "progress.py",
+      "oldSHA256": null,
+      "sha256": "2afa7dfb25e1dd6ad7f39b796e3f686a0ae8f9e10a808d615d522637d7731b52",
+      "replacingStageOps": false
+    },
+    {
+      "name": "rollout.py",
+      "oldSHA256": null,
+      "sha256": "446a5bdfdd8378ecb18b6de01838432419e16dc56492ce0db4cbe97e36ba573f",
+      "replacingStageOps": false
+    },
+    {
+      "name": "stage.py",
+      "oldSHA256": null,
+      "sha256": "8d0475c9d6b2de12ba4b4b0b22f23fc3e85ac0e41a418a7c857a0fcb36b4f490",
+      "replacingStageOps": false
+    },
+    {
+      "name": "verify.py",
+      "oldSHA256": null,
+      "sha256": "b9eb7c77baf506f70ef95ea825bcb77a51d32ac205efb2f09ff35d57e9123b2a",
+      "replacingStageOps": false
+    }
+  ],
+  "onlyPrivateOperationMaterialsWritten": true,
+  "productionConfigurationChanged": false
+}

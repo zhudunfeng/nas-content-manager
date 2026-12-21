@@ -1,0 +1,260 @@
+{
+  "imageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+  "reference": "nas-content-manager:latest-6876bbbd51f4",
+  "startedAt": "2026-12-21T13:24:44.128341951Z",
+  "binary": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5",
+  "runningExecutableHashes": [
+    "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5  /proc/7/exe"
+  ],
+  "database": {
+    "schema": 13,
+    "uploadColumns": [
+      "id",
+      "owner_id",
+      "request_id",
+      "intent",
+      "target_id",
+      "library_id",
+      "content_type",
+      "title",
+      "root",
+      "root_identity",
+      "state",
+      "stage",
+      "import_state",
+      "revision",
+      "file_count",
+      "total_bytes",
+      "confirmed_bytes",
+      "chunk_bytes",
+      "expires_at",
+      "error",
+      "item_ids",
+      "manifest_hash",
+      "reserved_bytes",
+      "created_at",
+      "updated_at"
+    ],
+    "recentUploads": [
+      {
+        "id": "714c71e3-04a2-4704-93cc-ec406b2f4071",
+        "state": "published",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-21T13:42:13.923948115Z",
+        "updated_at": "2026-12-21T13:43:02.333381605Z",
+        "total_bytes": 2217809,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "0d2d9d10-4901-47e9-975e-1efa3aed1324",
+        "state": "failed",
+        "stage": "validating",
+        "content_type": "image",
+        "created_at": "2026-12-21T04:08:13.245883234Z",
+        "updated_at": "2026-12-21T04:09:25.352986426Z",
+        "total_bytes": 294796,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": true,
+        "error": "图片正文无效或超过40000万像素限制"
+      },
+      {
+        "id": "e3beb2e5-40f7-4832-aef3-29048c73d1fd",
+        "state": "failed",
+        "stage": "validating",
+        "content_type": "image",
+        "created_at": "2026-12-21T03:35:13.088665112Z",
+        "updated_at": "2026-12-21T03:35:16.937547254Z",
+        "total_bytes": 224786,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": true,
+        "error": "图片正文无效或超过20000万像素限制"
+      },
+      {
+        "id": "1a56959a-4eeb-44dc-9854-3c6e1902a7e8",
+        "state": "published",
+        "stage": "",
+        "content_type": "video",
+        "created_at": "2026-12-18T21:03:03.486901754Z",
+        "updated_at": "2026-12-18T21:03:11.717730617Z",
+        "total_bytes": 2376816,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "1e11b90b-6a4b-400b-b16a-e66636bb7f3d",
+        "state": "expired",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-18T10:48:22.813150969Z",
+        "updated_at": "2026-12-19T10:48:27.61653619Z",
+        "total_bytes": 370209,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "95cb57c7-e0d9-43ba-9a8b-508c2dea780c",
+        "state": "published",
+        "stage": "",
+        "content_type": "video",
+        "created_at": "2026-12-18T10:45:09.103054338Z",
+        "updated_at": "2026-12-18T10:45:59.460266395Z",
+        "total_bytes": 5623557,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "f16ec654-94d2-408f-b072-4b2686f24867",
+        "state": "expired",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-17T00:29:28.603805087Z",
+        "updated_at": "2026-12-18T00:29:31.363060756Z",
+        "total_bytes": 112791,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "5c334557-4b18-4299-9f43-ff29cf2f3db7",
+        "state": "published",
+        "stage": "",
+        "content_type": "video",
+        "created_at": "2026-12-17T00:28:14.164127984Z",
+        "updated_at": "2026-12-17T00:29:11.359982936Z",
+        "total_bytes": 21602106,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "5f68ceee-64b8-4450-9f52-ec8d8384e34b",
+        "state": "expired",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-14T04:22:47.649910233Z",
+        "updated_at": "2026-12-15T04:23:03.362554018Z",
+        "total_bytes": 288592,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "649f7560-ea4b-433e-9aa4-55c34c86edbf",
+        "state": "expired",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T13:41:25.444580284Z",
+        "updated_at": "2026-12-13T13:41:31.362598507Z",
+        "total_bytes": 251469,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "f3e957b5-9bda-4f1b-b56b-211f46ca32b7",
+        "state": "expired",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T13:40:41.284133811Z",
+        "updated_at": "2026-12-13T13:40:45.361716448Z",
+        "total_bytes": 288592,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "47e82c5f-8377-4a0f-956b-de532faf65c1",
+        "state": "expired",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T13:40:05.197320778Z",
+        "updated_at": "2026-12-13T13:40:31.361797254Z",
+        "total_bytes": 663524,
+        "file_count": 1,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "880e7691-d54b-46f0-8aad-473fe35aa5be",
+        "state": "published",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T13:39:34.439198702Z",
+        "updated_at": "2026-12-12T13:39:43.945292195Z",
+        "total_bytes": 481524,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "d56f3291-8480-4045-93aa-48c0d0fafc7e",
+        "state": "cancelled",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T13:37:50.355886255Z",
+        "updated_at": "2026-12-12T13:38:47.720410856Z",
+        "total_bytes": 2076027,
+        "file_count": 5,
+        "import_state": "pending",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "e3f31a61-402f-4afa-ae91-72edeb39f623",
+        "state": "published",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T12:45:49.893926146Z",
+        "updated_at": "2026-12-12T12:45:53.946261721Z",
+        "total_bytes": 380115,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      },
+      {
+        "id": "f2a1ae00-c46d-4899-b059-1b83db47d9df",
+        "state": "published",
+        "stage": "",
+        "content_type": "image",
+        "created_at": "2026-12-12T07:22:55.719016989Z",
+        "updated_at": "2026-12-12T07:23:14.798238378Z",
+        "total_bytes": 448909,
+        "file_count": 1,
+        "import_state": "imported",
+        "oldPixelError": false,
+        "error": ""
+      }
+    ]
+  },
+  "public": {
+    "nas.adun01.ccwu.cc": {
+      "htmlSHA256": "5df9f58de730e808869bbe9dd448e6f743c72898eb159d2acdec86f03e0c30c1"
+    },
+    "nas1.adun01.ccwu.cc": {
+      "htmlSHA256": "5df9f58de730e808869bbe9dd448e6f743c72898eb159d2acdec86f03e0c30c1"
+    },
+    "nas2.adun01.ccwu.cc": {
+      "htmlSHA256": "5df9f58de730e808869bbe9dd448e6f743c72898eb159d2acdec86f03e0c30c1"
+    }
+  }
+}

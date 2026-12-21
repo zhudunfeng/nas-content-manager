@@ -1,0 +1,70 @@
+{
+  "hostFiles": [
+    {
+      "name": "library.db",
+      "bytes": 4595712
+    }
+  ],
+  "/usr/local/bin/python3": {
+    "exitCode": 0,
+    "result": {
+      "sqliteVersion": "3.40.1",
+      "uid": 0,
+      "files": [
+        {
+          "name": "library.db",
+          "size": 4595712,
+          "mode": "0o100600"
+        }
+      ],
+      "schema": 13,
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "foreignKeyViolationCount": 4,
+      "foreignKeyTables": [
+        "comic_chapter_items",
+        "jobs"
+      ]
+    },
+    "error": ""
+  },
+  "/usr/bin/python3": {
+    "exitCode": 0,
+    "result": {
+      "sqliteVersion": "3.40.1",
+      "uid": 0,
+      "files": [
+        {
+          "name": "library.db-shm",
+          "size": 32768,
+          "mode": "0o100600"
+        },
+        {
+          "name": "library.db",
+          "size": 4595712,
+          "mode": "0o100600"
+        },
+        {
+          "name": "library.db-wal",
+          "size": 0,
+          "mode": "0o100600"
+        }
+      ],
+      "schema": 13,
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "foreignKeyViolationCount": 4,
+      "foreignKeyTables": [
+        "comic_chapter_items",
+        "jobs"
+      ]
+    },
+    "error": ""
+  }
+}

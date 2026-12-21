@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "OCI镜像更新验收"}
+{"file": ".trellis/spec/backend/oci-storage-contract.md", "reason": "数据盘直接绑定与护栏"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "最新上传行为及历史兼容"}

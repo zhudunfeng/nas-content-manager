@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "uploadId": "0d2d9d10-4901-47e9-975e-1efa3aed1324",
+      "state": "failed",
+      "error": "图片扩展名与实际格式不一致",
+      "matches": [
+        {
+          "storedExtension": ".jpg",
+          "detectedFormat": "unknown",
+          "bytes": 294796,
+          "sha256": "bb3e8f7179dfd61b15d8dd89062a0bc8b9cc2f11060f1bcbb322aa0d65566418"
+        }
+      ]
+    },
+    {
+      "uploadId": "e3beb2e5-40f7-4832-aef3-29048c73d1fd",
+      "state": "failed",
+      "error": "图片扩展名与实际格式不一致",
+      "matches": [
+        {
+          "storedExtension": ".jpg",
+          "detectedFormat": "unknown",
+          "bytes": 224786,
+          "sha256": "f89596df1e3920235db0ac2c700a3669a6f523df4ba8ca5e6d9a47abac8d7d28"
+        }
+      ]
+    }
+  ]
+}

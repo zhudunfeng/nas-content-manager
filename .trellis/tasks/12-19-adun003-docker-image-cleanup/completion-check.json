@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "pythonScriptsParsed": 8,
+  "evidenceJSONValid": true,
+  "diffCheckPassed": true,
+  "privacyPassed": true,
+  "noApplicationBuildRequired": true,
+  "committed": false,
+  "archived": false
+}

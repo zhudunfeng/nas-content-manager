@@ -1,0 +1,165 @@
+{
+  "passed": true,
+  "startedUTC": "2026-12-21T13:24:41.871296+00:00",
+  "commit": "8606076330341f8df0aea01e6212432caa205538",
+  "sourceSha256": "6876bbbd51f442a5a1b3c560530414decf2152ff77e64c94633d817d532f8d36",
+  "targets": [
+    "nas"
+  ],
+  "backupComplete": true,
+  "rollbackErrors": [],
+  "databaseAutomaticallyRestored": false,
+  "sourceFilesPublished": [
+    "docs/api.md",
+    "docs/instabox-deployment.md",
+    "docs/jenkins-instabox-deployment.md",
+    "docs/oci-vscode-deployment.md",
+    "docs/uploads.md",
+    "docs/verification.md",
+    "internal/app/upload_config.go",
+    "internal/app/upload_settings.go",
+    "internal/app/upload_store.go",
+    "internal/app/upload_validate.go",
+    "scripts/verify_upload_settings.py",
+    "scripts/verify_uploads.py",
+    "scripts/verify_uploads_browser.py",
+    "web/src/components/UploadSettingsCard.vue",
+    "web/src/uploads.ts"
+  ],
+  "phase": "complete",
+  "sourceFilesAttempted": [
+    "docs/api.md",
+    "docs/instabox-deployment.md",
+    "docs/jenkins-instabox-deployment.md",
+    "docs/oci-vscode-deployment.md",
+    "docs/uploads.md",
+    "docs/verification.md",
+    "internal/app/upload_config.go",
+    "internal/app/upload_settings.go",
+    "internal/app/upload_store.go",
+    "internal/app/upload_validate.go",
+    "scripts/verify_upload_settings.py",
+    "scripts/verify_uploads.py",
+    "scripts/verify_uploads_browser.py",
+    "web/src/components/UploadSettingsCard.vue",
+    "web/src/uploads.ts"
+  ],
+  "sourceFilesRestored": [],
+  "databaseBackupSHA256": "fadd9963049907ff90993f03cbcebdeb3960a0c1ce64648e556c027273784aa0",
+  "databaseBefore": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyViolations": 4,
+    "foreignKeySha256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+    "foreignKeyTables": [
+      "comic_chapter_items",
+      "jobs"
+    ],
+    "existingOnly": true,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 217,
+      "collection_sources": 3,
+      "collection_tasks": 170,
+      "uploads": 15,
+      "upload_files": 8,
+      "upload_parts": 10,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "jobs": 1348
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "c4f5cf1b4387892507eae1490fa2218caaf430785455c067e407b27d75f539bd",
+      "collection_tasks": "c5417cf58b882b0d94e7ac0b041ba114f8db533b862714b24dbd3c0e3e4bb5fe",
+      "uploads": "f5ae0a0816706709e3e9619d368eb8b59dec07c21266922e204bc9f16efd37ec",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "sessions": "99ec1995700649b29f3cdd997cb7a3c274ebca2c8ee6042e9d054f0313bbb132",
+      "user_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "progress": "d44e7accb6ad5c11546f4a0a45e49ac21e316a3c8441cdb1cdd70e1c0573dad2",
+      "upload_files": "f66f4ab6194f68ccf29d250c148293fb95d843da3df15a9aaddb05b8c12a4aa8",
+      "upload_parts": "a7eed516ace1c1ea9d2fc0591afca14c699fa733e94a9b91d331d3913d25ad08",
+      "jobs": "13d312af1ad642d7f6566b31aa4cd1ff51cde906813e881814a33e7b0dab78b2",
+      "comic_series": "1368372e98b5b71f631bd28d5c001369cd450466cb9690dc797e4c1b6efbb87b",
+      "comic_task_chapters": "2409d36796d7a11e2228b5b2a48618d488e75ab7ebced1ee76f5b7f451e6f300",
+      "comic_chapter_items": "478203c48fa781a0d4edb0c30de89cc2fcc71dd4e27aa7d3b71f66fcdcee0750",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "finishedUTC": "2026-12-21T13:24:50.705122+00:00",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:latest-6876bbbd51f4",
+      "imageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+      "binarySha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5",
+      "architecture": "arm64"
+    }
+  },
+  "containers": {
+    "onlyNasRecreated": true,
+    "otherContainerCount": 14,
+    "otherIdsImagesEnvMountsPreserved": true,
+    "portsNetworksAndAllMountsPreserved": true,
+    "completeRemainsWritable": true,
+    "stateRootRemainsReadOnly": true,
+    "allRunning": true
+  },
+  "databaseAfter": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyViolations": 4,
+    "foreignKeySha256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+    "foreignKeyTables": [
+      "comic_chapter_items",
+      "jobs"
+    ],
+    "existingOnly": true,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 217,
+      "collection_sources": 3,
+      "collection_tasks": 170,
+      "uploads": 15,
+      "upload_files": 8,
+      "upload_parts": 10,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "jobs": 1348
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "c4f5cf1b4387892507eae1490fa2218caaf430785455c067e407b27d75f539bd",
+      "collection_tasks": "c5417cf58b882b0d94e7ac0b041ba114f8db533b862714b24dbd3c0e3e4bb5fe",
+      "uploads": "f5ae0a0816706709e3e9619d368eb8b59dec07c21266922e204bc9f16efd37ec",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "sessions": "99ec1995700649b29f3cdd997cb7a3c274ebca2c8ee6042e9d054f0313bbb132",
+      "user_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "progress": "d44e7accb6ad5c11546f4a0a45e49ac21e316a3c8441cdb1cdd70e1c0573dad2",
+      "upload_files": "f66f4ab6194f68ccf29d250c148293fb95d843da3df15a9aaddb05b8c12a4aa8",
+      "upload_parts": "a7eed516ace1c1ea9d2fc0591afca14c699fa733e94a9b91d331d3913d25ad08",
+      "jobs": "13d312af1ad642d7f6566b31aa4cd1ff51cde906813e881814a33e7b0dab78b2",
+      "comic_series": "1368372e98b5b71f631bd28d5c001369cd450466cb9690dc797e4c1b6efbb87b",
+      "comic_task_chapters": "2409d36796d7a11e2228b5b2a48618d488e75ab7ebced1ee76f5b7f451e6f300",
+      "comic_chapter_items": "478203c48fa781a0d4edb0c30de89cc2fcc71dd4e27aa7d3b71f66fcdcee0750",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "workerBinarySHA256": "a0c304f67a276a3247d06249c0d2d31013d3479525fc3e4e42c3f4213b514613",
+  "businessComparisons": {
+    "databaseOriginalCounts": true,
+    "databaseImmutableFacts": true,
+    "workerOperations": true,
+    "workerSettings": true,
+    "protectedFiles": true
+  },
+  "requiresReadOnlyReview": false,
+  "effectiveConfigChangedOnlyNasImage": true,
+  "schemaMigrated": "unchanged13",
+  "realMediaChangedByDeployment": false
+}

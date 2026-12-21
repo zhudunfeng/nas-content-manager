@@ -1,0 +1,137 @@
+{
+  "passed": false,
+  "policy": "user-confirmed-latest-only",
+  "planSha256": "39187b834bccff1757b4f99d2f36d93316c746593af73b527910a77435b8d29c",
+  "imageCountBefore": 32,
+  "diskBefore": {
+    "availableBytes": 23200481280,
+    "freeBytes": 23217258496
+  },
+  "deleted": [
+    {
+      "id": "sha256:05bc65fecd6e15fcfadfea65f5d471b8c82dbf662a831ba11ec9cefebd32be81",
+      "references": [
+        "nas-comic-preview-candidate:c4cb8d5d",
+        "nas-comic-series-candidate:0409ce31",
+        "nas-comic-series-candidate:6029b98d"
+      ],
+      "dockerOutput": "Untagged: nas-comic-preview-candidate:c4cb8d5d\nUntagged: nas-comic-series-candidate:0409ce31\nUntagged: nas-comic-series-candidate:6029b98d\nDeleted: sha256:05bc65fecd6e15fcfadfea65f5d471b8c82dbf662a831ba11ec9cefebd32be81"
+    },
+    {
+      "id": "sha256:27965f57a527c9d79f7ceedf9001f51ff8770e4896bc35d468cb8228a06b95a2",
+      "references": [
+        "nas-content-manager:oracle-20261212-da80933"
+      ],
+      "dockerOutput": "Untagged: nas-content-manager:oracle-20261212-da80933\nDeleted: sha256:27965f57a527c9d79f7ceedf9001f51ff8770e4896bc35d468cb8228a06b95a2"
+    },
+    {
+      "id": "sha256:3e3cc69cb5494453e24a2603e2e04b8497d6cde19166c37dd963970843bfb903",
+      "references": [
+        "nas-code-server-dev:toolchains-7c91e1277dcb0688"
+      ],
+      "dockerOutput": "Untagged: nas-code-server-dev:toolchains-7c91e1277dcb0688\nDeleted: sha256:3e3cc69cb5494453e24a2603e2e04b8497d6cde19166c37dd963970843bfb903"
+    },
+    {
+      "id": "sha256:4bbd918f659d91242cf7e1a77fe7af7399a0cf3c0d328e671f01e0b5f069b1bd",
+      "references": [
+        "nas-comic-preview-build-check:6029b98d"
+      ],
+      "dockerOutput": "Untagged: nas-comic-preview-build-check:6029b98d\nDeleted: sha256:4bbd918f659d91242cf7e1a77fe7af7399a0cf3c0d328e671f01e0b5f069b1bd"
+    },
+    {
+      "id": "sha256:66fbc4a677e714e4d597d9cce2e9817a1b5ec8f1979081cb6ff0fdd50b6d474f",
+      "references": [
+        "nas-content-manager:oracle-20261213-a546716"
+      ],
+      "dockerOutput": "Untagged: nas-content-manager:oracle-20261213-a546716\nDeleted: sha256:66fbc4a677e714e4d597d9cce2e9817a1b5ec8f1979081cb6ff0fdd50b6d474f"
+    },
+    {
+      "id": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+      "references": [
+        "nas-content-manager:oracle-20261219-c9637ee"
+      ],
+      "dockerOutput": "Untagged: nas-content-manager:oracle-20261219-c9637ee\nDeleted: sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97"
+    },
+    {
+      "id": "sha256:9bbc11e005ff54c5d9d12ac5e3d5024c7b97a82b94754d35ac47e7513ffc5b26",
+      "references": [
+        "nas-comic-preview-build-check:0409ce31"
+      ],
+      "dockerOutput": "Untagged: nas-comic-preview-build-check:0409ce31\nDeleted: sha256:9bbc11e005ff54c5d9d12ac5e3d5024c7b97a82b94754d35ac47e7513ffc5b26"
+    },
+    {
+      "id": "sha256:aef3b47d2eb3086b796f4b9e500e096c3e885ed1ef7a40d52a96eda18f4786c5",
+      "references": [
+        "nas-comic-preview-build-check:c4cb8d5d"
+      ],
+      "dockerOutput": "Untagged: nas-comic-preview-build-check:c4cb8d5d\nDeleted: sha256:aef3b47d2eb3086b796f4b9e500e096c3e885ed1ef7a40d52a96eda18f4786c5"
+    },
+    {
+      "id": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "references": [
+        "nas-collection-worker:comic-preview-1498282-c4cb8d5d"
+      ],
+      "dockerOutput": "Untagged: nas-collection-worker:comic-preview-1498282-c4cb8d5d\nDeleted: sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd"
+    },
+    {
+      "id": "sha256:be43ca0227cf220d7d8b2f90856b1bc45e9f44a76013a4418c86d6700b99790a",
+      "references": [
+        "nas-code-server-dev:toolchains-ebd9106c25dbaff1"
+      ],
+      "dockerOutput": "Untagged: nas-code-server-dev:toolchains-ebd9106c25dbaff1\nDeleted: sha256:be43ca0227cf220d7d8b2f90856b1bc45e9f44a76013a4418c86d6700b99790a"
+    },
+    {
+      "id": "sha256:cae14c575398ea6751c24ddebae6b9b1eee4f36ae12bd832d8dfcc0c5afa27a3",
+      "references": [
+        "codercom/code-server:4.150.0"
+      ],
+      "dockerOutput": "Untagged: codercom/code-server:4.150.0\nUntagged: codercom/code-server@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb\nDeleted: sha256:cae14c575398ea6751c24ddebae6b9b1eee4f36ae12bd832d8dfcc0c5afa27a3"
+    },
+    {
+      "id": "sha256:cfda8cb48684cf753a41d6b7b86b7c040505eae838b153695466a4555bb67db5",
+      "references": [
+        "nas-content-manager-build-check:oracle-20261219-c9637ee"
+      ],
+      "dockerOutput": "Untagged: nas-content-manager-build-check:oracle-20261219-c9637ee\nDeleted: sha256:cfda8cb48684cf753a41d6b7b86b7c040505eae838b153695466a4555bb67db5"
+    },
+    {
+      "id": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+      "references": [
+        "nas-content-manager:comic-preview-1498282-c4cb8d5d"
+      ],
+      "dockerOutput": "Untagged: nas-content-manager:comic-preview-1498282-c4cb8d5d\nDeleted: sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3"
+    },
+    {
+      "id": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+      "references": [
+        "nas-content-manager:oci-comic-series-0409ce31"
+      ],
+      "dockerOutput": "Untagged: nas-content-manager:oci-comic-series-0409ce31\nDeleted: sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048"
+    },
+    {
+      "id": "sha256:eb84fdc6f2a3a064445bb2a2fbc89c515666c428d6c96b6ab68a4cd218819688",
+      "references": [
+        "hello-world:latest"
+      ],
+      "dockerOutput": "Untagged: hello-world:latest\nUntagged: hello-world@sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1\nDeleted: sha256:eb84fdc6f2a3a064445bb2a2fbc89c515666c428d6c96b6ab68a4cd218819688\nDeleted: sha256:f8975ecc6f0e7f1d7a047a95402220019d4fbf9edd08161c256cf2d4f73009e4"
+    },
+    {
+      "id": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+      "references": [
+        "nas-collection-worker:oracle-20261213-hg-d62cac3057"
+      ],
+      "dockerOutput": "Untagged: nas-collection-worker:oracle-20261213-hg-d62cac3057\nDeleted: sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7"
+    },
+    {
+      "id": "sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f",
+      "references": [
+        "nas-collection-worker:oracle-20261213-a546716"
+      ],
+      "dockerOutput": "Untagged: nas-collection-worker:oracle-20261213-a546716\nDeleted: sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f"
+    }
+  ],
+  "containersRestarted": false,
+  "volumesRemoved": false,
+  "buildCachePruned": false,
+  "error": ""
+}

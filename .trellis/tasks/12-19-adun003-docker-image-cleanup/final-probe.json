@@ -1,0 +1,58 @@
+{
+  "localNas": {
+    "code": 0,
+    "stdout": "{\"status\":\"ok\"}\n",
+    "stderr": ""
+  },
+  "origin": {
+    "nas1.adun01.ccwu.cc": {
+      "code": 0,
+      "stdout": "200",
+      "stderr": ""
+    },
+    "nas2.adun01.ccwu.cc": {
+      "code": 0,
+      "stdout": "200",
+      "stderr": ""
+    },
+    "vscode.adun01.ccwu.cc": {
+      "code": 0,
+      "stdout": "200",
+      "stderr": ""
+    },
+    "n8n.adun01.ccwu.cc": {
+      "code": 0,
+      "stdout": "200",
+      "stderr": ""
+    }
+  },
+  "public": {
+    "nas1.adun01.ccwu.cc": {
+      "status": 200,
+      "server": "cloudflare"
+    },
+    "nas2.adun01.ccwu.cc": {
+      "status": 200,
+      "server": "cloudflare"
+    },
+    "vscode.adun01.ccwu.cc": {
+      "status": 200,
+      "server": "cloudflare"
+    },
+    "n8n.adun01.ccwu.cc": {
+      "status": 200,
+      "server": "cloudflare"
+    }
+  },
+  "dockerRoot": {
+    "code": 0,
+    "stdout": "/var/lib/docker\n",
+    "stderr": ""
+  },
+  "disk": {
+    "code": 0,
+    "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        49G   27G   22G  56% /\n/dev/sda1        49G   27G   22G  56% /\n/dev/sda1        49G   27G   22G  56% /\n/dev/sdb1        98G  8.1G   90G   9% /mnt/data\n",
+    "stderr": ""
+  },
+  "passed": true
+}
