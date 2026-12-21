@@ -662,10 +662,6 @@ def verify_replaced_staging(harness: UploadHarness, destination: dict[str, Any],
 def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dict[str, Any]], sources: dict[str, dict[str, Path]], published: dict[str, Any]) -> None:
     """验证正文失败不发布、目标删除阻塞、取消清理、到期和停用后历史可读。"""
     invalid_sources: list[tuple[str, Path]] = []  # 坏正文与有效媒体使用相同真实传输链路。
-    for name, data in (('伪装.png', b'not a raster image'), ('格式不匹配.jpg', next(iter(sources['image'].values())).read_bytes())):
-        bad: Path = harness.sources / name
-        bad.write_bytes(data)
-        invalid_sources.append(('image', bad))
     for name, package in (('损坏书籍目录.epub', '<package><metadata>'), ('缺少阅读书脊.epub', '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata/><manifest/></package>')):
         bad = harness.sources / name
         with zipfile.ZipFile(bad, 'w') as book:
@@ -761,7 +757,7 @@ def save_upload_enabled(harness: UploadHarness, enabled: bool) -> dict[str, Any]
 
 
 def verify_unrestricted_image_upload(harness: UploadHarness, destinations: dict[str, dict[str, Any]], png: Path) -> None:
-    """以小型损坏正文夹具验证图片、散图和CBZ不再解析尺寸或完整解码。"""
+    """以小型正文夹具验证图片、散图和CBZ不再嗅探格式、解析尺寸或完整解码。"""
     before: dict[str, Any] = api(harness.client, '/api/uploads/settings')
     legacy: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': True, 'maxImagePixels': 1_000_000}
     api(harness.client, '/api/uploads/settings', 'PUT', legacy)
@@ -772,19 +768,26 @@ def verify_unrestricted_image_upload(harness: UploadHarness, destinations: dict[
     enormous.write_bytes(b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 13) + ihdr + struct.pack('>I', zlib.crc32(ihdr)))
     invalid_dimensions: Path = harness.sources / '无法解析尺寸.png'
     invalid_dimensions.write_bytes(b'\x89PNG\r\n\x1a\n' + b'invalid image body')
+    mismatched: Path = harness.sources / 'PNG正文JPG后缀.jpg'
+    mismatched.write_bytes(png.read_bytes())
+    heic: Path = harness.sources / 'HEIC正文JPG后缀.jpg'
+    heic.write_bytes(bytes.fromhex('00000018667479706865696300000000686569636d696631') + b'bounded HEIC-header admission fixture')
+    unsigned: Path = harness.sources / '没有图片签名.png'
+    unsigned.write_bytes(b'not a raster image')
+    fixture_pages: tuple[Path, ...] = (truncated, enormous, invalid_dimensions, mismatched, heic, unsigned)
     archive: Path = harness.sources / '不解码漫画.cbz'
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as book:
-        for index, page in enumerate((truncated, enormous, invalid_dimensions)):
-            book.write(page, str(index + 1) + '.png')
+        for index, page in enumerate(fixture_pages):
+            book.write(page, str(index + 1) + page.suffix)
     scenarios: list[tuple[str, str, Path]] = [
         (kind, ('作品/第01话/' if kind == 'comic' else '') + source.name, source)
-        for kind in ('image', 'comic') for source in (truncated, enormous, invalid_dimensions)
+        for kind in ('image', 'comic') for source in fixture_pages
     ]
     scenarios.append(('comic', archive.name, archive))
-    # 这些夹具只有签名或图片头，并非可显示的巨型图；仅验证上传准入，不触发巨量像素分配。
+    # HEIC头与损坏正文是小型准入夹具，并非可显示图片；验证原字节保留，不承诺预览或解码能力。
     for kind, name, source in scenarios:
         rows: list[dict[str, Any]] = manifest_rows({name: source})
-        upload: dict[str, Any] = create(harness, destinations[kind], rows, '取消图片解码和像素限制')
+        upload: dict[str, Any] = create(harness, destinations[kind], rows, '取消图片格式、解码和像素限制')
         transfer(harness, upload, rows, {name: source})
         current: dict[str, Any] = detail(harness, upload['id'])
         api(harness.client, '/api/uploads/' + upload['id'] + '/complete', 'POST', {'revision': current['revision'], 'requestId': operation_id()}, 202)
@@ -798,12 +801,12 @@ def verify_unrestricted_image_upload(harness: UploadHarness, destinations: dict[
                 raise AssertionError('漫画散图夹具未按一个章节页面入库')
             content_route = pages[0]['url']
         code, _, content = harness.client.request(content_route)
-        harness.check(published['itemCount'] == 1 and code == 200 and content == source.read_bytes(), '取消限制：' + kind + '的' + source.name + '实际发布入库并保留原字节，旧百万像素设置不再拦截')
+        harness.check(published['itemCount'] == 1 and code == 200 and content == source.read_bytes(), '取消限制：' + kind + '的' + source.name + '实际发布入库并保留原字节，格式、正文和旧像素设置不再拦截')
         if source.suffix.lower() == '.cbz':
-            pages = api(harness.client, route + '/comic')['pages']
-            if len(pages) != 3:
-                raise AssertionError('CBZ夹具未完整保留三个原始页面')
-            for page, original in zip(pages, (truncated, enormous, invalid_dimensions), strict=True):
+            archive_pages: list[dict[str, Any]] = api(harness.client, route + '/comic')['pages']
+            if len(archive_pages) != len(fixture_pages):
+                raise AssertionError('CBZ夹具未完整保留全部原始页面')
+            for page, original in zip(archive_pages, fixture_pages, strict=True):
                 page_code, _, page_bytes = harness.client.request(page['url'])
                 harness.check(page_code == 200 and page_bytes == original.read_bytes(), '取消限制：CBZ原页面接口保留' + original.name + '的原字节')
     for kind in ('image', 'comic'):

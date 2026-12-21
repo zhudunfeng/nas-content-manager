@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "lifecycleAssertions": 73,
+  "coreAssertions": 56,
+  "jpegAssertions": 5,
+  "binaryMatchesAllReports": true,
+  "reviewExists": true,
+  "temporaryUnitRemoved": true,
+  "diffCheckPassed": true,
+  "privacyPassed": true,
+  "productionDeployed": false,
+  "gitCommitted": false,
+  "archived": false
+}

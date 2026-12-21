@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 30
+- **Total Sessions**: 31
 - **Last Active**: 2026-12-21
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~981 | Active |
+| `journal-1.md` | ~1012 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 31 | 2026-12-21 | 移除图片上传格式与后缀一致性校验 | - | `auto` |
 | 30 | 2026-12-21 | 复核图片上传旧像素提示与HEIC误标 | - | `auto` |
 | 29 | 2026-12-21 | ADUN003上线auto最新NAS上传修改 | - | `auto` |
 | 28 | 2026-12-19 | OCI ADUN003仅保留当前部署Docker镜像 | - | `auto` |

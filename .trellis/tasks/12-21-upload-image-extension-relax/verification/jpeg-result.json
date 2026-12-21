@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "assertions": [
+    "image：显式准备与同键重试绑定同一个受管库",
+    "image：确认字节、发布状态及真实条目覆盖全部一致",
+    "image：上传实际条目仍由原媒体库和权限模型提供",
+    "image：原文件接口返回与上传源完全相同的字节",
+    "正常JPEG：真实编码图片完成上传、发布和索引，原文件接口保留全部字节"
+  ],
+  "startedAt": "2026-12-21T14:36:05.645+00:00",
+  "finishedAt": "2026-12-21T14:36:08.117+00:00",
+  "artifact": {
+    "path": ".runtime/verify/upload-extension-nas.exe",
+    "bytes": 23657984,
+    "sha256": "2151d93b26f7149b02311a82f91fd104116a8e891af753e5e3faba68992d4e9f"
+  },
+  "fixture": "FFmpeg将独立生成的160x120 PNG编码为真实MJPEG/JPEG文件",
+  "payloadRetained": false,
+  "failure": "",
+  "targetNAS": false
+}

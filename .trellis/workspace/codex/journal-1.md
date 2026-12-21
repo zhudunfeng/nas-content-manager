@@ -979,3 +979,34 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Next Steps
 
 - None - task complete
+
+
+## Session 31: 移除图片上传格式与后缀一致性校验
+
+**Date**: 2026-12-21
+**Task**: 移除图片上传格式与后缀一致性校验
+**Branch**: `auto`
+
+### Summary
+
+共享上传准入改为仅有界读尽原字节，保留32MiB、读取错误、清单后缀和CBZ完整性。生命周期73、核心56、真实JPEG5及临时单元6通过，原核心编排导出失败已保留并仅恢复证据。详见 .trellis/tasks/12-21-upload-image-extension-relax/summary.md。未部署生产、未转码HEIC、未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
