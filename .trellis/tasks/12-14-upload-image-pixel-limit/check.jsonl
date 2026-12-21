@@ -1,4 +1,4 @@
 {"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
 {"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
 {"file": ".trellis/spec/backend/upload-contract.md", "reason": "Verify API/settings compatibility and image validation contract"}
-{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Verify dynamic settings UI, save and error states"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Verify removed pixel configuration, upload switch, exact retry and error states"}

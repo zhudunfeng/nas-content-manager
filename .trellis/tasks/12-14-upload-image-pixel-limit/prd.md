@@ -1,49 +1,55 @@
-# 本地上传图片像素限制动态配置
+# 取消本地上传图片正文解码和像素限制
 
 ## Goal
 
-让管理员能在前端调整本地上传图片的解码像素预算，并由服务端在完整解码前执行；默认保持现有 8000 万像素限制，允许最高 4 亿像素，继续拒绝无效图片正文。
+按用户 2026-12-14 的最新调整，取消本地图片上传触发“图片正文无效或超过40000万像素限制”的正文解码及像素数量限制，同时移除此前增加的前端动态配置。此前默认 8000 万、最高 4 亿像素的要求已被本次要求替代，历史交付证据保留在 summary.md。
 
 ## Requirements
 
-- 在“能力设置 → 本地上传”增加图片像素上限，默认 8000 万像素，可设置为 100–40000 万像素，步进 100 万像素。
-- 图片与漫画散图共用当前上传图片正文校验；服务端读取最新已保存上限，并在完整解码前检查实际图像尺寸。
-- 无效正文和超限图片仍返回清楚的中文错误，不得因扩展名或伪造图片头绕过完整解码验证。
-- 设置与启用开关沿用同一管理员权限、版本比较、持久化、即时生效和未知结果原请求重试语义。
-- 旧版设置文件及仍打开的旧前端请求在缺少像素字段时保留原像素上限，不得关闭上传或改变该预算。
-- 更新本地上传 API 文档、上传契约、用户文档和可复现验收覆盖。
+- 图片、漫画散图和 CBZ 图片页共用的上传校验不再调用图像尺寸探测或完整解码，也不再执行像素数量上限。
+- 保留允许扩展名与轻量文件签名的一致性校验、32 MiB 图片正文预算及漫画 ZIP 路径、解压长度、CRC、页数和总量边界。
+- 从“能力设置 → 本地上传”、当前响应 DTO 和新前端保存请求中移除 maxImagePixels；上传启用开关继续独立即时保存。
+- 已有带 maxImagePixels 的持久文件及历史幂等回执仍能正常加载，旧版页面携带该字段的请求兼容接受且不产生像素限制；同一请求编号的完整意图比较继续有效。
+- 保持管理员权限、版本比较、持久化、未知结果原请求重试及上传开关门禁。
+- 同步更新 API 文档、用户文档、长期规格和可复现验收。
 
 ## Acceptance Criteria
 
-- [x] 设置 GET 返回当前图片像素上限，设置 PUT 持久化并在重启后保留。
-- [x] 前端将限制展示为万像素，校验并提示 100–40000 万边界，说明提高上限会增加解码内存占用；保存/冲突/未知结果沿用现有安全交互。
-- [x] 把上限调低后，超出预算的有效图片和漫画散图均被拒绝；阈值以内且完整可解码的图片仍正常发布入库。
-- [x] 伪造头、无效图片正文、超出配置上限的正文不会发布；失败文案反映实际配置值。
-- [x] 越界值返回 400 且设置不变；匿名、普通成员、过期版本和相同请求重试遵循原权限及幂等边界。
-- [x] 旧持久设置可读取为默认 8000 万像素；旧版只提交启用开关的请求不更改像素设置。
-- [x] Go 测试及上传/设置隔离验证、前端构建通过。
+- [x] 实际本地图片、漫画散图和 CBZ 上传不因像素数量或缺少可解码正文被拒绝；覆盖大尺寸图片头与损坏正文的明确夹具。
+- [x] 轻量格式不匹配、图片超出 32 MiB 和损坏压缩包仍拒绝；标准图片仍可发布、入库和读取。
+- [x] 前端不再显示像素限制控件，设置 GET 不含 maxImagePixels，新前端 PUT 仅发送开关、版本和请求编号。
+- [x] 历史带像素字段的设置跨重启正常读取；旧请求可接受并精确重试，改意图仍 409；新版保存后不会恢复任何像素限制。
+- [x] 上传设置、生命周期、媒体、真实浏览器验证及 Go 检查、前端构建通过。
 
 ## Definition of Done
 
-- 更新后端设置 API、图片校验、前端设置卡片、类型、文档与相应真实隔离验证。
-- 完成 Trellis check 与项目适用的 Go、Python 和前端构建验证；清理由本轮生成的单元测试类。
-- 更新相关可执行规格；保留实现与验收证据及未完成边界。
+- 更新代码、验收脚本与文档，通过项目适用检查。
+- 更新任务交付记录并区分历史证据和本次实际结果，不自动提交或归档。
+- 不新增遗留临时单元测试类，所有构建和验证由 project_env.py 限定到 .runtime。
 
 ## Technical Approach
 
-- 将 `maxImagePixels` 加入 `/api/uploads/settings` DTO 和设置持久状态，默认 80,000,000，服务端允许范围 1,000,000–400,000,000。
-- 对请求及持久状态中的新增字段做向后兼容：旧请求省略字段代表保持当前值；旧持久状态缺字段时迁移为默认值。新前端总是发送完整像素设置。
-- 在 `uploadManager` 持有当前像素预算的并发安全快照，设置只有持久化成功后才更新；校验错误按生效上限生成。
-- 前端继续使用原设置卡片和同一保存按钮，数值以万像素显示，复用版本、回执及重试冻结机制。
+- 用有界文件签名检查替代上传图片 DecodeConfig/Decode 调用，避免上传整理阶段分配解码后的整图内存。
+- 移除像素常量、有效性检查及原子运行态；废弃字段仅作为有中文说明的兼容输入和历史文件形状保留。
+- 不忽略历史回执中该字段的存在性和值，维持完整原请求幂等语义。
+- 原上传设置卡片只保留启用开关与已有保存、冲突和未知结果恢复交互。
+
+## Decision
+
+- 用户本次指令已明确替代此前像素配置需求，直接按其授权实施，无新增产品决策。
+- 图片正文可能无法由原阅读器或缩略图处理器识别；上传发布不再替阅读能力作保证，其他模块的资源边界保持原契约。
 
 ## Out of Scope
 
-- 超出 4 亿像素或新增部署环境变量。
-- 改变图片允许格式、32 MiB 正文限制、漫画 ZIP 预算、缩略图预算或其他图片处理模块的限制。
-- 修改数据库 schema 或现有上传会话内容。
+- 放宽图片大小、上传分片、压缩包或路径边界，增加图片格式或变更其他模块的图片处理限制。
+- 数据库迁移、部署、Git 提交或任务归档。
+
+## Research References
+
+- [移除上传图片限制研究](research/remove-image-limit.md) — 触发链路、旧设置/回执兼容、保留边界及验收入口。
 
 ## Technical Notes
 
-- 约束来源：`.trellis/spec/backend/upload-contract.md`、`.trellis/spec/backend/capability-settings-contract.md`、`.trellis/spec/frontend/app-contract.md`。
-- 主要代码：`internal/app/upload_settings.go`、`internal/app/upload_validate.go`、`internal/app/upload_store.go`、`web/src/components/UploadSettingsCard.vue`、`web/src/uploads.ts`。
-- 验收入口：`scripts/verify_upload_settings.py`、`scripts/verify_uploads.py`、`scripts/verify_uploads_browser.py`。
+- 规格：`.trellis/spec/backend/upload-contract.md`、`.trellis/spec/backend/capability-settings-contract.md`、`.trellis/spec/frontend/app-contract.md`。
+- 代码：`internal/app/upload_validate.go`、`internal/app/upload_settings.go`、`internal/app/upload_config.go`、`internal/app/upload_store.go`、`web/src/uploads.ts`、`web/src/components/UploadSettingsCard.vue`。
+- 验收：`scripts/verify_upload_settings.py`、`scripts/verify_uploads.py`、`scripts/verify_uploads_browser.py`。

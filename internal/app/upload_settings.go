@@ -10,22 +10,21 @@ import (
 	"reflect"
 )
 
-// uploadSettingsView 返回已保存的开关、图片预算及当前上传存储实际可用性。
+// uploadSettingsView 返回已保存的开关及当前上传存储实际可用性。
 type uploadSettingsView struct {
-	Revision       string `json:"revision"`       // 设置的乐观并发版本。
-	Enabled        bool   `json:"enabled"`        // 管理员选择的启用状态。
-	MaxImagePixels int64  `json:"maxImagePixels"` // 本地上传图片正文的最大像素数。
-	Available      bool   `json:"available"`      // 实际通过存储安全检查后是否允许上传。
-	Reason         string `json:"reason"`         // 安全的中文状态说明，不返回服务器路径。
-	Source         string `json:"source"`         // saved、deployment或default配置来源。
+	Revision  string `json:"revision"`  // 设置的乐观并发版本。
+	Enabled   bool   `json:"enabled"`   // 管理员选择的启用状态。
+	Available bool   `json:"available"` // 实际通过存储安全检查后是否允许上传。
+	Reason    string `json:"reason"`    // 安全的中文状态说明，不返回服务器路径。
+	Source    string `json:"source"`    // saved、deployment或default配置来源。
 }
 
-// uploadSettingsInput 仅允许修改应用级开关和图片像素预算，不开放部署路径或其他部署预算。
+// uploadSettingsInput 仅修改应用级开关，旧版像素字段只用于兼容和原请求核对。
 type uploadSettingsInput struct {
 	Revision       string `json:"revision"`                 // 用户编辑时读取到的版本。
 	RequestID      string `json:"requestId"`                // 未确认结果时重复使用的请求编号。
 	Enabled        bool   `json:"enabled"`                  // 本次要求保存的启用状态。
-	MaxImagePixels *int64 `json:"maxImagePixels,omitempty"` // 本次要求保存的图片像素预算，旧客户端省略时保留原值。
+	MaxImagePixels *int64 `json:"maxImagePixels,omitempty"` // 已废弃，仅兼容旧客户端并核对完整原请求，不影响上传限制。
 }
 
 // uploadSettingsReceipt 将有限幂等记录绑定到真实管理员与完整原请求。
@@ -39,14 +38,14 @@ type uploadSettingsState struct {
 	Version        int                     `json:"version"`                  // 持久文件格式版本。
 	Revision       string                  `json:"revision"`                 // 最新设置版本。
 	Enabled        bool                    `json:"enabled"`                  // 已保存的上传启用偏好。
-	MaxImagePixels int64                   `json:"maxImagePixels,omitempty"` // 已保存的图片正文像素预算。
+	MaxImagePixels int64                   `json:"maxImagePixels,omitempty"` // 已废弃，仅兼容读取历史设置，不影响上传限制。
 	Receipts       []uploadSettingsReceipt `json:"receipts"`                 // 有限幂等回执，按接受顺序排列。
 }
 
 // loadSettings 在HTTP与后台启动前读取严格有界设置，损坏时保留文件并关闭上传。
 func (m *uploadManager) loadSettings() {
 	m.reason.Store("")
-	m.settings = uploadSettingsState{Version: 1, Revision: "initial", Enabled: m.app.config.Uploads.Enabled, MaxImagePixels: defaultUploadMaxImagePixels, Receipts: []uploadSettingsReceipt{}}
+	m.settings = uploadSettingsState{Version: 1, Revision: "initial", Enabled: m.app.config.Uploads.Enabled, Receipts: []uploadSettingsReceipt{}}
 	root, err := os.OpenRoot(m.app.config.DataDir)
 	if err != nil {
 		m.settingsErr = "无法读取本地上传设置，请检查应用数据目录"
@@ -67,10 +66,7 @@ func (m *uploadManager) loadSettings() {
 					file.Close()
 					var state uploadSettingsState
 					if err == nil && len(data) <= 16<<10 && uploadJSONShape(data, reflect.TypeOf(state)) == nil && json.Unmarshal(data, &state) == nil && validUploadSettings(state) {
-						// 旧设置文件未记录像素预算时沿用现有8000万默认值。
-						if state.MaxImagePixels == 0 {
-							state.MaxImagePixels = defaultUploadMaxImagePixels
-						}
+						// 兼容保留历史像素字段形状，但不再用于运行时图片准入。
 						m.settings, m.saved = state, true
 					} else {
 						err = fmt.Errorf("设置文件内容无效")
@@ -90,17 +86,16 @@ func (m *uploadManager) loadSettings() {
 		m.app.logger.Warn("本地上传设置加载失败，已停止写入", "reason", m.settingsErr)
 	}
 	m.enabled.Store(m.settings.Enabled)
-	m.maxImagePixels.Store(m.settings.MaxImagePixels)
 }
 
 // validUploadSettings 核验版本、请求身份和有界回执，拒绝含糊的旧文件。
 func validUploadSettings(state uploadSettingsState) bool {
-	if state.Version != 1 || !validDownloadUUID(state.Revision) || state.MaxImagePixels != 0 && !validUploadMaxImagePixels(state.MaxImagePixels) || len(state.Receipts) > 32 || len(state.Receipts) == 0 {
+	if state.Version != 1 || !validDownloadUUID(state.Revision) || len(state.Receipts) > 32 || len(state.Receipts) == 0 {
 		return false
 	}
 	seen := make(map[string]bool, len(state.Receipts))
 	for _, receipt := range state.Receipts {
-		if receipt.Owner <= 0 || !validDownloadUUID(receipt.Input.RequestID) || receipt.Input.Revision != "initial" && !validDownloadUUID(receipt.Input.Revision) || receipt.Input.MaxImagePixels != nil && !validUploadMaxImagePixels(*receipt.Input.MaxImagePixels) || seen[receipt.Input.RequestID] {
+		if receipt.Owner <= 0 || !validDownloadUUID(receipt.Input.RequestID) || receipt.Input.Revision != "initial" && !validDownloadUUID(receipt.Input.Revision) || seen[receipt.Input.RequestID] {
 			return false
 		}
 		seen[receipt.Input.RequestID] = true
@@ -108,7 +103,7 @@ func validUploadSettings(state uploadSettingsState) bool {
 	return true
 }
 
-// sameUploadSettingsInput 比较可选像素字段的值，避免指针地址影响幂等请求匹配。
+// sameUploadSettingsInput 连同已废弃字段的存在性和值核对原意图，保持旧回执精确幂等。
 func sameUploadSettingsInput(left, right uploadSettingsInput) bool {
 	if left.Revision != right.Revision || left.RequestID != right.RequestID || left.Enabled != right.Enabled || (left.MaxImagePixels == nil) != (right.MaxImagePixels == nil) {
 		return false
@@ -173,7 +168,7 @@ func (m *uploadManager) activateRoot() {
 
 // settingView 在设置锁内生成实际状态，保存启用不冒充目录已就绪。
 func (m *uploadManager) settingView() uploadSettingsView {
-	v := uploadSettingsView{Revision: m.settings.Revision, Enabled: m.enabled.Load(), MaxImagePixels: m.settings.MaxImagePixels, Source: "default"}
+	v := uploadSettingsView{Revision: m.settings.Revision, Enabled: m.enabled.Load(), Source: "default"}
 	if m.app.config.Uploads.EnabledExplicit {
 		v.Source = "deployment"
 	}
@@ -219,10 +214,6 @@ func (m *uploadManager) putSettings(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "上传设置请求编号或版本无效")
 		return
 	}
-	if in.MaxImagePixels != nil && !validUploadMaxImagePixels(*in.MaxImagePixels) {
-		fail(w, 400, "图片像素上限须为100万至40000万，且按100万递增")
-		return
-	}
 	m.settingsMu.Lock()
 	defer m.settingsMu.Unlock()
 	if m.settingsErr != "" {
@@ -248,11 +239,8 @@ func (m *uploadManager) putSettings(w http.ResponseWriter, r *http.Request) {
 	if r.Context().Err() != nil || m.app.ctx.Err() != nil {
 		return
 	}
-	maxImagePixels := m.settings.MaxImagePixels
-	if in.MaxImagePixels != nil {
-		maxImagePixels = *in.MaxImagePixels
-	}
-	state := uploadSettingsState{Version: 1, Revision: newUploadID(), Enabled: in.Enabled, MaxImagePixels: maxImagePixels, Receipts: append(append([]uploadSettingsReceipt{}, m.settings.Receipts...), uploadSettingsReceipt{Owner: currentUser(r).ID, Input: in})}
+	// 新设置不再保存顶层像素限制，历史回执仍保留完整原意图以支持精确重试。
+	state := uploadSettingsState{Version: 1, Revision: newUploadID(), Enabled: in.Enabled, Receipts: append(append([]uploadSettingsReceipt{}, m.settings.Receipts...), uploadSettingsReceipt{Owner: currentUser(r).ID, Input: in})}
 	if len(state.Receipts) > 32 {
 		state.Receipts = state.Receipts[len(state.Receipts)-32:]
 	}
@@ -262,7 +250,6 @@ func (m *uploadManager) putSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	m.settings, m.saved = state, true
 	m.enabled.Store(in.Enabled)
-	m.maxImagePixels.Store(state.MaxImagePixels)
 	if in.Enabled {
 		m.activateRoot()
 	} else {
@@ -273,7 +260,7 @@ func (m *uploadManager) putSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		m.mu.Unlock()
 	}
-	m.app.logger.Info("本地上传设置已保存并生效", "enabled", in.Enabled, "maxImagePixels", state.MaxImagePixels, "userId", currentUser(r).ID)
+	m.app.logger.Info("本地上传设置已保存并生效", "enabled", in.Enabled, "userId", currentUser(r).ID)
 	m.notify()
 	respondUpload(w, 200, m.settingView())
 }

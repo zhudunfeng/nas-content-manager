@@ -4,4 +4,4 @@
 {"file": ".trellis/spec/backend/upload-contract.md", "reason": "Local upload settings, durable receipts, validation and failure boundaries"}
 {"file": ".trellis/spec/backend/capability-settings-contract.md", "reason": "Keep app-owned upload settings independent from host capability configuration"}
 {"file": ".trellis/spec/frontend/app-contract.md", "reason": "Administrator settings form and accessible frontend conventions"}
-{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Trace persisted image budget from API to decoder and frontend"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Remove image decode admission and current pixel configuration while preserving legacy settings and exact request receipts"}

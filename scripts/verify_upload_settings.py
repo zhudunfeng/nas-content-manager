@@ -38,23 +38,21 @@ SCENARIOS: tuple[str, ...] = ('defaults', 'unknown-root', 'deployment-off', 'pro
 def settings(harness: UploadHarness) -> dict[str, Any]:
     """读取直接 DTO 并拒绝额外字段、错型以及服务器绝对路径泄露。"""
     value: dict[str, Any] = api(harness.client, SETTINGS_ROUTE)
-    expected: set[str] = {'revision', 'enabled', 'maxImagePixels', 'available', 'reason', 'source'}
-    if set(value) != expected or not isinstance(value['revision'], str) or type(value['enabled']) is not bool or type(value['maxImagePixels']) is not int or type(value['available']) is not bool or not isinstance(value['reason'], str) or value['source'] not in {'saved', 'deployment', 'default'}:
+    expected: set[str] = {'revision', 'enabled', 'available', 'reason', 'source'}
+    if set(value) != expected or not isinstance(value['revision'], str) or type(value['enabled']) is not bool or type(value['available']) is not bool or not isinstance(value['reason'], str) or value['source'] not in {'saved', 'deployment', 'default'}:
         raise AssertionError('设置接口必须返回固定字段及严格类型的直接对象')
-    if not 1_000_000 <= value['maxImagePixels'] <= 400_000_000 or value['maxImagePixels'] % 1_000_000:
-        raise AssertionError('图片像素上限必须在100万至4亿之间且按100万递增')
     if str(harness.root).lower() in value['reason'].lower() or harness.root.as_posix().lower() in value['reason'].lower():
         raise AssertionError('设置不可用说明泄露服务器绝对路径')
     return value
 
 
-def save(harness: UploadHarness, enabled: bool, max_image_pixels: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+def save(harness: UploadHarness, enabled: bool) -> tuple[dict[str, Any], dict[str, Any]]:
     """冻结一次完整设置保存意图，核对保存与完全相同重试返回当前事实。"""
     before: dict[str, Any] = settings(harness)
-    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': enabled, 'maxImagePixels': before['maxImagePixels'] if max_image_pixels is None else max_image_pixels}
+    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': enabled}
     value: dict[str, Any] = api(harness.client, SETTINGS_ROUTE, 'PUT', body)
     repeated: dict[str, Any] = api(harness.client, SETTINGS_ROUTE, 'PUT', body)
-    if value != repeated or value['enabled'] != enabled or value['maxImagePixels'] != body['maxImagePixels'] or value['source'] != 'saved' or value['revision'] == before['revision']:
+    if value != repeated or value['enabled'] != enabled or value['source'] != 'saved' or value['revision'] == before['revision']:
         raise AssertionError('设置保存未生成持久版本或相同请求重试不稳定')
     return value, body
 
@@ -77,7 +75,7 @@ def empty_libraries(harness: UploadHarness, label: str) -> None:
 def verify_access(harness: UploadHarness) -> tuple[Client, int]:
     """验证匿名、成员、跨站、账号绑定及另一管理员的真实会话边界。"""
     current: dict[str, Any] = settings(harness)
-    request: dict[str, Any] = {'revision': current['revision'], 'requestId': operation_id(), 'enabled': False, 'maxImagePixels': current['maxImagePixels']}
+    request: dict[str, Any] = {'revision': current['revision'], 'requestId': operation_id(), 'enabled': False}
     anonymous: Client = local_client(harness.client.base)
     for method in ('GET', 'PUT'):
         api(anonymous, SETTINGS_ROUTE, method, request if method == 'PUT' else None, 401, user_id=None)
@@ -101,7 +99,7 @@ def verify_access(harness: UploadHarness) -> tuple[Client, int]:
 def verify_strict(harness: UploadHarness) -> None:
     """发送原始重复键、缺失、错型、空值、尾随正文及六十四 KiB 边界。"""
     before: dict[str, Any] = settings(harness)
-    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': True, 'maxImagePixels': before['maxImagePixels']}
+    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': True}
     encoded: bytes = json.dumps(body, separators=(',', ':')).encode('ascii')
     cases: list[tuple[str, bytes]] = [
         ('空正文', b''), ('对象缺字段', b'{}'), ('顶层空值', b'null'), ('顶层数组', b'[]'),
@@ -119,11 +117,11 @@ def verify_strict(harness: UploadHarness) -> None:
         cases.append((field + '缺失', json.dumps(missing).encode()))
         cases.append((field + '空值', json.dumps(dict(body, **{field: None})).encode()))
         cases.append((field + '错型', json.dumps(dict(body, **{field: 1})).encode()))
-    cases.append(('图片像素上限空值', json.dumps(dict(body, maxImagePixels=None)).encode()))
-    cases.append(('图片像素上限错型', json.dumps(dict(body, maxImagePixels='80000000')).encode()))
+    cases.append(('历史像素字段空值', json.dumps(dict(body, maxImagePixels=None)).encode()))
+    cases.append(('历史像素字段错型', json.dumps(dict(body, maxImagePixels='80000000')).encode()))
+    cases.append(('历史像素字段小数', json.dumps(dict(body, maxImagePixels=1.5)).encode()))
+    cases.append(('重复历史像素字段', encoded[:-1] + b',"maxImagePixels":1,"maxImagePixels":2}'))
     cases.append(('开关字符串', json.dumps(dict(body, enabled='false')).encode()))
-    for invalid_pixels in (0, 999_999, 80_500_000, 400_000_001):
-        cases.append(('图片像素上限' + str(invalid_pixels), json.dumps(dict(body, maxImagePixels=invalid_pixels)).encode()))
     for label, raw in cases:
         code, _, _ = wire(harness.client, SETTINGS_ROUTE, 'PUT', raw, {'Content-Type': 'application/json'})
         harness.check(code == 400, '严格输入：' + label + '返回400')
@@ -245,27 +243,33 @@ def verify_receipts(harness: UploadHarness) -> None:
 
 
 def verify_legacy_settings(harness: UploadHarness) -> None:
-    """核对最高像素预算、旧版省略字段请求及历史持久文件兼容。"""
-    maximum, _ = save(harness, True, 400_000_000)
-    harness.check(maximum['maxImagePixels'] == 400_000_000, '像素设置：服务端接受并返回最高4亿像素预算')
+    """核对废弃像素字段的历史持久状态、完整回执及旧页面兼容。"""
+    before: dict[str, Any] = settings(harness)
+    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': False, 'maxImagePixels': 400_000_000}
+    accepted: dict[str, Any] = api(harness.client, SETTINGS_ROUTE, 'PUT', body)
+    harness.check(accepted == settings(harness) and not accepted['enabled'], '兼容：旧页面仍可保存开关，当前响应不再提供像素配置')
     harness.stop()
-    harness.start()
-    harness.check(settings(harness)['maxImagePixels'] == 400_000_000, '像素设置：最高4亿像素预算在服务重启后保留')
-    save(harness, True, 80_000_000)
     state_path: Path = harness.root / 'data/upload-settings.json'
     state: dict[str, Any] = json.loads(state_path.read_text(encoding='utf-8'))
-    state.pop('maxImagePixels')
-    for receipt in state['receipts']:
-        receipt['input'].pop('maxImagePixels', None)
+    state['maxImagePixels'] = 400_000_000
     state_path.write_text(json.dumps(state, separators=(',', ':')), encoding='utf-8')
-    harness.stop()
     harness.start()
     restored: dict[str, Any] = settings(harness)
-    harness.check(restored['enabled'] and restored['maxImagePixels'] == 80_000_000 and restored['source'] == 'saved', '兼容：旧持久设置缺少像素字段时恢复原开关并采用默认8000万像素')
-    body: dict[str, Any] = {'revision': restored['revision'], 'requestId': operation_id(), 'enabled': False}
-    value: dict[str, Any] = api(harness.client, SETTINGS_ROUTE, 'PUT', body)
-    repeated: dict[str, Any] = api(harness.client, SETTINGS_ROUTE, 'PUT', body)
-    harness.check(value == repeated and not value['enabled'] and value['maxImagePixels'] == 80_000_000, '兼容：旧版省略像素字段的保存与原请求重试保留当前预算')
+    harness.check(restored == accepted and api(harness.client, SETTINGS_ROUTE, 'PUT', body) == restored, '兼容：带旧像素字段及嵌套回执的持久文件正常加载，跨重启原请求精确重试')
+    api(harness.client, SETTINGS_ROUTE, 'PUT', dict(body, maxImagePixels=80_000_000), 409)
+    without_pixels: dict[str, Any] = dict(body)
+    without_pixels.pop('maxImagePixels')
+    api(harness.client, SETTINGS_ROUTE, 'PUT', without_pixels, 409)
+    harness.check(settings(harness) == restored, '兼容：同编号更改或省略历史像素字段仍为不同意图，返回409且不修改开关')
+    legacy: dict[str, Any] = {'revision': restored['revision'], 'requestId': operation_id(), 'enabled': True, 'maxImagePixels': 400_000_001}
+    value: dict[str, Any] = api(harness.client, SETTINGS_ROUTE, 'PUT', legacy)
+    harness.check(value['enabled'] and api(harness.client, SETTINGS_ROUTE, 'PUT', legacy) == value, '取消限制：旧字段超过旧上限及步进仍可保存开关，不再验证像素预算')
+    latest, latest_body = save(harness, False)
+    harness.stop()
+    saved: dict[str, Any] = json.loads(state_path.read_text(encoding='utf-8'))
+    harness.check('maxImagePixels' not in saved and saved['receipts'][-1]['input'] == latest_body and any(receipt['input'] == body for receipt in saved['receipts']), '兼容：新保存去掉顶层像素配置且保留历史回执原意图')
+    harness.start()
+    harness.check(settings(harness) == latest and api(harness.client, SETTINGS_ROUTE, 'PUT', legacy) == latest and not settings(harness)['enabled'], '兼容：迁移后跨重启重放旧回执只返回当前快照，不恢复历史开关')
 
 
 def verify_processing_toggles(harness: UploadHarness) -> None:
@@ -297,7 +301,7 @@ def verify_default(harness: UploadHarness) -> None:
     expected: Path = Path(str((harness.root / 'data').resolve()) + '-uploads')
     protected: tuple[Path, ...] = (harness.root / 'data', harness.root / 'data/backups', harness.root / 'media')
     harness.check(harness.volume.resolve() == expected and harness.volume.is_dir() and (harness.volume / '.qiku-upload-root.json').is_file() and all(not expected.is_relative_to(path.resolve()) and not path.resolve().is_relative_to(expected) for path in protected), '默认目录：安全创建数据目录相邻专属上传根，与数据、备份和媒体根隔离')
-    harness.check(value['enabled'] and value['available'] and value['source'] == 'default' and value['maxImagePixels'] == 80_000_000 and not value['reason'] and capabilities['enabled'] and not capabilities['targets'], '默认状态：未配置开关或根时启用且实际可用，默认8000万像素且无隐式上传目标')
+    harness.check(value['enabled'] and value['available'] and value['source'] == 'default' and not value['reason'] and capabilities['enabled'] and not capabilities['targets'], '默认状态：未配置开关或根时启用且实际可用，不再返回像素配置且无隐式上传目标')
     for _ in range(3):
         settings(harness)
         api(harness.client, '/api/uploads/capabilities')
@@ -333,7 +337,7 @@ def verify_boundary(harness: UploadHarness, name: str) -> None:
         original: bytes = b'{"version":1,'
         state_path: Path = harness.root / 'data/upload-settings.json'
         harness.check(not value['enabled'] and not value['available'] and bool(value['reason']) and not capabilities['enabled'] and not harness.volume.exists(), '损坏设置：持久JSON损坏时关闭写入且不创建自动根')
-        api(harness.client, SETTINGS_ROUTE, 'PUT', {'revision': value['revision'], 'requestId': operation_id(), 'enabled': True, 'maxImagePixels': value['maxImagePixels']}, 503)
+        api(harness.client, SETTINGS_ROUTE, 'PUT', {'revision': value['revision'], 'requestId': operation_id(), 'enabled': True}, 503)
         api(harness.client, '/api/uploads/targets', 'POST', {'requestId': operation_id(), 'contentType': 'image'}, 503)
         harness.check(state_path.read_bytes() == original and not harness.volume.exists(), '损坏设置：保存与建目标均503，原损坏文件逐字节保留')
         empty_libraries(harness, '损坏设置')

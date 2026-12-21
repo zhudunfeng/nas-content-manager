@@ -1,9 +1,9 @@
 {
   "id": "upload-image-pixel-limit",
   "name": "upload-image-pixel-limit",
-  "title": "本地上传图片像素限制动态配置",
+  "title": "取消本地上传图片正文解码和像素限制",
   "description": "",
-  "status": "planning",
+  "status": "review",
   "dev_type": "fullstack",
   "scope": null,
   "package": null,
@@ -21,6 +21,6 @@
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "已按最新要求移除上传图片正文解码、像素准入及前端配置；保留旧设置/精确回执兼容。设置78项、生命周期66项、浏览器20项及构建检查通过，独立Trellis审查无发现；未提交、部署或归档，证据见summary.md。",
   "meta": {}
 }

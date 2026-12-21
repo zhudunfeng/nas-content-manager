@@ -35,25 +35,24 @@ func uploadConflictStatus(err error) int {
 
 // uploadManager 管理固定根句柄、会话锁、容量预约和生命周期内后台整理。
 type uploadManager struct {
-	app            *App                          // 所属服务。
-	root           *os.Root                      // 固定根访问句柄。
-	identity       string                        // 实际卷目录身份。
-	reason         atomic.Value                  // 安全的存储不可用原因，值类型固定为string。
-	enabled        atomic.Bool                   // 当前持久偏好，独立于不可变部署配置。
-	maxImagePixels atomic.Int64                  // 当前已持久生效的本地上传图片像素预算。
-	ready          atomic.Bool                   // 固定根成功打开后的发布标记，此后根与身份不再修改。
-	reconcile      atomic.Bool                   // 首次打开根后由唯一后台工作者执行一次分片对账。
-	commitGate     sync.RWMutex                  // 将设置切换与控制、确认分片和最终发布线性化。
-	settingsMu     sync.Mutex                    // 串行化持久设置与有限幂等回执。
-	settings       uploadSettingsState           // 当前持久设置快照，仅由settingsMu保护。
-	saved          bool                          // 是否已有已保存的应用设置。
-	settingsErr    string                        // 初始设置损坏时拒绝覆盖，由settingsMu保护。
-	mu             sync.Mutex                    // 仅保护锁注册及空间预约，不覆盖网络或磁盘。
-	locks          map[string]*uploadLock        // 仅有使用者的会话控制锁。
-	active         map[string]int                // 各会话正在接收的请求数。
-	workCancels    map[string]context.CancelFunc // 活动整理的取消函数，不保存文件内容。
-	receivers      chan struct{}                 // 接收请求上限。
-	wake           chan struct{}                 // 后台唤醒通知。
+	app         *App                          // 所属服务。
+	root        *os.Root                      // 固定根访问句柄。
+	identity    string                        // 实际卷目录身份。
+	reason      atomic.Value                  // 安全的存储不可用原因，值类型固定为string。
+	enabled     atomic.Bool                   // 当前持久偏好，独立于不可变部署配置。
+	ready       atomic.Bool                   // 固定根成功打开后的发布标记，此后根与身份不再修改。
+	reconcile   atomic.Bool                   // 首次打开根后由唯一后台工作者执行一次分片对账。
+	commitGate  sync.RWMutex                  // 将设置切换与控制、确认分片和最终发布线性化。
+	settingsMu  sync.Mutex                    // 串行化持久设置与有限幂等回执。
+	settings    uploadSettingsState           // 当前持久设置快照，仅由settingsMu保护。
+	saved       bool                          // 是否已有已保存的应用设置。
+	settingsErr string                        // 初始设置损坏时拒绝覆盖，由settingsMu保护。
+	mu          sync.Mutex                    // 仅保护锁注册及空间预约，不覆盖网络或磁盘。
+	locks       map[string]*uploadLock        // 仅有使用者的会话控制锁。
+	active      map[string]int                // 各会话正在接收的请求数。
+	workCancels map[string]context.CancelFunc // 活动整理的取消函数，不保存文件内容。
+	receivers   chan struct{}                 // 接收请求上限。
+	wake        chan struct{}                 // 后台唤醒通知。
 }
 
 // uploadLock 通过引用计数在最后一个使用者退出后释放注册项。

@@ -43,7 +43,6 @@ export interface UploadCapabilities {
 export interface UploadSettings {
   /** 保存时用于并发校验的配置版本。 */ revision: string
   /** 管理员选择的启用状态。 */ enabled: boolean
-  /** 图片与漫画散图完整解码前允许的最大像素数。 */ maxImagePixels: number
   /** 当前目录经过验证且允许上传。 */ available: boolean
   /** 未启用或目录不可用的中文原因。 */ reason: string
   /** 生效开关的配置来源。 */ source: 'saved' | 'deployment' | 'default'

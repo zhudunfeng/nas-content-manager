@@ -662,7 +662,7 @@ def verify_replaced_staging(harness: UploadHarness, destination: dict[str, Any],
 def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dict[str, Any]], sources: dict[str, dict[str, Path]], published: dict[str, Any]) -> None:
     """验证正文失败不发布、目标删除阻塞、取消清理、到期和停用后历史可读。"""
     invalid_sources: list[tuple[str, Path]] = []  # 坏正文与有效媒体使用相同真实传输链路。
-    for name, data in (('伪装.png', b'not a raster image'), ('只有合法图片头.png', next(iter(sources['image'].values())).read_bytes()[:33])):
+    for name, data in (('伪装.png', b'not a raster image'), ('格式不匹配.jpg', next(iter(sources['image'].values())).read_bytes())):
         bad: Path = harness.sources / name
         bad.write_bytes(data)
         invalid_sources.append(('image', bad))
@@ -673,6 +673,17 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
             book.writestr('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
             book.writestr('OEBPS/content.opf', package)
         invalid_sources.append(('novel', bad))
+    damaged_cbz: Path = harness.sources / '校验码损坏.cbz'
+    with zipfile.ZipFile(damaged_cbz, 'w', compression=zipfile.ZIP_STORED) as book:
+        book.writestr('1.png', next(iter(sources['image'].values())).read_bytes())
+    with zipfile.ZipFile(damaged_cbz) as book:
+        entry: zipfile.ZipInfo = book.infolist()[0]
+        data_offset: int = entry.header_offset + 30 + len(entry.filename.encode('utf-8')) + len(entry.extra)
+    damaged_bytes: bytearray = bytearray(damaged_cbz.read_bytes())
+    # 保留PNG签名，仅破坏页正文，使实际读尽时必须检查ZIP CRC。
+    damaged_bytes[data_offset + 24] ^= 1
+    damaged_cbz.write_bytes(damaged_bytes)
+    invalid_sources.append(('comic', damaged_cbz))
     for kind, bad in invalid_sources:
         name = bad.name
         rows: list[dict[str, Any]] = manifest_rows({name: bad})
@@ -683,7 +694,7 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
         failed: dict[str, Any] = wait_upload(harness, upload['id'], {'failed', 'blocked', 'recovery_required'})
         harness.check(not failed['itemIds'] and failed['importState'] != 'imported' and not (harness.volume / 'complete' / kind / upload['id']).exists(), '失败：' + name + '不发布、不入库且不产生可读成品')
         cancel(harness, upload['id'])
-    verify_dynamic_image_pixel_limit(harness, destinations)
+    verify_unrestricted_image_upload(harness, destinations, next(iter(sources['image'].values())))
     verify_import_retry(harness, destinations['image'], sources['image'])
     current = detail(harness, published['id'])
     result: dict[str, Any] = api(harness.client, '/api/uploads/' + published['id'] + '/cancel', 'POST', {'revision': current['revision'], 'requestId': operation_id()})['upload']
@@ -709,10 +720,8 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
     harness.start()
     expired: dict[str, Any] = wait_upload(harness, expiring['id'], {'expired'})
     harness.check(not expired['itemIds'] and not (harness.volume / 'staging' / expiring['id']).exists(), '清理：过期故障夹具在真实重启后只清理未发布会话')
-    # 动态预算场景最后明确保存关闭，随后重启并覆盖环境开关时才能验证部署关闭边界。
-    save_upload_pixel_limit(harness, 80_000_000)
-    before_disable: dict[str, Any] = api(harness.client, '/api/uploads/settings')
-    api(harness.client, '/api/uploads/settings', 'PUT', {'revision': before_disable['revision'], 'requestId': operation_id(), 'enabled': False, 'maxImagePixels': before_disable['maxImagePixels']})
+    # 明确保存关闭，随后重启并覆盖环境开关时才能验证部署关闭边界。
+    save_upload_enabled(harness, False)
     harness.stop()
     harness.overrides['NAS_UPLOAD_ENABLED'] = 'false'
     harness.start()
@@ -725,7 +734,7 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
     if shutil.disk_usage(harness.volume).free < 1024 ** 4:
         # 先恢复保存开关，再单独重启注入容量保底，避免关闭偏好把预期507遮蔽为503。
         harness.start()
-        save_upload_pixel_limit(harness, 80_000_000, True)
+        save_upload_enabled(harness, True)
         harness.stop()
         harness.overrides['NAS_UPLOAD_MIN_FREE_GIB'] = '1024'
         harness.start()
@@ -740,41 +749,70 @@ def verify_failure_lifecycle(harness: UploadHarness, destinations: dict[str, dic
         harness.check(before_count == after_count, '容量：显式保底超过卷空闲量时创建返回507，未创建会话或确认正文')
 
 
-def save_upload_pixel_limit(harness: UploadHarness, max_image_pixels: int, enabled: bool | None = None) -> dict[str, Any]:
-    """通过管理员设置 API 即时保存并重试图片像素预算。"""
+def save_upload_enabled(harness: UploadHarness, enabled: bool) -> dict[str, Any]:
+    """通过管理员设置API保存并精确重试上传开关，不再发送像素配置。"""
     before: dict[str, Any] = api(harness.client, '/api/uploads/settings')
-    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': before['enabled'] if enabled is None else enabled, 'maxImagePixels': max_image_pixels}
+    body: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': enabled}
     value: dict[str, Any] = api(harness.client, '/api/uploads/settings', 'PUT', body)
     repeated: dict[str, Any] = api(harness.client, '/api/uploads/settings', 'PUT', body)
-    if value != repeated or value['maxImagePixels'] != max_image_pixels:
-        raise AssertionError('图片像素预算保存或相同请求重试不稳定')
+    if value != repeated or value['enabled'] != enabled or 'maxImagePixels' in value:
+        raise AssertionError('上传开关保存或相同请求重试不稳定，或仍提供像素配置')
     return value
 
 
-def verify_dynamic_image_pixel_limit(harness: UploadHarness, destinations: dict[str, dict[str, Any]]) -> None:
-    """验证动态像素预算同时保护图片和漫画散图且放行预算内正文。"""
-    save_upload_pixel_limit(harness, 1_000_000)
-    too_large: Path = harness.sources / '超过一百万像素.png'
-    within_limit: Path = harness.sources / '低于一百万像素.png'
-    make_png(too_large, 31, 1100, 1000)
-    make_png(within_limit, 32, 900, 1000)
-    for kind, name in (('image', '超预算图片.png'), ('comic', '作品/第01话/超预算散图.png')):
-        rows: list[dict[str, Any]] = manifest_rows({name: too_large})
-        upload: dict[str, Any] = create(harness, destinations[kind], rows, '动态像素上限')
-        transfer(harness, upload, rows, {name: too_large})
+def verify_unrestricted_image_upload(harness: UploadHarness, destinations: dict[str, dict[str, Any]], png: Path) -> None:
+    """以小型损坏正文夹具验证图片、散图和CBZ不再解析尺寸或完整解码。"""
+    before: dict[str, Any] = api(harness.client, '/api/uploads/settings')
+    legacy: dict[str, Any] = {'revision': before['revision'], 'requestId': operation_id(), 'enabled': True, 'maxImagePixels': 1_000_000}
+    api(harness.client, '/api/uploads/settings', 'PUT', legacy)
+    truncated: Path = harness.sources / '只有合法图片头.png'
+    truncated.write_bytes(png.read_bytes()[:33])
+    enormous: Path = harness.sources / '五十亿像素头.png'
+    ihdr: bytes = b'IHDR' + struct.pack('>IIBBBBB', 100_000, 50_000, 8, 2, 0, 0, 0)
+    enormous.write_bytes(b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 13) + ihdr + struct.pack('>I', zlib.crc32(ihdr)))
+    invalid_dimensions: Path = harness.sources / '无法解析尺寸.png'
+    invalid_dimensions.write_bytes(b'\x89PNG\r\n\x1a\n' + b'invalid image body')
+    archive: Path = harness.sources / '不解码漫画.cbz'
+    with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as book:
+        for index, page in enumerate((truncated, enormous, invalid_dimensions)):
+            book.write(page, str(index + 1) + '.png')
+    scenarios: list[tuple[str, str, Path]] = [
+        (kind, ('作品/第01话/' if kind == 'comic' else '') + source.name, source)
+        for kind in ('image', 'comic') for source in (truncated, enormous, invalid_dimensions)
+    ]
+    scenarios.append(('comic', archive.name, archive))
+    # 这些夹具只有签名或图片头，并非可显示的巨型图；仅验证上传准入，不触发巨量像素分配。
+    for kind, name, source in scenarios:
+        rows: list[dict[str, Any]] = manifest_rows({name: source})
+        upload: dict[str, Any] = create(harness, destinations[kind], rows, '取消图片解码和像素限制')
+        transfer(harness, upload, rows, {name: source})
         current: dict[str, Any] = detail(harness, upload['id'])
         api(harness.client, '/api/uploads/' + upload['id'] + '/complete', 'POST', {'revision': current['revision'], 'requestId': operation_id()}, 202)
-        failed: dict[str, Any] = wait_upload(harness, upload['id'], {'failed', 'blocked', 'recovery_required'})
-        harness.check('超过100万像素限制' in failed['error'] and not failed['itemIds'] and not (harness.volume / 'complete' / kind / upload['id']).exists(), '像素上限：' + kind + '有效图片超过动态100万预算，错误反映设置且不会发布')
+        published: dict[str, Any] = wait_upload(harness, upload['id'], {'published'}, True)
+        route: str = '/api/items/' + str(published['itemIds'][0])
+        content_route: str = route + '/file'
+        if kind == 'comic' and source.suffix.lower() != '.cbz':
+            # 漫画散图按章节目录入库，原字节从页面接口读取。
+            pages: list[dict[str, Any]] = api(harness.client, route + '/comic')['pages']
+            if len(pages) != 1:
+                raise AssertionError('漫画散图夹具未按一个章节页面入库')
+            content_route = pages[0]['url']
+        code, _, content = harness.client.request(content_route)
+        harness.check(published['itemCount'] == 1 and code == 200 and content == source.read_bytes(), '取消限制：' + kind + '的' + source.name + '实际发布入库并保留原字节，旧百万像素设置不再拦截')
+        if source.suffix.lower() == '.cbz':
+            pages = api(harness.client, route + '/comic')['pages']
+            if len(pages) != 3:
+                raise AssertionError('CBZ夹具未完整保留三个原始页面')
+            for page, original in zip(pages, (truncated, enormous, invalid_dimensions), strict=True):
+                page_code, _, page_bytes = harness.client.request(page['url'])
+                harness.check(page_code == 200 and page_bytes == original.read_bytes(), '取消限制：CBZ原页面接口保留' + original.name + '的原字节')
+    for kind in ('image', 'comic'):
+        rows = [{'clientFileId': 'oversized-image', 'relativePath': '超过32MiB.png', 'sizeBytes': 32 * MIB + 1, 'lastModifiedMs': 0}]
+        upload = create(harness, destinations[kind], rows, '保留图片大小限制')
+        api(harness.client, '/api/uploads/' + upload['id'] + '/manifest/0', 'PUT', {'files': rows}, (400, 413))
+        harness.check(detail(harness, upload['id'])['confirmedBytes'] == 0, '保留限制：' + kind + '超过32MiB的图片声明在传输前仍被拒绝')
         cancel(harness, upload['id'])
-    rows = manifest_rows({'阈值内图片.png': within_limit})
-    upload = create(harness, destinations['image'], rows, '动态阈值以内')
-    transfer(harness, upload, rows, {'阈值内图片.png': within_limit})
-    current = detail(harness, upload['id'])
-    api(harness.client, '/api/uploads/' + upload['id'] + '/complete', 'POST', {'revision': current['revision'], 'requestId': operation_id()}, 202)
-    valid: dict[str, Any] = wait_upload(harness, upload['id'], {'published'}, True)
-    harness.check(valid['itemCount'] == 1 and valid['importState'] == 'imported', '像素上限：未超过动态预算且完整解码的PNG正常发布入库')
-    save_upload_pixel_limit(harness, 80_000_000)
+    save_upload_enabled(harness, True)
 
 
 def verify_backup_offline(harness: UploadHarness, password: str) -> None:

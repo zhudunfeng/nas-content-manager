@@ -11,10 +11,10 @@ modify compose/environment files, or operate arbitrary host commands.
 The same page renders independent worker-owned [download runtime settings](./download-settings-contract.md) through `/api/collection/settings`. They are editable without host restart in desktop, CLI and Docker modes. Do not route them through CapabilityHost or profile apply.
 
 The same frontend page also renders app-owned local upload settings via the
-separate `/api/uploads/settings` API. The enable switch and image pixel budget
-(default80,000,000; configurable through400,000,000) are editable by
-administrators in every deployment mode and take effect immediately; they are
-not `CapabilityHost` fields and do not widen the host configuration API. See
+separate `/api/uploads/settings` API. The enable switch is editable by
+administrators in every deployment mode and takes effect immediately. Upload
+image pixel limits and their frontend setting have been removed; the app-owned
+switch is not a `CapabilityHost` field and does not widen the host configuration API. See
 the [upload contract](./upload-contract.md) for persistence and runtime gating.
 
 GET is a local snapshot. It performs no network check, dependency installation,
