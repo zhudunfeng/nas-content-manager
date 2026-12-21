@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-19",
+  "featureReady": true,
+  "overallRegressionAllPassed": false,
+  "taskStatus": "review",
+  "artifact": {
+    "path": ".runtime/bin/comic-series/nas-final.exe",
+    "bytes": 23651328,
+    "sha256": "ca9f26af29f88e446860f170e6111e2b00901d815ebae3d2f4b273a065804f26"
+  },
+  "worker": {
+    "path": ".runtime/bin/comic-series/nas-collection-worker.exe",
+    "bytes": 13251584,
+    "sha256": "3d8722789e98c32f4fcc2529c37114bfee8083c14bf761c674facc3daf87ff5c"
+  },
+  "buildChecks": [
+    "gofmt",
+    "go vet ./...",
+    "go test ./... (compilation without retained tests)",
+    "go build ./cmd/nas",
+    "Vue strict typecheck and production build",
+    "temporary migration/visibility/frozen-identity behavior tests executed then removed"
+  ],
+  "scenarios": [
+    {
+      "name": "comic-api",
+      "passed": true,
+      "assertions": 79,
+      "source": ".trellis/tasks/12-19-comic-series-plan/evidence/comic-series-result.json"
+    },
+    {
+      "name": "comic-browser",
+      "passed": true,
+      "assertions": 52,
+      "source": ".trellis/tasks/12-19-comic-series-plan/evidence/comic-browser-result.json"
+    },
+    {
+      "name": "comic-reader",
+      "passed": true,
+      "assertions": 80,
+      "source": ".runtime/verify/comic-reader-final-20261219/result.json"
+    },
+    {
+      "name": "family",
+      "passed": true,
+      "assertions": 329,
+      "source": ".runtime/verify/comic-family-final-20261219/result.json"
+    },
+    {
+      "name": "recycle",
+      "passed": true,
+      "assertions": 77,
+      "source": ".runtime/verify/comic-recycle-final-20261219/result.json"
+    },
+    {
+      "name": "private-albums",
+      "passed": true,
+      "assertions": 34,
+      "source": ".runtime/verify/comic-albums-final-20261219/result.json"
+    },
+    {
+      "name": "video-series",
+      "passed": true,
+      "assertions": 32,
+      "source": ".runtime/verify/comic-video-final-20261219/result.json"
+    },
+    {
+      "name": "upload-schema",
+      "passed": true,
+      "assertions": 16,
+      "source": ".runtime/verify/comic-uploads-final-20261219/result.json"
+    },
+    {
+      "name": "backup-store",
+      "passed": true,
+      "assertions": 18,
+      "source": ".runtime/verify/comic-store-final-20261219/result.json"
+    },
+    {
+      "name": "account-offline",
+      "passed": true,
+      "assertions": 86,
+      "source": ".runtime/verify/comic-offline-final-20261219/result.json"
+    },
+    {
+      "name": "account-mutations-only",
+      "passed": true,
+      "assertions": 28,
+      "source": ".runtime/verify/comic-account-mutations-final-20261219/result.json"
+    },
+    {
+      "name": "jmcomic-advanced",
+      "passed": true,
+      "assertions": 148,
+      "source": ".runtime/verify/comic-jmcomic-final-20261219-r2/result.json"
+    },
+    {
+      "name": "core",
+      "passed": true,
+      "assertions": 64,
+      "source": ".runtime/verify/comic-regression-final-20261219/run-manifest.json"
+    },
+    {
+      "name": "downloads",
+      "passed": true,
+      "assertions": 42,
+      "source": ".runtime/verify/comic-regression-final-20261219/run-manifest.json"
+    }
+  ],
+  "knownFailures": [
+    {
+      "name": "account-online-early-EOF",
+      "passed": false,
+      "assertionsBeforeFailure": 52,
+      "reason": "Windows WinError10054 during oversized body half-close/early EOF; HTTP handler unchanged by this feature",
+      "source": ".runtime/verify/comic-account-final-20261219/result.json"
+    }
+  ],
+  "limits": [
+    "Browser52 includes25 setup and27 browser assertions",
+    "Controlled upstream and DB fixtures labeled; no real upstream acceptance",
+    "No cross-account late-response or rapid chapter-switch fault injection",
+    "No real touch device, Docker, production historical coverage audit or NAS deployment",
+    "Sparse5GiB validates HTTP offsets only"
+  ],
+  "gitCommitPerformedByThisSession": false,
+  "deployed": false
+}

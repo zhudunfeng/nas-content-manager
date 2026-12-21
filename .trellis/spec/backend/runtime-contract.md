@@ -13,7 +13,7 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 - `(*App).file(w http.ResponseWriter, r *http.Request)` delegates seekable streaming to `http.ServeContent`.
 - `validNewPassword(password string) bool` in `auth.go` is the shared policy for setup and changing a password; `newPasswordHint` supplies the Chinese rejection message. Existing-account authentication and current-password reauthentication retain legacy compatibility.
 - HTTP payloads and paths are defined in `docs/api.md`; Go models are in `models.go`.
-- SQLite schema v1 is `schemaV1` in `store.go`; additive `schemaV2` adds downloads, download_files, download_operations; `schemaV3` adds resource collection tables; `schemaV4` adds private external connection references, durable actions and expiring choices; schema5 adds credential revisions and compatible session metadata; raw `schemaV6` adds five STRICT backup tables and disabled defaults without preparing a backup root. Schema7 safely rebuilds the historically single-user table and adds family roles/enablement/library grants. Schema8 adds durable target preferences, attention projection, completed-directory mappings and observations through [Automation](automation-contract.md). Schema9 adds physical content recycling and frontend retention settings through [Content recycle](./recycle-contract.md). Schema10 adds personal comic/video/image albums and member relations through [Media albums](./media-album-contract.md). Schema11 adds dedicated local-upload targets, sessions, manifest pages, files and parts through [Local upload](./upload-contract.md). Schema12 adds library-local video series, episode metadata and frozen download grouping through [Video series](./video-series-contract.md). Current `PRAGMA user_version` is12 even when optional adapters are unavailable. Preserve users, sessions, libraries, items, user_items, progress and jobs. See [Download contract](./download-contract.md), [Collection contract](./collection-contract.md), [External collection contract](./external-collection-contract.md), [Account lifecycle contract](./account-contract.md), [Backup storage contract](./backup-storage-contract.md) and [Family sharing contract](./family-sharing-contract.md).
+- SQLite schema v1 is `schemaV1` in `store.go`; additive `schemaV2` adds downloads, download_files, download_operations; `schemaV3` adds resource collection tables; `schemaV4` adds private external connection references, durable actions and expiring choices; schema5 adds credential revisions and compatible session metadata; raw `schemaV6` adds five STRICT backup tables and disabled defaults without preparing a backup root. Schema7 safely rebuilds the historically single-user table and adds family roles/enablement/library grants. Schema8 adds durable target preferences, attention projection, completed-directory mappings and observations through [Automation](automation-contract.md). Schema9 adds physical content recycling and frontend retention settings through [Content recycle](./recycle-contract.md). Schema10 adds personal comic/video/image albums and member relations through [Media albums](./media-album-contract.md). Schema11 adds dedicated local-upload targets, sessions, manifest pages, files and parts through [Local upload](./upload-contract.md). Schema12 adds library-local video series, episode metadata and frozen download grouping through [Video series](./video-series-contract.md). Schema13 adds frozen JMComic chapter mappings and library-local automatic comic works through [Comic series](./comic-series-contract.md). Current `PRAGMA user_version` is13 even when optional adapters are unavailable. Preserve users, sessions, libraries, items, user_items, progress and jobs. See [Download contract](./download-contract.md), [Collection contract](./collection-contract.md), [External collection contract](./external-collection-contract.md), [Account lifecycle contract](./account-contract.md), [Backup storage contract](./backup-storage-contract.md) and [Family sharing contract](./family-sharing-contract.md).
 - Content types are `video/image/comic/novel/music`. Schema v1 type columns have no four-type CHECK; music reuses `duration`, so preserve existing databases without a migration or rebuild.
 - Video scan admission and enrichment stay in sync: `.flv` is accepted case-insensitively as `video/x-flv`, while `.ts`/`.m2ts` remain `video/mp2t`. The bounded `ffprobe` and thumbnail `ffmpeg` format whitelist must include `flv` as well as the existing MOV/Matroska/WebM/AVI/MPEG-TS/MPEG containers; a missing whitelist entry is a failed enrichment, not a reason to remove an indexed source. Keep the whitelist in one shared constant when both commands use it.
 
@@ -182,7 +182,11 @@ Finish builds before downtime. Keep old images, effective configuration, source 
 
 For a worker-only patch, leave the main application running. Require existing operations to be in confirmed terminal states (`published/failed/canceled`), then recheck the same operation membership and immutable request/state/files/bytes/attempt/resume binding after the old worker has fully stopped and again after startup. A new or changed operation before publication aborts the switch and restores the old worker. Hash retained failed-fragment bytes before/after without clearing or retrying them. Use an actual read-only WAL connection with SQLite backup semantics for the still-live application database, through the trusted container SQLite when the host version cannot parse STRICT tables; do not substitute a stopped-file-copy procedure for this case. Set a private umask inside the backup container or explicitly restrict the resulting isolated backup file. The worker has no HEALTHCHECK, so both deployment and rollback need bounded authenticated readiness plus actual image-ID verification.
 
-An authorized uncommitted fix must be overlaid on the frozen Git archive and recorded as such, with a complete file manifest and content digest (for this deployment, `io.qiku.source-sha256` and `io.qiku.working-tree-patch=true`). A HEAD revision label alone does not identify dirty source. Server operational scripts must support the detected host interpreter (this OCI host uses Python3.8; use `os.path.commonpath` or a version guard rather than unconditionally calling `Path.is_relative_to`). Distinguish a frozen-source ARM64 test executable in the candidate runtime from the actual deployed service binary; verify the latter independently by image and executable digest.
+An authorized uncommitted fix must be overlaid on the frozen Git archive and recorded as such, with a complete file manifest and content digest (for this deployment, `io.qiku.source-sha256` and `io.qiku.working-tree-patch=true`). A HEAD revision label alone does not identify dirty source. Server operational scripts must support the detected host interpreter (this OCI host uses Python3.8; use `os.path.commonpath` or a version guard rather than unconditionally calling `Path.is_relative_to`; `str.removeprefix` also requires a newer interpreter). Distinguish a frozen-source ARM64 test executable in the candidate runtime from the actual deployed service binary; verify the latter independently by image and executable digest. A Dockerfile `FROM` must use a verified local image reference or supported repository digest, not a bare `sha256:<image ID>` interpreted as a repository/tag; inspect the local reference before and after building the runner. Retain failed task-owned candidate directories before a guarded retry rather than overwriting evidence or rebuilding unchanged product images.
+
+On Windows, freeze committed source with `git -c core.autocrlf=false archive` and compare each archive member against the exact `git show <commit>:<path>` blob before upload. Git archive can otherwise apply checkout newline conversion. Record the immutable complete source-manifest digest and build on OCI from that isolated tree. Diagnose CRLF-only differences separately from actual code changes; do not rewrite hundreds of unchanged live files or rebuild an accepted worker solely because a previous deployment tree has different newlines. An unchanged worker decision also needs its dependency closure/build inputs plus actual accepted image and executable identity. Publish only the reviewed semantic change membership; keep deployment-owned `.env`, overlays and Caddy out of general source replacement.
+
+For a NAS-only release, retain the worker, helper, products and proxy identities. Build the main image natively on OCI, run the frozen Go checks in its backend build stage, and bind candidate validation to `build.complete && build.passed`, actual ARM64 image ID, revision/content labels and extracted binary SHA256. The reusable upload verifiers require modern Python/SQLite (`Path.is_relative_to`, STRICT schema), so use a trusted existing worker runtime as an isolated test runner with `--network none`, read-only source/binary mounts and a new task-owned writable scratch root; never mount production data or tokens. `verify_upload_settings.py --binary <candidate>` plus `verify_uploads.py --binary <candidate> --case lifecycle` exercise settings compatibility and actual image/comic pixel admission. Preserve their raw limitation text and add the OCI execution context separately.
 
 ### 4. Validation & Error Matrix
 
@@ -190,6 +194,8 @@ An authorized uncommitted fix must be overlaid on the frozen Git archive and rec
 - Partial source publication fails: restore original source/configuration and remove only owned new files; do not leave a mixed build tree.
 - Worker is running without a HEALTHCHECK: require authenticated read-only probes before reporting ready.
 - A rollback step fails: record each result; never report service or state restoration without verification.
+- Byte manifests differ only because an archive applied CRLF conversion: regenerate an exact Git-blob archive before building, retain the diagnostic separately, and re-evaluate actual service scope. Do not call newline-only drift a product fix.
+- Host Python cannot run the reusable verifier: use a verified modern container interpreter and SQLite without production mounts, rather than modifying the verifier or weakening the checks.
 
 ### 5. Good / Base / Bad Cases
 
@@ -199,9 +205,52 @@ Good: rebuild changed app/worker, compare actual image IDs/revisions and preserv
 
 Verify source hashes, actual ARM64 image identity, normal shutdown, snapshot integrity/FKs, preserved account/data counts, authenticated worker settings/capabilities, anonymous app API denial, HTTPS health and frontend hashes. Compare mounts/ports and environment as mappings, plus unchanged proxy files and unrelated container identities. Keep production acceptance distinct from historical local integration results.
 
+Before any downtime, execute the exact read-only schema/count/immutable-field queries that the rollout will use against the live database via modern SQLite. Capture the files to be replaced and their original hashes immediately before cutover; recheck after stopping and before each write. This detects concurrent edits during the recorded window; do not claim coverage of an earlier build window without an earlier captured baseline. When updating only NAS, verify the existing worker executable digest and settings/operation facts remain unchanged and revalidate all canonical/alias public hosts against the new frontend assets.
+
 ### 7. Wrong vs Correct
 
 Wrong: assume a stopped WAL database always opens on a read-only directory, or set the rollback flag after copying all source. Correct: operate on a complete stopped snapshot in isolation and arm source recovery before the first mutation. Evidence: `.trellis/tasks/12-13-oci-latest-deploy-1213/{summary.md,backup-fix-probe.json,rollout-result.json,verification.json}`.
+
+Wrong: report the latest Git label while building converted/unverified archive bytes or reuse an unbound candidate executable. Correct: verify exact archive blobs, manifest/content labels, OCI build termination and candidate/deployed binary identities independently. Sources: `.trellis/tasks/12-19-oci-native-latest/{research/release-scope.md,source-manifest.json,staging.json,build-evidence.json,candidate-result.json,preflight.json,review.md}` plus final cutover/verification evidence.
+
+## Scenario: OCI release with an incompatible schema downgrade
+
+### 1. Scope / Trigger
+
+Applies when a NAS-only release raises `PRAGMA user_version`, including the comic schema12→13 upgrade. A successful same-schema image rollback procedure cannot be copied unchanged.
+
+### 2. Signatures
+
+- Build and bind the native ARM64 candidate by frozen source digest, image ID and extracted `/app/nas` SHA256.
+- Generate a live read-only SQLite `backup()` into an isolated writable clone for rehearsal. Before cutover, stop only NAS, confirm exit/PID0, copy all existing DB/WAL/SHM members into a new private directory and generate a verified consistent backup there.
+- Cutover remains `docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 120 nas`; keep other service identities and configuration.
+
+### 3. Contracts
+
+Rehearse with the actual candidate executable, no network, no production media or tokens and an isolated clone. Compare sorted full-row digests of all old tables and the exact added table set; do not export rows. At production cutover, separately preserve credential/session, media, per-user progress, accepted collection, upload, worker-operation and settings facts.
+
+Recovery must stop and confirm the current NAS has PID0 **before** determining the database schema from a complete stopped copy. Reading schema12 while migration is still running does not authorize a downgrade: it could commit13 before the later stop. Version probing failures must not bypass a separate bounded availability attempt using the current verified compatible configuration. Never automatically restore historical database bytes over post-release writes.
+
+### 4. Validation & Error Matrix
+
+| State after confirmed stop | Recovery |
+| --- | --- |
+| Old supported schema12 | Guarded restoration of this release's source/image/config may restart the old application |
+| New schema13 | Preserve and restart the validated schema13 candidate; refuse old image downgrade |
+| Unknown/unreadable schema | Refuse downgrade and database overwrite; retain diagnostics, independently attempt current verified configuration |
+| Source/config changed by another actor | Refuse to overwrite; report recovery result honestly |
+
+### 5. Good / Base / Bad Cases
+
+Good: clone12→13 preserves every old table, then production keeps original user/progress/task facts and only NAS changes. Base: a same-schema release retains its existing guarded image recovery. Bad: inspect schema12 before stopping a migrating process and then restore the schema12 image against a committed13 database.
+
+### 6. Tests Required
+
+Require clone integrity/FK checks and old-table row preservation, exact image/binary binding, production backup SHA, before/after immutable business facts, unchanged non-target containers and current canonical/alias asset/Origin checks. A verifier's exit0 is insufficient: its actual report name and schema must be read; some reusable protocol reports omit an `artifact` field and need separate read-only executable/command binding. Keep failed orchestration diagnostics and already passed reports; do not rerun or rewrite them merely to fix the collector.
+
+### 7. Wrong vs Correct
+
+Wrong: use a schema12 image as the universal fallback, or call homepage asset checks an exhaustive lazy-import traversal. Correct: choose recovery after stopping and inspecting actual schema, bind actual executable identity, and state exactly which entry and dynamic assets were checked. Evidence: `.trellis/tasks/12-19-oci-latest-comic-series/{review.md,candidate-result.json,preflight.json,rollout-result.json,verification.json,deploy/runbook.md}`.
 
 ## Scenario: OCI public ingress for a Compose deployment
 
@@ -277,6 +326,38 @@ Verify the origin certificate's SAN, issuer and validity with normal CA checks, 
 ### 7. Wrong vs Correct
 
 Wrong: `caddy reload` with `admin off`, restart a stale bind after atomic editing, delete certificate volumes, or use `curl -k` as certificate evidence. Correct: back up the host file, validate from a fresh temporary container, recreate only `nas-https`, check health and real HTTPS, and retain certificate data. Sources: `.trellis/tasks/12-12-cloudflare-nas-https/{summary.md,maintenance.md,https-verification.json,origin-check.json,final-check.json}`.
+
+## Scenario: Additional NAS hostnames with the existing single-origin application
+
+### 1. Scope / Trigger
+
+Additional NAS hostnames must retain their URLs and reach the same8090 application without replacing its pinned image. Adding proxy hostnames alone serves GET but fails browser writes against the configured unique `NAS_PUBLIC_ORIGIN`.
+
+### 2. Signatures
+
+Use separate exact-host Caddy sites. Within an explicit `route`, reject a present Origin unless the **entire** `{http.request.header.Origin}` equals that site's full approved HTTPS origin, conditionally convert only that exact value to the existing canonical origin, then `reverse_proxy nas:8090`. The deployment fragment and executable probes are recorded under `.trellis/tasks/12-14-nas-alias-https/`.
+
+### 3. Contracts
+
+Keep the main app's `NAS_PUBLIC_ORIGIN`, `NAS_COOKIE_SECURE=true`, image, direct8090 listener and configuration unchanged. Keep an absent Origin absent and preserve Fetch Metadata, Cookie and Host. The gateway checks every supplied Origin, including on GET; wrong/sibling/canonical origins on an alias are rejected. Host-only cookies require a separate login for each hostname. Do not share or copy browser sessions.
+
+Caddy v2.11.9 joins the complete header value slice with commas for the placeholder; a single exact CEL equality therefore rejects duplicate values and comma lists. Normal `header` and `header_regexp` matchers accept any matching value and cannot establish uniqueness. Use `header Origin *` only for presence, including an explicit empty field, followed by the full-value equality check. Explicit route ordering must put rejection before conversion. Other Caddy versions require equivalent source/runtime verification.
+
+### 4. Validation & Error Matrix
+
+Empty setup JSON with an exact allowed Origin or absent Origin reaches the app's400 parameter validation without account mutation. Empty/null, wrong scheme/port, foreign/canonical/sibling values, path/query/fragment/userinfo, duplicate headers and comma/space lists yield403. Exact Origin plus cross-site Fetch Metadata remains403 in the app. Forged forwarding headers cannot admit a rejected request. Keep the original canonical and direct8090 behavior unchanged.
+
+### 5. Good / Base / Bad Cases
+
+Good: strict per-alias admission precedes conditional translation and real pinned-image probes pass. Base: existing sites and application config remain byte-identical while only new sites are appended. Bad: unconditionally replace Origin, use an any-value matcher as an allowlist, clear the configured application origin, or treat a working login page as write-boundary proof.
+
+### 6. Tests Required
+
+Validate the complete candidate with the deployed image and existing protected n8n environment. Before touching production, run the same alias rules in an unpublished temporary container and test actual separate Origin fields in both orders, double-valid, allowed-plus-empty and an empty single field. Then check normal-CA origin/public HTTPS, Cloudflare response identity, health, backend HTML and asset hashes, HTTP redirects retaining hostname/path/query, protected anonymous401 and the original products. Compare other container IDs, image IDs, environment mappings, destination-keyed mount mappings, ports and persistent certificate mounts. No credential login or real media download is needed for this configuration acceptance.
+
+### 7. Wrong vs Correct
+
+Wrong: convert a matching value from a duplicate-header request and hide the other value from the application. Correct: reject the complete invalid value collection first, convert only a unique exact per-site HTTPS origin, and retain all other application protections. Back up the exact live file, validate, recreate only the proxy, and roll back only when the current file still matches this rollout's candidate. Sources: task `research/origin.md`, `deploy/aliases.caddy`, `preflight.json` and final deployment/verification evidence.
 
 ## Scenario: Independent n8n beside the OCI NAS deployment
 

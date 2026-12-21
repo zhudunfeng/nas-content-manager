@@ -13,6 +13,7 @@
 | `verify_backup*.py` | 临时快照与历史备份存储迁移 |
 | `verify_downloads.py`、`verify_torrent_search.py`、`verify_engine_bootstrap.py` | 下载、搜种、引擎接入协议 |
 | `verify_collection*.py`、`verify_external.py`、`verify_components.py` | 收集、受控执行端、外部协议、组件及相应 UI |
+| `verify_comic_series.py`、`verify_comic_series_browser.py` | 漫集下载章节身份、聚合分页、版本、历史回填与schema13；真实服务章节阅读和四宽双主题界面 |
 | `verify_jmcomic.py --case core\|advanced\|space\|page-budget\|address-settings` | 默认基础漫画；高级选章/进度；空间准入；页数预算；动态地址与更新回显，每次选一个 |
 | `verify_jmcomic_browser.py --case core\|advanced\|address-settings` | 默认基础界面；高级筛选、选章和进度界面；动态地址配置与回显，每次选一个 |
 | `verify_jmcomic_search_batch.py`、`verify_uav_search_batch.py` | 搜索多选专项；不重复执行对应基础/高级单本浏览器流程 |

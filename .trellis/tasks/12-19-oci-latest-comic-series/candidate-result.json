@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T05:16:50.317286+00:00",
+  "commit": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee",
+  "sourceSha256": "0409ce31e9dcadbcd482ef9ec18fc25a43dc8e5f4a019b11bfbbb790a6238480",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:oci-comic-series-0409ce31",
+      "imageId": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+      "binarySha256": "1ccbb5e309ceeaefa61d1908e3e96e348b0ea17b6476d1b932e580f0dce109b6",
+      "architecture": "arm64"
+    }
+  },
+  "workerImageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "workerBinarySHA256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+  "suites": [
+    {
+      "name": "comic-series",
+      "passed": true,
+      "assertions": 79,
+      "artifactFieldPresent": true,
+      "binaryBoundByReadOnlyMountAndCommand": true
+    },
+    {
+      "name": "catalogue-count",
+      "passed": true,
+      "assertions": 27,
+      "artifactFieldPresent": false,
+      "binaryBoundByReadOnlyMountAndCommand": true
+    },
+    {
+      "name": "upload-schema",
+      "passed": true,
+      "assertions": 16,
+      "artifactFieldPresent": true,
+      "binaryBoundByReadOnlyMountAndCommand": true
+    }
+  ],
+  "migration": {
+    "passed": true,
+    "beforeSchema": 12,
+    "afterSchema": 13,
+    "previousTables": 41,
+    "unchangedPreviousTables": 41,
+    "changedTables": [],
+    "addedTables": [
+      "comic_chapter_items",
+      "comic_series",
+      "comic_task_chapters"
+    ],
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "productionDatabaseModified": false,
+    "networkDisabled": true,
+    "productionMediaMounted": false,
+    "productionSessionCreated": false
+  },
+  "productionServicesChanged": false,
+  "productionMediaMounted": false,
+  "productionSessionCreated": false,
+  "realComicDownloaded": false
+}

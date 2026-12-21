@@ -1,0 +1,27 @@
+{
+  "baselineSaved": true,
+  "storageUUIDVerified": true,
+  "workerImage": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "workerSource": {
+    "internal/collectionworker/tools.go": {
+      "sha256": "7d177dc728117759b5f2b3468bc7f8a748e3ead07708eed9b85c064ddfa0ab3d",
+      "normalized": "dacb884b210308ebb355429ea667c897df270242f5c25df65ee83018ab252934"
+    },
+    "internal/collectionworker/uav.go": {
+      "sha256": "87e8f1e0055dd3614324f4ca4f7ea6b25f770c54ee30fe343b9e08cbccb4cabd",
+      "normalized": "2f5a8c12df49df1cb68383724ebbd57eb6e7afb020575f4e1a2979e29b966928"
+    },
+    "go.mod": {
+      "sha256": "bb14b9d7ab696f2defdd0161708baa25f09334500cb0718b4fc25bb2645d281f",
+      "normalized": "c8e58a2d3d672028fe9d953d3a96595cae34f4852d92208e470b079d618fdc84"
+    },
+    "go.sum": {
+      "sha256": "5e736e546885a88724742bcb02e69d09b522b646b8dd650cda8ab95b08dbf852",
+      "normalized": "579528c2086a9d25d2103d6e2d70fbf07883d5ad1258c123be6f8781fe6a48bf"
+    }
+  },
+  "operationCount": 143,
+  "activeStates": [],
+  "goImages": [],
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        49G   27G   23G  55% /\n/dev/sdb1        98G  8.0G   90G   9% /mnt/data\n"
+}

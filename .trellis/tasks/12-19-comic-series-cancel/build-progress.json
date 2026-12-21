@@ -1,0 +1,57 @@
+{
+  "result": {
+    "passed": true,
+    "complete": true,
+    "phase": "complete",
+    "startedUTC": "2026-12-19T05:50:09.809812+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee",
+    "sourceSha256": "6029b98db39058ad1960f253d0338d381910200f6e437545cb41a8aaad68d081",
+    "results": [
+      {
+        "phase": "frontend-typecheck-and-go-build",
+        "exitCode": 0,
+        "elapsedSeconds": 48.76
+      },
+      {
+        "phase": "go-vet-and-test",
+        "exitCode": 0,
+        "elapsedSeconds": 132.04
+      },
+      {
+        "phase": "nas-image-build",
+        "exitCode": 0,
+        "elapsedSeconds": 2.9
+      }
+    ],
+    "images": {
+      "nas": {
+        "reference": "nas-content-manager:comic-cancel-6029b98d",
+        "imageId": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+        "binarySha256": "d7c7e61e574abd9aaaa36e7d586f53e88aa4676b205254cf590c9e7db2d5aad7",
+        "architecture": "arm64"
+      }
+    },
+    "finishedUTC": "2026-12-19T05:53:14.002528+00:00"
+  },
+  "processExists": false,
+  "logTail": [
+    "#24 CACHED",
+    "",
+    "#25 [frontend 6/6] RUN npm run build",
+    "#25 CACHED",
+    "",
+    "#26 [runtime 4/5] COPY --from=backend /out/nas /app/nas",
+    "#26 DONE 0.2s",
+    "",
+    "#27 [runtime 5/5] COPY --from=frontend /src/web/dist /app/web/dist",
+    "#27 DONE 0.1s",
+    "",
+    "#28 exporting to image",
+    "#28 exporting layers 0.1s done",
+    "#28 writing image sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8 done",
+    "#28 naming to docker.io/library/nas-content-manager:comic-cancel-6029b98d done",
+    "#28 DONE 0.1s"
+  ]
+}

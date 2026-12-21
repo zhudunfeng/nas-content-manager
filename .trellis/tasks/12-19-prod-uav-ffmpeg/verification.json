@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "imageId": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+  "preservation": {
+    "otherContainersPreserved": 14,
+    "runtimeBoundariesPreserved": true,
+    "allRunning": true,
+    "configuredHealthChecksHealthy": true
+  },
+  "capabilities": {
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF"
+  },
+  "runtimeImageBasePreserved": true,
+  "sourceHashesMatchBuild": true,
+  "binarySha256": "a0c304f67a276a3247d06249c0d2d31013d3479525fc3e4e42c3f4213b514613",
+  "operations": {
+    "count": 143,
+    "businessFieldsPreserved": true,
+    "refreshedUpdatedAtCount": 143,
+    "refreshedTimesInStartupWindow": true
+  },
+  "startupLogs": [
+    {
+      "time": "2026-12-19T13:10:30.889303993Z",
+      "level": "INFO",
+      "msg": "FFmpeg本地工具探测通过",
+      "尝试次数": 1
+    },
+    {
+      "time": "2026-12-19T13:10:31.645883484Z",
+      "level": "INFO",
+      "msg": "视频解析依赖本地探测通过",
+      "版本": "3.8.4"
+    }
+  ],
+  "public": {
+    "nas1.adun01.ccwu.cc": {
+      "/healthz": 200,
+      "/api/collection/capabilities": 401
+    },
+    "nas2.adun01.ccwu.cc": {
+      "/healthz": 200,
+      "/api/collection/capabilities": 401
+    }
+  }
+}

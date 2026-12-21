@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "frozenApprovedFilesStable": 12,
+  "sourceAndCandidateAndRunningImagesBound": true,
+  "actual1498282Preview": {
+    "albumId": "1498282",
+    "status": 200,
+    "pageCount": 182,
+    "reportedPageCount": 185,
+    "metadataOnly": true,
+    "originalWorkTotalProven": false
+  },
+  "originAssertions": 142,
+  "otherContainersPreserved": 12,
+  "rawBusinessDifferenceRetained": true,
+  "startupTimestampDifferenceIndependentlyResolved": true,
+  "parallelTaskPointerPreserved": true,
+  "unresolved": [],
+  "realWorkDownloaded": false
+}

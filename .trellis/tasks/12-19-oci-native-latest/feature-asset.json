@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "path": "/assets/CapabilitySettings-CrYEgIu_.js",
+  "sha256": "d3dfb08bd0e3565033a3ff9e95b5d328395ffebd7de56ef95f33a47d6012db09",
+  "maxImagePixelsPresent": true,
+  "hosts": [
+    {
+      "host": "nas.adun01.ccwu.cc",
+      "status": 200,
+      "cloudflare": true
+    },
+    {
+      "host": "nas1.adun01.ccwu.cc",
+      "status": 200,
+      "cloudflare": true
+    },
+    {
+      "host": "nas2.adun01.ccwu.cc",
+      "status": 200,
+      "cloudflare": true
+    }
+  ]
+}

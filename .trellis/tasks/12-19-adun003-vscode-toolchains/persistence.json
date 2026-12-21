@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "phase": "persistence",
+  "time": "2026-12-19T10:51:09.269402+00:00",
+  "oldContainerId": "6a319b568f20f57818d97468981ecb0146bda010048f7cb6628a323b4225b6f0",
+  "newContainerId": "470a31562b216dcad23de707c83930514dfc6e9a3313c52740b0f7a2452b559d",
+  "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+  "managerDirectoriesAndSelectionsPreserved": true,
+  "shellAndAuthenticationConfigurationPreserved": true,
+  "workspaceAndHomeProbeContentsPreserved": true,
+  "probeFilesCleaned": true,
+  "unchangedOtherContainers": 14,
+  "containersRunning": 15,
+  "allConfiguredHealthChecksHealthy": true,
+  "actualMounts": [
+    {
+      "source": "/mnt/data/vscode_data/home",
+      "destination": "/home/coder",
+      "deviceInodeMatches": true
+    },
+    {
+      "source": "/mnt/data/vscode_data/workspace",
+      "destination": "/workspace",
+      "deviceInodeMatches": true
+    }
+  ],
+  "versions": "openjdk version \"21.0.13\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)\nv24.24.0\nPython 3.13.18\ngo version go1.27.5 linux/arm64\nuv 0.14.0 (aarch64-unknown-linux-gnu)\n0.40.3\ng version 1.8.0\nBuilt:         2025-07-11 13:24:11\nGit branch:    master\nGit commit:    a82e89cc\nGo version:    go1.20.14\nOS/Arch:       linux/arm64\nExperimental:  false\n\nSDKMAN!\ncore:   5.24.1\nnative: 0.8.1 (linux aarch64)"
+}

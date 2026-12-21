@@ -1,0 +1,246 @@
+"""通过真实浏览器验证漫集列表、章节选择、原阅读进度与响应式布局。"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import time
+import traceback
+from typing import Any
+
+from playwright.sync_api import Browser, Page, Route, expect, sync_playwright
+
+from verify import generate_password
+from verify_account_browser import frontend_identity
+from verify_baseline import clean_environment, file_identity, new_run_root, source_identity, write_json
+from verify_comic_series import ComicSeriesHarness, clean_generated_sources, parser_arguments
+from verify_recycle import request
+
+
+def login(page: Page, harness: ComicSeriesHarness, username: str | None = None, password: str | None = None) -> None:
+    """通过正式登录表单取得当前隔离账号Cookie。"""
+    page.goto(harness.base + '/#comic')
+    page.get_by_label('用户名', exact=True).fill(username or harness.credentials['username'])
+    page.get_by_label('密码', exact=True).fill(password or harness.credentials['password'])
+    page.get_by_role('button', name='进入内容空间', exact=True).click()
+    expect(page.locator('.app-shell')).to_be_visible()
+
+
+def ready_image(page: Page) -> None:
+    """确认原漫画图片节点实际解码，而不是只等待占位DOM。"""
+    page.wait_for_function('''() => [...document.querySelectorAll('.comic-pages img')].some(image => image.complete && image.naturalWidth > 0)''', timeout=15000)
+
+
+def open_fixture_series(page: Page) -> None:
+    """按本账号标签找到唯一作品，避免同名作品选错卡片。"""
+    page.goto(page.url.split('#')[0] + '#comic')
+    search = page.get_by_label('搜索内容、文件名或标签')
+    search.fill('漫集保留标签')
+    expect(page.locator('.comic-series-card')).to_have_count(1)
+    page.locator('.comic-series-card .cover-button').click()
+    expect(page.get_by_role('region', name='漫集章节', exact=True)).to_be_visible()
+    expect(page.locator('.comic-chapter-list > li')).to_have_count(3)
+
+
+def paint(page: Page) -> None:
+    """等待两帧布局完成再检查新的视口和主题。"""
+    page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+
+
+def verify_reading(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
+    """验证原页码恢复、选章交接、旧章保存、版本列表与全部读完重读。"""
+    panel = page.get_by_role('region', name='漫集章节', exact=True)
+    panel.get_by_role('button', name='2 个版本', exact=True).first.click()
+    expect(panel.locator('.comic-versions li')).to_have_count(2)
+    harness.check(True, '浏览器章节面板展示两个真实原Item版本')
+    panel.get_by_role('button', name='继续阅读', exact=True).click()
+    ready_image(page)
+    expect(page.locator('.reader-footer > span')).to_have_text('2 / 3 页')
+    controls = page.get_by_label('漫集章节控制', exact=True)
+    expect(controls.get_by_role('button', name='上一章', exact=True)).to_be_disabled()
+    harness.check(True, '浏览器继续阅读恢复原章节第二页且首章上一章禁用')
+    with page.expect_response('**/api/items/' + str(data['firstId']) + '/progress'):
+        page.locator('.reader-footer').get_by_role('button', name='下一页', exact=True).click()
+    expect(page.locator('.reader-footer > span')).to_have_text('3 / 3 页')
+    progress_pattern: str = '**/api/items/' + str(data['firstId']) + '/progress'
+
+    def reject_progress(route: Route) -> None:
+        """明确注入一次旧章保存失败，验证不丢弃未保存进度。"""
+        route.fulfill(status=503, content_type='application/json', body='{"error":"受控进度保存失败"}')
+
+    page.route(progress_pattern, reject_progress, times=1)
+    controls.get_by_role('button', name='下一章', exact=True).click()
+    expect(page.get_by_text('当前章节进度未保存，请重试切章。', exact=False)).to_be_visible()
+    expect(controls).to_contain_text('起始章节')
+    expect(controls.get_by_role('button', name='下一章', exact=True)).to_be_enabled()
+    harness.check(True, '受控503进度保存失败保留原章节与页码，并恢复下一章重试控件')
+    controls.get_by_role('button', name='下一章', exact=True).click()
+    ready_image(page)
+    expect(controls).to_contain_text('中间章节独特词')
+    expect(page.locator('.reader-footer > span')).to_have_text('1 / 3 页')
+    saved: dict[str, Any] = request(harness.client, '/api/items/' + str(data['firstId']))['item']
+    harness.check(saved['progress']['position'] == 2, '浏览器切章前真实API保存旧章零基末页，不重置成新章页码')
+    controls.get_by_role('button', name='上一章', exact=True).click()
+    expect(controls).to_contain_text('起始章节')
+    expect(page.locator('.reader-footer > span')).to_have_text('3 / 3 页')
+    controls.get_by_role('button', name='章节目录', exact=True).click()
+    selector = page.get_by_role('region', name='阅读器章节目录', exact=True)
+    selector.get_by_role('button', name='阅读章节：结束章节', exact=True).click()
+    expect(controls).to_contain_text('结束章节')
+    expect(controls.get_by_role('button', name='下一章', exact=True)).to_be_disabled()
+    harness.check(True, '浏览器上一章恢复原页码，目录选末章后下一章禁用且不自动跳章')
+    page.get_by_role('button', name='关闭阅读器', exact=True).click()
+    expect(page.locator('.reader-shell')).to_have_count(0)
+    expect(panel).to_be_visible()
+    harness.check(True, '关闭阅读器回到原漫集章节面板')
+    detail: dict[str, Any] = harness.detail(int(data['seriesId']))
+    for chapter in detail['chapters']:
+        versions: dict[str, Any] = request(harness.client, f'/api/comic-series/{data["seriesId"]}/chapters/{chapter["chapterId"]}/versions')
+        for item in versions['items']:
+            request(harness.client, '/api/items/' + str(item['id']) + '/progress', 'PUT', {'position': 2, 'total': 3, 'locator': ''})
+    panel.get_by_role('button', name='刷新漫画章节', exact=True).click()
+    panel.get_by_role('button', name='重新阅读', exact=True).click()
+    ready_image(page)
+    expect(page.locator('.reader-footer > span')).to_have_text('1 / 3 页')
+    harness.check(request(harness.client, '/api/items/' + str(data['thirdId']))['item']['progress']['position'] == 2, '全部已读重新阅读只从第一章零页打开，不清空其他章节进度')
+    page.get_by_role('button', name='关闭阅读器', exact=True).click()
+    expect(page.locator('.reader-shell')).to_have_count(0)
+
+
+def verify_errors(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
+    """区分真实空搜索与受控503展示，并确认恢复后仍读取真实章节。"""
+    panel = page.get_by_role('region', name='漫集章节', exact=True)
+    panel.get_by_label('搜索章节', exact=True).fill('完全不存在的章节词')
+    panel.get_by_role('button', name='搜索', exact=True).click()
+    expect(panel.get_by_text('没有找到匹配的章节，请调整搜索条件。', exact=True)).to_be_visible()
+    harness.check(True, '真实章节空搜索保留作品面板并提供调整条件提示')
+    panel.get_by_label('搜索章节', exact=True).fill('')
+    panel.get_by_role('button', name='搜索', exact=True).click()
+    expect(panel.locator('.comic-chapter-list > li')).to_have_count(3)
+    pattern: str = '**/api/comic-series/' + str(data['seriesId']) + '?*'
+
+    def fail_once(route: Route) -> None:
+        """仅让一次已知漫集读取返回受控503，不伪称真实故障。"""
+        route.fulfill(status=503, content_type='application/json', body='{"error":"受控章节读取失败"}')
+
+    page.route(pattern, fail_once, times=1)
+    panel.get_by_role('button', name='刷新漫画章节', exact=True).click()
+    expect(panel.get_by_role('alert')).to_contain_text('受控章节读取失败')
+    panel.get_by_role('button', name='重试', exact=True).click()
+    expect(panel.locator('.comic-chapter-list > li')).to_have_count(3)
+    harness.check(True, '受控503章节读取错误明确显示且手动重试回到真实接口')
+
+
+def verify_layout(page: Page, harness: ComicSeriesHarness, root: Path) -> None:
+    """检查四种宽度和两种主题的真实目录及阅读器布局。"""
+    panel = page.get_by_role('region', name='漫集章节', exact=True)
+    for width in (375, 768, 1024, 1440):
+        for theme in ('dark', 'light'):
+            page.set_viewport_size({'width': width, 'height': 960})
+            if page.locator('html').get_attribute('data-theme') != theme:
+                page.get_by_role('button', name='切换到浅色主题' if theme == 'light' else '切换到深色主题').click()
+            paint(page)
+            expect(panel).to_have_attribute('aria-busy', 'false')
+            metrics: dict[str, Any] = page.evaluate('''() => ({document: document.documentElement.scrollWidth <= innerWidth,
+              panel: [...document.querySelectorAll('.comic-series-panel')].every(element => element.scrollWidth <= element.clientWidth + 1),
+              buttons: [...document.querySelectorAll('.comic-chapter-actions button')].every(element => element.getBoundingClientRect().height >= 43)})''')
+            harness.check(all(metrics.values()), f'浏览器{width}px {theme}漫集目录无横向溢出并保留44px章操作')
+            page.screenshot(path=str(root / f'comic-panel-{width}-{theme}.png'), full_page=True, animations='disabled')
+            panel.get_by_role('button', name=re.compile('^(开始阅读|继续阅读|重新阅读)$')).click()
+            ready_image(page)
+            paint(page)
+            layout: dict[str, Any] = page.evaluate('''() => ({reader: document.querySelector('.reader-shell').scrollWidth <= innerWidth + 1,
+              controls: document.querySelector('[aria-label="漫集章节控制"]').scrollWidth <= document.querySelector('[aria-label="漫集章节控制"]').clientWidth + 1,
+              image: [...document.querySelectorAll('.comic-pages img')].some(element => element.complete && element.naturalWidth > 0)})''')
+            harness.check(all(layout.values()), f'浏览器{width}px {theme}原阅读器真实图片与选章控件可用')
+            page.screenshot(path=str(root / f'comic-reader-{width}-{theme}.png'), animations='disabled')
+            page.get_by_role('button', name='关闭阅读器', exact=True).click()
+            expect(page.locator('.reader-shell')).to_have_count(0)
+
+
+def verify_viewer(browser: Browser, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
+    """用独立浏览器上下文验证viewer允许访问漫集且进度独立。"""
+    password: str = generate_password()
+    request(harness.client, '/api/users', 'POST', {'username': 'comic-browser-viewer', 'password': password, 'role': 'viewer', 'libraryIds': [data['libraryId']]}, 201)
+    context = browser.new_context(viewport={'width': 375, 'height': 900}, reduced_motion='reduce')
+    try:
+        page: Page = context.new_page()
+        login(page, harness, 'comic-browser-viewer', password)
+        expect(page.locator('.comic-series-card')).to_have_count(3)
+        page.get_by_role('button', name='打开漫集：同名但不同作品，共 3 章', exact=True).first.click()
+        panel = page.get_by_role('region', name='漫集章节', exact=True)
+        expect(panel.get_by_role('button', name='开始阅读', exact=True)).to_be_visible()
+        panel.get_by_role('button', name='开始阅读', exact=True).click()
+        ready_image(page)
+        expect(page.locator('.reader-footer > span')).to_have_text('1 / 3 页')
+        harness.check(True, '独立viewer浏览器可访问授权漫集并从本账号无进度的第一页开始')
+        page.keyboard.press('Escape')
+        expect(page.locator('.reader-shell')).to_have_count(0)
+    finally:
+        context.close()
+
+
+def main() -> int:
+    """准备隔离真实下载结果并运行浏览器，退出时关闭全部自有服务。"""
+    parser: argparse.ArgumentParser = parser_arguments(__doc__ or '')
+    parser.add_argument('--web', type=Path, default=Path('web/dist'), help='已构建的真实前端资产')
+    parser.add_argument('--browser', type=Path, default=Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), help='本机已安装Chromium浏览器路径')
+    args: argparse.Namespace = parser.parse_args()
+    root: Path = new_run_root(str(args.root) if args.root else None, 'comic-series-browser')
+    environment: dict[str, str] = clean_environment()
+    os.environ.clear()
+    os.environ.update(environment)
+    harness: ComicSeriesHarness = ComicSeriesHarness(args, root)
+    copied_web: Path = root / 'browser-web'
+    shutil.copytree(args.web.resolve(), copied_web)
+    frontend: dict[str, Any] = frontend_identity(copied_web)
+    harness.env['NAS_WEB_DIR'] = str(copied_web)
+    passed: bool = False  # 真实UI断言与清理均成功后确认。
+    failure: str = ''  # 仅保存错误类型和脚本行号。
+    errors: list[str] = []  # 未处理JS异常只保存类型。
+    try:
+        data: dict[str, Any] = harness.prepare(large=False)
+        with sync_playwright() as playwright:
+            browser: Browser = playwright.chromium.launch(executable_path=str(args.browser), headless=True)
+            try:
+                page: Page = browser.new_page(viewport={'width': 1440, 'height': 960}, reduced_motion='reduce')
+                page.on('pageerror', lambda error: errors.append(type(error).__name__))
+                try:
+                    login(page, harness)
+                    open_fixture_series(page)
+                    verify_reading(page, harness, data)
+                    verify_errors(page, harness, data)
+                    verify_layout(page, harness, root)
+                    verify_viewer(browser, harness, data)
+                    harness.check(not errors, '漫集浏览器全流程没有未处理JavaScript异常')
+                    passed = True
+                except Exception:
+                    page.screenshot(path=str(root / 'comic-browser-failure.png'))
+                    (root / 'page.txt').write_text(page.locator('body').inner_text(), encoding='utf-8')
+                    raise
+            finally:
+                browser.close()
+    except Exception as error:
+        failure = type(error).__name__ + ':' + ','.join(str(frame.lineno) for frame in traceback.extract_tb(error.__traceback__))
+        print('漫集浏览器验收失败：' + failure + ' ' + str(error), flush=True)
+    finally:
+        harness.close()
+        clean_generated_sources(harness)
+        result: dict[str, Any] = {'passed': passed, 'failure': failure, 'assertions': len(harness.assertions), 'unhandledErrors': len(errors), 'artifact': file_identity(args.binary.resolve()), 'worker': file_identity(args.worker_binary.resolve()), 'frontend': frontend, 'source': source_identity(), 'realApplication': True, 'realWorker': True, 'realImageDecoding': True, 'controlled503Fixture': True, 'upstreamProtocolFixture': True, 'realSiteDownload': False, 'targetNAS': False, 'runRoot': str(root)}
+        write_json(root / 'comic-browser-result.json', result)
+        write_json(root / 'comic-browser-assertions.json', harness.assertions)
+        if args.evidence_dir:
+            args.evidence_dir.mkdir(parents=True, exist_ok=True)
+            write_json(args.evidence_dir / 'comic-browser-result.json', result)
+            write_json(args.evidence_dir / 'comic-browser-assertions.json', harness.assertions)
+    print(('漫集浏览器验收通过：' if passed else '漫集浏览器验收未完成：') + str(len(harness.assertions)) + '项，证据：' + str(root), flush=True)
+    return 0 if passed else 1
+
+
+if __name__ == '__main__':
+    from project_env import run_cli
+
+    raise SystemExit(run_cli(main))

@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "phase": "proxy",
+  "time": "2026-12-19T09:25:00.865011+00:00",
+  "candidateValidated": true,
+  "onlyExpectedComposeNetworkChanged": true,
+  "unchangedOtherContainers": 13,
+  "proxyImageAndEnvironmentPreserved": true,
+  "proxyCertificateMountsPreserved": true,
+  "proxyId": "3105a9b44b828018d0d5cd9be61bf5cc5eef589425cfbaaefd7a0a9ce7245ee8",
+  "proxyNetworks": [
+    "n8n_proxy",
+    "nas_oracle_engines",
+    "vscode_proxy"
+  ],
+  "caddySHA256": "4062d022684dc75974e5bf47e5f962e97d2a46bbdaff6e686264e63550be414a",
+  "httpsComposeSHA256": "797b49d4f3995e17406938bc7b2b051eed5e609d95929480049a2364db10c6d3",
+  "rollbackDirectory": "/opt/vscode/.ops"
+}

@@ -50,25 +50,34 @@ func regularPrivateConfig(name string) bool {
 
 // version 用短超时探测固定工具，版本字符串仅保留安全首行。
 func (s *Service) version(executable string, args ...string) string {
+	version, _ := s.probeVersion(executable, args...)
+	return version
+}
+
+// errToolVersionOutput 标识为空、过长或包含控制字符的版本响应，不携带原文。
+var errToolVersionOutput = errors.New("工具版本响应无效")
+
+// probeVersion 保留单次版本探测的安全分类，仍沿用原有时间、输出和进程清理边界。
+func (s *Service) probeVersion(executable string, args ...string) (string, error) {
 	if executable == "" {
-		return ""
+		return "", errors.New("工具路径不可用")
 	}
 	ctx, cancel := context.WithTimeout(s.ctx, 10*time.Second)
 	defer cancel()
 	data, err := s.runTool(ctx, executable, args, "", nil, 4096, false)
 	if err != nil {
-		return ""
+		return "", err
 	}
 	text := strings.TrimSpace(strings.SplitN(string(data), "\n", 2)[0])
-	if len(text) > 120 {
-		return ""
+	if text == "" || len(text) > 120 {
+		return "", errToolVersionOutput
 	}
 	for _, c := range text {
 		if c < 32 || c > 126 {
-			return ""
+			return "", errToolVersionOutput
 		}
 	}
-	return text
+	return text, nil
 }
 
 // toolEnvironment 清除用户级工具配置和远程秘密，私密链接通过标准输入传递。

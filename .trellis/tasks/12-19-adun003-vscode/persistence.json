@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "phase": "persistence",
+  "time": "2026-12-19T09:28:37.742421+00:00",
+  "oldContainerId": "72b58fd3eb9da9f5ed75b47ddd300bb92b68c7725feaaca2e19e5d34924185fc",
+  "newContainerId": "c381c24bb2188940d7c97def80324571729d128959b789a664564fa92ae61e02",
+  "imageUnchanged": true,
+  "environmentAndMountsUnchanged": true,
+  "codeAndUserDataPreserved": true,
+  "configurationPreserved": true,
+  "extensionDirectoryIdentityPreserved": true,
+  "unchangedOtherContainers": 14,
+  "probeFilesCleaned": true
+}

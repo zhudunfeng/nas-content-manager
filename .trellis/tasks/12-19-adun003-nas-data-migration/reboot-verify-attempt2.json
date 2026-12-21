@@ -1,0 +1,11 @@
+{
+  "phase": "verify",
+  "timeUTC": "2026-12-19T08:35:16Z",
+  "passed": false,
+  "error": "容器尚未恢复健康：n8n-n8n-1",
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_reboot.py": "8505a870060b4262dd21d2df014145309f0775c655665820296aa27cfccb705c",
+    ".runtime\\ops\\adun003_nas_migration.py": "896a39f80f5e6d45111f90d36418b019647ecff0d3a6c1fac3c90e07025df051"
+  },
+  "localSourcesUnchanged": true
+}

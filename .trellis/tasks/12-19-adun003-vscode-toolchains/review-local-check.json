@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "bootstrapSha256": "b3cda057cd221f55cf7478fb336767ac2eeffe3d73d4b6bc07d3ebbedc4ba431",
+  "pythonFilesAstAndInMemoryCompile": 13,
+  "bashSyntaxFiles": 3,
+  "faultInjectionAndPersistenceChecks": [
+    "interrupted seed copy leaves no partial destination; retry succeeds",
+    "existing user file preserved",
+    "complete marker accepted; truncated marker rejected",
+    "shell profile original bytes retained and repeat initialization stable",
+    "partial shell hook and complete-plus-partial hook rejected without rewrite",
+    "incompatible directory/file and file/directory collisions rejected",
+    "racing user file preserved and unpublished temporaries cleaned"
+  ],
+  "whitespaceCheck": true,
+  "remoteCommandsRun": false,
+  "pythonSyntaxSourceFiles": [
+    "deploy/vscode/bootstrap.py",
+    ".runtime/ops/vscode_toolchains_build.py",
+    ".runtime/ops/vscode_toolchains_build_status.py",
+    ".runtime/ops/vscode_toolchains_finalize.py",
+    ".runtime/ops/vscode_toolchains_inventory.py",
+    ".runtime/ops/vscode_toolchains_persistence.py",
+    ".runtime/ops/vscode_toolchains_public.py",
+    ".runtime/ops/vscode_toolchains_rebuild.py",
+    ".runtime/ops/vscode_toolchains_rollout.py",
+    ".runtime/ops/vscode_toolchains_runtime.py",
+    ".runtime/ops/vscode_toolchains_sandbox.py",
+    ".runtime/ops/vscode_toolchains_sandbox_diagnose.py",
+    ".runtime/ops/vscode_toolchains_sandbox_retry.py"
+  ],
+  "bootstrapFaultInjectionEvidenceStillMatchesCurrentSource": true,
+  "finalRuntimeEvidenceReviewed": {
+    "passed": true,
+    "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+    "containerId": "470a31562b216dcad23de707c83930514dfc6e9a3313c52740b0f7a2452b559d",
+    "allSourceHashesMatch": true,
+    "allSevenPhaseReportsPassed": true,
+    "other14ContainersUnchanged": true,
+    "actualMountIdentityPreserved": true,
+    "publicLoginAssetsCookiesLogoutAndWebsocketPassed": true,
+    "oldFiveSitesPassed": true
+  }
+}

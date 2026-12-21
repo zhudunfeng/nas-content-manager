@@ -1,0 +1,83 @@
+{
+  "normal": {
+    "code": 0,
+    "stdoutBytes": 1788,
+    "stderrBytes": 0,
+    "firstLine": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "stderr": ""
+  },
+  "worker": {
+    "code": 0,
+    "stdoutBytes": 1788,
+    "stderrBytes": 0,
+    "firstLine": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "stderr": ""
+  },
+  "checkUAV": {
+    "code": 0,
+    "stdout": "视频插件本地依赖和下载工具可用，UAV 3.8.4；站点连通性未检查\n",
+    "stderr": "{\"time\":\"2026-12-19T12:59:13.752268358Z\",\"level\":\"INFO\",\"msg\":\"视频解析依赖本地探测通过\",\"版本\":\"3.8.4\"}\n"
+  },
+  "capabilities": {
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": false,
+        "reason": "未配置可运行的yt-dlp或ffmpeg",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": false,
+        "reason": "视频插件未找到可运行的FFmpeg本地校验工具，请检查完整包或执行端工具配置",
+        "version": ""
+      }
+    ],
+    "version": 1,
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF"
+  },
+  "settings": {
+    "revision": "5UEG352DPRVVOF5PZNQA476QKY",
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF",
+    "applying": 0,
+    "source": "saved"
+  },
+  "startupLogs": [
+    {
+      "time": "2026-12-19T08:08:20.811281495Z",
+      "level": "INFO",
+      "msg": "视频解析依赖本地探测通过",
+      "版本": "3.8.4"
+    },
+    {
+      "time": "2026-12-19T08:35:06.088828263Z",
+      "level": "INFO",
+      "msg": "视频解析依赖本地探测通过",
+      "版本": "3.8.4"
+    },
+    {
+      "time": "2026-12-19T08:35:06.096946134Z",
+      "level": "WARN",
+      "msg": "视频插件未就绪，原有资源收集保持可用",
+      "原因": "视频插件未找到可运行的FFmpeg本地校验工具，请检查完整包或执行端工具配置"
+    }
+  ]
+}

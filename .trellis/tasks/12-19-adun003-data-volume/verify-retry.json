@@ -1,0 +1,512 @@
+{
+  "ok": true,
+  "time": "2026-12-19T06:34:59Z",
+  "phase": "verify",
+  "identity": {
+    "instanceId": "ocid1.instance.oc1.ap-osaka-1.anvwsljr3wblooqcze7ic3mfufzyocq6u3k6vpcbwe3yzvf524ol6e2l7dcq",
+    "volumeId": "ocid1.volume.oc1.ap-osaka-1.abvwsljrfhpkygcj7nykvxosilaqdfsmb2nbxiciwyblnplqgmy3wozks6ra",
+    "iqn": "iqn.2015-12.com.oracleiaas:5d9fcefb-8a15-4881-82b5-9647f86b1b39",
+    "portal": "169.254.2.2:3260",
+    "sizeBytes": 107374182400,
+    "mountpoint": "/mnt/data"
+  },
+  "instanceIdentityMatched": true,
+  "runDirectory": "/opt/nas-content-manager/.runtime/ops/adun003-data-volume/run-20261219T063459Z-3df6f072237d",
+  "result": {
+    "diskInspection": {
+      "disk": "/dev/sdb",
+      "sizeBytes": 107374182400,
+      "devices": [
+        {
+          "name": "/dev/sdb",
+          "kname": "/dev/sdb",
+          "type": "disk",
+          "size": 107374182400,
+          "fstype": null,
+          "uuid": null,
+          "pttype": "gpt",
+          "pkname": null,
+          "maj:min": "8:16"
+        },
+        {
+          "name": "/dev/sdb1",
+          "kname": "/dev/sdb1",
+          "type": "part",
+          "size": 107373116928,
+          "fstype": "ext4",
+          "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+          "pttype": "gpt",
+          "pkname": "/dev/sdb",
+          "maj:min": "8:17"
+        }
+      ],
+      "probes": [
+        {
+          "device": "/dev/sdb",
+          "blkid": {
+            "DEVNAME": "/dev/sdb",
+            "PTUUID": "0defcf76-8439-4150-8611-34b4e91f5938",
+            "PTTYPE": "gpt"
+          },
+          "signatures": [
+            {
+              "device": "sdb",
+              "offset": "0x200",
+              "type": "gpt",
+              "uuid": null,
+              "label": null
+            },
+            {
+              "device": "sdb",
+              "offset": "0x18fffffe00",
+              "type": "gpt",
+              "uuid": null,
+              "label": null
+            },
+            {
+              "device": "sdb",
+              "offset": "0x1fe",
+              "type": "PMBR",
+              "uuid": null,
+              "label": null
+            }
+          ]
+        },
+        {
+          "device": "/dev/sdb1",
+          "blkid": {
+            "DEVNAME": "/dev/sdb1",
+            "LABEL": "adun003-data",
+            "UUID": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+            "VERSION": "1.0",
+            "TYPE": "ext4",
+            "USAGE": "filesystem",
+            "PART_ENTRY_SCHEME": "gpt",
+            "PART_ENTRY_NAME": "adun003-data",
+            "PART_ENTRY_UUID": "ada8cd21-3385-411d-9687-f14b74a396fd",
+            "PART_ENTRY_TYPE": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+            "PART_ENTRY_NUMBER": "1",
+            "PART_ENTRY_OFFSET": "2048",
+            "PART_ENTRY_SIZE": "209713119",
+            "PART_ENTRY_DISK": "8:16"
+          },
+          "signatures": [
+            {
+              "device": "sdb1",
+              "offset": "0x438",
+              "type": "ext4",
+              "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+              "label": "adun003-data"
+            }
+          ]
+        }
+      ],
+      "rootDeviceChain": [
+        "8:0",
+        "8:1"
+      ],
+      "rootExcluded": true,
+      "holdersExcluded": true,
+      "otherMountsExcluded": true
+    },
+    "filesystem": {
+      "device": "/dev/sdb1",
+      "type": "ext4",
+      "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5"
+    },
+    "mounted": {
+      "source": "/dev/sdb1",
+      "target": "/mnt/data",
+      "fstype": "ext4",
+      "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+      "maj:min": "8:17",
+      "options": "rw,relatime,stripe=256"
+    },
+    "filesystemBytes": 105088192512,
+    "availableBytes": 105071390720,
+    "services": {
+      "iscsid.service": {
+        "enabled": "enabled",
+        "active": "active"
+      },
+      "open-iscsi.service": {
+        "enabled": "enabled",
+        "active": "active"
+      }
+    },
+    "mountUnit": {
+      "Where": "/mnt/data",
+      "What": "/dev/sdb1",
+      "Requires": "open-iscsi.service systemd-fsck@dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.service system.slice -.mount",
+      "Wants": "network-online.target",
+      "After": "local-fs-pre.target network.target open-iscsi.service dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.device -.mount remote-fs-pre.target systemd-fsck@dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.service network-online.target systemd-journald.socket blockdev@dev-sdb1.target system.slice blockdev@dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.target dev-sdb1.device",
+      "ActiveState": "active",
+      "SubState": "mounted",
+      "FragmentPath": "/run/systemd/generator/mnt-data.mount",
+      "SourcePath": "/etc/fstab"
+    },
+    "fstabLine": "UUID=d57e6611-b8e4-4ed7-afbf-cdb5e07195c5 /mnt/data ext4 defaults,_netdev,nofail,x-systemd.requires=open-iscsi.service,x-systemd.device-timeout=30s 0 2",
+    "rootSourceUnchanged": true,
+    "containerIdentityAndStartedAtUnchanged": true,
+    "writeReadDeleteProbePassed": true,
+    "instanceRebootTested": false,
+    "boundary": "已验证当前挂载及静态开机配置和生成依赖；没有实际重启实例或模拟数据卷缺失"
+  },
+  "checks": [
+    {
+      "command": [
+        "lsblk",
+        "--json",
+        "--bytes",
+        "--paths",
+        "--output",
+        "NAME,KNAME,TYPE,SIZE,FSTYPE,UUID,PTTYPE,PKNAME,MAJ:MIN",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"blockdevices\": [\n      {\"name\":\"/dev/sdb\", \"kname\":\"/dev/sdb\", \"type\":\"disk\", \"size\":107374182400, \"fstype\":null, \"uuid\":null, \"pttype\":\"gpt\", \"pkname\":null, \"maj:min\":\"8:16\",\n         \"children\": [\n            {\"name\":\"/dev/sdb1\", \"kname\":\"/dev/sdb1\", \"type\":\"part\", \"size\":107373116928, \"fstype\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"pttype\":\"gpt\", \"pkname\":\"/dev/sdb\", \"maj:min\":\"8:17\"}\n         ]\n      }\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "lsblk",
+        "--json",
+        "--bytes",
+        "--paths",
+        "--output",
+        "NAME,KNAME,TYPE,SIZE,FSTYPE,UUID,PTTYPE,PKNAME,MAJ:MIN",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"blockdevices\": [\n      {\"name\":\"/dev/sdb\", \"kname\":\"/dev/sdb\", \"type\":\"disk\", \"size\":107374182400, \"fstype\":null, \"uuid\":null, \"pttype\":\"gpt\", \"pkname\":null, \"maj:min\":\"8:16\",\n         \"children\": [\n            {\"name\":\"/dev/sdb1\", \"kname\":\"/dev/sdb1\", \"type\":\"part\", \"size\":107373116928, \"fstype\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"pttype\":\"gpt\", \"pkname\":\"/dev/sdb\", \"maj:min\":\"8:17\"}\n         ]\n      }\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "lsblk",
+        "--json",
+        "--bytes",
+        "--paths",
+        "--output",
+        "NAME,KNAME,TYPE,SIZE,FSTYPE,UUID,PTTYPE,PKNAME,MAJ:MIN",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"blockdevices\": [\n      {\"name\":\"/dev/sdb\", \"kname\":\"/dev/sdb\", \"type\":\"disk\", \"size\":107374182400, \"fstype\":null, \"uuid\":null, \"pttype\":\"gpt\", \"pkname\":null, \"maj:min\":\"8:16\",\n         \"children\": [\n            {\"name\":\"/dev/sdb1\", \"kname\":\"/dev/sdb1\", \"type\":\"part\", \"size\":107373116928, \"fstype\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"pttype\":\"gpt\", \"pkname\":\"/dev/sdb\", \"maj:min\":\"8:17\"}\n         ]\n      }\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "findmnt",
+        "--json",
+        "--all",
+        "--output",
+        "SOURCE,TARGET,FSTYPE,UUID,MAJ:MIN,OPTIONS"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"filesystems\": [\n      {\"source\":\"/dev/sda1\", \"target\":\"/\", \"fstype\":\"ext4\", \"uuid\":\"6d60e08d-2d12-4cb8-a858-4b4927039412\", \"maj:min\":\"8:1\", \"options\":\"rw,relatime\",\n         \"children\": [\n            {\"source\":\"sysfs\", \"target\":\"/sys\", \"fstype\":\"sysfs\", \"uuid\":null, \"maj:min\":\"0:24\", \"options\":\"rw,nosuid,nodev,noexec,relatime\",\n               \"children\": [\n                  {\"source\":\"securityfs\", \"target\":\"/sys/kernel/security\", \"fstype\":\"securityfs\", \"uuid\":null, \"maj:min\":\"0:6\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"},\n                  {\"source\":\"tmpfs\", \"target\":\"/sys/fs/cgroup\", \"fstype\":\"tmpfs\", \"uuid\":null, \"maj:min\":\"0:31\", \"options\":\"ro,nosuid,nodev,noexec,mode=755,inode64\",\n                     \"children\": [\n                        {\"source\":\"cgroup2\", \"target\":\"/sys/fs/cgroup/unified\", \"fstype\":\"cgroup2\", \"uuid\":null, \"maj:min\":\"0:32\", \"options\":\"rw,nosuid,nodev,noexec,relatime,nsdelegate\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/systemd\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:33\", \"options\":\"rw,nosuid,nodev,noexec,relatime,xattr,name=systemd\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/misc\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:37\", \"options\":\"rw,nosuid,nodev,noexec,relatime,misc\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/devices\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:38\", \"options\":\"rw,nosuid,nodev,noexec,relatime,devices\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/memory\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:39\", \"options\":\"rw,nosuid,nodev,noexec,relatime,memory\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/net_cls,net_prio\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:40\", \"options\":\"rw,nosuid,nodev,noexec,relatime,net_cls,net_prio\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/blkio\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:41\", \"options\":\"rw,nosuid,nodev,noexec,relatime,blkio\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/pids\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:42\", \"options\":\"rw,nosuid,nodev,noexec,relatime,pids\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/rdma\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:43\", \"options\":\"rw,nosuid,nodev,noexec,relatime,rdma\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/hugetlb\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:44\", \"options\":\"rw,nosuid,nodev,noexec,relatime,hugetlb\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/cpuset\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:45\", \"options\":\"rw,nosuid,nodev,noexec,relatime,cpuset\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/cpu,cpuacct\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:46\", \"options\":\"rw,nosuid,nodev,noexec,relatime,cpu,cpuacct\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/perf_event\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:47\", \"options\":\"rw,nosuid,nodev,noexec,relatime,perf_event\"},\n                        {\"source\":\"cgroup\", \"target\":\"/sys/fs/cgroup/freezer\", \"fstype\":\"cgroup\", \"uuid\":null, \"maj:min\":\"0:48\", \"options\":\"rw,nosuid,nodev,noexec,relatime,freezer\"}\n                     ]\n                  },\n                  {\"source\":\"pstore\", \"target\":\"/sys/fs/pstore\", \"fstype\":\"pstore\", \"uuid\":null, \"maj:min\":\"0:34\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"},\n                  {\"source\":\"efivarfs\", \"target\":\"/sys/firmware/efi/efivars\", \"fstype\":\"efivarfs\", \"uuid\":null, \"maj:min\":\"0:35\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"},\n                  {\"source\":\"bpf\", \"target\":\"/sys/fs/bpf\", \"fstype\":\"bpf\", \"uuid\":null, \"maj:min\":\"0:36\", \"options\":\"rw,nosuid,nodev,noexec,relatime,mode=700\"},\n                  {\"source\":\"debugfs\", \"target\":\"/sys/kernel/debug\", \"fstype\":\"debugfs\", \"uuid\":null, \"maj:min\":\"0:7\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"},\n                  {\"source\":\"tracefs\", \"target\":\"/sys/kernel/tracing\", \"fstype\":\"tracefs\", \"uuid\":null, \"maj:min\":\"0:12\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"},\n                  {\"source\":\"fusectl\", \"target\":\"/sys/fs/fuse/connections\", \"fstype\":\"fusectl\", \"uuid\":null, \"maj:min\":\"0:52\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"},\n                  {\"source\":\"configfs\", \"target\":\"/sys/kernel/config\", \"fstype\":\"configfs\", \"uuid\":null, \"maj:min\":\"0:23\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"}\n               ]\n            },\n            {\"source\":\"proc\", \"target\":\"/proc\", \"fstype\":\"proc\", \"uuid\":null, \"maj:min\":\"0:25\", \"options\":\"rw,nosuid,nodev,noexec,relatime\",\n               \"children\": [\n                  {\"source\":\"systemd-1\", \"target\":\"/proc/sys/fs/binfmt_misc\", \"fstype\":\"autofs\", \"uuid\":null, \"maj:min\":\"0:49\", \"options\":\"rw,relatime,fd=28,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=17799\",\n                     \"children\": [\n                        {\"source\":\"binfmt_misc\", \"target\":\"/proc/sys/fs/binfmt_misc\", \"fstype\":\"binfmt_misc\", \"uuid\":null, \"maj:min\":\"0:53\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"}\n                     ]\n                  }\n               ]\n            },\n            {\"source\":\"udev\", \"target\":\"/dev\", \"fstype\":\"devtmpfs\", \"uuid\":null, \"maj:min\":\"0:5\", \"options\":\"rw,nosuid,noexec,relatime,size=6047932k,nr_inodes=1511983,mode=755,inode64\",\n               \"children\": [\n                  {\"source\":\"devpts\", \"target\":\"/dev/pts\", \"fstype\":\"devpts\", \"uuid\":null, \"maj:min\":\"0:26\", \"options\":\"rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000\"},\n                  {\"source\":\"tmpfs\", \"target\":\"/dev/shm\", \"fstype\":\"tmpfs\", \"uuid\":null, \"maj:min\":\"0:29\", \"options\":\"rw,nosuid,nodev,inode64\"},\n                  {\"source\":\"hugetlbfs\", \"target\":\"/dev/hugepages\", \"fstype\":\"hugetlbfs\", \"uuid\":null, \"maj:min\":\"0:50\", \"options\":\"rw,relatime,pagesize=2M\"},\n                  {\"source\":\"mqueue\", \"target\":\"/dev/mqueue\", \"fstype\":\"mqueue\", \"uuid\":null, \"maj:min\":\"0:22\", \"options\":\"rw,nosuid,nodev,noexec,relatime\"}\n               ]\n            },\n            {\"source\":\"tmpfs\", \"target\":\"/run\", \"fstype\":\"tmpfs\", \"uuid\":null, \"maj:min\":\"0:27\", \"options\":\"rw,nosuid,nodev,noexec,relatime,size=1222784k,mode=755,inode64\",\n               \"children\": [\n                  {\"source\":\"tmpfs\", \"target\":\"/run/lock\", \"fstype\":\"tmpfs\", \"uuid\":null, \"maj:min\":\"0:30\", \"options\":\"rw,nosuid,nodev,noexec,relatime,size=5120k,inode64\"},\n                  {\"source\":\"sunrpc\", \"target\":\"/run/rpc_pipefs\", \"fstype\":\"rpc_pipefs\", \"uuid\":null, \"maj:min\":\"0:51\", \"options\":\"rw,relatime\"},\n                  {\"source\":\"tmpfs[/snapd/ns]\", \"target\":\"/run/snapd/ns\", \"fstype\":\"tmpfs\", \"uuid\":null, \"maj:min\":\"0:27\", \"options\":\"rw,nosuid,nodev,noexec,relatime,size=1222784k,mode=755,inode64\",\n                     \"children\": [\n                        {\"source\":\"nsfs[mnt:[4026532565]]\", \"target\":\"/run/snapd/ns/lxd.mnt\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"}\n                     ]\n                  },\n                  {\"source\":\"tmpfs\", \"target\":\"/run/user/1001\", \"fstype\":\"tmpfs\", \"uuid\":null, \"maj:min\":\"0:86\", \"options\":\"rw,nosuid,nodev,relatime,size=1222780k,mode=700,uid=1001,gid=1001,inode64\"},\n                  {\"source\":\"nsfs[net:[4026533016]]\", \"target\":\"/run/docker/netns/e518a7d27d7c\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026532799]]\", \"target\":\"/run/docker/netns/e86db9cde5a4\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026532872]]\", \"target\":\"/run/docker/netns/9ffe0f283452\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026531840]]\", \"target\":\"/run/docker/netns/default\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026532577]]\", \"target\":\"/run/docker/netns/655fbfb003ff\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026533093]]\", \"target\":\"/run/docker/netns/fc374c090bda\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026532653]]\", \"target\":\"/run/docker/netns/73caee634c1d\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026532724]]\", \"target\":\"/run/docker/netns/fb9e23b9da06\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026532943]]\", \"target\":\"/run/docker/netns/ab822ad66d20\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026533235]]\", \"target\":\"/run/docker/netns/6657df385b1e\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026533306]]\", \"target\":\"/run/docker/netns/bfe360c1c59a\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026533379]]\", \"target\":\"/run/docker/netns/9bc05d006697\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026533164]]\", \"target\":\"/run/docker/netns/8be17dcec162\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"},\n                  {\"source\":\"nsfs[net:[4026533452]]\", \"target\":\"/run/docker/netns/3a36871e99ce\", \"fstype\":\"nsfs\", \"uuid\":null, \"maj:min\":\"0:4\", \"options\":\"rw\"}\n               ]\n            },\n            {\"source\":\"/dev/loop0\", \"target\":\"/snap/core18/2857\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:0\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/loop1\", \"target\":\"/snap/core18/3269\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:1\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/loop3\", \"target\":\"/snap/lxd/32669\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:3\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/loop2\", \"target\":\"/snap/core20/2585\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:2\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/loop4\", \"target\":\"/snap/oracle-cloud-agent/95\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:4\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/loop6\", \"target\":\"/snap/snapd/24672\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:6\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/loop5\", \"target\":\"/snap/snapd/28331\", \"fstype\":\"squashfs\", \"uuid\":null, \"maj:min\":\"7:5\", \"options\":\"ro,nodev,relatime,errors=continue\"},\n            {\"source\":\"/dev/sda15\", \"target\":\"/boot/efi\", \"fstype\":\"vfat\", \"uuid\":\"9ED2-2F93\", \"maj:min\":\"8:15\", \"options\":\"rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/310760af7ea9194007e81f8ec86926ae2b3ec0debde307c4dbdd496b0d86f50a/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:62\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/HWMR5J4J772WS3ZUYIZGYSMFAP:/var/lib/docker/overlay2/l/DETFLH5ABT7RXYFCEXF4MM2D6F:/var/lib/docker/overlay2/l/YJMUKCK7YVMZBX64VRTCBHMM7X:/var/lib/docker/overlay2/l/NW4SDWXMJM5D3AFBLSX2V4PQQM:/var/lib/docker/overlay2/l/3KWVBMT2DFBMNS2XZF5NROHMUY:/var/lib/docker/overlay2/l/WDQC4H7QIQAWKTOEZGCTG5IABP,upperdir=/var/lib/docker/overlay2/310760af7ea9194007e81f8ec86926ae2b3ec0debde307c4dbdd496b0d86f50a/diff,workdir=/var/lib/docker/overlay2/310760af7ea9194007e81f8ec86926ae2b3ec0debde307c4dbdd496b0d86f50a/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/8a893cb86d6f31ffc39e1430d222d5c703165b9d51927a48e84937896b4a007b/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:68\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/NM67AGH27VR4BRS3UHXVV7QV64:/var/lib/docker/overlay2/l/I6ZCIGICS2KUMFPVIY4A7OSGH4:/var/lib/docker/overlay2/l/DIPDX6SU5STORMTID35MWKQ3OD:/var/lib/docker/overlay2/l/M2VPUHBLU6BCBCCUFLUJMUVZKZ:/var/lib/docker/overlay2/l/HAPEQKUFT6RWKUHK6XZJUTEOZM:/var/lib/docker/overlay2/l/DFRSBQLIQIZICKPJWD46NZC74A:/var/lib/docker/overlay2/l/WCWWS57XDYCE5WEBKEEE3AFNU6:/var/lib/docker/overlay2/l/FHAWPK3AEXB37EYMIFMCTRNEYA:/var/lib/docker/overlay2/l/IIWMYH7A4AFFMQJUVM4SU3MMRQ:/var/lib/docker/overlay2/l/6SVHF7BTRELYZNW6URAUJYQE47:/var/lib/docker/overlay2/l/YKUAWKQQ65EDCO7KIBGTSZN2QK:/var/lib/docker/overlay2/l/2R67KQTZB6K76QWGB4MYGELPX6:/var/lib/docker/overlay2/l/XKMQZCDXTEB2HPLGM5TZ4BXJSH,upperdir=/var/lib/docker/overlay2/8a893cb86d6f31ffc39e1430d222d5c703165b9d51927a48e84937896b4a007b/diff,workdir=/var/lib/docker/overlay2/8a893cb86d6f31ffc39e1430d222d5c703165b9d51927a48e84937896b4a007b/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/a994829495610bd5332e15c8db1a8ebcadb36a8a7096f01127a388abd5a37a18/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:63\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/CIRS54RN3FGK6OAYPCXYURNKOF:/var/lib/docker/overlay2/l/NZKNCCPQGB6L4L3QTB3LV2ISMW,upperdir=/var/lib/docker/overlay2/a994829495610bd5332e15c8db1a8ebcadb36a8a7096f01127a388abd5a37a18/diff,workdir=/var/lib/docker/overlay2/a994829495610bd5332e15c8db1a8ebcadb36a8a7096f01127a388abd5a37a18/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/2065f86e1215aeb76530bd799ba997124ead9a847ad696fd96322d1e4fcf9f5a/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:60\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/Z6F3BW2MLI3JYFIIAXTD6HFTWE:/var/lib/docker/overlay2/l/OSNQFDZ7EU4C6FCTMC7FBECJZQ:/var/lib/docker/overlay2/l/LL2W6SSQCW4LK6YMOBTP4QADNJ:/var/lib/docker/overlay2/l/ZKOJKWD76DWCFLSKBE3YASPIFM:/var/lib/docker/overlay2/l/EEYF6XJ7LZFGCXXILKW7JR3UAE:/var/lib/docker/overlay2/l/FPG53AMVB5OSCFUOJ6UZWRU6CX:/var/lib/docker/overlay2/l/4FPTCQA2TPDMAXBFEIAOHDLPCA:/var/lib/docker/overlay2/l/GQLIE46S7YPM3NFSLGVUDU6VOE:/var/lib/docker/overlay2/l/YYZDYOHOVDQLYRZCMQYADEJ7RW:/var/lib/docker/overlay2/l/NROTV2TB75BWDNQ3FCVEN2235Z,upperdir=/var/lib/docker/overlay2/2065f86e1215aeb76530bd799ba997124ead9a847ad696fd96322d1e4fcf9f5a/diff,workdir=/var/lib/docker/overlay2/2065f86e1215aeb76530bd799ba997124ead9a847ad696fd96322d1e4fcf9f5a/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/0c18ac3f5bb504423031964001fdf7df69f57d99abaaa926bd874ba132e5701d/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:59\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/GVHDM737RURLINQDY5J2VC2DSA:/var/lib/docker/overlay2/l/53ZCG4TVBUSJVMSOV5Y4BPZQ4R:/var/lib/docker/overlay2/l/KMHRL2KPGWQEUOEBKCW5E6LSI3:/var/lib/docker/overlay2/l/ZKOJKWD76DWCFLSKBE3YASPIFM:/var/lib/docker/overlay2/l/EEYF6XJ7LZFGCXXILKW7JR3UAE:/var/lib/docker/overlay2/l/FPG53AMVB5OSCFUOJ6UZWRU6CX:/var/lib/docker/overlay2/l/4FPTCQA2TPDMAXBFEIAOHDLPCA:/var/lib/docker/overlay2/l/GQLIE46S7YPM3NFSLGVUDU6VOE:/var/lib/docker/overlay2/l/YYZDYOHOVDQLYRZCMQYADEJ7RW:/var/lib/docker/overlay2/l/NROTV2TB75BWDNQ3FCVEN2235Z,upperdir=/var/lib/docker/overlay2/0c18ac3f5bb504423031964001fdf7df69f57d99abaaa926bd874ba132e5701d/diff,workdir=/var/lib/docker/overlay2/0c18ac3f5bb504423031964001fdf7df69f57d99abaaa926bd874ba132e5701d/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/2c40a919ea11f93872c58c3eda79ad2166a828b4ff449a3c028c6479858fddd4/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:71\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/WF5RWDDDW35PXM5KE3I5KDUKDW:/var/lib/docker/overlay2/l/5TTL3HI7WLMRWSV6F4CZ4COV43:/var/lib/docker/overlay2/l/B2AOYYR7UXRFXL3Q475T3NTE5K:/var/lib/docker/overlay2/l/ZKOJKWD76DWCFLSKBE3YASPIFM:/var/lib/docker/overlay2/l/EEYF6XJ7LZFGCXXILKW7JR3UAE:/var/lib/docker/overlay2/l/FPG53AMVB5OSCFUOJ6UZWRU6CX:/var/lib/docker/overlay2/l/4FPTCQA2TPDMAXBFEIAOHDLPCA:/var/lib/docker/overlay2/l/GQLIE46S7YPM3NFSLGVUDU6VOE:/var/lib/docker/overlay2/l/YYZDYOHOVDQLYRZCMQYADEJ7RW:/var/lib/docker/overlay2/l/NROTV2TB75BWDNQ3FCVEN2235Z,upperdir=/var/lib/docker/overlay2/2c40a919ea11f93872c58c3eda79ad2166a828b4ff449a3c028c6479858fddd4/diff,workdir=/var/lib/docker/overlay2/2c40a919ea11f93872c58c3eda79ad2166a828b4ff449a3c028c6479858fddd4/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/f3e848f1b16727eb7097a3a355dab280b139b4ba68b3a228ee871785d934e945/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:78\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/E3KVDIK7U4X6OYA7X7AYTXIPJZ:/var/lib/docker/overlay2/l/DH4OPLH72EYCHJFJGY5O5EXSI5:/var/lib/docker/overlay2/l/E4KOGQ27BDRC3TH2XMWAGO3KM4:/var/lib/docker/overlay2/l/SHRWX2DQUTUXZC6MLVF4SU5S3G:/var/lib/docker/overlay2/l/Q5BECEKJFOXSEIDNLZMQ2XLRMB:/var/lib/docker/overlay2/l/KTHAAZJH4XAHTYGRV5WZXX4WFR,upperdir=/var/lib/docker/overlay2/f3e848f1b16727eb7097a3a355dab280b139b4ba68b3a228ee871785d934e945/diff,workdir=/var/lib/docker/overlay2/f3e848f1b16727eb7097a3a355dab280b139b4ba68b3a228ee871785d934e945/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/c8c6d295fcbbffb13401f7758fc91be8455156156917488029df5437c67341d0/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:61\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/7JA4MDCAVDLEM2ATN7CKPPYYMU:/var/lib/docker/overlay2/l/XJ3ZYPIORPB5ZUNJYAE26S7TKY:/var/lib/docker/overlay2/l/I6423IZC4BWJI7C4QD75IYGTYR:/var/lib/docker/overlay2/l/A47UAF6H2FYLBZHHYIKCTT2YC3:/var/lib/docker/overlay2/l/WGXRAL2GD52KVQ2JMZQPFJWUC2:/var/lib/docker/overlay2/l/WAMUZSNR72U7TQC2J4UKN7JSMN:/var/lib/docker/overlay2/l/EFSAAX2RSNG7R455OTUA2OFVCI:/var/lib/docker/overlay2/l/YFTJLWOXKZ4DIYLHGMB7T6F22N:/var/lib/docker/overlay2/l/3Q3QBME7XCEPHDT2B72HCPXM3W:/var/lib/docker/overlay2/l/P7O55NSP75ADSYPNTQHCI5TBJG:/var/lib/docker/overlay2/l/SSM4MT6CVWPFJAIKYHKPSBUWS5:/var/lib/docker/overlay2/l/2R67KQTZB6K76QWGB4MYGELPX6:/var/lib/docker/overlay2/l/XKMQZCDXTEB2HPLGM5TZ4BXJSH,upperdir=/var/lib/docker/overlay2/c8c6d295fcbbffb13401f7758fc91be8455156156917488029df5437c67341d0/diff,workdir=/var/lib/docker/overlay2/c8c6d295fcbbffb13401f7758fc91be8455156156917488029df5437c67341d0/work\"},\n            {\"source\":\"/dev/sdb1\", \"target\":\"/mnt/data\", \"fstype\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"maj:min\":\"8:17\", \"options\":\"rw,relatime,stripe=256\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/779337e9aa574c148024a4e91b5119ab5c9964b125dd26376b27b3a1c3022b08/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:64\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/HR4ECEEWABWFEXSVPC3IIKWW3T:/var/lib/docker/overlay2/l/I6FHEGZCKKKYWQA4BHOFDF7XFM:/var/lib/docker/overlay2/l/7XUJPXBHEBGIO5QUYGHFLZ6KND:/var/lib/docker/overlay2/l/FNAFCQ4XFBZNZFMB6QNVTHOPQH:/var/lib/docker/overlay2/l/CAGUB2226HUS4MEAS4ZH4G4YW5:/var/lib/docker/overlay2/l/7I36ANEAB5ICFHGS7HKSPNFSPR:/var/lib/docker/overlay2/l/C7T7ASHJZMPDWSASOGOMY77LR5:/var/lib/docker/overlay2/l/ALTI6D7YZ6N57RVKP3CAWXAEXR:/var/lib/docker/overlay2/l/MYEVP2WMPXBXTKW7HOWOZZDS74:/var/lib/docker/overlay2/l/GLWV5L5CWBB4OAFB5UGH2GGCCW:/var/lib/docker/overlay2/l/EXLIV77HLC6FEWC63XBOGJXE5S:/var/lib/docker/overlay2/l/XONIVQRPPM56YLOLCF2F2QI556:/var/lib/docker/overlay2/l/ES3Y42PWU3W4EHC6PACIMLBK35,upperdir=/var/lib/docker/overlay2/779337e9aa574c148024a4e91b5119ab5c9964b125dd26376b27b3a1c3022b08/diff,workdir=/var/lib/docker/overlay2/779337e9aa574c148024a4e91b5119ab5c9964b125dd26376b27b3a1c3022b08/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/6b83f946bf9a780367b27377df9933a1eb8dfc3f9e5da527c7960bc9e8b10516/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:77\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/BZ4YO64BZYGVFKNQCWNIJ4YJPG:/var/lib/docker/overlay2/l/UCNFHWDLWXH7KJE4JI6V3UNX3G:/var/lib/docker/overlay2/l/27IGDWYWCTHSJUPIDSQRWBYOMZ:/var/lib/docker/overlay2/l/5QXO5IGVOB554MQDJGSZ77CSWL:/var/lib/docker/overlay2/l/5Z7GWWZFRGQJAZUKRR2MP6VPRC:/var/lib/docker/overlay2/l/YW7FTN4RC7SXB7VVPFCQMEGPRG:/var/lib/docker/overlay2/l/M2QFESTADEWJBMLQQFER275EGT:/var/lib/docker/overlay2/l/QKLI66R6GGRXJHACXEPFQLDFGH,upperdir=/var/lib/docker/overlay2/6b83f946bf9a780367b27377df9933a1eb8dfc3f9e5da527c7960bc9e8b10516/diff,workdir=/var/lib/docker/overlay2/6b83f946bf9a780367b27377df9933a1eb8dfc3f9e5da527c7960bc9e8b10516/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/36e0797c31a20bdac360a61f59e0f678b9529fdeb6c2115e4471a6ef768cf048/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:69\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/DNDCE6E4WUQ4YK3FWZTIJCT6ZQ:/var/lib/docker/overlay2/l/XPPQKM3I4CRCJODGXQRYC4VP6T:/var/lib/docker/overlay2/l/VSR4CS5H65NH6T2YAVWQH7IYDV:/var/lib/docker/overlay2/l/JD4RV5CDVNHDMNQVMBFKUQBN4G:/var/lib/docker/overlay2/l/ZDKFBLJHHAA63RBUEUBP4D3ZHV:/var/lib/docker/overlay2/l/SS6NZRPDH5APCACHIOVCC66ODI:/var/lib/docker/overlay2/l/QX4XF3SNSRF3EJIBI3VHTLTFAH:/var/lib/docker/overlay2/l/W3H5ERZLSD4PGHURKIRT4OYECS:/var/lib/docker/overlay2/l/SNWANQKX25NNZ4L5TW4IGPLWBF:/var/lib/docker/overlay2/l/JQ3RFQ7JGBTDS23LIWXHQ5JT5C:/var/lib/docker/overlay2/l/CYMMOFUARZ6LSP6IT2CSEZCVQI:/var/lib/docker/overlay2/l/R3CZZ55IDM55U6KBNBFWLGN7T6:/var/lib/docker/overlay2/l/E2WX63FN4KBGWIPIFJEGH7GV5V:/var/lib/docker/overlay2/l/QLDGPNDHLWYUXCXAP7VHA3OERX:/var/lib/docker/overlay2/l/L7KS5JRURHBTVFDBEZZYM5QRVU,upperdir=/var/lib/docker/overlay2/36e0797c31a20bdac360a61f59e0f678b9529fdeb6c2115e4471a6ef768cf048/diff,workdir=/var/lib/docker/overlay2/36e0797c31a20bdac360a61f59e0f678b9529fdeb6c2115e4471a6ef768cf048/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/6a8f0bebc2df482ee7b9b0e420fd094efba1e96f804df1da8c5d799eb5a7a4fe/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:67\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/PYM7FJUJAGMP2Z5NACIXKX2OKH:/var/lib/docker/overlay2/l/BSURWRKIM5HQX3FCCJH4PRQC2C:/var/lib/docker/overlay2/l/JLOH7YBNM2UJ7PTZ5MOW7G34FN:/var/lib/docker/overlay2/l/L3BXOJHUECMSXV5RKZONBZA77D:/var/lib/docker/overlay2/l/A2SYNWBJ6WOWY4TIA3JJVYVRBY:/var/lib/docker/overlay2/l/4HN5QKSJNFQ5UDE72MLW5IJCUN:/var/lib/docker/overlay2/l/QWMYX7WGDRLFAJJIK6RRKQCWZZ:/var/lib/docker/overlay2/l/PEFFPK2XPXKOAENYEI45KGXG7O:/var/lib/docker/overlay2/l/YIWB4TXCYYEOCF2APGV5ONS3VC:/var/lib/docker/overlay2/l/IO6XNHKPUTWGYLOVFVUQG7EQ37:/var/lib/docker/overlay2/l/2ZQQPAKQ3APFTESKW7GOS7LTNY:/var/lib/docker/overlay2/l/X6E2XXT5MIZ27BWALBVKKRV7BI:/var/lib/docker/overlay2/l/HFAIVPNACIZWR2JFFLL6Q5SQZ4:/var/lib/docker/overlay2/l/5OPAX3YU5NK72LSLGKZRLIBD65:/var/lib/docker/overlay2/l/L7KS5JRURHBTVFDBEZZYM5QRVU,upperdir=/var/lib/docker/overlay2/6a8f0bebc2df482ee7b9b0e420fd094efba1e96f804df1da8c5d799eb5a7a4fe/diff,workdir=/var/lib/docker/overlay2/6a8f0bebc2df482ee7b9b0e420fd094efba1e96f804df1da8c5d799eb5a7a4fe/work\"},\n            {\"source\":\"overlay\", \"target\":\"/var/lib/docker/overlay2/13f64b6be420b69daf1531aef06f8341e6e0a9c12a013e36d7086711f07b7654/merged\", \"fstype\":\"overlay\", \"uuid\":null, \"maj:min\":\"0:66\", \"options\":\"rw,relatime,lowerdir=/var/lib/docker/overlay2/l/SJIYXQ4YY7JXV2WFBXSGI4H77Q:/var/lib/docker/overlay2/l/75Z3VZDBGA7PNYTHI36BY5XXT6:/var/lib/docker/overlay2/l/IAK7Z3BMPL4DGLUV5IQSMQCJE3:/var/lib/docker/overlay2/l/KVM6STR5KDWHBQLEGGGBW43F6E:/var/lib/docker/overlay2/l/YVGZD67QOHG37I642FWD65SJN2:/var/lib/docker/overlay2/l/ULDLG6KLNSDRKPVC5HFVGSODEV:/var/lib/docker/overlay2/l/FP6N6KZH4DPL5PW6FNLTLUAQMK:/var/lib/docker/overlay2/l/VW4ZKUU3LSOLWNRAVL2UGNMEO5:/var/lib/docker/overlay2/l/HBQ6GLN37LINLEFVIDEIFXCVGY:/var/lib/docker/overlay2/l/NQ7NT6DL4L7TKYIVHHFL55Z64K:/var/lib/docker/overlay2/l/OF4HBNZB4T6OSUTGX7ICIBGJOR:/var/lib/docker/overlay2/l/7SSZ6MWCZ3IDC2UBBALKILUDBZ:/var/lib/docker/overlay2/l/ED67ICCHJPU3GMFYHCG5W2F54J:/var/lib/docker/overlay2/l/CJ4TLLVRGXOGXVBBESXL2I5QAC:/var/lib/docker/overlay2/l/ERT7BKJOONE4F53MVKQKNCGEAU:/var/lib/docker/overlay2/l/ML267KBM3KCJTSM3S7HK22OI3Q:/var/lib/do",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "blkid",
+        "-p",
+        "-o",
+        "export",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "DEVNAME=/dev/sdb\nPTUUID=0defcf76-8439-4150-8611-34b4e91f5938\nPTTYPE=gpt\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "wipefs",
+        "--no-act",
+        "--json",
+        "--output",
+        "DEVICE,OFFSET,TYPE,UUID,LABEL",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"signatures\": [\n      {\"device\":\"sdb\", \"offset\":\"0x200\", \"type\":\"gpt\", \"uuid\":null, \"label\":null},\n      {\"device\":\"sdb\", \"offset\":\"0x18fffffe00\", \"type\":\"gpt\", \"uuid\":null, \"label\":null},\n      {\"device\":\"sdb\", \"offset\":\"0x1fe\", \"type\":\"PMBR\", \"uuid\":null, \"label\":null}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "blkid",
+        "-p",
+        "-o",
+        "export",
+        "/dev/sdb1"
+      ],
+      "returncode": 0,
+      "stdout": "DEVNAME=/dev/sdb1\nLABEL=adun003-data\nUUID=d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\nVERSION=1.0\nTYPE=ext4\nUSAGE=filesystem\nPART_ENTRY_SCHEME=gpt\nPART_ENTRY_NAME=adun003-data\nPART_ENTRY_UUID=ada8cd21-3385-411d-9687-f14b74a396fd\nPART_ENTRY_TYPE=0fc63daf-8483-4772-8e79-3d69d8477de4\nPART_ENTRY_NUMBER=1\nPART_ENTRY_OFFSET=2048\nPART_ENTRY_SIZE=209713119\nPART_ENTRY_DISK=8:16\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "wipefs",
+        "--no-act",
+        "--json",
+        "--output",
+        "DEVICE,OFFSET,TYPE,UUID,LABEL",
+        "/dev/sdb1"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"signatures\": [\n      {\"device\":\"sdb1\", \"offset\":\"0x438\", \"type\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"label\":\"adun003-data\"}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "lsblk",
+        "--json",
+        "--bytes",
+        "--paths",
+        "--output",
+        "NAME,KNAME,TYPE,SIZE,FSTYPE,UUID,PTTYPE,PKNAME,MAJ:MIN",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"blockdevices\": [\n      {\"name\":\"/dev/sdb\", \"kname\":\"/dev/sdb\", \"type\":\"disk\", \"size\":107374182400, \"fstype\":null, \"uuid\":null, \"pttype\":\"gpt\", \"pkname\":null, \"maj:min\":\"8:16\",\n         \"children\": [\n            {\"name\":\"/dev/sdb1\", \"kname\":\"/dev/sdb1\", \"type\":\"part\", \"size\":107373116928, \"fstype\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"pttype\":\"gpt\", \"pkname\":\"/dev/sdb\", \"maj:min\":\"8:17\"}\n         ]\n      }\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "blkid",
+        "-p",
+        "-o",
+        "export",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "DEVNAME=/dev/sdb\nPTUUID=0defcf76-8439-4150-8611-34b4e91f5938\nPTTYPE=gpt\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "wipefs",
+        "--no-act",
+        "--json",
+        "--output",
+        "DEVICE,OFFSET,TYPE,UUID,LABEL",
+        "/dev/sdb"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"signatures\": [\n      {\"device\":\"sdb\", \"offset\":\"0x200\", \"type\":\"gpt\", \"uuid\":null, \"label\":null},\n      {\"device\":\"sdb\", \"offset\":\"0x18fffffe00\", \"type\":\"gpt\", \"uuid\":null, \"label\":null},\n      {\"device\":\"sdb\", \"offset\":\"0x1fe\", \"type\":\"PMBR\", \"uuid\":null, \"label\":null}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "blkid",
+        "-p",
+        "-o",
+        "export",
+        "/dev/sdb1"
+      ],
+      "returncode": 0,
+      "stdout": "DEVNAME=/dev/sdb1\nLABEL=adun003-data\nUUID=d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\nVERSION=1.0\nTYPE=ext4\nUSAGE=filesystem\nPART_ENTRY_SCHEME=gpt\nPART_ENTRY_NAME=adun003-data\nPART_ENTRY_UUID=ada8cd21-3385-411d-9687-f14b74a396fd\nPART_ENTRY_TYPE=0fc63daf-8483-4772-8e79-3d69d8477de4\nPART_ENTRY_NUMBER=1\nPART_ENTRY_OFFSET=2048\nPART_ENTRY_SIZE=209713119\nPART_ENTRY_DISK=8:16\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "wipefs",
+        "--no-act",
+        "--json",
+        "--output",
+        "DEVICE,OFFSET,TYPE,UUID,LABEL",
+        "/dev/sdb1"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"signatures\": [\n      {\"device\":\"sdb1\", \"offset\":\"0x438\", \"type\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"label\":\"adun003-data\"}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "blkid",
+        "-c",
+        "/dev/null",
+        "-t",
+        "UUID=d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+        "-o",
+        "device"
+      ],
+      "returncode": 0,
+      "stdout": "/dev/sdb1\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "findmnt",
+        "--json",
+        "--all",
+        "--output",
+        "SOURCE,TARGET,FSTYPE,UUID,MAJ:MIN,OPTIONS",
+        "--mountpoint",
+        "/mnt/data"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"filesystems\": [\n      {\"source\":\"/dev/sdb1\", \"target\":\"/mnt/data\", \"fstype\":\"ext4\", \"uuid\":\"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"maj:min\":\"8:17\", \"options\":\"rw,relatime,stripe=256\"}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "iscsiadm",
+        "--mode",
+        "node",
+        "--targetname",
+        "iqn.2015-12.com.oracleiaas:5d9fcefb-8a15-4881-82b5-9647f86b1b39",
+        "--portal",
+        "169.254.2.2:3260",
+        "--op",
+        "show"
+      ],
+      "returncode": 0,
+      "outputWithheld": "节点配置可能包含认证参数，正文仅保留在内存或私有备份"
+    },
+    {
+      "command": [
+        "systemctl",
+        "is-enabled",
+        "iscsid.service"
+      ],
+      "returncode": 0,
+      "stdout": "enabled\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "systemctl",
+        "is-active",
+        "iscsid.service"
+      ],
+      "returncode": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "systemctl",
+        "is-enabled",
+        "open-iscsi.service"
+      ],
+      "returncode": 0,
+      "stdout": "enabled\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "systemctl",
+        "is-active",
+        "open-iscsi.service"
+      ],
+      "returncode": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "findmnt",
+        "--verify",
+        "--tab-file",
+        "/etc/fstab"
+      ],
+      "returncode": 0,
+      "stdout": "Success, no errors or warnings detected\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "systemd-escape",
+        "--path",
+        "--suffix=mount",
+        "/mnt/data"
+      ],
+      "returncode": 0,
+      "stdout": "mnt-data.mount\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "systemctl",
+        "show",
+        "mnt-data.mount",
+        "--property=SourcePath,What,Where,Requires,After,Wants,ActiveState,SubState,FragmentPath"
+      ],
+      "returncode": 0,
+      "stdout": "Where=/mnt/data\nWhat=/dev/sdb1\nRequires=open-iscsi.service systemd-fsck@dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.service system.slice -.mount\nWants=network-online.target\nAfter=local-fs-pre.target network.target open-iscsi.service dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.device -.mount remote-fs-pre.target systemd-fsck@dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.service network-online.target systemd-journald.socket blockdev@dev-sdb1.target system.slice blockdev@dev-disk-by\\x2duuid-d57e6611\\x2db8e4\\x2d4ed7\\x2dafbf\\x2dcdb5e07195c5.target dev-sdb1.device\nActiveState=active\nSubState=mounted\nFragmentPath=/run/systemd/generator/mnt-data.mount\nSourcePath=/etc/fstab\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "findmnt",
+        "--json",
+        "--all",
+        "--output",
+        "SOURCE,TARGET,FSTYPE,UUID,MAJ:MIN,OPTIONS",
+        "--mountpoint",
+        "/"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"filesystems\": [\n      {\"source\":\"/dev/sda1\", \"target\":\"/\", \"fstype\":\"ext4\", \"uuid\":\"6d60e08d-2d12-4cb8-a858-4b4927039412\", \"maj:min\":\"8:1\", \"options\":\"rw,relatime\"}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "ps",
+        "-aq",
+        "--no-trunc"
+      ],
+      "returncode": 0,
+      "stdout": "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3\n535642ab55fe11195d50f5df1469bbaf01e85e0dcd30818d65292fcb391bcdb2\n9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7\nb123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631\nf0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1\n8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3\na29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434\n2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767\n02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da\nbed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a\ncbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2\n95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d\n48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9\n5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "inspect",
+        "--format",
+        "{{json .Id}}|{{json .Image}}|{{json .State.StartedAt}}|{{json .State.Status}}",
+        "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3",
+        "535642ab55fe11195d50f5df1469bbaf01e85e0dcd30818d65292fcb391bcdb2",
+        "9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7",
+        "b123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631",
+        "f0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1",
+        "8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3",
+        "a29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434",
+        "2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767",
+        "02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da",
+        "bed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a",
+        "cbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2",
+        "95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d",
+        "48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9",
+        "5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c"
+      ],
+      "returncode": 0,
+      "stdout": "\"58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3\"|\"sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8\"|\"2026-12-19T06:05:49.955041884Z\"|\"running\"\n\"535642ab55fe11195d50f5df1469bbaf01e85e0dcd30818d65292fcb391bcdb2\"|\"sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd\"|\"2026-12-18T23:37:34.968513748Z\"|\"running\"\n\"9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7\"|\"sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df\"|\"2026-12-18T16:11:49.542506466Z\"|\"running\"\n\"b123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631\"|\"sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8\"|\"2026-12-18T09:49:40.81426131Z\"|\"running\"\n\"f0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1\"|\"sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041\"|\"2026-12-18T09:49:40.777214261Z\"|\"running\"\n\"8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3\"|\"sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c\"|\"2026-12-18T09:49:40.756877073Z\"|\"running\"\n\"a29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434\"|\"sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1\"|\"2026-12-18T09:49:40.79048406Z\"|\"running\"\n\"2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767\"|\"sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8\"|\"2026-12-18T09:49:40.636270836Z\"|\"running\"\n\"02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da\"|\"sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f\"|\"2026-12-18T09:49:40.713766961Z\"|\"running\"\n\"bed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a\"|\"sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47\"|\"2026-12-18T09:49:40.822376646Z\"|\"running\"\n\"cbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2\"|\"sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb\"|\"2026-12-18T09:49:40.81875181Z\"|\"running\"\n\"95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d\"|\"sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf\"|\"2026-12-18T09:49:40.632750971Z\"|\"running\"\n\"48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9\"|\"sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b\"|\"2026-12-18T09:49:40.767480931Z\"|\"running\"\n\"5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c\"|\"sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc\"|\"2026-12-18T09:49:40.489490291Z\"|\"running\"\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "setpriv",
+        "--reuid",
+        "1001",
+        "--regid",
+        "1001",
+        "--clear-groups",
+        "--",
+        "python3",
+        "-B",
+        "-c",
+        "import os, sys\npoint, token = sys.argv[1:]\nname = '.adun003-write-probe-' + token\ndirectory = os.open(point, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)\ndescriptor = None\ninode = None\ntry:\n    descriptor = os.open(name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=directory)\n    inode = os.fstat(descriptor).st_ino\n    data = ('ADUN003 temporary probe ' + token).encode('ascii')\n    if os.write(descriptor, data) != len(data):\n        raise RuntimeError('探针写入长度不符')\n    os.fsync(descriptor)\n    os.lseek(descriptor, 0, os.SEEK_SET)\n    if os.read(descriptor, len(data) + 1) != data:\n        raise RuntimeError('探针读回内容不符')\nfinally:\n    if descriptor is not None:\n        os.close(descriptor)\n    if inode is not None:\n        current = os.stat(name, dir_fd=directory, follow_symlinks=False)\n        if current.st_ino != inode:\n            raise RuntimeError('探针路径已改变，保留现场')\n        os.unlink(name, dir_fd=directory)\n        os.fsync(directory)\n    os.close(directory)\n",
+        "/mnt/data",
+        "0a954a63879446aaaab4d2f631c5903d"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "operationScriptSha256": "5efba54f17487e1ed603db0b652a7f3bcfcc4e0680e1e2ef66bef6543b2eb40f"
+}

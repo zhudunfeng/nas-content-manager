@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "commit": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12",
+  "sourceSha256": "c4cb8d5d110a19a9cff7750f5165fdfc01e6edd8c85b2fc5e509ebcedc2c2d8c",
+  "filesVerified": 445,
+  "approvedFiles": [
+    "internal/collectionworker/jmcomic_bridge.py",
+    "internal/collectionworker/jmcomic.go",
+    "internal/collectioncontract/models.go",
+    "internal/app/collection_jmcomic.go",
+    "internal/app/collection_preview.go",
+    "internal/app/collection_worker.go",
+    "web/src/types.ts",
+    "scripts/verify_jmcomic.py",
+    "scripts/verify_jmcomic_bridge.py",
+    "scripts/verify_jmcomic_browser.py",
+    "docs/api.md",
+    "docs/jmcomic.md"
+  ],
+  "buildPid": 430459,
+  "builtOnOCI": true,
+  "productionServicesChanged": false,
+  "existingOperationCount": 142
+}

@@ -1,0 +1,31 @@
+{
+  "id": "oci-recycle-write",
+  "name": "oci-recycle-write",
+  "title": "修复 OCI 漫画和视频移入回收站写入失败",
+  "description": "",
+  "status": "completed",
+  "dev_type": "backend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "codex",
+  "assignee": "codex",
+  "createdAt": "2026-12-19",
+  "completedAt": "2026-12-18T21:23:09.706477+00:00",
+  "branch": "auto",
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    ".trellis/spec/backend/recycle-contract.md"
+  ],
+  "notes": "线上配置修复与独立验收完成，证据见 apply-result.json、verification.json、review.md。真实用户回收操作待用户重试；未提交、未归档，未改并行任务指针。completedAt取自目标机验收证据的UTC时间。",
+  "meta": {
+    "evidence": ["apply-result.json", "verification.json", "review.md", "summary.md", "maintenance.md"],
+    "realMediaRecycleAPICalled": false
+  }
+}

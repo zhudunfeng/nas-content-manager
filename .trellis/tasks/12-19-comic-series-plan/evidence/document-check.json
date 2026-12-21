@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "task Markdown links",
+    "context references",
+    "JSON/JSONL parse",
+    "temporary test cleanup",
+    "diff whitespace",
+    "task review state"
+  ],
+  "errors": []
+}

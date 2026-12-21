@@ -1,0 +1,13 @@
+# 线上取消日志及慢查询根因
+
+用户提供目标UTC2026-12-19T05:33:30.607851839Z日志与线上一致。从上一轮发布到诊断16条ERROR，全为漫画漫集读取context canceled，无重启、OOM或其他ERROR，健康正常。见diagnosis.json，完整日志未导出。
+
+App.vue/loadItems和ComicSeriesPanel.vue/load/loadVersions在筛选、切换、卸载时Abort旧请求。四条后端链路用原Context查询，但comicSeriesError未接收request，无差别记ERROR并写500。真实单SQLite连接等待取消稳定复现8分支，修复后响应写次数0。混合Join实际错误、deadline、活跃请求意外取消仍500，404/200保持。单条日志不能确定某次浏览器中止的具体触发。
+
+旧目录谓词每个Item展开所有历史任务图片JSON再过滤完整路径；列表还对每个series重新聚合全库。修复先按final_path完整路径边界筛候选，再原直接图片路径、发布状态、逐任务size sum和最大mtime；同页至多96个series复用原select/scanner批量读取，按原keys顺序回填，缺失仍ErrNoRows，没有资格缓存。
+
+严格对照为同一只读生产副本、实际配置、2CPU/3GiB：actual-baseline-query-probe.json旧源码45016ms截止500；optimized-query-probe-v2.json优化完整请求5436/5401/5472ms，三次200、total124，完整响应SHA均6358c6f65b9e40d85e58df6cf7f131665cfc8398fc33df86d87d9439f7611d80。旧请求真实完成耗时未知，不能说完整旧耗时45秒，也没有两版完整body相等证据。
+
+原/新发布谓词允许同一172个漫画Item，摘要66e96fb9976e94cd630e2c2cc0f322d80840f6c2b4b99975e82c986b7d5fc142。此SQL未加入ACL/missing/回收，不能称最终账号可读集合；完整列表total124走全套过滤。初轮optimized-query-probe.json人为根得到1840ms/total0及7124/7253ms/total124，仅作探索，不能用于最终性能比。v2两文件SHA与冻结manifest一致。
+
+副本Go包内用安全用户ID调用真实handler，无生产凭据/会话、无网络或生产媒体挂载；证明数据库读取与DTO，不代表浏览器延迟。生产库只以只读SQLite backup生成静态副本，临时测试源完成清除。来源：两个comic_series产品文件、App.vue/ComicSeriesPanel.vue和本任务各诊断/验证JSON及review。仍可后续优化有界Item逐条读取，不把5.4秒描述为毫秒级、并发或浏览器验收。

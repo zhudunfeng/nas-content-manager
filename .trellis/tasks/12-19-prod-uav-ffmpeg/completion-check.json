@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "pythonScriptsParsed": 15,
+  "taskEvidenceJSONValid": true,
+  "generatedTemporaryTestsRemoved": true,
+  "diffCheckPassed": true,
+  "privacy": {
+    "passed": true,
+    "checkedTextFiles": 2118,
+    "matchingPaths": [],
+    "stagedMatchingPaths": [],
+    "privateRecordIgnoredAndUntracked": true,
+    "reviewedUnchangedOSNamePaths": [
+      ".github/workflows/cross-platform.yml",
+      ".trellis/tasks/12-19-adun003-data-volume/research/iscsi-mount.md",
+      ".trellis/tasks/12-19-adun003-data-volume/systemd-acceptance-final.json",
+      ".trellis/tasks/12-19-adun003-data-volume/systemd-acceptance.json"
+    ]
+  },
+  "committed": false,
+  "archived": false
+}

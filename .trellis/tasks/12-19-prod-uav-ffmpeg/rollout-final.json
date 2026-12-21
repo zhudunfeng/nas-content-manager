@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "imageId": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+  "reference": "nas-collection-worker:ffmpeg-retry-5fb796d23c10",
+  "onlyWorkerTargeted": true,
+  "rollbackAttempted": false,
+  "capabilities": {
+    "capabilities": [
+      {
+        "kind": "web",
+        "available": true,
+        "reason": "",
+        "version": "2026.10.26"
+      },
+      {
+        "kind": "remote",
+        "available": false,
+        "reason": "未配置可运行的rclone及其专用配置",
+        "version": "rclone v1.60.1-DEV"
+      },
+      {
+        "kind": "local",
+        "available": true,
+        "reason": "",
+        "version": "native-copy-v1"
+      },
+      {
+        "kind": "jmcomic",
+        "available": true,
+        "reason": "",
+        "version": "2.7.12"
+      },
+      {
+        "kind": "uav",
+        "available": true,
+        "reason": "",
+        "version": "3.8.4"
+      }
+    ],
+    "instanceId": "SP2P66EMDEW25U44DGVBIN6JZF"
+  },
+  "media": {
+    "uid": 1000,
+    "generatedBytes": 1678,
+    "validatedBytes": 1678,
+    "localRemuxPassed": true,
+    "fullDecodePassed": true,
+    "sourcePreserved": true,
+    "probeCleanup": true
+  },
+  "diagnostic": "视频插件本地依赖和下载工具可用，UAV 3.8.4；站点连通性未检查",
+  "preservation": {
+    "otherContainersPreserved": 14,
+    "runtimeBoundariesPreserved": true,
+    "allRunning": true,
+    "configuredHealthChecksHealthy": true
+  },
+  "containerId": "b5dc5b99c24979e8804006aaa5225b3d1a24286ff02214e295aa321584512b6a",
+  "workerOperationCount": 143,
+  "operationBusinessFieldsPreserved": true,
+  "secretsAndSettingsPreserved": true,
+  "storageVerified": true,
+  "productionSourceMatchesImage": true
+}

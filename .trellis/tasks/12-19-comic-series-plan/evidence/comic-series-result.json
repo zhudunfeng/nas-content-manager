@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "failure": "",
+  "assertions": 79,
+  "artifact": {
+    "path": ".runtime/bin/comic-series/nas-final.exe",
+    "bytes": 23651328,
+    "sha256": "ca9f26af29f88e446860f170e6111e2b00901d815ebae3d2f4b273a065804f26"
+  },
+  "worker": {
+    "path": ".runtime/bin/comic-series/nas-collection-worker.exe",
+    "bytes": 13251584,
+    "sha256": "3d8722789e98c32f4fcc2529c37114bfee8083c14bf761c674facc3daf87ff5c"
+  },
+  "source": {
+    "commit": "8ea5731a47b80bbda3fff2b0c06b55befd2b0aa3",
+    "dirty": true,
+    "changedEntries": 47
+  },
+  "realApplication": true,
+  "realWorker": true,
+  "generatedJPEG": true,
+  "upstreamProtocolFixture": true,
+  "databaseMutationFixtures": [
+    "ready",
+    "missing",
+    "historicalMapping",
+    "libraryKey"
+  ],
+  "realSiteDownload": false,
+  "targetNAS": false,
+  "runRoot": "E:\\GoLandProjects\\nas-content-manager\\.runtime\\verify\\comic-series-20261219T005011470774Z-68d3e9"
+}

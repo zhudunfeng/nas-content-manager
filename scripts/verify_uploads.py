@@ -828,13 +828,13 @@ def verify_backup_offline(harness: UploadHarness, password: str) -> None:
     saved = snapshot(backup)
     with closing(sqlite3.connect(backup)) as database:
         valid: bool = database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None
-    harness.check(valid and saved[0] == CURRENT_SCHEMA_VERSION and all(saved[2][name] == before[2][name] for name in upload_tables), '兼容：实际下载的schema12快照完整保留全部上传目标、会话、清单、文件与确认片')
+    harness.check(valid and saved[0] == CURRENT_SCHEMA_VERSION and all(saved[2][name] == before[2][name] for name in upload_tables), '兼容：实际下载的当前schema快照完整保留全部上传目标、会话、清单、文件与确认片')
     harness.stop()
     stopped = snapshot(harness.root / 'data/library.db')
     updated_password: str = generate_password()
     result, _, _ = account_cli(harness.binary, ['account', 'reset-password', '--data-dir', str(harness.root / 'data'), '--password-stdin'], updated_password.encode(), [password.encode(), updated_password.encode()], harness.root / 'logs/offline-reset.log')
     after = snapshot(harness.root / 'data/library.db')
-    harness.check(result == 0 and stopped[:2] == after[:2] and all(stopped[2][name] == after[2][name] for name in stopped[2] if name not in ('users', 'sessions')), '兼容：实际schema12离线改密逐表原样保留全部非账号业务行及非空上传账本')
+    harness.check(result == 0 and stopped[:2] == after[:2] and all(stopped[2][name] == after[2][name] for name in stopped[2] if name not in ('users', 'sessions')), '兼容：实际当前schema离线改密逐表原样保留全部非账号业务行及非空上传账本')
     harness.start()
     api(harness.client, '/api/login', 'POST', {'username': 'uploads-admin', 'password': updated_password}, user_id=None)
     harness.check(bool(api(harness.client, '/api/uploads')['uploads']), '兼容：离线维护后新密码可真实登录，原上传会话仍由原账号读取')
@@ -892,7 +892,7 @@ def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
     try:
         migration.start()
         after = snapshot(migration.root / 'data/library.db')
-        migration.check(after[0] == CURRENT_SCHEMA_VERSION and all(after[2][name] == rows for name, rows in before[2].items()), '迁移：冻结v1至v10构造的真实非空旧库升级12，全部历史表原行保持')
+        migration.check(after[0] == CURRENT_SCHEMA_VERSION and all(after[2][name] == rows for name, rows in before[2].items()), '迁移：冻结v1至v10构造的真实非空旧库升级当前头，全部历史表原行保持')
         item: dict[str, Any] = api(migration.client, '/api/items/1', headers={'Cookie': 'nas_session=' + token})['item']
         albums: list[dict[str, Any]] = api(migration.client, '/api/albums', headers={'Cookie': 'nas_session=' + token})['albums']
         migration.check(item['favorite'] and item['tags'] == ['历史标签'] and item['progress']['position'] == 2 and albums[0]['revision'] == 3 and albums[0]['itemCount'] == 1, '迁移：旧Cookie仍有效，收藏、标签、进度与合集可通过原接口读取')
@@ -921,7 +921,7 @@ def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
         database.commit()
     future_before = snapshot(future.root / 'data/library.db')
     refused = rejected_start(future)
-    future.check(refused and snapshot(future.root / 'data/library.db') == future_before, '迁移：未来head13被真实服务拒绝，数据库结构与所有业务行原样保留')
+    future.check(refused and snapshot(future.root / 'data/library.db') == future_before, '迁移：未来schema头被真实服务拒绝，数据库结构与所有业务行原样保留')
 
 
 def cleanup_payload(root: Path, application_name: str = 'application') -> None:

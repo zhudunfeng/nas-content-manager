@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "totalExistingRecords": 142,
+  "reviewedChangedRecords": 142,
+  "newRecordCount": 0,
+  "changedPathCounts": {
+    "operation.updatedAt": 142
+  },
+  "unchangedStateCounts": {
+    "published": 138,
+    "failed": 4
+  },
+  "onlyStartupUpdatedAtChanged": true,
+  "allOtherRequestPreviewBudgetManifestAndStateFieldsPreserved": true,
+  "onlyReadOperationsPerformed": true,
+  "stateRestored": false,
+  "productionTaskCreated": false,
+  "remainingUnresolvedChanges": false,
+  "source": [
+    "internal/collectionworker/service.go:225",
+    "internal/collectionworker/service.go:626"
+  ]
+}

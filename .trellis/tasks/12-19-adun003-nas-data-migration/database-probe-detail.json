@@ -1,0 +1,27 @@
+{
+  "phase": "database_probe",
+  "ok": true,
+  "timeUTC": "2026-12-19T07:48:18Z",
+  "result": {
+    "passed": false,
+    "diagnosticLastLine": "sqlite3.OperationalError: unable to open database file",
+    "databaseFiles": {
+      "library.db": {
+        "size": 3764224,
+        "mode": "0o644"
+      }
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "docker",
+        "run",
+        "--rm"
+      ],
+      "returncode": 1,
+      "errorDiagnosticStoredPrivately": true
+    }
+  ],
+  "operationScriptSha256": "159f05269b70ec46e4f13e8b98153abf513e734b910f5af97e6930feb6d65387"
+}

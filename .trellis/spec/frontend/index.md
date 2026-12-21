@@ -27,6 +27,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 14. For video-series browsing, episode correction or automatic next-episode playback, read [Video series contract](../backend/video-series-contract.md) and retain the original player/progress lifecycle.
 
 14. For the download runtime card and dynamic source/search/batch budgets, read [Download runtime settings](../backend/download-settings-contract.md).
+15. For automatic comic grouping, chapter/version pages and previous/next chapter navigation, read [Comic series contract](../backend/comic-series-contract.md).
 
 ## Quality Check
 
@@ -38,6 +39,7 @@ Run `npm --prefix web run build`, which already includes `typecheck`; use `npm -
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [Comic series contract](../backend/comic-series-contract.md) | Automatic comic list entries, chapter/version pages and original-reader progress handoff | Implemented locally; target pending |
 | [Video series contract](../backend/video-series-contract.md) | Library-local series, season/episode navigation and account-bound playback continuation | Implemented locally; target pending |
 | [Local upload contract](../backend/upload-contract.md) | Four media upload entry points, persistent session queue, bounded hashing and verified source reselection | Implemented locally; target pending |
 | [Browser download contract](./browser-download-contract.md) | Bounded original-file chunks, local writes, session-safe native fallback and commit lifecycle | Implemented locally; target pending |

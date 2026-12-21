@@ -1,0 +1,183 @@
+{
+  "containers": [
+    {
+      "name": "/nas-nas-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-nas-collection-worker-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-nas-https-1",
+      "checks": {
+        "id": false,
+        "startedAt": false,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": false
+      },
+      "changedHostConfigKeys": [
+        "Dns",
+        "DnsOptions",
+        "DnsSearch"
+      ]
+    },
+    {
+      "name": "/n8n-n8n-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/n8n-task-runners-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/n8n-postgres-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-nas-admin-ingress-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-radarr",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-sonarr",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-autobangumi",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-moviepilot",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-jackett",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-qbittorrent",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    },
+    {
+      "name": "/nas-nas-engine-helper-1",
+      "checks": {
+        "id": true,
+        "startedAt": true,
+        "running": true,
+        "image": true,
+        "environment": true,
+        "mounts": true,
+        "hostConfig": true
+      }
+    }
+  ],
+  "productionCaddyRestored": true,
+  "productionComposeRestored": true,
+  "proxyNetworks": [
+    "n8n_proxy",
+    "nas_oracle_engines"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "phase": "reboot",
+  "timeUTC": "2026-12-19T08:33:36Z",
+  "passed": true,
+  "normalRebootScheduled": true,
+  "bootIdBefore": "0613c070-fc96-49b1-b724-5f515aefb6a3",
+  "forcedPowerCycle": false,
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_reboot.py": "8505a870060b4262dd21d2df014145309f0775c655665820296aa27cfccb705c",
+    ".runtime\\ops\\adun003_nas_migration.py": "896a39f80f5e6d45111f90d36418b019647ecff0d3a6c1fac3c90e07025df051"
+  },
+  "localSourcesUnchanged": true
+}

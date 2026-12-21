@@ -1,0 +1,802 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T05:19:45.439359+00:00",
+  "sourceSha256": "0409ce31e9dcadbcd482ef9ec18fc25a43dc8e5f4a019b11bfbbb790a6238480",
+  "commit": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:oci-comic-series-0409ce31",
+      "imageId": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+      "binarySha256": "1ccbb5e309ceeaefa61d1908e3e96e348b0ea17b6476d1b932e580f0dce109b6",
+      "architecture": "arm64"
+    }
+  },
+  "containers": {
+    "onlyNasRecreated": true,
+    "otherContainerCount": 13,
+    "otherIdsImagesEnvMountsPreserved": true,
+    "portsNetworksAndAllMountsPreserved": true,
+    "completeRemainsWritable": true,
+    "stateRootRemainsReadOnly": true,
+    "allRunning": true
+  },
+  "database": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 192,
+      "collection_sources": 3,
+      "collection_tasks": 143,
+      "uploads": 13,
+      "upload_files": 7,
+      "upload_parts": 9,
+      "recycle_entries": 0,
+      "recycle_settings": 1
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "9697fccb9e65254531bbe1f1831a6c36c3e05e94c4967443d727bfcb8ff52c83",
+      "collection_tasks": "f6fde7acc362e49cb797b707a64915bfe75a7c3c18a5a16ca10561dcad4534f5",
+      "uploads": "4868299688019800064c4a9f284af95e84a569bd6bbb4619192c5f5f4dfde3de",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "sessions": "3abd442718c4392ab9458f09009a5820c6c69c276f823e3d92f75735eaee5ae0",
+      "user_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "progress": "6f14379acf5ba501e6b0405ff00f6c6f7d6c0c3311eea085fd4a52c0d218e86b",
+      "upload_files": "53907a0b7175d5c72e6068495f661a89a7966d9f6fcbb498799f6d6f90c23021",
+      "upload_parts": "e7219f1d2323cc4ff530e3e5df9294aa48fc6d8de9342216655347d208c6c6aa",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "businessComparisons": {
+    "database": true,
+    "workerFacts": true,
+    "protectedFiles": true,
+    "settings": true
+  },
+  "businessStateStable": true,
+  "requiresReadOnlyReview": false,
+  "effectiveConfigChangedOnlyNasImage": true,
+  "workerInstancePreserved": true,
+  "workerBinarySHA256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+  "hosts": [
+    {
+      "host": "nas.adun01.ccwu.cc",
+      "originAndPublicHealth": 200,
+      "originCertificateVerified": true,
+      "publicCertificateVerified": true,
+      "cloudflareVerified": true,
+      "originHTMLMatchesCandidate": true,
+      "assets": [
+        {
+          "path": "/assets/index-BHWIbINC.js",
+          "sha256": "6862278d6f53fbf6bc2bbc16eb629892e98d901eda7b4e9444cc77f007eaf5f7"
+        },
+        {
+          "path": "/assets/index-BCCgQTr8.css",
+          "sha256": "e1faca797154dc8e0571a99998e47708b9fe08b4c12857a36145fa5e8f772b8b"
+        },
+        {
+          "path": "/assets/ReaderDialog-3ubYDFmo.css",
+          "sha256": "0e94e248163994fd2434124102821d978db66fbee87eae078a8ad96d71ffcba1"
+        },
+        {
+          "path": "/assets/CollectionCenter-Bi89tRvb.css",
+          "sha256": "eb15057753d513db0ef70dfb840118cabf27075add5c29afa58132aa73f220c1"
+        },
+        {
+          "path": "/assets/ComicSeriesPanel-CQNyD5Me.css",
+          "sha256": "df343559bda2e5874b6e0841b5a73f4b4b03275b0a9bdd05c30f9d08d8faa377"
+        },
+        {
+          "path": "/assets/CollectionCenter-Cnx9l6CX.js",
+          "sha256": "bb81b341f6ece12fd0ef96ff517cf2a0fa187d1c8c13e3eb4d6d3a3fe9337091"
+        },
+        {
+          "path": "/assets/ComicSeriesPanel-DnI1nBqG.js",
+          "sha256": "03127287c0281e3f6440ee33ad18bc069284ad387c3eeba0d6774b9c134e5fd1"
+        },
+        {
+          "path": "/assets/ReaderDialog-BR8qQ_BJ.js",
+          "sha256": "9ebdc58d06e96575b8e24252098d3cf0996526e690842ec6d4741b337f18fadc"
+        }
+      ],
+      "anonymousCollectionRecycleUpload": 401,
+      "originCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "alias",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ],
+      "publicCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "alias",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "host": "nas1.adun01.ccwu.cc",
+      "originAndPublicHealth": 200,
+      "originCertificateVerified": true,
+      "publicCertificateVerified": true,
+      "cloudflareVerified": true,
+      "originHTMLMatchesCandidate": true,
+      "assets": [
+        {
+          "path": "/assets/index-BHWIbINC.js",
+          "sha256": "6862278d6f53fbf6bc2bbc16eb629892e98d901eda7b4e9444cc77f007eaf5f7"
+        },
+        {
+          "path": "/assets/index-BCCgQTr8.css",
+          "sha256": "e1faca797154dc8e0571a99998e47708b9fe08b4c12857a36145fa5e8f772b8b"
+        },
+        {
+          "path": "/assets/ReaderDialog-3ubYDFmo.css",
+          "sha256": "0e94e248163994fd2434124102821d978db66fbee87eae078a8ad96d71ffcba1"
+        },
+        {
+          "path": "/assets/CollectionCenter-Bi89tRvb.css",
+          "sha256": "eb15057753d513db0ef70dfb840118cabf27075add5c29afa58132aa73f220c1"
+        },
+        {
+          "path": "/assets/ComicSeriesPanel-CQNyD5Me.css",
+          "sha256": "df343559bda2e5874b6e0841b5a73f4b4b03275b0a9bdd05c30f9d08d8faa377"
+        },
+        {
+          "path": "/assets/CollectionCenter-Cnx9l6CX.js",
+          "sha256": "bb81b341f6ece12fd0ef96ff517cf2a0fa187d1c8c13e3eb4d6d3a3fe9337091"
+        },
+        {
+          "path": "/assets/ComicSeriesPanel-DnI1nBqG.js",
+          "sha256": "03127287c0281e3f6440ee33ad18bc069284ad387c3eeba0d6774b9c134e5fd1"
+        },
+        {
+          "path": "/assets/ReaderDialog-BR8qQ_BJ.js",
+          "sha256": "9ebdc58d06e96575b8e24252098d3cf0996526e690842ec6d4741b337f18fadc"
+        }
+      ],
+      "anonymousCollectionRecycleUpload": 401,
+      "originCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ],
+      "publicCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "host": "nas2.adun01.ccwu.cc",
+      "originAndPublicHealth": 200,
+      "originCertificateVerified": true,
+      "publicCertificateVerified": true,
+      "cloudflareVerified": true,
+      "originHTMLMatchesCandidate": true,
+      "assets": [
+        {
+          "path": "/assets/index-BHWIbINC.js",
+          "sha256": "6862278d6f53fbf6bc2bbc16eb629892e98d901eda7b4e9444cc77f007eaf5f7"
+        },
+        {
+          "path": "/assets/index-BCCgQTr8.css",
+          "sha256": "e1faca797154dc8e0571a99998e47708b9fe08b4c12857a36145fa5e8f772b8b"
+        },
+        {
+          "path": "/assets/ReaderDialog-3ubYDFmo.css",
+          "sha256": "0e94e248163994fd2434124102821d978db66fbee87eae078a8ad96d71ffcba1"
+        },
+        {
+          "path": "/assets/CollectionCenter-Bi89tRvb.css",
+          "sha256": "eb15057753d513db0ef70dfb840118cabf27075add5c29afa58132aa73f220c1"
+        },
+        {
+          "path": "/assets/ComicSeriesPanel-CQNyD5Me.css",
+          "sha256": "df343559bda2e5874b6e0841b5a73f4b4b03275b0a9bdd05c30f9d08d8faa377"
+        },
+        {
+          "path": "/assets/CollectionCenter-Cnx9l6CX.js",
+          "sha256": "bb81b341f6ece12fd0ef96ff517cf2a0fa187d1c8c13e3eb4d6d3a3fe9337091"
+        },
+        {
+          "path": "/assets/ComicSeriesPanel-DnI1nBqG.js",
+          "sha256": "03127287c0281e3f6440ee33ad18bc069284ad387c3eeba0d6774b9c134e5fd1"
+        },
+        {
+          "path": "/assets/ReaderDialog-BR8qQ_BJ.js",
+          "sha256": "9ebdc58d06e96575b8e24252098d3cf0996526e690842ec6d4741b337f18fadc"
+        }
+      ],
+      "anonymousCollectionRecycleUpload": 401,
+      "originCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ],
+      "publicCases": [
+        {
+          "case": "absent",
+          "status": 400
+        },
+        {
+          "case": "exact",
+          "status": 400
+        },
+        {
+          "case": "same-origin",
+          "status": 400
+        },
+        {
+          "case": "cross-site",
+          "status": 403
+        },
+        {
+          "case": "duplicate-fetch",
+          "status": 403
+        },
+        {
+          "case": "wrong-scheme",
+          "status": 403
+        },
+        {
+          "case": "wrong-port",
+          "status": 403
+        },
+        {
+          "case": "foreign",
+          "status": 403
+        },
+        {
+          "case": "empty",
+          "status": 403
+        },
+        {
+          "case": "null",
+          "status": 403
+        },
+        {
+          "case": "path",
+          "status": 403
+        },
+        {
+          "case": "query",
+          "status": 403
+        },
+        {
+          "case": "fragment",
+          "status": 403
+        },
+        {
+          "case": "userinfo",
+          "status": 403
+        },
+        {
+          "case": "comma-list",
+          "status": 403
+        },
+        {
+          "case": "space-list",
+          "status": 403
+        },
+        {
+          "case": "canonical",
+          "status": 403
+        },
+        {
+          "case": "sibling",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-foreign",
+          "status": 403
+        },
+        {
+          "case": "duplicate-foreign-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-valid",
+          "status": 403
+        },
+        {
+          "case": "duplicate-valid-empty",
+          "status": 403
+        },
+        {
+          "case": "duplicate-empty-valid",
+          "status": 403
+        },
+        {
+          "case": "forged-forwarded",
+          "status": 403
+        }
+      ]
+    }
+  ],
+  "productionSessionCreated": false,
+  "realDownloadTriggered": false,
+  "realMediaMoved": false,
+  "originalProducts": {
+    "moviepilot": 200,
+    "n8nReadiness": 200,
+    "n8nSetupGate": [
+      {
+        "path": "/setup",
+        "status": 401
+      },
+      {
+        "path": "/rest/owner/setup",
+        "status": 401
+      },
+      {
+        "path": "/REST/OWNER/SETUP",
+        "status": 401
+      },
+      {
+        "path": "/rest/owner/setup/",
+        "status": 401
+      }
+    ]
+  }
+}

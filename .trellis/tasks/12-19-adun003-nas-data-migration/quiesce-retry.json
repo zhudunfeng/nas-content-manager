@@ -1,0 +1,133 @@
+{
+  "phase": "quiesce",
+  "ok": false,
+  "timeUTC": "2026-12-19T07:43:24Z",
+  "error": "RuntimeError: 命令未成功：docker；退出码 1",
+  "checks": [
+    {
+      "command": [
+        "docker",
+        "ps",
+        "-aq",
+        "--no-trunc"
+      ],
+      "returncode": 0,
+      "stdout": "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3\n535642ab55fe11195d50f5df1469bbaf01e85e0dcd30818d65292fcb391bcdb2\n9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7\nb123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631\nf0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1\n8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3\na29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434\n2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767\n02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da\nbed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a\ncbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2\n95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d\n48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9\n5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "inspect",
+        "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "stop",
+        "--timeout",
+        "90",
+        "nas"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": " Container nas-nas-1  Stopping\n Container nas-nas-1  Stopped\n"
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "stop",
+        "--timeout",
+        "90",
+        "nas-collection-worker"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": " Container nas-nas-collection-worker-1  Stopping\n Container nas-nas-collection-worker-1  Stopped\n"
+    },
+    {
+      "command": [
+        "docker",
+        "ps",
+        "-aq",
+        "--no-trunc"
+      ],
+      "returncode": 0,
+      "stdout": "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3\n535642ab55fe11195d50f5df1469bbaf01e85e0dcd30818d65292fcb391bcdb2\n9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7\nb123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631\nf0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1\n8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3\na29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434\n2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767\n02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da\nbed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a\ncbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2\n95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d\n48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9\n5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "inspect",
+        "58502a132b6ae797f70fc4682b2f8aeffa43b7b38a7aed43995117b466c1dfc3"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "findmnt",
+        "--json",
+        "--list",
+        "-o",
+        "TARGET"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"filesystems\": [\n      {\"target\":\"/sys\"},\n      {\"target\":\"/proc\"},\n      {\"target\":\"/dev\"},\n      {\"target\":\"/dev/pts\"},\n      {\"target\":\"/run\"},\n      {\"target\":\"/\"},\n      {\"target\":\"/sys/kernel/security\"},\n      {\"target\":\"/dev/shm\"},\n      {\"target\":\"/run/lock\"},\n      {\"target\":\"/sys/fs/cgroup\"},\n      {\"target\":\"/sys/fs/cgroup/unified\"},\n      {\"target\":\"/sys/fs/cgroup/systemd\"},\n      {\"target\":\"/sys/fs/pstore\"},\n      {\"target\":\"/sys/firmware/efi/efivars\"},\n      {\"target\":\"/sys/fs/bpf\"},\n      {\"target\":\"/sys/fs/cgroup/misc\"},\n      {\"target\":\"/sys/fs/cgroup/devices\"},\n      {\"target\":\"/sys/fs/cgroup/memory\"},\n      {\"target\":\"/sys/fs/cgroup/net_cls,net_prio\"},\n      {\"target\":\"/sys/fs/cgroup/blkio\"},\n      {\"target\":\"/sys/fs/cgroup/pids\"},\n      {\"target\":\"/sys/fs/cgroup/rdma\"},\n      {\"target\":\"/sys/fs/cgroup/hugetlb\"},\n      {\"target\":\"/sys/fs/cgroup/cpuset\"},\n      {\"target\":\"/sys/fs/cgroup/cpu,cpuacct\"},\n      {\"target\":\"/sys/fs/cgroup/perf_event\"},\n      {\"target\":\"/sys/fs/cgroup/freezer\"},\n      {\"target\":\"/proc/sys/fs/binfmt_misc\"},\n      {\"target\":\"/dev/hugepages\"},\n      {\"target\":\"/dev/mqueue\"},\n      {\"target\":\"/sys/kernel/debug\"},\n      {\"target\":\"/sys/kernel/tracing\"},\n      {\"target\":\"/run/rpc_pipefs\"},\n      {\"target\":\"/sys/fs/fuse/connections\"},\n      {\"target\":\"/sys/kernel/config\"},\n      {\"target\":\"/proc/sys/fs/binfmt_misc\"},\n      {\"target\":\"/snap/core18/2857\"},\n      {\"target\":\"/snap/core18/3269\"},\n      {\"target\":\"/snap/lxd/32669\"},\n      {\"target\":\"/snap/core20/2585\"},\n      {\"target\":\"/snap/oracle-cloud-agent/95\"},\n      {\"target\":\"/snap/snapd/24672\"},\n      {\"target\":\"/snap/snapd/28331\"},\n      {\"target\":\"/boot/efi\"},\n      {\"target\":\"/run/snapd/ns\"},\n      {\"target\":\"/run/snapd/ns/lxd.mnt\"},\n      {\"target\":\"/var/lib/docker/overlay2/a994829495610bd5332e15c8db1a8ebcadb36a8a7096f01127a388abd5a37a18/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/2065f86e1215aeb76530bd799ba997124ead9a847ad696fd96322d1e4fcf9f5a/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/0c18ac3f5bb504423031964001fdf7df69f57d99abaaa926bd874ba132e5701d/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/2c40a919ea11f93872c58c3eda79ad2166a828b4ff449a3c028c6479858fddd4/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/c8c6d295fcbbffb13401f7758fc91be8455156156917488029df5437c67341d0/merged\"},\n      {\"target\":\"/run/docker/netns/default\"},\n      {\"target\":\"/var/lib/docker/overlay2/779337e9aa574c148024a4e91b5119ab5c9964b125dd26376b27b3a1c3022b08/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/6b83f946bf9a780367b27377df9933a1eb8dfc3f9e5da527c7960bc9e8b10516/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/36e0797c31a20bdac360a61f59e0f678b9529fdeb6c2115e4471a6ef768cf048/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/6a8f0bebc2df482ee7b9b0e420fd094efba1e96f804df1da8c5d799eb5a7a4fe/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/13f64b6be420b69daf1531aef06f8341e6e0a9c12a013e36d7086711f07b7654/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/bd0d99739dc10febb16beb2c47a67d0ecd6bdc83af10c59b32aa9d048858bdd8/merged\"},\n      {\"target\":\"/run/docker/netns/655fbfb003ff\"},\n      {\"target\":\"/run/docker/netns/73caee634c1d\"},\n      {\"target\":\"/run/docker/netns/fb9e23b9da06\"},\n      {\"target\":\"/run/docker/netns/ab822ad66d20\"},\n      {\"target\":\"/run/docker/netns/6657df385b1e\"},\n      {\"target\":\"/run/docker/netns/fc374c090bda\"},\n      {\"target\":\"/run/docker/netns/8be17dcec162\"},\n      {\"target\":\"/run/docker/netns/bfe360c1c59a\"},\n      {\"target\":\"/run/docker/netns/9bc05d006697\"},\n      {\"target\":\"/run/docker/netns/3a36871e99ce\"},\n      {\"target\":\"/var/lib/docker/overlay2/310760af7ea9194007e81f8ec86926ae2b3ec0debde307c4dbdd496b0d86f50a/merged\"},\n      {\"target\":\"/run/docker/netns/e518a7d27d7c\"},\n      {\"target\":\"/mnt/data\"},\n      {\"target\":\"/run/user/1001\"}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rsync",
+        "-aHAX",
+        "--numeric-ids"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "findmnt",
+        "--json",
+        "--list",
+        "-o",
+        "TARGET"
+      ],
+      "returncode": 0,
+      "stdout": "{\n   \"filesystems\": [\n      {\"target\":\"/sys\"},\n      {\"target\":\"/proc\"},\n      {\"target\":\"/dev\"},\n      {\"target\":\"/dev/pts\"},\n      {\"target\":\"/run\"},\n      {\"target\":\"/\"},\n      {\"target\":\"/sys/kernel/security\"},\n      {\"target\":\"/dev/shm\"},\n      {\"target\":\"/run/lock\"},\n      {\"target\":\"/sys/fs/cgroup\"},\n      {\"target\":\"/sys/fs/cgroup/unified\"},\n      {\"target\":\"/sys/fs/cgroup/systemd\"},\n      {\"target\":\"/sys/fs/pstore\"},\n      {\"target\":\"/sys/firmware/efi/efivars\"},\n      {\"target\":\"/sys/fs/bpf\"},\n      {\"target\":\"/sys/fs/cgroup/misc\"},\n      {\"target\":\"/sys/fs/cgroup/devices\"},\n      {\"target\":\"/sys/fs/cgroup/memory\"},\n      {\"target\":\"/sys/fs/cgroup/net_cls,net_prio\"},\n      {\"target\":\"/sys/fs/cgroup/blkio\"},\n      {\"target\":\"/sys/fs/cgroup/pids\"},\n      {\"target\":\"/sys/fs/cgroup/rdma\"},\n      {\"target\":\"/sys/fs/cgroup/hugetlb\"},\n      {\"target\":\"/sys/fs/cgroup/cpuset\"},\n      {\"target\":\"/sys/fs/cgroup/cpu,cpuacct\"},\n      {\"target\":\"/sys/fs/cgroup/perf_event\"},\n      {\"target\":\"/sys/fs/cgroup/freezer\"},\n      {\"target\":\"/proc/sys/fs/binfmt_misc\"},\n      {\"target\":\"/dev/hugepages\"},\n      {\"target\":\"/dev/mqueue\"},\n      {\"target\":\"/sys/kernel/debug\"},\n      {\"target\":\"/sys/kernel/tracing\"},\n      {\"target\":\"/run/rpc_pipefs\"},\n      {\"target\":\"/sys/fs/fuse/connections\"},\n      {\"target\":\"/sys/kernel/config\"},\n      {\"target\":\"/proc/sys/fs/binfmt_misc\"},\n      {\"target\":\"/snap/core18/2857\"},\n      {\"target\":\"/snap/core18/3269\"},\n      {\"target\":\"/snap/lxd/32669\"},\n      {\"target\":\"/snap/core20/2585\"},\n      {\"target\":\"/snap/oracle-cloud-agent/95\"},\n      {\"target\":\"/snap/snapd/24672\"},\n      {\"target\":\"/snap/snapd/28331\"},\n      {\"target\":\"/boot/efi\"},\n      {\"target\":\"/run/snapd/ns\"},\n      {\"target\":\"/run/snapd/ns/lxd.mnt\"},\n      {\"target\":\"/var/lib/docker/overlay2/a994829495610bd5332e15c8db1a8ebcadb36a8a7096f01127a388abd5a37a18/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/2065f86e1215aeb76530bd799ba997124ead9a847ad696fd96322d1e4fcf9f5a/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/0c18ac3f5bb504423031964001fdf7df69f57d99abaaa926bd874ba132e5701d/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/2c40a919ea11f93872c58c3eda79ad2166a828b4ff449a3c028c6479858fddd4/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/c8c6d295fcbbffb13401f7758fc91be8455156156917488029df5437c67341d0/merged\"},\n      {\"target\":\"/run/docker/netns/default\"},\n      {\"target\":\"/var/lib/docker/overlay2/779337e9aa574c148024a4e91b5119ab5c9964b125dd26376b27b3a1c3022b08/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/6b83f946bf9a780367b27377df9933a1eb8dfc3f9e5da527c7960bc9e8b10516/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/36e0797c31a20bdac360a61f59e0f678b9529fdeb6c2115e4471a6ef768cf048/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/6a8f0bebc2df482ee7b9b0e420fd094efba1e96f804df1da8c5d799eb5a7a4fe/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/13f64b6be420b69daf1531aef06f8341e6e0a9c12a013e36d7086711f07b7654/merged\"},\n      {\"target\":\"/var/lib/docker/overlay2/bd0d99739dc10febb16beb2c47a67d0ecd6bdc83af10c59b32aa9d048858bdd8/merged\"},\n      {\"target\":\"/run/docker/netns/655fbfb003ff\"},\n      {\"target\":\"/run/docker/netns/73caee634c1d\"},\n      {\"target\":\"/run/docker/netns/fb9e23b9da06\"},\n      {\"target\":\"/run/docker/netns/ab822ad66d20\"},\n      {\"target\":\"/run/docker/netns/6657df385b1e\"},\n      {\"target\":\"/run/docker/netns/fc374c090bda\"},\n      {\"target\":\"/run/docker/netns/8be17dcec162\"},\n      {\"target\":\"/run/docker/netns/bfe360c1c59a\"},\n      {\"target\":\"/run/docker/netns/9bc05d006697\"},\n      {\"target\":\"/run/docker/netns/3a36871e99ce\"},\n      {\"target\":\"/var/lib/docker/overlay2/310760af7ea9194007e81f8ec86926ae2b3ec0debde307c4dbdd496b0d86f50a/merged\"},\n      {\"target\":\"/run/docker/netns/e518a7d27d7c\"},\n      {\"target\":\"/mnt/data\"},\n      {\"target\":\"/run/user/1001\"}\n   ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rsync",
+        "-aHAX",
+        "--numeric-ids",
+        "--one-file-system",
+        "--relative",
+        "--delete",
+        "--dry-run",
+        "--checksum",
+        "--itemize-changes",
+        "/opt/nas-content-manager/./collection/",
+        "/opt/nas-content-manager/./data/",
+        "/opt/nas-content-manager/./uploads/",
+        "/mnt/data/nas_data/"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "run",
+        "--rm"
+      ],
+      "returncode": 1
+    }
+  ],
+  "operationScriptSha256": "d2d6555e5583cd167066fbde9e6066aedc5fb6bae8558aa99611892819fca3de"
+}

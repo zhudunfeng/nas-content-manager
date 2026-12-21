@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "originalProductionContainers": 14,
+  "allProductionIdentitiesAndConfigurationUnchanged": true,
+  "finishedOwnedDiagnosticContainers": 0,
+  "originalBaselineRetained": true,
+  "productionServicesChanged": false
+}

@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "baseline": {
+    "source": "auto@0495ec6 before task patch",
+    "fourHandlers": ["listComicEntries", "getComicSeries", "getComicChapterVersions", "getComicChapter"],
+    "cancelBeforeQueryAndWhileWaitingForSingleDatabaseConnection": true,
+    "failedCancellationSubcases": 8,
+    "observedResponseWritesEach": 2,
+    "observedLog": "ERROR 漫画漫集读取失败 / context canceled"
+  },
+  "fixed": {
+    "cancellationSubcasesPassed": 8,
+    "canceledResponseWrites": 0,
+    "errorClassificationSubcasesPassed": 8,
+    "mixedJoinedRealErrorRemains500AndError": true,
+    "deadlineAndLiveRequestCancellationRemainServerErrors": true,
+    "notFoundRemains404": true,
+    "normalEmptyListRemains200": true,
+    "closedDatabaseRemains500AndError": true,
+    "pathBoundaryCasesPassed": 9
+  },
+  "commands": [
+    "python -B scripts/project_env.py -- gofmt -w internal/app/comic_series_api.go internal/app/comic_series_store.go internal/app/comic_cancel_task_test.go",
+    "python -B scripts/project_env.py -- go test ./internal/app -run TestComicSeriesCancelRegression -count=1 -v",
+    "python -B scripts/project_env.py -- go test ./internal/app -run TestComic(Series(CancelRegression|ErrorClassification)|TaskPathBoundary)$ -count=1"
+  ],
+  "limits": ["Temporary package tests use generated isolated schema13 and explicitly controlled request contexts, not production authentication", "The first harness attempt passed a User value instead of *User and failed before reproducing the defect; corrected before baseline assertions", "New temporary unit-test sources are removed after OCI verification"]
+}

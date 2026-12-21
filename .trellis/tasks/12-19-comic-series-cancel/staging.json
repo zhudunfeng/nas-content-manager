@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "commit": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee",
+  "sourceSha256": "6029b98db39058ad1960f253d0338d381910200f6e437545cb41a8aaad68d081",
+  "filesVerified": 456,
+  "approvedFiles": [
+    "internal/app/comic_series_api.go",
+    "internal/app/comic_series_store.go"
+  ],
+  "buildPid": 694631,
+  "builtOnOCI": true,
+  "productionServicesChanged": false,
+  "existingOperationCount": 143
+}

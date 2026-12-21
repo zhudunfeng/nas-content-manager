@@ -1,0 +1,24 @@
+{
+  "sourceFilesVerified": 445,
+  "commit": "c9637eebc346abcca529984cb1942825a14bda47",
+  "sourceSha256": "d8019ee27820effc11291cbbe368bd002ab7b56bf6b6309a91eba6724b6e4ee2",
+  "semanticChangedFiles": [
+    "docs/api.md",
+    "docs/uploads.md",
+    "docs/verification.md",
+    "internal/app/upload_config.go",
+    "internal/app/upload_json.go",
+    "internal/app/upload_settings.go",
+    "internal/app/upload_store.go",
+    "internal/app/upload_validate.go",
+    "scripts/verify_upload_settings.py",
+    "scripts/verify_uploads.py",
+    "scripts/verify_uploads_browser.py",
+    "web/src/components/UploadSettingsCard.vue",
+    "web/src/uploads.ts"
+  ],
+  "newlineOnlyCount": 422,
+  "buildPid": 235790,
+  "builtOnOCI": true,
+  "runningServicesChanged": false
+}

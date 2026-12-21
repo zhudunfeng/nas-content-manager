@@ -1,0 +1,17 @@
+{
+  "phase": "stage",
+  "ok": false,
+  "timeUTC": "2026-12-19T07:32:50Z",
+  "error": "RuntimeError: 新绑定未禁止自动创建目录",
+  "checks": [
+    {
+      "command": [
+        "docker",
+        "compose",
+        "--env-file"
+      ],
+      "returncode": 0
+    }
+  ],
+  "operationScriptSha256": "5e40296f2b45987d435f0e2d99ed01f06cc5c123a6e7488812736b194f5fbfbb"
+}

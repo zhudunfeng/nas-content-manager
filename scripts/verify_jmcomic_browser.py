@@ -112,6 +112,43 @@ class BrowserCheck:
         expect(self.page.locator('dialog[open]')).to_have_count(0)
         self.check(self.page.get_by_role('button', name='漫画搜索下载', exact=True).evaluate('(node) => node === document.activeElement'), 'Escape关闭后焦点恢复到漫画入口')
 
+    def catalogue_count_warning(self, width: int, theme: str) -> None:
+        """通过真实预览接口核对单本和批量差异警告，明确不执行采集。"""
+        self.page.set_viewport_size({'width': width, 'height': 960})
+        if self.page.locator('html').get_attribute('data-theme') != theme:
+            self.page.get_by_role('button', name='切换到浅色主题' if theme == 'light' else '切换到深色主题').click()
+        self.open_search()
+        warning: str = '来源标注全本 7 页，当前章节目录共 4 页；本次仅采集冻结目录列出的页面，未列出页面的完整性无法确认'
+        self.page.locator('#jmcomic-album').fill('1030')
+        with self.page.expect_response('**/api/collection/previews') as response:
+            self.page.get_by_role('button', name='预览漫画', exact=True).click()
+        payload: dict[str, Any] = response.value.json()['preview']
+        self.check(payload['jmcomic']['pageCount'] == 4 and payload['jmcomic']['reportedPageCount'] == 7, f'{width}px {theme} 单本从真实应用取得目录数和来源标注')
+        visible = self.page.get_by_label('漫画下载预览').get_by_text(warning, exact=True)
+        expect(visible).to_be_visible(timeout=30000)
+        visible.scroll_into_view_if_needed()
+        expect(visible).to_be_in_viewport()
+        self.check(True, f'{width}px {theme} 单本明确展示完整性未知的页数差异')
+        self.page.screenshot(path=str(self.output / f'catalogue-single-{width}-{theme}.png'), full_page=True)
+        self.page.get_by_role('button', name='批量编号', exact=True).click()
+        self.page.locator('#jmcomic-batch').fill('1030')
+        self.page.get_by_role('button', name='预览批次', exact=True).click()
+        row = self.page.locator('[data-album-id="1030"]')
+        expect(row.get_by_text(warning, exact=True)).to_be_visible(timeout=30000)
+        row.get_by_text(warning, exact=True).scroll_into_view_if_needed()
+        expect(row.get_by_text(warning, exact=True)).to_be_in_viewport()
+        metrics: dict[str, bool] = self.page.evaluate('''() => {
+          const dialog = document.querySelector('dialog[open]');
+          const form = dialog.querySelector('.collection-form');
+          return {document: document.documentElement.scrollWidth <= innerWidth,
+            dialog: dialog.scrollWidth <= dialog.clientWidth + 1,
+            form: form.scrollWidth <= form.clientWidth + 1};
+        }''')
+        self.check(all(metrics.values()), f'{width}px {theme} 长警告在批量弹窗正常换行无横向溢出')
+        self.page.screenshot(path=str(self.output / f'catalogue-batch-{width}-{theme}.png'), full_page=True)
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('dialog[open]')).to_have_count(0)
+
     def flow(self) -> None:
         """覆盖真实搜索分页、失败、预览失效、下载入库与实际图片阅读。"""
         self.page.set_viewport_size({'width': 1440, 'height': 1000})
@@ -601,7 +638,7 @@ class AdvancedCheck(BrowserCheck):
 def main() -> None:
     """只连接本任务明确提供的隔离回环实例，关闭自有浏览器并写结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', choices=('core', 'advanced', 'address-settings'), default='core', help='只运行所选场景：core为基础入口与阅读，advanced为筛选选章批量进度，address-settings为地址编辑和自动更新回显')
+    parser.add_argument('--case', choices=('core', 'advanced', 'address-settings', 'catalogue-count'), default='core', help='只运行所选场景：core基础入口与阅读，advanced筛选选章批量进度，address-settings地址编辑，catalogue-count单本与批量页数差异警告')
     parser.add_argument('--info', type=Path, required=True, help='verify_jmcomic.py --serve生成的隔离browser.json')
     parser.add_argument('--browser', type=Path, default=Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), help='本机受信浏览器可执行文件')
     args = parser.parse_args()
@@ -635,7 +672,11 @@ def main() -> None:
                 expect(page.get_by_role('button', name='漫画搜索下载', exact=True)).to_be_enabled(timeout=30000)
                 check = AdvancedCheck(page, output) if args.case == 'advanced' else AddressSettingsCheck(page, output) if args.case == 'address-settings' else BrowserCheck(page, output)
                 # 每次只运行明确选择的场景，避免基础流程随高级专项重复执行。
-                if isinstance(check, AddressSettingsCheck):
+                if args.case == 'catalogue-count':
+                    for width in (375, 768, 1024, 1440):
+                        for theme in ('light', 'dark'):
+                            check.catalogue_count_warning(width, theme)
+                elif isinstance(check, AddressSettingsCheck):
                     check.settings_flow()
                     for width in (375, 768, 1024, 1440):
                         for theme in ('light', 'dark'):
@@ -663,7 +704,7 @@ def main() -> None:
                     page.screenshot(path=str(output / 'failure.png'), full_page=True)
                 browser.close()
     finally:
-        report: dict[str, Any] = {'passed': passed, 'case': args.case, 'assertions': len(check.assertions) if check else 0, 'checks': check.assertions if check else [], 'pageErrors': errors, 'realApplication': True, 'realWorker': True, 'upstreamProtocolFixture': True, 'controlledUIResponses': True, 'pythonBridgeExecuted': False, 'realSiteSearch': False, 'realSiteDownload': False}
+        report: dict[str, Any] = {'passed': passed, 'case': args.case, 'assertions': len(check.assertions) if check else 0, 'checks': check.assertions if check else [], 'pageErrors': errors, 'realApplication': True, 'realWorker': True, 'upstreamProtocolFixture': True, 'controlledUIResponses': args.case != 'catalogue-count', 'pythonBridgeExecuted': False, 'realSiteSearch': False, 'realSiteDownload': False}
         (output / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps({'passed': passed, 'case': args.case, 'assertions': report['assertions'], 'evidence': str(output)}, ensure_ascii=False), flush=True)
 

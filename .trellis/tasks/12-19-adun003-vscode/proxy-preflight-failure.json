@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "phase": "proxy-preflight-attempt1",
+  "reason": "Compose 2.35 外部网络规范化包含 ipam: {}，首次检查只接受 name/external 两个键，因而中止。",
+  "productionCaddyChanged": false,
+  "productionComposeChanged": false,
+  "resolution": "明确仅接受额外的空 ipam 对象，继续拒绝非空 IPAM 或其他网络参数；全部候选重新验证。",
+  "diagnostic": "proxy-preflight-diagnostic.json"
+}

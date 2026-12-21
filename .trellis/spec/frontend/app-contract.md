@@ -2,6 +2,8 @@
 
 ## 1. Scope / Trigger
 
+Automatic comic grouping and chapter/version navigation additionally follow the [Comic series contract](../backend/comic-series-contract.md). Only the comic category uses the server's mixed item/series projection; original Item endpoints, favorites, private albums and chapter-local progress retain their semantics.
+
 Applies to `web/**`, new API consumers, reader behavior, and responsive/theme changes. The app is a media library called 栖库, not a marketing site or an analytics dashboard.
 
 ## 2. Signatures

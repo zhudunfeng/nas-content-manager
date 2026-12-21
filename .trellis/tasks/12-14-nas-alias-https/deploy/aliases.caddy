@@ -1,0 +1,47 @@
+# NAS第一个别名；仅此完整域名连接既有8090应用，自动管理HTTPS证书。
+nas1.adun01.ccwu.cc {
+    # 压缩适用的文本响应，不改变应用的媒体Range处理。
+    encode zstd gzip
+    # 固定执行顺序：先校验原始来源，再转换合法来源，最后访问应用。
+    route {
+        # Origin存在时，全部头值连接后的文本必须唯一且完整等于当前HTTPS别名。
+        @bad_alias_origin {
+            # 区分未提供Origin与显式空值，后者必须拒绝。
+            header Origin *
+            # 全部值精确匹配，重复头、逗号列表及错误协议均不通过。
+            not expression `{http.request.header.Origin} == 'https://nas1.adun01.ccwu.cc'`
+        }
+        # 网关拒绝非法来源，绝不把任意Origin改写成应用允许的来源。
+        respond @bad_alias_origin `{"error":"不允许跨站修改请求"}` 403
+        # 只匹配唯一且精确的合法来源，缺失Origin保持缺失。
+        @exact_alias_origin expression `{http.request.header.Origin} == 'https://nas1.adun01.ccwu.cc'`
+        # 将已验证来源映射到应用原有配置；保留Host、Cookie和Fetch Metadata。
+        request_header @exact_alias_origin Origin https://nas.adun01.ccwu.cc
+        # 通过私有Docker网络访问现有应用，不公开新的宿主端口。
+        reverse_proxy nas:8090
+    }
+}
+
+# NAS第二个别名；来源校验独立于第一个别名，拒绝跨别名写入。
+nas2.adun01.ccwu.cc {
+    # 压缩适用的文本响应，不改变应用的媒体Range处理。
+    encode zstd gzip
+    # 固定执行顺序：先校验原始来源，再转换合法来源，最后访问应用。
+    route {
+        # Origin存在时，全部头值连接后的文本必须唯一且完整等于当前HTTPS别名。
+        @bad_alias_origin {
+            # 区分未提供Origin与显式空值，后者必须拒绝。
+            header Origin *
+            # 全部值精确匹配，重复头、逗号列表及错误协议均不通过。
+            not expression `{http.request.header.Origin} == 'https://nas2.adun01.ccwu.cc'`
+        }
+        # 网关拒绝非法来源，绝不把任意Origin改写成应用允许的来源。
+        respond @bad_alias_origin `{"error":"不允许跨站修改请求"}` 403
+        # 只匹配唯一且精确的合法来源，缺失Origin保持缺失。
+        @exact_alias_origin expression `{http.request.header.Origin} == 'https://nas2.adun01.ccwu.cc'`
+        # 将已验证来源映射到应用原有配置；保留Host、Cookie和Fetch Metadata。
+        request_header @exact_alias_origin Origin https://nas.adun01.ccwu.cc
+        # 通过私有Docker网络访问现有应用，不公开新的宿主端口。
+        reverse_proxy nas:8090
+    }
+}

@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 15
-- **Last Active**: 2026-12-13
+- **Total Sessions**: 27
+- **Last Active**: 2026-12-19
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~473 | Active |
+| `journal-1.md` | ~888 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,18 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 27 | 2026-12-19 | 修复NAS视频插件FFmpeg启动探测并生产发布 | - | `auto` |
+| 26 | 2026-12-19 | ADUN003 code-server Java Node Python Go 工具链上线 | - | `auto` |
+| 25 | 2026-12-19 | ADUN003 code-server HTTPS与数据盘部署验收 | - | `auto` |
+| 24 | 2026-12-19 | ADUN003正常重启与数据盘自动恢复验收 | - | `auto` |
+| 23 | 2026-12-19 | ADUN003 NAS迁移并直接绑定新数据位置 | - | `auto` |
+| 22 | 2026-12-19 | ADUN003 数据卷连接与持久挂载 | - | `auto` |
+| 21 | 2026-12-19 | 修复OCI漫集取消错误并优化查询 | - | `auto` |
+| 20 | 2026-12-19 | OCI上线NAS漫集最新版本 | - | `auto` |
+| 19 | 2026-12-14 | 修复漫画1498282预览并在OCI上线 | - | `auto` |
+| 18 | 2026-12-14 | OCI 漫画与视频回收目录写权限修复 | - | `auto` |
+| 17 | 2026-12-19 | OCI 原机构建并上线 NAS 最新修改 | - | `auto` |
+| 16 | 2026-12-19 | OCI NAS 双 HTTPS 域名上线 | - | `auto` |
 | 15 | 2026-12-13 | OCI上线Huangguo分片恢复修复 | - | `auto` |
 | 14 | 2026-12-13 | 修复 Huangguo 并发分片尾部恢复 | - | `auto` |
 | 13 | 2026-12-13 | OCI部署 auto 最新下载设置与地址配置 | - | `auto` |

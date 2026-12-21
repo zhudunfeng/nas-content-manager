@@ -75,6 +75,7 @@ Wrong: merely remove the managed-root rejection or temporarily exempt active rec
 
 - `COLLECTION_ACCESS_MODE=ro|rw` controls only the `/collection/complete` mount in `compose.collection.yaml` and `deploy/compose.instabox.yaml`.
 - The parent `/collection` mount is always read-only; the writable submount uses the same volume/path so the recycle directory remains on the source media volume.
+- OCI machine overlays may replace that target with an absolute bind source. Their final complete-subtree entry must also use `${COLLECTION_ACCESS_MODE:-ro}`; otherwise an earlier variable-based mount is silently overridden by a later hardcoded `:ro`.
 
 ### 3. Contracts
 
@@ -82,6 +83,8 @@ Wrong: merely remove the managed-root rejection or temporarily exempt active rec
 - When `COLLECTION_ACCESS_MODE=rw`, mount `/collection/complete` writable while preserving `/collection` read-only. Instabox uses host source `/data/home/software/nas/collection/data/complete` and target `/collection/complete`.
 - The application runtime account must have host permission to create and rename entries in each published media parent; a Docker RW flag alone does not grant host filesystem permission.
 - Published/unpublished path gates remain authoritative. The mount change does not authorize worker staging, private state or arbitrary engine data.
+- Preserve the actual source `collection/data/complete` when changing an OCI bind mount; do not remove the machine submount and accidentally expose the named volume's root at `/collection/complete`. Keep the base read-only default and explicitly enable only the requested deployment in its private environment file.
+- A log category `read-only file system` together with a real RO bind and correct UID/GID identifies a mount-mode problem. Fix the final effective overlay and recreate the owning application, rather than recursively changing host ownership or permissions. Docker RW and host UID/ACL checks remain separate acceptance points.
 
 ### 4. Validation & Error Matrix
 
@@ -90,6 +93,7 @@ Wrong: merely remove the managed-root rejection or temporarily exempt active rec
 | `COLLECTION_ACCESS_MODE` omitted or `ro` | Both `/collection` and `/collection/complete` are read-only; move fails safely |
 | `COLLECTION_ACCESS_MODE=rw`, host ownership permits UID/GID | Parent stays read-only; complete subtree is writable and same-volume recycling can proceed |
 | RW submount but host ACL/ownership denies the runtime UID/GID | Probe/move fails; preserve source and report storage failure |
+| Environment says `rw` but a later machine overlay hardcodes `ro` | Effective mount remains RO; repair the final target entry and verify rendered/actual configuration |
 | Caller selects staging or unpublished content | Publication/path gate rejects it regardless of mount mode |
 
 ### 5. Good / Base / Bad Cases
@@ -102,8 +106,11 @@ Wrong: merely remove the managed-root rejection or temporarily exempt active rec
 
 - Render both base and Instabox Compose configurations with the mode omitted and with `COLLECTION_ACCESS_MODE=rw`; assert exact targets and `read_only` values.
 - On an isolated or authorized target container, assert the parent mount rejects a write, the complete subtree permits a temporary create/delete probe, and every unrelated mount retains its mode.
+- When diagnosing comic/video failures, derive actual media parent directories privately from the current database and inspect their runtime UID/GID/mode plus the most-specific effective mount. Use only task-owned uniquely named hidden probe directories for file/directory rename/restore tests; non-media extensions avoid accidental indexing. Clean up exact owned members without recursive deletion, leave real media and the real recycle directory untouched, and record this as filesystem acceptance rather than a real user's authenticated recycle action.
 - Verify service health after recreation. Do not move real user media as a permission probe.
 
 ### 7. Wrong vs Correct
 
 Wrong: set `COLLECTION_ACCESS_MODE=rw` on the entire `/collection` mount, granting the application write access to worker staging and private state. Correct: keep `/collection` read-only and overlay a controlled writable mount only at `/collection/complete`.
+
+Wrong: set an environment variable but ignore a later host overlay's hardcoded read-only target, or chmod recursively after observing EROFS. Correct: compare the final effective Compose and live Docker mounts, preserve the correct host complete source, and change only the explicit complete-subtree mode plus its deployment setting. Current OCI evidence is recorded under `.trellis/tasks/12-19-oci-recycle-write/`; historical Instabox evidence is under `.trellis/tasks/12-11-recycle-write-fix/`.

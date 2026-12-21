@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "operation": "preflight",
+  "candidateRenderedWithoutProductionMutation": true,
+  "onlyCompleteMountReadOnlyFlagChanged": true,
+  "completeSourcePreserved": true,
+  "stateRootReadOnly": true,
+  "imagePreserved": true
+}

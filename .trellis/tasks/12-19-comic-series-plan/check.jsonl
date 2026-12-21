@@ -1,0 +1,11 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/tasks/12-19-comic-series-plan/prd.md", "reason": "区分已确认需求、暂定偏好与待执行验收"}
+{"file": ".trellis/tasks/12-19-comic-series-plan/design.md", "reason": "跨层身份、可见性、schema和进度一致性"}
+{"file": ".trellis/tasks/12-19-comic-series-plan/implementation-plan.md", "reason": "实施分步与真实证据要求"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "冻结选章身份、真实目录映射与发布核验"}
+{"file": ".trellis/spec/backend/video-series-contract.md", "reason": "分页前资格、实时ACL与原Item保留"}
+{"file": ".trellis/spec/backend/media-album-contract.md", "reason": "私人合集不被自动漫集替代"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "原漫画进度与图片请求生命周期"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "实际漫集身份、发布与导航契约"}
+{"file": ".trellis/tasks/12-19-comic-series-plan/wire-contract.md", "reason": "已实现前后端共同响应字段"}

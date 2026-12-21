@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "phase": "secure-cookie",
+  "time": "2026-12-19T09:27:36.386986+00:00",
+  "candidateValidated": true,
+  "caddySHA256": "93a2a7fc3d9d1ba4f67787397ec2449ce8c2f3752b01fa852f61c34301cc5543",
+  "unchangedOtherContainers": 14,
+  "proxyId": "fbc21a76e279c44c6ab3b8fef5739c520422c9faabefa86c6cb7ec6de8465938",
+  "upstreamCookiesReceiveSecure": true,
+  "existingSitesPreserved": true
+}

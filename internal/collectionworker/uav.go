@@ -158,9 +158,53 @@ func (s *Service) initWebTools() {
 	if s.ytdlpVersion == "" {
 		s.ytdlp = ""
 	}
-	if s.version(s.ffmpeg, "-version") == "" {
+	if !s.probeFFmpeg() {
 		s.ffmpeg = ""
 	}
+}
+
+// probeFFmpeg 在启动阶段有限重试同一受信工具，避免一次短暂失败永久禁用视频能力。
+func (s *Service) probeFFmpeg() bool {
+	if s.ffmpeg == "" {
+		s.logger.Warn("FFmpeg本地工具不可用，视频能力保持禁用", "原因", "工具路径无效")
+		return false
+	}
+	const maxAttempts = 3 // 启动探测最多三次，每次仍使用原有十秒超时，不在运行期间轮询。
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		if s.ctx.Err() != nil {
+			return false
+		}
+		_, err := s.probeVersion(s.ffmpeg, "-version")
+		if err == nil {
+			s.logger.Info("FFmpeg本地工具探测通过", "尝试次数", attempt)
+			return true
+		}
+		// 仅输出固定错误分类，不能记录工具路径、参数或原始输出。
+		reason := "进程执行失败"
+		if errors.Is(err, context.DeadlineExceeded) {
+			reason = "探测超时"
+		} else if errors.Is(err, context.Canceled) {
+			reason = "探测已取消"
+		} else if errors.Is(err, errToolVersionOutput) {
+			reason = "版本响应无效"
+		} else if errors.Is(err, errUAVProcess) {
+			reason = "进程清理失败"
+		}
+		if s.ctx.Err() != nil || errors.Is(err, errUAVProcess) || attempt == maxAttempts {
+			s.logger.Warn("FFmpeg本地工具不可用，视频能力保持禁用", "原因", reason, "尝试次数", attempt)
+			return false
+		}
+		s.logger.Warn("FFmpeg本地工具探测失败，准备有限重试", "原因", reason, "尝试次数", attempt)
+		// 短暂让出资源；生命周期取消时立即结束等待，不再启动子进程。
+		timer := time.NewTimer(250 * time.Millisecond)
+		select {
+		case <-s.ctx.Done():
+			timer.Stop()
+			return false
+		case <-timer.C:
+		}
+	}
+	return false
 }
 
 // CheckUAV 仅在私有临时目录检查固定视频依赖和工具，不监听、不恢复任务或访问站点。

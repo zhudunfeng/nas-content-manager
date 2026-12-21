@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "phase": "sandbox",
+  "time": "2026-12-19T10:45:59.712781+00:00",
+  "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+  "network": "none",
+  "readOnlyRoot": true,
+  "uid": "1000:1000",
+  "functionalChecks": [
+    "JAVA_COMPILE_RUN=PASS",
+    "NODE_RUN=PASS",
+    "PYTHON_UV_VENV_RUN=PASS",
+    "GO_COMPILE_RUN=PASS",
+    "TOOLCHAIN_SMOKE=PASS"
+  ],
+  "versions": "openjdk version \"21.0.13\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)\nv24.24.0\n11.21.3\nPython 3.13.18\ngo version go1.27.5 linux/arm64\nuv 0.14.0 (aarch64-unknown-linux-gnu)\n0.40.3\ng version 1.8.0\nBuilt:         2025-07-11 13:24:11\nGit branch:    master\nGit commit:    a82e89cc\nGo version:    go1.20.14\nOS/Arch:       linux/arm64\nExperimental:  false\n\nSDKMAN!\ncore:   5.24.1\nnative: 0.8.1 (linux aarch64)",
+  "interactiveShell": true,
+  "userShellConfigurationPreserved": true,
+  "repeatBootstrapStable": true,
+  "editorChildExecutableResolution": "/home/coder/.sdkman/candidates/java/current/bin/java\n/home/coder/.sdkman/candidates/java/current/bin/javac\n/home/coder/.nvm/versions/node/v24.24.0/bin/node\n/home/coder/.nvm/versions/node/v24.24.0/bin/npm\n/home/coder/.local/bin/python\n/usr/local/bin/uv\n/home/coder/.g/go/bin/go\n/home/coder/.g/bin/g\nopenjdk version \"21.0.13\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)\nv24.24.0\nPython 3.13.18\ngo version go1.27.5 linux/arm64",
+  "workspaceProbeFilesCleaned": true,
+  "sandboxCleaned": true
+}

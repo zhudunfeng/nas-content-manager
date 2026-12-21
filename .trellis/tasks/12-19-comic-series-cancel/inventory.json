@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T05:49:16.034133+00:00",
+  "appImageId": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+  "appImageRef": "nas-content-manager:oci-comic-series-0409ce31",
+  "workerImageId": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "workerImageRef": "nas-collection-worker:comic-preview-1498282-c4cb8d5d",
+  "workerBinarySHA256": "de643379b7c35dcbbeb896efadb6f6cb49518be58d22a77d820960a0ad486749",
+  "containerCount": 15,
+  "database": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 192,
+      "collection_sources": 3,
+      "collection_tasks": 143,
+      "uploads": 13,
+      "upload_files": 7,
+      "upload_parts": 9,
+      "recycle_entries": 0,
+      "recycle_settings": 1
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "9697fccb9e65254531bbe1f1831a6c36c3e05e94c4967443d727bfcb8ff52c83",
+      "collection_tasks": "f6fde7acc362e49cb797b707a64915bfe75a7c3c18a5a16ca10561dcad4534f5",
+      "uploads": "4868299688019800064c4a9f284af95e84a569bd6bbb4619192c5f5f4dfde3de",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "sessions": "c972b9dc03dda31c2e25aaee55fc5cc75bb6b50fe49a425f9a9d2ceef5934487",
+      "user_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "progress": "6f14379acf5ba501e6b0405ff00f6c6f7d6c0c3311eea085fd4a52c0d218e86b",
+      "upload_files": "53907a0b7175d5c72e6068495f661a89a7966d9f6fcbb498799f6d6f90c23021",
+      "upload_parts": "e7219f1d2323cc4ff530e3e5df9294aa48fc6d8de9342216655347d208c6c6aa",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "workerOperationCount": 143,
+  "workerReady": true,
+  "productionServicesChanged": false
+}

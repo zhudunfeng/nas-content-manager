@@ -1,0 +1,29 @@
+{
+  "phase": "build-status",
+  "state": "completed",
+  "tag": "nas-code-server-dev:toolchains-7c91e1277dcb0688",
+  "logBytes": 2946,
+  "progress": [
+    "#1 DONE 0.0s",
+    "#2 DONE 0.0s",
+    "#3 DONE 0.0s",
+    "#4 DONE 0.0s",
+    "#5 DONE 0.0s",
+    "#8 0.180 开始安装经过固定版本与完整性校验的开发工具。",
+    "#8 9.862 Downloading cpython-3.13.18-linux-aarch64-gnu (download) (26.1MiB)",
+    "#8 DONE 34.0s",
+    "#9 DONE 0.1s",
+    "#10 DONE 0.2s",
+    "#11 DONE 0.1s",
+    "#12 DONE 4.0s"
+  ],
+  "passed": true,
+  "exitCode": 0,
+  "time": "2026-12-19T10:39:08.236361+00:00",
+  "image": {
+    "id": "sha256:3e3cc69cb5494453e24a2603e2e04b8497d6cde19166c37dd963970843bfb903",
+    "architecture": "arm64",
+    "size": 2275279416,
+    "created": "2026-12-19T10:39:04.184562947Z"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-18T21:15:00.265810+00:00",
+  "permissions": {
+    "runtimeUser": "1000:1000",
+    "collectionParentCount": 129,
+    "allParentsMatchExpectedWriteAccess": true,
+    "writeExpected": false,
+    "realMediaMoved": false,
+    "representativeProbes": []
+  },
+  "productionServicesChanged": false
+}

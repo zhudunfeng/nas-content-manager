@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "normalInstanceRebootTested": true,
+  "bootIdChanged": true,
+  "iscsiAndUUIDMountAutomaticallyRecovered": true,
+  "mountBeforeDocker": true,
+  "actualBootGuardSucceeded": true,
+  "originalContainersAutomaticallyRunning": 14,
+  "originalContainerIdsImagesAndSettingsPreserved": true,
+  "manualRecoveryPerformed": false,
+  "directBindInodesVerified": 7,
+  "workerOperationsOnlyRestartUpdatedAt": 143,
+  "stableBusinessTables": 22,
+  "publicHosts": 3,
+  "originAssertions": 96,
+  "startupStructuredLogs": 23,
+  "startupErrors": 0,
+  "actualMissingVolumeBootTested": false,
+  "faultRollbackTested": false,
+  "originalDataCopiesRetained": true,
+  "privacyPassed": true,
+  "rawReadOnlyAcceptanceDoesNotItselfReboot": true,
+  "historicalNoRebootReportsRetained": true,
+  "gitCommitPerformed": false,
+  "archived": false,
+  "evidenceSHA256": {
+    "reboot-preflight-retry.json": "9cc90bc12ae3953d53778b3cabedf737f3ce4eef9be94bea23443be9151a5c88",
+    "reboot-reboot.json": "773dd6afa2a531a48a88dd3952fddfcfaa49ce27a00a049b407aab6cc1102cec",
+    "reboot-verify-attempt3.json": "bb860283cd20007c8ff9ef3d599d230cc0e4ef9d589fb19558d6035ad772fef7",
+    "reboot-acceptance.json": "6ce0071419ef0e6a182921e600ab5b7702f9e8dbdc3278cc0cda974d5d32476d"
+  }
+}

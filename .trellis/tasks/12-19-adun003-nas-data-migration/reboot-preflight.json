@@ -1,0 +1,11 @@
+{
+  "phase": "preflight",
+  "timeUTC": "2026-12-19T08:30:50Z",
+  "passed": false,
+  "error": "命令未成功：docker；退出码 1",
+  "executedSourceSHA256": {
+    ".runtime\\ops\\adun003_nas_reboot.py": "2ece9eb6586051b4b6db133f2be97cd11009fd1ff1b5b4cdaa4fce94ed9cba61",
+    ".runtime\\ops\\adun003_nas_migration.py": "896a39f80f5e6d45111f90d36418b019647ecff0d3a6c1fac3c90e07025df051"
+  },
+  "localSourcesUnchanged": true
+}

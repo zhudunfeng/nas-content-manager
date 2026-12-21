@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "phase": "rollout",
+  "time": "2026-12-19T10:48:32.716093+00:00",
+  "imageId": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+  "imageTag": "nas-code-server-dev:toolchains-fd47bfc7ef3348a7",
+  "oldContainerId": "c381c24bb2188940d7c97def80324571729d128959b789a664564fa92ae61e02",
+  "newContainerId": "6a319b568f20f57818d97468981ecb0146bda010048f7cb6628a323b4225b6f0",
+  "configurationAndCaddyUnchanged": true,
+  "runtimeRestrictionsPreserved": true,
+  "actualDataBindingsPreserved": true,
+  "unchangedOtherContainers": 14,
+  "codeAndHomeProbesPreserved": true,
+  "functionalChecks": [
+    "JAVA_COMPILE_RUN=PASS",
+    "NODE_RUN=PASS",
+    "PYTHON_UV_VENV_RUN=PASS",
+    "GO_COMPILE_RUN=PASS",
+    "TOOLCHAIN_SMOKE=PASS"
+  ]
+}

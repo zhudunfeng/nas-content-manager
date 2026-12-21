@@ -1,0 +1,101 @@
+{
+  "before": [
+    {
+      "Type": "bind",
+      "Source": "/mnt/data/nas_data/collection/data",
+      "Target": "/collection",
+      "BindOptions": {}
+    },
+    {
+      "Type": "bind",
+      "Source": "/mnt/data/nas_data/collection/secrets",
+      "Target": "/run/nas-collection",
+      "BindOptions": {}
+    }
+  ],
+  "after": [
+    {
+      "Type": "bind",
+      "Source": "/mnt/data/nas_data/collection/data",
+      "Target": "/collection",
+      "BindOptions": {}
+    },
+    {
+      "Type": "bind",
+      "Source": "/mnt/data/nas_data/collection/secrets",
+      "Target": "/run/nas-collection",
+      "BindOptions": {}
+    }
+  ],
+  "sameByTarget": true,
+  "rolloutObservations": {
+    "13a4232dfc4196a03c6a4359869bd96476a089b52d5014b4431f5b45b1e293fd": {
+      "image": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/mnt/data/nas_data/collection/data",
+          "Target": "/collection",
+          "BindOptions": {}
+        },
+        {
+          "Type": "bind",
+          "Source": "/mnt/data/nas_data/collection/secrets",
+          "Target": "/run/nas-collection",
+          "BindOptions": {}
+        }
+      ],
+      "sameByTarget": true
+    },
+    "783cfeb0fb1d787db00213f13d21268025c708980615976c81f0ce597af62a5d": {
+      "image": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/mnt/data/nas_data/collection/secrets",
+          "Target": "/run/nas-collection",
+          "BindOptions": {}
+        },
+        {
+          "Type": "bind",
+          "Source": "/mnt/data/nas_data/collection/data",
+          "Target": "/collection",
+          "BindOptions": {}
+        }
+      ],
+      "sameByTarget": true
+    },
+    "538ed4ac6dd4e5a2202a391dcdac78fc2e6104a0fda64529ae741017ff0e1a52": {
+      "image": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/mnt/data/nas_data/collection/data",
+          "Target": "/collection",
+          "BindOptions": {}
+        },
+        {
+          "Type": "bind",
+          "Source": "/mnt/data/nas_data/collection/secrets",
+          "Target": "/run/nas-collection",
+          "BindOptions": {}
+        }
+      ],
+      "sameByTarget": true
+    }
+  },
+  "runtimeMounts": [
+    {
+      "source": "/mnt/data/nas_data/collection/data",
+      "destination": "/collection",
+      "rw": true
+    },
+    {
+      "source": "/mnt/data/nas_data/collection/secrets",
+      "destination": "/run/nas-collection",
+      "rw": true
+    }
+  ],
+  "image": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+  "status": "running"
+}

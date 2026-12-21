@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "diskBytes": 107374182400,
+  "filesystem": {
+    "device": "/dev/sdb1",
+    "type": "ext4",
+    "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5"
+  },
+  "mountpoint": "/mnt/data",
+  "availableBytes": 105071390720,
+  "persistentIscsiAndFstabVerified": true,
+  "operatorWriteProbePassed": true,
+  "currentRawDeviceOpenersCheckPassed": true,
+  "historicalPreformatFuserCheckValid": false,
+  "historicalGap": "初始化前旧版 fuser 用法错误未被拦截；保留原报告，挂载前修正后的新检查实际通过，未补做格式化",
+  "rootSourceUnchanged": true,
+  "containersUnchanged": 14,
+  "instanceRebootTested": false,
+  "missingVolumeBootTested": false,
+  "privacyPassed": true,
+  "currentTaskPointerPreserved": ".trellis/tasks/12-19-comic-series-plan",
+  "python38AstAndCompileScripts": 8,
+  "gitCommitPerformed": false,
+  "archived": false,
+  "evidenceSHA256": {
+    "connect-retry.json": "eee2965d83ed1c5ab37084e75941ef637470f00b4527affe063bea4a18ac9928",
+    "prepare.json": "c8e4d9ca7b9022869216e19b836912e1c9c5da535ccba9e8273633221cdce133",
+    "mount-retry.json": "2dad277ba0f8b032c10bf0fa73be14eed9ec70f06ce8f0adeb95cb777eec8f4c",
+    "verify-retry.json": "6fc6656d133b88db473ecbbd6c0aa3f79f2a297a4c20f5d497014aa9784a4bda",
+    "systemd-acceptance-final.json": "9bbd8aac7bdc58cf3f0b01bc9e71a889668f01276ccf65e861a700d2d538c00d"
+  }
+}

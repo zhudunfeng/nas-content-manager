@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-19T05:17:14.347053+00:00",
+  "candidateAndBuildPassed": true,
+  "databaseQueriesVerified": true,
+  "databaseSchema": 12,
+  "immutableFactGroups": 13,
+  "terminalWorkerOperations": 143,
+  "diskFreeBytesBeforeCutover": 27678584832,
+  "minimumFreeBytes": 2147483648,
+  "allContainersUnchanged": true,
+  "schemaDowngradeForbidden": true
+}

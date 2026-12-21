@@ -23,6 +23,7 @@ from verify_downloads import Fixture, Harness
 from verify_recycle import check, request
 from verify_uploads import UploadHarness, frozen_schema10, rejected_start
 from verify_torrent_search import FakeTorznab
+from verify_schema import CURRENT_SCHEMA_VERSION
 
 
 class SeriesHarness(Harness):
@@ -220,18 +221,18 @@ def verify_download(harness: SeriesHarness, payload: bytes, evidence: list[str])
 def verify_snapshot(harness: SeriesHarness, root: Path, evidence: list[str]) -> None:
     """下载正式快照并执行显式离线改密，逐行比较所有非账号业务域。"""
     code, _, payload = harness.client.request('/api/backup')
-    check(evidence, code == 200 and payload.startswith(b'SQLite format 3\x00'), '实际schema12快照通过服务端完整结构检查')
+    check(evidence, code == 200 and payload.startswith(b'SQLite format 3\x00'), '实际当前头快照通过服务端完整结构检查')
     target: Path = root / 'snapshot.db'
     target.write_bytes(payload)
     with closing(sqlite3.connect(target)) as db:
-        check(evidence, db.execute('PRAGMA user_version').fetchone()[0] == 12 and db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and db.execute('SELECT count(*) FROM video_episodes').fetchone()[0] > 0 and db.execute('SELECT count(*) FROM video_download_series').fetchone()[0] > 0, '快照保留非空剧集分集与下载绑定并通过SQLite完整性检查')
+        check(evidence, db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and db.execute('SELECT count(*) FROM video_episodes').fetchone()[0] > 0 and db.execute('SELECT count(*) FROM video_download_series').fetchone()[0] > 0, '快照保留非空剧集分集与下载绑定并通过SQLite完整性检查')
     harness.stop()
     database: Path = harness.root / 'data/library.db'
     before = snapshot(database)
     password: str = generate_password()
     result, _, _ = account_cli(harness.binary, ['account', 'reset-password', '--data-dir', str(database.parent), '--password-stdin'], password.encode(), [password.encode()], root / 'offline.log')
     after = snapshot(database)
-    check(evidence, result == 0 and before[:2] == after[:2] and all(before[2][name] == after[2][name] for name in before[2] if name not in ('users', 'sessions')), 'schema12离线改密明确支持新结构并逐表保留全部非账号业务数据')
+    check(evidence, result == 0 and before[:2] == after[:2] and all(before[2][name] == after[2][name] for name in before[2] if name not in ('users', 'sessions')), '当前头离线改密明确支持新结构并逐表保留全部非账号业务数据')
     harness.start()
     request(harness.client, '/api/login', 'POST', {'username': 'series-admin', 'password': password})
     check(evidence, request(harness.client, '/api/video-series')['total'] >= 1, '离线维护后新密码实际登录且剧集目录仍可读取')
@@ -320,14 +321,14 @@ def verify_migration(binary: Path, root: Path, evidence: list[str]) -> None:
                 db.execute('CREATE TABLE video_episodes(sentinel TEXT) STRICT')
                 db.execute("INSERT INTO video_episodes VALUES('外来结构不可接管')")
             if scenario == 'future':
-                db.execute('PRAGMA user_version=13')
+                db.execute('PRAGMA user_version=' + str(CURRENT_SCHEMA_VERSION + 1))
             db.commit()
         before = snapshot(harness.root / 'data/library.db')
         try:
             if scenario == 'migration':
                 harness.start()
                 after = snapshot(harness.root / 'data/library.db')
-                check(evidence, after[0] == 12 and all(after[2][name] == rows for name, rows in before[2].items()), '真正冻结schema11升级12且所有历史业务行完整保留')
+                check(evidence, after[0] == CURRENT_SCHEMA_VERSION and all(after[2][name] == rows for name, rows in before[2].items()), '真正冻结schema11升级当前头且所有历史业务行完整保留')
             else:
                 refused: bool = rejected_start(harness)
                 check(evidence, refused and snapshot(harness.root / 'data/library.db') == before, '迁移' + scenario + '：真实启动拒绝且原头结构与所有业务行完全不变')
@@ -385,7 +386,7 @@ def main() -> int:
     finally:
         harness.stop()
         harness.engine.close()
-        result: dict[str, Any] = {'passed': passed, 'assertions': len(evidence), 'artifact': file_identity(binary), 'source': source_identity(), 'schemaVersion': 12, 'realApplication': application_started, 'realMedia': media_generated, 'controlledQBProtocol': any(label.startswith('所选两集完成下载') for label in evidence), 'realBTPeers': False, 'targetNAS': False, 'runRoot': str(root), 'limits': ['qB由受控协议服务推进，不代表真实公网BT传输', '实际短H264/AAC证明解码输入，不代表长电影吞吐', '本地Windows回环验收，不代替NAS或远程部署']}
+        result: dict[str, Any] = {'passed': passed, 'assertions': len(evidence), 'artifact': file_identity(binary), 'source': source_identity(), 'schemaVersion': CURRENT_SCHEMA_VERSION, 'realApplication': application_started, 'realMedia': media_generated, 'controlledQBProtocol': any(label.startswith('所选两集完成下载') for label in evidence), 'realBTPeers': False, 'targetNAS': False, 'runRoot': str(root), 'limits': ['qB由受控协议服务推进，不代表真实公网BT传输', '实际短H264/AAC证明解码输入，不代表长电影吞吐', '本地Windows回环验收，不代替NAS或远程部署']}
         write_json(root / 'result.json', result)
         write_json(root / 'assertions.json', evidence)
         if args.evidence_dir:

@@ -753,6 +753,7 @@ func (a *App) collectionGetTask(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "收集任务不存在")
 		return
 	}
+	a.collectionAttachComicSeries(r.Context(), &t, currentUser(r).ID)
 	a.collectionAttachJMComicIdentity(&t)
 	a.collectionAttachUAVSite(&t)
 	a.collectionAttachJMComicProgress(r.Context(), &t)

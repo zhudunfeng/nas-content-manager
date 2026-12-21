@@ -1,0 +1,73 @@
+{
+  "phase": "verify",
+  "ok": true,
+  "timeUTC": "2026-12-19T08:08:29Z",
+  "result": {
+    "unaffectedContainers": 12,
+    "affectedImagesAndSettingsPreserved": true,
+    "actualBindInodesMatchNewStorage": true,
+    "compatibilityLinksCorrect": true,
+    "workerOperationsPreservedExceptRestartUpdatedAt": 143,
+    "workerUpdatedAtChanges": 143,
+    "rootDeviceUnchanged": true,
+    "containerSummary": [
+      {
+        "name": "nas-nas-1",
+        "id": "1ad5f9de3ca916ab93a2cfdfc35ff2d9a8a1967f3393a3d76aa204b558c315db",
+        "image": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+        "healthy": "healthy"
+      },
+      {
+        "name": "nas-nas-collection-worker-1",
+        "id": "13a4232dfc4196a03c6a4359869bd96476a089b52d5014b4431f5b45b1e293fd",
+        "image": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+        "healthy": null
+      }
+    ],
+    "df": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        98G  5.9G   93G   6% /mnt/data\n/dev/sda1        49G   23G   26G  48% /\n",
+    "instanceRebootTested": false
+  },
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/deploy_oci.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\"storage\": {\"passed\": true, \"mountpoint\": \"/mnt/data\", \"root\": \"/mnt/data/nas_data\", \"uuid\": \"d57e6611-b8e4-4ed7-afbf-cdb5e07195c5\", \"filesystem\": \"ext4\", \"readWrite\": true, \"directoriesVerified\": 6, \"operatorPermissionChecked\": true, \"bootMode\": false, \"instanceRebootTested\": false}, \"compose\": {\"passed\": true, \"explicitBindCount\": 7, \"overlayLast\": true, \"completeReadOnly\": false, \"privateConfigurationPrinted\": false}, \"applied\": false, \"services\": [\"nas\"], \"builtImages\": false, \"serviceHealthVerified\": false}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "ps",
+        "-aq",
+        "--no-trunc"
+      ],
+      "returncode": 0,
+      "stdout": "1ad5f9de3ca916ab93a2cfdfc35ff2d9a8a1967f3393a3d76aa204b558c315db\n13a4232dfc4196a03c6a4359869bd96476a089b52d5014b4431f5b45b1e293fd\n9297a807ec196227f16ff5e9d62876f8cda131437088ca86b4190588ee3e2ac7\nb123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631\nf0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1\n8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3\na29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434\n2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767\n02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da\nbed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a\ncbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2\n95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d\n48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9\n5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "inspect",
+        "1ad5f9de3ca916ab93a2cfdfc35ff2d9a8a1967f3393a3d76aa204b558c315db"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "df",
+        "-h",
+        "/mnt/data",
+        "/"
+      ],
+      "returncode": 0,
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        98G  5.9G   93G   6% /mnt/data\n/dev/sda1        49G   23G   26G  48% /\n",
+      "stderr": ""
+    }
+  ],
+  "operationScriptSha256": "896a39f80f5e6d45111f90d36418b019647ecff0d3a6c1fac3c90e07025df051"
+}

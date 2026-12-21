@@ -22,7 +22,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 | `PUT /api/uploads/{id}/files/{fileId}/parts/{index}` | Raw octet stream, `X-Qiku-Part-SHA256` lowercase hex; exact frozen part length |
 | `POST /api/uploads/{id}/{complete,cancel,retry-processing,retry-import}` | `{revision,requestId}` →202 `{upload}`; completed/terminal complete or cancel may return200, stale operations require GET reconciliation |
 
-`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. Keep historical schemas1–10 frozen. `checkUploadSchemaStructure(ctx, reader)` validates exact ordinary STRICT table field/type sets. Current-head snapshots require12 and33 core tables, including the three exact STRICT video-series tables. Offline reset explicitly supports5–12 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
+`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. Keep historical schemas1–10 frozen. `checkUploadSchemaStructure(ctx, reader)` validates exact ordinary STRICT table field/type sets. Current-head snapshots require13 and36 core tables, including the exact STRICT video-series and comic-series tables. Offline reset explicitly supports5–13 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
 
 ## 3. Contracts
 
@@ -73,7 +73,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 - `scripts/verify_uploads_browser.py`: real current frontend, four upload entry flows, original playback/readers, pause/reload/reselection mismatch and correct resume, closed-panel continuation, role boundary, four widths and two themes.
 - `scripts/verify_upload_settings.py`: clean defaults and automatic-root isolation, strict settings validation/CAS/idempotency, authorization, disabled writes, acknowledged-part retention, resume and restart precedence. Browser suite also checks settings save/reload, unavailable-to-settings navigation, unknown response exact retry, conflicts and keyboard controls.
 - `scripts/verify_uploads_large.py`: actually send every byte beyond4GiB, publish/index, stream every byte back and compare independent SHA256; sample owned process RSS and upload-volume logical size. Sparse source fixture and padded short video must be disclosed separately from actual network transfer.
-- Frozen head10 migration preserves existing rows; a structural conflict rolls back; future13 is rejected by current head12. Nonempty upload rows survive snapshot and offline-account operations unchanged. Run appropriate backup/account/family/recycle/album and core regressions.
+- Frozen head10 migration preserves existing rows; a structural conflict rolls back; future14 is rejected by current head13. Nonempty upload rows survive snapshot and offline-account operations unchanged. Run appropriate backup/account/family/recycle/album and core regressions.
 - Evidence binds the actual binary/frontend hashes. Local Windows/loopback checks do not prove NAS, power-loss, real proxy, real ENOSPC or mobile-device behavior. Record these boundaries honestly in task acceptance.
 
 ## 7. Wrong vs Correct
