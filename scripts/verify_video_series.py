@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 from typing import Any
+from urllib.parse import urlencode
 import urllib.error
 import urllib.request
 
@@ -101,6 +102,11 @@ def local_fixture(harness: SeriesHarness, payload: bytes, many: bool = True) -> 
     return {'libraryId': library_id, 'directory': directory, 'items': {item['relativePath']: item for item in items}}
 
 
+def search_episodes(client: Client, series_id: int, keyword: str, expected: int = 200, **filters: int) -> dict[str, Any]:
+    """走真实剧集详情接口，附带关键字和可选有界分页/季号条件。"""
+    return request(client, f'/api/video-series/{series_id}?' + urlencode({'q': keyword, **filters}), expected=expected)
+
+
 def verify_local(harness: SeriesHarness, data: dict[str, Any], evidence: list[str]) -> None:
     """验证自动归组、分页、人工纠错、相邻集、缺失及重扫持久性。"""
     admin: Client = harness.client
@@ -115,6 +121,17 @@ def verify_local(harness: SeriesHarness, data: dict[str, Any], evidence: list[st
     check(evidence, bool(directory_episode and directory_episode['seriesTitle'] == '目录剧场' and directory_episode['seasonNumber'] == 3 and directory_episode['episodeNumber'] == 2), '明确季目录与中文集号共同识别剧名季号集号')
     detail: dict[str, Any] = request(admin, '/api/video-series/' + str(series_id))
     check(evidence, detail['total'] == 4 and [(row['seasonNumber'], row['episodeCount']) for row in detail['seasons']] == [(1, 2), (2, 2)], '剧集详情按季集自然排序且季计数来自实际可见视频')
+    search_first: dict[str, Any] = search_episodes(admin, series_id, 'E01', pageSize=2)
+    search_next: dict[str, Any] = search_episodes(admin, series_id, 'E01', pageSize=2, page=2)
+    combined = search_first['items'] + search_next['items']
+    check(evidence, search_first['total'] == search_next['total'] == 3 and search_first['seasons'] == detail['seasons'] and [(item['episode']['seasonNumber'], item['id']) for item in combined] == [(1, first['id'])] + sorted((2, items[name]['id']) for name in ('本地剧场.S02E01.mp4', '本地剧场.S02E01.1080p.mp4')), '按集号跨季搜索先过滤再分页，匹配总数一致且同集版本按原顺序保留')
+    search_coordinate: dict[str, Any] = search_episodes(admin, series_id, '  第 2 季 · 第 1 集  ')
+    check(evidence, search_coordinate['total'] == 2 and search_coordinate['items'] == search_episodes(admin, series_id, 's02e01')['items'] and search_episodes(admin, series_id, 'S02')['items'] == search_coordinate['items'] and search_episodes(admin, series_id, 'E01', seasonNumber=1)['total'] == 1, '支持中英文季集号、单独季号以及显式季过滤的交集')
+    search_file: dict[str, Any] = search_episodes(admin, series_id, '1080p.MP4')
+    check(evidence, [item['id'] for item in search_file['items']] == [items['本地剧场.S02E01.1080p.mp4']['id']] and search_episodes(admin, series_id, '%')['total'] == 0 and search_episodes(admin, directory_episode['seriesId'], '目录剧场/Season')['total'] == 0, '按不区分ASCII大小写的文件名字面子串检索，不匹配父目录或通配符')
+    search_episodes(admin, series_id, '字' * 101, expected=400)
+    request(admin, '/api/video-series/' + str(series_id) + '?q=one&q=two', expected=400)
+    check(evidence, True, '严格拒绝超出300字节和重复的分集搜索参数')
     next_result: dict[str, Any] = request(admin, '/api/items/' + str(second['id']) + '/episode')
     last_result: dict[str, Any] = request(admin, '/api/items/' + str(last['id']) + '/episode')
     check(evidence, next_result['previousItemId'] == first['id'] and next_result['nextItemId'] in (last['id'], items['本地剧场.S02E01.1080p.mp4']['id']) and last_result['nextItemId'] is None, '相邻集跨季查询且末集不循环到其他版本或第一集')
@@ -127,6 +144,7 @@ def verify_local(harness: SeriesHarness, data: dict[str, Any], evidence: list[st
     request(admin, '/api/items/' + str(first['id']) + '/progress', 'PUT', {'position': 1.25, 'total': 4, 'locator': ''})
     request(admin, '/api/items/' + str(first['id']) + '/favorite', 'POST', {'favorite': True})
     corrected: dict[str, Any] = request(admin, '/api/items/' + str(second['id']) + '/episode', 'PUT', {'seriesTitle': '人工修正剧场', 'seasonNumber': 0, 'episodeNumber': 9, 'episodeTitle': '特别篇'})['item']
+    check(evidence, [item['id'] for item in search_episodes(admin, corrected['episode']['seriesId'], '特别篇')['items']] == [second['id']] and [item['id'] for item in search_episodes(admin, corrected['episode']['seriesId'], 'S00E09')['items']] == [second['id']] and [item['id'] for item in search_episodes(admin, corrected['episode']['seriesId'], '特别篇 · 第 9 集')['items']] == [second['id']], '分集补充标题和人工修正的特别篇季集号均可检索，不依赖原文件坐标')
     detached: dict[str, Any] = request(admin, '/api/items/' + str(last['id']) + '/episode', 'DELETE')['item']
     scan(harness, data['libraryId'])
     corrected_now: dict[str, Any] = request(admin, '/api/items/' + str(second['id']))['item']
@@ -142,6 +160,7 @@ def verify_local(harness: SeriesHarness, data: dict[str, Any], evidence: list[st
     hidden_id: int = items['本地剧场.S02E01.1080p.mp4']['id']
     request(admin, '/api/items/' + str(hidden_id), 'DELETE')
     check(evidence, request(admin, '/api/items/' + str(first['id']) + '/episode')['nextItemId'] is None and request(admin, '/api/video-series/' + str(series_id))['series']['episodeCount'] == 1, '回收的分集不计入剧集数量和下一集导航')
+    check(evidence, search_episodes(admin, series_id, '1080p')['total'] == 0, '回收文件即使名称命中也不会出现在分集搜索结果及总数')
     entry: dict[str, Any] = request(admin, '/api/recycle-bin')['entries'][0]
     request(admin, '/api/recycle-bin/' + str(entry['id']) + '/restore', 'POST', {})
     check(evidence, request(admin, '/api/items/' + str(first['id']) + '/episode')['nextItemId'] == hidden_id, '恢复原文件后原剧集关联重新可见')
@@ -149,6 +168,7 @@ def verify_local(harness: SeriesHarness, data: dict[str, Any], evidence: list[st
     missing_path.unlink()
     scan(harness, data['libraryId'])
     check(evidence, request(admin, '/api/items/' + str(first['id']) + '/episode')['nextItemId'] is None, '成功扫描确认缺失的视频不再参与自动下一集')
+    check(evidence, search_episodes(admin, series_id, '1080p')['total'] == 0, '重新扫描确认缺失后分集搜索不返回该文件')
     data['seriesId'] = series_id
     data['firstId'] = first['id']
 
@@ -163,13 +183,16 @@ def verify_acl(harness: SeriesHarness, data: dict[str, Any], evidence: list[str]
     viewer: Client = Client(admin.base)
     request(viewer, '/api/login', 'POST', {'username': 'series-viewer', 'password': password})
     check(evidence, request(viewer, '/api/video-series')['total'] >= 1 and request(viewer, '/api/video-series/' + str(data['seriesId']))['items'], '授权成员可读取剧集目录和真实分集，匿名请求被拒绝')
+    search_episodes(anonymous, data['seriesId'], 'S01E01', expected=401)
+    check(evidence, [item['id'] for item in search_episodes(viewer, data['seriesId'], 'S01E01')['items']] == [data['firstId']], '获授权成员可搜索原分集，匿名搜索返回401')
     request(viewer, '/api/items/' + str(data['firstId']) + '/episode', 'DELETE', expected=403)
     request(viewer, '/api/items/' + str(data['firstId']) + '/episode', 'PUT', {'seriesTitle': '越权剧集', 'seasonNumber': 1, 'episodeNumber': 1, 'episodeTitle': ''}, 403)
     revoked: dict[str, Any] = request(admin, '/api/users/' + str(user['id']), 'PATCH', {'username': user['username'], 'role': 'viewer', 'disabled': False, 'libraryIds': [], 'revision': user['revision']})['user']
     request(viewer, '/api/login', 'POST', {'username': 'series-viewer', 'password': password})
     request(viewer, '/api/video-series/' + str(data['seriesId']), expected=404)
+    search_episodes(viewer, data['seriesId'], 'S01E01', expected=404)
     request(viewer, '/api/items/' + str(data['firstId']) + '/episode', expected=404)
-    check(evidence, request(viewer, '/api/video-series')['total'] == 0, '撤销授权后剧名、封面、计数与相邻集均不泄露，成员不能改公共归属')
+    check(evidence, request(viewer, '/api/video-series')['total'] == 0, '撤销授权后剧名、封面、计数、分集搜索与相邻集均不泄露，成员不能改公共归属')
     directory: Path = harness.root / 'media' / 'other'
     directory.mkdir()
     source: Path = data['directory'] / '本地剧场.S01E01.mp4'
@@ -208,6 +231,8 @@ def verify_download(harness: SeriesHarness, payload: bytes, evidence: list[str])
     items: list[dict[str, Any]] = request(admin, '/api/downloads/' + task['id'] + '/items')['items']
     check(evidence, imported['ready'] and len(items) == 2 and all(item['episode']['seriesTitle'] == '下载剧场' and item['episode']['seasonNumber'] == 4 for item in items) and sorted(item['episode']['episodeNumber'] for item in items) == [1, 2], '所选两集完成下载发布和真实扫描，使用冻结剧名季号且不泄露未选第三集')
     first: dict[str, Any] = min(items, key=lambda row: row['episode']['episodeNumber'])
+    series_id: int = first['episode']['seriesId']
+    check(evidence, search_episodes(admin, series_id, '原名')['total'] == 2 and search_episodes(admin, series_id, 'S04E03')['total'] == 0, '真实受控下载发布后的搜索只返回所选入库分集，不返回未选第三集')
     code, headers, content = admin.request('/api/items/' + str(first['id']) + '/file', headers={'Range': 'bytes=16-143'})
     check(evidence, code == 206 and content == payload[16:144] and headers['Content-Range'].startswith('bytes 16-143/'), '下载入库后的原播放接口支持精确视频Range字节')
     request(admin, '/api/items/' + str(first['id']) + '/progress', 'PUT', {'position': 1.5, 'total': 4, 'locator': ''})
@@ -215,6 +240,16 @@ def verify_download(harness: SeriesHarness, payload: bytes, evidence: list[str])
     harness.start()
     replay: dict[str, Any] = request(admin, '/api/downloads', 'POST', body, 202)['download']
     check(evidence, replay['id'] == task['id'] and request(admin, '/api/items/' + str(first['id']))['item']['progress']['position'] == 1.5, '实际重启后任务剧集意图、分集关联与独立播放进度保留')
+    # 在隔离账本中暂时撤销已索引任务的发布事实，验证不是仅靠扫描最终清理。
+    with closing(sqlite3.connect(harness.root / 'data' / 'library.db', timeout=10)) as db:
+        with db:
+            db.execute('UPDATE downloads SET ready=0 WHERE id=?', (task['id'],))
+        try:
+            search_episodes(admin, series_id, '原名', expected=404)
+        finally:
+            with db:
+                db.execute('UPDATE downloads SET ready=1 WHERE id=?', (task['id'],))
+    check(evidence, search_episodes(admin, series_id, '原名')['total'] == 2, '受控撤销持久发布状态后搜索立即拒绝已索引文件，恢复发布后重新可查')
     return {'task': imported, 'items': items, 'firstId': first['id'], 'seriesId': first['episode']['seriesId']}
 
 

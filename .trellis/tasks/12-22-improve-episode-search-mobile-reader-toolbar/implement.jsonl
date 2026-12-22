@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/video-series-contract.md", "reason": "跨季分集搜索需遵守现有权限、发布过滤、排序和分页契约"}
+{"file": ".trellis/spec/frontend/video-playback-contract.md", "reason": "搜索选中后复用既有切集、进度和播放器释放流程"}
+{"file": ".trellis/spec/frontend/type-safety.md", "reason": "新增Vue交互及API参数保持严格类型"}

@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // videoEpisodeInput 是管理员修改分集归属的完整资料，不改变原文件与个人观看进度。
@@ -128,7 +129,7 @@ func (a *App) listVideoSeries(w http.ResponseWriter, r *http.Request) {
 
 // getVideoSeries 返回季汇总与有界分集页，原Item继续携带当前用户的进度和收藏。
 func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
-	if !videoQuery(w, r, "seasonNumber", "page", "pageSize") {
+	if !videoQuery(w, r, "seasonNumber", "q", "page", "pageSize") {
 		return
 	}
 	id, ok := mediaAlbumID(w, r.PathValue("id"), "剧集")
@@ -139,8 +140,22 @@ func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// 限制单个搜索词的 UTF-8 大小，不接受畸形编码也不记录原词。
+	keyword := strings.TrimSpace(r.URL.Query().Get("q"))
+	if len(keyword) > 300 || !utf8.ValidString(keyword) {
+		fail(w, 400, "搜索内容须为有效文本且最多300字节")
+		return
+	}
 	userID := currentUser(r).ID
-	series, err := a.readVideoSeries(r.Context(), a.db, userID, id)
+	ctx := r.Context()
+	// 本次响应从同一份实时授权及发布快照读取，避免统计与分页之间的状态变更造成错配。
+	tx, err := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		a.videoSeriesError(w, err)
+		return
+	}
+	defer tx.Rollback()
+	series, err := a.readVideoSeries(ctx, tx, userID, id)
 	if err != nil {
 		a.videoSeriesError(w, err)
 		return
@@ -153,8 +168,11 @@ func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	visible := " FROM video_episodes e JOIN items i ON i.id=e.item_id JOIN libraries l ON l.id=i.library_id WHERE e.series_id=? AND i.library_id=? AND i.type='video' AND i.missing=0 AND " + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id") + " AND " + a.videoPublishedItemCondition()
-	rows, err := a.db.QueryContext(r.Context(), "SELECT e.season_number,count(*)"+visible+" GROUP BY e.season_number ORDER BY e.season_number", id, series.LibraryID, userID)
+	const members = " FROM video_episodes ve JOIN items i ON i.id=ve.item_id JOIN libraries l ON l.id=i.library_id"
+	// 季汇总、命中总数和分页共用权限及发布条件，搜索不能先分页再筛选。
+	where := " WHERE ve.series_id=? AND i.library_id=? AND i.type='video' AND i.missing=0 AND " + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id") + " AND " + a.videoPublishedItemCondition()
+	args := []any{id, series.LibraryID, userID}
+	rows, err := tx.QueryContext(ctx, "SELECT ve.season_number,count(*)"+members+where+" GROUP BY ve.season_number ORDER BY ve.season_number", args...)
 	if err != nil {
 		a.videoSeriesError(w, err)
 		return
@@ -172,8 +190,6 @@ func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
 		a.videoSeriesError(w, err)
 		return
 	}
-	args := []any{userID, userID, id, series.LibraryID, userID}
-	where := " WHERE ve.series_id=? AND i.library_id=? AND i.type='video' AND i.missing=0 AND " + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id") + " AND " + a.videoPublishedItemCondition()
 	total := series.EpisodeCount
 	if season >= 0 {
 		where += " AND ve.season_number=?"
@@ -186,8 +202,18 @@ func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	args = append(args, size, (page-1)*size)
-	rows, err = a.db.QueryContext(r.Context(), itemSelect+where+" ORDER BY ve.season_number,ve.episode_number,i.id LIMIT ? OFFSET ?", args...)
+	if keyword != "" {
+		condition, searchArgs := videoEpisodeSearchCondition(keyword)
+		where += " AND (" + condition + ")"
+		args = append(args, searchArgs...)
+		if err = tx.QueryRowContext(ctx, "SELECT count(*)"+members+where, args...).Scan(&total); err != nil {
+			a.videoSeriesError(w, err)
+			return
+		}
+	}
+	itemArgs := append([]any{userID, userID}, args...)
+	itemArgs = append(itemArgs, size, (page-1)*size)
+	rows, err = tx.QueryContext(ctx, itemSelect+where+" ORDER BY ve.season_number,ve.episode_number,i.id LIMIT ? OFFSET ?", itemArgs...)
 	if err != nil {
 		a.videoSeriesError(w, err)
 		return
@@ -205,6 +231,13 @@ func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
 	if err = errors.Join(err, readErr, closeErr); err != nil {
 		a.videoSeriesError(w, err)
 		return
+	}
+	if err = tx.Commit(); err != nil {
+		a.videoSeriesError(w, err)
+		return
+	}
+	if keyword != "" {
+		a.logger.Info("视频分集搜索完成", "seriesId", id, "page", page, "matches", total)
 	}
 	respond(w, 200, map[string]any{"series": series, "seasons": seasons, "items": items, "total": total, "page": page, "pageSize": size})
 }

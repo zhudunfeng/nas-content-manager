@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish-work and retrospective checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Required quality and spec compliance check"}
+{"file": ".trellis/spec/backend/video-series-contract.md", "reason": "核对分集查询验证和 SQL 权限、发布门禁"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "核对漫画布局、响应式和连续阅读进度"}
+{"file": ".trellis/spec/frontend/video-playback-contract.md", "reason": "核对选集和既有切集进度交接"}

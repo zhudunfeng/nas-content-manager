@@ -9,6 +9,7 @@ if __name__ == '__main__':
 
 import argparse
 from pathlib import Path
+import re
 import secrets
 import shutil
 import time
@@ -68,8 +69,21 @@ def main() -> int:
         expect(page.locator('.comic-pages img').first).to_be_visible()
         page.wait_for_function('() => {const image = document.querySelector(".comic-pages img"); return image && image.complete && image.naturalWidth > 0}')
 
+    def comic_tools_toggle(page: Page) -> Locator:
+        """定位窄屏漫画工具的原生折叠按钮，不依赖图标或CSS选择器。"""
+        return page.get_by_role('button', name=re.compile('^(展开|收起).*工具'))
+
+    def open_comic_tools(page: Page) -> None:
+        """窄屏时先展开原操作，桌面仍直接使用阅读控件。"""
+        toggle: Locator = comic_tools_toggle(page)
+        if toggle.is_visible() and toggle.get_attribute('aria-expanded') == 'false':
+            toggle.click()
+            expect(toggle).to_have_attribute('aria-expanded', 'true')
+            paint(page)
+
     def mode(page: Page, value: str) -> None:
         """从真实工具栏切换阅读模式。"""
+        open_comic_tools(page)
         page.get_by_label('阅读模式').select_option(value)
         paint(page)
 
@@ -81,6 +95,7 @@ def main() -> int:
 
     def jump(page: Page, index: int) -> None:
         """选择全书页码并等待当前页稳定。"""
+        open_comic_tools(page)
         page.get_by_label('页码').select_option(str(index))
         expect(page.locator('.reader-footer > span')).to_have_text(f'{index + 1} / 605 页')
         paint(page)
@@ -163,8 +178,16 @@ def main() -> int:
                 check(page.get_by_role('button', name='下一组', exact=True).is_disabled(), '末组禁用下一组')
                 jump(page, 600)
                 page.locator('.reader-body').hover()
-                page.mouse.wheel(0, 50000)
-                expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
+                tail: Locator = page.locator('.reader-footer > span')
+                # 懒加载图片解码后会撑高组尾；等一次滚动落地，按需再次真实滚动到新的组尾。
+                for attempt in range(3):
+                    page.mouse.wheel(0, 50000)
+                    try:
+                        expect(tail).to_have_text('605 / 605 页', timeout=1800)
+                        break
+                    except AssertionError:
+                        if attempt == 2:
+                            raise
                 check(True, '真实滚动到组尾也可记录未进入顶部观察带的横图短页')
                 set_size(page, '250')
                 group(page, 500, 105, '修改每组250页后保留第605页并重算末组')
@@ -195,6 +218,43 @@ def main() -> int:
                 expect(page.get_by_label('每组页数', exact=True)).to_have_value('250')
                 check(True, '刷新页面后仍恢复每组250页设置')
                 stage = 'layout'
+                page.set_viewport_size({'width': 375, 'height': 812})
+                toggle: Locator = comic_tools_toggle(page)
+                expect(toggle).to_have_attribute('aria-expanded', 'false')
+                expect(page.get_by_label('阅读模式')).to_be_hidden()
+                expect(page.get_by_role('button', name='关闭阅读器', exact=True)).to_be_visible()
+                footer: Locator = page.locator('.reader-footer')
+                expect(footer.get_by_role('button').first).to_be_visible()
+                toggle.focus()
+                toggle.press('Enter')
+                expect(toggle).to_have_attribute('aria-expanded', 'true')
+                expect(page.get_by_label('阅读模式')).to_have_value('continuous')
+                jump(page, 51)
+                expanded_height: int = page.locator('.reader-body').evaluate('(body) => body.clientHeight')
+                toggle.press('Space')
+                expect(toggle).to_have_attribute('aria-expanded', 'false')
+                expect(toggle).to_be_focused()
+                expect(page.get_by_label('阅读模式')).to_be_hidden()
+                paint(page)
+                collapsed_height: int = page.locator('.reader-body').evaluate('(body) => body.clientHeight')
+                expect(page.locator('.reader-footer > span')).to_have_text('52 / 605 页')
+                check(collapsed_height > expanded_height, f'375px手机宽度可用键盘收起阅读工具，正文净增{collapsed_height - expanded_height}px且保留当前页和翻组入口')
+                page.screenshot(path=str(root / 'reader-375-tools-collapsed.png'), animations='disabled')
+                screenshots.append('reader-375-tools-collapsed.png')
+                info_button: Locator = page.get_by_role('button', name='查看文件信息', exact=True)
+                info_button.press('Space')
+                expect(info_button).to_have_attribute('aria-pressed', 'true')
+                info_button.press('Space')
+                expect(info_button).to_have_attribute('aria-pressed', 'false')
+                expect(page.locator('.reader-footer > span')).to_have_text('52 / 605 页')
+                page.get_by_role('button', name='关闭阅读器', exact=True).click()
+                expect(page.locator('.reader-shell')).to_have_count(0)
+                check(harness.client.json(f'/api/items/{item_id}')['item']['progress']['position'] == 51, '收起工具栏后使用标题栏键盘操作，仍实际保存原有阅读页')
+                open_reader(page)
+                page.set_viewport_size({'width': 768, 'height': 1000})
+                expect(toggle).to_be_hidden()
+                expect(page.get_by_label('阅读模式')).to_be_visible()
+                check(True, '768px恢复桌面常显阅读控件，不继承手机折叠状态')
                 for width in (375, 768, 1024, 1440):
                     page.set_viewport_size({'width': width, 'height': 1000})
                     for theme in ('light', 'dark'):
@@ -229,6 +289,7 @@ def main() -> int:
                         page.screenshot(path=str(root / shot))
                         screenshots.append(shot)
                 page.set_viewport_size({'width': 844, 'height': 390})
+                expect(comic_tools_toggle(page)).to_be_visible()
                 paint(page)
                 jump(page, 0)
                 check(page.locator('.reader-body').bounding_box()['height'] > 80, '横屏小高度仍保留可阅读内容区域')

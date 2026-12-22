@@ -20,13 +20,15 @@ This contract is shared by the Go service and Vue application. JSON uses camelCa
 | Endpoint | Input / result |
 | --- | --- |
 | `GET /api/video-series?page=1&pageSize=48` | Optional `libraryId` and `q` filters; `{series:VideoSeries[],total,page,pageSize}` |
-| `GET /api/video-series/{id}?page=1&pageSize=48` | Optional integer `seasonNumber`; `{series,seasons:[{seasonNumber,episodeCount}],items:Item[],total,page,pageSize}` |
+| `GET /api/video-series/{id}?page=1&pageSize=48` | Optional integer `seasonNumber` and keyword `q`; `{series,seasons:[{seasonNumber,episodeCount}],items:Item[],total,page,pageSize}` |
 | `PATCH /api/video-series/{id}` | Admin; `{title:string,revision:number}` → `{series}` |
 | `GET /api/items/{id}/episode` | `{episode:VideoEpisode|null,previousItemId:number|null,nextItemId:number|null}` |
 | `PUT /api/items/{id}/episode` | Admin; `{seriesTitle:string,seasonNumber:number,episodeNumber:number,episodeTitle:string}` → `{item}` |
 | `DELETE /api/items/{id}/episode` | Admin; no body → `{item}`, persists manual exclusion without deleting source media |
 
 Titles are trimmed,1–160 Unicode characters; episode titles0–240; controls are rejected. Season0–999 (0 represents specials), episode1–9999. Pagination is bounded, defaults to48, maximum96. Metadata writes use strict JSON under64KiB. Rename requires the original positive revision; stale or same-library title collisions return409. Missing or unauthorized resources return404; viewer writes return403. Read routes project live library grants, recycle exclusion and nonmissing videos. Same-title series in separate libraries are independent. Multiple files at the same season/episode remain available; previous/next selects a different season/episode coordinate across all pages. Individual favorites and progress remain on the original item.
+
+On the detail endpoint, `q` searches the current series across all seasons unless `seasonNumber` is also supplied. Use `S02E03`, `2x03`, `第 2 季 · 第 3 集`, `S02` or `E03` to query indexed numbers; bare digits also match the episode number. Otherwise, `q` matches a literal substring of the episode title, media title or file name (ASCII case-insensitive). Whitespace-only input is ignored; an invalid UTF-8 keyword, more than 300 bytes after trimming, or duplicate parameters return `400`. `total` counts visible matches across all pages, while `series` and `seasons` still describe the whole visible series.
 
 Automatic identification accepts unambiguous named `S01E02`, `1x02`, Chinese season/episode markers and explicit season-directory context. Ambiguous combined episodes, dates and resolution tokens do not create fabricated episode numbers. Manual changes/exclusion survive rescans; renaming a series preserves its existing members. Bounded startup metadata backfill includes existing indexed videos without reading their complete source bytes. Series counts, covers, seasons and pages filter managed publication facts before pagination; frozen, unselected or stale indexed versions are excluded. Original source access still performs the existing filesystem-aware gate.
 

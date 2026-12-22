@@ -11,7 +11,7 @@ import time
 import traceback
 from typing import Any
 
-from playwright.sync_api import Browser, Page, Route, expect, sync_playwright
+from playwright.sync_api import Browser, Locator, Page, Route, expect, sync_playwright
 
 from verify import generate_password
 from verify_account_browser import frontend_identity
@@ -151,6 +151,17 @@ def verify_layout(page: Page, harness: ComicSeriesHarness, root: Path) -> None:
             page.screenshot(path=str(root / f'comic-panel-{width}-{theme}.png'), full_page=True, animations='disabled')
             panel.get_by_role('button', name=re.compile('^(开始阅读|继续阅读|重新阅读)$')).click()
             ready_image(page)
+            toggle: Locator = page.get_by_role('button', name=re.compile('^(展开|收起).*工具'))
+            controls: Locator = page.get_by_label('漫集章节控制', exact=True)
+            if width == 375:
+                expect(toggle).to_have_attribute('aria-expanded', 'false')
+                expect(controls).to_be_hidden()
+                page.screenshot(path=str(root / f'comic-reader-{width}-{theme}-collapsed.png'), animations='disabled')
+                toggle.click()
+                expect(toggle).to_have_attribute('aria-expanded', 'true')
+            else:
+                expect(toggle).to_be_hidden()
+            expect(controls).to_be_visible()
             paint(page)
             layout: dict[str, Any] = page.evaluate('''() => ({reader: document.querySelector('.reader-shell').scrollWidth <= innerWidth + 1,
               controls: document.querySelector('[aria-label="漫集章节控制"]').scrollWidth <= document.querySelector('[aria-label="漫集章节控制"]').clientWidth + 1,
@@ -165,7 +176,7 @@ def verify_viewer(browser: Browser, harness: ComicSeriesHarness, data: dict[str,
     """用独立浏览器上下文验证viewer允许访问漫集且进度独立。"""
     password: str = generate_password()
     request(harness.client, '/api/users', 'POST', {'username': 'comic-browser-viewer', 'password': password, 'role': 'viewer', 'libraryIds': [data['libraryId']]}, 201)
-    context = browser.new_context(viewport={'width': 375, 'height': 900}, reduced_motion='reduce')
+    context = browser.new_context(viewport={'width': 375, 'height': 900}, reduced_motion='reduce', has_touch=True)
     try:
         page: Page = context.new_page()
         login(page, harness, 'comic-browser-viewer', password)
@@ -177,6 +188,19 @@ def verify_viewer(browser: Browser, harness: ComicSeriesHarness, data: dict[str,
         ready_image(page)
         expect(page.locator('.reader-footer > span')).to_have_text('1 / 3 页')
         harness.check(True, '独立viewer浏览器可访问授权漫集并从本账号无进度的第一页开始')
+        toggle: Locator = page.get_by_role('button', name=re.compile('^(展开|收起).*工具'))
+        expect(toggle).to_have_attribute('aria-expanded', 'false')
+        toggle.tap()
+        expect(toggle).to_have_attribute('aria-expanded', 'true')
+        controls: Locator = page.get_by_label('漫集章节控制', exact=True)
+        controls.get_by_role('button', name='章节目录', exact=True).tap()
+        directory: Locator = page.get_by_label('漫画选章', exact=True)
+        expect(directory.get_by_role('button', name=re.compile('^阅读章节：')).first).to_be_visible()
+        toggle.tap()
+        expect(controls).to_be_hidden()
+        expect(directory).to_be_hidden()
+        expect(page.locator('.reader-footer > span')).to_have_text('1 / 3 页')
+        harness.check(True, '手机触控可展开漫画工具和章节目录，收起后隐藏章节控件并保留当前页')
         page.keyboard.press('Escape')
         expect(page.locator('.reader-shell')).to_have_count(0)
     finally:

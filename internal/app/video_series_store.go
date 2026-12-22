@@ -8,6 +8,7 @@ import (
 	"math"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 )
 
@@ -40,6 +41,54 @@ func (a *App) videoPublishedItemCondition() string {
 // videoVisibleMembers 返回同库有效分集SQL，计数、封面和列表共用缺失、回收及持久发布边界。
 func (a *App) videoVisibleMembers() string {
 	return " FROM video_episodes ev JOIN items i ON i.id=ev.item_id WHERE ev.series_id=s.id AND i.library_id=s.library_id AND i.type='video' AND i.missing=0 AND " + activeRecycleItem("i") + " AND " + a.videoPublishedItemCondition()
+}
+
+// videoEpisodeSearchCondition 生成分集搜索条件，始终由调用方叠加到已授权的分集集合。
+func videoEpisodeSearchCondition(keyword string) (string, []any) {
+	coordinate := keyword
+	if strings.HasPrefix(coordinate, "第") || strings.HasPrefix(coordinate, "特别篇") {
+		// 支持粘贴界面中文坐标，特别篇是第0季；保留原词用于标题检索。
+		coordinate = strings.ReplaceAll(strings.Join(strings.Fields(coordinate), ""), "·", "")
+		if episode, ok := strings.CutPrefix(coordinate, "特别篇第"); ok {
+			coordinate = "第0季第" + episode
+		}
+	}
+	if match := videoEpisodeMarker.FindStringSubmatch(coordinate); len(match) != 0 && match[0] == coordinate {
+		for i := 1; i < len(match); i += 2 {
+			if match[i] == "" {
+				continue
+			}
+			season, validSeason := parseVideoOrdinal(match[i])
+			episode, validEpisode := parseVideoOrdinal(match[i+1])
+			if validSeason && validEpisode && season <= maxVideoSeason && episode >= 1 && episode <= maxVideoEpisode {
+				return "ve.season_number=? AND ve.episode_number=?", []any{season, episode}
+			}
+		}
+	}
+	if match := videoSeasonDirectory.FindStringSubmatch(coordinate); len(match) != 0 {
+		if season, ok := parseVideoOrdinal(match[1] + match[2]); ok && season <= maxVideoSeason {
+			return "ve.season_number=?", []any{season}
+		}
+	}
+	if match := videoSingleEpisodeMarker.FindStringSubmatch(coordinate); len(match) != 0 && match[0] == coordinate {
+		if episode, ok := parseVideoOrdinal(match[1] + match[2]); ok && episode >= 1 && episode <= maxVideoEpisode {
+			return "ve.episode_number=?", []any{episode}
+		}
+	}
+	// 扫描路径使用正斜杠，先转义成 JSON 字符串，再按路径段取末尾文件名；父目录不参与检索。
+	const fileName = `json_extract('[' || replace(json_quote(i.relative_path), '/', '","') || ']', '$[#-1]')`
+	// instr 按字面子串匹配，百分号和下划线不会变成通配符。
+	condition := `instr(lower(ve.episode_title),lower(?))>0 OR instr(lower(i.title),lower(?))>0 OR instr(lower(` + fileName + `),lower(?))>0`
+	args := []any{keyword, keyword, keyword}
+	// 单搜特别篇时既保留字面文字命中，也找到没有同名标题的第0季视频。
+	if keyword == "特别篇" {
+		condition += " OR ve.season_number=0"
+	}
+	if episode, err := strconv.Atoi(keyword); err == nil && episode >= 1 && episode <= maxVideoEpisode {
+		condition += " OR ve.episode_number=?"
+		args = append(args, episode)
+	}
+	return condition, args
 }
 
 // videoSeriesSelect 在一次查询内投影剧集统计和封面，不在占用单连接游标时再查询分集。

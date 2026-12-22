@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type Book from 'epubjs/types/book'
 import type Rendition from 'epubjs/types/rendition'
 import type { Location } from 'epubjs/types/rendition'
@@ -55,6 +55,11 @@ const chapterContext = ref<ComicChapterNavigation | null>(null)
 const chapterLoading = ref<boolean>(false)
 const chapterFailure = ref<string>('')
 const showComicChapters = ref<boolean>(false)
+/** 窄屏工具栏只在本次阅读器打开期间记住展开状态。 */
+const comicToolbarExpanded = ref<boolean>(false)
+const comicToolbarID: string = `comic-reader-controls-${useId()}`
+/** 折叠可能改变滚动视口高度；仅真实翻页或滚动可解除本次进度保护。 */
+let preserveComicToolbarPosition: boolean = false
 const switchingChapter = ref<boolean>(false)
 /** 章节上下文独立于原漫画页请求，重试目录不影响已打开页面。 */
 let chapterRequest: AbortController | null = null
@@ -205,8 +210,16 @@ function comicPageLoaded(): void {
   scheduleComicViewportUpdate()
 }
 
+/** 展开或折叠控件，不重建阅读正文或把视口高度变化写入进度。 */
+function toggleComicToolbar(): void {
+  preserveComicToolbarPosition = comicMode.value === 'continuous'
+  comicToolbarExpanded.value = !comicToolbarExpanded.value
+  console.info(comicToolbarExpanded.value ? '漫画阅读工具栏已展开' : '漫画阅读工具栏已收起')
+}
+
 /** 清理当前跳页锚点及尚未执行的布局更新。 */
 function clearComicAnchor(): void {
+  preserveComicToolbarPosition = false
   comicAnchor = null
   if (comicViewportFrame !== null) cancelAnimationFrame(comicViewportFrame)
   comicViewportFrame = null
@@ -229,7 +242,7 @@ function scheduleComicViewportUpdate(): void {
 /** 按真实视口确定当前漫画页，滚到组尾时也能保存未进入顶部观察带的短页。 */
 function updateComicProgress(): void {
   const body: HTMLElement | null = readerBody.value
-  if (!body || busy.value || switchingChapter.value || comicAnchor !== null || comicMode.value !== 'continuous') return
+  if (!body || busy.value || switchingChapter.value || comicAnchor !== null || preserveComicToolbarPosition || comicMode.value !== 'continuous') return
   const figures: NodeListOf<HTMLElement> = body.querySelectorAll<HTMLElement>('[data-index]')
   if (!figures.length) return
   const bounds: DOMRect = body.getBoundingClientRect()
@@ -790,7 +803,8 @@ function adjacentImage(delta: number): void {
 function onKey(event: KeyboardEvent): void {
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement || event.altKey || event.ctrlKey || event.metaKey) return
   if (isPlayback.value || switchingChapter.value) return
-  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) onComicScrollIntent(event)
+  // 标题栏、章节目录或底部按钮的按键不是漫画正文滚动，不解除阅读位置保护。
+  if (event.target instanceof Node && readerBody.value?.contains(event.target) && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) onComicScrollIntent(event)
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault()
     const delta: number = event.key === 'ArrowRight' ? 1 : -1
@@ -834,7 +848,15 @@ onBeforeUnmount((): void => {
 <template>
   <DialogShell :title="`${typeLabels[item.type]}：${item.title}`" fullscreen hide-header @close="closeReader">
     <div class="reader-shell" :class="[{ 'reader-paper': paper && item.type === 'novel' }, `reader-${item.type}`]">
-      <header class="reader-header"><button class="icon-button" aria-label="关闭阅读器，返回内容库" @click="closeReader"><Icon name="back" /></button><div class="reader-title"><span>{{ typeLabels[item.type] }}</span><h2>{{ item.title }}</h2></div><span v-if="isPlayback" class="reader-status">{{ mediaStatus }}</span><button class="icon-button" :aria-pressed="showInfo" aria-label="查看文件信息" @click="showInfo = !showInfo"><Icon name="info" /></button><button class="icon-button" aria-label="关闭阅读器" @click="closeReader"><Icon name="close" /></button></header>
+      <header class="reader-header">
+        <button class="icon-button" aria-label="关闭阅读器，返回内容库" @click="closeReader"><Icon name="back" /></button>
+        <div class="reader-title"><span>{{ typeLabels[item.type] }}</span><h2>{{ item.title }}</h2></div>
+        <span v-if="isPlayback" class="reader-status">{{ mediaStatus }}</span>
+        <!-- 与标题共用一行，横屏展开设置时也不额外挤占正文。 -->
+        <button v-if="item.type === 'comic'" type="button" class="secondary-button comic-toolbar-toggle" :aria-label="comicToolbarExpanded ? '收起阅读工具栏' : '展开阅读工具栏'" :aria-expanded="comicToolbarExpanded" :aria-controls="comicToolbarID" @click="toggleComicToolbar"><Icon name="list" :size="16" />{{ comicToolbarExpanded ? '收起' : '工具栏' }}</button>
+        <button class="icon-button" :aria-pressed="showInfo" aria-label="查看文件信息" @click="showInfo = !showInfo"><Icon name="info" /></button>
+        <button class="icon-button" aria-label="关闭阅读器" @click="closeReader"><Icon name="close" /></button>
+      </header>
       <div v-if="showInfo" class="reader-info"><span>{{ extension(item.relativePath) }} · {{ formatSize(item.size) }}</span><span>{{ item.relativePath }}</span><span v-if="item.type === 'video'">MP4 等按需读取原文件，FLV/TS 可由浏览器流式解封装；TS 解封装仅顺播，实际编码兼容性取决于浏览器。</span><OriginalDownloadButton :item="item" /></div>
       <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" @click="isPlayback ? retryMedia() : loadReadingData()">重试</button><OriginalDownloadButton v-if="isPlayback" :item="item" /></div>
       <OriginalDownloadStatus compact />
@@ -842,10 +864,23 @@ onBeforeUnmount((): void => {
       <div v-if="item.type === 'video' && currentEpisode" class="video-episode-toolbar" aria-label="剧集播放控制"><div class="video-current-episode"><strong>{{ currentEpisode.seriesTitle }}</strong><span>{{ episodeLabel(currentEpisode) }}<span v-if="currentEpisode.episodeTitle"> · {{ currentEpisode.episodeTitle }}</span></span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.previousItemId" @click="adjacentEpisode(-1)"><Icon name="back" :size="16" />上一集</button><button type="button" class="secondary-button" :aria-expanded="showEpisodes" :disabled="switchingEpisode" @click="showEpisodes = !showEpisodes"><Icon name="list" :size="16" />选集</button><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.nextItemId" @click="adjacentEpisode(1)">下一集<Icon name="chevron" :size="16" /></button><label class="video-auto-next"><input v-model="autoNext" type="checkbox" :disabled="switchingEpisode" />自动下一集</label></div></div>
       <p v-if="item.type === 'video' && (episodeFailure || autoplayMessage)" class="reader-save-error" role="status">{{ episodeFailure || autoplayMessage }}<button v-if="episodeFailure" type="button" class="text-button" :disabled="switchingEpisode || episodeLoading" @click="loadEpisodeContext">刷新选集</button></p>
       <div v-if="item.type === 'video' && currentEpisode && showEpisodes" class="video-episode-panel" aria-label="播放器选集"><VideoEpisodeList :series-id="currentEpisode.seriesId" :initial-season="currentEpisode.seasonNumber" :current-item-id="item.id" :show-details="false" :disabled="switchingEpisode" @play="switchEpisode" /></div>
-      <div v-if="item.type === 'comic' && chapterContext?.chapter" class="video-episode-toolbar" aria-label="漫集章节控制"><div class="video-current-episode"><strong>{{ chapterContext.chapter.seriesTitle }}</strong><span>{{ comicChapterLabel(chapterContext.chapter) }}</span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingChapter || chapterLoading || busy || chapterContext.previousItemId === null" @click="adjacentChapter(-1)"><Icon name="back" :size="16" />上一章</button><button type="button" class="secondary-button" :aria-expanded="showComicChapters" :disabled="switchingChapter || busy" @click="showComicChapters = !showComicChapters"><Icon name="list" :size="16" />章节目录</button><button type="button" class="secondary-button" :disabled="switchingChapter || chapterLoading || busy || chapterContext.nextItemId === null" @click="adjacentChapter(1)">下一章<Icon name="chevron" :size="16" /></button></div></div>
       <p v-if="item.type === 'comic' && chapterFailure" class="reader-save-error" role="status">{{ chapterFailure }}<button type="button" class="text-button" :disabled="switchingChapter || chapterLoading" @click="loadChapterContext">刷新章节</button></p>
       <p v-if="switchingChapter" class="reader-save-error" role="status">正在保存当前章节并切换…</p>
-      <div v-if="item.type === 'comic' && chapterContext?.chapter && showComicChapters" class="video-episode-panel" aria-label="漫画选章"><ComicSeriesPanel :series-id="chapterContext.chapter.seriesId" :current-item-id="item.id" :show-heading="false" :show-details="false" :disabled="switchingChapter || busy" @read="switchChapter" /></div>
+      <!-- 正文与底部翻页独立挂载，折叠不重建已加载的漫画页或目录。 -->
+      <div v-if="item.type === 'comic'" :id="comicToolbarID" class="comic-reader-controls" :class="{ 'is-collapsed': !comicToolbarExpanded }">
+        <div v-if="chapterContext?.chapter" class="video-episode-toolbar" aria-label="漫集章节控制"><div class="video-current-episode"><strong>{{ chapterContext.chapter.seriesTitle }}</strong><span>{{ comicChapterLabel(chapterContext.chapter) }}</span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingChapter || chapterLoading || busy || chapterContext.previousItemId === null" @click="adjacentChapter(-1)"><Icon name="back" :size="16" />上一章</button><button type="button" class="secondary-button" :aria-expanded="showComicChapters" :disabled="switchingChapter || busy" @click="showComicChapters = !showComicChapters"><Icon name="list" :size="16" />章节目录</button><button type="button" class="secondary-button" :disabled="switchingChapter || chapterLoading || busy || chapterContext.nextItemId === null" @click="adjacentChapter(1)">下一章<Icon name="chevron" :size="16" /></button></div></div>
+        <div v-if="chapterContext?.chapter && showComicChapters" class="video-episode-panel" aria-label="漫画选章"><ComicSeriesPanel :series-id="chapterContext.chapter.seriesId" :current-item-id="item.id" :show-heading="false" :show-details="false" :disabled="switchingChapter || busy" @read="switchChapter" /></div>
+        <div class="reader-toolbar" :inert="switchingChapter || undefined">
+          <label>阅读模式<select v-model="comicMode"><option value="single">单页</option><option value="double">双页</option><option value="continuous">连续滚动（每组 {{ comicGroupSize }} 页）</option></select></label>
+          <div v-if="comicMode === 'continuous'" class="comic-group-setting">
+            <label for="comic-group-size">每组页数<input id="comic-group-size" :value="comicGroupSizeDraft" type="number" :min="minComicGroupSize" :max="maxComicGroupSize" step="1" inputmode="numeric" :aria-invalid="comicGroupSizeError ? 'true' : undefined" :aria-describedby="comicGroupSizeError ? 'comic-group-hint comic-group-error' : 'comic-group-hint'" @input="updateComicGroupSizeDraft" @change="applyComicGroupSize" @blur="applyComicGroupSize" /></label>
+            <p id="comic-group-hint" class="comic-group-hint">默认 {{ defaultComicGroupSize }} 页，支持 {{ minComicGroupSize }}–{{ maxComicGroupSize }} 页；在此设备记住。</p>
+            <p v-if="comicGroupSizeError" id="comic-group-error" class="comic-group-error" role="alert">{{ comicGroupSizeError }}</p>
+          </div>
+          <label>方向<select v-model="direction"><option value="ltr">从左到右</option><option value="rtl">从右到左</option></select></label>
+          <label>页码<select :value="pageIndex" @change="jumpPage(Number(($event.target as HTMLSelectElement).value))"><option v-for="page in pages" :key="page.index" :value="page.index">{{ page.index + 1 }} / {{ pages.length }} · {{ page.name }}</option></select></label>
+        </div>
+      </div>
       <VideoPlayer v-if="item.type === 'video'" :key="item.id" ref="videoPlayer" :item="item" @ready="onVideoReady" @resetting="onVideoReset" @restorable="onVideoRestorable" @status="mediaStatus = $event" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="videoSeeked" @ended="videoEnded" />
       <section v-else-if="item.type === 'music'" class="music-stage" aria-label="音乐播放器">
         <div class="music-player"><div class="music-artwork"><img v-if="!artworkFailed" :src="item.coverUrl" :alt="`${item.title} 的封面`" @error="artworkFailed = true" /><div v-else class="music-artwork-fallback" aria-hidden="true"><Icon name="music" :size="72" /></div></div><div class="music-player-copy"><span class="eyebrow">YOUR PRIVATE SOUNDTRACK</span><h3>{{ item.title }}</h3><p class="music-meta">{{ extension(item.relativePath) }}<span>·</span>{{ formatDuration(playbackDuration) }}<span>·</span>{{ formatSize(item.size) }}</p><audio ref="audio" :src="fileUrl" :aria-label="`播放音乐：${item.title}`" controls preload="metadata" @loadedmetadata="restoreMedia" @durationchange="restoreMedia" @waiting="mediaStatus = '缓冲中…'" @playing="mediaStatus = '原音直放 · 按需读取'" @canplay="mediaStatus = '原音直放 · 按需读取'" @error="mediaError" @timeupdate="saveProgress()" @pause="saveProgress(true)" @seeked="saveProgress(true)" @ended="saveProgress(true)" /><p class="music-playback-note" role="status"><Icon name="music" :size="16" />{{ mediaStatus }}</p><p class="field-hint">音乐保存在你的 NAS，按需读取原文件。退出播放器后停止播放，并保存当前进度。</p><OriginalDownloadButton :item="item" /></div></div>
@@ -855,21 +890,11 @@ onBeforeUnmount((): void => {
         <div class="image-stage"><img :src="fileUrl" :alt="item.title" :style="{ maxWidth: imageZoom === 1 ? '100%' : 'none', maxHeight: imageZoom === 1 ? '100%' : 'none', width: imageZoom === 1 ? 'auto' : `${imageZoom * 100}%` }" @error="failure = '图片暂时无法读取，请检查挂载和格式。'" /></div>
       </template>
       <template v-else>
-        <div class="reader-toolbar" :inert="switchingChapter || undefined">
-          <template v-if="item.type === 'comic'">
-            <label>阅读模式<select v-model="comicMode"><option value="single">单页</option><option value="double">双页</option><option value="continuous">连续滚动（每组 {{ comicGroupSize }} 页）</option></select></label>
-            <div v-if="comicMode === 'continuous'" class="comic-group-setting">
-              <label for="comic-group-size">每组页数<input id="comic-group-size" :value="comicGroupSizeDraft" type="number" :min="minComicGroupSize" :max="maxComicGroupSize" step="1" inputmode="numeric" :aria-invalid="comicGroupSizeError ? 'true' : undefined" :aria-describedby="comicGroupSizeError ? 'comic-group-hint comic-group-error' : 'comic-group-hint'" @input="updateComicGroupSizeDraft" @change="applyComicGroupSize" @blur="applyComicGroupSize" /></label>
-              <p id="comic-group-hint" class="comic-group-hint">默认 {{ defaultComicGroupSize }} 页，支持 {{ minComicGroupSize }}–{{ maxComicGroupSize }} 页；在此设备记住。</p>
-              <p v-if="comicGroupSizeError" id="comic-group-error" class="comic-group-error" role="alert">{{ comicGroupSizeError }}</p>
-            </div>
-            <label>方向<select v-model="direction"><option value="ltr">从左到右</option><option value="rtl">从右到左</option></select></label>
-            <label>页码<select :value="pageIndex" @change="jumpPage(Number(($event.target as HTMLSelectElement).value))"><option v-for="page in pages" :key="page.index" :value="page.index">{{ page.index + 1 }} / {{ pages.length }} · {{ page.name }}</option></select></label>
-          </template>
-          <template v-else><button class="secondary-button" :aria-expanded="showChapters" @click="showChapters = !showChapters"><Icon name="list" />目录</button><label>字号<select v-model.number="fontSize"><option v-for="size in [16, 18, 20, 22, 24, 28, 32]" :key="size" :value="size">{{ size }}</option></select></label><label>行距<select v-model="lineHeight"><option value="1.6">紧凑</option><option value="1.9">舒适</option><option value="2.2">宽松</option></select></label><button class="secondary-button" :aria-pressed="paper" @click="paper = !paper">{{ paper ? '应用主题' : '纸色阅读' }}</button><label v-if="!isEpub">编码<select v-model="encoding" @change="loadReadingData"><option value="">自动</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option></select></label></template>
+        <div v-if="item.type === 'novel'" class="reader-toolbar">
+          <button class="secondary-button" :aria-expanded="showChapters" @click="showChapters = !showChapters"><Icon name="list" />目录</button><label>字号<select v-model.number="fontSize"><option v-for="size in [16, 18, 20, 22, 24, 28, 32]" :key="size" :value="size">{{ size }}</option></select></label><label>行距<select v-model="lineHeight"><option value="1.6">紧凑</option><option value="1.9">舒适</option><option value="2.2">宽松</option></select></label><button class="secondary-button" :aria-pressed="paper" @click="paper = !paper">{{ paper ? '应用主题' : '纸色阅读' }}</button><label v-if="!isEpub">编码<select v-model="encoding" @change="loadReadingData"><option value="">自动</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option></select></label>
         </div>
         <div v-if="showChapters && item.type === 'novel'" class="chapter-panel"><h3>目录</h3><template v-if="isEpub"><button v-for="chapter in epubNavigation" :key="chapter.id + chapter.href" @click="jumpEpub(chapter.href)">{{ chapter.label }}</button><p v-if="!epubNavigation.length" class="muted">书籍未提供目录，可以使用翻页按钮。</p></template><template v-else><button v-for="chapter in textBook?.chapters || []" :key="chapter.index" @click="jumpParagraph(chapter.index)">{{ chapter.title }}</button><button v-if="!textBook?.chapters.length" @click="jumpParagraph(0)">全文开始</button></template></div>
-        <div ref="readerBody" class="reader-body" :inert="switchingChapter || undefined" :style="{ '--reader-font-size': `${fontSize}px`, '--reader-line-height': lineHeight }" :aria-busy="busy" @scroll.passive="onReaderScroll" @wheel.passive="onComicScrollIntent" @touchmove.passive="onComicScrollIntent" @pointerdown="onReaderPointerDown">
+        <div ref="readerBody" class="reader-body" :tabindex="item.type === 'comic' ? 0 : undefined" :inert="switchingChapter || undefined" :style="{ '--reader-font-size': `${fontSize}px`, '--reader-line-height': lineHeight }" :aria-busy="busy" @scroll.passive="onReaderScroll" @wheel.passive="onComicScrollIntent" @touchmove.passive="onComicScrollIntent" @pointerdown="onReaderPointerDown">
           <p v-if="busy" class="reader-loading" role="status">正在准备{{ isEpub ? '电子书' : typeLabels[item.type] }}…</p>
           <!-- 电子书宿主独立挂载，加载提示绝不影响 renderTo 的 DOM 与尺寸。 -->
           <div v-if="item.type === 'novel' && isEpub" ref="bookHost" class="epub-host" />
@@ -885,6 +910,15 @@ onBeforeUnmount((): void => {
 </template>
 
 <style scoped>
+.comic-toolbar-toggle { display: none; }
+.comic-reader-controls { display: contents; }
+@media (max-width: 700px), (max-height: 540px) and (orientation: landscape) {
+  .comic-toolbar-toggle { display: inline-flex; flex: 0 0 auto; min-width: 44px; min-height: 44px; gap: 5px; padding: 6px 8px; white-space: nowrap; font-size: 12px; }
+  .comic-toolbar-toggle[aria-expanded="true"] { border-color: var(--accent); }
+  .comic-reader-controls { display: block; flex: 0 0 auto; max-height: 45%; overflow: auto; }
+  .comic-reader-controls.is-collapsed { display: none; }
+  .comic-reader-controls .video-episode-panel { max-height: none; overflow: visible; }
+}
 .video-episode-toolbar { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; }
 .video-current-episode { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .video-current-episode strong { font-size: 14px; overflow-wrap: anywhere; }
