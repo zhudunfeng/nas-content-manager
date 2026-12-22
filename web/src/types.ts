@@ -15,7 +15,7 @@ export interface MediaAlbum {
   /** 最近修改时间。 */ updatedAt: string
 }
 /** 应用的导航页面。 */
-export type ViewName = 'home' | ContentType | 'favorites' | 'albums' | 'libraries' | 'collection' | 'downloads' | 'jobs' | 'settings' | 'capabilities' | 'attention' | 'auto-import' | 'recycle-bin'
+export type ViewName = 'home' | ContentType | 'favorites' | 'albums' | 'libraries' | 'collection' | 'downloads' | 'jobs' | 'settings' | 'capabilities' | 'attention' | 'auto-import' | 'recycle-bin' | 'monitor'
 /** 家庭共享账号角色。 */
 export type UserRole = 'admin' | 'viewer'
 /** 当前登录账号的安全身份。 */
@@ -560,8 +560,13 @@ export interface CollectionJMComicPage {
   /** 本次实际查询。 */ query: string
   /** 一开始的页码。 */ page: number
   /** 上游已知结果总数。 */ total: number
+  /** 上游提供的总页数；旧执行端缺省或返回零时视为未知。 */ totalPages?: number
   /** 是否可继续翻页。 */ hasNext: boolean
   /** 当前页漫画清单。 */ items: CollectionJMComicItem[]
+}
+/** 按需读取的预览封面，不包含上游地址。 */
+export interface CollectionJMComicCover {
+  /** 固定 JPEG 的标准 Base64，解码后最大 192 KiB。 */ jpeg: string
 }
 /** 固定外部服务；空值保留仅入口和成品目录模式。 */
 export type CollectionExternalService = '' | 'moviepilot' | 'autobangumi' | 'sonarr' | 'radarr'

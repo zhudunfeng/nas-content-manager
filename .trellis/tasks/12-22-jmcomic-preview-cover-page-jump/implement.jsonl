@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/jmcomic-contract.md", "reason": "JMComic 安全预览、搜索与下载契约"}
+{"file": ".trellis/spec/backend/plugin-private-network-contract.md", "reason": "固定插件受控网络边界"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "弹窗、可访问性与反馈契约"}

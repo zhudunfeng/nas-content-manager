@@ -118,6 +118,18 @@ long titles. `previewSearchSelection(): Promise<void>` sends only selected IDs
 through existing `previewBatch()`; it does not create tasks. Keep single-album
 chapter selection available independently.
 
+Direct page navigation uses the same search intent and keeps the previous results
+and selected IDs during loading or on an invalid/failed/empty destination page.
+Bound the page by `searchPages` and optional `totalPages`; use explicit positive
+integer input with a numeric keyboard, preserve focus on request, and do not
+submit an intermediate page. Reset pagination and feedback when the search changes.
+
+Single and batch previews offer an explicit cover disclosure, with at most one
+expanded image. Opening it uses the authenticated preview route; hiding, replacing
+or expiring the preview, source/mode changes and unmount cancel and discard it.
+Show loading and retry inline, accept only bounded JPEG data, and never put cover
+success or failure in the download eligibility or submission body.
+
 Preview metadata includes chapter IDs/titles/counts and selected total. Any chapter
 change invalidates the confirmation preview and requires another server preview.
 Show an over-budget catalogue read-only and disable task submission; selecting a

@@ -10,6 +10,8 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 
 ## Pre-Development Checklist
 
+For service monitoring or system/storage metrics, also read [NAS monitoring contract](./monitor-contract.md).
+
 1. Read [Runtime contract](./runtime-contract.md), `docs/api.md`, and the current task PRD.
 2. Inspect the affected handler and its storage/path helpers before changing behavior.
 3. Keep Chinese function/field/config comments, explicit types, and Chinese business logs.
@@ -54,6 +56,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [NAS monitoring contract](./monitor-contract.md) | Admin-only read-only service facts, platform resource/storage metrics and polling lifecycle | Implemented locally; target pending |
 | [OCI storage contract](./oci-storage-contract.md) | Exact data-volume identity, filesystem preservation, UUID mounts and iSCSI startup dependencies | Operational contract |
 | [OCI VS Code contract](./oci-vscode-contract.md) | Independent code-server, direct data-volume binds, authentication cookies and HTTPS/WebSocket acceptance | Deployed and verified |
 | [Comic series contract](./comic-series-contract.md) | Schema13, download chapter identity, automatic grouped comic list and original-reader navigation | Implemented locally; target pending |

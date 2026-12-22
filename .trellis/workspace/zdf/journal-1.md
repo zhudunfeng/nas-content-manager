@@ -1148,3 +1148,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 32: NAS服务监控页面本地交付
+
+**Date**: 2026-12-22
+**Task**: NAS服务监控页面本地交付
+**Branch**: `auto`
+
+### Summary
+
+实现管理员监控、真实服务与容量指标及刷新清理；最终监控62项、核心56项通过，Vue构建与Go质量门/三平台构建通过。长期规则见monitor-contract；交付与实机限制见.trellis/tasks/12-22-nas-service-monitor/summary.md，未部署、提交或归档，保留JMComic改动。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

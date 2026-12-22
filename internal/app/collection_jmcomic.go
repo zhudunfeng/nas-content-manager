@@ -181,7 +181,7 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || len(output.Items) > int(limits.Value("searchItems")) {
+	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || !collectioncontract.ValidJMComicSearchPagination(output) || len(output.Items) > int(limits.Value("searchItems")) {
 		fail(w, 502, "漫画插件搜索响应格式无效")
 		return
 	}

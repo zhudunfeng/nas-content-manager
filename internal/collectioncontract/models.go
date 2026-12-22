@@ -160,6 +160,7 @@ type JMComicSearchResponse struct {
 	Query                string                `json:"query"`                          // 已规范化的请求关键词。
 	Page                 int                   `json:"page"`                           // 当前结果页。
 	Total                int                   `json:"total"`                          // 上游报告的有限结果数量。
+	TotalPages           int                   `json:"totalPages,omitempty"`           // 上游总页数，缺省或零不作为跳页上界。
 	HasNext              bool                  `json:"hasNext"`                        // 是否存在下一页。
 	Items                []JMComicSearchItem   `json:"items"`                          // 最多 100 条结果，空结果为数组。
 }

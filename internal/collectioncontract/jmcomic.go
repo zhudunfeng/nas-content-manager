@@ -1,7 +1,9 @@
 package collectioncontract
 
 import (
+	"bytes"
 	"fmt"
+	"image/jpeg"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -73,4 +75,44 @@ func ValidateJMComicChapters(ids []string) error {
 		seen[id] = true
 	}
 	return nil
+}
+
+// JMComicCoverBytes 是返回给控制面的单张 JPEG 最大字节数。
+const JMComicCoverBytes = 192 << 10
+
+// JMComicCoverResponseBytes 是封面 Base64 JSON（含信封）的最大响应大小。
+const JMComicCoverResponseBytes = JMComicCoverBytes*4/3 + 128
+
+// JMComicCoverEdge 是封面缩略图任意边的最大像素数。
+const JMComicCoverEdge = 640
+
+// JMComicCoverRequest 只供有认证的内部工作端使用，浏览器不能提供这些字段。
+type JMComicCoverRequest struct {
+	AlbumID          string            `json:"albumId"`                    // 由已存在的预览提取的正整数编号。
+	JMComicAddresses *JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 来源配置的有界图床候选。
+	AllowPrivate     bool              `json:"allowPrivate,omitempty"`     // 来源管理员授权的网络策略。
+}
+
+// JMComicCoverResponse 只承载受限 JPEG，不传递上游地址或响应头。
+type JMComicCoverResponse struct {
+	JPEG []byte `json:"jpeg"` // Base64 编码后的归一化封面图。
+}
+
+// ValidJMComicCover 在两端校验字节、尺寸和 JPEG 解码，不接受活动内容。
+func ValidJMComicCover(data []byte) bool {
+	if len(data) < 4 || len(data) > JMComicCoverBytes || !bytes.HasSuffix(data, []byte{0xff, 0xd9}) {
+		return false
+	}
+	cfg, err := jpeg.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > JMComicCoverEdge || cfg.Height > JMComicCoverEdge {
+		return false
+	}
+	_, err = jpeg.Decode(bytes.NewReader(data))
+	return err == nil
+}
+
+// ValidJMComicSearchPagination 接受旧执行端省略总页数的结果，不接受矛盾的新分页数据。
+func ValidJMComicSearchPagination(output JMComicSearchResponse) bool {
+	return output.TotalPages >= 0 && output.TotalPages <= 100000000 &&
+		(output.TotalPages == 0 || output.HasNext == (output.Page < output.TotalPages))
 }

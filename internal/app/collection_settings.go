@@ -97,6 +97,13 @@ func (a *App) collectionPutSettings(w http.ResponseWriter, r *http.Request) {
 
 // collectionWorkerResponseLimit 覆盖大目录、搜索和协议清单，绝对分配上限保持有限。
 func (a *App) collectionWorkerResponseLimit(ctx context.Context, endpoint string) int64 {
+	if endpoint == "/v1/capabilities" {
+		// 能力清单只有固定元数据，不沿用下载清单的大响应预算，保证监控等只读轮询轻量。
+		return 64 << 10
+	}
+	if endpoint == "/v1/jmcomic/cover" {
+		return collectioncontract.JMComicCoverResponseBytes
+	}
 	limits := a.collectionSettings().Values
 	files := max(limits.Value("maxFiles"), limits.Value("jmCataloguePages"))
 	parts := strings.Split(strings.TrimPrefix(endpoint, "/v1/operations/"), "/")

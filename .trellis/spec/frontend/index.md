@@ -10,6 +10,8 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 
 ## Pre-Development Checklist
 
+For the service monitor view, also read [NAS monitoring contract](../backend/monitor-contract.md).
+
 1. Read [Application contract](./app-contract.md), `docs/api.md`, and the task's visual design.
 2. Inspect actual neighboring components, shared types, and API helpers.
 3. Preserve Chinese method/field/config comments, explicit types, and accessible controls.
@@ -39,6 +41,7 @@ Run `npm --prefix web run build`, which already includes `typecheck`; use `npm -
 
 | Guide | Description | Status |
 |-------|-------------|--------|
+| [NAS monitoring contract](../backend/monitor-contract.md) | Administrator monitor, true zero/unknown metrics, stale snapshots and polling cleanup | Implemented locally; target pending |
 | [Comic series contract](../backend/comic-series-contract.md) | Automatic comic list entries, chapter/version pages and original-reader progress handoff | Implemented locally; target pending |
 | [Video series contract](../backend/video-series-contract.md) | Library-local series, season/episode navigation and account-bound playback continuation | Implemented locally; target pending |
 | [Local upload contract](../backend/upload-contract.md) | Four media upload entry points, persistent session queue, bounded hashing and verified source reselection | Implemented locally; target pending |

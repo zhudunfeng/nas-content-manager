@@ -1,0 +1,32 @@
+{
+  "id": "jmcomic-preview-cover-page-jump",
+  "name": "jmcomic-preview-cover-page-jump",
+  "title": "JMComic 下载预览按需查看封面与列表页码跳转",
+  "description": "",
+  "status": "review",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-22",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "web/src/components/CollectionJMComicDialog.vue",
+    "web/src/components/CollectionJMComicCover.vue",
+    "internal/app/collection_jmcomic_cover.go",
+    "internal/collectionworker/jmcomic_cover.go",
+    "internal/collectionworker/jmcomic_bridge.py"
+  ],
+  "notes": "",
+  "meta": {}
+}

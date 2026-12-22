@@ -981,3 +981,13 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 ## 2026-12-22 剧集跨季选集与手机漫画折叠
 
 本机隔离产物通过剧集接口 42 项、Edge 剧集浏览器 45 项、原视频播放器 40 项、漫画阅读 83 项、漫集浏览器 53 项、核心接口 56 项。实际解码验证了跨季选择具体文件版本、切集前保存旧进度；手机模拟验证了触控与键盘折叠、375×812 正文增高 190px、桌面常显和 844×390 缺页恢复。四组浏览器均无未处理异常。产物摘要、脚本与证据位置见[本轮验收](../.trellis/tasks/12-22-improve-episode-search-mobile-reader-toolbar/verification.md)。未做实体手机或目标 NAS 验收，未部署。
+
+## 2026-12-22 NAS服务监控
+
+管理员新增“服务监控”，手机位于“更多”。页面展示五项固定服务状态、CPU/内存/运行时长和各配置目录所在文件系统容量，默认15秒刷新，可暂停或手动刷新。失效目录显示未知，不回退父目录；同卷路径容量不相加。使用说明见[服务监控](monitor.md)，长期规则见`.trellis/spec/backend/monitor-contract.md`。
+
+最终Windows主服务SHA256 `d8470b31f06fc56d071b220f9e590cce85bc499a0a268919d6cc32b7da4d1394`：监控 **62项通过**（25真实API、21真实浏览器、14展示夹具、2产物身份），核心五媒体/鉴权/扫描/用户状态/快照 **56项通过**。四宽度双主题、44px按钮、真实目录失效恢复、隐藏/会话清理、12秒超时和独立在途卸载隔离通过；页面异常0，进程清理成功。证据分别为`.runtime/verify/nas-monitor-final-integration-1/result.json`及`.runtime/verify/nas-monitor-final-core-1/run-manifest.json`，代表手机与桌面截图已回读。
+
+Vue严格类型和生产构建、Go格式/vet/test及Windows/Linux amd64/arm64最终构建通过；临时Go测试实施31子场景与可取消gate审查40子场景通过后已清源，清源后Go test仅为编译证据。产物身份、命令、中间失败轮及验证边界见[任务验证记录](../.trellis/tasks/12-22-nas-service-monitor/verification.md)和[交付总结](../.trellis/tasks/12-22-nas-service-monitor/summary.md)。
+
+本轮仅Windows回环实例与实际Edge运行；故障、未知/零值、隐藏事件与迟到响应有明确展示夹具。Linux仅交叉编译，未部署或验收目标NAS、真实外部下载器/站点、容器配额、物理盘或挂死网络挂载。任务保持review，未提交或归档。

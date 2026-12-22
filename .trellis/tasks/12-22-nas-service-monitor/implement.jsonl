@@ -1,0 +1,10 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "Authenticated API, resource bounds and actual health contracts"}
+{"file": ".trellis/spec/backend/cross-platform-contract.md", "reason": "Linux and Windows collectors and lifecycle ownership"}
+{"file": ".trellis/spec/backend/family-sharing-contract.md", "reason": "Admin-only monitoring and account-bound requests"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Navigation, polling, themes and session cleanup"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Collector to DTO to view consistency"}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Reuse platform disk helpers and existing service probes"}
+{"file": ".trellis/spec/backend/monitor-contract.md", "reason": "Fixed monitor API and platform/resource/polling executable contract"}

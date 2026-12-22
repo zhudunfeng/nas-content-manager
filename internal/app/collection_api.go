@@ -39,6 +39,7 @@ func (a *App) collectionRoutes(mux *http.ServeMux) {
 	register("POST /api/collection/candidates/{id}/ignore", a.collectionIgnoreCandidate)
 	register("POST /api/collection/candidates/{id}/acquire", a.collectionAcquireCandidate)
 	register("POST /api/collection/previews", a.collectionCreatePreview)
+	register("GET /api/collection/previews/{id}/jmcomic/cover", a.collectionJMComicCover)
 	register("POST /api/collection/tasks", a.collectionCreateTask)
 	register("GET /api/collection/tasks", a.collectionListTasks)
 	register("GET /api/collection/tasks/{id}", a.collectionGetTask)

@@ -1,4 +1,4 @@
-"""使用真实固定依赖和下载器离线核验桥接，替换元数据/图片传输并禁止真实联网。"""
+"""用真实固定依赖核验桥接：下载用离线响应，封面用不转发的回环代理。"""
 from __future__ import annotations
 
 import base64
@@ -6,17 +6,24 @@ import importlib.metadata
 import io
 import json
 import os
-from pathlib import Path
 import socket
 import subprocess
 import sys
-import zlib
+from collections.abc import Callable
+from functools import partial
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
 from types import SimpleNamespace
-from typing import Any
+from typing import TYPE_CHECKING, Any
+from unittest.mock import patch
 from uuid import uuid4
 
 from project_env import run_cli, verification_directory
 
+if TYPE_CHECKING:
+    from jmcomic.jm_client_interface import JmImageResp
+    from jmcomic.jm_entity import JmAlbumDetail, JmPhotoDetail
 
 ROOT: Path = Path(__file__).resolve().parents[1]  # 唯一项目根目录。
 BASE: Path = ROOT  # main中替换为仓库.runtime下全新验证目录。
@@ -37,26 +44,26 @@ def deny_network(*args: Any, **kwargs: Any) -> Any:
     raise AssertionError("offline check forbids real network")
 
 
-def make_album() -> jm.JmAlbumDetail:
+def make_album() -> JmAlbumDetail:
     """创建真实上游实体，包含两章四页与不参与路径的危险标题。"""
     reported: int = 7 if MODE in ("summary-overcount", "summary-partial") else 2 if MODE == "summary-undercount" else 0 if MODE == "summary-zero" else 4
     return jm.JmAlbumDetail("100", "0", "../../离线漫画", [("102", "20", "second"), ("101", "10", "first")],
                             reported, "", "", "0", "0", 0, [], [], ["fixture"], ["测试"])
 
 
-def get_album(self: Any, value: str) -> jm.JmAlbumDetail:
+def get_album(self: Any, value: str) -> JmAlbumDetail:
     """以固定实体替代外部漫画元数据，保留实际客户端生命周期。"""
     assert value == "100"
     return make_album()
 
 
-def get_photo(self: Any, value: str, *args: Any, **kwargs: Any) -> jm.JmPhotoDetail:
+def get_photo(self: Any, value: str, *args: Any, **kwargs: Any) -> JmPhotoDetail:
     """返回实际章节实体，让真实 check_photo 补全页数组与图片编号。"""
     assert value in ("101", "102")
     if value == "101" and MODE in ("empty-on-first-node", "empty-on-all-nodes", "wrong-nonempty-count"):
         # 用真实固定依赖的章节解析构造实体，只替换 API 返回内容。
         payload: dict[str, Any] = self.req_api(f"/chapter?id={value}").res_data
-        photo: jm.JmPhotoDetail = jm.JmApiAdaptTool.parse_entity(payload, jm.JmPhotoDetail)
+        photo: JmPhotoDetail = jm.JmApiAdaptTool.parse_entity(payload, jm.JmPhotoDetail)
         photo.scramble_id = "0"  # 代替独立的上游解码参数请求。
         photo.data_original_domain = "fixture.invalid"
         return photo
@@ -65,7 +72,7 @@ def get_photo(self: Any, value: str, *args: Any, **kwargs: Any) -> jm.JmPhotoDet
                             data_original_domain="fixture.invalid")
 
 
-def image_response(self: Any, url: str) -> jm.JmImageResp:
+def image_response(self: Any, url: str) -> JmImageResp:
     """只替换图片传输层，真实传输响应仍由上游执行解码和格式转换。"""
     IMAGE_CALLS.append(url)
     if MODE in ("partial", "summary-partial") and "/102/00002" in url:
@@ -137,11 +144,11 @@ def resume_action(namespace: dict[str, Any], request: dict[str, Any], directory:
     return namespace["run"]({**request, "outputDir": str(directory), "checkpointDir": str(checkpoint), "binding": "b" * 64})
 
 
-def expect_failure(action: Any) -> None:
+def expect_failure(action: Callable[[], object]) -> None:
     """确认受控失败没有被误报为成功。"""
     try:
         action()
-    except Exception:
+    except (ValueError, OSError, jm.JmcomicException):
         return
     raise AssertionError("unsafe bridge result was accepted")
 
@@ -213,7 +220,7 @@ def verify_address_configuration(namespace: dict[str, Any]) -> None:
         assert jm.JmModuleConfig.API_URL_DOMAIN_SERVER_LIST == auto["domainServerUrls"]
         assert jm.JmModuleConfig.DOMAIN_API_UPDATED_LIST is None
         for invalid in (None, {}, {**config, "apiDomains": ["https://bad.example.com/path"]}, {**config, "autoUpdateApi": None}, {**config, "redirectUrl": "http://entry.example.com"}):
-            expect_failure(lambda: configure(jm, invalid))
+            expect_failure(partial(configure, jm, invalid))
         jm.JmOption.decide_client_domain = ORIGINAL_DOMAINS
         jm.JmApiClient.req_api_domain_server = updated_nodes
         jm.JmApiClient.req_api = updated_settings
@@ -241,6 +248,194 @@ def verify_address_configuration(namespace: dict[str, Any]) -> None:
             setattr(jm.JmModuleConfig, key, value)
 
 
+def verify_cover(namespace: dict[str, Any], curl_request: Callable[..., Any]) -> dict[str, Any]:
+    """用真实 curl 和 Pillow 核验封面解码、回退、传输中止和预算。"""
+    from curl_cffi import CurlECode, CurlOpt, requests
+    from curl_cffi.curl import CURL_WRITEFUNC_ERROR
+
+    domains: tuple[str, str] = ("cover.fixture.invalid", "fallback.fixture.invalid")  # 不转发的假图床。
+    paths: tuple[str, str] = ("/media/albums/100_3x4.jpg", "/media/albums/100.jpg")  # 固定依赖生成的路径。
+    urls: tuple[str, ...] = tuple(f"https://{domain}{path}" for domain in domains for path in paths)
+    wire_limit: int = 2 << 20  # 单个封面响应最多2 MiB。
+    jpeg_limit: int = 192 << 10  # 输出 JPEG 最多192 KiB。
+    with Image.new("RGBA", (1280, 640), (40, 80, 120, 160)) as source, io.BytesIO() as output:
+        exif: Any = Image.Exif()
+        exif[270] = "fixture-only metadata"
+        source.save(output, "PNG", exif=exif)
+        valid: bytes = output.getvalue()
+    with Image.new("L", (2001, 2000)) as source, io.BytesIO() as output:
+        source.save(output, "PNG")
+        excessive_pixels: bytes = output.getvalue()
+    scenario: str = ""  # 每轮只更换代理响应，不替换桥接解码。
+    offers: list[str] = []  # curl 传输前的真实 HTTPS 目标。
+    wire: list[tuple[str, str, str | None, str | None]] = []  # 代理实际收到的请求。
+    curl_errors: list[CurlECode] = []  # curl 真实传输错误码。
+    callback_bytes: int = 0  # 流式预算中桥接回调接收的字节。
+    callback_aborted: bool = False  # 回调是否拒绝字节预算之外的分块。
+
+    class FixtureProxy(BaseHTTPRequestHandler):
+        """仅在回环监听；不进行 DNS 查询、连接图床或转发。"""
+
+        protocol_version = "HTTP/1.1"  # 使用真实 HTTP/1.1 分块报文。
+
+        def log_message(self, format: str, *args: Any) -> None:
+            """静默样本请求，避免将合成认证值写入证据。"""
+
+        def do_CONNECT(self) -> None:
+            """记录认证 HTTPS 代理握手，但不建立隧道。"""
+            wire.append((self.command, self.path, self.headers.get("Proxy-Authorization"), None))
+            self.reply(502)
+
+        def do_GET(self) -> None:
+            """按预定的绝对 URI 返回合成报文。"""
+            wire.append((self.command, self.path, self.headers.get("Proxy-Authorization"), self.headers.get("Accept-Encoding")))
+            target: str = "https" + self.path.removeprefix("http")
+            if target not in urls:
+                self.reply(404)
+            elif scenario == "fallback" and target == urls[0]:
+                self.reply(302, valid, location=f"http://{domains[0]}/must-not-follow")
+            elif scenario == "caps" and target == urls[0]:
+                self.reply(200, declared=wire_limit + 1)
+            elif scenario == "caps":
+                self.reply(200, chunked=True)
+            else:
+                invalid: bool = scenario == "invalid" or (scenario == "fallback" and target == urls[1])
+                payload: bytes = valid[:40] if invalid else excessive_pixels if scenario == "hard-pixels" else valid
+                self.reply(200, payload)
+
+        def reply(self, status: int, body: bytes = b"", *, location: str = "", declared: int | None = None, chunked: bool = False) -> None:
+            """发送带长度、分块或重定向报文；客户端在触发预算时可主动断开。"""
+            try:
+                self.send_response(status)
+                self.send_header("Connection", "close")
+                if location:
+                    self.send_header("Location", location)
+                if chunked:
+                    self.send_header("Transfer-Encoding", "chunked")
+                else:
+                    self.send_header("Content-Length", str(len(body) if declared is None else declared))
+                self.end_headers()
+                if chunked:
+                    block: bytes = b"x" * 16384
+                    for _ in range(wire_limit // len(block)):
+                        self.wfile.write(b"4000\r\n" + block + b"\r\n")
+                    self.wfile.write(b"1\r\nx\r\n0\r\n\r\n")
+                elif body:
+                    self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                self.close_connection = True
+
+    def loopback_request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
+        """核验原 HTTPS 请求；报文本体场景仅将网络协议换为本地 HTTP。"""
+        assert method == "GET" and url in urls
+        assert session.proxies == {"all": proxy} and session.trust_env is False
+        assert kwargs.get("proxy") is None and kwargs.get("proxies") is None
+        assert session.curl_options[CurlOpt.NOPROXY] == b""
+        assert session.curl_options[CurlOpt.MAXFILESIZE_LARGE] == wire_limit
+        assert kwargs["allow_redirects"] is False and kwargs["timeout"] == 3
+        assert kwargs["accept_encoding"] is None and kwargs["headers"]["Accept-Encoding"] == "identity"
+        offers.append(url)
+        cover_callback: Callable[[bytes], int] = kwargs["content_callback"]
+
+        def observe_chunk(chunk: bytes) -> int:
+            """委托桥接回调，记录它在收到多余的分块字节时是否主动中止。"""
+            nonlocal callback_bytes, callback_aborted
+            received: int = cover_callback(chunk)
+            if received == CURL_WRITEFUNC_ERROR:
+                assert callback_bytes <= wire_limit < callback_bytes + len(chunk)
+                callback_aborted = True
+            else:
+                assert received == len(chunk)
+                callback_bytes += received
+            return received
+
+        transport: str = url if scenario == "https-connect" else "http" + url.removeprefix("https")
+        native_options: dict[Any, Any] = session.curl_options
+        if scenario == "caps" and url == urls[1]:
+            # 只在这一次放宽 curl 的长度上限，避免它在桥接回调前拦截分块。
+            session.curl_options = {**native_options, CurlOpt.MAXFILESIZE_LARGE: wire_limit + 1024}
+            kwargs["content_callback"] = observe_chunk
+        try:
+            return curl_request(session, method, transport, **kwargs)
+        except requests.RequestsError as error:
+            curl_errors.append(CurlECode(error.code))
+            raise
+        finally:
+            session.curl_options = native_options
+
+    def exercise(name: str, expected: tuple[str, ...], *, image: bool = False, **overrides: Any) -> int:
+        """调用真实 JSON 协议入口并核验响应及回环代理访问顺序。"""
+        nonlocal scenario
+        scenario = name
+        output, diagnostic = io.StringIO(), io.StringIO()
+        with (
+            io.TextIOWrapper(io.BytesIO(json.dumps({**request, **overrides}).encode("utf-8"))) as incoming,
+            patch.object(sys, "stdin", incoming),
+            patch.object(sys, "stdout", output),
+            patch.object(sys, "stderr", diagnostic),
+        ):
+            assert namespace["main"]() == 0
+        response: dict[str, Any] = json.loads(output.getvalue())
+        assert not diagnostic.getvalue() and tuple(offers) == expected, (name, offers, response.get("error"))
+        expected_auth: str = "Basic " + base64.b64encode(b"cover:fixture").decode("ascii")
+        if name == "https-connect":
+            assert wire == [("CONNECT", domains[0] + ":443", expected_auth, None)] * 2, name
+        else:
+            assert wire == [("GET", "http" + url.removeprefix("https"), expected_auth, "identity") for url in expected], name
+        offers.clear()
+        wire.clear()
+        if not image:
+            assert set(response) == {"error"} and response["error"] and "fixture" not in response["error"], name
+            return 0
+        assert set(response) == {"jpeg"} and len(output.getvalue()) <= 262144, name
+        jpeg: bytes = base64.b64decode(response["jpeg"], validate=True)
+        assert 0 < len(jpeg) <= jpeg_limit and b"fixture-only metadata" not in jpeg
+        with Image.open(io.BytesIO(jpeg), formats=("JPEG",)) as decoded:
+            assert decoded.format == "JPEG" and decoded.mode == "RGB" and decoded.size == (640, 320)
+            assert not decoded.getexif()
+            assert all(abs(actual - wanted) <= 3 for actual, wanted in zip(decoded.getpixel((320, 160)), (40, 80, 120), strict=True))
+        return len(jpeg)
+
+    working_directory: Path = Path.cwd()
+    initial_files: set[Path] = set(working_directory.iterdir())
+    with ThreadingHTTPServer(("127.0.0.1", 0), FixtureProxy) as server:
+        proxy: str = f"http://cover:fixture@127.0.0.1:{server.server_port}"  # 单次运行的合成认证代理。
+        addresses: dict[str, Any] = {"apiDomains": ["api.fixture.invalid"], "imageDomains": [domains[0]], "htmlDomains": [],
+            "domainServerUrls": [], "redirectUrl": "https://web.fixture.invalid/go", "publicationUrl": "https://web.fixture.invalid/pub",
+            "autoUpdateApi": False, "autoUpdateImages": False}
+        request: dict[str, Any] = {"action": "cover", "albumId": "100", "proxy": proxy, "jmcomicAddresses": addresses}
+        worker: Thread = Thread(target=server.serve_forever, name="jmcomic-cover-fixture", daemon=True)
+        worker.start()
+        try:
+            with patch.object(requests.Session, "request", loopback_request), patch.dict(os.environ, {"NO_PROXY": "*"}):
+                exercise("https-connect", urls[:2])
+                assert len(curl_errors) == 2
+                curl_errors.clear()
+                jpeg_bytes: int = exercise("success", urls[:1], image=True)
+                exercise("fallback", urls[:3], image=True, jmcomicAddresses={**addresses, "imageDomains": list(domains)})
+                exercise("invalid", urls[:2])
+                assert not curl_errors
+                exercise("caps", urls[:2])
+                assert curl_errors == [CurlECode.FILESIZE_EXCEEDED, CurlECode.WRITE_ERROR]
+                assert callback_bytes == wire_limit and callback_aborted
+                cap_errors: list[str] = [error.name for error in curl_errors]
+                curl_errors.clear()
+                exercise("hard-pixels", urls[:2])
+                exercise("runtime-pixels", urls[:2], runtimeLimits={"jmImagePixels": 819199})
+                exercise("output-limit", urls[:2], runtimeLimits={"jmOutputBytes": 4096})
+                exercise("reject-url", (), url="https://other.fixture.invalid/not-a-cover")
+                exercise("reject-id", (), albumId="100/101")
+                assert not curl_errors
+        finally:
+            server.shutdown()
+            worker.join(timeout=3)
+    assert not worker.is_alive()
+    assert working_directory == Path.cwd() and set(working_directory.iterdir()) == initial_files
+    return {"transport": "real curl authenticated HTTPS CONNECT; fixture bodies use HTTP on the same loopback proxy",
+            "jpegBytes": jpeg_bytes, "jpegSize": [640, 320], "curlLimitErrors": cap_errors,
+            "callbackAcceptedBytes": callback_bytes, "callbackAborted": callback_aborted, "wroteFiles": False}
+
+
 def main() -> None:
     """覆盖真实依赖导入、搜索、重定向、多章解码、部分失败与协议脱敏。"""
     global BASE, MODE, jm, Image, ORIGINAL_CLIENT, ORIGINAL_DECODE, ORIGINAL_DOMAINS
@@ -249,6 +444,8 @@ def main() -> None:
     from PIL import Image
 
     assert importlib.metadata.version("jmcomic") == "2.7.12"
+    assert importlib.metadata.version("pillow") == "13.0.0"
+    assert importlib.metadata.version("curl-cffi") == "0.17.0"
     BASE = verification_directory() / ("jmcomic-real-bridge-" + uuid4().hex)
     BASE.mkdir(mode=0o700, exist_ok=False)
     ORIGINAL_CLIENT = jm.JmOption.new_jm_client
@@ -257,12 +454,13 @@ def main() -> None:
     source: str = (ROOT / "internal/collectionworker/jmcomic_bridge.py").read_text(encoding="utf-8")
     # 单独子进程不注入替身，真实核验生产使用的隔离启动参数和stdin/stdout协议。
     from fixed_bridge import fixed_bridge_program
-    program: str = fixed_bridge_program(source if isinstance(source, str) else source.read_text(encoding="utf-8"))
+    program: str = fixed_bridge_program(source)
     assert len(program) < 24000, "固定桥接必须给Windows命令行预留路径空间"
     probe: subprocess.CompletedProcess[bytes] = subprocess.run(
         [sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}',
         cwd=BASE, capture_output=True, timeout=10, check=True)
     assert json.loads(probe.stdout) == {"version": "2.7.12", "protocolVersion": 1} and not probe.stderr
+    original_http: Callable[..., Any] = curl_cffi.requests.Session.request
     curl_cffi.requests.Session.request = deny_network
     socket.create_connection = deny_network
     jm.JmModuleConfig.FLAG_API_CLIENT_AUTO_UPDATE_DOMAIN = False
@@ -275,7 +473,7 @@ def main() -> None:
     jm.JmApiClient.req_api = api_response
     jm.JmImageTool.decode_and_save = classmethod(count_decode)
     namespace: dict[str, Any] = {"__name__": "jmcomic_bridge_offline_check"}
-    exec(compile(source, "jmcomic_bridge.py", "exec"), namespace)
+    exec(compile(source, "jmcomic_bridge.py", "exec"), namespace)  # noqa: S102 — 只执行仓库内固定桥接源码。
     verify_address_configuration(namespace)
     generic: str = "漫画插件未能完成请求，请检查来源网络、依赖和预算后重试"
     # 使用真实固定依赖的异常类型，验证分类不读取其中的原始地址和响应。
@@ -295,14 +493,15 @@ def main() -> None:
     proxy: str = "http://worker:fixture@127.0.0.1:12345"
     assert namespace["run"]({"action": "probe"}) == {"version": "2.7.12", "protocolVersion": 1}
     result: dict[str, Any] = action(namespace, {"action": "search", "query": "fixture", "page": 1, "proxy": proxy}, "search")
-    assert result["total"] == 81 and result["hasNext"] and len(result["items"]) == 1
-    action(namespace, {"action": "search", "query": "filters", "page": 2, "orderBy": "mv", "time": "w", "proxy": proxy}, "search-filters")
+    assert result["total"] == 81 and result["totalPages"] == 2 and result["hasNext"] and len(result["items"]) == 1
+    last_page: dict[str, Any] = action(namespace, {"action": "search", "query": "filters", "page": 2, "orderBy": "mv", "time": "w", "proxy": proxy}, "search-filters")
+    assert last_page["page"] == last_page["totalPages"] == 2 and not last_page["hasNext"] and len(last_page["items"]) == 1
     assert "o=mv" in SEARCH_CALLS[-1] and "t=w" in SEARCH_CALLS[-1] and "page=2" in SEARCH_CALLS[-1]
     expect_failure(lambda: action(namespace, {"action": "search", "query": "filters", "page": 1, "orderBy": "tr", "proxy": proxy}, "bad-order"))
     redirect: dict[str, Any] = action(namespace, {"action": "search", "query": "100", "page": 1, "proxy": proxy}, "redirect")
-    assert redirect["total"] == 1 and not redirect["hasNext"] and redirect["items"][0]["albumId"] == "100"
+    assert redirect["total"] == redirect["totalPages"] == 1 and not redirect["hasNext"] and redirect["items"][0]["albumId"] == "100"
     empty: dict[str, Any] = action(namespace, {"action": "search", "query": "empty", "page": 1, "proxy": proxy}, "empty")
-    assert empty["total"] == 0 and not empty["hasNext"] and not empty["items"]
+    assert empty["total"] == empty["totalPages"] == 0 and not empty["hasNext"] and not empty["items"]
     preview: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "album")
     assert preview["chapters"] == ["101", "102"] and preview["pageCount"] == 4
     assert [chapter["pageCount"] for chapter in preview["chapterDetails"]] == [2, 2]
@@ -314,7 +513,7 @@ def main() -> None:
         assert sum(chapter["pageCount"] for chapter in different["chapterDetails"]) == 4
     for mode in ("summary-zero", "duplicate-source-page", "chapter-alias"):
         MODE = mode
-        expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, mode))
+        expect_failure(partial(action, namespace, {"action": "album", "albumId": "100", "proxy": proxy}, mode))
     MODE = "normal"
     expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "proxy": proxy, "runtimeLimits": {"jmCataloguePages": 3}}, "catalogue-sum-over-budget"))
     # 空节点不产生错误预览，也不能跳过校验；切换后下载仍须完整通过。
@@ -348,7 +547,7 @@ def main() -> None:
     canonical: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "chapterIds": ["102", "101"], "proxy": proxy}, "canonical")
     assert canonical["selectedChapterIds"] == ["101", "102"]
     for ids in (["101", "101"], ["999"]):
-        expect_failure(lambda: action(namespace, {"action": "album", "albumId": "100", "chapterIds": ids, "proxy": proxy}, "bad-chapter"))
+        expect_failure(partial(action, namespace, {"action": "album", "albumId": "100", "chapterIds": ids, "proxy": proxy}, "bad-chapter"))
     DECODED.clear()
     downloaded: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "download")
     assert downloaded["files"] == 4 and len(DECODED) == 3 and all(count > 0 for count in DECODED)
@@ -368,7 +567,7 @@ def main() -> None:
     try:
         action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "partial")
         raise AssertionError("partial success was accepted")
-    except Exception as error:
+    except (ValueError, jm.JmcomicException) as error:
         assert not isinstance(error, AssertionError)
     MODE = "normal"
     resume_dir: Path = BASE / "resume-staging"
@@ -432,7 +631,7 @@ def main() -> None:
             action(namespace, {"action": "download", "albumId": "100", "maxBytes": byte_limit,
                                "maxFiles": file_limit, "proxy": proxy}, label)
             raise AssertionError("download budget was ignored")
-        except Exception as error:
+        except (ValueError, jm.JmcomicException) as error:
             assert not isinstance(error, AssertionError)
     MODE = "partial"
     partial_protocol: Path = BASE / "partial-protocol"
@@ -470,9 +669,15 @@ def main() -> None:
     assert PROXIES and all(item == {"http": proxy, "https": proxy} for item in PROXIES)
     assert not NETWORK_CALLS
     verify_atomic_replacement(namespace)
+    print("开始核验真实封面解码、回环代理和传输预算")
+    client_count: int = len(PROXIES)
+    cover: dict[str, Any] = verify_cover(namespace, original_http)
+    # 封面不应创建漫画 API 客户端，避免离线元数据替身掩盖额外的上游访问。
+    assert not NETWORK_CALLS and len(PROXIES) == client_count
     report: dict[str, Any] = {"dependency": "jmcomic==2.7.12", "realDownloader": True, "isolatedSubprocessProbe": True,
+        "cover": {"pillow": "13.0.0", "curlCffi": "0.17.0", **cover, "passed": ["fixed paths and rejected caller URL", "authenticated loopback proxy", "redirect disabled and candidate fallback", "invalid image rejection", "hard/runtime pixel budgets", "bounded JPEG without EXIF and protocol budget"]},
         "realClientConstruction": True, "bootstrapCharacters": len(program), "addressConfiguration": "all four API/image update combinations, real option domain resolution, discovery flow and frontend status envelope", "networkOverridden": ["domain-list transport response", "album/photo metadata", "search response", "image response"],
-        "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search pagination and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "bounded current directory and reported total difference", "empty chapter failover and exhausted retry", "duplicate source pages and chapter alias rejection", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection with both matching and differing reported totals", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
+        "realNetworkCalls": len(NETWORK_CALLS), "passed": ["probe", "search totalPages, last page and actual order/time query", "numeric redirect", "empty search", "album chapter page counts", "bounded current directory and reported total difference", "empty chapter failover and exhausted retry", "duplicate source pages and chapter alias rejection", "canonical selected chapters and selected completeness", "invalid/duplicate selection rejection", "4-page 2-chapter real decode", "gif preservation", "partial rejection with both matching and differing reported totals", "private page progress", "3-page verified resume with only 1 actual image fetch", "corrupt/unreceipted page refetch", "checkpoint metadata digest rejection", "real source semantics and request binding drift rejection", "tampered content digest refetch", "hardlink/sidecar rejection", "retained staging page/byte budget rejection", "file/byte budget rejection", "safe partial-failure protocol error", "explicit proxy binding", "bounded atomic replacement contention retry"]}
     (BASE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     print("真实桥接离线核验通过，证据：" + str(BASE / "report.json"))

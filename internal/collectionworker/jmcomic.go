@@ -36,7 +36,7 @@ var jmcomicBridge string
 type jmcomicInput struct {
 	RuntimeLimits    contract.DownloadLimits    `json:"runtimeLimits,omitempty"`    // 受信执行策略，不属于内容请求摘要。
 	JMComicAddresses *contract.JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 来源或接受任务中冻结的完整目标配置。
-	Action           string                     `json:"action"`                     // 固定probe/search/album/download动作。
+	Action           string                     `json:"action"`                     // 固定探测、搜索、目录、封面或下载动作。
 	Query            string                     `json:"query,omitempty"`            // 已验证关键词。
 	Page             int                        `json:"page,omitempty"`             // 已验证页码。
 	AlbumID          string                     `json:"albumId,omitempty"`          // 已验证漫画编号。
@@ -221,7 +221,11 @@ func (s *Service) callJMComic(ctx context.Context, input jmcomicInput, dir strin
 	if err != nil {
 		return err
 	}
-	body, err := s.runTool(ctx, s.jmcomicPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, dir, bytes.NewReader(data), int(s.limitsForContext(ctx).Value("jmOutputBytes")), input.Action != "probe")
+	outputLimit := int(s.limitsForContext(ctx).Value("jmOutputBytes"))
+	if input.Action == "cover" {
+		outputLimit = min(outputLimit, contract.JMComicCoverResponseBytes)
+	}
+	body, err := s.runTool(ctx, s.jmcomicPython, []string{"-I", "-B", "-X", "utf8", "-c", program}, dir, bytes.NewReader(data), outputLimit, input.Action != "probe")
 	if err != nil {
 		return err
 	}
@@ -296,7 +300,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 502, reason)
 		return
 	}
-	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || int64(len(output.Items)) > s.limitsForContext(r.Context()).Value("searchItems") {
+	if output.Page != input.Page || output.Query != input.Query || output.Total < 0 || output.Total > 100000000 || !contract.ValidJMComicSearchPagination(output) || int64(len(output.Items)) > s.limitsForContext(r.Context()).Value("searchItems") {
 		failJSON(w, 502, "漫画搜索响应超过允许范围")
 		return
 	}

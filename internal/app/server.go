@@ -50,6 +50,8 @@ type App struct {
 	uploads        *uploadManager               // 固定卷上传、持久分片及后台发布协调器。
 	capabilityHost CapabilityHost               // 可选的桌面能力配置桥，普通服务保持只读能力视图。
 	frontend       fs.FS                        // 本实例固定的前端资源根，发布嵌入与显式目录共用同一路由。
+	startedAt      time.Time                    // 当前应用实例创建时间，不以首次打开监控页面作为启动时间。
+	monitorState   monitorRuntime               // 只读监控的短缓存、串行采样与状态变化记录。
 }
 
 // loginAttempt 保存单个来源的短期失败次数。
@@ -116,7 +118,7 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	defer func() { runErr = errors.Join(runErr, db.Close()) }()
 	workCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	a := &App{config: config, db: db, logger: logger, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), capabilityHost: options.CapabilityHost, frontend: frontend}
+	a := &App{config: config, db: db, logger: logger, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), capabilityHost: options.CapabilityHost, frontend: frontend, startedAt: time.Now()}
 	a.torrentSearch = newTorrentSearchManager(config.TorrentSearch)
 	defer a.torrentSearch.http.CloseIdleConnections()
 	a.startDownloads()
@@ -262,6 +264,7 @@ func (a *App) routes() http.Handler {
 		"GET /api/items/{id}/file": a.file, "GET /api/items/{id}/cover": a.cover,
 		"GET /api/items/{id}/comic": a.comic, "GET /api/items/{id}/pages/{index}": a.comicPage,
 		"GET /api/items/{id}/text": a.text, "GET /api/settings": a.settings, "GET /api/backup": a.backup,
+		"GET /api/monitor": a.monitor,
 	} {
 		mux.HandleFunc(pattern, a.auth(handler))
 	}

@@ -28,6 +28,8 @@ const DownloadCenter = defineAsyncComponent((): Promise<typeof import('./compone
 const CollectionCenter = defineAsyncComponent((): Promise<typeof import('./components/CollectionCenter.vue')> => import('./components/CollectionCenter.vue'))
 // 自动化管理按需加载，普通浏览不拉取管理状态。
 const CapabilitySettings = defineAsyncComponent((): Promise<typeof import('./components/CapabilitySettings.vue')> => import('./components/CapabilitySettings.vue'))
+/** 服务监控仅在管理员访问时加载，避免媒体首页产生额外探测。 */
+const ServiceMonitor = defineAsyncComponent((): Promise<typeof import('./components/ServiceMonitor.vue')> => import('./components/ServiceMonitor.vue'))
 const AttentionCenter = defineAsyncComponent((): Promise<typeof import('./components/AttentionCenter.vue')> => import('./components/AttentionCenter.vue'))
 const AutoImportCenter = defineAsyncComponent((): Promise<typeof import('./components/AutoImportCenter.vue')> => import('./components/AutoImportCenter.vue'))
 // 回收站只在管理员打开管理入口时加载，不影响常规媒体浏览。
@@ -55,7 +57,7 @@ interface Navigation { /** 页面标识。 */ id: ViewName; /** 显示名称。 
 const primaryNav: Navigation[] = [{ id: 'home', label: '首页', icon: 'home' }, { id: 'video', label: '视频', icon: 'video' }, { id: 'music', label: '音乐', icon: 'music' }, { id: 'image', label: '图片', icon: 'image' }, { id: 'comic', label: '漫画', icon: 'comic' }, { id: 'novel', label: '小说', icon: 'novel' }]
 /** 手机底栏保留四个常用入口，其余通过原生对话框访问。 */
 const mobileNav: Navigation[] = primaryNav.filter((entry: Navigation): boolean => ['home', 'video', 'music', 'image'].includes(entry.id))
-const secondaryNav: Navigation[] = [{ id: 'favorites', label: '我的收藏', icon: 'heart' }, { id: 'albums', label: '我的合集', icon: 'albums' }, { id: 'libraries', label: '媒体库', icon: 'folder' }, { id: 'recycle-bin', label: '回收站', icon: 'trash' }, { id: 'collection', label: '资源收集', icon: 'collection' }, { id: 'downloads', label: '下载中心', icon: 'download' }, { id: 'attention', label: '需要处理', icon: 'warning' }, { id: 'auto-import', label: '自动入库', icon: 'folder' }, { id: 'capabilities', label: '能力设置', icon: 'settings' }, { id: 'jobs', label: '后台任务', icon: 'jobs' }]
+const secondaryNav: Navigation[] = [{ id: 'favorites', label: '我的收藏', icon: 'heart' }, { id: 'albums', label: '我的合集', icon: 'albums' }, { id: 'libraries', label: '媒体库', icon: 'folder' }, { id: 'recycle-bin', label: '回收站', icon: 'trash' }, { id: 'collection', label: '资源收集', icon: 'collection' }, { id: 'downloads', label: '下载中心', icon: 'download' }, { id: 'attention', label: '需要处理', icon: 'warning' }, { id: 'auto-import', label: '自动入库', icon: 'folder' }, { id: 'capabilities', label: '能力设置', icon: 'settings' }, { id: 'monitor', label: '服务监控', icon: 'monitor' }, { id: 'jobs', label: '后台任务', icon: 'jobs' }]
 const allNavigation: Navigation[] = [...primaryNav, ...secondaryNav, { id: 'settings', label: '设置', icon: 'settings' }]
 const status = ref<Status>({ setupRequired: false, user: null, version: '' })
 const starting = ref<boolean>(true)
@@ -146,7 +148,7 @@ const activeJobs = computed<Job[]>((): Job[] => jobs.value.filter((job: Job): bo
 const filteredLibraries = computed<Library[]>((): Library[] => libraries.value.filter((library: Library): boolean => !(view.value in typeLabels) || library.type === view.value))
 const pageTitle = computed<string>((): string => view.value === 'home' ? (debouncedSearch.value ? '搜索你的内容' : '欢迎回到栖库') : allNavigation.find((entry: Navigation): boolean => entry.id === view.value)?.label || '内容库')
 const pageDescription = computed<string>((): string => {
-  const descriptions: Record<ViewName, string> = { home: '喜欢的影像、音乐与文字，都在这里。', video: '把好故事，留给属于自己的时间。', image: '那些值得留下的日常，随时重温。', comic: '翻开下一页，走进另一个世界。', novel: '让文字慢下来，让阅读继续。', music: '让熟悉的旋律，陪伴此刻的日常。', favorites: '不必再找，喜欢的都收在这里。', albums: '把相关的漫画、视频与图片，按自己的习惯放在一起。', libraries: '连接你的内容目录，其余交给栖库。', collection: '发现、获取与入库，让每一份喜欢都有来处。', downloads: '从下载到收藏，让喜欢的内容有序归位。', jobs: '索引与封面在后台处理，浏览不必等待。', settings: '你的内容空间，由你掌握。', capabilities: '一次配置，查看实际能力与生效状态。', attention: '将阻塞、确认和恢复，放在同一个入口。', 'auto-import': '完成目录持续观察，成品核验后自动归位。', 'recycle-bin': '在保留期内恢复文件，或清空回收站以释放空间。' }
+  const descriptions: Record<ViewName, string> = { home: '喜欢的影像、音乐与文字，都在这里。', video: '把好故事，留给属于自己的时间。', image: '那些值得留下的日常，随时重温。', comic: '翻开下一页，走进另一个世界。', novel: '让文字慢下来，让阅读继续。', music: '让熟悉的旋律，陪伴此刻的日常。', favorites: '不必再找，喜欢的都收在这里。', albums: '把相关的漫画、视频与图片，按自己的习惯放在一起。', libraries: '连接你的内容目录，其余交给栖库。', collection: '发现、获取与入库，让每一份喜欢都有来处。', downloads: '从下载到收藏，让喜欢的内容有序归位。', jobs: '索引与封面在后台处理，浏览不必等待。', settings: '你的内容空间，由你掌握。', capabilities: '一次配置，查看实际能力与生效状态。', monitor: '服务是否就绪、空间还剩多少，在这里一眼看清。', attention: '将阻塞、确认和恢复，放在同一个入口。', 'auto-import': '完成目录持续观察，成品核验后自动归位。', 'recycle-bin': '在保留期内恢复文件，或清空回收站以释放空间。' }
   return descriptions[view.value]
 })
 const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1)
@@ -832,6 +834,7 @@ onBeforeUnmount((): void => {
         <DownloadCenter v-else-if="isAdmin && view === 'downloads'" :initial-download-id="requestedDownloadId" @open-item="openDetails" @opened-download="requestedDownloadId = ''" />
         <CollectionCenter v-else-if="isAdmin && view === 'collection'" :initial-task-id="requestedCollectionTaskId" :initial-source-id="requestedSourceId" @opened-target="requestedCollectionTaskId = ''; requestedSourceId = ''" @open-item="openDetails" @open-downloads="openCollectionDownload" @open-comic-series="openComicSeries" />
         <CapabilitySettings v-else-if="isAdmin && view === 'capabilities'" @open-sources="navigate('collection')" @open-imports="navigate('auto-import')" />
+        <ServiceMonitor v-else-if="isAdmin && view === 'monitor'" :key="status.user.id" />
         <AttentionCenter v-else-if="isAdmin && view === 'attention'" @open="openAttentionAction" />
         <AutoImportCenter v-else-if="isAdmin && view === 'auto-import'" :initial-mapping-id="requestedMappingId" @opened="requestedMappingId = ''" @open-sources="navigate('collection')" @open-tasks="navigate('collection')" />
         <RecycleBin v-else-if="isAdmin && view === 'recycle-bin'" @restored="refreshAfterRecycle" />

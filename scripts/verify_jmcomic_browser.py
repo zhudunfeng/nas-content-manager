@@ -112,6 +112,123 @@ class BrowserCheck:
         expect(self.page.locator('dialog[open]')).to_have_count(0)
         self.check(self.page.get_by_role('button', name='漫画搜索下载', exact=True).evaluate('(node) => node === document.activeElement'), 'Escape关闭后焦点恢复到漫画入口')
 
+    def cover_and_jump(self, width: int, theme: str) -> None:
+        """验证按需封面与跨页跳转；只有故障注入的一次响应在浏览器拦截。"""
+        self.page.set_viewport_size({'width': width, 'height': 940})
+        if self.page.locator('html').get_attribute('data-theme') != theme:
+            self.page.get_by_role('button', name='切换到浅色主题' if theme == 'light' else '切换到深色主题').click()
+        covers: list[str] = []
+        tasks: list[str] = []
+        pages: list[int] = []
+
+        def observe(request: Any) -> None:
+            """仅记录已知接口路径和页码，验证没有预取或隐式提交。"""
+            path: str = urlsplit(request.url).path
+            if path.endswith('/jmcomic/cover'):
+                covers.append(path)
+            elif path == '/api/collection/tasks' and request.method == 'POST':
+                tasks.append(path)
+            elif path.endswith('/jmcomic/search'):
+                pages.append(request.post_data_json['page'])
+
+        self.page.on('request', observe)
+        try:
+            self.open_search()
+            self.page.get_by_text('高级搜索筛选', exact=True).click()
+            self.page.locator('#jmcomic-order').select_option('mv')
+            self.page.locator('#jmcomic-time').select_option('w')
+            self.search('jump')
+            first = self.page.locator('[data-search-album-id="1001"]')
+            first.get_by_role('checkbox').check()
+            pager = self.page.get_by_role('navigation', name='漫画搜索分页')
+            page_input = pager.get_by_label('跳转页码')
+            jump = pager.get_by_role('button', name='跳转', exact=True)
+            for invalid in ('', '0', '-1', '1.5', '1e1', '4'):
+                page_input.fill(invalid)
+                jump.click()
+                expect(pager.get_by_role('alert')).to_contain_text('正整数页码')
+                expect(first).to_be_visible()
+            self.check(pages == [1], f'{width}px 非法页码不会触发请求或清空结果')
+            page_input.fill('3')
+            with self.page.expect_request('**/jmcomic/search') as request:
+                page_input.press('Enter')
+            self.check(request.value.post_data_json == {'query': 'jump', 'page': 3, 'orderBy': 'mv', 'time': 'w'}, f'{width}px 回车直达第3页并保留搜索条件')
+            third = self.page.locator('[data-search-album-id="1004"]')
+            expect(third).to_be_visible()
+            expect(page_input).to_be_focused()
+            expect(pager.get_by_text('第 3 页 / 共 3 页', exact=True)).to_be_visible()
+            expect(self.page.get_by_role('button', name='预览已选 1 本')).to_be_enabled()
+            self.check(pages == [1, 3], f'{width}px 跳转不请求中间页且保留跨页选择与键盘焦点')
+            if width == 375:
+                self.search('jump-error')
+                page_input.fill('3')
+                jump.click()
+                expect(pager.get_by_role('alert')).to_contain_text('无法读取第 3 页')
+                expect(first).to_be_visible()
+                self.check(True, '真实分页失败保留原页，可直接修改页码重试')
+                self.search('jump-legacy')
+                page_input.fill('8')
+                jump.click()
+                expect(pager.get_by_role('alert')).to_contain_text('第 8 页没有可用结果')
+                expect(first).to_be_visible()
+                self.check(True, '旧执行端无总页数时，空的越界页不覆盖现有结果')
+                page_input.fill('3')
+                jump.click()
+                expect(third).to_be_visible()
+            third.get_by_role('button', name='选择并预览').click()
+            single = self.page.get_by_role('article', name='漫画下载预览')
+            show = single.get_by_role('button', name='查看封面', exact=True)
+            expect(show).to_be_visible()
+            expect(single.get_by_role('img')).to_have_count(0)
+            self.check(not covers and not tasks, f'{width}px 搜索与普通预览不预取封面或提交任务')
+            if width == 375:
+                self.page.route('**/jmcomic/cover', lambda route: route.abort('failed'), times=1)
+                show.click()
+                expect(single.get_by_role('alert')).to_be_visible()
+                expect(self.page.get_by_role('button', name='确认下载并入库', exact=True)).to_be_enabled()
+                cover_button = single.get_by_role('button', name='重试封面', exact=True)
+            else:
+                cover_button = show
+            with self.page.expect_response('**/jmcomic/cover') as response:
+                cover_button.click()
+            image = single.get_by_role('img', name='《本地样例漫画 1004》封面', exact=True)
+            expect(image).to_be_visible()
+            self.page.wait_for_function("() => document.querySelector('.jmcomic-cover img')?.naturalWidth === 20")
+            self.check(response.value.ok and not tasks, f'{width}px 按需封面成功解码，查看失败也不阻止原有确认流程')
+            self.check(self.page.locator('dialog[open]').evaluate('(node) => node.scrollWidth <= node.clientWidth + 1'), f'{width}px {theme} 封面与跳页无横向溢出')
+            self.page.screenshot(path=str(self.output / f'jmcomic-cover-{width}-{theme}.png'), full_page=True)
+            single.get_by_role('button', name='收起封面', exact=True).click()
+            expect(image).to_have_count(0)
+            self.page.get_by_role('button', name='批量编号', exact=True).click()
+            self.page.locator('#jmcomic-batch').fill('1001,1002')
+            cover_count: int = len(covers)
+            self.page.get_by_role('button', name='预览批次', exact=True).click()
+            first_row = self.page.locator('[data-album-id="1001"]')
+            second_row = self.page.locator('[data-album-id="1002"]')
+            expect(second_row.get_by_role('button', name='查看封面', exact=True)).to_be_enabled(timeout=20000)
+            self.check(len(covers) == cover_count, f'{width}px 批量预览默认不加载任何封面')
+            first_row.get_by_role('button', name='查看封面', exact=True).click()
+            expect(first_row.get_by_role('img')).to_be_visible()
+            second_row.get_by_role('button', name='查看封面', exact=True).click()
+            expect(second_row.get_by_role('img')).to_be_visible()
+            expect(first_row.get_by_role('img')).to_have_count(0)
+            self.check(not tasks, f'{width}px 批量仅展开一本，查看封面不会提交任务')
+            self.page.get_by_role('button', name='搜索与选章', exact=True).click()
+            expect(single.get_by_role('img')).to_have_count(0)
+            if width == 375:
+                self.page.locator('#jmcomic-album').fill('1037')
+                self.page.get_by_role('button', name='预览漫画', exact=True).click()
+                with self.page.expect_request('**/jmcomic/cover'):
+                    single.get_by_role('button', name='查看封面', exact=True).click()
+                with self.page.expect_event('requestfailed', predicate=lambda request: request.url.endswith('/jmcomic/cover')):
+                    self.page.locator('#jmcomic-album').fill('1002')
+                expect(single).to_have_count(0)
+                self.check(True, '更换编号立即取消在途封面，不会显示上一本的响应')
+            self.page.keyboard.press('Escape')
+            expect(self.page.locator('dialog[open]')).to_have_count(0)
+        finally:
+            self.page.remove_listener('request', observe)
+
     def catalogue_count_warning(self, width: int, theme: str) -> None:
         """通过真实预览接口核对单本和批量差异警告，明确不执行采集。"""
         self.page.set_viewport_size({'width': width, 'height': 960})
@@ -638,7 +755,7 @@ class AdvancedCheck(BrowserCheck):
 def main() -> None:
     """只连接本任务明确提供的隔离回环实例，关闭自有浏览器并写结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', choices=('core', 'advanced', 'address-settings', 'catalogue-count'), default='core', help='只运行所选场景：core基础入口与阅读，advanced筛选选章批量进度，address-settings地址编辑，catalogue-count单本与批量页数差异警告')
+    parser.add_argument('--case', choices=('core', 'advanced', 'address-settings', 'catalogue-count', 'cover-jump'), default='core', help='只运行所选场景：core基础入口与阅读，advanced筛选选章批量进度，address-settings地址编辑，catalogue-count单本与批量页数差异警告')
     parser.add_argument('--info', type=Path, required=True, help='verify_jmcomic.py --serve生成的隔离browser.json')
     parser.add_argument('--browser', type=Path, default=Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), help='本机受信浏览器可执行文件')
     args = parser.parse_args()
@@ -672,7 +789,10 @@ def main() -> None:
                 expect(page.get_by_role('button', name='漫画搜索下载', exact=True)).to_be_enabled(timeout=30000)
                 check = AdvancedCheck(page, output) if args.case == 'advanced' else AddressSettingsCheck(page, output) if args.case == 'address-settings' else BrowserCheck(page, output)
                 # 每次只运行明确选择的场景，避免基础流程随高级专项重复执行。
-                if args.case == 'catalogue-count':
+                if args.case == 'cover-jump':
+                    for width, theme in ((375, 'light'), (768, 'dark'), (1024, 'light'), (1440, 'dark')):
+                        check.cover_and_jump(width, theme)
+                elif args.case == 'catalogue-count':
                     for width in (375, 768, 1024, 1440):
                         for theme in ('light', 'dark'):
                             check.catalogue_count_warning(width, theme)

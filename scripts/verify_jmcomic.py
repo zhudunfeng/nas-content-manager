@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
@@ -32,6 +33,7 @@ FIXTURE_GO: str = r'''// 此文件仅由隔离验证脚本生成，不编入应�
 package main
 
 import (
+    "bytes"
     "crypto/sha256"
     "encoding/json"
     "fmt"
@@ -157,21 +159,40 @@ func main() {
         if _, err := os.Stat(filepath.Join(directory,"invalid-address-status")); err == nil { output.(map[string]any)["updatedAt"] = "invalid fixture timestamp" }
     case "search":
         if input.Proxy == "" { os.Exit(3) }
-        if input.Query == "error" { os.Exit(4) }
+        if input.Query == "error" || input.Query == "jump-error" && input.Page == 3 { os.Exit(4) }
         if input.Query == "slow" { time.Sleep(3*time.Second) }
         items := []map[string]any{}
         total := 3
-        hasNext := input.Page == 1
-        if input.Query == "empty" { total = 0; hasNext = false } else if input.Query == "advanced" || input.Query == "1010" || input.Query == "1011" {
+        totalPages := 2
+        if input.Query == "empty" { total = 0; totalPages = 0 } else if input.Query == "advanced" || input.Query == "1010" || input.Query == "1011" {
             total = 2
-            hasNext = false
+            totalPages = 1
             items = append(items,map[string]any{"albumId":"1010","title":"高级样例：章节选择与逐页进度","tags":[]string{"高级能力","三章节"}})
             items = append(items,map[string]any{"albumId":"1011","title":"超预算样例：缩小章节后下载","tags":[]string{"只读目录","1502页"}})
         } else if input.Page == 1 {
             items = append(items, map[string]any{"albumId":"1001","title":"本地样例漫画：多章顺序与中文标题","tags":[]string{"隔离样例","无真实站点"}})
             items = append(items, map[string]any{"albumId":"1002","title":"第二部样例漫画","tags":[]string{}})
         } else if input.Page == 2 { items = append(items,map[string]any{"albumId":"1003","title":"后续页样例漫画","tags":[]string{"分页"}}) }
-        output = map[string]any{"query":input.Query,"page":input.Page,"total":total,"hasNext":hasNext,"items":items,"jmcomicAddressStatus":addressStatus(input)}
+        // 跳页样例单独提供三页，不改变旧版分页与选章验收数据。
+        if input.Query == "jump" || input.Query == "jump-error" || input.Query == "jump-legacy" {
+            total = 4
+            totalPages = 3
+            if input.Page == 3 { items = append(items,map[string]any{"albumId":"1004","title":"第三页样例漫画","tags":[]string{}}) }
+        }
+        search := map[string]any{"query":input.Query,"page":input.Page,"total":total,"hasNext":input.Page<totalPages,"items":items,"jmcomicAddressStatus":addressStatus(input)}
+        if input.Query != "jump-legacy" { search["totalPages"] = totalPages }
+        output = search
+    case "cover":
+        if input.Proxy == "" || input.Proxy != os.Getenv("HTTPS_PROXY") { os.Exit(3) }
+        if input.AlbumID == "1036" { output = map[string][]byte{"jpeg": []byte("<!doctype html>")}; break }
+        if input.AlbumID == "1037" {
+            if os.WriteFile(filepath.Join(directory,"cover-entered"),[]byte("entered"),0600) != nil { os.Exit(2) }
+            time.Sleep(1800*time.Millisecond)
+        }
+        // 与漫画分页独立编码，确认链路只接受有效封面图片。
+        var cover bytes.Buffer
+        if jpeg.Encode(&cover, image.NewRGBA(image.Rect(0, 0, 20, 30)), nil) != nil { os.Exit(4) }
+        output = map[string][]byte{"jpeg":cover.Bytes()}
     case "album", "download":
         if input.Proxy == "" { os.Exit(3) }
         if input.AlbumID == "1999" { os.Exit(4) }
@@ -387,6 +408,50 @@ class JMComicHarness(CollectionHarness):
         self.client.check(all(item['title'] == task['title'] for item in retried_items) and self.download_count('1001') == 1, '已覆盖目录的入库重试同步旧名称且不重新获取漫画')
         return after
 
+    def verify_covers(self, source: dict[str, Any], preview: dict[str, Any]) -> dict[str, Any]:
+        """通过真实控制面和工作端验证按需封面、权限、来源与图片边界。"""
+        client: Client = self.client
+        path: str = f'/api/collection/previews/{preview["id"]}/jmcomic/cover'
+        calls: Path = self.fixture_dir / 'calls.jsonl'
+        prior: list[dict[str, Any]] = [json.loads(line) for line in calls.read_text(encoding='utf-8').splitlines()]
+        client.check(not any(call['action'] in ('cover', 'download') for call in prior), '普通预览和搜索不读取封面或图片')
+        client.check(Client(self.base).request(path)[0] == 401, '漫画封面未登录时拒绝访问')
+        viewer_credentials: dict[str, str] = {'username': 'jmcomic-viewer', 'password': generate_password()}
+        client.json('/api/users', 'POST', {**viewer_credentials, 'role': 'viewer', 'libraryIds': []}, status=201)
+        viewer: Client = Client(self.base)
+        viewer.json('/api/login', 'POST', viewer_credentials)
+        client.check(viewer.request(path)[0] == 403, '普通成员不能读取管理员下载预览封面')
+        client.check(client.request(path, headers={'Origin': 'https://foreign.invalid'})[0] == 403, '封面拒绝跨站访问')
+        client.check(client.request(path + '?albumId=1002')[0] == 400, '封面接口不能替换预览绑定的漫画编号')
+        client.check(client.request(path.replace(preview['id'], str(uuid.uuid4())))[0] == 404, '已授权用户也只能读取现有预览的封面')
+        client.check(self.worker_request('/v1/jmcomic/cover', 'POST', {'albumId': '1001'}, authenticated=False)[0] == 401, '封面使用私有工作端认证')
+        for payload in ({'albumId': 'https://invalid.example/a'}, {'albumId': '1001', 'url': 'https://invalid.example/a'}):
+            client.check(self.worker_request('/v1/jmcomic/cover', 'POST', payload)[0] == 400, '工作端拒绝非编号参数或额外上游地址')
+        status, headers, body = client.request(path)
+        response: dict[str, str] = json.loads(body)
+        image: bytes = base64.b64decode(response['jpeg'], validate=True)
+        client.check(status == 200 and headers['Cache-Control'] == 'no-store' and set(response) == {'jpeg'} and image[:2] == b'\xff\xd8', '按需封面仅返回有效 JPEG，不缓存且无上游链接')
+        sampled: list[dict[str, Any]] = [json.loads(line) for line in calls.read_text(encoding='utf-8').splitlines() if json.loads(line)['action'] == 'cover']
+        client.check(len(sampled) == 1 and sampled[0]['albumId'] == '1001' and sampled[0]['proxyMatchesEnvironment'], '仅显式访问才按预览编号通过原代理策略读取封面')
+        unsupported: dict[str, Any] = self.preview(source, '1036')
+        unsupported_path: str = f'/api/collection/previews/{unsupported["id"]}/jmcomic/cover'
+        client.check(client.request(unsupported_path)[0] == 502, '非图片响应被拒绝且普通预览仍有效')
+        with closing(sqlite3.connect(self.root / 'data/library.db')) as database:
+            database.execute('UPDATE collection_previews SET expires_at=? WHERE id=?', ('2000-01-01T00:00:00Z', unsupported['id']))
+            database.commit()
+        client.check(client.request(unsupported_path)[0] == 409, '过期预览不再发起封面读取')
+        slow: dict[str, Any] = self.preview(source, '1037')
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            pending = executor.submit(client.request, f'/api/collection/previews/{slow["id"]}/jmcomic/cover')
+            deadline: float = time.monotonic() + 10
+            while not (self.fixture_dir / 'cover-entered').exists() and time.monotonic() < deadline:
+                time.sleep(.03)
+            client.check((self.fixture_dir / 'cover-entered').exists(), '确认封面正在执行时才改变来源')
+            source = self.set_source_enabled(source, False)
+            client.check(pending.result()[0] == 409, '来源读取期间停用时拒绝迟到封面')
+        client.check(client.request(path)[0] == 409, '来源停用后旧预览无法读取封面')
+        return self.set_source_enabled(source, True)
+
     def run_jmcomic(self) -> None:
         """验证搜索、预览、幂等、失败隔离、取消、重启和原收集兼容。"""
         source = self.initialize()
@@ -400,7 +465,7 @@ class JMComicHarness(CollectionHarness):
         client.check(caps['workerReady'] and capability['available'] and capability['version'] == '2.7.12', '真实worker探测固定版本样例工具并核验共享根')
         client.check(client.json('/api/collection/sources/' + source['id'] + '/test', 'POST', {})['ok'], '漫画来源测试确认真实插件能力及授权')
         first = client.json(endpoint, 'POST', {'query': 'fixture', 'page': 1})
-        client.check(first['page'] == 1 and first['total'] == 3 and first['hasNext'] and len(first['items']) == 2, '漫画关键词搜索只返回当前页与明确下一页状态')
+        client.check(first['page'] == 1 and first['total'] == 3 and first['totalPages'] == 2 and first['hasNext'] and len(first['items']) == 2, '漫画关键词搜索只返回当前页与明确下一页状态')
         second = client.json(endpoint, 'POST', {'query': 'fixture', 'page': 2})
         client.check(second['page'] == 2 and not second['hasNext'] and len(second['items']) == 1, '漫画搜索第二页保留字符串编号')
         client.check(isinstance(second['items'][0]['albumId'], str) and second['items'][0]['albumId'] == '1003', '漫画编号不会经浮点数或网址传递')
@@ -415,6 +480,8 @@ class JMComicHarness(CollectionHarness):
         client.check(preview['kind'] == 'jmcomic' and preview['profile'] == 'comic' and preview['files'] == [], '漫画预览只读取元数据，固定漫画分类且不宣称已有图片')
         client.check(preview['title'] == first['items'][0]['title'], '搜索与漫画详情预览保留相同的漫画名称')
         client.check('reportedPageCount' not in preview['jmcomic'], '来源统计匹配时省略新增观察字段，保持历史响应兼容')
+        source = self.verify_covers(source, preview)
+        preview = self.preview(source, '1001')
         body = {'requestId': str(uuid.uuid4()), 'previewId': preview['id'], 'contentType': 'video', 'createLibrary': True, 'libraryId': 0}
         client.check(client.request('/api/collection/tasks', 'POST', body)[0] == 400, '漫画预览不能改用视频分类绕过入库约束')
         source = self.set_source_enabled(source, False)
@@ -519,6 +586,8 @@ class JMComicHarness(CollectionHarness):
         caps = client.json('/api/collection/capabilities')
         local_root = next(item['id'] for item in caps['roots'] if Path(item['path']).resolve() == (self.root / 'media').resolve())
         local = self.source('local', '原本地登记兼容样例', rootId=local_root, path='music')
+        local_preview: dict[str, Any] = client.json('/api/collection/previews', 'POST', {'sourceId': local['id'], 'mode': 'register'})['preview']
+        client.check(client.request(f'/api/collection/previews/{local_preview["id"]}/jmcomic/cover')[0] == 404, '非漫画收集预览不能读取 JMComic 封面')
         original = self.collect(local)
         with sqlite3.connect(self.root / 'data/library.db') as database:
             client.check(database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '新增插件保持schema 12并通过数据库完整性检查')

@@ -1,0 +1,7 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "Actual service and bounded request contract"}
+{"file": ".trellis/spec/backend/cross-platform-contract.md", "reason": "Cross-platform builds and supported metrics"}
+{"file": ".trellis/spec/backend/family-sharing-contract.md", "reason": "Admin access and account isolation"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Responsive view, API/session binding and cleanup"}
+{"file": ".trellis/spec/backend/monitor-contract.md", "reason": "Read-only service facts, null versus zero, freshness and cleanup"}

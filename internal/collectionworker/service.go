@@ -264,6 +264,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("PUT /v1/settings", s.putDownloadSettings)
 	mux.HandleFunc("POST /v1/previews", s.previewHTTP)
 	mux.HandleFunc("POST /v1/jmcomic/search", s.jmcomicSearchHTTP)
+	mux.HandleFunc("POST /v1/jmcomic/cover", s.jmcomicCoverHTTP)
 	mux.HandleFunc("POST /v1/jmcomic/addresses", s.jmcomicAddressesHTTP)
 	mux.HandleFunc("POST /v1/uav/search", s.uavSearchHTTP)
 	mux.HandleFunc("POST /v1/operations", s.startHTTP)
@@ -298,7 +299,7 @@ func (s *Service) Handler() http.Handler {
 		state := s.runtimeState()
 		ctx, cancel := context.WithCancel(context.WithValue(r.Context(), downloadContextKey{}, state.Values))
 		ctx = context.WithValue(ctx, downloadRevisionKey{}, state.Revision)
-		if r.Method == http.MethodPost && (r.URL.Path == "/v1/previews" || r.URL.Path == "/v1/jmcomic/search" || r.URL.Path == "/v1/uav/search" || r.URL.Path == "/v1/jmcomic/addresses") {
+		if r.Method == http.MethodPost && (r.URL.Path == "/v1/previews" || r.URL.Path == "/v1/jmcomic/search" || r.URL.Path == "/v1/uav/search" || r.URL.Path == "/v1/jmcomic/addresses" || r.URL.Path == "/v1/jmcomic/cover") {
 			id := rand.Text()
 			s.mu.Lock()
 			if s.queryCancels == nil {

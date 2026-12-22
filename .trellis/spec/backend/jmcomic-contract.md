@@ -19,6 +19,8 @@ POST /api/collection/sources/{id}/jmcomic/search
 POST /api/collection/sources/{id}/jmcomic/addresses/refresh # {} -> {source,jmcomicAddressStatus}
 POST /v1/jmcomic/search                   # private authenticated worker API
 POST /v1/jmcomic/addresses                # private saved-address observation
+POST /v1/jmcomic/cover                    # private {albumId,jmcomicAddresses?,allowPrivate?} -> {jpeg}
+GET /api/collection/previews/{id}/jmcomic/cover # administrator, no query -> {jpeg}
 POST /api/collection/previews             # {sourceId, albumId, chapterIds?}
 POST /api/collection/tasks                # existing durable task protocol
 ```
@@ -87,7 +89,7 @@ the empty value must not change hashes for historical operations.
   characters, reject control characters. Page0 defaults to1; bound by current `searchPages`.
   Missing filters retain `mr/a`. Whitelist only order `mr|mv|mp|tf` and time
   `a|t|w|m`; do not expose ignored category/subcategory parameters.
-- Response: `{query,page,total,hasNext,items:[{albumId,title,tags}]}`. Preserve
+- Response: `{query,page,total,totalPages?,hasNext,items:[{albumId,title,tags}]}`. The optional positive `totalPages` comes from the pinned client `page_count`, not the number of items in a returned page. If provided, `hasNext` agrees with `page < totalPages`; zero/omitted retains old semantics. Preserve
   requested query/page, total0–100000000; bound items/tags by current `searchItems`/`jmTags`.
   Empty items/tags are JSON arrays. Display text is bounded plain text.
 - `albumId` is a string matching `[1-9][0-9]{0,11}`. Never accept an arbitrary
@@ -142,6 +144,12 @@ the empty value must not change hashes for historical operations.
   Changed/unpublished files, recycled items and incompatible libraries are
   ineligible. This repair uses persisted task facts without refetching metadata,
   changing scan coverage or requiring an unexpired preview.
+
+### On-demand preview cover
+
+- The metadata preview is still metadata-only; the UI requests a cover only after an explicit action. Resolve the numeric album ID from the existing, unexpired JMComic preview UUID and its still-enabled source revision. Recheck after the network call. No cover metadata/identity is frozen into the operation and nothing is published, written to media storage or cached.
+- The application injects source network authorization and image host configuration. If image discovery is authorized, a validated latest observation may take priority over configured fallback image hosts, up to eight candidates. The worker accepts only the trusted internal DTO and uses the source-selected authenticated proxy. For each candidate the fixed Python bridge tries the canonical thumbnail and original cover paths; it never follows redirects or accepts a caller-provided URL. Deadlines, shutdown/settings cancellation and concurrency reuse the shared read-only query boundary (at most 20 seconds for a cover, also capped by `jmSearchSeconds`).
+- Reject non-200 non-image and truncated or oversized responses. Stop incoming transfer above 2 MiB per read, check input width×height (up to 4 million pixels, capped by `jmImagePixels`), and re-encode a thumbnail at up to 640 px per edge, up to 192 KiB JPEG and within `jmOutputBytes`. Go verifies the bounds and JPEG at both hops. Both responses provide only `jpeg` (Base64 of JPEG); no original upstream headers or URLs. `Cache-Control: no-store` applies on both hops.
 
 ### Worker environment and bridge
 
@@ -302,7 +310,11 @@ renders the durable message and requires no JMComic-specific error surface.
 | Untrusted checkpoint or metadata drift on retry | Reject reuse or safely reacquire; never publish partial output |
 | Cancellation | Stop owned process tree; no staging publication |
 
+Cover-specific checks: anonymous/member 401/403; a cross-site request 403; an extra query 400; a missing or non-JMComic preview 404; expired preview or a disabled/changed source 409; unavailable/older worker 503; query slots exhausted 429; invalid/missing upstream cover 502. None of these outcomes changes download state.
+
 ## 5. Good / Base / Bad Cases
+
+- Good: preview two books without fetching covers; explicitly display one, then display the other while keeping the same confirmation metadata. Base: omit `totalPages` for an older worker and use the configured page limit; retain prior results on an empty destination page. Bad: infer total pages from the last visible result count or reuse a cover across two previews.
 
 - Good: search page 1, preview a selected string ID, confirm a comic library,
   acquire all chapters, validate, publish, scan, and read authenticated images.
@@ -321,6 +333,8 @@ renders the durable message and requires no JMComic-specific error surface.
   shrink an accepted operation, or silently truncate a1501-page default selection.
 
 ## 6. Tests Required
+
+- `verify_jmcomic.py` core and `verify_jmcomic_browser.py --case cover-jump`: validate cover authorization, source/expiry checks and result scope, lazy single/batch loading, retry, cancellation and direct page requests with unchanged filters/selection; assert failure leaves prior results and downloading stays independent. `verify_jmcomic_bridge.py` checks the real pinned bridge image handling on local fixtures, separately from worker protocol fixtures.
 
 - `verify_jmcomic.py --case address-settings`: address defaults, create/edit/read,
   strict rejection, source toggles, refresh observation/config separation,
@@ -389,6 +403,8 @@ renders the durable message and requires no JMComic-specific error surface.
   Docker or physical NAS acceptance.
 
 ## 7. Wrong vs Correct
+
+Wrong: return an upstream URL or prefetch a cover during preview creation. Correct: resolve the current authenticated preview and return only a validated thumbnail when the user chooses to see it.
 
 Wrong: expose a free-form Python/YAML/URL plugin configuration, trust the
 downloader's return value as complete, and import every file in staging.

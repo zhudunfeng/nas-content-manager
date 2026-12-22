@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
+from io import BytesIO
 import json
 import logging
 import os
@@ -24,6 +26,10 @@ import warnings
 VERSION: str = "2.7.12"  # 唯一通过固定适配协议核验的上游版本。
 MAX_FILES: int = 10000  # 执行端允许的绝对图片数上限。
 MAX_CHAPTERS: int = 10000  # 完整漫画目录的章节数预算。
+COVER_INPUT_BYTES: int = 2 << 20  # 单次封面上游响应最多2 MiB。
+COVER_INPUT_PIXELS: int = 4000000  # 封面解码最多400万像素，且不超过设置中的单图预算。
+COVER_OUTPUT_BYTES: int = 192 << 10  # JPEG输出最多192 KiB，与Go契约一致。
+COVER_EDGE: int = 640  # 缩略图最大边长，与Go契约一致。
 MAX_PIXELS: int = 40000000  # 单张图片的最大像素数，限制异常解码开销。
 CHAPTER_ATTEMPTS: int = 4  # 章节接口返回空图片列表时，最多调用原客户端四次。
 ATOMIC_RETRIES: int = 20  # Windows短暂只读句柄竞争时的原子替换重试次数。
@@ -232,6 +238,51 @@ def address_status(jmcomic: Any, client: Any, settings: dict[str, Any] | None) -
     return {"addresses": addresses, "updatedAt": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")}
 
 
+def read_cover(jmcomic: Any, aid: str, proxy: str) -> dict[str, str]:
+    """通过来源图床和受控代理读取单张封面，归一化为小尺寸JPEG。"""
+    from curl_cffi import CurlOpt, requests
+    from curl_cffi.curl import CURL_WRITEFUNC_ERROR
+    from PIL import Image
+
+    output_limit: int = min(COVER_OUTPUT_BYTES, (RUNTIME["jmOutputBytes"] - 64) // 4 * 3)
+    options: dict[Any, Any] = {CurlOpt.NOPROXY: b"", CurlOpt.MAXFILESIZE_LARGE: COVER_INPUT_BYTES}
+    headers: dict[str, str] = {**jmcomic.JmModuleConfig.APP_HEADERS_IMAGE, "Accept-Encoding": "identity"}
+    with requests.Session(trust_env=False, proxy=proxy, curl_options=options) as session:
+        for domain in jmcomic.JmModuleConfig.DOMAIN_IMAGE_LIST[:8]:
+            validate_address(domain, False)
+            for size in ("_3x4", ""):
+                incoming: bytearray = bytearray()
+
+                def receive(chunk: bytes) -> int:
+                    """限制无长度或分块响应；超限时立即中止传输。"""
+                    if len(incoming) + len(chunk) > COVER_INPUT_BYTES:
+                        return CURL_WRITEFUNC_ERROR
+                    incoming.extend(chunk)
+                    return len(chunk)
+
+                url: str = jmcomic.JmcomicText.get_album_cover_url(aid, image_domain=domain, size=size)
+                try:
+                    # 禁止跳转；不接收浏览器给出的地址，也不直接连接图床。
+                    response = session.get(url, headers=headers, accept_encoding=None, allow_redirects=False,
+                                           timeout=min(3, RUNTIME["jmRequestSeconds"]), content_callback=receive)
+                    if response.status_code != 200 or not incoming:
+                        continue
+                    with Image.open(BytesIO(incoming), formats=("JPEG", "PNG", "WEBP")) as image:
+                        if image.width * image.height > min(COVER_INPUT_PIXELS, MAX_PIXELS):
+                            continue
+                        image.thumbnail((COVER_EDGE, COVER_EDGE))
+                        with image.convert("RGB") as normalized:
+                            # 仅重编码像素，不把源文件、EXIF或地址传回浏览器。
+                            for quality in (82, 65, 45):
+                                with BytesIO() as result:
+                                    normalized.save(result, format="JPEG", quality=quality)
+                                    if result.tell() <= output_limit:
+                                        return {"jpeg": base64.b64encode(result.getvalue()).decode("ascii")}
+                except (requests.RequestsError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+                    continue
+    raise ValueError("cover unavailable")
+
+
 def run(request: dict[str, Any]) -> dict[str, Any]:
     """用固定选项调度探测、搜索、预览或完整漫画下载。"""
     configure_runtime(request.get("runtimeLimits", {}))
@@ -298,6 +349,11 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     # 初始化域名发现与实际 API、图床请求都显式绑定同一受控代理。
     proxies: dict[str, str] = {"http": proxy, "https": proxy}
     jmcomic.JmModuleConfig.DEFAULT_PROXIES = proxies
+    if action == "cover":
+        required_cover: set[str] = {"action", "albumId", "proxy"}
+        if not required_cover <= set(request) or set(request) - required_cover - {"jmcomicAddresses"}:
+            raise ValueError("invalid cover request")
+        return read_cover(jmcomic, album_id(request.get("albumId")), proxy)
     base: Path = Path.cwd()
     maximum: int = MAX_FILES
     max_bytes: int = 0
@@ -397,8 +453,9 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError("too many results")
             items.append({"albumId": album_id(str(aid)), "title": text(title, 160),
                           "tags": [text(tag, 160) for tag in list(tags)[:RUNTIME["jmTags"]]]})
+        total_pages: int = integer(result.page_count, 0, 100000000)
         return {"query": query, "page": page, "total": integer(result.total, 0, 100000000),
-                "hasNext": page < integer(result.page_count, 0, 100000000), "items": items,
+                "totalPages": total_pages, "hasNext": page < total_pages, "items": items,
                 "jmcomicAddressStatus": address_status(jmcomic, client, settings)}
     if action == "addresses":
         if set(request) - {"action", "proxy", "jmcomicAddresses"}:
