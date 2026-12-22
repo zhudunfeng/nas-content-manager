@@ -70,7 +70,7 @@ func (a *App) setup(w http.ResponseWriter, r *http.Request) {
 	}
 	// 复杂度只约束新建密码，不改变已有账户的登录与原始密码内容。
 	if !validNewPassword(input.Password) {
-		a.logger.Warn("首次管理员设置未通过密码规则校验")
+		a.logger.WarnContext(r.Context(), "首次管理员设置未通过密码规则校验")
 		fail(w, 400, newPasswordHint)
 		return
 	}
@@ -96,7 +96,7 @@ func (a *App) setup(w http.ResponseWriter, r *http.Request) {
 	if !a.createSession(w, r, accountSnapshot{user: *user, passwordHash: string(hash), authRevision: 0}) {
 		return
 	}
-	a.logger.Info("首次管理员设置完成", "userId", user.ID)
+	a.logger.InfoContext(r.Context(), "首次管理员设置完成", "userId", user.ID)
 	respond(w, 201, map[string]any{"user": user})
 }
 
@@ -118,7 +118,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	var account accountSnapshot
 	err = a.db.QueryRowContext(r.Context(), "SELECT id,username,password_hash,auth_revision,role FROM users WHERE username=? AND disabled=0", strings.TrimSpace(input.Username)).Scan(&account.user.ID, &account.user.Username, &account.passwordHash, &account.authRevision, &account.user.Role)
 	if err != nil || len(input.Password) > 72 || bcrypt.CompareHashAndPassword([]byte(account.passwordHash), []byte(input.Password)) != nil {
-		a.logger.Warn("账号登录验证失败")
+		a.logger.WarnContext(r.Context(), "账号登录验证失败")
 		fail(w, 401, "用户名或密码不正确")
 		return
 	}
@@ -128,7 +128,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	delete(a.loginAttempts, ip)
 	a.mu.Unlock()
-	a.logger.Info("账号登录成功", "userId", account.user.ID, "role", account.user.Role)
+	a.logger.InfoContext(r.Context(), "账号登录成功", "userId", account.user.ID, "role", account.user.Role)
 	respond(w, 200, map[string]any{"user": account.user})
 }
 
@@ -180,7 +180,7 @@ func (a *App) createSession(w http.ResponseWriter, r *http.Request, account acco
 	browser, operatingSystem := sessionClient(r.UserAgent())
 	session := storedAccountSession{tokenHash: tokenHash(token), sessionID: publicID, createdAt: createdAt, expiresAt: expires, clientBrowser: browser, clientOS: operatingSystem}
 	if err = saveAccountSession(r.Context(), a.db, account, session); errors.Is(err, errAccountChanged) {
-		a.logger.Warn("登录会话创建因账号凭据变化被拒绝", "userId", account.user.ID)
+		a.logger.WarnContext(r.Context(), "登录会话创建因账号凭据变化被拒绝", "userId", account.user.ID)
 		fail(w, 409, errAccountChanged.Error())
 		return false
 	} else if err != nil {
@@ -189,7 +189,7 @@ func (a *App) createSession(w http.ResponseWriter, r *http.Request, account acco
 	}
 	// 历史时间小数位数不固定，只清理前一日以前的记录，避免误删同秒仍有效会话。
 	if err = deleteExpiredAccountSessions(r.Context(), a.db, createdAt); err != nil {
-		a.logger.Warn("过期登录会话暂未清理，将在后续登录时重试")
+		a.logger.WarnContext(r.Context(), "过期登录会话暂未清理，将在后续登录时重试")
 	}
 	http.SetCookie(w, &http.Cookie{Name: "nas_session", Value: token, Path: "/", HttpOnly: true, Secure: a.config.CookieSecure || r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: 7 * 24 * 3600, Expires: expires})
 	return true

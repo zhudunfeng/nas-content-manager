@@ -74,7 +74,7 @@ func (a *App) collectionComponentDeploy(w http.ResponseWriter, r *http.Request) 
 		fail(w, http.StatusBadGateway, "部署回执暂不可确认，请保留原请求编号重试核对")
 		return
 	}
-	a.logger.Info("资源组件部署请求已受理，首次配置和API连接仍需完成", "component", input.Component, "taskId", result.Task.ID)
+	a.logger.InfoContext(r.Context(), "资源组件部署请求已受理，首次配置和API连接仍需完成", "component", input.Component, "taskId", result.Task.ID)
 	respond(w, http.StatusAccepted, result)
 }
 
@@ -128,7 +128,7 @@ func (a *App) collectionComponentStart(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadGateway, "组件启动回执暂不可确认，请保留原请求编号重试核对")
 		return
 	}
-	a.logger.Info("已受理原资源组件启动请求", "component", component, "taskId", result.Task.ID)
+	a.logger.InfoContext(r.Context(), "已受理原资源组件启动请求", "component", component, "taskId", result.Task.ID)
 	respond(w, http.StatusAccepted, result)
 }
 
@@ -163,6 +163,6 @@ func (a *App) collectionComponentRetry(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadGateway, "组件重试回执暂不可确认，请保留原请求编号重试核对")
 		return
 	}
-	a.logger.Info("资源组件失败步骤重试已受理", "component", result.Task.Components[0], "taskId", result.Task.ID)
+	a.logger.InfoContext(r.Context(), "资源组件失败步骤重试已受理", "component", result.Task.Components[0], "taskId", result.Task.ID)
 	respond(w, http.StatusAccepted, result)
 }

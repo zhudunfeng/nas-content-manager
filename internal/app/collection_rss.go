@@ -296,6 +296,6 @@ func (a *App) refreshCollectionRSS(ctx context.Context, s CollectionSource, back
 		return added, err
 	}
 	_, err = a.db.ExecContext(ctx, "UPDATE collection_sources SET body=? WHERE id=?", collectionJSON(latest), s.ID)
-	a.logger.Info("RSS 来源收取完成", "sourceId", s.ID, "added", added, "backfill", backfill)
+	a.logger.InfoContext(ctx, "RSS 来源收取完成", "sourceId", s.ID, "added", added, "backfill", backfill)
 	return added, err
 }

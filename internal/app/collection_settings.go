@@ -87,7 +87,7 @@ func (a *App) collectionPutSettings(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	a.logger.Info("下载运行设置已由执行端确认", "requestId", input.RequestID, "revision", view.Revision, "applying", view.Applying)
+	a.logger.InfoContext(r.Context(), "下载运行设置已由执行端确认", "requestId", input.RequestID, "revision", view.Revision, "applying", view.Applying)
 	select {
 	case a.collections.wake <- struct{}{}:
 	default:
@@ -97,6 +97,9 @@ func (a *App) collectionPutSettings(w http.ResponseWriter, r *http.Request) {
 
 // collectionWorkerResponseLimit 覆盖大目录、搜索和协议清单，绝对分配上限保持有限。
 func (a *App) collectionWorkerResponseLimit(ctx context.Context, endpoint string) int64 {
+	if strings.SplitN(endpoint, "?", 2)[0] == "/v1/logs" {
+		return serviceLogResponseBytes
+	}
 	if endpoint == "/v1/capabilities" {
 		// 能力清单只有固定元数据，不沿用下载清单的大响应预算，保证监控等只读轮询轻量。
 		return 64 << 10

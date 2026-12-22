@@ -138,7 +138,7 @@ func (a *App) queueDownloadSource(ctx context.Context, input downloadAddInput, s
 	}
 	d, err := a.downloadByID(ctx, id)
 	if err == nil {
-		a.logger.Info("下载任务已登记，等待提交引擎", "downloadId", id, "type", input.ContentType, "sourceKind", kind)
+		a.logger.InfoContext(ctx, "下载任务已登记，等待提交引擎", "downloadId", id, "type", input.ContentType, "sourceKind", kind)
 		if user, ok := ctx.Value(userContextKey{}).(*User); ok {
 			target := targetPreferenceInput{SourceID: "bt", Mode: "bt", ContentType: d.ContentType, CreateLibrary: input.CreateLibrary}
 			if d.LibraryID != nil {
@@ -485,7 +485,7 @@ func (a *App) selectCollectionBT(ctx context.Context, d downloadRecord, plan col
 	}
 	if err = tx.Commit(); err == nil {
 		m.notify()
-		a.logger.Info("订阅已按真实文件清单锁定唯一选集", "downloadId", d.ID, "manifestVersion", d.ManifestVersion, "fileIndex", matches[0].Index)
+		a.logger.InfoContext(ctx, "订阅已按真实文件清单锁定唯一选集", "downloadId", d.ID, "manifestVersion", d.ManifestVersion, "fileIndex", matches[0].Index)
 	}
 	return err
 }

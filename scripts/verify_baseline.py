@@ -489,6 +489,10 @@ def wait_ready(owned: OwnedProcess, base: str, marker: str, token: bytes, timeou
         try:
             with opener.open(base + "/healthz", timeout=min(1, max(0.1, deadline - time.monotonic()))) as response:
                 health = json.loads(response.read(4096))
+                trace = response.headers.get('X-Trace-ID', '')
+                if 'traceId' in health:
+                    if not re.fullmatch(r'[0-9a-f]{32}', trace) or trace == '0' * 32 or health.pop('traceId') != trace:
+                        raise ValueError('就绪响应追踪元数据无效')
             with opener.open(base + "/" + marker, timeout=min(1, max(0.1, deadline - time.monotonic()))) as response:
                 probe = response.read(256)
             if health == {"status": "ok"} and probe == token and owned.process.poll() is None:

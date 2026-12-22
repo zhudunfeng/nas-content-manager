@@ -23,6 +23,7 @@
 | `verify_*_runtime.py`、`verify_*_bootstrap.py`、`verify_desktop*.py`、`verify_windows_bt.py` | 运行时材料、Windows 初始化、桌面生命周期及原生 BT |
 | `verify_automation*.py`、`verify_capabilities.py` | 自动化、能力设置及桌面持久化 |
 | `verify_monitor.py --binary <本轮主服务> [--api-only]` | 管理员监控、真实容量/目录失效、刷新与权限；默认含四宽双主题浏览器验证，受控失败/零值单独计数 |
+| `verify_service_logs.py --binary <本轮主服务> --worker-binary <本轮执行端> [--api-only]` | 真实日志聚合、trace头与正文、权限、筛选、重启恢复、执行端离线；默认含四宽双主题浏览器，长消息/失败/迟到响应夹具单列 |
 | `verify_recycle.py`、`verify_media_albums*.py` | 回收、个人合集及 UI |
 | `verify_uploads*.py`、`verify_upload_settings.py` | 上传协议、浏览器恢复、开关设置；`verify_uploads_large.py` 仅显式运行真实大于 4 GiB 往返 |
 | `verify_video_series*.py`、`verify_video_player.py`、`verify_comic_reader.py`、`verify_browser_download.py` | 剧集、原播放器、漫画阅读及浏览器分片保存 |

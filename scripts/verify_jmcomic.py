@@ -23,7 +23,7 @@ import uuid
 sys.dont_write_bytecode = True
 
 from project_env import ROOT
-from verify import Client, generate_password
+from verify import Client, business_json, generate_password
 from verify_baseline import Blocked, clean_environment, new_run_root
 from verify_collection import CollectionHarness
 from verify_schema import CURRENT_SCHEMA_VERSION
@@ -428,7 +428,7 @@ class JMComicHarness(CollectionHarness):
         for payload in ({'albumId': 'https://invalid.example/a'}, {'albumId': '1001', 'url': 'https://invalid.example/a'}):
             client.check(self.worker_request('/v1/jmcomic/cover', 'POST', payload)[0] == 400, '工作端拒绝非编号参数或额外上游地址')
         status, headers, body = client.request(path)
-        response: dict[str, str] = json.loads(body)
+        response: dict[str, str] = business_json(json.loads(body), headers)
         image: bytes = base64.b64decode(response['jpeg'], validate=True)
         client.check(status == 200 and headers['Cache-Control'] == 'no-store' and set(response) == {'jpeg'} and image[:2] == b'\xff\xd8', '按需封面仅返回有效 JPEG，不缓存且无上游链接')
         sampled: list[dict[str, Any]] = [json.loads(line) for line in calls.read_text(encoding='utf-8').splitlines() if json.loads(line)['action'] == 'cover']

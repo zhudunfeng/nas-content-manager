@@ -45,7 +45,7 @@ func (s *Service) handleStopAll(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	s.logger.Info("已接收本安装全部引擎停止请求，所有持久数据保留", "task", task.ID)
+	s.logger.InfoContext(r.Context(), "已接收本安装全部引擎停止请求，所有持久数据保留", "task", task.ID)
 	respond(w, http.StatusAccepted, result)
 }
 

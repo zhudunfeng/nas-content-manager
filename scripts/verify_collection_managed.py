@@ -18,6 +18,7 @@ import urllib.request
 import uuid
 
 from project_env import ROOT, configure_console, configure_environment, resolve_command
+from verify import business_json
 from verify_baseline import clean_environment, digest, new_run_root, write_json
 from verify_jmcomic import FIXTURE_GO
 
@@ -101,7 +102,7 @@ class ManagedWorker:
         except urllib.error.HTTPError as error:
             response = error
         with response:
-            return response.status, json.loads(response.read(256 * 1024 + 1))
+            return response.status, business_json(json.loads(response.read(256 * 1024 + 1)), response.headers)
 
     def stop(self, action: str = "stop", expected: int = 0, eof: bool = False) -> None:
         """通过当前管道停止并等待根锁释放，失败兜底只针对本次PID。"""

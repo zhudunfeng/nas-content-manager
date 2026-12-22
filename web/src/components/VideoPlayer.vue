@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type Mpegts from 'mpegts.js'
+import { streamTraceHeaders } from '../api'
 import { extension, formatSize } from '../format'
 import { sessionGeneration, sessionUserID } from '../session'
 import type { Item } from '../types'
@@ -287,7 +288,8 @@ async function initialize(): Promise<void> {
       // 第三方错误只通过受控事件映射显示。
       enableError: false,
     })
-    const headers: Record<string, string> = {}
+    // 解封装库逐次读取此头对象；每次连接使用新 trace，同时保留固定账号绑定。
+    const headers: Record<string, string> = streamTraceHeaders()
     if (openingUserID !== null) headers['X-Qiku-User-ID'] = String(openingUserID)
     const instance: Mpegts.Player = mpegts.createPlayer({
       // MPEG-TS 解封装器同时识别 188 字节 TS 和 192 字节 M2TS。

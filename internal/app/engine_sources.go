@@ -359,6 +359,6 @@ func (a *App) engineSyncSources(w http.ResponseWriter, r *http.Request) {
 		response.State = "ready"
 		response.Message = "已接入选定来源，旧搜索结果需重新搜索"
 	}
-	a.logger.Info("托管搜索来源同步完成", "candidateCount", len(choices), "sourceCount", len(selected))
+	a.logger.InfoContext(r.Context(), "托管搜索来源同步完成", "candidateCount", len(choices), "sourceCount", len(selected))
 	respond(w, 200, response)
 }

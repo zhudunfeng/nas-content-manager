@@ -74,7 +74,7 @@ func (a *App) monitorSnapshot(ctx context.Context) (*monitorSnapshot, error) {
 	}
 	// 仅缓存完成的采集；读缓存保留原时间，不能把历史值包装成当前测量。
 	m.cached, m.expires = snapshot, now.Add(monitorCacheTTL)
-	a.logMonitorChanges(snapshot)
+	a.logMonitorChanges(ctx, snapshot)
 	return snapshot, nil
 }
 
@@ -92,7 +92,7 @@ func monitorCPUPercent(previous monitorCPUCount, current monitorCPUCount) *float
 }
 
 // logMonitorChanges 只在状态首次出现或发生变化时输出安全中文日志，避免轮询刷屏。
-func (a *App) logMonitorChanges(snapshot *monitorSnapshot) {
+func (a *App) logMonitorChanges(ctx context.Context, snapshot *monitorSnapshot) {
 	previous := a.monitorState.previous
 	if previous == nil {
 		previous = make(map[string]string)
@@ -102,7 +102,7 @@ func (a *App) logMonitorChanges(snapshot *monitorSnapshot) {
 		key := "service:" + service.ID
 		next[key] = service.State
 		if previous[key] != service.State && a.logger != nil {
-			a.logger.Info("服务监控状态变化", "service", service.ID, "state", service.State)
+			a.logger.InfoContext(ctx, "服务监控状态变化", "service", service.ID, "state", service.State)
 		}
 	}
 	for _, storage := range snapshot.Storage {
@@ -110,7 +110,7 @@ func (a *App) logMonitorChanges(snapshot *monitorSnapshot) {
 		next[key] = storage.State
 		if previous[key] != storage.State && a.logger != nil {
 			// 日志不输出路径、目录名或错误原文，管理员界面负责解释用途。
-			a.logger.Info("存储监控状态变化", "kind", storage.Kind, "state", storage.State)
+			a.logger.InfoContext(ctx, "存储监控状态变化", "kind", storage.Kind, "state", storage.State)
 		}
 	}
 	a.monitorState.previous = next

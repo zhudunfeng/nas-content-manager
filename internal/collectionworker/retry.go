@@ -78,9 +78,9 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 				saved.UAVResumeHash = ""
-				s.logger.Info("黄果失败任务没有可复用分片，已准备全新下载", "operation", saved.Operation.ID)
+				s.logger.InfoContext(r.Context(), "黄果失败任务没有可复用分片，已准备全新下载", "operation", saved.Operation.ID)
 			} else {
-				s.logger.Info("黄果失败任务保留安全分片账本用于续传", "operation", saved.Operation.ID)
+				s.logger.InfoContext(r.Context(), "黄果失败任务保留安全分片账本用于续传", "operation", saved.Operation.ID)
 			}
 		case saved.Request.Kind != "jmcomic":
 			if os.RemoveAll(absolute) != nil {
@@ -107,9 +107,9 @@ func (s *Service) retryHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	s.ops[saved.Operation.ID] = saved
 	if saved.Attempts == 4 {
-		s.logger.Info("旧版漫画目录失败任务已使用一次恢复重试", "operation", saved.Operation.ID)
+		s.logger.InfoContext(r.Context(), "旧版漫画目录失败任务已使用一次恢复重试", "operation", saved.Operation.ID)
 	}
-	s.logger.Info("资源获取任务已明确重试", "operation", saved.Operation.ID, "attempt", saved.Attempts)
+	s.logger.InfoContext(r.Context(), "资源获取任务已明确重试", "operation", saved.Operation.ID, "attempt", saved.Attempts)
 	writeJSON(w, 202, saved.Operation)
 }
 
@@ -223,7 +223,7 @@ func (s *Service) deleteOperationHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	delete(s.ops, id)
-	s.logger.Info("失败获取操作及专属暂存已删除", "operation", id, "kind", saved.Request.Kind)
+	s.logger.InfoContext(r.Context(), "失败获取操作及专属暂存已删除", "operation", id, "kind", saved.Request.Kind)
 	writeJSON(w, 200, map[string]bool{"removed": true})
 }
 

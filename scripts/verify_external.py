@@ -24,7 +24,7 @@ import urllib.parse
 import uuid
 
 from project_env import verification_directory
-from verify import Client, generate_password
+from verify import Client, business_json, generate_password
 from verify_downloads import Harness
 from verify_schema import CURRENT_SCHEMA_VERSION, create_legacy_database
 
@@ -399,10 +399,10 @@ class ExternalHarness(Harness):
 
     def api(self, path: str, method: str = 'GET', body: dict[str, Any] | None = None, expected: int = 200) -> dict[str, Any]:
         """检查正式API状态并保留无请求凭据的公开回包。"""
-        code, _, data = self.client.request(path, method, body)
+        code, headers, data = self.client.request(path, method, body)
         assert code == expected or method == 'POST' and expected == 200 and code in (201, 202), f'API状态不符合预期：{method} {path} -> {code}'
         self.public.append(data)
-        return json.loads(data)
+        return business_json(json.loads(data), headers)
 
     def source_body(self, service: str, **values: Any) -> dict[str, Any]:
         """生成完整正式来源输入，连接凭据不进入公开来源字段。"""

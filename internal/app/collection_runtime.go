@@ -184,7 +184,7 @@ func (a *App) runCollectionTask(ctx context.Context, t collectionTaskRecord) {
 		if t.Kind == "jmcomic" || t.Kind == "uav" {
 			// 保留执行端已脱敏的漫画或视频具体失败原因，避免空间等问题退化成通用提示。
 			message = collectionWorkerMessageDiagnostic(op.Message, message)
-			a.logger.Warn("资源收集任务获取失败", "kind", t.Kind, "task", t.ID, "operation", op.ID, "reason", message)
+			a.logger.WarnContext(ctx, "资源收集任务获取失败", "kind", t.Kind, "task", t.ID, "operation", op.ID, "reason", message)
 		}
 		_ = a.collectionSetState(ctx, &t, "failed", "pending", message)
 	case "canceled":
@@ -330,7 +330,7 @@ func (a *App) collectionTaskAction(w http.ResponseWriter, r *http.Request) {
 	a.collections.collectionWake()
 	if input.Action == "retry" {
 		a.collectionAttachJMComicIdentity(&t)
-		a.logger.Info("资源收集任务已安排恢复", "taskId", t.ID, "kind", t.Kind)
+		a.logger.InfoContext(r.Context(), "资源收集任务已安排恢复", "taskId", t.ID, "kind", t.Kind)
 	}
 	respond(w, 202, map[string]any{"task": t.CollectionTask})
 }
@@ -372,9 +372,9 @@ func (a *App) verifyCollectionPublished(ctx context.Context) {
 			_ = a.collectionSetState(ctx, &t, "reconciliation_required", "failed", "已发布文件发生变化，读取权限已冻结，请检查执行端产物")
 		} else {
 			if e := a.syncCollectionTitles(ctx, t); e != nil {
-				a.logger.Warn("收集入库名称同步暂未完成", "task", t.ID, "kind", t.Kind)
+				a.logger.WarnContext(ctx, "收集入库名称同步暂未完成", "task", t.ID, "kind", t.Kind)
 			} else if e = a.syncCollectionComicChapters(ctx, t); e != nil {
-				a.logger.Warn("历史漫画章节关联暂未完成", "taskId", t.ID)
+				a.logger.WarnContext(ctx, "历史漫画章节关联暂未完成", "taskId", t.ID)
 			}
 		}
 	}

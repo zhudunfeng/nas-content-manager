@@ -34,10 +34,10 @@ func (s *Service) jmcomicCoverHTTP(w http.ResponseWriter, r *http.Request) {
 	var output contract.JMComicCoverResponse
 	err := s.callJMComic(ctx, jmcomicInput{Action: "cover", AlbumID: input.AlbumID, JMComicAddresses: input.JMComicAddresses}, "", &output)
 	if err != nil || !contract.ValidJMComicCover(output.JPEG) {
-		s.logger.Warn("漫画插件封面未读取或未通过校验", "albumId", input.AlbumID)
+		s.logger.WarnContext(r.Context(), "漫画插件封面未读取或未通过校验", "albumId", input.AlbumID)
 		failJSON(w, http.StatusBadGateway, "封面暂时无法读取，可重试或继续下载")
 		return
 	}
-	s.logger.Info("漫画插件封面读取完成", "albumId", input.AlbumID, "bytes", len(output.JPEG))
+	s.logger.InfoContext(r.Context(), "漫画插件封面读取完成", "albumId", input.AlbumID, "bytes", len(output.JPEG))
 	writeJSON(w, http.StatusOK, output)
 }

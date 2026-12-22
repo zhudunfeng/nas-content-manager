@@ -258,7 +258,7 @@ func (s *Service) putDownloadSettings(w http.ResponseWriter, r *http.Request) {
 		saved.Operation.Message = "下载设置已更新，正在安全停止并恢复当前阶段"
 		// 已保存的新策略必须最终生效；状态写入失败时仍保留内存切换意图并安全停止。
 		if err := s.saveLocked(&saved); err != nil {
-			s.logger.Error("下载设置任务切换状态未能保存，已保留安全停止意图", "operation", id)
+			s.logger.ErrorContext(r.Context(), "下载设置任务切换状态未能保存，已保留安全停止意图", "operation", id)
 		}
 		s.ops[id] = saved
 		cancel()
@@ -268,7 +268,7 @@ func (s *Service) putDownloadSettings(w http.ResponseWriter, r *http.Request) {
 	for _, cancel := range s.queryCancels {
 		cancel()
 	}
-	s.logger.Info("下载限制已保存并热更新", "revision", next.Revision, "applying", s.settingsViewLocked().Applying)
+	s.logger.InfoContext(r.Context(), "下载限制已保存并热更新", "revision", next.Revision, "applying", s.settingsViewLocked().Applying)
 	writeJSON(w, 200, s.settingsViewLocked())
 }
 

@@ -4,7 +4,7 @@ import type Book from 'epubjs/types/book'
 import type Rendition from 'epubjs/types/rendition'
 import type { Location } from 'epubjs/types/rendition'
 import type { NavItem } from 'epubjs/types/navigation'
-import { api, errorMessage, isAbort } from '../api'
+import { api, errorMessage, isAbort, traceHeaders } from '../api'
 import { assertCurrentSession, sessionGeneration, sessionUserID } from '../session'
 import { fetchEpub, sanitizeEpubSection } from '../epub-safety'
 import { extension, formatDuration, formatSize, isTimeMedia, typeLabels } from '../format'
@@ -311,7 +311,7 @@ async function writeProgress(snapshot: ProgressSnapshot, keepalive: boolean): Pr
     const signal: AbortSignal = AbortSignal.any([progressController.signal, AbortSignal.timeout(4000)])
     // 保存最多等待四秒，避免网络故障让播放器关闭长期阻塞。
     if (keepalive) {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      const headers: Record<string, string> = traceHeaders({ 'Content-Type': 'application/json' })
       if (openingUserID !== null) headers['X-Qiku-User-ID'] = String(openingUserID)
       const response: Response = await fetch(`/api/items/${props.item.id}/progress`, { method: 'PUT', credentials: 'same-origin', headers, body: JSON.stringify(snapshot), keepalive: true, signal })
       assertCurrentSession(openingGeneration)

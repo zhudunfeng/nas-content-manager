@@ -303,7 +303,7 @@ func (a *App) putCapabilities(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err = a.capabilityHost.ApplyCapabilitySettings(context.WithoutCancel(r.Context()), input.RequestID); err != nil {
-			a.logger.Warn("能力设置已保存但尚未应用，请刷新后重试")
+			a.logger.WarnContext(r.Context(), "能力设置已保存但尚未应用，请刷新后重试")
 		}
 	}
 }
@@ -359,7 +359,7 @@ func (a *App) checkCapabilities(w http.ResponseWriter, r *http.Request) {
 		}
 		replaceCapabilityState(&settings, "search", state, reason)
 	}
-	a.logger.Info("管理员完成能力连接检测", "获取方式", settings.Mode)
+	a.logger.InfoContext(r.Context(), "管理员完成能力连接检测", "获取方式", settings.Mode)
 	respond(w, 200, settings)
 }
 

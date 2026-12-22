@@ -291,7 +291,7 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), runtimeDuration(s.limitsForContext(r.Context()), "uavSearchSeconds"))
 	ctx = withPluginNetwork(ctx, "uav", input.AllowPrivate)
 	if input.AllowPrivate {
-		s.logger.Info("视频搜索使用来源授权的NAS私网策略", "site", input.Site)
+		s.logger.InfoContext(r.Context(), "视频搜索使用来源授权的NAS私网策略", "site", input.Site)
 	}
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
@@ -302,13 +302,13 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if err = s.callUAV(ctx, uavInput{Action: "search", Site: input.Site, Query: input.Query, Page: input.Page, UAVOptions: input.UAVOptions}, &output); err != nil {
 		reason := safeExecutionError(err)
-		s.logger.Warn("视频搜索未完成", "site", input.Site, "page", input.Page, "reason", reason)
+		s.logger.WarnContext(r.Context(), "视频搜索未完成", "site", input.Site, "page", input.Page, "reason", reason)
 		failJSON(w, 502, reason)
 		return
 	}
 	if err = contract.ValidateUAVSearchResponseWithLimits(input, output, s.limitsForContext(r.Context())); err != nil {
 		reason := uavBridgeSearchValidationError(input, output, err).Error()
-		s.logger.Warn("视频搜索响应校验未通过", "site", input.Site, "page", input.Page, "reason", reason)
+		s.logger.WarnContext(r.Context(), "视频搜索响应校验未通过", "site", input.Site, "page", input.Page, "reason", reason)
 		failJSON(w, 502, reason)
 		return
 	}
@@ -318,7 +318,7 @@ func (s *Service) uavSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	for i := range output.Items {
 		output.Items[i].Title = safeTitle(output.Items[i].Title)
 	}
-	s.logger.Info("视频搜索已完成", "site", input.Site, "page", input.Page, "count", len(output.Items))
+	s.logger.InfoContext(r.Context(), "视频搜索已完成", "site", input.Site, "page", input.Page, "count", len(output.Items))
 	writeJSON(w, 200, output)
 }
 
@@ -475,9 +475,9 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 				if err := s.updateUAVResumeHash(input.ID, currentHash); err != nil {
 					return err
 				}
-				s.logger.Info("黄果续传清单已绑定原任务", "operation", input.ID, "resume", false)
+				s.logger.InfoContext(ctx, "黄果续传清单已绑定原任务", "operation", input.ID, "resume", false)
 			} else {
-				s.logger.Info("黄果原任务清单与安全分片账本匹配", "operation", input.ID, "resume", true)
+				s.logger.InfoContext(ctx, "黄果原任务清单与安全分片账本匹配", "operation", input.ID, "resume", true)
 			}
 		}
 		err = s.fetchUAVMedia(ctx, input, target, media, attempt, resume)
@@ -495,7 +495,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 			if reserveErr := s.reserveSpace(0); reserveErr != nil {
 				return reserveErr
 			}
-			s.logger.Warn("黄果分片续传未完成校验，安全清理后完整重下", "operation", input.ID, "retry", retry+1, "reason", safeExecutionError(err))
+			s.logger.WarnContext(ctx, "黄果分片续传未完成校验，安全清理后完整重下", "operation", input.ID, "retry", retry+1, "reason", safeExecutionError(err))
 			attempt++
 			s.updateUAVProgress(input.ID, contract.UAVProgress{Stage: "resolving", Attempt: attempt})
 			if err = s.fetchUAVMedia(ctx, input, target, media, attempt, false); err == nil {
@@ -517,7 +517,7 @@ func (s *Service) fetchUAV(ctx context.Context, input contract.OperationRequest,
 		if reserveErr := s.reserveSpace(0); reserveErr != nil {
 			return reserveErr
 		}
-		s.logger.Warn("SupJav播放线路未通过获取校验，正在尝试下一线路", "operation", input.ID, "sourceIndex", media.SourceIndex)
+		s.logger.WarnContext(ctx, "SupJav播放线路未通过获取校验，正在尝试下一线路", "operation", input.ID, "sourceIndex", media.SourceIndex)
 		offset = media.SourceIndex + 1
 	}
 	return errors.New("SupJav所有支持的播放线路均未完成获取")
@@ -600,7 +600,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 		if normalizeErr != nil {
 			return normalizeErr
 		}
-		s.logger.Info("SupJav视频已完成本地TS格式校验", "operation", input.ID, "removedPrefixBytes", stripped)
+		s.logger.InfoContext(ctx, "SupJav视频已完成本地TS格式校验", "operation", input.ID, "removedPrefixBytes", stripped)
 	}
 	offline := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-xerror", "-err_detect", "explode", "-protocol_whitelist", "file,pipe,crypto,data", "-i", source}
 	remux := append(append([]string{}, offline...), "-map", "0:v:0", "-map", "0:a?", "-c", "copy", "-movflags", "+faststart", "-f", "mp4", "-n", destination)
@@ -630,7 +630,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 		return errors.New("视频下载留下非预期产物，拒绝发布")
 	}
 	s.uavProgressStage(input.ID, attempt, "ready", 0)
-	s.logger.Info("视频已通过离线完整性校验，等待独立发布", "operation", input.ID, "site", input.UAVSite)
+	s.logger.InfoContext(ctx, "视频已通过离线完整性校验，等待独立发布", "operation", input.ID, "site", input.UAVSite)
 	return nil
 }
 

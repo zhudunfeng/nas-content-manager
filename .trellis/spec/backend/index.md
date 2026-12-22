@@ -11,6 +11,7 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 ## Pre-Development Checklist
 
 For service monitoring or system/storage metrics, also read [NAS monitoring contract](./monitor-contract.md).
+For service log aggregation, request tracing or HTTP JSON metadata, also read [Service logs and tracing](./logging-guidelines.md).
 
 1. Read [Runtime contract](./runtime-contract.md), `docs/api.md`, and the current task PRD.
 2. Inspect the affected handler and its storage/path helpers before changing behavior.
@@ -91,7 +92,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [Database Guidelines](./database-guidelines.md) | ORM patterns, queries, migrations | To fill |
 | [Error Handling](./error-handling.md) | Error types, handling strategies | To fill |
 | [Quality Guidelines](./quality-guidelines.md) | Code standards, forbidden patterns | To fill |
-| [Logging Guidelines](./logging-guidelines.md) | Structured logging, log levels | To fill |
+| [Logging Guidelines](./logging-guidelines.md) | Bounded service journals, admin aggregation, sanitization and request/header/JSON trace IDs | Implemented locally; target pending |
 
 ---
 

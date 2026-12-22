@@ -46,6 +46,8 @@ const paths: Record<string, string> = {
   storage: 'M4 3h16v7H4z M4 14h16v7H4z M16 6h.01 M16 17h.01',
   // 服务监控使用本地波形屏幕，系统资源使用处理器与内存图标。
   monitor: 'M3 4h18v13H3z M8 21h8 M12 17v4 M5 11h3l2-4 4 7 2-3h3',
+  // 服务日志使用有时间标记的本地文档图标。
+  logs: 'M4 3h12l4 4v14H4z M15 3v5h5 M8 11h8 M8 15h8 M8 18h5',
   cpu: 'M6 6h12v12H6z M9 9h6v6H9z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4',
   memory: 'M3 6h18v12H3z M6 9h3v6H6z M12 9h3v6h-3z M18 9v6 M6 18v3 M10 18v3 M14 18v3 M18 18v3',
   collection: 'M3 4h7l2 3h9v14H3z M8 12h8 M12 8v8 m-3-3 3 3 3-3',

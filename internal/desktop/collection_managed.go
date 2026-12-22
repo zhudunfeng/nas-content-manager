@@ -18,6 +18,7 @@ import (
 	"nas-content-manager/internal/collectioncontract"
 	"nas-content-manager/internal/collectioncontrol"
 	"nas-content-manager/internal/jmcomicbootstrap"
+	"nas-content-manager/internal/servicelog"
 	"nas-content-manager/internal/uavbootstrap"
 )
 
@@ -312,8 +313,11 @@ func (m *managedCollection) verify(ctx context.Context) error {
 		if readErr != nil || len(body) > 65536 || response.StatusCode < 200 || response.StatusCode >= 300 {
 			return errors.New("本机获取服务未通过认证检查")
 		}
-		if output != nil && decodeStrictJSON(body, output) != nil {
-			return errors.New("本机获取服务检查响应无效")
+		if output != nil {
+			body, readErr = servicelog.StripTraceJSON(body)
+			if readErr != nil || decodeStrictJSON(body, output) != nil {
+				return errors.New("本机获取服务检查响应无效")
+			}
 		}
 		return nil
 	}

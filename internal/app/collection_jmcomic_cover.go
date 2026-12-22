@@ -75,7 +75,7 @@ func (a *App) collectionJMComicCover(w http.ResponseWriter, r *http.Request) {
 	}
 	var output collectioncontract.JMComicCoverResponse
 	if status, err := a.collectionWorkerCall(r.Context(), http.MethodPost, "/v1/jmcomic/cover", input, &output); err != nil {
-		a.logger.Warn("漫画封面未能读取", "albumId", input.AlbumID, "status", status)
+		a.logger.WarnContext(r.Context(), "漫画封面未能读取", "albumId", input.AlbumID, "status", status)
 		switch status {
 		case http.StatusNotFound:
 			fail(w, http.StatusServiceUnavailable, "执行端暂不支持查看封面，请更新执行端后重试")
@@ -89,7 +89,7 @@ func (a *App) collectionJMComicCover(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !collectioncontract.ValidJMComicCover(output.JPEG) {
-		a.logger.Warn("漫画封面未通过图片校验", "albumId", input.AlbumID)
+		a.logger.WarnContext(r.Context(), "漫画封面未通过图片校验", "albumId", input.AlbumID)
 		fail(w, http.StatusBadGateway, "封面图片无效，可重试或继续下载")
 		return
 	}
@@ -98,6 +98,6 @@ func (a *App) collectionJMComicCover(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	a.logger.Info("漫画封面读取完成", "albumId", input.AlbumID, "bytes", len(output.JPEG))
+	a.logger.InfoContext(r.Context(), "漫画封面读取完成", "albumId", input.AlbumID, "bytes", len(output.JPEG))
 	respond(w, http.StatusOK, output)
 }

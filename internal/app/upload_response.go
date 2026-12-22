@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+
+	"nas-content-manager/internal/servicelog"
 )
 
 // uploadControlResponseBytes 约束全部上传控制响应的实际编码字节数。
@@ -23,7 +25,8 @@ func encodeUploadResponse(value any) ([]byte, error) {
 
 // respondUpload 在写响应头之前检查控制响应预算，禁止部分或无界JSON成功响应。
 func respondUpload(w http.ResponseWriter, status int, value any) {
-	data, err := encodeUploadResponse(value)
+	// 顶层追踪字段也计入实际响应预算，分页项估算继续保持原实体形状。
+	data, err := servicelog.MarshalJSON(w, value)
 	if err != nil || len(data) > uploadControlResponseBytes {
 		fail(w, 500, "上传响应超过安全预算，请缩小分页后重试")
 		return

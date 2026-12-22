@@ -1,4 +1,4 @@
-import { ApiError } from './api'
+import { ApiError, responseTraceId, traceHeaders } from './api'
 import { assertCurrentSession } from './session'
 
 /** 大文件开始使用分片写盘的索引大小阈值，单位字节。 */
@@ -71,14 +71,14 @@ async function discardResponse(response: Response): Promise<void> {
 /** 请求身份固定为开始时的账号，当前401才通知现有登录流程。 */
 async function fetchFile(url: string, method: 'GET' | 'HEAD', headers: Record<string, string>, signal: AbortSignal, context: ChunkDownloadContext): Promise<Response> {
   assertDownload(context)
-  const response: Response = await fetch(url, { method, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { ...headers, 'X-Qiku-User-ID': String(context.userID) }, signal })
+  const response: Response = await fetch(url, { method, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: traceHeaders({ ...headers, 'X-Qiku-User-ID': String(context.userID) }), signal })
   try {
     assertDownload(context)
     if (!response.ok) {
       if (response.status === 401) window.dispatchEvent(new Event('session-expired'))
       if (response.status === 408 || response.status === 429 || response.status >= 500) throw new TemporaryDownloadError('下载连接暂时不可用')
       if (response.status === 409 || response.status === 412 || response.status === 416) throw new Error('源文件已经变化，请重新开始下载')
-      throw new ApiError(response.status === 401 ? '登录已失效，请重新登录后下载' : response.status === 404 ? '文件不可访问或没有下载权限' : `下载请求失败（${response.status}）`, response.status)
+      throw new ApiError(response.status === 401 ? '登录已失效，请重新登录后下载' : response.status === 404 ? '文件不可访问或没有下载权限' : `下载请求失败（${response.status}）`, response.status, undefined, undefined, responseTraceId(response))
     }
     const encoding: string = response.headers.get('Content-Encoding') || 'identity'
     if (encoding.toLowerCase() !== 'identity') throw new Error('下载响应被压缩，无法安全进行分片下载')

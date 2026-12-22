@@ -25,7 +25,7 @@ import wave
 from xml.sax.saxutils import escape
 
 from project_env import verification_directory
-from verify import Client, generate_password
+from verify import Client, business_json, generate_password
 from verify_downloads import Fixture, Harness
 from verify_schema import CURRENT_SCHEMA_VERSION
 
@@ -266,8 +266,8 @@ class CollectionHarness(Harness):
         client.check(detail['state'] == 'failed' and detail['canDelete'] is True, '失败且未发布的只读登记详情准确给出删除资格')
         stale_status, _, _ = client.request('/api/collection/tasks/' + old_task['id'], 'DELETE', {'revision': detail['revision'] - 1})
         client.check(stale_status == 409, '任务删除使用乐观修订号拒绝过期快照')
-        deleted_status, _, deleted_body = client.request('/api/collection/tasks/' + old_task['id'], 'DELETE', {'revision': detail['revision']})
-        client.check(deleted_status == 200 and json.loads(deleted_body) == {'ok': True}, '明确失败的只读登记任务通过受保护API删除')
+        deleted_status, deleted_headers, deleted_body = client.request('/api/collection/tasks/' + old_task['id'], 'DELETE', {'revision': detail['revision']})
+        client.check(deleted_status == 200 and business_json(json.loads(deleted_body), deleted_headers) == {'ok': True}, '明确失败的只读登记任务通过受保护API删除')
         client.check(client.request('/api/collection/tasks/' + old_task['id'])[0] == 404 and client.json('/api/collection/tasks/' + old_task['id'] + '/events')['events'] == [], '删除原子清除任务和事件且详情不再可读')
         with sqlite3.connect(self.root / 'data/library.db') as database:
             remaining = database.execute('SELECT count(*) FROM collection_tasks WHERE request_id=? OR fingerprint=?', (old_task['requestId'], old_fingerprint)).fetchone()[0]

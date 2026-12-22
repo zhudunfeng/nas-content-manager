@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,6 +23,7 @@ import (
 	"time"
 
 	contract "nas-content-manager/internal/collectioncontract"
+	"nas-content-manager/internal/servicelog"
 )
 
 // savedOperation 私密持久记录将请求和公开响应一起原子写入专用目录。
@@ -52,6 +54,7 @@ type Service struct {
 	queryCancels    map[string]context.CancelFunc // 设置变更时取消旧策略下只读查询，由mu保护。
 	config          Config                        // 已验证的部署参数。
 	logger          *slog.Logger                  // 脱敏中文业务日志。
+	serviceLogs     *servicelog.Store             // 专用数据根租约内的有界脱敏日志。
 	token           string                        // 专用认证令牌，不输出日志。
 	instanceID      string                        // 持久实例身份。
 	ctx             context.Context               // 服务生命周期。
@@ -153,13 +156,15 @@ func New(ctx context.Context, config Config, logger *slog.Logger) (*Service, err
 	if err != nil {
 		return nil, err
 	}
+	serviceLogs, logger := servicelog.New("collection-worker", filepath.Join(config.DataDir, "service-logs"), logger)
 	token, err := ensureToken(config.TokenFile)
 	if err != nil {
+		_ = serviceLogs.Close()
 		lease.Close()
 		return nil, err
 	}
 	workCtx, cancel := context.WithCancel(ctx)
-	s := &Service{config: config, logger: logger, token: token, ctx: workCtx, cancel: cancel, ops: map[string]savedOperation{}, previews: map[string]savedPreview{}, active: map[string]context.CancelFunc{}, lease: lease}
+	s := &Service{config: config, logger: logger, serviceLogs: serviceLogs, token: token, ctx: workCtx, cancel: cancel, ops: map[string]savedOperation{}, previews: map[string]savedPreview{}, active: map[string]context.CancelFunc{}, lease: lease}
 	s.instanceID, err = loadInstanceID(config.DataDir)
 	if err != nil {
 		s.Close()
@@ -248,8 +253,11 @@ func (s *Service) Close() error {
 		}
 		s.requests.Wait()
 		s.wg.Wait()
+		if s.serviceLogs != nil {
+			s.closeErr = errors.Join(s.closeErr, s.serviceLogs.Close())
+		}
 		if s.lease != nil {
-			s.closeErr = s.lease.Close()
+			s.closeErr = errors.Join(s.closeErr, s.lease.Close())
 		}
 	})
 	return s.closeErr
@@ -260,6 +268,7 @@ func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]bool{"ok": true}) })
 	mux.HandleFunc("GET /v1/capabilities", s.capabilitiesHTTP)
+	mux.HandleFunc("GET /v1/logs", s.logsHTTP)
 	mux.HandleFunc("GET /v1/settings", s.getDownloadSettings)
 	mux.HandleFunc("PUT /v1/settings", s.putDownloadSettings)
 	mux.HandleFunc("POST /v1/previews", s.previewHTTP)
@@ -276,7 +285,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("DELETE /v1/operations/{id}", s.deleteOperationHTTP)
 	mux.HandleFunc("GET /v1/probe", s.probeHTTP)
 	mux.HandleFunc("DELETE /v1/probe", s.probeHTTP)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return servicelog.Middleware(s.logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		if r.URL.Path != "/healthz" {
@@ -314,7 +323,8 @@ func (s *Service) Handler() http.Handler {
 		}
 		stop := context.AfterFunc(s.ctx, cancel)
 		defer func() { stop(); cancel() }()
-		r = r.WithContext(ctx)
+		// 保持当前同步入口的请求指针，让外层追踪中间件读到ServeMux匹配的固定路由模板。
+		*r = *r.WithContext(ctx)
 		bodyLimit := int64(64 << 10)
 		if r.Method == http.MethodPost && r.URL.Path == "/v1/previews" {
 			bodyLimit = max(bodyLimit, state.Values.Value("jmInputBytes"))
@@ -325,7 +335,26 @@ func (s *Service) Handler() http.Handler {
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, bodyLimit)
 		mux.ServeHTTP(w, r)
-	})
+	}))
+}
+
+// logsHTTP 在既有Bearer认证和关闭准入内返回本执行端的有限安全日志。
+func (s *Service) logsHTTP(w http.ResponseWriter, r *http.Request) {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		failJSON(w, http.StatusBadRequest, "日志筛选参数编码无效")
+		return
+	}
+	query, err := servicelog.ParseQuery(values)
+	if err != nil {
+		failJSON(w, http.StatusBadRequest, "日志筛选参数无效")
+		return
+	}
+	if s.serviceLogs == nil {
+		failJSON(w, http.StatusServiceUnavailable, "获取服务日志暂不可用")
+		return
+	}
+	writeJSON(w, http.StatusOK, s.serviceLogs.Query(query))
 }
 
 // capabilitiesHTTP 返回当前真实工具和来源能力，不自动安装或启动工具。
@@ -427,7 +456,7 @@ func (s *Service) startHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.ops[input.ID] = saved
-	s.logger.Info("资源获取任务已登记", "operation", input.ID, "kind", input.Kind)
+	s.logger.InfoContext(r.Context(), "资源获取任务已登记", "operation", input.ID, "kind", input.Kind)
 	writeJSON(w, 202, op)
 }
 
@@ -577,7 +606,7 @@ func (s *Service) execute(ctx context.Context, saved savedOperation) {
 			current.Operation.Files = []contract.File{}
 		}
 		if saveErr := s.saveLocked(&current); saveErr != nil {
-			s.logger.Error("下载设置恢复事实暂未保存，调度前将再次持久化", "operation", id)
+			s.logger.ErrorContext(ctx, "下载设置恢复事实暂未保存，调度前将再次持久化", "operation", id)
 		}
 		// 旧进程已确认退出，内存不能保留伪活动状态；调度器先保存running后才启动新进程。
 		s.ops[id] = current
@@ -611,15 +640,15 @@ func (s *Service) execute(ctx context.Context, saved savedOperation) {
 		current.Operation.Message = "获取服务退出，保留数据并等待显式对账"
 	}
 	if saveErr := s.saveLocked(&current); saveErr != nil {
-		s.logger.Error("资源获取状态保存失败", "operation", id)
+		s.logger.ErrorContext(ctx, "资源获取状态保存失败", "operation", id)
 		s.ops[id] = current
 		return
 	}
 	s.ops[id] = current
 	if saved.Operation.Kind == "jmcomic" && current.Operation.State == "failed" {
-		s.logger.Warn("漫画获取未完成", "operation", id, "reason", current.Operation.Message)
+		s.logger.WarnContext(ctx, "漫画获取未完成", "operation", id, "reason", current.Operation.Message)
 	}
-	s.logger.Info("资源获取阶段已结束", "operation", id, "state", current.Operation.State)
+	s.logger.InfoContext(ctx, "资源获取阶段已结束", "operation", id, "state", current.Operation.State)
 }
 
 // saveLocked 在专属目录原子落盘意图和状态，调用方必须持有操作锁。
@@ -745,9 +774,7 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, target any) bool {
 
 // writeJSON 用统一JSON和显式状态响应窄协议。
 func writeJSON(w http.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
+	servicelog.WriteJSON(w, status, value)
 }
 
 // failJSON 返回安全中文错误，不能直接回显工具stderr。

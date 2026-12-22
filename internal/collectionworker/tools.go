@@ -270,13 +270,13 @@ func (s *Service) previewHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		reason := safeExecutionError(err)
 		if input.Kind == "uav" {
-			s.logger.Warn("UAV视频预览失败", "site", input.UAVSite, "videoId", input.VideoID, "reason", reason)
+			s.logger.WarnContext(r.Context(), "UAV视频预览失败", "site", input.UAVSite, "videoId", input.VideoID, "reason", reason)
 		}
 		failJSON(w, 422, reason)
 		return
 	}
 	if input.Kind == "uav" {
-		s.logger.Info("UAV视频预览已完成", "site", input.UAVSite, "videoId", input.VideoID)
+		s.logger.InfoContext(r.Context(), "UAV视频预览已完成", "site", input.UAVSite, "videoId", input.VideoID)
 	}
 	preview.ID = rand.Text()
 	if input.Kind == "jmcomic" && len(input.ChapterIDs) > 0 && preview.JMComic != nil {
@@ -308,7 +308,7 @@ func (s *Service) previewHTTP(w http.ResponseWriter, r *http.Request) {
 func (s *Service) preview(ctx context.Context, input contract.PreviewRequest) (contract.Preview, error) {
 	ctx = withPluginNetwork(ctx, input.Kind, input.AllowPrivate)
 	if pluginPrivateAllowed(ctx) {
-		s.logger.Info("固定插件预览使用来源授权的NAS私网策略", "kind", input.Kind)
+		s.logger.InfoContext(ctx, "固定插件预览使用来源授权的NAS私网策略", "kind", input.Kind)
 	}
 	result := contract.Preview{Files: []contract.File{}, Formats: []contract.Format{}}
 	if input.Kind == "uav" {
@@ -468,7 +468,7 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 	limits := s.limitsForContext(ctx)
 	ctx = withPluginNetwork(ctx, input.Kind, input.AllowPrivate)
 	if pluginPrivateAllowed(ctx) {
-		s.logger.Info("固定插件获取使用已冻结的NAS私网策略", "kind", input.Kind, "operation", input.ID)
+		s.logger.InfoContext(ctx, "固定插件获取使用已冻结的NAS私网策略", "kind", input.Kind, "operation", input.ID)
 	}
 	deadlineCtx, deadlineCancel := context.WithTimeout(ctx, runtimeDuration(limits, "acquireSeconds"))
 	defer deadlineCancel()
@@ -488,7 +488,7 @@ func (s *Service) acquire(ctx context.Context, saved savedOperation) (files []co
 		if input.Kind == "uav" {
 			message = "UAV视频下载按实际写入检查磁盘余量"
 		}
-		s.logger.Info(message, "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.runtimeLimits().Value("minFreeMB"))
+		s.logger.InfoContext(ctx, message, "operation", input.ID, "maxBytes", input.MaxBytes, "minFreeMB", s.runtimeLimits().Value("minFreeMB"))
 	}
 	target := filepath.Join(s.config.DataDir, "staging", input.ID)
 	if err := os.Mkdir(target, 0700); err != nil {

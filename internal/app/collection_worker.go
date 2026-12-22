@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"nas-content-manager/internal/collectioncontract"
+	"nas-content-manager/internal/servicelog"
 )
 
 // collectionWorkerCall 通过固定认证端点调用执行端，错误不回显凭据和工具输出。
@@ -46,6 +47,7 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 		return 503, collectionProblem(503, "执行端配置不可用")
 	}
 	request.Header.Set("Authorization", "Bearer "+strings.TrimSpace(string(token)))
+	servicelog.Propagate(request)
 	if input != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
@@ -81,9 +83,9 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 			if preview, ok := input.(collectioncontract.PreviewRequest); ok && (preview.Kind == "uav" || preview.Kind == "jmcomic") {
 				message := collectionWorkerDiagnostic(data, "执行端无法处理该资源，请检查来源、工具或网页支持情况")
 				if preview.Kind == "jmcomic" {
-					a.logger.Warn("漫画预览被执行端拒绝", "albumId", preview.AlbumID, "reason", message)
+					a.logger.WarnContext(ctx, "漫画预览被执行端拒绝", "albumId", preview.AlbumID, "reason", message)
 				} else {
-					a.logger.Warn("UAV视频预览被执行端拒绝", "site", preview.UAVSite, "videoId", preview.VideoID, "reason", message)
+					a.logger.WarnContext(ctx, "UAV视频预览被执行端拒绝", "site", preview.UAVSite, "videoId", preview.VideoID, "reason", message)
 				}
 				return 422, collectionProblem(422, message)
 			}
@@ -92,14 +94,26 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 		if response.StatusCode == 502 && endpoint == "/v1/uav/search" {
 			message := collectionWorkerDiagnostic(data, "视频搜索未完成，请检查站点与执行端网络")
 			if search, ok := input.(collectioncontract.UAVSearchRequest); ok {
-				a.logger.Warn("UAV视频搜索被执行端拒绝", "site", search.Site, "page", search.Page, "reason", message)
+				a.logger.WarnContext(ctx, "UAV视频搜索被执行端拒绝", "site", search.Site, "page", search.Page, "reason", message)
 			}
 			return 502, collectionProblem(502, message)
 		}
 		return response.StatusCode, collectionProblem(502, "资源获取执行端拒绝操作，请检查连接、工具与限额")
 	}
-	if output != nil && json.Unmarshal(data, output) != nil {
-		return 502, collectionProblem(502, "执行端响应格式无效")
+	if output != nil {
+		if strings.SplitN(endpoint, "?", 2)[0] == "/v1/logs" {
+			// 日志响应作为独立协议严格解码，不能把任意成功正文伪装为可用来源。
+			result, ok := output.(*servicelog.Result)
+			if !ok {
+				return 502, collectionProblem(502, "执行端日志响应接收类型无效")
+			}
+			*result, err = servicelog.DecodeResultJSON(data, "collection-worker")
+			if err != nil {
+				return 502, collectionProblem(502, "执行端日志响应格式无效")
+			}
+		} else if json.Unmarshal(data, output) != nil {
+			return 502, collectionProblem(502, "执行端响应格式无效")
+		}
 	}
 	return response.StatusCode, nil
 }

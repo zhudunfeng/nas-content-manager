@@ -13,6 +13,7 @@ import http.cookiejar
 import json
 import math
 import os
+import re
 import secrets
 import shutil
 import struct
@@ -29,6 +30,18 @@ from typing import Any
 
 from project_env import check_directory, verification_directory
 from verify_schema import CURRENT_SCHEMA_VERSION
+
+
+def business_json(value: Any, headers: Any = None) -> Any:
+    """校验可选请求追踪元数据并取出业务对象，原始HTTP入口仍保留全部字段供专项验收。"""
+    if not isinstance(value, dict) or 'traceId' not in value:
+        return value
+    trace: Any = value['traceId']
+    if not isinstance(trace, str) or re.fullmatch(r'[0-9a-f]{32}', trace) is None or trace == '0' * 32:
+        raise AssertionError('响应追踪元数据格式无效')
+    if headers is not None and headers.get('X-Trace-ID') != trace:
+        raise AssertionError('响应追踪元数据与响应头不一致')
+    return {key: item for key, item in value.items() if key != 'traceId'}
 
 
 def generate_password() -> str:
@@ -152,10 +165,10 @@ class Client:
 
     def json(self, path: str, method: str = 'GET', data: dict[str, Any] | None = None, status: int = 200) -> dict[str, Any]:
         """读取 JSON 并检查状态，允许 POST 创建或排队返回 201／202。"""
-        code, _, body = self.request(path, method, data)
+        code, headers, body = self.request(path, method, data)
         accepted = (status, 201, 202) if method == 'POST' and status == 200 else (status,)
         assert code in accepted, f'{method} {path}: {code}: {body[:500]!r}'
-        return json.loads(body)
+        return business_json(json.loads(body), headers)
 
     def check(self, condition: bool, label: str) -> None:
         """记录可复查的中文断言结果，失败时立即停止。"""

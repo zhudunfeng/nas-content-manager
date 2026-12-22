@@ -6,6 +6,8 @@ import { monitorStateLabel, type MonitorService, type MonitorSnapshot, type Moni
 import { sessionGeneration } from '../session'
 import Icon from './Icon.vue'
 
+/** 从只读监控跳转到已有管理员日志查询页。 */
+const emit = defineEmits<{ 'open-logs': [] }>()
 /** 默认自动刷新间隔，避免频繁探测 NAS 和可选服务。 */
 const refreshMilliseconds: number = 15000
 /** 单次浏览器请求的等待上限，超时后保留上次采样。 */
@@ -177,6 +179,7 @@ onBeforeUnmount((): void => {
     <div class="monitor-heading">
       <div class="monitor-heading-copy"><h2 id="service-monitor-title">运行概览</h2><p>查看服务连接与存储余量，及时发现需要处理的问题。</p></div>
       <div class="monitor-controls">
+        <button class="secondary-button" type="button" @click="emit('open-logs')"><Icon name="logs" :size="17" />查看服务日志</button>
         <label class="monitor-auto"><input v-model="autoRefresh" type="checkbox" @change="toggleAutomatic" /><span>自动刷新</span></label>
         <button class="secondary-button" type="button" aria-label="刷新监控" :disabled="loading" @click="refresh"><Icon name="refresh" :size="17" />{{ loading ? '读取中…' : '刷新' }}</button>
       </div>
@@ -232,7 +235,7 @@ onBeforeUnmount((): void => {
 .monitor-heading, .monitor-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .monitor-heading-copy, .monitor-section-heading > div { min-width: 0; }
 .monitor-heading p, .monitor-section-heading p { color: var(--muted); font-size: 13px; margin-top: 5px; }
-.monitor-controls { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.monitor-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; flex-shrink: 0; }
 .monitor-auto { flex-direction: row; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .monitor-auto input { width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0; accent-color: var(--accent); }
 .monitor-sample-note { display: flex; align-items: flex-start; gap: 8px; color: var(--faint); font-size: 12px; margin-top: -12px; }
@@ -299,6 +302,7 @@ onBeforeUnmount((): void => {
 .monitor-empty { display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px dashed var(--border); border-radius: 12px; min-height: 100px; color: var(--muted); font-size: 13px; padding: 20px; }
 .monitor-stale { opacity: .75; }
 @media (max-width: 1200px) {
+  .monitor-heading { align-items: flex-start; flex-direction: column; }
   .monitor-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monitor-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

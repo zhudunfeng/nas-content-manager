@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"nas-content-manager/internal/enginecontract"
+	"nas-content-manager/internal/servicelog"
 )
 
 var (
@@ -31,18 +32,24 @@ var (
 
 // Service 持有独立助手状态、单执行器和受控Docker客户端。
 type Service struct {
-	config         Config          // 不可变受信任部署配置。
-	store          *store          // 独立SQLite状态库。
-	docker         *dockerClient   // 本机Docker专用客户端。
-	collectionHTTP *http.Client    // 仅用于固定资源组件匿名探针的有界HTTP客户端。
-	logger         *slog.Logger    // 仅记录受控中文业务日志。
-	ctx            context.Context // 独立于浏览器请求的生命周期。
-	queue          chan string     // 全局唯一执行器的有界任务通道。
-	opMu           sync.Mutex      // 只保护短幂等提交，不跨网络调用。
-	wg             sync.WaitGroup  // 等待任务在退出时停止。
-	running        string          // opMu保护的执行器当前任务，防止旧worker未退出时retry。
-	quiescing      bool            // opMu保护的停止闸门；本进程开始完整停止后不再接受启动副作用。
-	lease          *os.File        // 在打开状态库和恢复任务前取得的跨进程独占锁。
+	config         Config            // 不可变受信任部署配置。
+	store          *store            // 独立SQLite状态库。
+	docker         *dockerClient     // 本机Docker专用客户端。
+	collectionHTTP *http.Client      // 仅用于固定资源组件匿名探针的有界HTTP客户端。
+	logger         *slog.Logger      // 仅记录受控中文业务日志。
+	serviceLogs    *servicelog.Store // 已持有状态根租约内的有限安全日志。
+	ctx            context.Context   // 独立于浏览器请求的生命周期。
+	queue          chan string       // 全局唯一执行器的有界任务通道。
+	opMu           sync.Mutex        // 只保护短幂等提交，不跨网络调用。
+	wg             sync.WaitGroup    // 等待任务在退出时停止。
+	running        string            // opMu保护的执行器当前任务，防止旧worker未退出时retry。
+	quiescing      bool              // opMu保护的停止闸门；本进程开始完整停止后不再接受启动副作用。
+	lease          *os.File          // 在打开状态库和恢复任务前取得的跨进程独占锁。
+	requestMu      sync.Mutex        // 串行化HTTP准入与关闭，避免新增请求和等待竞争。
+	requests       sync.WaitGroup    // 已准入且仍可能访问日志或状态库的HTTP请求。
+	closing        bool              // 关闭后拒绝新的HTTP业务访问。
+	closeOnce      sync.Once         // 防止重复关闭状态库与租约。
+	closeErr       error             // 保留完整资源关闭错误。
 }
 
 // New 创建助手私有状态，恢复已授权的未完成任务；不自动启动已完成引擎。
@@ -84,8 +91,12 @@ func New(ctx context.Context, c Config, logger *slog.Logger) (*Service, error) {
 		return nil, err
 	}
 	keepLease := false
+	var serviceLogs *servicelog.Store
 	defer func() {
 		if !keepLease {
+			if serviceLogs != nil {
+				_ = serviceLogs.Close()
+			}
 			_ = lease.Close()
 		}
 	}()
@@ -96,6 +107,8 @@ func New(ctx context.Context, c Config, logger *slog.Logger) (*Service, error) {
 			return nil, err
 		}
 	}
+	// 命名卷空目录归属核验完成后才能建立日志，避免日志自身破坏首次认领协议。
+	serviceLogs, logger = servicelog.New("engine-helper", filepath.Join(c.Root, "state", "service-logs"), logger)
 	db, err := openBoundStore(ctx, filepath.Join(c.Root, "state", "state.db"), installation)
 	if err != nil {
 		return nil, err
@@ -104,7 +117,7 @@ func New(ctx context.Context, c Config, logger *slog.Logger) (*Service, error) {
 		db.db.Close()
 		return nil, errors.New("助手状态库权限设置失败")
 	}
-	s := &Service{config: c, store: db, docker: docker, collectionHTTP: probeHTTP(), logger: logger, ctx: ctx, queue: make(chan string, 1), lease: lease}
+	s := &Service{config: c, store: db, docker: docker, collectionHTTP: probeHTTP(), logger: logger, serviceLogs: serviceLogs, ctx: ctx, queue: make(chan string, 1), lease: lease}
 	if c.StorageMode == "volume" {
 		// IPC是助手本身的启动资源；配置、下载和连接卷仅在授权初始化中绑定。
 		if _, err = claimVolume(c, "ipc", db.installation, true); err == nil {
@@ -134,20 +147,29 @@ func New(ctx context.Context, c Config, logger *slog.Logger) (*Service, error) {
 
 // Close 等待执行器释放后关闭独立状态库；调用方须先取消生命周期。
 func (s *Service) Close() error {
-	s.wg.Wait()
-	s.docker.http.CloseIdleConnections()
-	if s.collectionHTTP != nil {
-		s.collectionHTTP.CloseIdleConnections()
-	}
-	err := s.store.db.Close()
-	if s.lease != nil {
-		err = errors.Join(err, s.lease.Close())
-	}
-	return err
+	s.closeOnce.Do(func() {
+		s.requestMu.Lock()
+		s.closing = true
+		s.requestMu.Unlock()
+		s.requests.Wait()
+		s.wg.Wait()
+		s.docker.http.CloseIdleConnections()
+		if s.collectionHTTP != nil {
+			s.collectionHTTP.CloseIdleConnections()
+		}
+		s.closeErr = s.store.db.Close()
+		if s.serviceLogs != nil {
+			s.closeErr = errors.Join(s.closeErr, s.serviceLogs.Close())
+		}
+		if s.lease != nil {
+			s.closeErr = errors.Join(s.closeErr, s.lease.Close())
+		}
+	})
+	return s.closeErr
 }
 
 // Run 在私有Unix socket启动助手，socket没有任何宿主TCP映射。
-func Run(ctx context.Context, c Config, logger *slog.Logger) error {
+func Run(ctx context.Context, c Config, logger *slog.Logger) (runErr error) {
 	if runtime.GOOS != "linux" {
 		return errors.New("引擎部署助手仅支持Linux")
 	}
@@ -157,7 +179,7 @@ func Run(ctx context.Context, c Config, logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	defer func() { cancel(); _ = s.Close() }()
+	defer func() { cancel(); runErr = errors.Join(runErr, s.Close()) }()
 	parent := filepath.Dir(c.Socket)
 	if err = checkDirectoryTree(parent); err != nil {
 		return err
@@ -190,29 +212,36 @@ func Run(ctx context.Context, c Config, logger *slog.Logger) error {
 		return errors.New("助手socket权限设置失败")
 	}
 	server := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}
+	defer server.Close()
 	done := make(chan struct{})
+	shutdownDone := make(chan struct{})
 	go func() {
+		defer close(shutdownDone)
 		select {
 		case <-ctx.Done():
 			shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
-			_ = server.Shutdown(shutdown)
+			if server.Shutdown(shutdown) != nil {
+				_ = server.Close()
+			}
 		case <-done:
 		}
 	}()
-	s.logger.Info("引擎助手已启动，控制接口仅使用私有socket")
+	s.logger.InfoContext(ctx, "引擎助手已启动，控制接口仅使用私有socket")
 	err = server.Serve(listener)
 	close(done)
+	<-shutdownDone
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
 	}
 	return err
 }
 
-// Handler 暴露固定协议路由，绝无Docker透传、exec或日志代理。
+// Handler 暴露固定协议与本服务安全日志，绝无Docker透传或任意文件日志代理。
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/engines", s.handleStatus)
+	mux.HandleFunc("GET /v1/logs", s.handleLogs)
 	mux.HandleFunc("POST /api/engines/probe", s.handleProbe)
 	mux.HandleFunc("POST /api/engines/initializations", s.handleInitialize)
 	mux.HandleFunc("GET /api/engines/initializations/{id}", s.handleTask)
@@ -224,7 +253,43 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("POST /api/collection/components/{component}/start", s.handleCollectionStart)
 	mux.HandleFunc("GET /api/collection/components/tasks/{id}", s.handleCollectionTask)
 	mux.HandleFunc("POST /api/collection/components/tasks/{id}/retry", s.handleCollectionRetry)
-	return mux
+	return servicelog.Middleware(s.logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		s.requestMu.Lock()
+		if s.closing || s.ctx.Err() != nil {
+			s.requestMu.Unlock()
+			failure(w, http.StatusServiceUnavailable, "引擎助手正在退出")
+			return
+		}
+		s.requests.Add(1)
+		s.requestMu.Unlock()
+		defer s.requests.Done()
+		ctx, cancel := context.WithCancel(r.Context())
+		stop := context.AfterFunc(s.ctx, cancel)
+		defer func() { stop(); cancel() }()
+		// 不换请求指针，固定路由模板才能在外层完成日志中保留。
+		*r = *r.WithContext(ctx)
+		mux.ServeHTTP(w, r)
+	}))
+}
+
+// handleLogs 仅经既有私有Unix socket返回本助手的有界脱敏记录。
+func (s *Service) handleLogs(w http.ResponseWriter, r *http.Request) {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		failure(w, http.StatusBadRequest, "日志筛选参数编码无效")
+		return
+	}
+	query, err := servicelog.ParseQuery(values)
+	if err != nil {
+		failure(w, http.StatusBadRequest, "日志筛选参数无效")
+		return
+	}
+	if s.serviceLogs == nil {
+		failure(w, http.StatusServiceUnavailable, "引擎助手日志暂不可用")
+		return
+	}
+	respond(w, http.StatusOK, s.serviceLogs.Query(query))
 }
 
 // verifyMount 检查助手内部根与Docker宿主根映射，拒绝把内部路径误传给daemon。
@@ -432,7 +497,7 @@ func (s *Service) handleInitialize(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	s.logger.Info("已接收引擎初始化请求", "task", task.ID)
+	s.logger.InfoContext(r.Context(), "已接收引擎初始化请求", "task", task.ID)
 	respond(w, 202, result)
 }
 
@@ -605,9 +670,7 @@ func decode(w http.ResponseWriter, r *http.Request, target any) bool {
 
 // respond 输出明确JSON类型与安全DTO。
 func respond(w http.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
+	servicelog.WriteJSON(w, status, value)
 }
 
 // failure 输出既有中文错误协议。

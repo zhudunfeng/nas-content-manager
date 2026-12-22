@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -211,7 +212,7 @@ func accountOperationError(w http.ResponseWriter, err error) {
 }
 
 // verifyAccountPassword 在语法检查后预占共享预算，bcrypt 不持有预算锁或数据库事务。
-func (a *App) verifyAccountPassword(w http.ResponseWriter, actor accountMutationActor, password string) bool {
+func (a *App) verifyAccountPassword(ctx context.Context, w http.ResponseWriter, actor accountMutationActor, password string) bool {
 	if len(password) > 72 {
 		fail(w, 400, "当前密码不能超过 72 个 UTF-8 字节")
 		return false
@@ -220,12 +221,12 @@ func (a *App) verifyAccountPassword(w http.ResponseWriter, actor accountMutation
 		seconds := int(math.Ceil(retry.Seconds()))
 		seconds = max(1, min(300, seconds))
 		w.Header().Set("Retry-After", strconv.Itoa(seconds))
-		a.logger.Warn("账号再认证尝试过于频繁", "userId", actor.expected.account.user.ID)
+		a.logger.WarnContext(ctx, "账号再认证尝试过于频繁", "userId", actor.expected.account.user.ID)
 		fail(w, 429, "账号验证过于频繁，请稍后再试")
 		return false
 	}
 	if bcrypt.CompareHashAndPassword([]byte(actor.expected.account.passwordHash), []byte(password)) != nil {
-		a.logger.Warn("账号再认证失败", "userId", actor.expected.account.user.ID)
+		a.logger.WarnContext(ctx, "账号再认证失败", "userId", actor.expected.account.user.ID)
 		fail(w, 400, "当前密码不正确")
 		return false
 	}
@@ -246,7 +247,7 @@ func (a *App) accountPassword(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, newPasswordHint)
 		return
 	}
-	if !a.verifyAccountPassword(w, actor, input["currentPassword"]) {
+	if !a.verifyAccountPassword(r.Context(), w, actor, input["currentPassword"]) {
 		return
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(input["newPassword"]), bcrypt.DefaultCost)
@@ -259,7 +260,7 @@ func (a *App) accountPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.clearAccountCookie(w, r)
-	a.logger.Info("管理员密码已更新并撤销全部会话", "userId", actor.expected.account.user.ID)
+	a.logger.InfoContext(r.Context(), "管理员密码已更新并撤销全部会话", "userId", actor.expected.account.user.ID)
 	respond(w, 200, map[string]bool{"requiresLogin": true})
 }
 
@@ -346,7 +347,7 @@ func (a *App) accountRevokeSession(w http.ResponseWriter, r *http.Request) {
 	if requiresLogin {
 		a.clearAccountCookie(w, r)
 	}
-	a.logger.Info("管理员已撤销指定会话", "userId", actor.expected.account.user.ID, "current", requiresLogin)
+	a.logger.InfoContext(r.Context(), "管理员已撤销指定会话", "userId", actor.expected.account.user.ID, "current", requiresLogin)
 	respond(w, 200, map[string]bool{"requiresLogin": requiresLogin})
 }
 
@@ -357,7 +358,7 @@ func (a *App) accountRevokeOthers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	input, ok := decodeAccountJSON(w, r, "currentPassword")
-	if !ok || !a.verifyAccountPassword(w, actor, input["currentPassword"]) {
+	if !ok || !a.verifyAccountPassword(r.Context(), w, actor, input["currentPassword"]) {
 		return
 	}
 	count, err := revokeOtherAccountSessions(r.Context(), a.db, actor)
@@ -365,7 +366,7 @@ func (a *App) accountRevokeOthers(w http.ResponseWriter, r *http.Request) {
 		accountOperationError(w, err)
 		return
 	}
-	a.logger.Info("管理员已撤销其他会话记录", "userId", actor.expected.account.user.ID, "revokedCount", count)
+	a.logger.InfoContext(r.Context(), "管理员已撤销其他会话记录", "userId", actor.expected.account.user.ID, "revokedCount", count)
 	respond(w, 200, map[string]any{"requiresLogin": false, "revokedCount": count})
 }
 

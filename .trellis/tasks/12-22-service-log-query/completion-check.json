@@ -1,0 +1,41 @@
+{
+  "sourceAndArtifactsUnchanged": true,
+  "sourceDigest": "f522d8bf401990106f709ac1963a1956b0a598c496f6cbf2da4ad754d736b8ca",
+  "finalResults": [
+    {
+      "path": ".runtime/verify/service-logs-final-20261222/result.json",
+      "assertions": 78,
+      "passed": true
+    },
+    {
+      "path": ".runtime/verify/service-logs-monitor-final-20261222/result.json",
+      "assertions": 62,
+      "passed": true
+    },
+    {
+      "path": ".runtime/verify/service-logs-download-final-20261222/result.json",
+      "assertions": 38,
+      "passed": true
+    },
+    {
+      "path": ".runtime/verify/service-logs-player-final-20261222/result.json",
+      "assertions": 40,
+      "passed": true
+    },
+    {
+      "path": ".runtime/verify/service-logs-reader-final-20261222/result.json",
+      "assertions": 83,
+      "passed": true
+    },
+    {
+      "path": ".runtime/verify/service-logs-core-final-20261222/run-manifest.json",
+      "assertions": 56,
+      "passed": true
+    }
+  ],
+  "temporaryGoTestsRemaining": [],
+  "taskDocLinksValid": true,
+  "deployed": false,
+  "committed": false,
+  "archived": false
+}

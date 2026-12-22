@@ -1179,3 +1179,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 33: 服务日志聚合与请求trace贯通
+
+**Date**: 2026-12-22
+**Task**: 服务日志聚合与请求trace贯通
+**Branch**: `auto`
+
+### Summary
+
+已实现管理员日志聚合与来源/级别/时间/关键词/trace筛选，X-Trace-ID请求头响应头及JSON traceId一致，固定app-worker-helper透传；日志78、监控62、核心56、下载38、播放器40、漫画83项通过，三服务9构建与vet通过。临时测试清源，符号链接子例/race限制及NAS待验见 .trellis/tasks/12-22-service-log-query/verification.md；总结同目录summary.md。任务review，未提交部署归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

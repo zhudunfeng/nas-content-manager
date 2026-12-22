@@ -78,7 +78,7 @@ func (a *App) collectionRefreshJMComicAddresses(w http.ResponseWriter, r *http.R
 		collectionFail(w, err)
 		return
 	}
-	a.logger.Info("漫画来源实际地址已刷新", "sourceId", source.ID, "apiCount", len(status.Addresses.APIDomains), "imageCount", len(status.Addresses.ImageDomains))
+	a.logger.InfoContext(r.Context(), "漫画来源实际地址已刷新", "sourceId", source.ID, "apiCount", len(status.Addresses.APIDomains), "imageCount", len(status.Addresses.ImageDomains))
 	respond(w, 200, map[string]any{"source": current, "jmcomicAddressStatus": current.JMComicAddressStatus})
 }
 
@@ -208,7 +208,7 @@ func (a *App) collectionJMComicSearch(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	a.logger.Info("漫画来源搜索已完成", "sourceId", source.ID, "page", input.Page, "count", len(output.Items))
+	a.logger.InfoContext(r.Context(), "漫画来源搜索已完成", "sourceId", source.ID, "page", input.Page, "count", len(output.Items))
 	respond(w, 200, output)
 }
 

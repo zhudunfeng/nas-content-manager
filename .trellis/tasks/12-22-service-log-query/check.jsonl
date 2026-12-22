@@ -1,0 +1,3 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/tasks/12-22-service-log-query/info.md", "reason": "跨来源和trace一致性"}

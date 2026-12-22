@@ -11,6 +11,7 @@ The first release uses Vue 3 SFCs, strict TypeScript, Vite, and local CSS/SVG. T
 ## Pre-Development Checklist
 
 For the service monitor view, also read [NAS monitoring contract](../backend/monitor-contract.md).
+For the service logs view or HTTP trace headers, also read [Service logs and tracing](../backend/logging-guidelines.md).
 
 1. Read [Application contract](./app-contract.md), `docs/api.md`, and the task's visual design.
 2. Inspect actual neighboring components, shared types, and API helpers.

@@ -289,14 +289,14 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), runtimeDuration(s.limitsForContext(r.Context()), "jmSearchSeconds"))
 	ctx = withPluginNetwork(ctx, "jmcomic", input.AllowPrivate)
 	if input.AllowPrivate {
-		s.logger.Info("漫画搜索使用来源授权的NAS私网策略")
+		s.logger.InfoContext(r.Context(), "漫画搜索使用来源授权的NAS私网策略")
 	}
 	stop := context.AfterFunc(s.ctx, cancel)
 	defer func() { stop(); cancel() }()
 	var output contract.JMComicSearchResponse
 	if err := s.callJMComic(ctx, jmcomicInput{Action: "search", Query: input.Query, Page: input.Page, OrderBy: input.OrderBy, Time: input.Time, JMComicAddresses: input.JMComicAddresses}, "", &output); err != nil {
 		reason := safeExecutionError(err)
-		s.logger.Warn("漫画搜索未完成", "page", input.Page, "reason", reason)
+		s.logger.WarnContext(r.Context(), "漫画搜索未完成", "page", input.Page, "reason", reason)
 		failJSON(w, 502, reason)
 		return
 	}
@@ -325,7 +325,7 @@ func (s *Service) jmcomicSearchHTTP(w http.ResponseWriter, r *http.Request) {
 			item.Tags[j] = safeTitle(tag)
 		}
 	}
-	s.logger.Info("漫画搜索已完成", "page", input.Page, "count", len(output.Items))
+	s.logger.InfoContext(r.Context(), "漫画搜索已完成", "page", input.Page, "count", len(output.Items))
 	writeJSON(w, 200, output)
 }
 
@@ -350,7 +350,7 @@ func (s *Service) previewJMComic(ctx context.Context, input contract.PreviewRequ
 	result.JMComicAddressStatus = album.JMComicAddressStatus
 	result.JMComic = metadata
 	if metadata.ReportedPageCount != 0 {
-		s.logger.Warn("漫画来源标注页数与当前章节目录不一致，预览仅绑定目录内页面", "albumId", album.AlbumID, "reportedPages", album.ReportedPageCount, "cataloguePages", album.PageCount)
+		s.logger.WarnContext(ctx, "漫画来源标注页数与当前章节目录不一致，预览仅绑定目录内页面", "albumId", album.AlbumID, "reportedPages", album.ReportedPageCount, "cataloguePages", album.PageCount)
 	}
 	result.Identity = jmcomicIdentity(album, input.ChapterIDs)
 	return result, nil
@@ -550,7 +550,7 @@ func (s *Service) fetchJMComic(ctx context.Context, input contract.OperationRequ
 	if progress != nil {
 		reusedPages = progress.ReusedPages
 	}
-	s.logger.Info("漫画所选章节已完整取得，等待独立发布校验", "operation", input.ID, "files", len(files), "chapters", len(metadata.SelectedChapterIDs), "reusedPages", reusedPages)
+	s.logger.InfoContext(ctx, "漫画所选章节已完整取得，等待独立发布校验", "operation", input.ID, "files", len(files), "chapters", len(metadata.SelectedChapterIDs), "reusedPages", reusedPages)
 	return nil
 }
 

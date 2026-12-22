@@ -1,6 +1,10 @@
 # First-release API contract
 
-This contract is shared by the Go service and Vue application. JSON uses camelCase. All media endpoints require the same-origin session cookie. Errors use `{ "error": "Chinese user-facing explanation" }` and a meaningful HTTP status. Array fields are always arrays, never null.
+This contract is shared by the Go service and Vue application. JSON uses camelCase. All media endpoints require the same-origin session cookie. Errors use `{ "error": "Chinese user-facing explanation", "traceId": "32 lowercase hex characters" }` and a meaningful HTTP status. Array fields are always arrays, never null.
+
+Every handled HTTP request has `X-Trace-ID` in its normalized request headers and response headers. A single nonzero32-character lowercase hexadecimal incoming value is preserved; a missing, invalid or duplicate value is replaced. JSON object responses additionally contain the same top-level `traceId`, including authorization and validation errors. The DTO listings below omit this common metadata field for readability. Existing top-level arrays/scalars, binary files, HTML and empty responses retain their body shape and carry tracing in the header. Streaming and Range behavior remains intact. Malformed HTTP rejected by the HTTP server before application dispatch has no application trace guarantee.
+
+Browser fetch helpers generate a fresh ID for each request. Trusted application calls to the collection worker and engine helper propagate the current trace; external providers do not receive it. Traces are diagnostic metadata and grant no authority or idempotency. Request completion logs can be found by trace after the request finishes; durable task/operation IDs remain the identifier for asynchronous work. See [service logs](service-logs.md).
 
 ## Shared types
 
@@ -60,6 +64,20 @@ Identity uses library, fixed JMComic provider, source configuration ID and origi
 The service shares a short snapshot cache; recommended browser refresh defaults to15 seconds. CPU requires two observations; unsupported/failed counters remain unknown. Resource scope is the application's visible environment, not a guarantee of container quotas or physical NAS totals. qBittorrent status uses its background sync time; merely configured search is not online evidence. Worker monitoring only reads bounded capabilities and checks compatibility. Partial probe failures preserve the other facts with safe Chinese explanations.
 
 Storage cards describe each configured directory's filesystem. Used bytes equal total minus filesystem free bytes, whereas available bytes respect reservation/quota. Do not add capacities from paths that may share one volume. Missing paths are not replaced with parent paths. See [service monitor usage](monitor.md) and the [executable contract](../.trellis/spec/backend/monitor-contract.md).
+
+## Service log queries
+
+Administrator `GET /api/logs` returns `{entries:ServiceLogEntry[],sources:ServiceLogSource[],truncated:boolean,collectedAt:string,traceId:string}`. Anonymous/viewer/binding mismatch responses are401/403/401. Responses are private and not cacheable. Queries accept no file path, command, container or caller-selected remote target.
+
+- `ServiceLogEntry`: `{id,time,source,level,message,traceId,fields:Record<string,string>}`. Times are UTC RFC3339Nano; `traceId` is empty for background events without a request. Levels are `debug|info|warn|error`.
+- `ServiceLogSource`: `{id,name,state,message,retained:number,oldestAt:string}`; states are `ready|memory-only|disabled|unavailable|unsupported`. Fixed IDs are `nas`, `collection-worker`, `engine-helper`. Availability/retention describe each source; a single-source query does not probe other remotes.
+- Parameters: `source=all|nas|collection-worker|engine-helper`, `level=all|debug|info|warn|error`, `q` (literal, case-insensitive, at most200 UTF-8 bytes), `traceId` (canonical exact ID), `since`/`until` (optional inclusive RFC3339Nano), `limit` (default100,1–200). Source/level default to `all`. Invalid, repeated and unknown parameters return400; inverted times are rejected.
+- Results sort newest first with deterministic ties. `truncated` means more matching retained entries exist. The page locally paginates the returned latest200 records at20/page; this is not a complete historical index.
+- Application and configured worker/helper logs are aggregated. Remote calls are bounded to2 seconds and1MiB each, with strict protocol validation and sanitization. A failed or older source is marked separately while other results remain available.
+
+Each source retains at most2000 sanitized in-memory records and writes a fixed4MiB journal plus one rotated file under its private data root's `service-logs` directory. Restart recovers a bounded recent window; journal failure becomes `memory-only`. Message/field/record budgets are1024 UTF-8 bytes,12 fields,160 bytes/value and4096 encoded bytes. Earlier stdout, external qBittorrent/Jackett logs and Docker daemon logs are not imported. Existing raw logging destinations remain available to operators and are separate from this sanitized query surface.
+
+Worker `GET /v1/logs` keeps its dedicated Bearer authentication; helper `GET /v1/logs` stays on its private socket. Both use the same query/result contract for their own source. Older top-level worker operation arrays remain arrays with header tracing. Strict internal HTTP clients validate/remove only optional top-level trace metadata before applying their original DTO validation; persisted JSON and control-pipe formats are unchanged.
 
 ## Authentication
 

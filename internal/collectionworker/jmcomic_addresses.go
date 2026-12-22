@@ -26,8 +26,8 @@ func (s *Service) jmcomicAddressesHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.acquireQuerySlot() {
-        defer s.releaseQuerySlot()
-    } else {
+		defer s.releaseQuerySlot()
+	} else {
 		failJSON(w, 429, "漫画地址更新正在繁忙，请稍后重试")
 		return
 	}
@@ -43,6 +43,6 @@ func (s *Service) jmcomicAddressesHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, 502, "漫画地址更新结果无效，请稍后重试")
 		return
 	}
-	s.logger.Info("漫画来源实际地址已读取", "apiCount", len(status.Addresses.APIDomains), "imageCount", len(status.Addresses.ImageDomains))
+	s.logger.InfoContext(r.Context(), "漫画来源实际地址已读取", "apiCount", len(status.Addresses.APIDomains), "imageCount", len(status.Addresses.ImageDomains))
 	writeJSON(w, 200, status)
 }

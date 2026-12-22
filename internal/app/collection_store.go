@@ -245,7 +245,7 @@ func (a *App) persistCollectionTask(ctx context.Context, t *collectionTaskRecord
 func (a *App) collectionEvent(ctx context.Context, id string, stage string, message string) {
 	_, _ = a.db.ExecContext(ctx, "INSERT INTO collection_task_events(task_id,stage,message,created_at) VALUES(?,?,?,?)", id, stage, message, now())
 	_, _ = a.db.ExecContext(ctx, "DELETE FROM collection_task_events WHERE task_id=? AND id NOT IN(SELECT id FROM collection_task_events WHERE task_id=? ORDER BY id DESC LIMIT 100)", id, id)
-	a.logger.Info("资源收集阶段更新", "taskId", id, "stage", stage, "message", message)
+	a.logger.InfoContext(ctx, "资源收集阶段更新", "taskId", id, "stage", stage, "message", message)
 }
 
 // collectionRelative 限定跨平台安全相对路径，拒绝链接式路径歧义。
@@ -305,7 +305,7 @@ func (a *App) insertCollectionTask(ctx context.Context, t collectionTaskRecord) 
 		return old, err
 	}
 	if old, err := scanCollectionTask(a.db.QueryRowContext(ctx, collectionSelect+" WHERE fingerprint=?", t.Fingerprint)); err == nil {
-		a.logger.Info("重复收集资源已定位原任务", "taskId", old.ID)
+		a.logger.InfoContext(ctx, "重复收集资源已定位原任务", "taskId", old.ID)
 		return old, collectionFailure{Status: 409, Message: "相同资源已有收集计划，请打开原任务；获取失败时可在原任务中重试", ExistingTaskID: old.ID}
 	} else if err != sql.ErrNoRows {
 		return old, err

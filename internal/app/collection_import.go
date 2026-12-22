@@ -176,7 +176,7 @@ func (a *App) syncCollectionTitles(ctx context.Context, task collectionTaskRecor
 		return err
 	}
 	if changed > 0 {
-		a.logger.Info("收集入库名称已按获取标题同步", "task", task.ID, "kind", task.Kind, "libraryId", library.ID, "count", changed)
+		a.logger.InfoContext(ctx, "收集入库名称已按获取标题同步", "task", task.ID, "kind", task.Kind, "libraryId", library.ID, "count", changed)
 	}
 	return nil
 }
@@ -340,7 +340,7 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 			return
 		}
 		if err = a.syncCollectionComicChapters(ctx, t); err != nil {
-			a.logger.Warn("漫画章节关联暂未完成", "taskId", t.ID)
+			a.logger.WarnContext(ctx, "漫画章节关联暂未完成", "taskId", t.ID)
 			return
 		}
 		t.ItemIDs = ids

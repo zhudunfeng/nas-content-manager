@@ -94,7 +94,7 @@ func (a *App) collectionDeleteTask(w http.ResponseWriter, r *http.Request) {
 		} else if _, ok := err.(collectionFailure); ok {
 			collectionFail(w, err)
 		} else {
-			a.logger.Error("收集删除任务状态读取失败", "reason", err.Error())
+			a.logger.ErrorContext(r.Context(), "收集删除任务状态读取失败", "reason", err.Error())
 			fail(w, 500, "收集任务读取失败，请稍后重试")
 		}
 		return
@@ -115,7 +115,7 @@ func (a *App) collectionDeleteTask(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	if task.Kind != "register" {
 		if err = a.collectionDeleteWorkerOperation(cleanupContext, task); err != nil {
-			a.logger.Warn("失败收集任务删除未完成，原记录保留", "taskId", task.ID, "reason", err.Error())
+			a.logger.WarnContext(r.Context(), "失败收集任务删除未完成，原记录保留", "taskId", task.ID, "reason", err.Error())
 			collectionFail(w, err)
 			return
 		}
@@ -141,7 +141,7 @@ func (a *App) collectionDeleteTask(w http.ResponseWriter, r *http.Request) {
 	}
 	a.cleanupDeletedCollectionPrivate(r.Context(), task)
 	a.collections.mu.Unlock()
-	a.logger.Info("失败收集任务和事件已删除，可重新预览同一资源", "taskId", task.ID, "kind", task.Kind)
+	a.logger.InfoContext(r.Context(), "失败收集任务和事件已删除，可重新预览同一资源", "taskId", task.ID, "kind", task.Kind)
 	respond(w, 200, map[string]bool{"ok": true})
 }
 
@@ -286,10 +286,10 @@ func (a *App) cleanupDeletedCollectionPrivate(ctx context.Context, task collecti
 		return
 	}
 	if err != nil || !info.Mode().IsRegular() {
-		a.logger.Warn("已删除收集任务的无引用私密文件状态异常，已保留文件", "taskId", task.ID)
+		a.logger.WarnContext(ctx, "已删除收集任务的无引用私密文件状态异常，已保留文件", "taskId", task.ID)
 		return
 	}
 	if err = os.Remove(path); err != nil && !os.IsNotExist(err) {
-		a.logger.Warn("已删除收集任务的无引用私密文件清理失败", "taskId", task.ID)
+		a.logger.WarnContext(ctx, "已删除收集任务的无引用私密文件清理失败", "taskId", task.ID)
 	}
 }

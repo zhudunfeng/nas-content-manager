@@ -215,7 +215,7 @@ func (a *App) createFamilyUser(w http.ResponseWriter, r *http.Request) {
 		familyOperationError(w, err)
 		return
 	}
-	a.logger.Info("家庭账号已创建并分配媒体库", "actorId", actor.expected.account.user.ID, "userId", user.ID, "role", user.Role, "libraryCount", len(user.LibraryIDs))
+	a.logger.InfoContext(r.Context(), "家庭账号已创建并分配媒体库", "actorId", actor.expected.account.user.ID, "userId", user.ID, "role", user.Role, "libraryCount", len(user.LibraryIDs))
 	respond(w, 201, map[string]any{"user": user})
 }
 
@@ -243,7 +243,7 @@ func (a *App) updateFamilyUser(w http.ResponseWriter, r *http.Request) {
 		familyOperationError(w, err)
 		return
 	}
-	a.logger.Info("家庭账号设置已更新并撤销旧会话", "actorId", actor.expected.account.user.ID, "userId", user.ID, "role", user.Role, "disabled", user.Disabled, "libraryCount", len(user.LibraryIDs))
+	a.logger.InfoContext(r.Context(), "家庭账号设置已更新并撤销旧会话", "actorId", actor.expected.account.user.ID, "userId", user.ID, "role", user.Role, "disabled", user.Disabled, "libraryCount", len(user.LibraryIDs))
 	respond(w, 200, map[string]any{"user": user})
 }
 
@@ -279,6 +279,6 @@ func (a *App) resetFamilyPassword(w http.ResponseWriter, r *http.Request) {
 		familyOperationError(w, err)
 		return
 	}
-	a.logger.Info("家庭账号密码已重置并撤销全部会话", "actorId", actor.expected.account.user.ID, "userId", user.ID)
+	a.logger.InfoContext(r.Context(), "家庭账号密码已重置并撤销全部会话", "actorId", actor.expected.account.user.ID, "userId", user.ID)
 	respond(w, 200, map[string]any{"user": user})
 }

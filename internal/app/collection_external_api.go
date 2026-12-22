@@ -126,7 +126,7 @@ func (a *App) collectionExternalTest(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, collectionExternalError(err))
 		return
 	}
-	a.logger.Info("外部服务连接检测完成", "sourceId", source.ID, "service", source.ExternalService, "supported", info.Supported)
+	a.logger.InfoContext(r.Context(), "外部服务连接检测完成", "sourceId", source.ID, "service", source.ExternalService, "supported", info.Supported)
 	respond(w, 200, map[string]any{"info": info})
 }
 
@@ -318,7 +318,7 @@ func (a *App) collectionExternalActionCreate(w http.ResponseWriter, r *http.Requ
 		collectionFail(w, err)
 		return
 	}
-	a.logger.Info("外部服务操作已接受", "sourceId", id, "actionId", ref, "kind", input.Kind)
+	a.logger.InfoContext(r.Context(), "外部服务操作已接受", "sourceId", id, "actionId", ref, "kind", input.Kind)
 	outcome, executeErr := client.Execute(ctx, input.Mutation)
 	state, message := "succeeded", outcome.Message
 	if message == "" {

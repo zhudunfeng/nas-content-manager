@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"nas-content-manager/internal/enginecontract"
+	"nas-content-manager/internal/servicelog"
 )
 
 // engineRoutes 为部署控制面注册现有管理员会话和同源保护。
@@ -60,13 +61,18 @@ func (a *App) helperCall(ctx context.Context, method string, path string, input 
 	if input != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
+	servicelog.Propagate(request)
 	response, err := a.engines.http.Do(request)
 	if err != nil {
 		return 503, fmt.Errorf("初始化助手暂不可用，请检查助手服务和私有通信目录")
 	}
 	defer response.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(response.Body, (256<<10)+1))
-	if err != nil || len(data) > 256<<10 {
+	responseLimit := int64(256 << 10)
+	if strings.SplitN(path, "?", 2)[0] == "/v1/logs" {
+		responseLimit = serviceLogResponseBytes
+	}
+	data, err := io.ReadAll(io.LimitReader(response.Body, responseLimit+1))
+	if err != nil || int64(len(data)) > responseLimit {
 		return 502, fmt.Errorf("初始化助手返回内容无效")
 	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
@@ -77,6 +83,21 @@ func (a *App) helperCall(ctx context.Context, method string, path string, input 
 		}
 		messages := map[int]string{400: "初始化参数无效，请刷新页面重试", 404: "初始化任务已不存在，请重新读取当前引擎状态", 409: "操作状态或版本已改变，请刷新引擎状态后重试", 413: "初始化请求超过大小限制", 429: "已有初始化任务正在执行，请稍后重试", 503: "初始化助手或 Docker 暂不可用，请检查部署配置", 502: "初始化操作未能完成，请查看任务诊断后重试"}
 		return status, fmt.Errorf("%s", messages[status])
+	}
+	if strings.SplitN(path, "?", 2)[0] == "/v1/logs" {
+		result, ok := output.(*servicelog.Result)
+		if !ok {
+			return 502, fmt.Errorf("初始化助手日志响应接收类型无效")
+		}
+		*result, err = servicelog.DecodeResultJSON(data, "engine-helper")
+		if err != nil {
+			return 502, fmt.Errorf("初始化助手日志响应格式无效")
+		}
+		return response.StatusCode, nil
+	}
+	data, err = servicelog.StripTraceJSON(data)
+	if err != nil {
+		return 502, fmt.Errorf("初始化助手响应格式无效")
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
@@ -229,7 +250,7 @@ func (a *App) engineInitialize(w http.ResponseWriter, r *http.Request) {
 		fail(w, code, err.Error())
 		return
 	}
-	a.logger.Info("已提交托管引擎初始化请求", "taskId", response.Task.ID)
+	a.logger.InfoContext(r.Context(), "已提交托管引擎初始化请求", "taskId", response.Task.ID)
 	respond(w, 202, response)
 }
 

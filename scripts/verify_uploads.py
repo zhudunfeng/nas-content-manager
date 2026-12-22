@@ -29,7 +29,7 @@ import uuid
 import zipfile
 import zlib
 
-from verify import Client, generate_password, make_epub, make_png
+from verify import Client, business_json, generate_password, make_epub, make_png
 from verify_account import AccountHarness, LEGACY_PASSWORDS
 from verify_account_offline import run_cli as account_cli, snapshot
 from verify_baseline import OwnedProcess, clean_environment, display_path, file_identity, new_run_root, now, reserve_port, source_identity, write_json, wait_ready
@@ -76,14 +76,14 @@ def api(client: Client, route: str, method: str = 'GET', body: dict[str, Any] | 
     request_headers: dict[str, str] = dict(headers or {})
     if encoded is not None:
         request_headers['Content-Type'] = 'application/json'
-    code, _, raw = wire(client, route, method, encoded, request_headers, user_id)
+    code, response_headers, raw = wire(client, route, method, encoded, request_headers, user_id)
     statuses: tuple[int, ...] = (expected,) if isinstance(expected, int) else expected
     if code not in statuses:
         raise AssertionError(method + ' ' + route.split('?')[0] + '：预期状态 ' + str(statuses) + '，实际 ' + str(code))
     result: Any = json.loads(raw) if raw else {}
     if not isinstance(result, dict):
         raise AssertionError('上传控制响应不是对象')
-    return result
+    return business_json(result, response_headers)
 
 
 class UploadHarness(AccountHarness):

@@ -264,7 +264,7 @@ func (a *App) createLibrary(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, "读取新媒体库失败")
 		return
 	}
-	a.logger.Info("媒体库已创建并安排扫描", "libraryId", id, "type", input.Type)
+	a.logger.InfoContext(r.Context(), "媒体库已创建并安排扫描", "libraryId", id, "type", input.Type)
 	respond(w, 201, map[string]any{"library": library})
 }
 
@@ -318,7 +318,7 @@ func (a *App) deleteLibrary(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, "删除媒体库失败")
 		return
 	}
-	a.logger.Info("媒体库索引已删除，源文件保持不变", "libraryId", id)
+	a.logger.InfoContext(r.Context(), "媒体库索引已删除，源文件保持不变", "libraryId", id)
 	respond(w, 200, map[string]bool{"ok": true})
 }
 

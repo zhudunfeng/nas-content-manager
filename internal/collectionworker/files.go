@@ -373,7 +373,7 @@ func (s *Service) publishHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.ops[saved.Operation.ID] = saved
-	s.logger.Info("资源产物发布阶段结束", "operation", saved.Operation.ID, "state", saved.Operation.State)
+	s.logger.InfoContext(r.Context(), "资源产物发布阶段结束", "operation", saved.Operation.ID, "state", saved.Operation.State)
 	writeJSON(w, 200, saved.Operation)
 }
 

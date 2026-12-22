@@ -1,6 +1,6 @@
 # 功能验证记录
 
-最新验证日期：**2026-12-19（Asia/Shanghai）**。各章节保留相应实施日期和历史结果。本记录区分已经执行的检查与目标设备待验事项，不将编译成功、稀疏文件或短视频样本视为完整 NAS 性能验收。
+最新验证日期：**2026-12-22（Asia/Shanghai）**。各章节保留相应实施日期和历史结果。本记录区分已经执行的检查与目标设备待验事项，不将编译成功、稀疏文件或短视频样本视为完整 NAS 性能验收。
 
 ## OCI Huangguo 修复上线（2026-12-13 16:23）
 
@@ -991,3 +991,11 @@ UAV 桥接、worker 和应用 API 现在传递同一条经过筛选的中文诊�
 Vue严格类型和生产构建、Go格式/vet/test及Windows/Linux amd64/arm64最终构建通过；临时Go测试实施31子场景与可取消gate审查40子场景通过后已清源，清源后Go test仅为编译证据。产物身份、命令、中间失败轮及验证边界见[任务验证记录](../.trellis/tasks/12-22-nas-service-monitor/verification.md)和[交付总结](../.trellis/tasks/12-22-nas-service-monitor/summary.md)。
 
 本轮仅Windows回环实例与实际Edge运行；故障、未知/零值、隐藏事件与迟到响应有明确展示夹具。Linux仅交叉编译，未部署或验收目标NAS、真实外部下载器/站点、容器配额、物理盘或挂死网络挂载。任务保持review，未提交或归档。
+
+## 2026-12-22 服务日志聚合与请求trace
+
+管理员新增“服务日志”，支持主应用、已配置worker与helper固定来源聚合，按来源、级别、时间、关键词和Trace ID查询有限近期记录。每个应用处理请求在请求头/响应头`X-Trace-ID`及JSON对象顶层`traceId`保持一致，app→worker/helper透传；媒体、HTML、文件和遗留顶层数组保留正文，通过头提供trace。使用说明见[服务日志](service-logs.md)。
+
+最终Windows主服务SHA256为`f1d33b9db9a7bce87400b4b6935e1e28f5292df08bbbb665d74264c5a521fcf3`。日志 **78项通过**（45真实API、19真实浏览器、12展示夹具、2资产身份）；同产物监控62项、核心五媒体56项、浏览器下载38项、播放器40项、漫画阅读83项通过。日志验证涵盖两服务真实trace关联、头/正文一致、401/403/404、实际重启恢复、worker离线局部结果、四宽双主题和会话/卸载隔离。结果根为`.runtime/verify/service-logs-final-20261222/`，其他最终运行根、命令和摘要见[任务验证记录](../.trellis/tasks/12-22-service-log-query/verification.md)。
+
+Vue严格类型/生产构建、Go vet/test及三个服务Windows/Linux amd64/arm64共9份构建通过；共享10组和后端6组临时行为专项通过后清源。独立检查修复远端必填零值字段缺失未被发现、字段名/组名前缀泄密两项边界。清源后Go test仅为包编译证据；Windows符号链接运行子用例跳过，race因CGO/gcc不可用未执行。helper为定向handler/协议及交叉构建，未运行Linux真实私有socket。未做目标NAS、长期负载、多GiB、断电及外部服务原生日志验收，未部署、提交或归档。交付总结与下一步见[summary.md](../.trellis/tasks/12-22-service-log-query/summary.md)。

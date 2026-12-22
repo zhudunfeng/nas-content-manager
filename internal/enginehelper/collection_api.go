@@ -166,7 +166,7 @@ func (s *Service) handleCollectionDeploy(w http.ResponseWriter, r *http.Request)
 		writeError(w, err)
 		return
 	}
-	s.logger.Info("已接收资源组件Docker部署授权，后续仍需首次配置", "task", task.ID, "component", request.Component)
+	s.logger.InfoContext(r.Context(), "已接收资源组件Docker部署授权，后续仍需首次配置", "task", task.ID, "component", request.Component)
 	s.respondCollectionTask(w, r, task.ID, http.StatusAccepted)
 }
 

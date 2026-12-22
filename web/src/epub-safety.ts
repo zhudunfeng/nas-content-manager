@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify'
 import type Section from 'epubjs/types/section'
+import { traceHeaders } from './api'
 import { assertCurrentSession, sessionGeneration, sessionUserID } from './session'
 
 /** 单个 EPUB 归档允许的最大条目数。 */
@@ -240,7 +241,7 @@ export async function fetchEpub(url: string, signal: AbortSignal): Promise<Array
   const maxBytes: number = 64 * 1024 ** 2
   const generation: number = sessionGeneration()
   const userID: number | null = sessionUserID()
-  const headers: Record<string, string> = userID === null ? {} : { 'X-Qiku-User-ID': String(userID) }
+  const headers: Record<string, string> = traceHeaders(userID === null ? {} : { 'X-Qiku-User-ID': String(userID) })
   let response: Response
   try { response = await fetch(url, { credentials: 'same-origin', headers, signal }) }
   catch (error: unknown) { assertCurrentSession(generation); throw error }

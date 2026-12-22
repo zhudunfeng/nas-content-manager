@@ -145,7 +145,7 @@ func (s *Service) collectionPrivateVolume(ctx context.Context, component string,
 	if err = validateCollectionVolume(actual, authorization); err != nil {
 		return err
 	}
-	s.logger.Info("已核对资源组件独立私密卷，未读取应用凭据", "component", component, "role", role)
+	s.logger.InfoContext(ctx, "已核对资源组件独立私密卷，未读取应用凭据", "component", component, "role", role)
 	return nil
 }
 

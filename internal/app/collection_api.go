@@ -241,7 +241,7 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		if uavCreated && !uavCommitted {
 			if secretPath, pathErr := a.collectionSecretPath(uavRef); pathErr == nil {
 				if removeErr := os.Remove(secretPath); removeErr != nil && !os.IsNotExist(removeErr) {
-					a.logger.Warn("未提交的视频私密会话清理失败", "sourceId", id)
+					a.logger.WarnContext(r.Context(), "未提交的视频私密会话清理失败", "sourceId", id)
 				}
 			}
 		}
@@ -311,18 +311,18 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 	}
 	uavCommitted = true
 	if s.Kind == "jmcomic" && input.JMComicAddresses != nil {
-		a.logger.Info("漫画来源目标地址配置已保存", "sourceId", id, "apiCount", len(s.JMComicAddresses.APIDomains), "imageCount", len(s.JMComicAddresses.ImageDomains), "autoUpdateApi", s.JMComicAddresses.AutoUpdateAPI, "autoUpdateImages", s.JMComicAddresses.AutoUpdateImages)
+		a.logger.InfoContext(r.Context(), "漫画来源目标地址配置已保存", "sourceId", id, "apiCount", len(s.JMComicAddresses.APIDomains), "imageCount", len(s.JMComicAddresses.ImageDomains), "autoUpdateApi", s.JMComicAddresses.AutoUpdateAPI, "autoUpdateImages", s.JMComicAddresses.AutoUpdateImages)
 	}
 	if s.Kind == "jmcomic" && (status == 201 || old.JMComicMaxPages != s.JMComicMaxPages) {
-		a.logger.Info("漫画来源下载页数预算已保存", "sourceId", id, "maxPages", s.JMComicMaxPages)
+		a.logger.InfoContext(r.Context(), "漫画来源下载页数预算已保存", "sourceId", id, "maxPages", s.JMComicMaxPages)
 	}
 	if s.Kind == "uav" && (input.UAVAuth != nil || input.ClearUAVAuth) {
-		a.logger.Info("视频来源域名会话配置已更新", "sourceId", id, "hostCount", len(s.UAVAuthHosts))
+		a.logger.InfoContext(r.Context(), "视频来源域名会话配置已更新", "sourceId", id, "hostCount", len(s.UAVAuthHosts))
 	}
 	if (s.Kind == "uav" || s.Kind == "jmcomic") && (status == 201 || old.AllowPrivate != s.AllowPrivate) {
-		a.logger.Info("插件来源私网授权已保存", "sourceId", id, "kind", s.Kind, "allowPrivate", s.AllowPrivate)
+		a.logger.InfoContext(r.Context(), "插件来源私网授权已保存", "sourceId", id, "kind", s.Kind, "allowPrivate", s.AllowPrivate)
 	}
-	a.logger.Info("收集来源配置已保存", "sourceId", id, "kind", s.Kind, "enabled", s.Enabled)
+	a.logger.InfoContext(r.Context(), "收集来源配置已保存", "sourceId", id, "kind", s.Kind, "enabled", s.Enabled)
 	respond(w, status, map[string]any{"source": s})
 }
 

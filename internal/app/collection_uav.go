@@ -73,6 +73,6 @@ func (a *App) collectionUAVSearch(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "视频来源已变化或停用，请重新搜索")
 		return
 	}
-	a.logger.Info("视频来源搜索已完成", "sourceId", source.ID, "site", input.Site, "page", input.Page, "count", len(output.Items))
+	a.logger.InfoContext(r.Context(), "视频来源搜索已完成", "sourceId", source.ID, "site", input.Site, "page", input.Page, "count", len(output.Items))
 	respond(w, 200, output)
 }

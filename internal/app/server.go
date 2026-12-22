@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"nas-content-manager/internal/servicelog"
 	"nas-content-manager/internal/webassets"
 )
 
@@ -30,6 +31,7 @@ type App struct {
 	config         Config                       // 已验证配置。
 	db             *sql.DB                      // 本地数据库连接。
 	logger         *slog.Logger                 // 中文结构化业务日志。
+	serviceLogs    *servicelog.Store            // 当前实例的有界脱敏服务日志，与数据根租约共同管理。
 	ctx            context.Context              // 应用生命周期。
 	mu             sync.Mutex                   // 活跃任务与登录速率锁。
 	cancels        map[int64]context.CancelFunc // 可取消的任务句柄。
@@ -95,6 +97,9 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	}
 	defer func() { runErr = errors.Join(runErr, lease.Close()) }()
 	config.DataDir = dataDir
+	// 取得独占数据根后才打开固定日志子目录；最后一条退出日志完成后再关闭。
+	serviceLogs, logger := servicelog.New("nas", filepath.Join(dataDir, "service-logs"), logger)
+	defer func() { runErr = errors.Join(runErr, serviceLogs.Close()) }()
 	// 先保留真实 listener，绑定失败不能触发数据库迁移或后台任务恢复。
 	if listener == nil {
 		listener, err = net.Listen("tcp", config.Addr)
@@ -118,7 +123,7 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	defer func() { runErr = errors.Join(runErr, db.Close()) }()
 	workCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	a := &App{config: config, db: db, logger: logger, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), capabilityHost: options.CapabilityHost, frontend: frontend, startedAt: time.Now()}
+	a := &App{config: config, db: db, logger: logger, serviceLogs: serviceLogs, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), capabilityHost: options.CapabilityHost, frontend: frontend, startedAt: time.Now()}
 	a.torrentSearch = newTorrentSearchManager(config.TorrentSearch)
 	defer a.torrentSearch.http.CloseIdleConnections()
 	a.startDownloads()
@@ -141,7 +146,7 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 		routes.ServeHTTP(w, r)
 	})
 	requests := &requestLifecycle{}
-	server := &http.Server{Addr: config.Addr, Handler: requests.wrap(handler), BaseContext: func(net.Listener) context.Context { return workCtx }, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
+	server := &http.Server{Addr: config.Addr, Handler: servicelog.Middleware(logger, requests.wrap(handler)), BaseContext: func(net.Listener) context.Context { return workCtx }, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
 	// 不设置全局 WriteTimeout，避免长视频被短响应超时截断。
 	serveDone := make(chan struct{})
 	var serveErr error
@@ -265,6 +270,7 @@ func (a *App) routes() http.Handler {
 		"GET /api/items/{id}/comic": a.comic, "GET /api/items/{id}/pages/{index}": a.comicPage,
 		"GET /api/items/{id}/text": a.text, "GET /api/settings": a.settings, "GET /api/backup": a.backup,
 		"GET /api/monitor": a.monitor,
+		"GET /api/logs":    a.logs,
 	} {
 		mux.HandleFunc(pattern, a.auth(handler))
 	}
@@ -293,7 +299,7 @@ func (a *App) security(next http.Handler) http.Handler {
 		defer discardUnreadSmallBody(w, r)
 		defer func() {
 			if value := recover(); value != nil {
-				a.logger.Error("请求处理异常", "path", r.URL.Path, "error", fmt.Sprint(value))
+				a.logger.ErrorContext(r.Context(), "请求处理异常，已返回安全错误")
 				fail(w, 500, "服务暂时不可用")
 			}
 		}()
@@ -307,7 +313,7 @@ func (a *App) security(next http.Handler) http.Handler {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
 			if !a.sameOriginRequest(r) {
 				// 拒绝日志只保留动作类型，不记录来源原文、Cookie 或请求正文。
-				a.logger.Warn("已拒绝跨站修改请求", "method", r.Method)
+				a.logger.WarnContext(r.Context(), "已拒绝跨站修改请求", "method", r.Method)
 				fail(w, 403, "不允许跨站修改请求")
 				return
 			}
@@ -416,9 +422,7 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, target any) bool {
 
 // respond 返回统一 UTF-8 JSON 响应。
 func respond(w http.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
+	servicelog.WriteJSON(w, status, value)
 }
 
 // fail 返回可读的中文错误，不向客户端暴露内部堆栈。

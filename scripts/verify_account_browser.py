@@ -20,6 +20,7 @@ from typing import Any
 
 from playwright.sync_api import Browser, BrowserContext, Error as PlaywrightError, Locator, Page, Playwright, Request, Route, expect, sync_playwright
 
+from verify import business_json
 from verify_account import AccountHarness
 from verify_baseline import Blocked, file_identity, new_run_root, write_json
 
@@ -211,7 +212,7 @@ class AccountBrowserChecks:
             self.check(response.status == 200, '真实浏览器' + str(index + 1) + '可读取会话DTO')
             data: dict[str, Any] = response.json()
             self.no_secrets(json.dumps(data, ensure_ascii=False), '真实会话DTO不含已知密码、bearer及摘要')
-            self.check(set(data) == {'currentSession', 'items', 'nextCursor'} and data['currentSession']['current'] is True and all(item['current'] is False for item in data['items']), '真实DTO单独标记实际当前会话')
+            self.check(set(business_json(data)) == {'currentSession', 'items', 'nextCursor'} and data['currentSession']['current'] is True and all(item['current'] is False for item in data['items']), '真实DTO单独标记实际当前会话')
             for page in context.pages:
                 values: str = page.evaluate('JSON.stringify({local:{...localStorage},session:{...sessionStorage},cookie:document.cookie})')
                 self.no_secrets(values, '浏览器原始存储与可见Cookie不含已知秘密')
@@ -451,7 +452,7 @@ class AccountBrowserChecks:
         self.fill_change(first, self.password, replacement)
         with first.expect_response(lambda response: response.url.endswith('/api/account/password') and response.request.method == 'POST') as pending:
             section.get_by_role('button', name='修改密码', exact=True).click()
-        self.check(pending.value.status == 200 and pending.value.json() == {'requiresLogin': True}, '真实改密成功明确要求重新登录')
+        self.check(pending.value.status == 200 and business_json(pending.value.json()) == {'requiresLogin': True}, '真实改密成功明确要求重新登录')
         expect(first.get_by_role('button', name='进入内容空间', exact=True)).to_be_visible()
         self.check(first.request.get(self.harness.client.base + '/api/stats').status == 401 and second.request.get(self.harness.client.base + '/api/stats').status == 401, '真实改密使当前及其他所有旧Cookie失效')
         response = second.request.post(self.harness.client.base + '/api/login', data={'username': self.username, 'password': self.password}, headers={'Origin': self.harness.client.base})

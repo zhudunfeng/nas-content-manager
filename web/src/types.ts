@@ -15,7 +15,7 @@ export interface MediaAlbum {
   /** 最近修改时间。 */ updatedAt: string
 }
 /** 应用的导航页面。 */
-export type ViewName = 'home' | ContentType | 'favorites' | 'albums' | 'libraries' | 'collection' | 'downloads' | 'jobs' | 'settings' | 'capabilities' | 'attention' | 'auto-import' | 'recycle-bin' | 'monitor'
+export type ViewName = 'home' | ContentType | 'favorites' | 'albums' | 'libraries' | 'collection' | 'downloads' | 'jobs' | 'settings' | 'capabilities' | 'attention' | 'auto-import' | 'recycle-bin' | 'monitor' | 'logs'
 /** 家庭共享账号角色。 */
 export type UserRole = 'admin' | 'viewer'
 /** 当前登录账号的安全身份。 */

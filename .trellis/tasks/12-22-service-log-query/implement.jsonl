@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/tasks/12-22-service-log-query/info.md", "reason": "共享日志DTO与trace协议"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "HTTP权限、响应与流式生命周期"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "执行端认证与协议"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "前端会话与异步清理"}

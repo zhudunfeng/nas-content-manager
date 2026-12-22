@@ -187,7 +187,7 @@ func (a *App) cancelJob(w http.ResponseWriter, r *http.Request) {
 	if cancel := a.cancels[id]; cancel != nil {
 		cancel()
 	}
-	a.logger.Info("后台任务已取消", "jobId", id)
+	a.logger.InfoContext(r.Context(), "后台任务已取消", "jobId", id)
 	respond(w, 200, map[string]bool{"ok": true})
 }
 
@@ -214,7 +214,7 @@ func (a *App) retryJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.notifyWorkers()
-	a.logger.Info("后台任务已安排重试", "jobId", id)
+	a.logger.InfoContext(r.Context(), "后台任务已安排重试", "jobId", id)
 	respond(w, 200, map[string]bool{"ok": true})
 }
 
@@ -236,7 +236,7 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 		return err
 	}
 	_, _ = a.db.ExecContext(ctx, "UPDATE libraries SET status='scanning' WHERE id=?", library.ID)
-	a.logger.Info("媒体扫描开始", "libraryId", library.ID, "jobId", job.ID)
+	a.logger.InfoContext(ctx, "媒体扫描开始", "libraryId", library.ID, "jobId", job.ID)
 	token := now()
 	var processed int64
 	var namedComics int64
@@ -346,12 +346,12 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 		return err
 	}
 	_, _ = a.db.ExecContext(ctx, "UPDATE jobs SET processed=?,updated_at=? WHERE id=?", processed, now(), job.ID)
-	a.logger.Info("媒体扫描完成", "libraryId", library.ID, "processed", processed)
+	a.logger.InfoContext(ctx, "媒体扫描完成", "libraryId", library.ID, "processed", processed)
 	if namedComics > 0 {
-		a.logger.Info("漫画扫描已使用获取名称", "libraryId", library.ID, "count", namedComics)
+		a.logger.InfoContext(ctx, "漫画扫描已使用获取名称", "libraryId", library.ID, "count", namedComics)
 	}
 	if namedVideos > 0 {
-		a.logger.Info("视频扫描已使用获取名称", "libraryId", library.ID, "count", namedVideos)
+		a.logger.InfoContext(ctx, "视频扫描已使用获取名称", "libraryId", library.ID, "count", namedVideos)
 	}
 	a.notifyWorkers()
 	return nil
