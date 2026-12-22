@@ -886,3 +886,158 @@ OCI 最终机器覆盖硬编码 complete 为只读；修复该行遵循访问模
 ### Next Steps
 
 - None - task complete
+
+
+## Session 29: ADUN003上线auto最新NAS上传修改
+
+**Date**: 2026-12-21
+**Task**: ADUN003上线auto最新NAS上传修改
+**Branch**: `auto`
+
+### Summary
+
+已原机构建并部署auto 8606076/源码6876bbbd；隔离144项上传行为、44精确资产、三域HTTPS及七存储绑定通过；14非目标容器和数据库/worker事实保持。保留原schema断言失败及DNS空值误判回退，独立retry-1成功。既有4外键异常未改，详细证据和回退在.trellis/tasks/12-21-adun003-nas-latest-deploy/summary.md。无提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 30: 复核图片上传旧像素提示与HEIC误标
+
+**Date**: 2026-12-21
+**Task**: 复核图片上传旧像素提示与HEIC误标
+**Branch**: `auto`
+
+### Summary
+
+确认实际运行新NAS binary942d31fb；用户头像2.png线上已入库，原文件SHA17c2ec19与本地附件及生产账本相同，已有Chrome实际图片显示正常。旧任务像素error来自升级前持久记录，一条显式重试后揭示两张jpg实际ftypheic格式不一致。未新建上传、改产品或重复部署；证据与限制见.trellis/tasks/12-21-upload-stale-pixel-error/summary.md，规格已补历史错误和真实文件验收边界。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 28: OCI ADUN003仅保留当前部署Docker镜像
+
+**Date**: 2026-12-19
+**Task**: OCI ADUN003仅保留当前部署Docker镜像
+**Branch**: `auto`
+
+### Summary
+
+按用户只保留最新版要求，删除17个未使用镜像，32减至15；15个容器身份及健康、公网4入口保持。构建缓存5.375GB未清理，未宣称实际磁盘释放。证据：.trellis/tasks/12-19-adun003-docker-image-cleanup/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 31: 移除图片上传格式与后缀一致性校验
+
+**Date**: 2026-12-21
+**Task**: 移除图片上传格式与后缀一致性校验
+**Branch**: `auto`
+
+### Summary
+
+共享上传准入改为仅有界读尽原字节，保留32MiB、读取错误、清单后缀和CBZ完整性。生命周期73、核心56、真实JPEG5及临时单元6通过，原核心编排导出失败已保留并仅恢复证据。详见 .trellis/tasks/12-21-upload-image-extension-relax/summary.md。未部署生产、未转码HEIC、未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 32: OCI上线图片上传格式校验移除
+
+**Date**: 2026-12-21
+**Task**: OCI上线图片上传格式校验移除
+**Branch**: `auto`
+
+### Summary
+
+OCI ADUN003原机构建auto 93ed94b，仅NAS更新到latest-0736c2e812dd。候选151断言、数据库副本、三域44资产、真实运行进程与七处直接绑定通过；14非目标容器和业务事实保持。原设置schema12失败与隔离schema13适配分别保留；4项既有FK异常保持未修复。详见 .trellis/tasks/12-21-oci-upload-extension-deploy/summary.md。未自动重试历史任务、未提交或归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "command": "python -B scripts/project_env.py -- go test ./internal/app -run TestTemporaryUploadImageBudget -count=1 -v",
+  "subcases": [
+    "无签名小正文",
+    "精确32MiB",
+    "超过32MiB一字节",
+    "起始读取失败",
+    "中途读取失败",
+    "边界后读取失败"
+  ],
+  "temporaryFile": "internal/app/upload_image_budget_temporary_test.go",
+  "temporaryFileRemoved": true,
+  "scope": "直接调用真实validateUploadImage的临时Go单元测试；不代表HTTP、生产或HEIC解码验收"
+}

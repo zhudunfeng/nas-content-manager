@@ -1,0 +1,18 @@
+{
+  "hostFiles": [
+    {
+      "name": "library.db",
+      "bytes": 4595712
+    }
+  ],
+  "/usr/local/bin/python3": {
+    "exitCode": 1,
+    "result": null,
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1056, in iterdir\n    for name in os.listdir(self):\n                ^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/clone'\n"
+  },
+  "/usr/bin/python3": {
+    "exitCode": 1,
+    "result": null,
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n  File \"<string>\", line 2, in <listcomp>\n  File \"/usr/lib/python3.11/pathlib.py\", line 932, in iterdir\n    for name in os.listdir(self):\n                ^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/clone'\n"
+  }
+}

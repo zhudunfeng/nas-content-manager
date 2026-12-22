@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "assertions": 56,
+  "targetNAS": false,
+  "artifact": {
+    "path": ".runtime/verify/upload-extension-nas.exe",
+    "bytes": 23657984,
+    "sha256": "2151d93b26f7149b02311a82f91fd104116a8e891af753e5e3faba68992d4e9f"
+  },
+  "runnerAfterCollectionFix": {
+    "path": ".runtime/ops/upload_extension_core.py",
+    "bytes": 2348,
+    "sha256": "b2b3c709c4409cb97c5502469a47dc1bc508ac7e9136e4a8a6c177e2f2aaec1a"
+  },
+  "runRoot": ".runtime/verify/upload-extension-core-20261221T143318003667Z-d1e2ba",
+  "originalOrchestratorExitCode": 1,
+  "collectionRecovery": "核心验收和自有进程清理完成；导出时缺少目标目录导致失败，现仅恢复原有56条断言，未重跑测试。",
+  "runnerSnapshotNote": "该脚本摘要是补上evidence.mkdir后的快照；执行时正文仅缺少该导出目录初始化语句。",
+  "limits": [
+    "当前二进制与生命周期验收摘要另行核对；本机隔离HTTP/SQLite，不代表OCI上线验收"
+  ]
+}

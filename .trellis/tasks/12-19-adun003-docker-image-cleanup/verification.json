@@ -1,0 +1,302 @@
+{
+  "passed": true,
+  "deletedImageCount": 17,
+  "imageCountBefore": 32,
+  "imageCountAfter": 15,
+  "allPlannedImagesRemoved": true,
+  "onlyDeployedImagesRemain": true,
+  "containerChecks": [
+    {
+      "name": "/nas-nas-collection-worker-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    },
+    {
+      "name": "/vscode-code-server-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-https-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/n8n-n8n-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/n8n-task-runners-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    },
+    {
+      "name": "/n8n-postgres-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-admin-ingress-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-radarr",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": false,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-sonarr",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-autobangumi",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": false,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-moviepilot",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": false,
+      "mountsSemanticallyEqual": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-jackett",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-qbittorrent",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": true,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    },
+    {
+      "name": "/nas-nas-engine-helper-1",
+      "idPreserved": true,
+      "imagePreserved": true,
+      "startedAtPreserved": true,
+      "running": true,
+      "configEqual": true,
+      "hostConfigEqual": true,
+      "mountArrayEqual": false,
+      "mountsSemanticallyEqual": true,
+      "health": null
+    }
+  ],
+  "imageChecks": [
+    {
+      "id": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    },
+    {
+      "id": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "layersPreserved": true,
+      "tagsPreserved": true,
+      "digestsPreserved": true
+    }
+  ],
+  "composePreserved": true,
+  "watchedFilesUnchanged": true,
+  "availableBytesBefore": 23200481280,
+  "availableBytesAfter": 23196880896,
+  "observedAvailableIncreaseBytes": -3600384,
+  "df": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        49G   27G   22G  56% /\n/dev/sdb1        98G  8.1G   90G   9% /mnt/data\n",
+  "dockerSpace": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          15        15        9.482GB   682.8MB (7%)\nContainers      15        15        85.01MB   0B (0%)\nLocal Volumes   11        11        809.5MB   0B (0%)\nBuild Cache     196       0         5.375GB   5.375GB\n",
+  "public": {
+    "nas1.adun01.ccwu.cc": 403,
+    "nas2.adun01.ccwu.cc": 403,
+    "vscode.adun01.ccwu.cc": 403,
+    "n8n.adun01.ccwu.cc": 403
+  },
+  "workerCapabilities": {
+    "web": true,
+    "remote": false,
+    "local": true,
+    "jmcomic": true,
+    "uav": true
+  }
+}

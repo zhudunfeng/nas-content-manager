@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "selectedCase": "lifecycle",
+  "assertions": 73,
+  "startedAt": "2026-12-21T14:33:47.759+00:00",
+  "finishedAt": "2026-12-21T14:34:37.773+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "e3cccf0cb9d55425e42a5b177d2c92464a0e880d",
+    "dirty": true,
+    "changedEntries": 7
+  },
+  "verifier": {
+    "path": "scripts/verify_uploads.py",
+    "bytes": 74509,
+    "sha256": "4ff80558a828c3f3942e2751b08f2426abf5712d5328d3157fbc85466f722b93"
+  },
+  "artifact": {
+    "path": ".runtime/verify/upload-extension-nas.exe",
+    "bytes": 23657984,
+    "sha256": "2151d93b26f7149b02311a82f91fd104116a8e891af753e5e3faba68992d4e9f"
+  },
+  "runRoot": ".runtime/verify/uploads-20261221T143347456567Z-4ffd3c",
+  "samples": {
+    "image": {
+      "照片.png": 3706
+    },
+    "comic": {
+      "自然页序.cbz": 19026,
+      "作品/第01话/1.png": 7486,
+      "作品/第01话/2.png": 7780,
+      "作品/第01话/10.png": 8150,
+      "作品/第02话/1.png": 7780
+    },
+    "novel": {
+      "中文故事.txt": 80,
+      "旧编码.txt": 32,
+      "海边.epub": 12943
+    },
+    "video": {
+      "真实视频.MP4": 13586
+    }
+  },
+  "cleanupFailed": false,
+  "payloadRetained": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机隔离 HTTP、SQLite 和四类小型媒体，不代表 NAS/Linux/真实代理验收",
+    "四 GiB 项仅发送末片验证大偏移，未执行整部多 GiB 传输和性能测量",
+    "实际进程停止重启不等同于机器掉电或所有持久化窗口注入",
+    "本脚本不验证浏览器队列、只读文件系统、真实 ENOSPC 或挂载别名攻击"
+  ]
+}

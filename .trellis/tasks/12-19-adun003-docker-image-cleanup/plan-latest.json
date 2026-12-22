@@ -1,0 +1,228 @@
+{
+  "passed": true,
+  "policy": "user-confirmed-latest-only",
+  "planSha256": "39187b834bccff1757b4f99d2f36d93316c746593af73b527910a77435b8d29c",
+  "deleteCount": 17,
+  "protectedCount": 15,
+  "nominalImageBytes": 17717969577,
+  "delete": [
+    {
+      "id": "sha256:05bc65fecd6e15fcfadfea65f5d471b8c82dbf662a831ba11ec9cefebd32be81",
+      "tags": [
+        "nas-comic-preview-candidate:c4cb8d5d",
+        "nas-comic-series-candidate:0409ce31",
+        "nas-comic-series-candidate:6029b98d"
+      ],
+      "digests": [],
+      "size": 1164994221,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:27965f57a527c9d79f7ceedf9001f51ff8770e4896bc35d468cb8228a06b95a2",
+      "tags": [
+        "nas-content-manager:oracle-20261212-da80933"
+      ],
+      "digests": [],
+      "size": 517410644,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:3e3cc69cb5494453e24a2603e2e04b8497d6cde19166c37dd963970843bfb903",
+      "tags": [
+        "nas-code-server-dev:toolchains-7c91e1277dcb0688"
+      ],
+      "digests": [],
+      "size": 2275279416,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:4bbd918f659d91242cf7e1a77fe7af7399a0cf3c0d328e671f01e0b5f069b1bd",
+      "tags": [
+        "nas-comic-preview-build-check:6029b98d"
+      ],
+      "digests": [],
+      "size": 1405245098,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:66fbc4a677e714e4d597d9cce2e9817a1b5ec8f1979081cb6ff0fdd50b6d474f",
+      "tags": [
+        "nas-content-manager:oracle-20261213-a546716"
+      ],
+      "digests": [],
+      "size": 517568726,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+      "tags": [
+        "nas-content-manager:oracle-20261219-c9637ee"
+      ],
+      "digests": [],
+      "size": 517570042,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:9bbc11e005ff54c5d9d12ac5e3d5024c7b97a82b94754d35ac47e7513ffc5b26",
+      "tags": [
+        "nas-comic-preview-build-check:0409ce31"
+      ],
+      "digests": [],
+      "size": 1405187972,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:aef3b47d2eb3086b796f4b9e500e096c3e885ed1ef7a40d52a96eda18f4786c5",
+      "tags": [
+        "nas-comic-preview-build-check:c4cb8d5d"
+      ],
+      "digests": [],
+      "size": 1404738265,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "tags": [
+        "nas-collection-worker:comic-preview-1498282-c4cb8d5d"
+      ],
+      "digests": [],
+      "size": 926153186,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:be43ca0227cf220d7d8b2f90856b1bc45e9f44a76013a4418c86d6700b99790a",
+      "tags": [
+        "nas-code-server-dev:toolchains-ebd9106c25dbaff1"
+      ],
+      "digests": [],
+      "size": 2275274854,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:cae14c575398ea6751c24ddebae6b9b1eee4f36ae12bd832d8dfcc0c5afa27a3",
+      "tags": [
+        "codercom/code-server:4.150.0"
+      ],
+      "digests": [
+        "codercom/code-server@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb"
+      ],
+      "size": 1016284350,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:cfda8cb48684cf753a41d6b7b86b7c040505eae838b153695466a4555bb67db5",
+      "tags": [
+        "nas-content-manager-build-check:oracle-20261219-c9637ee"
+      ],
+      "digests": [],
+      "size": 1404729469,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+      "tags": [
+        "nas-content-manager:comic-preview-1498282-c4cb8d5d"
+      ],
+      "digests": [],
+      "size": 517570042,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+      "tags": [
+        "nas-content-manager:oci-comic-series-0409ce31"
+      ],
+      "digests": [],
+      "size": 517651042,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:eb84fdc6f2a3a064445bb2a2fbc89c515666c428d6c96b6ab68a4cd218819688",
+      "tags": [
+        "hello-world:latest"
+      ],
+      "digests": [
+        "hello-world@sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1"
+      ],
+      "size": 5200,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+      "tags": [
+        "nas-collection-worker:oracle-20261213-hg-d62cac3057"
+      ],
+      "digests": [],
+      "size": 926153525,
+      "reason": "unused-under-explicit-latest-only-policy"
+    },
+    {
+      "id": "sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f",
+      "tags": [
+        "nas-collection-worker:oracle-20261213-a546716"
+      ],
+      "digests": [],
+      "size": 926153525,
+      "reason": "unused-under-explicit-latest-only-policy"
+    }
+  ],
+  "protected": {
+    "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77": [
+      "container:/nas-nas-collection-worker-1",
+      "compose:nas/nas-collection-worker"
+    ],
+    "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533": [
+      "container:/vscode-code-server-1",
+      "compose:vscode/code-server"
+    ],
+    "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df": [
+      "container:/nas-nas-https-1",
+      "compose:nas/nas-https"
+    ],
+    "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8": [
+      "container:/nas-nas-1",
+      "compose:nas/nas"
+    ],
+    "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8": [
+      "container:/n8n-n8n-1",
+      "compose:n8n/n8n"
+    ],
+    "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041": [
+      "container:/n8n-task-runners-1",
+      "compose:n8n/task-runners"
+    ],
+    "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c": [
+      "container:/n8n-postgres-1",
+      "compose:n8n/postgres"
+    ],
+    "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1": [
+      "container:/nas-nas-admin-ingress-1",
+      "compose:nas/nas-admin-ingress"
+    ],
+    "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8": [
+      "container:/nas-engine-5431ef82c23e-radarr"
+    ],
+    "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f": [
+      "container:/nas-engine-5431ef82c23e-sonarr"
+    ],
+    "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47": [
+      "container:/nas-engine-5431ef82c23e-autobangumi"
+    ],
+    "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb": [
+      "container:/nas-engine-5431ef82c23e-moviepilot"
+    ],
+    "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf": [
+      "container:/nas-engine-5431ef82c23e-jackett"
+    ],
+    "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b": [
+      "container:/nas-engine-5431ef82c23e-qbittorrent"
+    ],
+    "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc": [
+      "container:/nas-nas-engine-helper-1",
+      "compose:nas/nas-engine-helper"
+    ]
+  },
+  "oldRollbackImagesWillBeRemoved": true,
+  "buildCacheUntouched": true,
+  "containersVolumesUntouched": true
+}

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "candidateAssertions": 151,
+  "onlyNasRecreated": true,
+  "otherContainersPreserved": 14,
+  "sourceImageBinaryAndRunningProcessBound": true,
+  "publicHTTPSAndAssetsPassed": true,
+  "databaseBusinessFactsPreserved": true,
+  "existingForeignKeyViolations": 4,
+  "python38MaterialsParsed": 13,
+  "evidenceJSONValid": true,
+  "diffCheckPassed": true,
+  "privacyPassed": true,
+  "productionUploadedTestImage": false,
+  "historicalTasksRetried": false,
+  "committed": false,
+  "archived": false
+}

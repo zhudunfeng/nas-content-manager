@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"path"
 	"path/filepath"
@@ -19,22 +18,12 @@ import (
 	"golang.org/x/text/transform"
 )
 
-// validateUploadImage 只检查文件签名与字节预算，不探测尺寸或解码图片正文。
-func validateUploadImage(reader io.Reader, name string) error {
+// validateUploadImage 只检查读取完整性与字节预算，不嗅探格式、探测尺寸或解码图片正文。
+func validateUploadImage(reader io.Reader) error {
 	// 有界读尽原始字节，使压缩包页面仍能完成CRC检查，且不分配整图解码内存。
 	limited := io.LimitReader(reader, maxPageBytes+1)
-	var prefix [512]byte
-	n, err := io.ReadFull(limited, prefix[:])
-	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
-		return fmt.Errorf("图片正文超过32MiB或不可读取")
-	}
-	ext := strings.ToLower(filepath.Ext(name))
-	allowed := map[string]string{".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp"}
-	if allowed[ext] != http.DetectContentType(prefix[:n]) {
-		return fmt.Errorf("图片扩展名与实际格式不一致")
-	}
-	rest, err := io.CopyBuffer(io.Discard, limited, make([]byte, 64<<10))
-	if err != nil || int64(n)+rest > maxPageBytes {
+	n, err := io.CopyBuffer(io.Discard, limited, make([]byte, 64<<10))
+	if err != nil || n > maxPageBytes {
 		return fmt.Errorf("图片正文超过32MiB或不可读取")
 	}
 	return nil
@@ -70,7 +59,7 @@ func validateUploadText(file *os.File) error {
 	return nil
 }
 
-// validateUploadCBZ 逐页实际解压并核对CRC、长度、文件签名和总量预算。
+// validateUploadCBZ 逐页实际解压并核对CRC、长度和总量预算。
 func validateUploadCBZ(ctx context.Context, file *os.File) error {
 	pages, err := archivePages(file)
 	if err != nil {
@@ -85,7 +74,7 @@ func validateUploadCBZ(ctx context.Context, file *os.File) error {
 			return fmt.Errorf("漫画页面无法解压")
 		}
 		limited := &io.LimitedReader{R: reader, N: maxPageBytes + 1}
-		e = validateUploadImage(limited, page.Name)
+		e = validateUploadImage(limited)
 		e2 := reader.Close()
 		if e != nil || e2 != nil || uint64(maxPageBytes+1-limited.N) != page.UncompressedSize64 {
 			return fmt.Errorf("漫画页面正文或校验码无效")
@@ -197,7 +186,7 @@ func (m *uploadManager) validateFile(ctx context.Context, u Upload, f UploadFile
 	defer file.Close()
 	switch {
 	case u.ContentType == "image" || u.ContentType == "comic" && isImage(f.RelativePath):
-		return validateUploadImage(file, f.RelativePath)
+		return validateUploadImage(file)
 	case u.ContentType == "comic":
 		return validateUploadCBZ(ctx, file)
 	case strings.EqualFold(filepath.Ext(f.RelativePath), ".txt"):

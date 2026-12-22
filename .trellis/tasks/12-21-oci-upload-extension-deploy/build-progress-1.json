@@ -1,0 +1,35 @@
+{
+  "result": {
+    "passed": false,
+    "complete": false,
+    "phase": "frontend-typecheck-and-backend-build",
+    "startedUTC": "2026-12-21T14:46:40.166200+00:00",
+    "builtOnOCI": true,
+    "hostArch": "aarch64",
+    "commit": "93ed94bf5dfc1bdf3a7d111eefd4b0a8e4667724",
+    "sourceSha256": "0736c2e812ddc667134aca1ca9cff57fda342cbea833a4d2efbe27d7cef267f8",
+    "runtimeBaseImageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+    "results": [],
+    "images": {}
+  },
+  "logTail": [
+    "#15 CACHED",
+    "",
+    "#16 [backend 3/8] COPY go.mod go.sum ./",
+    "#16 CACHED",
+    "",
+    "#17 [backend 4/8] RUN go mod download",
+    "#17 CACHED",
+    "",
+    "#18 [backend 5/8] COPY cmd/ ./cmd/",
+    "#18 CACHED",
+    "",
+    "#19 [backend 6/8] COPY internal/ ./internal/",
+    "#19 DONE 0.1s",
+    "",
+    "#20 [backend 7/8] COPY --from=frontend /src/web/dist ./internal/webassets/dist",
+    "#20 DONE 0.1s",
+    "",
+    "#21 [backend 8/8] RUN CGO_ENABLED=0 go build -trimpath -tags webembed -ldflags=\"-s -w\" -o /out/nas ./cmd/nas"
+  ]
+}

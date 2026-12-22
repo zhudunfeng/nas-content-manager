@@ -1,0 +1,614 @@
+{
+  "passed": true,
+  "instanceIdentityMatched": true,
+  "displayName": "ADUN003",
+  "storageUUIDVerified": true,
+  "containerCount": 15,
+  "containers": [
+    {
+      "name": "/nas-nas-collection-worker-1",
+      "id": "b5dc5b99c24979e8804006aaa5225b3d1a24286ff02214e295aa321584512b6a",
+      "image": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+      "reference": "nas-collection-worker:ffmpeg-retry-5fb796d23c10",
+      "state": "running",
+      "startedAt": "2026-12-19T13:10:30.454529061Z",
+      "health": null
+    },
+    {
+      "name": "/vscode-code-server-1",
+      "id": "470a31562b216dcad23de707c83930514dfc6e9a3313c52740b0f7a2452b559d",
+      "image": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+      "reference": "nas-code-server-dev:toolchains-fd47bfc7ef3348a7",
+      "state": "running",
+      "startedAt": "2026-12-19T10:51:09.654328342Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-https-1",
+      "id": "fbc21a76e279c44c6ab3b8fef5739c520422c9faabefa86c6cb7ec6de8465938",
+      "image": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df",
+      "reference": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+      "state": "running",
+      "startedAt": "2026-12-19T09:27:30.578899183Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-1",
+      "id": "1ad5f9de3ca916ab93a2cfdfc35ff2d9a8a1967f3393a3d76aa204b558c315db",
+      "image": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+      "reference": "nas-content-manager:comic-cancel-6029b98d",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.637023277Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/n8n-n8n-1",
+      "id": "b123bdc5533c870810ff266b44bcf34df96ea688116c57a74325671051af3631",
+      "image": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "reference": "docker.n8n.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.883270197Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/n8n-task-runners-1",
+      "id": "f0162534e644c1185a25418fe1185203ae001d6dbc17fb669439fb5aac0c0ac1",
+      "image": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "reference": "n8nio/runners@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.947427197Z",
+      "health": null
+    },
+    {
+      "name": "/n8n-postgres-1",
+      "id": "8cc0271b34dd8d319824c8c646fe6c8ba691fb15b237e3e27b414ce74ffcddd3",
+      "image": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "reference": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.883707997Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-nas-admin-ingress-1",
+      "id": "a29c2813e0a9e1a0007ba4c01564dd4aedf0bc2c509ad46a93dbaca283d84434",
+      "image": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "reference": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.765862997Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-radarr",
+      "id": "2c0327156e85b2e80b627afe73fff2c9d002e9795f286843d81ea9b7ebf66767",
+      "image": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8",
+      "reference": "linuxserver/radarr:7.0.3.10918-ls328@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.858834397Z",
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-sonarr",
+      "id": "02ef7b069b23653d90cf869c11e48ba8274c5d439f400d94b6fb1232de9401da",
+      "image": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f",
+      "reference": "linuxserver/sonarr:4.0.20.3014-ls5@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.805016597Z",
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-autobangumi",
+      "id": "bed8b44c833b3f78ae0572e220eebe537756ac6d974058e9cb1b556479a28c7a",
+      "image": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47",
+      "reference": "estrellaxd/auto_bangumi:4.0.0@sha256:d2e2955b5e4caf345b4325db7bee150e861afaae5911181e5bd5646ddbcb66be",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.736747397Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-moviepilot",
+      "id": "cbc1a34b1e7bf18896e9973a40433e06d6f100bbd9f9b33dcca6fe67b5b68dd2",
+      "image": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb",
+      "reference": "jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.948787837Z",
+      "health": "healthy"
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-jackett",
+      "id": "95d1c18f26c18f7a4febab7f22404394fc382342be530c1e4ea43667cc1abf8d",
+      "image": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf",
+      "reference": "ghcr.io/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.943740877Z",
+      "health": null
+    },
+    {
+      "name": "/nas-engine-5431ef82c23e-qbittorrent",
+      "id": "48dd716ba570540057fb3aa0ffe5d5cf551485561cd08a315a377de5ebbdfbc9",
+      "image": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b",
+      "reference": "qbittorrentofficial/qbittorrent-nox:5.2.4-1@sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.927664957Z",
+      "health": null
+    },
+    {
+      "name": "/nas-nas-engine-helper-1",
+      "id": "5d253fb103fa39c03ec3cf29255b4676236f0cdb0a886318517f81c26f54462c",
+      "image": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "reference": "nas-engine-helper:oracle-20261212-da80933",
+      "state": "running",
+      "startedAt": "2026-12-19T08:34:39.546982317Z",
+      "health": null
+    }
+  ],
+  "images": [
+    {
+      "id": "sha256:05bc65fecd6e15fcfadfea65f5d471b8c82dbf662a831ba11ec9cefebd32be81",
+      "tags": [
+        "nas-comic-preview-candidate:c4cb8d5d",
+        "nas-comic-series-candidate:0409ce31",
+        "nas-comic-series-candidate:6029b98d"
+      ],
+      "digests": [],
+      "size": 1164994221,
+      "created": "2026-12-18T23:35:37.947263992Z",
+      "parent": "",
+      "revision": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12"
+    },
+    {
+      "id": "sha256:27965f57a527c9d79f7ceedf9001f51ff8770e4896bc35d468cb8228a06b95a2",
+      "tags": [
+        "nas-content-manager:oracle-20261212-da80933"
+      ],
+      "digests": [],
+      "size": 517410644,
+      "created": "2026-12-12T04:13:55.712090238Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+      "tags": [
+        "nas-content-manager:comic-cancel-6029b98d"
+      ],
+      "digests": [],
+      "size": 517651042,
+      "created": "2026-12-19T05:53:13.306569194Z",
+      "parent": "",
+      "revision": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee"
+    },
+    {
+      "id": "sha256:3e3cc69cb5494453e24a2603e2e04b8497d6cde19166c37dd963970843bfb903",
+      "tags": [
+        "nas-code-server-dev:toolchains-7c91e1277dcb0688"
+      ],
+      "digests": [],
+      "size": 2275279416,
+      "created": "2026-12-19T10:39:04.184562947Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:4bbd918f659d91242cf7e1a77fe7af7399a0cf3c0d328e671f01e0b5f069b1bd",
+      "tags": [
+        "nas-comic-preview-build-check:6029b98d"
+      ],
+      "digests": [],
+      "size": 1405245098,
+      "created": "2026-12-19T05:50:57.910016208Z",
+      "parent": "",
+      "revision": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee"
+    },
+    {
+      "id": "sha256:5a3c6239e7611e48e865604c3786d314518a108176f684f7754486296d37352b",
+      "tags": [],
+      "digests": [
+        "qbittorrentofficial/qbittorrent-nox@sha256:92bfd78d731e254ba64f62b77b0696add6447a33642ee5feda106a26b285aa7f"
+      ],
+      "size": 178333974,
+      "created": "2026-09-28T20:09:31.279258522Z",
+      "parent": "",
+      "revision": "99a2044d7f4f7d36da559cbc6439934a80502967"
+    },
+    {
+      "id": "sha256:66fbc4a677e714e4d597d9cce2e9817a1b5ec8f1979081cb6ff0fdd50b6d474f",
+      "tags": [
+        "nas-content-manager:oracle-20261213-a546716"
+      ],
+      "digests": [],
+      "size": 517568726,
+      "created": "2026-12-13T06:43:24.679178161Z",
+      "parent": "",
+      "revision": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af"
+    },
+    {
+      "id": "sha256:69ce7b2b23f395689d4dd617072b162e436527b180df5703951e03dd4228233f",
+      "tags": [],
+      "digests": [
+        "linuxserver/sonarr@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c"
+      ],
+      "size": 224850354,
+      "created": "2026-11-14T03:28:59.580339037Z",
+      "parent": "",
+      "revision": "0d54595811fda3c9502651873955a92a34ea4fbf"
+    },
+    {
+      "id": "sha256:69e7693b7e20729cd21cdb936b66c8128533cfc143759aa5a8e450d575981d1c",
+      "tags": [
+        "postgres:18"
+      ],
+      "digests": [
+        "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+      ],
+      "size": 500483636,
+      "created": "2026-11-24T04:34:22.905539839Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:6b8192181ac3b4f69335ff2faf1fd49e6be4762f5673b36abc736908ebe96533",
+      "tags": [
+        "nas-code-server-dev:toolchains-fd47bfc7ef3348a7"
+      ],
+      "digests": [],
+      "size": 2275280598,
+      "created": "2026-12-19T10:40:44.677394536Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:6c4370b56cd2e1e1618f70ce7f20caf5877ddc2bbe687d39c0c7b6dc4bb4e4a8",
+      "tags": [
+        "docker.n8n.io/n8nio/n8n:3.5.6"
+      ],
+      "digests": [
+        "docker.n8n.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03"
+      ],
+      "size": 1307746064,
+      "created": "2026-12-10T08:03:26.018091822Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:6e5bf6e6409f03049c41cf4b4c29fbd27b21c8551a900bdbceef3c3a5890b9df",
+      "tags": [
+        "caddy:2-alpine"
+      ],
+      "digests": [
+        "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
+      ],
+      "size": 62562125,
+      "created": "2026-11-05T19:40:33.076073351Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:70b3c9c031f23ebd551966d17897ca595c2e563e790a8d4b0440f9dc877a0041",
+      "tags": [
+        "n8nio/runners:3.5.6"
+      ],
+      "digests": [
+        "n8nio/runners@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200"
+      ],
+      "size": 595818588,
+      "created": "2026-12-10T08:02:14.634452763Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:7634db73f63c1d4a085df59bd0bc37c81f3c277df2da9f8bea3f3cf53f478c97",
+      "tags": [
+        "nas-content-manager:oracle-20261219-c9637ee"
+      ],
+      "digests": [],
+      "size": 517570042,
+      "created": "2026-12-18T17:23:08.117576387Z",
+      "parent": "",
+      "revision": "c9637eebc346abcca529984cb1942825a14bda47"
+    },
+    {
+      "id": "sha256:7f16a30b2d9f31b6bc1d0abab2686b7a668fbf9d1b5f46d5d4d41853f7a796c8",
+      "tags": [],
+      "digests": [
+        "linuxserver/radarr@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7"
+      ],
+      "size": 244900580,
+      "created": "2026-11-16T01:48:22.16214179Z",
+      "parent": "",
+      "revision": "b3d80a93c2e8d8163e1527c42097399283f1475e"
+    },
+    {
+      "id": "sha256:7f6acd47fa64acd67b7d10a00c72c6e180b275f5523c6b71b2c90ff1e3b35aeb",
+      "tags": [],
+      "digests": [
+        "jxxghp/moviepilot-v3@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb"
+      ],
+      "size": 1974938559,
+      "created": "2026-11-18T23:48:59.812377172Z",
+      "parent": "",
+      "revision": "b88c7295d9a4711c87478f9d6307762c8ca73233"
+    },
+    {
+      "id": "sha256:8c874e602835f17a68fffd092390d08790d10bb94aae926ce6a4715dd3346e47",
+      "tags": [],
+      "digests": [
+        "estrellaxd/auto_bangumi@sha256:d2e2955b5e4caf345b4325db7bee150e861afaae5911181e5bd5646ddbcb66be"
+      ],
+      "size": 240176150,
+      "created": "2026-10-24T10:03:23.443623958Z",
+      "parent": "",
+      "revision": "bc23984ae4a6d388c0b8381e48f6aa9b60e338ba"
+    },
+    {
+      "id": "sha256:9bbc11e005ff54c5d9d12ac5e3d5024c7b97a82b94754d35ac47e7513ffc5b26",
+      "tags": [
+        "nas-comic-preview-build-check:0409ce31"
+      ],
+      "digests": [],
+      "size": 1405187972,
+      "created": "2026-12-19T05:09:15.765131442Z",
+      "parent": "",
+      "revision": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee"
+    },
+    {
+      "id": "sha256:a049d013648ffa40a56f0bf61e461e87df8dbbf9121e6e81744b37a3530d08e1",
+      "tags": [
+        "nas-collection-worker:oracle-20261212-da80933"
+      ],
+      "digests": [],
+      "size": 925956917,
+      "created": "2026-12-12T04:16:59.231593871Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:aef3b47d2eb3086b796f4b9e500e096c3e885ed1ef7a40d52a96eda18f4786c5",
+      "tags": [
+        "nas-comic-preview-build-check:c4cb8d5d"
+      ],
+      "digests": [],
+      "size": 1404738265,
+      "created": "2026-12-18T23:29:57.059746581Z",
+      "parent": "",
+      "revision": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12"
+    },
+    {
+      "id": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+      "tags": [
+        "nas-collection-worker:comic-preview-1498282-c4cb8d5d"
+      ],
+      "digests": [],
+      "size": 926153186,
+      "created": "2026-12-18T23:32:38.250715737Z",
+      "parent": "",
+      "revision": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12"
+    },
+    {
+      "id": "sha256:be43ca0227cf220d7d8b2f90856b1bc45e9f44a76013a4418c86d6700b99790a",
+      "tags": [
+        "nas-code-server-dev:toolchains-ebd9106c25dbaff1"
+      ],
+      "digests": [],
+      "size": 2275274854,
+      "created": "2026-12-19T10:35:43.040774295Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:cae14c575398ea6751c24ddebae6b9b1eee4f36ae12bd832d8dfcc0c5afa27a3",
+      "tags": [
+        "codercom/code-server:4.150.0"
+      ],
+      "digests": [
+        "codercom/code-server@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb"
+      ],
+      "size": 1016284350,
+      "created": "2026-12-10T03:39:54.935274164Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:cb060f197eefcd2ac9e1f87857a4318962cae6d6aff14160ea8940eb0d0d2abf",
+      "tags": [],
+      "digests": [
+        "ghcr.io/linuxserver/jackett@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d"
+      ],
+      "size": 210490388,
+      "created": "2026-11-14T06:59:44.98677946Z",
+      "parent": "",
+      "revision": "44f2eab47a787ba4ccd02de17ee5ed0a7d7a706b"
+    },
+    {
+      "id": "sha256:cfda8cb48684cf753a41d6b7b86b7c040505eae838b153695466a4555bb67db5",
+      "tags": [
+        "nas-content-manager-build-check:oracle-20261219-c9637ee"
+      ],
+      "digests": [],
+      "size": 1404729469,
+      "created": "2026-12-18T17:21:10.108071685Z",
+      "parent": "",
+      "revision": "c9637eebc346abcca529984cb1942825a14bda47"
+    },
+    {
+      "id": "sha256:dd531a2e8d8f0ee287dec57d3fa12aab8393cecbb76ef98adbaecb93e4c8b9f3",
+      "tags": [
+        "nas-content-manager:comic-preview-1498282-c4cb8d5d"
+      ],
+      "digests": [],
+      "size": 517570042,
+      "created": "2026-12-18T23:31:55.66577919Z",
+      "parent": "",
+      "revision": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12"
+    },
+    {
+      "id": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+      "tags": [
+        "nas-collection-worker:ffmpeg-retry-5fb796d23c10"
+      ],
+      "digests": [],
+      "size": 934214274,
+      "created": "2026-12-19T13:07:11.000747622Z",
+      "parent": "",
+      "revision": "9bd87caabd00f6b623bcf5d61ccf6f97ab7f7b12"
+    },
+    {
+      "id": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+      "tags": [
+        "nas-content-manager:oci-comic-series-0409ce31"
+      ],
+      "digests": [],
+      "size": 517651042,
+      "created": "2026-12-19T05:11:53.424881507Z",
+      "parent": "",
+      "revision": "0495ec61e4c6afa47849422a4df9c0c80dfa17ee"
+    },
+    {
+      "id": "sha256:eb84fdc6f2a3a064445bb2a2fbc89c515666c428d6c96b6ab68a4cd218819688",
+      "tags": [
+        "hello-world:latest"
+      ],
+      "digests": [
+        "hello-world@sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1"
+      ],
+      "size": 5200,
+      "created": "2026-03-23T21:34:00.012553343Z",
+      "parent": "",
+      "revision": null
+    },
+    {
+      "id": "sha256:f5278f59f54e735d26c46e53549bbed3e15d59fd1e6f8637312ad195542df8a7",
+      "tags": [
+        "nas-collection-worker:oracle-20261213-hg-d62cac3057"
+      ],
+      "digests": [],
+      "size": 926153525,
+      "created": "2026-12-13T08:13:01.540580629Z",
+      "parent": "",
+      "revision": "09dfb95aae48bae33241cba67ffa8be6572fd928"
+    },
+    {
+      "id": "sha256:fd3e44096537cd0c81dad392b6b848cb311bde8f26cd6d5c202b75e82119098f",
+      "tags": [
+        "nas-collection-worker:oracle-20261213-a546716"
+      ],
+      "digests": [],
+      "size": 926153525,
+      "created": "2026-12-13T06:44:22.023313961Z",
+      "parent": "",
+      "revision": "a54671661a79ff6b6b9b3bc0b01f2867d31cf8af"
+    },
+    {
+      "id": "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc",
+      "tags": [
+        "nas-engine-helper:oracle-20261212-da80933"
+      ],
+      "digests": [],
+      "size": 11337888,
+      "created": "2026-12-12T04:15:07.982887757Z",
+      "parent": "",
+      "revision": null
+    }
+  ],
+  "projects": {
+    "nas": {
+      "directory": "/opt/nas-content-manager",
+      "files": [
+        "/opt/nas-content-manager/compose.yaml",
+        "/opt/nas-content-manager/compose.engines.yaml",
+        "/opt/nas-content-manager/compose.collection.yaml",
+        "/opt/nas-content-manager/deploy/compose.host.yaml"
+      ],
+      "references": [
+        "nas-collection-worker:ffmpeg-retry-5fb796d23c10",
+        "nas-content-manager:comic-cancel-6029b98d",
+        "nas-engine-helper:oracle-20261212-da80933"
+      ]
+    },
+    "vscode": {
+      "directory": "/opt/vscode",
+      "files": [
+        "/opt/vscode/compose.yaml"
+      ],
+      "references": [
+        "nas-code-server-dev:toolchains-fd47bfc7ef3348a7"
+      ]
+    },
+    "n8n": {
+      "directory": "/opt/n8n",
+      "files": [
+        "/opt/n8n/compose.yaml"
+      ],
+      "references": [
+        "docker.n8n.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03",
+        "n8nio/runners@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200",
+        "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+      ]
+    }
+  },
+  "rollback": {
+    ".runtime/ops/prod-uav-ffmpeg/baseline.private.json": {
+      "nas": {
+        "id": "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8",
+        "reference": "nas-content-manager:comic-cancel-6029b98d"
+      },
+      "nas-collection-worker": {
+        "id": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+        "reference": "nas-collection-worker:comic-preview-1498282-c4cb8d5d"
+      }
+    },
+    ".runtime/deploy/comic-cancel/release/baseline.private.json": {
+      "nas": {
+        "id": "sha256:e6e1041684efcb4d6fcbf9bdaf31ad7661ede76660e262e3c8c97c24724fd048",
+        "reference": "nas-content-manager:oci-comic-series-0409ce31"
+      },
+      "nas-collection-worker": {
+        "id": "sha256:b894f83a4e72a8b49bb5416cf407002dca9080227ea914862430c0001c8905bd",
+        "reference": "nas-collection-worker:comic-preview-1498282-c4cb8d5d"
+      }
+    }
+  },
+  "vscodeBackupFiles": [
+    "README.before.md",
+    "build-result.json",
+    "build-result.json-attempt1",
+    "build-revisions",
+    "build-start.json",
+    "build-start.json-attempt1",
+    "build-worker.private.log",
+    "build-worker.private.log-attempt1",
+    "build.private.log",
+    "build.private.log-attempt1",
+    "build_worker.py",
+    "build_worker.py-attempt1",
+    "compose.before.yaml",
+    "containers.before.private.json",
+    "context",
+    "context-attempt1",
+    "documentation.json",
+    "env.before.private",
+    "home-.config_code-server_config.yaml.before.private",
+    "inventory.json",
+    "persistence.json",
+    "persistence.private.log",
+    "probes.private.json",
+    "rollout.json",
+    "rollout.private.log",
+    "runtime.json",
+    "sandbox-attempt1.json",
+    "sandbox-attempt1.private.log",
+    "sandbox.json",
+    "sandbox.private.log",
+    "verification.json"
+  ],
+  "diskBytes": {
+    "/": {
+      "available": 23201591296,
+      "free": 23218368512
+    },
+    "/mnt/data": {
+      "available": 96442253312,
+      "free": 96459030528
+    }
+  },
+  "dockerSpace": "Images space usage:\n\nREPOSITORY                        TAG                              IMAGE ID       CREATED          SIZE      SHARED SIZE   UNIQUE SIZE   CONTAINERS\nnas-collection-worker             ffmpeg-retry-5fb796d23c10        ddbbd02da239   44 minutes ago   934MB     926.2MB       8.061MB       1\nnas-code-server-dev               toolchains-fd47bfc7ef3348a7      6b8192181ac3   3 hours ago      2.28GB    2.275GB       15.18kB       1\nnas-code-server-dev               toolchains-7c91e1277dcb0688      3e3cc69cb549   3 hours ago      2.28GB    2.275GB       14kB          0\nnas-code-server-dev               toolchains-ebd9106c25dbaff1      be43ca0227cf   3 hours ago      2.28GB    1.348GB       927.4MB       0\nnas-content-manager               comic-cancel-6029b98d            389c026aa026   8 hours ago      518MB     499.8MB       17.85MB       1\nnas-comic-preview-build-check     6029b98d                         4bbd918f659d   8 hours ago      1.41GB    1.214GB       191.2MB       0\nnas-content-manager               oci-comic-series-0409ce31        e6e1041684ef   9 hours ago      518MB     499.8MB       17.85MB       0\nnas-comic-preview-build-check     0409ce31                         9bbc11e005ff   9 hours ago      1.41GB    1.214GB       191.2MB       0\nnas-comic-preview-candidate       c4cb8d5d                         05bc65fecd6e   14 hours ago     1.16GB    926.2MB       238.8MB       0\nnas-collection-worker             comic-preview-1498282-c4cb8d5d   b894f83a4e72   14 hours ago     926MB     926.2MB       0B            0\nnas-content-manager               comic-preview-1498282-c4cb8d5d   dd531a2e8d8f   14 hours ago     518MB     499.8MB       17.77MB       0\nnas-comic-preview-build-check     c4cb8d5d                         aef3b47d2eb3   14 hours ago     1.4GB     1.214GB       190.7MB       0\nnas-content-manager               oracle-20261219-c9637ee          7634db73f63c   20 hours ago     518MB     499.8MB       17.77MB       0\nnas-content-manager-build-check   oracle-20261219-c9637ee          cfda8cb48684   21 hours ago     1.4GB     1.214GB       190.7MB       0\nnas-collection-worker             oracle-20261213-hg-d62cac3057    f5278f59f54e   6 days ago       926MB     787.1MB       139.1MB       0\nnas-collection-worker             oracle-20261213-a546716          fd3e44096537   6 days ago       926MB     787.1MB       139.1MB       0\nnas-content-manager               oracle-20261213-a546716          66fbc4a677e7   6 days ago       518MB     499.8MB       17.77MB       0\nnas-collection-worker             oracle-20261212-da80933          a049d013648f   7 days ago       926MB     787.1MB       138.9MB       1\nnas-engine-helper                 oracle-20261212-da80933          ff5cd7845632   7 days ago       11.3MB    0B            11.34MB       1\nnas-content-manager               oracle-20261212-da80933          27965f57a527   7 days ago       517MB     499.8MB       17.61MB       0\ndocker.n8n.io/n8nio/n8n           3.5.6                            6c4370b56cd2   9 days ago       1.31GB    0B            1.308GB       1\nn8nio/runners                     3.5.6                            70b3c9c031f2   9 days ago       596MB     8.657MB       587.2MB       1\ncodercom/code-server              4.150.0                          cae14c575398   9 days ago       1.02GB    1.016GB       0B            0\npostgres                          18                               69e7693b7e20   3 weeks ago      500MB     0B            500.5MB       1\n<none>                            <none>                           7f6acd47fa64   4 weeks ago      1.97GB    0B            1.975GB       1\n<none>                            <none>                           7f16a30b2d9f   4 weeks ago      245MB     40.12MB       204.8MB       1\n<none>                            <none>                           cb060f197eef   5 weeks ago      210MB     40.12MB       170.4MB       1\n<none>                            <none>                           69ce7b2b23f3   5 weeks ago      225MB     40.12MB       184.7MB       1\ncaddy                             2-alpine                         6e5bf6e6409f   6 weeks ago      62.6MB    0B            62.56MB       1\n<none>                            <none>                           8c874e602835   8 weeks ago      240MB     8.657MB       231.5MB       1\n<none>                            <none>                           5a3c6239e761   2 months ago     178MB     0B            178.3MB       1\nhello-world                       latest                           eb84fdc6f2a3   9 months ago     5.2kB     0B            5.2kB         0\n\nContainers space usage:\n\nCONTAINER ID   IMAGE                                             COMMAND                  LOCAL VOLUMES   SIZE      CREATED          STATUS                 NAMES\nb5dc5b99c249   nas-collection-worker:ffmpeg-retry-5fb796d23c10   \"/usr/bin/tini -- /a…\"   0               0B        40 minutes ago   Up 40 minutes          nas-nas-collection-worker-1\n470a31562b21   nas-code-server-dev:toolchains-fd47bfc7ef3348a7   \"/usr/local/bin/vsco…\"   0               0B        3 hours ago      Up 3 hours (healthy)   vscode-code-server-1\nfbc21a76e279   caddy                                             \"caddy run --config …\"   2               0B        4 hours ago      Up 4 hours (healthy)   nas-nas-https-1\n1ad5f9de3ca9   nas-content-manager:comic-cancel-6029b98d         \"/usr/bin/tini -- /a…\"   0               0B        6 hours ago      Up 5 hours (healthy)   nas-nas-1\nb123bdc5533c   docker.n8n.io/n8nio/n8n                           \"tini -- /docker-ent…\"   1               49.1MB    6 days ago       Up 5 hours (healthy)   n8n-n8n-1\nf0162534e644   n8nio/runners                                     \"tini -- /usr/local/…\"   0               0B        6 days ago       Up 5 hours             n8n-task-runners-1\n8cc0271b34dd   postgres                                          \"docker-entrypoint.s…\"   2               63B       6 days ago       Up 5 hours (healthy)   n8n-postgres-1\na29c2813e0a9   a049d013648f                                      \"/usr/bin/python3 -B…\"   0               0B        7 days ago       Up 5 hours (healthy)   nas-nas-admin-ingress-1\n2c0327156e85   linuxserver/radarr:7.0.3.10918-ls328              \"/init\"                  1               23.4kB    7 days ago       Up 5 hours             nas-engine-5431ef82c23e-radarr\n02ef7b069b23   linuxserver/sonarr:4.0.20.3014-ls5                \"/init\"                  1               3.36MB    7 days ago       Up 5 hours             nas-engine-5431ef82c23e-sonarr\nbed8b44c833b   estrellaxd/auto_bangumi:4.0.0                     \"tini -g -- /entrypo…\"   2               2.36MB    7 days ago       Up 5 hours (healthy)   nas-engine-5431ef82c23e-autobangumi\ncbc1a34b1e7b   jxxghp/moviepilot-v3:3.2.8                        \"/usr/bin/tini -g --…\"   2               30.2MB    7 days ago       Up 5 hours (healthy)   nas-engine-5431ef82c23e-moviepilot\n95d1c18f26c1   ghcr.io/linuxserver/jackett:v0.24.3065-ls36       \"/init\"                  0               23.1kB    7 days ago       Up 5 hours             nas-engine-5431ef82c23e-jackett\n48dd716ba570   qbittorrentofficial/qbittorrent-nox:5.2.4-1       \"/sbin/tini -g -- /e…\"   0               0B        7 days ago       Up 5 hours             nas-engine-5431ef82c23e-qbittorrent\n5d253fb103fa   nas-engine-helper:oracle-20261212-da80933         \"/nas-engine-helper\"     0               0B        7 days ago       Up 5 hours             nas-nas-engine-helper-1\n\nLocal Volumes space usage:\n\nVOLUME NAME                                                            LINKS     SIZE\n0c85811f634c366292baf198240390192cba3484ff1529e6589ddfea981c5d47       1         0B\nnas-collection-5431ef82c23e7d3ca341c49e697d6b45-autobangumi-config     1         2.777kB\nnas-collection-5431ef82c23e7d3ca341c49e697d6b45-sonarr-config          1         10.05MB\nnas_nas_https_config                                                   1         3.537kB\nnas_nas_https_data                                                     1         34.4kB\nn8n_n8n_data                                                           1         98.6kB\nn8n_postgres_data                                                      1         88.18MB\nnas-collection-5431ef82c23e7d3ca341c49e697d6b45-autobangumi-database   1         291kB\nnas-collection-5431ef82c23e7d3ca341c49e697d6b45-moviepilot-cache       1         0B\nnas-collection-5431ef82c23e7d3ca341c49e697d6b45-moviepilot-config      1         703.5MB\nnas-collection-5431ef82c23e7d3ca341c49e697d6b45-radarr-config          1         6.73MB\n\nBuild cache usage: 2.31GB\n\nCACHE ID       CACHE TYPE     SIZE      CREATED          LAST USED        USAGE     SHARED\njkmy5557lvkz   regular        0B        7 days ago       7 days ago       1         false\nkjql5vfoy7ck   regular        0B        7 days ago       7 days ago       1         false\nshk4hp1puac5   regular        0B        7 days ago       7 days ago       1         false\nsswiwa3ycqvq   regular        0B        7 days ago       7 days ago       1         false\nvbkrs5lmblzz   regular        0B        7 days ago       7 days ago       1         true\nihx5pg6610q0   regular        0B        7 days ago       7 days ago       1         true\nawfhdxvnf8j9   regular        0B        7 days ago       7 days ago       1         true\n3hmniqp9io0x   regular        0B        7 days ago       7 days ago       1         true\noauy4iym00l1   regular        0B        7 days ago       7 days ago       1         true\nn9mo057c6n7f   regular        0B        7 days ago       7 days ago       1         true\n02tzlpup6cws   regular        24.4kB    7 days ago       7 days ago       1         false\nk7a0dzqegt0a   regular        3.27MB    7 days ago       7 days ago       1         false\n1wt4dw3wnwjv   regular        0B        7 days ago       7 days ago       1         false\ns0wwrzvhtsg6   regular        66.8kB    7 days ago       7 days ago       1         false\nnjkk6b7ubi31   regular        1.42MB    7 days ago       7 days ago       1         true\niwf905gr7hfh   regular        0B        7 days ago       7 days ago       1         true\nu00p8rifhv9b   regular        0B        7 days ago       7 days ago       1         false\nm4zw82amivgp   regular        6.85MB    7 days ago       7 days ago       1         false\np2w8ot5qvxij   regular        185MB     7 days ago       7 days ago       1         false\nqjbkaydfgxk2   regular        1.42MB    7 days ago       7 days ago       1         false\n1nu6qmj6rdrr   regular        403MB     7 days ago       7 days ago       1         true\njj182rflicup   regular        0B        7 days ago       7 days ago       1         true\nldgcpsud6y94   regular        5.52kB    7 days ago       7 days ago       1         false\ndfec3pb5k73s   regular        1.15MB    7 days ago       7 days ago       1         false\nd6m6n3ud1cwc   regular        16.2MB    7 days ago       7 days ago       1         true\nqlk5ihwm2m4n   regular        1.44kB    7 days ago       7 days ago       1         false\nqp9fband8jio   regular        11.3MB    7 days ago       7 days ago       1         true\nc60w4esif5mm   regular        158MB     7 days ago       7 days ago       1         false\nuo3r3oeuetyd   regular        151kB     7 days ago       7 days ago       1         false\n0m8uw03nj0if   regular        11.3kB    7 days ago       7 days ago       1         false\nk8nkzcnqw2y9   regular        0B        7 days ago       7 days ago       1         false\n3m1si0biiuoq   regular        0B        7 days ago       7 days ago       1         false\nrq6nbqr1827p   regular        114MB     7 days ago       7 days ago       1         false\n4w0hhc6vgwyg   source.local   4.85kB    7 days ago       7 days ago       3         false\naol51rbmb6pw   regular        3.64kB    7 days ago       7 days ago       1         false\nktdxs319yu04   regular        38.2kB    7 days ago       7 days ago       1         true\njx28p003w39x   source.local   257B      7 days ago       7 days ago       3         false\na8e54b98vrrk   regular        3.27MB    7 days ago       7 days ago       1         false\n6g8vya290gay   regular        0B        7 days ago       7 days ago       1         false\nkquz02jgpa5r   regular        40.8MB    7 days ago       7 days ago       1         true\nugw5mbqvaepf   regular        4.68kB    7 days ago       7 days ago       1         true\nvmwpjqi3247h   regular        90.1MB    7 days ago       7 days ago       1         true\nbyzvutaginyc   regular        15.5kB    7 days ago       7 days ago       1         true\nw0zz5z028sgs   regular        0B        7 days ago       7 days ago       2         true\ndjd14h5etdr1   source.local   3.31MB    7 days ago       7 days ago       3         false\nldvi8l13sn73   regular        130MB     7 days ago       7 days ago       1         true\nyzufkfwfdgk3   regular        7.86MB    7 days ago       7 days ago       1         true\nrdyjtc54gevu   regular        4.68kB    7 days ago       7 days ago       1         false\nwmyqcb6t9dls   regular        1.95MB    7 days ago       7 days ago       1         false\nelq6qb65wqov   regular        537MB     7 days ago       7 days ago       1         true\nqgzyqmuwy87a   regular        208B      7 days ago       7 days ago       1         true\nk1i887vfckhg   regular        5kB       7 days ago       7 days ago       1         true\nx0b1d443de4h   regular        6.88MB    6 days ago       6 days ago       1         false\ntnd1jbchf46i   regular        3.38MB    6 days ago       6 days ago       1         false\nrm3lb7irxf5i   regular        1.2MB     6 days ago       6 days ago       1         false\nmkwm64esomae   regular        24.4kB    6 days ago       6 days ago       1         false\nzz6f6a20k27q   regular        104MB     7 days ago       6 days ago       2         false\nmzuj7qe0br26   regular        0B        7 days ago       6 days ago       2         true\n31dqm3t68h8p   regular        1.45MB    6 days ago       6 days ago       1         true\ncrymcw0ztrpv   regular        186MB     6 days ago       6 days ago       1         false\nrmaphnktkqvs   regular        16.3MB    6 days ago       6 days ago       1         true\nw6bbqbvcdru7   regular        1.45MB    6 days ago       6 days ago       1         false\nwme8d0irdwy1   regular        3.38MB    6 days ago       6 days ago       1         false\nus3ry4ocon7b   regular        4.68kB    6 days ago       6 days ago       1         true\n66nms0ubnaq2   regular        38.2kB    6 days ago       6 days ago       1         true\nw1hgqpn9m4n1   regular        90.1MB    6 days ago       6 days ago       1         true\n9xy7dlam8nqu   regular        365MB     7 days ago       6 days ago       5         false\njj6viyipu3rx   regular        40.8MB    6 days ago       6 days ago       1         true\nqun8om5zr5gi   regular        15.5kB    6 days ago       6 days ago       1         true\nvv9uw5tqfiiv   regular        115MB     6 days ago       6 days ago       1         false\nlbuvbgv0qe19   regular        8.06MB    6 days ago       6 days ago       1         true\ny56tn035agnz   regular        15.5kB    6 days ago       6 days ago       1         true\nsc5lx31clzs2   regular        38.2kB    6 days ago       6 days ago       1         true\nyvfizezjye36   regular        3.39MB    6 days ago       6 days ago       1         false\n8o9bj6jhoodb   regular        8.06MB    6 days ago       6 days ago       1         true\nfqt0oy0rskv8   regular        115MB     6 days ago       6 days ago       1         false\nym1666890nw8   regular        4.68kB    6 days ago       6 days ago       1         true\nozmb9wpcehla   regular        22.8MB    7 days ago       6 days ago       3         true\nzrhs1j4nnobs   regular        90.1MB    6 days ago       6 days ago       1         true\n87d1fy51tk0w   regular        40.8MB    6 days ago       6 days ago       1         true\nl8quaf8nyxae   regular        3.64kB    6 days ago       6 days ago       2         false\nvwyjqbjtxx9v   regular        94.5MB    7 days ago       6 days ago       3         false\nwec15k1wr0ao   regular        5.44kB    21 hours ago     21 hours ago     1         true\ng8xm49y0cwm5   regular        3.34MB    21 hours ago     21 hours ago     1         true\nv41qvbul62tr   regular        1.45MB    21 hours ago     21 hours ago     1         true\n1s456l8mudwo   regular        64.9kB    21 hours ago     21 hours ago     1         false\n26gjm8yjbni1   regular        1.18MB    21 hours ago     21 hours ago     1         false\nf64x64x488j9   regular        6.88MB    21 hours ago     20 hours ago     2         false\np1co8h19595c   regular        16.3MB    20 hours ago     20 hours ago     1         true\nsly3o2eb7koh   regular        1.45MB    20 hours ago     20 hours ago     1         true\nx0jc1nf84xju   regular        186MB     21 hours ago     20 hours ago     2         true\n2ccnwmy41w54   regular        1.18MB    14 hours ago     14 hours ago     1         false\nzi0ohu244drp   regular        1.45MB    14 hours ago     14 hours ago     1         true\nkk9d8tpxtr7m   regular        3.34MB    14 hours ago     14 hours ago     1         true\n6z88pgseospv   regular        186MB     14 hours ago     14 hours ago     2         true\nn2q8v42ru9hk   regular        16.3MB    14 hours ago     14 hours ago     1         true\ndszpf6vv8sn3   regular        6.88MB    14 hours ago     14 hours ago     2         false\nvil3u7voc55o   regular        1.45MB    14 hours ago     14 hours ago     1         true\nniz56lilaqcl   regular        4.66kB    14 hours ago     14 hours ago     1         true\nwooz4evo8y3f   regular        3.53kB    14 hours ago     14 hours ago     1         false\n537gu25pno40   regular        15.3kB    14 hours ago     14 hours ago     1         true\nxitkolm4hg4k   regular        94.5MB    14 hours ago     14 hours ago     1         false\nqprhvjpjy746   regular        206B      14 hours ago     14 hours ago     1         true\nyzxxfkh5h38k   regular        365MB     21 hours ago     14 hours ago     2         true\np8tkobsnme37   regular        4.66kB    14 hours ago     14 hours ago     1         false\nrfqyvll7v677   regular        1.95MB    14 hours ago     14 hours ago     1         false\ntkw5jj76anyq   regular        38.2kB    14 hours ago     14 hours ago     1         true\nrwxxiypww9fh   regular        4.92kB    14 hours ago     14 hours ago     1         true\nvcs9s48ida2w   regular        90.1MB    14 hours ago     14 hours ago     1         true\nipbaltlb13l8   regular        130MB     14 hours ago     14 hours ago     1         true\nb1cbhexeosja   regular        22.8MB    14 hours ago     14 hours ago     1         true\n2eaqs0hpclov   regular        8.06MB    14 hours ago     14 hours ago     1         true\nno9puoe37fi1   regular        3.34MB    14 hours ago     14 hours ago     1         false\nu4zwl440bm63   regular        1.95MB    7 days ago       14 hours ago     2         false\nadu5hn9518ni   regular        115MB     14 hours ago     14 hours ago     1         false\np1ip4as9slho   regular        40.8MB    14 hours ago     14 hours ago     1         true\netoigih1j8ow   regular        0B        14 hours ago     14 hours ago     1         true\njm4ay78n5l8d   regular        0B        14 hours ago     14 hours ago     1         true\nj0h95j9xnae0   regular        0B        14 hours ago     14 hours ago     1         true\nhuro6rqqf0vn   regular        0B        14 hours ago     14 hours ago     1         true\ntj5pg4vzgp7g   regular        0B        14 hours ago     14 hours ago     1         true\ns0hp81g7edu9   regular        0B        14 hours ago     14 hours ago     1         true\n3i5a218w07lp   regular        0B        14 hours ago     14 hours ago     1         true\ns7xbs7ff5pq5   regular        0B        14 hours ago     14 hours ago     1         true\n0brv1snn9hqo   regular        0B        14 hours ago     14 hours ago     1         true\nqe7pythys898   regular        0B        14 hours ago     14 hours ago     1         true\nkecla1hgzezz   regul"
+}

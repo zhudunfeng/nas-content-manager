@@ -1,0 +1,12 @@
+{
+  "/usr/local/bin/python3": {
+    "exitCode": 1,
+    "result": null,
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nsqlite3.OperationalError: unable to open database file\n"
+  },
+  "/usr/bin/python3": {
+    "exitCode": 1,
+    "result": null,
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nsqlite3.OperationalError: unable to open database file\n"
+  }
+}

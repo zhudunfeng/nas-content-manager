@@ -1,0 +1,5 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "上传边界；本任务显式覆盖旧签名一致性要求"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "运行契约及质量验证"}
+{"file": "docs/api.md", "reason": "上传接口语义"}

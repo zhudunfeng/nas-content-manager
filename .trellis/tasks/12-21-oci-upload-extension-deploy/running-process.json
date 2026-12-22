@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "containerId": "a1f9e3092b4925addd0d660c058b72c78afa7fe6e5530abbb7d7cc69d154f4d9",
+  "imageId": "sha256:48538a61db87e836428efd34db6132e10c815aa74ae897afd8ae531a2f282e16",
+  "runningExecutableSHA256": "163dc0f01d99f66658b65a9013a5f4296fbf7f714ef88b4b1beea74c71748c9e",
+  "matchesBuiltCandidate": true,
+  "readOnlyCheck": true
+}

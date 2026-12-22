@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "imageBytesMatched": true,
+  "legacyHEICSignatureVerified": true,
+  "python38ScriptsParsed": 4,
+  "diffPassed": true,
+  "privacyMatchingPaths": [],
+  "stagedMatchingPaths": [],
+  "privateRecordIgnoredAndUntracked": true,
+  "applicationSourceChanged": false,
+  "newDeploymentPerformed": false,
+  "newProductionUploadCreated": false
+}

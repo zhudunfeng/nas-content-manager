@@ -1,0 +1,14 @@
+{
+  "schema": 13,
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "foreignKeySha256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+  "foreignKeyViolationCount": 4,
+  "foreignKeyTables": [
+    "comic_chapter_items",
+    "jobs"
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "passed": true,
+  "timeUTC": "2026-12-21T13:16:30.381846+00:00",
+  "commit": "8606076330341f8df0aea01e6212432caa205538",
+  "sourceSha256": "6876bbbd51f442a5a1b3c560530414decf2152ff77e64c94633d817d532f8d36",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:latest-6876bbbd51f4",
+      "imageId": "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005",
+      "binarySha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5",
+      "architecture": "arm64"
+    }
+  },
+  "workerImageId": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77",
+  "workerBinarySHA256": "a0c304f67a276a3247d06249c0d2d31013d3479525fc3e4e42c3f4213b514613",
+  "suites": [
+    {
+      "name": "upload-settings-original",
+      "result": {
+        "passed": false,
+        "selectedCase": "all",
+        "scenarios": [
+          {
+            "name": "defaults",
+            "status": "failed",
+            "passed": false,
+            "assertions": 3
+          },
+          {
+            "name": "unknown-root",
+            "status": "not_run",
+            "passed": false,
+            "assertions": 0
+          },
+          {
+            "name": "deployment-off",
+            "status": "not_run",
+            "passed": false,
+            "assertions": 0
+          },
+          {
+            "name": "protected-media",
+            "status": "not_run",
+            "passed": false,
+            "assertions": 0
+          },
+          {
+            "name": "protected-backup",
+            "status": "not_run",
+            "passed": false,
+            "assertions": 0
+          },
+          {
+            "name": "corrupt-settings",
+            "status": "not_run",
+            "passed": false,
+            "assertions": 0
+          }
+        ],
+        "assertions": 3,
+        "startedAt": "2026-12-21T13:00:39.591+00:00",
+        "finishedAt": "2026-12-21T13:00:39.887+00:00",
+        "platform": "Linux-5.15.0-1081-oracle-aarch64-with-glibc2.36",
+        "source": {
+          "commit": null,
+          "dirty": null,
+          "changedEntries": null,
+          "reason": "Git元数据不可用，不能声称干净版本"
+        },
+        "artifact": {
+          "path": "<external>/nas",
+          "bytes": 16384160,
+          "sha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5"
+        },
+        "verifier": {
+          "path": "scripts/verify_upload_settings.py",
+          "bytes": 32861,
+          "sha256": "1035a38d14e4c4906821a2fe4694d63e342c5b32453b193993d745018399a793"
+        },
+        "runRoot": ".runtime/verify/upload-settings-original",
+        "cleanupFailed": false,
+        "payloadRetained": false,
+        "failure": "AssertionError:422,308,72,60",
+        "failureAssertion": "默认状态：设置及能力读取不建库，数据库保持 schema12",
+        "targetNAS": false,
+        "limits": [
+          "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+          "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+          "整理切换覆盖真实processing受理后快速开关，不强制调度每个内部发布窗口",
+          "浏览器交互、真实ENOSPC和挂载别名攻击由专门场景另验"
+        ]
+      },
+      "reusedExistingEvidence": true,
+      "resultSHA256": "c7c52e382fbae41ed8b49bcb3ebaaaed38168b6a35761d9c103b8688b15dc6a5"
+    },
+    {
+      "name": "upload-settings-schema13",
+      "result": {
+        "passed": true,
+        "selectedCase": "all",
+        "scenarios": [
+          {
+            "name": "defaults",
+            "status": "passed",
+            "passed": true,
+            "assertions": 62
+          },
+          {
+            "name": "unknown-root",
+            "status": "passed",
+            "passed": true,
+            "assertions": 3
+          },
+          {
+            "name": "deployment-off",
+            "status": "passed",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "protected-media",
+            "status": "passed",
+            "passed": true,
+            "assertions": 3
+          },
+          {
+            "name": "protected-backup",
+            "status": "passed",
+            "passed": true,
+            "assertions": 3
+          },
+          {
+            "name": "corrupt-settings",
+            "status": "passed",
+            "passed": true,
+            "assertions": 3
+          }
+        ],
+        "assertions": 78,
+        "startedAt": "2026-12-21T13:00:40.315+00:00",
+        "finishedAt": "2026-12-21T13:00:47.314+00:00",
+        "platform": "Linux-5.15.0-1081-oracle-aarch64-with-glibc2.36",
+        "source": {
+          "commit": null,
+          "dirty": null,
+          "changedEntries": null,
+          "reason": "Git元数据不可用，不能声称干净版本"
+        },
+        "artifact": {
+          "path": "<external>/nas",
+          "bytes": 16384160,
+          "sha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5"
+        },
+        "verifier": {
+          "path": "scripts/verify_upload_settings.py",
+          "bytes": 32861,
+          "sha256": "4961ff6bf79bb316bc5f1e490bd3622f4af7a7778ec3f1ee8c051a2765fcd449"
+        },
+        "runRoot": ".runtime/verify/upload-settings-schema13",
+        "cleanupFailed": false,
+        "payloadRetained": false,
+        "failure": "",
+        "failureAssertion": "",
+        "targetNAS": false,
+        "limits": [
+          "真实本机回环HTTP、SQLite、PNG分片与进程重启；不代表NAS/Linux/真实代理验收",
+          "未依赖FFmpeg，未执行多GiB吞吐量或断电测试",
+          "整理切换覆盖真实processing受理后快速开关，不强制调度每个内部发布窗口",
+          "浏览器交互、真实ENOSPC和挂载别名攻击由专门场景另验"
+        ]
+      },
+      "reusedExistingEvidence": true,
+      "resultSHA256": "72938559485d10bcc2bc936986eba0c262ee3e9ffb3883bd5a0d905069b942b9"
+    },
+    {
+      "name": "upload-lifecycle",
+      "result": {
+        "passed": true,
+        "selectedCase": "lifecycle",
+        "assertions": 66,
+        "startedAt": "2026-12-21T13:00:47.861+00:00",
+        "finishedAt": "2026-12-21T13:01:18.109+00:00",
+        "platform": "Linux-5.15.0-1081-oracle-aarch64-with-glibc2.36",
+        "source": {
+          "commit": null,
+          "dirty": null,
+          "changedEntries": null,
+          "reason": "Git元数据不可用，不能声称干净版本"
+        },
+        "verifier": {
+          "path": "scripts/verify_uploads.py",
+          "bytes": 73188,
+          "sha256": "a6732a26266cb01630deb51962cd308d85f7f04fa300438e18e2dabbf7b75d2a"
+        },
+        "artifact": {
+          "path": "<external>/nas",
+          "bytes": 16384160,
+          "sha256": "942d31fb444eae426e78e700df9293bf88b39b33fa7760648f760312565c60a5"
+        },
+        "runRoot": ".runtime/verify/upload-lifecycle",
+        "samples": {
+          "image": {
+            "照片.png": 3418
+          },
+          "comic": {
+            "自然页序.cbz": 14466,
+            "作品/第01话/1.png": 6848,
+            "作品/第01话/2.png": 7054,
+            "作品/第01话/10.png": 7345,
+            "作品/第02话/1.png": 7054
+          },
+          "novel": {
+            "中文故事.txt": 78,
+            "旧编码.txt": 32,
+            "海边.epub": 12943
+          },
+          "video": {
+            "真实视频.MP4": 13506
+          }
+        },
+        "cleanupFailed": false,
+        "payloadRetained": false,
+        "failure": "",
+        "targetNAS": false,
+        "limits": [
+          "真实本机隔离 HTTP、SQLite 和四类小型媒体，不代表 NAS/Linux/真实代理验收",
+          "四 GiB 项仅发送末片验证大偏移，未执行整部多 GiB 传输和性能测量",
+          "实际进程停止重启不等同于机器掉电或所有持久化窗口注入",
+          "本脚本不验证浏览器队列、只读文件系统、真实 ENOSPC 或挂载别名攻击"
+        ]
+      },
+      "reusedExistingEvidence": true,
+      "resultSHA256": "adba8252d544bba8ddfe5329523672d930767c85986adaf6b9bf75449f11c305"
+    }
+  ],
+  "reusedPassingAssertions": 144,
+  "originalFailurePreserved": true,
+  "foreignKeyBaselineSHA256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+  "foreignKeyViolations": 4,
+  "existingOnly": true,
+  "productionServicesChanged": false,
+  "productionMediaMounted": false,
+  "productionDatabaseMountedOnlyForReadOnlyBackup": true,
+  "productionSessionCreated": false,
+  "originalAndLiveFactsMatch": true,
+  "candidateBefore": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyViolations": 4,
+    "foreignKeySha256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+    "foreignKeyTables": [
+      "comic_chapter_items",
+      "jobs"
+    ],
+    "existingOnly": true,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 217,
+      "collection_sources": 3,
+      "collection_tasks": 170,
+      "uploads": 15,
+      "upload_files": 8,
+      "upload_parts": 10,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "jobs": 1348
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "c4f5cf1b4387892507eae1490fa2218caaf430785455c067e407b27d75f539bd",
+      "collection_tasks": "c5417cf58b882b0d94e7ac0b041ba114f8db533b862714b24dbd3c0e3e4bb5fe",
+      "uploads": "f5ae0a0816706709e3e9619d368eb8b59dec07c21266922e204bc9f16efd37ec",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "sessions": "99ec1995700649b29f3cdd997cb7a3c274ebca2c8ee6042e9d054f0313bbb132",
+      "user_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "progress": "d44e7accb6ad5c11546f4a0a45e49ac21e316a3c8441cdb1cdd70e1c0573dad2",
+      "upload_files": "f66f4ab6194f68ccf29d250c148293fb95d843da3df15a9aaddb05b8c12a4aa8",
+      "upload_parts": "a7eed516ace1c1ea9d2fc0591afca14c699fa733e94a9b91d331d3913d25ad08",
+      "jobs": "13d312af1ad642d7f6566b31aa4cd1ff51cde906813e881814a33e7b0dab78b2",
+      "comic_series": "1368372e98b5b71f631bd28d5c001369cd450466cb9690dc797e4c1b6efbb87b",
+      "comic_task_chapters": "2409d36796d7a11e2228b5b2a48618d488e75ab7ebced1ee76f5b7f451e6f300",
+      "comic_chapter_items": "478203c48fa781a0d4edb0c30de89cc2fcc71dd4e27aa7d3b71f66fcdcee0750",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "candidateAfter": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyViolations": 4,
+    "foreignKeySha256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+    "foreignKeyTables": [
+      "comic_chapter_items",
+      "jobs"
+    ],
+    "existingOnly": true,
+    "counts": {
+      "users": 1,
+      "libraries": 5,
+      "items": 217,
+      "collection_sources": 3,
+      "collection_tasks": 170,
+      "uploads": 15,
+      "upload_files": 8,
+      "upload_parts": 10,
+      "recycle_entries": 0,
+      "recycle_settings": 1,
+      "jobs": 1348
+    },
+    "immutableHashes": {
+      "users": "6591dc2293c260ea52de90c56be0c164e3d81f8e61f7e84e2764912ebaaa5fd5",
+      "libraries": "52a0016206b34014e167797478354681afd6a054c953bffcd4e20219c12a1f93",
+      "items": "c4f5cf1b4387892507eae1490fa2218caaf430785455c067e407b27d75f539bd",
+      "collection_tasks": "c5417cf58b882b0d94e7ac0b041ba114f8db533b862714b24dbd3c0e3e4bb5fe",
+      "uploads": "f5ae0a0816706709e3e9619d368eb8b59dec07c21266922e204bc9f16efd37ec",
+      "recycle_entries": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recycle_settings": "ebbbfcf7fa08ffb58e222085708ae42c0db0794657777fbf641359585c56c7ca",
+      "sessions": "99ec1995700649b29f3cdd997cb7a3c274ebca2c8ee6042e9d054f0313bbb132",
+      "user_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "progress": "d44e7accb6ad5c11546f4a0a45e49ac21e316a3c8441cdb1cdd70e1c0573dad2",
+      "upload_files": "f66f4ab6194f68ccf29d250c148293fb95d843da3df15a9aaddb05b8c12a4aa8",
+      "upload_parts": "a7eed516ace1c1ea9d2fc0591afca14c699fa733e94a9b91d331d3913d25ad08",
+      "jobs": "13d312af1ad642d7f6566b31aa4cd1ff51cde906813e881814a33e7b0dab78b2",
+      "comic_series": "1368372e98b5b71f631bd28d5c001369cd450466cb9690dc797e4c1b6efbb87b",
+      "comic_task_chapters": "2409d36796d7a11e2228b5b2a48618d488e75ab7ebced1ee76f5b7f451e6f300",
+      "comic_chapter_items": "478203c48fa781a0d4edb0c30de89cc2fcc71dd4e27aa7d3b71f66fcdcee0750",
+      "collection_source_configuration": "0c318be9a6f4b1f43c784585cc11ed9c3c02198c1f9afb525b28069d80adecc2"
+    }
+  },
+  "cloneFactsMatch": true,
+  "migration": {
+    "passed": true,
+    "schema": 13,
+    "health": 200,
+    "normalShutdown": true,
+    "schemaChange": false,
+    "consistentLiveBackup": true,
+    "sourceDatabaseReadOnly": true,
+    "allSelectedFactsPreserved": true,
+    "foreignKeyViolations": 4,
+    "foreignKeySha256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+    "existingOnly": true
+  },
+  "verifierAdaptation": {
+    "applied": true,
+    "originalSHA256": "1035a38d14e4c4906821a2fe4694d63e342c5b32453b193993d745018399a793",
+    "adaptedSHA256": "4961ff6bf79bb316bc5f1e490bd3622f4af7a7778ec3f1ee8c051a2765fcd449",
+    "frozenSourceUnchanged": true,
+    "replacements": {
+      "version == 12": "version == 13",
+      "schema12": "schema13"
+    }
+  }
+}
