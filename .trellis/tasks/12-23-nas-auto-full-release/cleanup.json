@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "planSha256": "4e4995bb95fcf4784a05dbde8c18969299f0f96861b02b5e3fc14d440d00e2ce",
+  "container": "d1f0b891ecfb3ed4a0c39c720f2f8f1feb0cae02714acbfd4b616ff3ca330491",
+  "current": "sha256:bd6bf7d4147c58f506995eab64cdd748d70bb9fe7fc7a74428dafb579a4dd48a",
+  "imagesBefore": 19,
+  "protectedCount": 15,
+  "targets": {
+    "sha256:3988f3f9721b60458adaebf550b28b61ab711d50a9521d1af55da4fe67c72095": [
+      "nas-content-manager:upload-button-c5811c819484"
+    ],
+    "sha256:6d9040c91554847284fd42c29a8ef4c69aea9422e5bbd9626ae11f1f77adf523": [
+      "nas-auto-build:b3770beb22e4"
+    ],
+    "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77": [
+      "nas-collection-worker:ffmpeg-retry-5fb796d23c10"
+    ],
+    "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc": [
+      "nas-engine-helper:oracle-20261212-da80933"
+    ]
+  },
+  "deleted": {
+    "sha256:3988f3f9721b60458adaebf550b28b61ab711d50a9521d1af55da4fe67c72095": [
+      "nas-content-manager:upload-button-c5811c819484"
+    ],
+    "sha256:6d9040c91554847284fd42c29a8ef4c69aea9422e5bbd9626ae11f1f77adf523": [
+      "nas-auto-build:b3770beb22e4"
+    ],
+    "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77": [
+      "nas-collection-worker:ffmpeg-retry-5fb796d23c10"
+    ],
+    "sha256:ff5cd784563237789940ee010b8c9d7c5ed569ddddb78c5feb4c2b57647f1fbc": [
+      "nas-engine-helper:oracle-20261212-da80933"
+    ]
+  },
+  "imagesAfter": 15,
+  "deletedCount": 4,
+  "allContainerIdsConfigAndMountsUnchanged": true,
+  "composeVolumesAndNetworksUnchanged": true
+}

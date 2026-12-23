@@ -7,6 +7,8 @@ RUN go mod download
 COPY cmd/nas-engine-helper ./cmd/nas-engine-helper
 COPY internal/enginehelper ./internal/enginehelper
 COPY internal/enginecontract ./internal/enginecontract
+# 助手的请求关联与本地日志查询需要共享日志包。
+COPY internal/servicelog ./internal/servicelog
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nas-engine-helper ./cmd/nas-engine-helper
 
 # 助手无需shell、Docker CLI或对外监听，仅使用本机Unix socket。

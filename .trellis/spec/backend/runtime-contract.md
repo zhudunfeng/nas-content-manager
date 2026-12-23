@@ -176,6 +176,8 @@ An explicit user instruction to retain only the latest deployed images overrides
 
 Cleanup acceptance compares complete mount records keyed by destination and tag/digest collections as sets, since Docker inspect arrays can reorder without container changes. Record failed array-order assertions separately and use an independent read-only verification instead of rerunning deletions. Image-size sums double-count shared layers; image record removal can leave filesystem free space unchanged because BuildKit retains those layers. Report actual filesystem deltas and the remaining builder-cache total independently; do not call retained build cache reclaimed space or silently run builder prune. Actual latest-only image cleanup evidence: `.trellis/tasks/12-19-adun003-docker-image-cleanup/`.
 
+When updating the collection worker, stop or defer deployment while it has active tasks. Its existing startup recovery saves terminal operation records again via `saveLocked`, which refreshes `operation.updatedAt`. On both sides of a worker restart, compare complete parsed operation records with only that known timestamp omitted, including their file identities, status and product metadata. Keep raw byte comparisons for checks that occur before a restart. See `.trellis/tasks/12-23-nas-auto-full-release/` for the first byte comparison rollback and the successful semantic verification.
+
 ## Scenario: Updating owned OCI application images
 
 ### 1. Scope / Trigger

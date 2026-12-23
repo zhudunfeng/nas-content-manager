@@ -1,0 +1,27 @@
+{
+  "finished": true,
+  "passed": true,
+  "phase": "built",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:auto-b3770beb22e4",
+      "imageId": "sha256:bd6bf7d4147c58f506995eab64cdd748d70bb9fe7fc7a74428dafb579a4dd48a"
+    },
+    "nas-collection-worker": {
+      "reference": "nas-collection-worker:auto-b3770beb22e4",
+      "imageId": "sha256:a3da90d655d21275bfa4adfdf7325d6571adf35d4e8eed4ae38a91bb17652965"
+    },
+    "nas-engine-helper": {
+      "reference": "nas-engine-helper:auto-b3770beb22e4",
+      "imageId": "sha256:8c868b3efbbed0c8eb393b1f65e8d0f8be179b95bb17b2e8c62e509835008259"
+    }
+  },
+  "stepsPassed": [
+    "frontend-and-go-build",
+    "go-vet-and-test",
+    "nas",
+    "nas-collection-worker",
+    "nas-engine-helper"
+  ],
+  "workerToolBase": "sha256:ddbbd02da239a7e808f1d9c5f3209f6cce0728e91e8baf2fd9bd51480c806f77"
+}

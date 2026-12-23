@@ -1,0 +1,65 @@
+{
+  "tail": [
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker compose config normal",
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker compose config normal",
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker compose config candidate",
+    "docker exec /usr/bin/python3",
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker compose config normal",
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker image inspect",
+    "docker compose config candidate",
+    "docker exec /usr/bin/python3",
+    "docker run isolated",
+    "docker exec sh /api/engines",
+    "docker compose config normal",
+    "docker ps -aq",
+    "docker inspect ed633145dc57",
+    "docker compose stop normal",
+    "docker compose config normal",
+    "docker compose up normal",
+    "docker ps -aq",
+    "docker inspect 4f4d1129f09e",
+    "docker exec /usr/bin/python3",
+    "docker exec sh /v1/logs",
+    "docker compose up normal",
+    "docker ps -aq",
+    "docker inspect 838655fa10cd"
+  ],
+  "activeCheck": {
+    "activeCount": 2,
+    "states": [
+      {
+        "state": "running"
+      },
+      {
+        "state": "running"
+      }
+    ]
+  },
+  "sourceBackups": 74,
+  "helperLogStates": {
+    "engine-helper": "ready"
+  }
+}

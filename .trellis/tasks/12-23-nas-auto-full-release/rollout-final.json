@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "backup": {
+    "schema": 13,
+    "integrity": "ok",
+    "foreignKeyCount": 4,
+    "foreignKeySHA256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+    "helperIntegrity": "ok",
+    "helperActive": 0
+  },
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:auto-b3770beb22e4",
+      "imageId": "sha256:bd6bf7d4147c58f506995eab64cdd748d70bb9fe7fc7a74428dafb579a4dd48a"
+    },
+    "nas-collection-worker": {
+      "reference": "nas-collection-worker:auto-b3770beb22e4",
+      "imageId": "sha256:a3da90d655d21275bfa4adfdf7325d6571adf35d4e8eed4ae38a91bb17652965"
+    },
+    "nas-engine-helper": {
+      "reference": "nas-engine-helper:auto-b3770beb22e4",
+      "imageId": "sha256:8c868b3efbbed0c8eb393b1f65e8d0f8be179b95bb17b2e8c62e509835008259"
+    }
+  },
+  "sourceCount": 104,
+  "phase": "verified",
+  "allThreeNasServicesRecreated": true,
+  "otherContainerCount": 12,
+  "otherIdsImagesEnvMountsPreserved": true,
+  "portsNetworksAndAllMountsPreserved": true,
+  "completeRemainsWritable": true,
+  "stateRootRemainsReadOnly": true,
+  "allRunning": true,
+  "imageId": "sha256:bd6bf7d4147c58f506995eab64cdd748d70bb9fe7fc7a74428dafb579a4dd48a",
+  "image": "nas-content-manager:auto-b3770beb22e4",
+  "workerCapabilities": [
+    "jmcomic",
+    "local",
+    "uav",
+    "web"
+  ],
+  "helperLogState": "ready",
+  "preservedWorkerOperationCount": 282
+}
