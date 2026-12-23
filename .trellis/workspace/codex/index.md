@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 32
-- **Last Active**: 2026-12-21
+- **Total Sessions**: 33
+- **Last Active**: 2026-12-23
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1043 | Active |
+| `journal-1.md` | ~1074 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 33 | 2026-12-23 | 修复生产图片预览与本地上传入口 | - | `auto` |
 | 32 | 2026-12-21 | OCI上线图片上传格式校验移除 | - | `auto` |
 | 31 | 2026-12-21 | 移除图片上传格式与后缀一致性校验 | - | `auto` |
 | 30 | 2026-12-21 | 复核图片上传旧像素提示与HEIC误标 | - | `auto` |

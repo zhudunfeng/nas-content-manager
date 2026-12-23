@@ -1,0 +1,21 @@
+{
+  "started": true,
+  "pid": 3263599,
+  "manifest": {
+    "baseRevision": "93ed94bf5dfc1bdf3a7d111eefd4b0a8e4667724",
+    "previousImageId": "sha256:3ba0b7d8e3fa9e1ce80aec568074ba99a2215532e0d76377d6ba5bc335ac45d2",
+    "files": {
+      "web/src/App.vue": {
+        "before": "3b83ed2bd97748d0482cda05434081efb9fd2b9a3d7eb2e48aab0fc9a8c9fa42",
+        "after": "f6fb3a78a0a50ef7e02a03089f24be74ffa36a7fa46fef50d86aa640ed64803f"
+      },
+      "web/src/components/LocalUploadCenter.vue": {
+        "before": "8e46155bdc814a89f283c5444dcc121571cdfc4fb4f96eaa245fd4d8eedf66c6",
+        "after": "635fd6d46de8f2468b962065b3f100907ed5639ab6ee9e263ba5f2f9583ddbb3"
+      }
+    },
+    "patchSha256": "c5811c819484c303920bc1dcec65d5646a011d80de029cc6c9ec935e344ddfed",
+    "image": "nas-content-manager:upload-button-c5811c819484"
+  },
+  "platform": "linux/arm64"
+}

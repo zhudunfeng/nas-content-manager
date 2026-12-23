@@ -80,6 +80,10 @@ func (a *App) file(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "原文件已变化，请重新下载")
 		return
 	}
+	if item.Type == "image" && r.URL.Query().Get("preview") == "1" && r.URL.Query().Get("download") != "1" {
+		a.serveImagePreview(w, r, item, file, info)
+		return
+	}
 	w.Header().Set("Content-Type", item.Mime)
 	w.Header().Set("X-Qiku-File-Version", version)
 	// 元数据摘要只能作为弱验证器，不冒充经过整文件哈希的字节身份。

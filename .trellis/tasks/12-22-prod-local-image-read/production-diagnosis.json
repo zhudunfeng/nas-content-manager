@@ -1,0 +1,105 @@
+{
+  "samples": [
+    {
+      "uploadId": "714c71e3-04a2-4704-93cc-ec406b2f4071",
+      "itemId": 34873,
+      "indexedMime": "image/png",
+      "size": 2217809,
+      "enrichState": "done",
+      "readableByApp": true,
+      "bodyFormat": "png",
+      "sourceMatchesUploadedSHA256": true
+    },
+    {
+      "uploadId": "880e7691-d54b-46f0-8aad-473fe35aa5be",
+      "itemId": 27,
+      "indexedMime": "image/jpeg",
+      "size": 481524,
+      "enrichState": "done",
+      "readableByApp": true,
+      "bodyFormat": "jpeg",
+      "sourceMatchesUploadedSHA256": true
+    },
+    {
+      "uploadId": "e3f31a61-402f-4afa-ae91-72edeb39f623",
+      "itemId": 21,
+      "indexedMime": "image/jpeg",
+      "size": 380115,
+      "enrichState": "done",
+      "readableByApp": true,
+      "bodyFormat": "jpeg",
+      "sourceMatchesUploadedSHA256": true
+    }
+  ],
+  "missingItems": [
+    {
+      "uploadId": "adc91ca6-1b70-4264-bace-83652c188334",
+      "createdAt": "2026-12-22T09:37:05.668503366Z",
+      "indexedIds": [
+        46140
+      ],
+      "extension": ".jpg",
+      "libraryExists": true,
+      "recycleStates": [],
+      "rootReadable": false,
+      "size": 227237,
+      "libraryReadable": false,
+      "sha256": "69820f774b3a0089bd8eb8b8e741261c9cd9906ddadd4993c56a933547d7614e",
+      "bodyFormat": null
+    },
+    {
+      "uploadId": "f4aacac0-16d7-4869-b829-1f6fb9f5865e",
+      "createdAt": "2026-12-22T09:36:37.355985321Z",
+      "indexedIds": [
+        46137
+      ],
+      "extension": ".jpg",
+      "libraryExists": true,
+      "recycleStates": [],
+      "rootReadable": false,
+      "size": 227237,
+      "libraryReadable": false,
+      "sha256": "69820f774b3a0089bd8eb8b8e741261c9cd9906ddadd4993c56a933547d7614e",
+      "bodyFormat": null
+    }
+  ],
+  "fileRequests": [
+    {
+      "time": "2026-12-22T09:36:41.256243578Z",
+      "msg": "后台任务未完成",
+      "kind": "enrich",
+      "error": "图片格式无效或暂不支持"
+    },
+    {
+      "time": "2026-12-22T09:37:08.746780224Z",
+      "msg": "后台任务未完成",
+      "kind": "enrich",
+      "error": "图片格式无效或暂不支持"
+    }
+  ],
+  "mounts": {
+    "/uploads": {
+      "source": "/mnt/data/nas_data/uploads",
+      "rw": true
+    },
+    "/collection/complete": {
+      "source": "/mnt/data/nas_data/collection/data/complete",
+      "rw": true
+    },
+    "/data": {
+      "source": "/mnt/data/nas_data/data",
+      "rw": true
+    }
+  },
+  "user": "1000:1000",
+  "uuid": "d57e6611-b8e4-4ed7-afbf-cdb5e07195c5",
+  "ffmpeg": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "heifCapabilities": [],
+  "imageId": "sha256:48538a61db87e836428efd34db6132e10c815aa74ae897afd8ae531a2f282e16",
+  "sourceRevision": "93ed94bf5dfc1bdf3a7d111eefd4b0a8e4667724",
+  "rootDisk": [
+    "Filesystem     1048576-blocks  Used Available Capacity Mounted on",
+    "/dev/sda1               49436 28036     21385      57% /",
+    "/dev/sdb1              100220 11083     89122      12% /mnt/data"
+  ]
+}

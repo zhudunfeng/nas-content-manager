@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "planSha256": "913042f0ff075ead4cf5edb17b906be8f65efdf8733173de6fd040d5de37eebe",
+  "container": "ed633145dc5704cc094c3f8ee6c91e6377782dd992ac8411fd113d43bf169cb4",
+  "current": "sha256:3988f3f9721b60458adaebf550b28b61ab711d50a9521d1af55da4fe67c72095",
+  "imagesBefore": 22,
+  "protectedCount": 15,
+  "targets": {
+    "sha256:01fc08ae21c2a7eed52cf8b1e6d5253ce4a4719d9fc492473aba7a9414887e00": [
+      "nas-preview-build:7cdc7957d0e0"
+    ],
+    "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8": [
+      "nas-content-manager:comic-cancel-6029b98d"
+    ],
+    "sha256:3ba0b7d8e3fa9e1ce80aec568074ba99a2215532e0d76377d6ba5bc335ac45d2": [
+      "nas-content-manager:image-preview-7cdc7957d0e0"
+    ],
+    "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005": [
+      "nas-content-manager:latest-6876bbbd51f4"
+    ],
+    "sha256:48538a61db87e836428efd34db6132e10c815aa74ae897afd8ae531a2f282e16": [
+      "nas-content-manager:latest-0736c2e812dd"
+    ],
+    "sha256:4d7b94768305a0ed73d01d3e524b49ae435338f490ba2a867bc9616f3c18349f": [
+      "nas-latest-build:0736c2e812dd"
+    ],
+    "sha256:9b10915b3983b48df987b49d3bf0f5c9e08c266cf764c73e59377b7f52146639": [
+      "nas-latest-build:6876bbbd51f4"
+    ]
+  },
+  "deleted": {
+    "sha256:01fc08ae21c2a7eed52cf8b1e6d5253ce4a4719d9fc492473aba7a9414887e00": [
+      "nas-preview-build:7cdc7957d0e0"
+    ],
+    "sha256:389c026aa0266cd9cc2fba0faef7ec7b8f5df7b86f0e23b31840d68ed32e2cf8": [
+      "nas-content-manager:comic-cancel-6029b98d"
+    ],
+    "sha256:3ba0b7d8e3fa9e1ce80aec568074ba99a2215532e0d76377d6ba5bc335ac45d2": [
+      "nas-content-manager:image-preview-7cdc7957d0e0"
+    ],
+    "sha256:3caccc05e8bbbfa2cfed55afe1b43eea43822fc561e701024d02e5a6482ca005": [
+      "nas-content-manager:latest-6876bbbd51f4"
+    ],
+    "sha256:48538a61db87e836428efd34db6132e10c815aa74ae897afd8ae531a2f282e16": [
+      "nas-content-manager:latest-0736c2e812dd"
+    ],
+    "sha256:4d7b94768305a0ed73d01d3e524b49ae435338f490ba2a867bc9616f3c18349f": [
+      "nas-latest-build:0736c2e812dd"
+    ],
+    "sha256:9b10915b3983b48df987b49d3bf0f5c9e08c266cf764c73e59377b7f52146639": [
+      "nas-latest-build:6876bbbd51f4"
+    ]
+  },
+  "imagesAfter": 15,
+  "deletedCount": 7,
+  "allContainerIdsConfigAndMountsUnchanged": true,
+  "composeVolumesAndNetworksUnchanged": true
+}

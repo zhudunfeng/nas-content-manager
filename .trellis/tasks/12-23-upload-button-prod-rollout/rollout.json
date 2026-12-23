@@ -1,0 +1,23 @@
+{
+  "onlyNasRecreated": true,
+  "otherContainerCount": 14,
+  "otherIdsImagesEnvMountsPreserved": true,
+  "portsNetworksAndAllMountsPreserved": true,
+  "completeRemainsWritable": true,
+  "stateRootRemainsReadOnly": true,
+  "allRunning": true,
+  "passed": true,
+  "image": "nas-content-manager:upload-button-c5811c819484",
+  "imageId": "sha256:3988f3f9721b60458adaebf550b28b61ab711d50a9521d1af55da4fe67c72095",
+  "runningBinarySHA256": "d3bdb1f50f334385bc9084338b79905becfe7d326bce52767a02e3ad7fab373d",
+  "backup": {
+    "schema": 13,
+    "integrity": "ok",
+    "existingForeignKeyCount": 4,
+    "foreignKeySHA256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6"
+  },
+  "updatedFiles": [
+    "web/src/App.vue",
+    "web/src/components/LocalUploadCenter.vue"
+  ]
+}

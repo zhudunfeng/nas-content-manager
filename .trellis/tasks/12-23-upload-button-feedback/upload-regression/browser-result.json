@@ -1,0 +1,256 @@
+{
+  "passed": true,
+  "selectedCase": "all",
+  "assertions": 46,
+  "startedAt": "2026-12-23T01:08:29.397+00:00",
+  "finishedAt": "2026-12-23T01:08:58.570+00:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": {
+    "commit": "c319e1420105fe0793d820af304030f6cc155092",
+    "dirty": true,
+    "changedEntries": 15
+  },
+  "artifact": {
+    "path": ".runtime/ops/prod-image-local-nas.exe",
+    "bytes": 24100352,
+    "sha256": "5b33dc6ff66155e32fc93cf537407e557aa6cbf1c8d18b11c7e2f2b742708d93"
+  },
+  "frontend": {
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 663,
+        "sha256": "29e8bcdeea3bb471e5c964bd004a83a5cc5fc80da94c42afc07203b1bda3b3c2"
+      },
+      {
+        "path": "assets/_commonjsHelpers-Cpj98o6Y.js",
+        "bytes": 236,
+        "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c"
+      },
+      {
+        "path": "assets/AccountSecurity-BzHlBRlx.js",
+        "bytes": 9771,
+        "sha256": "7d945878412632b08312de04c7965e71d4695017d9c776523ffd587e13550498"
+      },
+      {
+        "path": "assets/AccountSecurity-DA0x_vhy.css",
+        "bytes": 1564,
+        "sha256": "2ada1dbe2e5c53acff5ca26feedb4580324a75d1e2bb30ceed3e3f96f615f9d9"
+      },
+      {
+        "path": "assets/AttentionCenter-DjlJLE6Y.js",
+        "bytes": 5301,
+        "sha256": "4df792185d08a32feb783abb9771d4a0fe79bc9ea190eb580b60807e7aa8848e"
+      },
+      {
+        "path": "assets/AutoImportCenter-CUKo41nL.js",
+        "bytes": 12478,
+        "sha256": "2d0de9595ff72fb7ca97b004d5318b7b86f57a4b342db98931d2f7dd98cbf86f"
+      },
+      {
+        "path": "assets/CapabilitySettings-CGdmp4Vc.js",
+        "bytes": 23849,
+        "sha256": "4667dd9170a6e186f2f772d9dbe20900aa4f5d0dcf5353df02d54e96e8699739"
+      },
+      {
+        "path": "assets/CapabilitySettings-DytfHZhc.css",
+        "bytes": 1645,
+        "sha256": "e7668ff7a474a303fb8fd8099fc2f0e031a14c2ced762d0ae4b4ec8df79b8c55"
+      },
+      {
+        "path": "assets/collection-BEtmEhqU.css",
+        "bytes": 10312,
+        "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+      },
+      {
+        "path": "assets/CollectionCenter-BT8QdU6I.js",
+        "bytes": 230430,
+        "sha256": "3c0ab63fa3d2524b68412613d0d164d10f5fa0b9f914ff45acd7c76e3f5ac2d0"
+      },
+      {
+        "path": "assets/CollectionCenter-D0wF2V6h.css",
+        "bytes": 10560,
+        "sha256": "ed456c88e5f08b5983095acbeaf850986e232a2bf70870ceec5c8905cd6a9e8c"
+      },
+      {
+        "path": "assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-CORES_Wk.js",
+        "bytes": 3865,
+        "sha256": "437d508be48fb0b7bdde2c331d190d32691bb5bbb233e27904985e38a0677458"
+      },
+      {
+        "path": "assets/ComicSeriesPanel-C5YjxZnu.css",
+        "bytes": 2836,
+        "sha256": "c84fa17e7b3cddca27b80f505d135e2ed048b78a9b01efb64234e411dedb606b"
+      },
+      {
+        "path": "assets/ComicSeriesPanel-COwmMvTN.js",
+        "bytes": 9163,
+        "sha256": "3f7653a471b34d969361b1b4443c1648ac152521dff875f5b08ee7918c14c66a"
+      },
+      {
+        "path": "assets/download-limits-CGptMCsy.js",
+        "bytes": 2824,
+        "sha256": "e5fa251345fc34f126fed46ed13824600deb98a2d5ff787268e3ee622c323686"
+      },
+      {
+        "path": "assets/DownloadCenter-C4bmSShQ.js",
+        "bytes": 49255,
+        "sha256": "874371c4bc525bb422ef7827c7fc906243e29f1cd88a1fe66e67f7550d6d58e0"
+      },
+      {
+        "path": "assets/engines-BO8aUmon.js",
+        "bytes": 2958,
+        "sha256": "85d132e776d7c22d466bb359436ad86d8582afed92074f79c8b2d7ffbe5d7aa0"
+      },
+      {
+        "path": "assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-BCdCD97o.js",
+        "bytes": 17746,
+        "sha256": "4792c977a2d6653f2a3921bf30ce32b1969f1537bd73acad0316752ec14aedb2"
+      },
+      {
+        "path": "assets/FamilySharing-CYRTka79.css",
+        "bytes": 2142,
+        "sha256": "023a6d844dab7f3cc3ea70860e6cbbe52715f7af3f80078c380d23168caa7be1"
+      },
+      {
+        "path": "assets/FamilySharing-DGqDT-lA.js",
+        "bytes": 9189,
+        "sha256": "01853fb49ebcd1546f2312dfc644a34cc8bb97d7480e8999aa2b0041b0425118"
+      },
+      {
+        "path": "assets/index-D8_HqQm9.js",
+        "bytes": 191523,
+        "sha256": "8eab442d135e97af4e90cd2afbf9717531b280bcd1e8efc405254a9a1223f5e5"
+      },
+      {
+        "path": "assets/index-XSlZr-JI.css",
+        "bytes": 84237,
+        "sha256": "54e5028034d7e00c957d4230b47d9f6171dc604a079c5398c1742e5b325a22a0"
+      },
+      {
+        "path": "assets/ItemAlbumPicker-DUmgvcYO.js",
+        "bytes": 4879,
+        "sha256": "af4664374c362e6f289676dd191a85a22abc629a5f205d3cc2198cb85c1dbadb"
+      },
+      {
+        "path": "assets/ItemAlbumPicker-DXTS6Vlz.css",
+        "bytes": 1236,
+        "sha256": "bcc29634d5ea9a2b61bed36a8637c9aa384256ea9b0116d862e5cc2e1fd1c321"
+      },
+      {
+        "path": "assets/ItemEpisodeEditor-CXm4TYbK.css",
+        "bytes": 1159,
+        "sha256": "734080de4880a11aa7301a4dd6dbead0e0c7f3e66dbce7362163b99a141c1595"
+      },
+      {
+        "path": "assets/ItemEpisodeEditor-DR0J5j13.js",
+        "bytes": 5505,
+        "sha256": "b5409bcbe797efa1e68aabf5d041a38d6488cd8503fb70df806285cd1a9535b8"
+      },
+      {
+        "path": "assets/MediaAlbums-BrXPFvn8.css",
+        "bytes": 6222,
+        "sha256": "20cedbe0239d188c89d8cdee92abbea4df6da1bab180bc5d4be2abd0f70ffa4e"
+      },
+      {
+        "path": "assets/MediaAlbums-DFTqcX-s.js",
+        "bytes": 18630,
+        "sha256": "ebbb411b3a2430d0962c60fb1032bb62ccbded477e33ddb7e2e210ed675112e4"
+      },
+      {
+        "path": "assets/mpegts-Ch31hpGy.js",
+        "bytes": 277238,
+        "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556"
+      },
+      {
+        "path": "assets/ReaderDialog-Bsa2c0B8.js",
+        "bytes": 88109,
+        "sha256": "172ef14a2b1f46d014c2405f767b790b3b4afaf9a51b27060e4f004d6b70c8a8"
+      },
+      {
+        "path": "assets/ReaderDialog-CvG4J5pX.css",
+        "bytes": 6238,
+        "sha256": "fc51d24f1e5e5535a8103a8cafbc19c1e37e3b8c6c67fabc30229f86598d648c"
+      },
+      {
+        "path": "assets/RecycleBin-CAEVN-Qv.js",
+        "bytes": 7187,
+        "sha256": "dc96e19ce2c62ce3c8bce7492f29481232a6b9f2c42589bf6a8266e323ec2b80"
+      },
+      {
+        "path": "assets/RecycleBin-D788EjRP.css",
+        "bytes": 633,
+        "sha256": "eb3aeb7933f3e3a8b48550650fc313793497dae9d5ff482ed50fa77c44a25111"
+      },
+      {
+        "path": "assets/RecycleSettings-BrIAR_fS.js",
+        "bytes": 4378,
+        "sha256": "5587f066ad960a46687101016fcd75f0ae5a02894e73d6986bd6a45699644ff9"
+      },
+      {
+        "path": "assets/RecycleSettings-DbAZZSz7.css",
+        "bytes": 1080,
+        "sha256": "e212e00635ede103a2faa07651eebc679997fe9211d4b91c7b9e5dc5eaed5517"
+      },
+      {
+        "path": "assets/ServiceLogs-BDPIIj8z.css",
+        "bytes": 8540,
+        "sha256": "19454e0a41e5b486f678942a800406083b12bcff35e6a3297dbb9728ba4d61a5"
+      },
+      {
+        "path": "assets/ServiceLogs-enOL4Twt.js",
+        "bytes": 14146,
+        "sha256": "1e486d68193c7e961fc215bcb90066582c1ca0fd6742141e8188d8d6c8528f7d"
+      },
+      {
+        "path": "assets/ServiceMonitor-BLN2mDVz.css",
+        "bytes": 9204,
+        "sha256": "09a8aaba5155718a16a1e31aaffcf4f9ba40649c7e7bdd5afc53dc02cc2042b0"
+      },
+      {
+        "path": "assets/ServiceMonitor-yZHpb1im.js",
+        "bytes": 11172,
+        "sha256": "022395bbb7ccc14c863ca28b844ef864b43d2d472fffb21ff8fd91a143f391c6"
+      },
+      {
+        "path": "assets/src-DN8bIy64.js",
+        "bytes": 355307,
+        "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37"
+      },
+      {
+        "path": "assets/upload-hash.worker-BYMukc6o.js",
+        "bytes": 1849,
+        "sha256": "538f094540800ec5c6eef901c3c5fe3859794b9eb5eddcb52baa9f49c0ccdd54"
+      },
+      {
+        "path": "assets/VideoEpisodeList-Bb93sl1b.css",
+        "bytes": 3684,
+        "sha256": "9d75337ed07f40261b7541be225dceeb2107166ebed25f5bdcb85633c546c547"
+      },
+      {
+        "path": "assets/VideoEpisodeList-DggQVFdI.js",
+        "bytes": 10049,
+        "sha256": "4a1ca8a8c0bfa00367458c9c2196d20b0280751d2e8a89792ff0b4bc080a6827"
+      },
+      {
+        "path": "assets/VideoSeriesBrowser-CPAXqhNI.css",
+        "bytes": 3168,
+        "sha256": "800dddd2b4d9103f34d5bb4c1c4323357dc4273e1852466b7708dfdee3f7da73"
+      },
+      {
+        "path": "assets/VideoSeriesBrowser-DICaFBYq.js",
+        "bytes": 7973,
+        "sha256": "586ed1e02392dd66218b8d963b97897e39cd94f69db030b3589bd4a529f7783e"
+      }
+    ],
+    "sha256": "53e991b4e7e6b85eeadbf8c4eaca865c6b489ae7dbadcb7de0eb76ed82a73964"
+  },
+  "runRoot": ".runtime\\verify\\uploads-browser-20261223T010829236927Z-d38a40",
+  "cleanupFailed": false,
+  "failure": "",
+  "targetNAS": false,
+  "limits": [
+    "真实本机 HTTP 与 Chromium，不代表目标 NAS、移动设备或代理性能",
+    "截图和尺寸断言是布局证据，不能替代全部视觉可用性验收"
+  ]
+}

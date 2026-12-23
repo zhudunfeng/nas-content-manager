@@ -1,0 +1,26 @@
+{
+  "onlyNasRecreated": true,
+  "otherContainerCount": 14,
+  "otherIdsImagesEnvMountsPreserved": true,
+  "portsNetworksAndAllMountsPreserved": true,
+  "completeRemainsWritable": true,
+  "stateRootRemainsReadOnly": true,
+  "allRunning": true,
+  "passed": true,
+  "image": "nas-content-manager:image-preview-7cdc7957d0e0",
+  "imageId": "sha256:3ba0b7d8e3fa9e1ce80aec568074ba99a2215532e0d76377d6ba5bc335ac45d2",
+  "runningBinarySHA256": "e3c0c4fbb3eb459013819f2e8bddf3b52f5d19b9412fd3dbd62648416613210c",
+  "backup": {
+    "schema": 13,
+    "integrity": "ok",
+    "existingForeignKeyCount": 4,
+    "foreignKeySHA256": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6"
+  },
+  "updatedFiles": [
+    "Dockerfile",
+    "internal/app/media.go",
+    "internal/app/media_tools.go",
+    "internal/app/image_preview.go",
+    "web/src/components/ReaderDialog.vue"
+  ]
+}

@@ -14,6 +14,7 @@ import PasswordInput from './components/PasswordInput.vue'
 import MediaCard from './components/MediaCard.vue'
 import ComicSeriesCard from './components/ComicSeriesCard.vue'
 import LibraryDialog from './components/LibraryDialog.vue'
+import LocalUploadCenter from './components/LocalUploadCenter.vue'
 import DialogShell from './components/DialogShell.vue'
 import OriginalDownloadButton from './components/OriginalDownloadButton.vue'
 import OriginalDownloadStatus from './components/OriginalDownloadStatus.vue'
@@ -50,8 +51,6 @@ const VideoSeriesBrowser = defineAsyncComponent((): Promise<typeof import('./com
 /** 漫集章节只在打开作品时加载。 */
 const ComicSeriesPanel = defineAsyncComponent((): Promise<typeof import('./components/ComicSeriesPanel.vue')> => import('./components/ComicSeriesPanel.vue'))
 const ItemEpisodeEditor = defineAsyncComponent((): Promise<typeof import('./components/ItemEpisodeEditor.vue')> => import('./components/ItemEpisodeEditor.vue'))
-// 本地上传队列仅在管理员首次打开时加载，关闭面板继续持有本页队列。
-const LocalUploadCenter = defineAsyncComponent((): Promise<typeof import('./components/LocalUploadCenter.vue')> => import('./components/LocalUploadCenter.vue'))
 /** 首次启动状态。 */
 interface Status { /** 是否需要创建管理员。 */ setupRequired: boolean; /** 当前会话。 */ user: User | null; /** 应用版本。 */ version: string }
 /** 导航项定义。 */
@@ -99,7 +98,7 @@ const jobs = ref<Job[]>([])
 const settings = ref<Settings | null>(null)
 const stats = ref<Stats>({ total: 0, video: 0, image: 0, comic: 0, novel: 0, music: 0, totalSize: 0 })
 const showLibraryDialog = ref<boolean>(false)
-/** 本页是否已加载上传队列组件。 */
+/** 管理员首次打开时挂载队列，之后关闭面板仍保留当前队列。 */
 const uploadLoaded = ref<boolean>(false)
 /** 本地上传原生面板显示状态。 */
 const showUploads = ref<boolean>(false)
@@ -313,7 +312,10 @@ function navigate(target: ViewName): void {
 }
 
 /** 打开统一队列，已有传输不因面板关闭或页面导航被重新创建。 */
-function openUploads(): void { uploadLoaded.value = true; showUploads.value = true }
+function openUploads(): void {
+  uploadLoaded.value = true
+  showUploads.value = true
+}
 
 /** 实际入库后刷新原有列表和媒体库统计。 */
 async function refreshAfterUpload(): Promise<void> {

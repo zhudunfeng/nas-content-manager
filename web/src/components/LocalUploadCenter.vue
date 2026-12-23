@@ -50,6 +50,8 @@ const restoreInput = ref<HTMLInputElement | null>(null)
 const restoreFolderInput = ref<HTMLInputElement | null>(null)
 /** 能力请求中止器。 */
 let capabilityController: AbortController | null = null
+/** 单次能力检查的等待上限，超时后允许手动重新检查。 */
+const capabilityTimeout: number = 10_000
 /** 后台状态轮询定时器。 */
 let pollTimer: ReturnType<typeof setInterval> | undefined
 /** 浏览器是否提供文件夹选择提示能力。 */
@@ -103,13 +105,30 @@ async function loadCapabilities(): Promise<void> {
   const controller: AbortController = new AbortController()
   const generation: number = sessionGeneration()
   capabilityController = controller
+  capabilities.value = null
   loading.value = true
   error.value = ''
+  let timedOut: boolean = false
+  const timer: ReturnType<typeof setTimeout> = setTimeout((): void => {
+    timedOut = true
+    controller.abort()
+  }, capabilityTimeout)
   try {
     const result: UploadCapabilities = await api('/uploads/capabilities', 'GET', undefined, controller.signal)
-    if (generation !== sessionGeneration() || capabilityController !== controller) return
+    if (generation !== sessionGeneration() || capabilityController !== controller || controller.signal.aborted) return
     capabilities.value = result
-  } catch (failure: unknown) { if (generation === sessionGeneration() && capabilityController === controller && !isAbort(failure)) error.value = errorMessage(failure) } finally { if (generation === sessionGeneration() && capabilityController === controller) loading.value = false }
+  } catch (failure: unknown) {
+    if (generation !== sessionGeneration() || capabilityController !== controller) return
+    if (timedOut) error.value = '检查上传状态超时，请重新检查。'
+    else if (!isAbort(failure)) error.value = errorMessage(failure)
+    if (error.value) console.warn('本地上传能力检查未完成', { timedOut })
+  } finally {
+    clearTimeout(timer)
+    if (generation === sessionGeneration() && capabilityController === controller) {
+      capabilityController = null
+      loading.value = false
+    }
+  }
 }
 
 /** 清空未确认选择和原生输入，确保类型切换不会混用旧清单。 */
@@ -201,7 +220,16 @@ function remaining(entry: UploadQueueEntry): string {
 watch(kind, clearSelection)
 watch(comicMode, clearSelection)
 watch((): boolean => props.visible, (visible: boolean): void => {
-  if (visible) { if (!selectedFiles.value.length) kind.value = props.initialType; void loadCapabilities(); void refreshUploadQueue() }
+  if (visible) {
+    if (!selectedFiles.value.length) kind.value = props.initialType
+    void loadCapabilities()
+    void refreshUploadQueue()
+  } else {
+    // 关闭面板只取消能力检查，已经确认的上传仍由原队列推进。
+    capabilityController?.abort()
+    capabilityController = null
+    loading.value = false
+  }
 }, { immediate: true })
 onMounted((): void => { pollTimer = setInterval((): void => { if (!document.hidden) void pollUploadQueue() }, 3000) })
 onBeforeUnmount((): void => { capabilityController?.abort(); clearInterval(pollTimer); clearSelection(); resetUploadQueue() })

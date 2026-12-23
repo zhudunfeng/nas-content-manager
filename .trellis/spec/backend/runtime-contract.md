@@ -40,6 +40,7 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 - TXT iterates `strings.Lines` before collecting non-empty paragraphs; do not `strings.Split` the complete input, since a bounded all-newline file otherwise allocates millions of string descriptors. Cover URLs include source mtime, size, and enrichment state, matching cache invalidation when sync tools preserve mtime.
 - File length/offset fields use `int64`. Do not install compression/buffering middleware or a short global `WriteTimeout` over audio/video responses. A size/mtime ETag is weak, not a byte identity hash.
 - Original-file browser downloads follow [Browser download contract](../frontend/browser-download-contract.md). `X-Qiku-File-Version` is an optional exact metadata-observation precondition checked on the opened file; mismatches return409 without source bytes. Preserve weak ETags and native Range. `download=1` forces attachment and optional canonical `downloadUserId` must equal the actual authenticated account, including HEAD; it never replaces Cookie authentication or library ACL.
+- Standalone image readers request `/api/items/{id}/file?preview=1` with their opening account binding. Preview shares the original item's ACL, publication gate and opened file handle. Inspect at most 512 bytes and only serve recognized raster media inline. The Docker runtime uses a fixed local ImageMagick HEIF decoder under `prlimit`, with one concurrent decode, 32 MiB input, 12 MiB output, a 15-second deadline and a JPEG preview up to 2560 pixels per side. Unsupported content returns415, decode errors return422, and an unavailable tool or occupied decode slot returns503. No HEIF converter is required for the original download. JPEG/PNG/GIF/WebP and AVIF previews stream the original bytes under the detected MIME type.
 - Request contexts follow the application lifecycle. Shutdown closes request admission and active connections, then waits for admitted handlers and workers to finish before releasing SQLite and the data lease; a returned `Serve`/`Close` call is insufficient. Windows FFmpeg/ffprobe cancellation must reclaim the command's owned descendants and inherited pipes before workers complete. See [Cross-platform contract](./cross-platform-contract.md) for process ownership and exit regression assertions.
 
 ## 4. Validation & Error Matrix
@@ -57,6 +58,8 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 | Upper/lower-case `.flv` source | Indexed as video with stable `video/x-flv`; bounded probe/thumbnail enrichment uses the shared FLV-inclusive format whitelist |
 | Invalid or out-of-file byte range | 416 from ServeContent |
 | Valid partial bytes | 206 + exact Content-Range/Length |
+| Standalone image preview with a mismatched allowed suffix | Stream known raster types under the MIME detected from the bytes, or return the bounded JPEG for HEIF on a supported runtime |
+| Unknown, failed or busy image preview | 415 for an unrecognized type, 422 for a failed decode, 413 for a HEIF input over 32 MiB, or 503 for an unavailable or busy decoder. Original downloads retain their normal behavior. |
 | Oversized TXT / unsafe CBZ | Explicit 413/422; bounded work |
 | Insufficient cache/backup space | Fail derived work; preserve source |
 | Retry before cancelled executor has exited | 409; keep cancelled state until the existing handle is removed |
@@ -68,6 +71,7 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 ## 5. Good / Base / Bad Cases
 
 - Good: a 5+ GiB sparse protocol fixture returns exact bytes beyond offset 4 GiB; the application does not allocate a file-sized buffer.
+- Good: upload a genuinely decodable HEIC file named `photo.jpg`, preview its JPEG through the same authorized item and download unchanged original bytes. Base: a PNG named `photo.jpg` is streamed as image/png. Bad: reusing original download version headers on a generated JPEG or allowing SVG based on an image filename.
 - Base: repeat a scan, keep the same item IDs/count and user state; read all five media types through an authenticated session.
 - Password cases: `Aa1!abcdef` is a valid 10-byte fixture. `Aa1!中文` and `Aa1!abcdef中文` must fail regardless of their byte length or four classes. New passwords with leading/trailing spaces must fail rather than be trimmed. Existing lowercase-only or Chinese passwords remain usable for login.
 - Bad: replace a source by a symlink to an outside secret, request `../`, import ZIP traversal entries, or retry a job while another active job owns its unique key. Reject without exposing source contents.
@@ -78,6 +82,8 @@ Applies to all changes in `cmd/nas/`, `internal/app/`, Docker environment wiring
 ## 6. Tests Required
 
 `scripts/verify.py` uses isolated generated samples and asserts auth, cross-origin rejection, root boundaries, scans, all five types, Chinese tags/search, favorites/progress, CBZ natural order, UTF-8/GB18030, EPUB delivery, SQLite snapshot integrity, large-file HEAD/Range/suffix/416/304. Music assertions cover actual audio formats/duration, embedded/no-cover behavior, source bytes, Range/auth, personal state, and idempotent rescans. Lifecycle changes additionally need restart/cancel/retry, mount-unavailable retention, source preservation, and offline restore checks. Record actual execution in `docs/verification.md`.
+
+Image preview regression uses a real decodable HEIF fixture, mismatched PNG, normal JPEG, truncated HEIF and non-raster input in an isolated upload session. Verify decoded JPEG dimensions, actual MIME, unchanged attachment bytes and original Range/version, anonymous and wrong-account denial, and rejected corrupt/active payloads. The browser retry should issue a fresh request for the same account and clear its error after the image loads.
 
 Regression assertions: cancelling an executing job then retrying returns 409 until its executor is gone, after which it queues once; a source-size change with unchanged mtime changes `coverUrl`; a 4 MiB mostly blank TXT parses without allocating a string descriptor for every newline (review sample total allocation was approximately 13.6 MiB).
 

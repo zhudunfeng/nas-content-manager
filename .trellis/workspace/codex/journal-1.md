@@ -1041,3 +1041,34 @@ OCI ADUN003原机构建auto 93ed94b，仅NAS更新到latest-0736c2e812dd。候�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 33: 修复生产图片预览与本地上传入口
+
+**Date**: 2026-12-23
+**Task**: 修复生产图片预览与本地上传入口
+**Branch**: `auto`
+
+### Summary
+
+OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本地浏览器故障复现和上传回归，尚未生产发布。证据见两个 Trellis 任务的 summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

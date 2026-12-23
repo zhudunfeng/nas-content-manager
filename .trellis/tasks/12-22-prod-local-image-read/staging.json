@@ -1,0 +1,32 @@
+{
+  "started": true,
+  "pid": 3142490,
+  "manifest": {
+    "baseRevision": "93ed94bf5dfc1bdf3a7d111eefd4b0a8e4667724",
+    "files": {
+      "Dockerfile": {
+        "before": "3d75ef4932ca882b8f0cbc7133c5bcdb077b98d5d40133eba02d4e697ca82748",
+        "after": "40fda0e7de01125bb0e6fc442cfdc8a91a2ad722f6318301c343af6ddd941196"
+      },
+      "internal/app/media.go": {
+        "before": "b28c356662ac6d9a6c37082ab62aa13ef759664127a82eae489e0c70f7c2c33b",
+        "after": "23f45580db455529d801a92eb3b45b5a59ac6c7b5a9152abcbbee942a3c2255e"
+      },
+      "internal/app/media_tools.go": {
+        "before": "b76a99e282dc32e09be57642af2ce47109983e4524b1ab174217aa0f333ed51c",
+        "after": "a8474b875822431a03bdffc631ac647b7801c3d2ffad6d0fa0a553309de0b533"
+      },
+      "internal/app/image_preview.go": {
+        "before": null,
+        "after": "3361bdbfd95186d0ec351bf7cbaba9c03b96fdac0857f4d9c54596b13a9bb5f2"
+      },
+      "web/src/components/ReaderDialog.vue": {
+        "before": "9828b406d26cadac005f0614ea616ba69e1d449cd71e7477a837c288ebbaa1de",
+        "after": "1622fab459732b6a1ab02f36614d5ca0e39636adc9118cb29b9ef9e8d8e914be"
+      }
+    },
+    "patchSha256": "7cdc7957d0e0d75a161fddfb4d69164651fea527c9c754ffefe6f6848f0eb528",
+    "image": "nas-content-manager:image-preview-7cdc7957d0e0"
+  },
+  "platform": "linux/arm64"
+}

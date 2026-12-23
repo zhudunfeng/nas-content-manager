@@ -40,6 +40,9 @@ func (a *App) mediaTool(name string) (string, error) {
 		configured = a.config.FFmpegPath
 	case "ffprobe":
 		configured = a.config.FFprobePath
+	case "image-preview-limits":
+		// 仅使用 Linux 系统资源限制器；Windows 的 convert.exe 不是图像工具。
+		return validateMediaTool("/usr/bin/prlimit")
 	default:
 		return "", fmt.Errorf("不支持的媒体处理工具")
 	}

@@ -101,6 +101,8 @@ const fontSize = ref<number>(Number(readReaderPreference('reader-font-size')) ||
 const lineHeight = ref<string>(readReaderPreference('reader-line-height') || '1.9')
 const paper = ref<boolean>(readReaderPreference('reader-paper') === 'true')
 const imageZoom = ref<number>(1)
+/** 重试时重建当前图片节点，浏览器重新请求预览。 */
+const imagePreviewAttempt = ref<number>(0)
 const showInfo = ref<boolean>(false)
 const showChapters = ref<boolean>(false)
 const bookHost = ref<HTMLElement | null>(null)
@@ -140,6 +142,8 @@ const isEpub = computed<boolean>((): boolean => extension(props.item.relativePat
 const isPlayback = computed<boolean>((): boolean => isTimeMedia(props.item))
 const media = computed<HTMLMediaElement | null>((): HTMLMediaElement | null => props.item.type === 'music' ? audio.value : video.value)
 const fileUrl = computed<string>((): string => `/api/items/${props.item.id}/file`)
+/** 将预览请求固定到打开阅读器时的账号，避免切换账号后复用旧页面。 */
+const imagePreviewUrl = computed<string>((): string => `${fileUrl.value}?preview=1&downloadUserId=${openingUserID ?? ''}`)
 const displayedPages = computed<ComicPage[]>((): ComicPage[] => comicMode.value === 'continuous' ? pages.value.slice(comicStart.value, comicStart.value + comicGroupSize.value) : pages.value.slice(pageIndex.value, pageIndex.value + (comicMode.value === 'double' ? 2 : 1)))
 /** 连续翻组按组起点判断边界，滚动中的当前页不会提前禁用下一组。 */
 const hasPreviousComicPage = computed<boolean>((): boolean => comicMode.value === 'continuous' ? comicStart.value > 0 : pageIndex.value > 0)
@@ -151,6 +155,15 @@ const totalPosition = computed<number>((): number => props.item.type === 'comic'
 const imageIndex = computed<number>((): number => props.imageItems?.findIndex((item: Item): boolean => item.id === props.item.id) ?? -1)
 /** 以最新读取的归属为准，解绑后不使用打开时的过期资料。 */
 const currentEpisode = computed<VideoEpisode | null>((): VideoEpisode | null => episodeContextLoaded.value ? episodeContext.value?.episode || null : props.item.episode)
+
+/** 根据媒体类型重试实际失败的预览或读取请求。 */
+function retryReader(): void {
+  if (isPlayback.value) retryMedia()
+  else if (props.item.type === 'image') {
+    failure.value = ''
+    imagePreviewAttempt.value++
+  } else void loadReadingData()
+}
 
 /** 解析有界整数页数，空值、小数与越界值均不能成为分组配置。 */
 function parseComicGroupSize(value: string | null): number | null {
@@ -858,7 +871,7 @@ onBeforeUnmount((): void => {
         <button class="icon-button" aria-label="关闭阅读器" @click="closeReader"><Icon name="close" /></button>
       </header>
       <div v-if="showInfo" class="reader-info"><span>{{ extension(item.relativePath) }} · {{ formatSize(item.size) }}</span><span>{{ item.relativePath }}</span><span v-if="item.type === 'video'">MP4 等按需读取原文件，FLV/TS 可由浏览器流式解封装；TS 解封装仅顺播，实际编码兼容性取决于浏览器。</span><OriginalDownloadButton :item="item" /></div>
-      <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" @click="isPlayback ? retryMedia() : loadReadingData()">重试</button><OriginalDownloadButton v-if="isPlayback" :item="item" /></div>
+      <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" @click="retryReader">重试</button><OriginalDownloadButton v-if="isPlayback || item.type === 'image'" :item="item" /></div>
       <OriginalDownloadStatus compact />
       <p v-if="saveFailure" class="reader-save-error" role="status">{{ saveFailure }}</p><p v-if="closing" class="reader-save-error" role="status">正在保存进度…</p>
       <div v-if="item.type === 'video' && currentEpisode" class="video-episode-toolbar" aria-label="剧集播放控制"><div class="video-current-episode"><strong>{{ currentEpisode.seriesTitle }}</strong><span>{{ episodeLabel(currentEpisode) }}<span v-if="currentEpisode.episodeTitle"> · {{ currentEpisode.episodeTitle }}</span></span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.previousItemId" @click="adjacentEpisode(-1)"><Icon name="back" :size="16" />上一集</button><button type="button" class="secondary-button" :aria-expanded="showEpisodes" :disabled="switchingEpisode" @click="showEpisodes = !showEpisodes"><Icon name="list" :size="16" />选集</button><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.nextItemId" @click="adjacentEpisode(1)">下一集<Icon name="chevron" :size="16" /></button><label class="video-auto-next"><input v-model="autoNext" type="checkbox" :disabled="switchingEpisode" />自动下一集</label></div></div>
@@ -887,7 +900,7 @@ onBeforeUnmount((): void => {
       </section>
       <template v-else-if="item.type === 'image'">
         <div class="image-controls"><button class="secondary-button" :disabled="imageIndex <= 0" @click="adjacentImage(-1)"><Icon name="back" />上一张</button><label>缩放<select v-model.number="imageZoom"><option :value="1">适应窗口</option><option :value="1.5">150%</option><option :value="2">200%</option><option :value="3">300%</option></select></label><button class="secondary-button" :disabled="imageIndex < 0 || imageIndex >= (imageItems?.length || 0) - 1" @click="adjacentImage(1)">下一张<Icon name="chevron" /></button></div>
-        <div class="image-stage"><img :src="fileUrl" :alt="item.title" :style="{ maxWidth: imageZoom === 1 ? '100%' : 'none', maxHeight: imageZoom === 1 ? '100%' : 'none', width: imageZoom === 1 ? 'auto' : `${imageZoom * 100}%` }" @error="failure = '图片暂时无法读取，请检查挂载和格式。'" /></div>
+        <div class="image-stage"><img :key="imagePreviewAttempt" :src="imagePreviewUrl" :alt="item.title" :style="{ maxWidth: imageZoom === 1 ? '100%' : 'none', maxHeight: imageZoom === 1 ? '100%' : 'none', width: imageZoom === 1 ? 'auto' : `${imageZoom * 100}%` }" @error="failure = '无法显示图片预览。可重试或尝试下载原图。'" /></div>
       </template>
       <template v-else>
         <div v-if="item.type === 'novel'" class="reader-toolbar">

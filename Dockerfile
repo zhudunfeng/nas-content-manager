@@ -17,9 +17,9 @@ COPY internal/ ./internal/
 COPY --from=frontend /src/web/dist ./internal/webassets/dist
 RUN CGO_ENABLED=0 go build -trimpath -tags webembed -ldflags="-s -w" -o /out/nas ./cmd/nas
 
-# 运行镜像：FFmpeg 和 ffprobe 随应用发布；tini 负责子进程回收。
+# 运行镜像：媒体探测工具、HEIF 预览工具和子进程资源限制器随应用发布。
 FROM debian:bookworm-slim AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg curl tini \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg curl tini imagemagick util-linux \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 nas && useradd --uid 1000 --gid nas --no-create-home nas \
     && mkdir -p /data /uploads /media /app/web/dist && chown nas:nas /data /uploads

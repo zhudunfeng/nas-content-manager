@@ -30,6 +30,7 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 - Administrator content deletion, `RecycleBin.vue` and `RecycleSettings.vue` follow [Content recycle](../backend/recycle-contract.md). Settings mount on both administrator settings and recycle pages, persist revisioned days1..3650 through SQLite, explain new-entry-only expiry, and read back conflict/unknown outcomes before another edit. The settings card is the authoritative retention display; delayed list responses must not overwrite it with older days. Preserve session cancellation, native confirmations, safe cancel focus and per-item clear-failure reporting.
 
 - The administrator `UploadSettingsCard.vue` owns the app-persisted local-upload switch through `/api/uploads/settings`; do not expose or submit an image pixel budget. Freeze the switch with the original revision/request ID after an unknown save result. Uploads no longer parse image dimensions or decode bodies; readers and thumbnails retain their own processing boundaries.
+- The administrator's `LocalUploadCenter` ships with the page entry and mounts only when first opened. Opening the dialog immediately displays capability-check progress while `GET /api/uploads/capabilities` runs. A fresh check clears the previous capability result. Timeout after ten seconds and ordinary request failures provide a retry in the same dialog. Closing cancels only that check, and reopening starts a fresh one. The confirmed same-page upload queue stays mounted until the account changes.
 
 - Use Vue composition state and computed values; no extra global state framework in v1. Keep server state authoritative, requery after mutation, and persist personal state through APIs.
 - Family sharing follows [the backend contract](../backend/family-sharing-contract.md). Only admins mount global libraries/jobs/collection/downloads/settings/backup management. Viewers retain content navigation, own-account security and granted-library counts, with an explicit no-grants empty state. Admin account creation defaults to viewer/no grants; primary-ID1 role/disable controls are disabled; edits carry the original revision and uncertain/conflict writes require a fact refresh rather than replay.
@@ -255,6 +256,8 @@ new task or silently switches to another source.
 - Bad: book contains scripts/forms/external URLs, malformed ZIP central directory, or a video lacks supported codecs. Reject or explain within the reader; never execute content or silently claim success.
 
 ## 6. Tests Required
+
+- For local upload entry changes, open the native dialog with keyboard and pointer while holding the capability response. Verify progress, a ten-second timeout, a successful retry, and cancellation on close without lost confirmed uploads. A page with its initial assets loaded must not need to fetch a separate upload-dialog module on click.
 
 - Strict vue-tsc and production Vite build.
 - Family browser checks use real account creation/edit/grants/disable/reset, viewer own-account navigation, no-grants empty state and two-member isolation. Test375/768/1024/1440 in both themes,44px controls and masked/cleared passwords. Real multi-tab logout must clear old data. Label delayed old401/progress intercepts as presentation fixtures, not real server rejections; bind results to final Go and frontend digests and inspect actual screenshots.
