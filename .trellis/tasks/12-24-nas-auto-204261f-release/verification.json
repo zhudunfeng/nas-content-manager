@@ -1,0 +1,52 @@
+{
+  "build": {
+    "phase": "built",
+    "passed": true,
+    "finished": true,
+    "stepsPassed": [
+      "frontend-and-go-build",
+      "go-vet-test",
+      "nas-image"
+    ],
+    "image": "nas-content-manager:auto-204261ff69b0",
+    "imageId": "sha256:579bd7383d3cb0c459246c8570d86f69728d2436f03e50df5ba5f19fb940ddc5",
+    "intermediate": "nas-release-build:204261ff69b0"
+  },
+  "migration": {
+    "passed": true,
+    "from": 13,
+    "to": 14,
+    "integrity": "ok",
+    "existingForeignKeys": 4,
+    "existingChapters": 1003,
+    "protectedFactsPreserved": 7,
+    "rollbackRehearsed": true,
+    "usedFrozenMigrationDDL": true,
+    "imageId": "sha256:579bd7383d3cb0c459246c8570d86f69728d2436f03e50df5ba5f19fb940ddc5",
+    "previousImageId": "sha256:46a4b702725c79a29d9e40365ff8b81bfe4a38d549b56f3343bbffff5e5fd376"
+  },
+  "candidate": {
+    "passed": true,
+    "finished": true,
+    "phase": "ready",
+    "image": "nas-content-manager:auto-204261ff69b0",
+    "imageId": "sha256:579bd7383d3cb0c459246c8570d86f69728d2436f03e50df5ba5f19fb940ddc5",
+    "modes": {
+      "candidate": 40,
+      "no-cache": 43
+    },
+    "binarySHA256": "6184a0f76b5a42c62623e183c23b56b56ee765483afc5420510525321fc4f76a",
+    "htmlSHA256": "9e3d1cafe90d2df50b5cd3385f372ba9f69f0a9ea113152f6175e3d913d18ea3",
+    "assetCount": 49,
+    "assertions": 83
+  },
+  "comic": {
+    "passed": true,
+    "imageId": "sha256:579bd7383d3cb0c459246c8570d86f69728d2436f03e50df5ba5f19fb940ddc5",
+    "workerImageId": "sha256:a3da90d655d21275bfa4adfdf7325d6571adf35d4e8eed4ae38a91bb17652965",
+    "assertions": 99,
+    "binarySHA256": "6184a0f76b5a42c62623e183c23b56b56ee765483afc5420510525321fc4f76a",
+    "upstreamProtocolFixture": true,
+    "realExternalSite": false
+  }
+}

@@ -1,0 +1,4 @@
+{"file": ".claude/commands/trellis/finish-work.md", "reason": "Finish work checklist"}
+{"file": ".claude/commands/trellis/check.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/oci-storage-contract.md", "reason": "保留生产数据卷直绑"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "核验漫集数据库升级"}

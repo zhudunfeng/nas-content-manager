@@ -1,0 +1,6 @@
+{
+  "passed": false,
+  "phase": "snapshot",
+  "issue": "AssertionError",
+  "rollbackVerified": false
+}

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "architecture": "aarch64",
+  "revision": "204261ff69b02731ff134e8ce5be778264cfd7a2",
+  "sourceFiles": 480,
+  "sourceChanges": 26,
+  "otherBuildInputsUnchanged": 120,
+  "previousImage": "nas-content-manager:image-cover-2b0a173df74d"
+}

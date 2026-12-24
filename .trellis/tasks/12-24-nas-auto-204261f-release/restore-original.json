@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "originalRestored": true,
+  "originalImage": "nas-content-manager:image-cover-2b0a173df74d",
+  "otherContainersUnchanged": 14,
+  "failure": [],
+  "traces": {
+    "rollout": [
+      "File \"reviewed-production-operation\", line 103, in main",
+      "File \"reviewed-production-operation\", line 87, in sql",
+      "File \"release_ops\", line 24, in run",
+      "AssertionError: 限定运维命令失败，详情仅留在服务器本轮私有日志"
+    ],
+    "rollback": [
+      "File \"reviewed-production-operation\", line 87, in sql",
+      "File \"release_ops\", line 24, in run",
+      "AssertionError: 限定运维命令失败，详情仅留在服务器本轮私有日志",
+      "File \"reviewed-production-operation\", line 149, in main",
+      "File \"reviewed-production-operation\", line 87, in sql",
+      "File \"release_ops\", line 24, in run",
+      "AssertionError: 限定运维命令失败，详情仅留在服务器本轮私有日志"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "removed": "nas-content-manager:image-cover-2b0a173df74d",
+  "removedBuilder": "nas-release-build:204261ff69b0",
+  "remainingImages": 15,
+  "referencedImages": 15,
+  "noOtherDockerResourcesChanged": true,
+  "rollbackArchive": "/mnt/data/nas_data/image-rollback/image-cover-2b0a173df74d.tar",
+  "rollbackArchiveBytes": 541592064,
+  "rollbackArchiveSHA256": "48ccd7929d76239766acc15b6bd58972c0718115b6e1fce55d9920190398f28b"
+}

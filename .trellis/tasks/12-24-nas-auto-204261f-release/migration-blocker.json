@@ -1,0 +1,18 @@
+{
+  "schema": 13,
+  "edges": [
+    {
+      "table": "comic_chapter_items",
+      "parent": "items",
+      "index": 2,
+      "count": 2
+    },
+    {
+      "table": "jobs",
+      "parent": "items",
+      "index": 0,
+      "count": 2
+    }
+  ],
+  "chapters": 1003
+}

@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "image": "nas-content-manager:auto-204261ff69b0",
+  "containerId": "42c856426d113273e9009dabeeffbfc6dd9d4a7911a44b39239d9e28f4285c27",
+  "assetCountPerHost": 49,
+  "hosts": {
+    "nas.adun01.ccwu.cc": {
+      "originHealth": 200,
+      "publicHealth": 200,
+      "anonymousCover": 401,
+      "anonymousSettings": 401
+    },
+    "nas1.adun01.ccwu.cc": {
+      "originHealth": 200,
+      "publicHealth": 200,
+      "anonymousCover": 401,
+      "anonymousSettings": 401
+    },
+    "nas2.adun01.ccwu.cc": {
+      "originHealth": 200,
+      "publicHealth": 200,
+      "anonymousCover": 401,
+      "anonymousSettings": 401
+    }
+  },
+  "otherProducts": {
+    "vscode.adun01.ccwu.cc": 200,
+    "n8n.adun01.ccwu.cc": 200
+  }
+}
