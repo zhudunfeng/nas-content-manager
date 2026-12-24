@@ -808,6 +808,12 @@ export interface CollectionPreview {
   /** 预览失效时间。 */ expiresAt: string
   /** 有界中文预览说明。 */ warnings: string[]
   /** 固定漫画插件的章节目录与不可变选择；其他来源不提供。 */ jmcomic?: CollectionJMComicPreview
+  /** 漫画预览按目标库统计的增量范围。 */ jmcomicIncremental?: {
+    /** 已有目标库编号，零表示默认收集漫画库。 */ libraryId: number
+    /** 已入库或已有任务的章节编号。 */ excludedChapterIds: string[]
+    /** 已有任务但尚未完整入库的章节编号。 */ pendingChapterIds?: string[]
+    /** 本次选择中没有待下载章节。 */ noNewChapters: boolean
+  }
 }
 /** 获取与入库分别保存状态的统一任务。 */
 export interface CollectionTask {

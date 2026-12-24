@@ -10,12 +10,14 @@ import (
 	"nas-content-manager/internal/collectioncontract"
 )
 
-// comicSeriesRoutes 注册漫画自动聚合和原章节阅读上下文，只增加只读入口。
+// comicSeriesRoutes 注册漫集浏览、原章节阅读与管理员手工归属。
 func (a *App) comicSeriesRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/comic-entries", a.auth(a.listComicEntries))
 	mux.HandleFunc("GET /api/comic-series/{id}", a.auth(a.getComicSeries))
 	mux.HandleFunc("GET /api/comic-series/{id}/chapters/{chapterId}/versions", a.auth(a.getComicChapterVersions))
 	mux.HandleFunc("GET /api/items/{id}/chapter", a.auth(a.getComicChapter))
+	mux.HandleFunc("GET /api/items/{id}/comic-series-targets", a.auth(a.listComicSeriesTargets))
+	mux.HandleFunc("PUT /api/items/{id}/comic-series", a.auth(a.putComicSeriesMembership))
 }
 
 // comicSeriesError 保持统一不存在语义与脱敏中文错误，不把无权作品编号暴露给调用方。
@@ -92,90 +94,96 @@ func (a *App) listComicEntries(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	order := "latest_added DESC,kind,entry_id DESC"
+	order := "e.latest_added DESC,e.kind,e.entry_id DESC"
 	progressCondition := ""
 	switch r.URL.Query().Get("sort") {
 	case "", "recent":
 	case "title":
-		order = "entry_title COLLATE NOCASE,kind,entry_id"
+		order = "e.entry_title COLLATE NOCASE,e.kind,e.entry_id"
 	case "progress":
-		order = "latest_progress DESC,kind,entry_id DESC"
+		order = "e.latest_progress DESC,e.kind,e.entry_id DESC"
 		progressCondition = " AND latest_progress<>''"
 	default:
 		fail(w, 400, "漫画排序方式无效")
 		return
 	}
 	userID := currentUser(r).ID
+	entries, total, err := a.readComicEntryPage(r.Context(), userID, pattern, libraryID, order, progressCondition, page, size)
+	if err != nil {
+		a.comicSeriesError(w, r, err)
+		return
+	}
+	a.logger.DebugContext(r.Context(), "漫画列表分页已读取", "page", page, "entries", len(entries), "total", total)
+	respond(w, 200, map[string]any{"entries": entries, "total": total, "page": page, "pageSize": size})
+}
+
+// readComicEntryPage 在同一只读快照读取漫画卡片与总数，普通漫画详情仅补齐当前页。
+func (a *App) readComicEntryPage(ctx context.Context, userID int64, pattern string, libraryID int64, order string, progressCondition string, page int, size int) ([]ComicEntry, int64, error) {
+	tx, err := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return nil, 0, err
+	}
+	defer tx.Rollback()
+
+	// 在同一 SQL 语句中复用可读章节投影。空页仍从左连接得到匹配总数。
 	cte := a.comicVisibleCTE() + `, entries AS (
  SELECT 'series' AS kind,st.series_id AS entry_id,0 AS item_id,s.title AS entry_title,st.latest_added,st.latest_progress,st.matching_count AS matches
  FROM stats st JOIN comic_series s ON s.id=st.series_id WHERE st.chapter_count>=2
  UNION ALL
  SELECT 'item',c.id,c.id,c.title,c.added_at,c.progress_at,c.chapter_match FROM chapters c LEFT JOIN stats st ON st.series_id=c.series_id WHERE c.series_id IS NULL OR st.chapter_count<2
+ ), matching_entries AS MATERIALIZED (SELECT * FROM entries WHERE matches>0` + progressCondition + `), card_page AS (
+ SELECT * FROM matching_entries e ORDER BY ` + order + ` LIMIT ?4 OFFSET ?5
  ) `
-	args := []any{userID, pattern, libraryID}
-	var total int64
-	if err := a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM entries WHERE matches>0"+progressCondition, args...).Scan(&total); err != nil {
-		a.comicSeriesError(w, r, err)
-		return
-	}
-	rows, err := a.db.QueryContext(r.Context(), cte+"SELECT kind,entry_id,item_id FROM entries WHERE matches>0"+progressCondition+" ORDER BY "+order+" LIMIT ?4 OFFSET ?5", append(args, size, (page-1)*size)...)
+	query := cte + `SELECT totals.total,coalesce(e.kind,''),coalesce(e.item_id,0),` + comicSeriesSummaryFields + `
+ FROM (SELECT count(*) AS total FROM matching_entries) totals LEFT JOIN card_page e ON 1
+ LEFT JOIN comic_series s ON e.kind='series' AND s.id=e.entry_id LEFT JOIN stats st ON st.series_id=s.id
+ ORDER BY ` + order
+	rows, err := tx.QueryContext(ctx, query, userID, pattern, libraryID, size, (page-1)*size)
 	if err != nil {
-		a.comicSeriesError(w, r, err)
-		return
+		return nil, 0, err
 	}
-	type entryKey struct {
-		kind   string // 当前条目的item或series类型。
-		id     int64  // 稳定的类型内编号。
-		itemID int64  // 独立条目的原Item编号。
-	}
-	keys := []entryKey{}
+	var total int64
+	entries := []ComicEntry{}
+	itemIDs := []int64{}
 	for rows.Next() {
-		var key entryKey
-		if err = rows.Scan(&key.kind, &key.id, &key.itemID); err != nil {
+		var kind string
+		var itemID int64
+		var series ComicSeriesSummary
+		series, err = scanComicSeriesSummary(rows, &total, &kind, &itemID)
+		if err != nil {
 			break
 		}
-		keys = append(keys, key)
-	}
-	readErr, closeErr := rows.Err(), rows.Close()
-	if err = errors.Join(err, readErr, closeErr); err != nil {
-		a.comicSeriesError(w, r, err)
-		return
-	}
-	entries := []ComicEntry{}
-	seriesIDs := []int64{}
-	for _, key := range keys {
-		if key.kind == "series" {
-			seriesIDs = append(seriesIDs, key.id)
+		switch kind {
+		case "series":
+			entries = append(entries, ComicEntry{Kind: kind, Series: &series})
+		case "item":
+			itemIDs = append(itemIDs, itemID)
+			entries = append(entries, ComicEntry{Kind: kind})
 		}
 	}
-	// 同页作品共享一次实时摘要查询，避免每张卡片重复聚合全库及发布清单。
-	summaries, err := a.comicSeriesSummaries(r.Context(), userID, seriesIDs, pattern)
+	if err = errors.Join(err, rows.Err(), rows.Close()); err != nil {
+		return nil, 0, err
+	}
+	items, err := comicPageItems(ctx, tx, userID, itemIDs)
 	if err != nil {
-		a.comicSeriesError(w, r, err)
-		return
+		return nil, 0, err
 	}
-	for _, key := range keys {
-		entry := ComicEntry{Kind: key.kind}
-		if key.kind == "series" {
-			var series ComicSeriesSummary
-			var present bool
-			series, present = summaries[key.id]
-			if !present {
-				err = sql.ErrNoRows
-			}
-			entry.Series = &series
-		} else {
-			var item Item
-			item, err = a.comicReadItem(r.Context(), userID, key.itemID)
-			entry.Item = &item
+	itemIndex := 0
+	for index := range entries {
+		if entries[index].Kind != "item" {
+			continue
 		}
-		if err != nil {
-			a.comicSeriesError(w, r, err)
-			return
+		item, present := items[itemIDs[itemIndex]]
+		if !present {
+			return nil, 0, sql.ErrNoRows
 		}
-		entries = append(entries, entry)
+		entries[index].Item = &item
+		itemIndex++
 	}
-	respond(w, 200, map[string]any{"entries": entries, "total": total, "page": page, "pageSize": size})
+	if err = tx.Commit(); err != nil {
+		return nil, 0, err
+	}
+	return entries, total, nil
 }
 
 // getComicSeries 返回有界章目录，搜索只作用于目录而不改变作品有效总章数。
@@ -195,19 +203,7 @@ func (a *App) getComicSeries(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	userID := currentUser(r).ID
-	series, err := a.comicSeriesSummary(r.Context(), userID, id, pattern)
-	if err != nil {
-		a.comicSeriesError(w, r, err)
-		return
-	}
-	cte := a.comicVisibleCTE()
-	var total int64
-	if err = a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM chapters WHERE series_id=?4 AND chapter_match=1", userID, pattern, 0, id).Scan(&total); err != nil {
-		a.comicSeriesError(w, r, err)
-		return
-	}
-	chapters, err := a.readComicChapterRows(r.Context(), userID, cte+"SELECT chapter_id,chapter_order,chapter_title,page_count,version_count,id FROM chapters WHERE series_id=?4 AND chapter_match=1 ORDER BY chapter_order,chapter_id,id LIMIT ?5 OFFSET ?6", userID, pattern, 0, id, size, (page-1)*size)
+	series, chapters, total, err := a.readComicSeriesPage(r.Context(), currentUser(r).ID, id, pattern, page, size)
 	if err != nil {
 		a.comicSeriesError(w, r, err)
 		return
@@ -225,7 +221,7 @@ func (a *App) getComicChapterVersions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	chapterID := r.PathValue("chapterId")
-	if !collectioncontract.ValidJMComicAlbumID(chapterID) {
+	if !collectioncontract.ValidJMComicAlbumID(chapterID) && !validManualComicChapterID(chapterID) {
 		fail(w, 400, "章节编号无效")
 		return
 	}
@@ -234,7 +230,7 @@ func (a *App) getComicChapterVersions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userID := currentUser(r).ID
-	cte := a.comicVisibleCTE()
+	cte := a.comicSeriesVisibleCTE()
 	var total int64
 	args := []any{userID, "", 0, id, chapterID}
 	if err := a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM visible WHERE series_id=?4 AND chapter_id=?5", args...).Scan(&total); err != nil {
@@ -283,7 +279,7 @@ func (a *App) comicNeighbor(ctx context.Context, userID int64, current ComicChap
 	}
 	var offset int
 	for ctx.Err() == nil {
-		query := a.comicVisibleCTE() + `SELECT id FROM ranked WHERE series_id=?4 AND chapter_id<>?5 AND (chapter_order ` + operator + ` ?6 OR (chapter_order=?6 AND chapter_id ` + operator + ` ?5)) ORDER BY chapter_order ` + order + `,chapter_id ` + order + `,preference LIMIT 96 OFFSET ?7`
+		query := a.comicSeriesVisibleCTE() + `SELECT id FROM ranked WHERE chapter_id<>?5 AND (chapter_order ` + operator + ` ?6 OR (chapter_order=?6 AND chapter_id ` + operator + ` ?5)) ORDER BY chapter_order ` + order + `,chapter_id ` + order + `,preference LIMIT 96 OFFSET ?7`
 		rows, err := a.db.QueryContext(ctx, query, userID, "", 0, current.SeriesID, current.ChapterID, current.ChapterOrder, offset)
 		if err != nil {
 			return nil, err

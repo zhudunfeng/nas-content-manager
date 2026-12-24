@@ -121,17 +121,18 @@ type CollectionFormat struct {
 
 // CollectionPreview 是有时效并绑定来源修订的获取计划。
 type CollectionPreview struct {
-	ID         string                              `json:"id"`                // 预览编号。
-	SourceID   string                              `json:"sourceId"`          // 来源编号。
-	Title      string                              `json:"title"`             // 标题。
-	Kind       string                              `json:"kind"`              // 执行类型或 register。
-	Profile    string                              `json:"profile"`           // 输出规格。
-	Files      []CollectionFile                    `json:"files"`             // 有界文件列表。
-	Formats    []CollectionFormat                  `json:"formats"`           // 安全格式说明。
-	TotalBytes int64                               `json:"totalBytes"`        // 已知总量。
-	ExpiresAt  string                              `json:"expiresAt"`         // 预览失效时间。
-	Warnings   []string                            `json:"warnings"`          // 预览提示。
-	JMComic    *collectioncontract.JMComicMetadata `json:"jmcomic,omitempty"` // 漫画有序章节、选中页数及预算状态。
+	ID                 string                              `json:"id"`                           // 预览编号。
+	SourceID           string                              `json:"sourceId"`                     // 来源编号。
+	Title              string                              `json:"title"`                        // 标题。
+	Kind               string                              `json:"kind"`                         // 执行类型或 register。
+	Profile            string                              `json:"profile"`                      // 输出规格。
+	Files              []CollectionFile                    `json:"files"`                        // 有界文件列表。
+	Formats            []CollectionFormat                  `json:"formats"`                      // 安全格式说明。
+	TotalBytes         int64                               `json:"totalBytes"`                   // 已知总量。
+	ExpiresAt          string                              `json:"expiresAt"`                    // 预览失效时间。
+	Warnings           []string                            `json:"warnings"`                     // 预览提示。
+	JMComic            *collectioncontract.JMComicMetadata `json:"jmcomic,omitempty"`            // 漫画有序章节、选中页数及预算状态。
+	JMComicIncremental *collectionJMComicIncremental       `json:"jmcomicIncremental,omitempty"` // 当前目标中已入库或已受理的章节。
 }
 
 // CollectionTask 保存业务获取与入库状态，BT 事实仍由原下载模块维护。

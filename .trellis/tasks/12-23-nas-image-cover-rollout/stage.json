@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "image": "nas-content-manager:image-cover-2b0a173df74d",
+  "patchSha256": "2b0a173df74d665217dfa92a92d30d369f3e4084d6498ae4e269095fcdf3336b",
+  "files": [
+    "internal/app/cache.go",
+    "internal/app/image_preview.go",
+    "web/src/App.vue"
+  ],
+  "platform": "aarch64",
+  "dockerFreeGiB": 19.0,
+  "dataFreeGiB": 85.4,
+  "buildPID": 3520664
+}

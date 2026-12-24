@@ -24,8 +24,8 @@ type ComicEntry struct {
 
 // ComicChapter 保留所选原Item的个人状态及章节副本数量。
 type ComicChapter struct {
-	ChapterID       string `json:"chapterId"`       // 上游原始章节编号。
-	ChapterOrder    int    `json:"chapterOrder"`    // 冻结全本目录序号。
+	ChapterID       string `json:"chapterId"`       // 来源章节编号或手工章节的本地编号。
+	ChapterOrder    int    `json:"chapterOrder"`    // 来源章节序号或其后的手工章序。
 	ChapterTitle    string `json:"chapterTitle"`    // 原章节名，可为空。
 	PageCount       int    `json:"pageCount"`       // 冻结页面数。
 	VersionCount    int    `json:"versionCount"`    // 当前可读副本数。
@@ -37,7 +37,7 @@ type ComicChapter struct {
 type ComicChapterContext struct {
 	SeriesID     int64  `json:"seriesId"`     // 公共作品编号。
 	SeriesTitle  string `json:"seriesTitle"`  // 作品名。
-	ChapterID    string `json:"chapterId"`    // 原始章节编号。
+	ChapterID    string `json:"chapterId"`    // 来源章节编号或手工章节的本地编号。
 	ChapterOrder int    `json:"chapterOrder"` // 全本章序。
 	ChapterTitle string `json:"chapterTitle"` // 独立章节名。
 	PageCount    int    `json:"pageCount"`    // 冻结页数。

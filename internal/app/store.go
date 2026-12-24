@@ -14,7 +14,7 @@ import (
 )
 
 // currentDatabaseSchemaVersion 是当前启动器和独立快照检查器共同支持的数据库头版本。
-const currentDatabaseSchemaVersion = 13
+const currentDatabaseSchemaVersion = 14
 
 // openDatabase 打开本地 SQLite，依次应用版本化迁移并恢复中断任务。
 func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
@@ -222,6 +222,13 @@ func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
 			return nil, fmt.Errorf("升级漫画漫集数据库失败: %w", err)
 		}
 		slog.Info("漫画漫集数据库升级完成，原章节和个人进度保持不变", "schemaVersion", 13)
+	}
+	if version < 14 {
+		if err = migrateManualComicChaptersSchema(ctx, db); err != nil {
+			db.Close()
+			return nil, fmt.Errorf("升级漫集手工章节数据库失败: %w", err)
+		}
+		slog.Info("漫集手工章节数据库升级完成", "schemaVersion", 14)
 	}
 	// 写请求在进程中断后只能读取对账，绝不再次自动提交。
 	_, err = db.ExecContext(ctx, "UPDATE collection_external_actions SET state='uncertain',message='应用已重启，外部提交结果待核对',updated_at=? WHERE state='dispatching'", now())

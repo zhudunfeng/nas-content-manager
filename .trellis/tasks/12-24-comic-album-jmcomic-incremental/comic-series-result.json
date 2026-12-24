@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "failure": "",
+  "assertions": 99,
+  "artifact": {
+    "path": ".runtime/verify/comic-incremental-final-app.exe",
+    "bytes": 24185856,
+    "sha256": "c82936a5198a6c0c4587201c735db4574280241bcb7e83ce29568f1f21aebf67"
+  },
+  "worker": {
+    "path": ".runtime/verify/comic-incremental-worker.exe",
+    "bytes": 13537792,
+    "sha256": "25d5b700972b7a3f16a5b995750336238b3911b11de29466e919bd2e0a70dde7"
+  },
+  "source": {
+    "commit": "2902dd440f2d58622a6d90551c76385f2117874e",
+    "dirty": true,
+    "changedEntries": 41
+  },
+  "realApplication": true,
+  "realWorker": true,
+  "generatedJPEG": true,
+  "upstreamProtocolFixture": true,
+  "databaseMutationFixtures": [
+    "ready",
+    "missing",
+    "historicalMapping",
+    "libraryKey"
+  ],
+  "realSiteDownload": false,
+  "targetNAS": false,
+  "runRoot": ".runtime/verify/comic-series-20261224T025049115605Z-f7d232"
+}

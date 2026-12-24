@@ -264,7 +264,7 @@ func (a *App) syncCollectionComicChapters(ctx context.Context, t collectionTaskR
 			return err
 		} else {
 			var conflict int
-			if err = tx.QueryRowContext(ctx, "SELECT count(*) FROM comic_chapter_items WHERE series_id=? AND chapter_order=? AND chapter_id<>?", seriesID, order, chapter.ID).Scan(&conflict); err != nil {
+			if err = tx.QueryRowContext(ctx, "SELECT count(*) FROM comic_chapter_items WHERE series_id=? AND chapter_order=? AND chapter_id<>? AND task_id IS NOT NULL", seriesID, order, chapter.ID).Scan(&conflict); err != nil {
 				return err
 			}
 			if conflict > 0 {
@@ -283,6 +283,14 @@ func (a *App) syncCollectionComicChapters(ctx context.Context, t collectionTaskR
 		changed += count
 	}
 	if changed > 0 {
+		// 更新章节可以占用原手工章的序号；只后移手工章节，保持两组内的相对顺序。
+		if _, err = tx.ExecContext(ctx, `WITH delta AS MATERIALIZED (
+ SELECT coalesce(max(CASE WHEN task_id IS NOT NULL THEN chapter_order END)+1-min(CASE WHEN task_id IS NULL THEN chapter_order END),0) AS shift
+ FROM comic_chapter_items WHERE series_id=?
+) UPDATE comic_chapter_items SET chapter_order=chapter_order+(SELECT shift FROM delta)
+ WHERE series_id=? AND task_id IS NULL AND (SELECT shift FROM delta)>0`, seriesID, seriesID); err != nil {
+			return err
+		}
 		if _, err = tx.ExecContext(ctx, "UPDATE comic_series SET updated_at=? WHERE id=?", now(), seriesID); err != nil {
 			return err
 		}

@@ -43,7 +43,7 @@ For service log aggregation, request tracing or HTTP JSON metadata, also read [S
 27. For video series, schema12, download grouping, episode metadata or sequential episode navigation, read [Video series contract](./video-series-contract.md).
 
 28. For editable download budgets, safe running-task policy updates and independent execution budgets, read [Download runtime settings](./download-settings-contract.md).
-29. For automatic comic works, frozen download chapter mappings, schema13 or comic chapter navigation, read [Comic series contract](./comic-series-contract.md).
+29. For automatic comic works, frozen download chapter mappings, schemas13–14 or comic chapter navigation, read [Comic series contract](./comic-series-contract.md).
 30. For OCI iSCSI data-volume connection, filesystem preparation or persistent mounts, read [OCI storage contract](./oci-storage-contract.md).
 31. For the independent OCI browser editor, persistent workspace, code-server authentication or its Caddy domain, read [OCI VS Code contract](./oci-vscode-contract.md).
 
@@ -84,7 +84,7 @@ Run `go vet ./...`, `go test ./...`, `go build ./cmd/nas`, and the isolated `scr
 | [Component deployment contract](./collection-component-contract.md) | Fixed Docker components, private volume ownership, persistent deployment and desktop v3 | Implemented |
 | [Regression baseline contract](./baseline-contract.md) | Isolated verifier orchestration, truthful evidence and target acceptance boundaries | Implemented |
 | [Family sharing contract](./family-sharing-contract.md) | Schema7, admin/viewer, library ACL, isolated state and browser account binding | Implemented locally; target pending |
-| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5–13 | Implemented locally; target pending |
+| [Account lifecycle contract](./account-contract.md) | Historical schema5, login CAS, own-account APIs and explicit offline reset for heads5–14 | Implemented locally; target pending |
 | [Database snapshot contract](./backup-contract.md) | Shared temporary lease, read-only SQLite verification, bounded cleanup and compatible download | Implemented locally; target pending |
 | [Backup storage contract](./backup-storage-contract.md) | Schema 6 five-table storage, disabled defaults, exact current-head probes and offline compatibility | Implemented locally; target pending |
 | [Backup root and publication contract](./backup-publish-contract.md) | Dedicated root, strict metadata, path/ACL identity and platform publication certainty; package-internal only | Implemented locally; target pending |

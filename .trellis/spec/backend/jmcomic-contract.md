@@ -510,3 +510,39 @@ count as proof that the original work is complete. Correct: expose the differenc
 and bind explicit acquisition to every page of the complete current catalogue.
 Evidence and the consciously revised completeness meaning are recorded in
 `.trellis/tasks/archive/2026-12/12-19-comic-preview-1498282/{prd.md,reproduction.json,research/page-count-contract.md}`.
+
+## Scenario: Download only new chapters
+
+### 1. Scope / Trigger
+
+The single, selected and batch JMComic dialogs request incremental previews for the selected acquisition target.
+
+### 2. Signatures
+
+`POST /api/collection/previews` accepts `incremental:true` and optional `libraryId:number` for JMComic. Zero or omitted resolves to the managed `complete` comic library. The public response adds `jmcomicIncremental:{libraryId,excludedChapterIds,pendingChapterIds?,noNewChapters}`. The worker continues to use its existing explicit `chapterIds` protocol.
+
+### 3. Contracts
+
+- Scope coverage to the configured source, album, chapter ID and normalized actual target library path. Completed coverage requires an indexed nonmissing, nonrecycled directory, exact direct-page manifest count, bytes and modification version, and a ready/imported task. Outstanding tasks include reconciliation and published tasks waiting for an import retry. Hand-added chapters do not establish source identity.
+- Intersect the original selection with missing IDs in catalogue order. If trimming a nonempty plan, freeze it via the worker's existing chapter preview and verify the ordered full chapter IDs and page distribution across both metadata reads. Use only remaining chapters for the page budget. Empty plans are displayable and use zero selected pages.
+- Recheck target and coverage while holding the existing task submission lock. Apply UUID replay first. Include source and target in incremental fingerprints; legacy explicit previews retain their original fingerprints. A retry uses the original chapter list and cannot overlap another active or published task for that target.
+
+### 4. Validation & Error Matrix
+
+| Condition | Result |
+| --- | --- |
+| All selected chapters already covered or reserved | Metadata preview with `noNewChapters:true`, task submission409 |
+| Frozen target or coverage changed |409, request a new preview |
+| Worker returns inconsistent catalogue or identity |409 for catalogue drift, 502 for invalid identity |
+
+### 5. Good / Base / Bad Cases
+
+With chapters11 and12 published, a preview of catalogue11/12/13 sends only13 to acquisition. A different source with the same album number retains its own coverage. Selecting only covered chapters yields a zero-page preview.
+
+### 6. Tests Required
+
+`verify_comic_series.py` checks two-to-three chapter growth, worker invocation with only the new ID, source separation, stable old Items, empty submission refusal and stale concurrent preview refusal. The browser verifier checks single and batch selection using the actual local application.
+
+### 7. Wrong vs Correct
+
+Wrong: remove downloaded chapters from the catalogue before validating an accepted preview. Correct: retain the full ordered catalogue and freeze only the subset sent to acquisition.

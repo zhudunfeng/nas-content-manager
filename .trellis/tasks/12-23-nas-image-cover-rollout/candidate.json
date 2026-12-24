@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "finished": true,
+  "phase": "ready",
+  "image": "nas-content-manager:image-cover-2b0a173df74d",
+  "imageId": "sha256:46a4b702725c79a29d9e40365ff8b81bfe4a38d549b56f3343bbffff5e5fd376",
+  "modes": {
+    "candidate": 40,
+    "no-cache": 43
+  },
+  "binarySHA256": "550ac81f8eba43514945880376e2feb729a9c67c57b15d5a32ae57c74f7ca339",
+  "htmlSHA256": "438b849dd1d738add149becf21b5d8633ee30e37d17cd23e82a61a9e6e58a382",
+  "assetCount": 46,
+  "assertions": 83
+}

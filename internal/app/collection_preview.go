@@ -123,17 +123,19 @@ func (a *App) collectionLocalPreview(ctx context.Context, root string) ([]Collec
 // collectionCreatePreview 建立有时效且绑定来源版本的服务器预览。
 func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		SourceID   string                `json:"sourceId"`   /* 来源编号。 */
-		URL        string                `json:"url"`        /* 单条网页链接。 */
-		Path       string                `json:"path"`       /* 来源内相对路径。 */
-		Profile    string                `json:"profile"`    /* 网页video/audio输出，固定插件只用其内容规格。 */
-		Mode       string                `json:"mode"`       /* register/copy。 */
-		AlbumID    string                `json:"albumId"`    /* JMComic 固定漫画编号。 */
-		UAVSite    string                `json:"uavSite"`    /* UAV 固定站点标识。 */
-		VideoID    string                `json:"videoId"`    /* 所选固定站点的视频编号。 */
-		ChapterIDs []string              `json:"chapterIds"` /* 漫画显式选章，空表示全本。 */
-		UAVOptions *collectionUAVOptions `json:"uavOptions"` /* 不包含秘密字段的固定视频选择。 */
-		UAVURL     string                `json:"uavUrl"`     /* 上游固定适配器的单视频入口。 */
+		SourceID    string                `json:"sourceId"`    /* 来源编号。 */
+		URL         string                `json:"url"`         /* 单条网页链接。 */
+		Path        string                `json:"path"`        /* 来源内相对路径。 */
+		Profile     string                `json:"profile"`     /* 网页video/audio输出，固定插件只用其内容规格。 */
+		Mode        string                `json:"mode"`        /* register/copy。 */
+		AlbumID     string                `json:"albumId"`     /* JMComic 固定漫画编号。 */
+		UAVSite     string                `json:"uavSite"`     /* UAV 固定站点标识。 */
+		VideoID     string                `json:"videoId"`     /* 所选固定站点的视频编号。 */
+		ChapterIDs  []string              `json:"chapterIds"`  /* 漫画显式选章，空表示全本。 */
+		Incremental bool                  `json:"incremental"` /* 在指定入库目标中排除已入库或受理的漫画章节。 */
+		LibraryID   int64                 `json:"libraryId"`   /* 增量预览的已有漫画库，零表示默认建库目标。 */
+		UAVOptions  *collectionUAVOptions `json:"uavOptions"`  /* 不包含秘密字段的固定视频选择。 */
+		UAVURL      string                `json:"uavUrl"`      /* 上游固定适配器的单视频入口。 */
 	}
 	if !decodeJSON(w, r, &input) {
 		return
@@ -145,6 +147,10 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.Enabled {
 		fail(w, 409, "来源已停用")
+		return
+	}
+	if input.LibraryID < 0 || input.LibraryID != 0 && !input.Incremental || input.Incremental && s.Kind != "jmcomic" {
+		fail(w, 400, "增量预览的漫画来源或入库目标无效")
 		return
 	}
 	if s.Kind == "jmcomic" {
@@ -297,6 +303,9 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		}
 		var preview collectioncontract.Preview
 		_, err = a.collectionWorkerCall(r.Context(), "POST", "/v1/previews", request, &preview)
+		if err == nil && input.Incremental {
+			err = a.applyJMComicIncrementalPreview(r.Context(), s.ID, input.LibraryID, &request, &preview, &p, &private)
+		}
 		if err == nil && s.Kind == "jmcomic" {
 			jmcomicAddressStatus = preview.JMComicAddressStatus
 			if !collectionValidJMComicMetadataWithLimits(preview.JMComic, request, a.collectionSettings().Values) {
@@ -317,7 +326,12 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				if len(request.ChapterIDs) > 0 {
 					request.ChapterIDs = append([]string{}, preview.JMComic.SelectedChapterIDs...)
 				}
-				if preview.JMComic.OverBudget {
+				if p.JMComicIncremental != nil && p.JMComicIncremental.NoNewChapters {
+					// 空差集只用于展示，不能转换成全本执行请求。
+					metadata := *preview.JMComic
+					metadata.SelectedChapterIDs, metadata.PageCount, metadata.OverBudget = []string{}, 0, false
+					p.JMComic = &metadata
+				} else if preview.JMComic.OverBudget {
 					p.Warnings = append(p.Warnings, "当前选择超过页数预算，请减少章节后重新预览")
 				}
 			}
@@ -420,6 +434,10 @@ func (a *App) collectionCreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fingerprint := collectionDigest(p.Kind + "\x00" + private.Identity + "\x00" + p.Profile + "\x00" + input.ContentType)
+	if p.JMComicIncremental != nil {
+		// 相同上游选择允许下载到不同目标，保留旧版指纹与 UUID 重放行为。
+		fingerprint = collectionDigest(fingerprint + "\x00" + sourceID + "\x00" + jmcomicTargetKey(private.JMComicTargetPath))
+	}
 	if old, e := scanCollectionTask(a.db.QueryRowContext(r.Context(), collectionSelect+" WHERE request_id=?", input.RequestID)); e == nil {
 		var oldPlan collectionPlan
 		_ = json.Unmarshal([]byte(old.Plan), &oldPlan)
@@ -445,6 +463,12 @@ func (a *App) collectionCreateTask(w http.ResponseWriter, r *http.Request) {
 	if input.LibraryID == 0 && !input.CreateLibrary {
 		fail(w, 400, "请选择目标媒体库或允许首次建库")
 		return
+	}
+	if p.JMComicIncremental != nil {
+		if err = a.validateJMComicIncrementalTask(r.Context(), p, private, input.LibraryID); err != nil {
+			collectionFail(w, err)
+			return
+		}
 	}
 	if p.Kind == "jmcomic" && p.JMComic != nil && (p.JMComic.OverBudget || p.JMComic.PageCount > private.Request.MaxFiles) {
 		fail(w, 422, "漫画选择超过页数预算，请减少章节后重新预览")

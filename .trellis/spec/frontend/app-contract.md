@@ -4,6 +4,8 @@
 
 Automatic comic grouping and chapter/version navigation additionally follow the [Comic series contract](../backend/comic-series-contract.md). Only the comic category uses the server's mixed item/series projection; original Item endpoints, favorites, private albums and chapter-local progress retain their semantics.
 
+Comic details show the public series membership alongside the private album picker. Administrators can search and select a same-library series in the original dialog and append the current item as a chapter. Reconcile uncertain writes with the original chapter endpoint, and refresh the comic projection after confirmation. The JMComic dialog resolves its target before requesting incremental preview; display chapter exclusions and invalidate unsubmitted selections when the target changes.
+
 Applies to `web/**`, new API consumers, reader behavior, and responsive/theme changes. The app is a media library called 栖库, not a marketing site or an analytics dashboard.
 
 ## 2. Signatures
@@ -26,6 +28,7 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 - Original-file saving follows [Browser download contract](./browser-download-contract.md): large files use bounded sequential Range and local writable streams where supported; smaller files and unavailable capabilities use native download management. Keep the per-request SQLite snapshot independent.
 
 - Personal comic/video/image albums follow [Media album contract](../backend/media-album-contract.md). `MediaAlbums.vue` owns `#albums` list/member/single-modal flows; `ItemAlbumPicker.vue` embeds same-type selection and inline creation in existing item details. Both roles retain this personal navigation. Bind requests to the account generation and cancel superseded requests; uncertain writes require read reconciliation. Reuse `DialogShell`, `MediaCard` and `ReaderDialog`, and pass the current album page to image previous/next. Do not substitute the main library results or nest native modals.
+- Image cards and details use the same authenticated `Item.coverUrl`; the full-size viewer uses the separate original-file preview variant. If decoding an image detail cover fails, show the inline placeholder and clear that state when the details cover URL changes. Verify the actual decoded image dimensions for all three views: a generated SVG placeholder also fires a successful browser `load` event.
 
 - Administrator content deletion, `RecycleBin.vue` and `RecycleSettings.vue` follow [Content recycle](../backend/recycle-contract.md). Settings mount on both administrator settings and recycle pages, persist revisioned days1..3650 through SQLite, explain new-entry-only expiry, and read back conflict/unknown outcomes before another edit. The settings card is the authoritative retention display; delayed list responses must not overwrite it with older days. Preserve session cancellation, native confirmations, safe cancel focus and per-item clear-failure reporting.
 

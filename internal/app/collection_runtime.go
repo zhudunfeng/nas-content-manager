@@ -303,6 +303,10 @@ func (a *App) collectionTaskAction(w http.ResponseWriter, r *http.Request) {
 			fail(w, 409, "已发布任务请重试入库")
 			return
 		}
+		if err = a.validateJMComicRetryCoverage(r.Context(), t); err != nil {
+			collectionFail(w, err)
+			return
+		}
 		t.State = "retrying"
 		t.Message = "已记录重试意图，将先对账原操作"
 	case "retry_import":

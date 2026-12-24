@@ -50,6 +50,8 @@ const ItemAlbumPicker = defineAsyncComponent((): Promise<typeof import('./compon
 const VideoSeriesBrowser = defineAsyncComponent((): Promise<typeof import('./components/VideoSeriesBrowser.vue')> => import('./components/VideoSeriesBrowser.vue'))
 /** 漫集章节只在打开作品时加载。 */
 const ComicSeriesPanel = defineAsyncComponent((): Promise<typeof import('./components/ComicSeriesPanel.vue')> => import('./components/ComicSeriesPanel.vue'))
+/** 原漫画详情按需加载漫集归属。 */
+const ItemComicSeriesPicker = defineAsyncComponent((): Promise<typeof import('./components/ItemComicSeriesPicker.vue')> => import('./components/ItemComicSeriesPicker.vue'))
 const ItemEpisodeEditor = defineAsyncComponent((): Promise<typeof import('./components/ItemEpisodeEditor.vue')> => import('./components/ItemEpisodeEditor.vue'))
 /** 首次启动状态。 */
 interface Status { /** 是否需要创建管理员。 */ setupRequired: boolean; /** 当前会话。 */ user: User | null; /** 应用版本。 */ version: string }
@@ -106,6 +108,7 @@ const showUploads = ref<boolean>(false)
 const uploadType = computed<UploadType>((): UploadType => ['video', 'comic', 'novel', 'image'].includes(view.value) ? view.value as UploadType : 'video')
 const showMoreNavigation = ref<boolean>(false)
 const selected = ref<Item | null>(null)
+const failedDetailCover = ref<string>('') // 当前详情中浏览器无法解码的封面地址。
 const reading = ref<Item | null>(null)
 /** 视频页保留原全部视频视图，剧集浏览在同一导航内切换。 */
 const videoMode = ref<'all' | 'series'>('all')
@@ -259,6 +262,11 @@ async function pollJobs(): Promise<void> {
 /** 分页读取索引；取消过期搜索，避免旧请求覆盖新筛选。 */
 async function loadItems(silent: boolean = false): Promise<void> {
   if (!status.value.user || !isContentView.value) return
+  if (view.value === 'comic' && activeComicSeriesId.value !== null) {
+    // 漫集目录打开时，只刷新当前目录，避免同时聚合整张漫画列表。
+    comicRefreshKey.value++
+    return
+  }
   contentController?.abort()
   if (view.value === 'video' && videoMode.value === 'series') { loading.value = false; return }
   const controller: AbortController = new AbortController()
@@ -280,7 +288,6 @@ async function loadItems(silent: boolean = false): Promise<void> {
       comicEntries.value = result.entries
       items.value = result.entries.flatMap((entry: ComicEntry): Item[] => entry.kind === 'item' ? [entry.item] : [])
       total.value = result.total
-      comicRefreshKey.value++
     } else {
       const result: ItemPage = await api<ItemPage>(`/items?${query}`, 'GET', undefined, controller.signal)
       if (controller.signal.aborted || generation !== sessionGeneration() || contentController !== controller) return
@@ -424,17 +431,19 @@ async function openComicSeries(id: number): Promise<void> {
   if (view.value !== 'comic') { navigate('comic'); await nextTick() }
   if (!status.value.user || generation !== sessionGeneration()) return
   comicListScroll = window.scrollY
+  contentController?.abort()
   activeComicSeriesId.value = id
   window.scrollTo({ top: 0 })
 }
 
-/** 返回漫画列表时保留筛选、分页和原滚动位置。 */
+/** 先恢复原列表和滚动位置，再后台刷新当前页。 */
 async function backToComics(): Promise<void> {
   const generation: number = sessionGeneration()
   activeComicSeriesId.value = null
-  await loadItems(true)
   await nextTick()
-  if (generation === sessionGeneration() && status.value.user && view.value === 'comic') window.scrollTo({ top: comicListScroll })
+  if (generation !== sessionGeneration() || !status.value.user || view.value !== 'comic' || activeComicSeriesId.value !== null) return
+  window.scrollTo({ top: comicListScroll })
+  void loadItems(comicEntries.value.length > 0)
 }
 
 /** 作品按钮可仅重读第一章，不修改其他章节已有进度。 */
@@ -449,6 +458,11 @@ function openAlbumItem(item: Item, context: Item[]): void {
 /** 内容详情变更合集关系后刷新合集统计和当前成员页。 */
 function albumsChanged(): void {
   albumRefreshKey.value++
+}
+
+/** 漫集归属确认后刷新漫画卡片和正在浏览的章节目录。 */
+function comicMembershipChanged(): void {
+  if (view.value === 'comic') void loadItems(true)
 }
 
 /** 在同一个原生弹窗内确认移动文件，焦点优先落在安全操作上。 */
@@ -764,6 +778,7 @@ watch(search, (value: string): void => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout((): void => { if (!isContentView.value) navigate('home'); debouncedSearch.value = value.trim(); page.value = 1 }, 300)
 })
+watch([view, debouncedSearch, sort, libraryFilter], (): void => { activeComicSeriesId.value = null })
 watch([view, debouncedSearch, sort, libraryFilter, page, videoMode], (): void => {
   // 恢复 URL 时会话可能仍在启动读取中，登录后统一由初始化入口加载私有数据。
   if (!status.value.user) return
@@ -772,8 +787,8 @@ watch([view, debouncedSearch, sort, libraryFilter, page, videoMode], (): void =>
   else if (isContentView.value) void loadItems()
   else void refreshMetadata()
 })
-watch([view, debouncedSearch, sort, libraryFilter], (): void => { activeComicSeriesId.value = null })
 watch(selected, (item: Item | null): void => { if (!item) detailError.value = '' })
+watch((): string | undefined => selected.value?.coverUrl, (): void => { failedDetailCover.value = '' })
 onMounted((): void => {
   restoreHash()
   void boot()
@@ -873,7 +888,10 @@ onBeforeUnmount((): void => {
       </div>
     </div>
     <div v-else class="detail-layout">
-      <div class="detail-cover" :class="{ 'music-detail-cover': selected.type === 'music' }"><img :src="selected.coverUrl" :alt="selected.title" /></div>
+      <div class="detail-cover" :class="{ 'music-detail-cover': selected.type === 'music' }">
+        <img v-if="selected.type !== 'image' || failedDetailCover !== selected.coverUrl" :key="selected.coverUrl" :src="selected.coverUrl" :alt="selected.title" @error="failedDetailCover = selected.coverUrl" />
+        <div v-else class="cover-fallback"><Icon name="image" :size="38" /><span>暂无法显示图片预览</span></div>
+      </div>
       <div class="detail-copy">
         <span class="eyebrow">{{ typeLabels[selected.type] }} · {{ extension(selected.relativePath) }}</span>
         <h3>{{ selected.title }}</h3>
@@ -887,6 +905,7 @@ onBeforeUnmount((): void => {
           <OriginalDownloadButton :item="selected" />
         </div>
         <OriginalDownloadStatus compact />
+        <ItemComicSeriesPicker v-if="selected.type === 'comic' && !selected.missing" :key="`${status.user?.id}-${selected.id}`" :item="selected" :admin="isAdmin" :disabled="tagsBusy || recycleBusy" @changed="comicMembershipChanged" @open-series="openComicSeries" />
         <form class="tags-form" @submit.prevent="saveTags"><label>标签<input v-model="tagsText" maxlength="1000" placeholder="用逗号分隔，例如：旅行，想重看" /></label><p v-if="detailError" class="error-box" role="alert">{{ detailError }}</p><button class="secondary-button" type="submit" :disabled="tagsBusy">{{ tagsBusy ? '保存中…' : '保存标签' }}</button></form>
         <ItemAlbumPicker v-if="isAlbumType(selected.type)" :key="`${status.user?.id}-${selected.id}`" :item="selected" :disabled="tagsBusy || recycleBusy" @changed="albumsChanged" />
         <ItemEpisodeEditor v-if="selected.type === 'video'" :key="`${status.user?.id}-${selected.id}`" :item="selected" :admin="isAdmin" :disabled="tagsBusy || recycleBusy" @updated="episodeUpdated" @open-series="openVideoSeries" />

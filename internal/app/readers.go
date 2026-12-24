@@ -3,6 +3,7 @@ package app
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -199,15 +200,25 @@ func archivePages(file *os.File) ([]*zip.File, error) {
 
 // directoryPages 列出漫画目录中已发布的所选图片，不跟随软链接。
 func (a *App) directoryPages(directory *os.File, item Item) ([]string, error) {
+	pages, _, _, err := a.comicDirectoryIndex(a.ctx, directory, item)
+	return pages, err
+}
+
+// comicDirectoryIndex 同时计算可读页面和原目录索引版本，供手工归属核对。
+func (a *App) comicDirectoryIndex(ctx context.Context, directory *os.File, item Item) ([]string, int64, int64, error) {
 	pages := []string{}
-	gate, gateErr := a.loadDownloadGate(a.ctx)
+	var size, modTime int64
+	gate, gateErr := a.loadDownloadGate(ctx)
 	if gateErr != nil {
-		return nil, gateErr
+		return nil, 0, 0, gateErr
 	}
 	for {
+		if err := ctx.Err(); err != nil {
+			return nil, 0, 0, err
+		}
 		entries, err := directory.ReadDir(256)
 		if err != nil && err != io.EOF {
-			return nil, fmt.Errorf("漫画目录不可访问")
+			return nil, 0, 0, fmt.Errorf("漫画目录不可访问")
 		}
 		for _, entry := range entries {
 			if entry.Type()&os.ModeSymlink != 0 || entry.IsDir() || !isImage(entry.Name()) {
@@ -215,7 +226,7 @@ func (a *App) directoryPages(directory *os.File, item Item) ([]string, error) {
 			}
 			allowed, checkErr := gate.allow(filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath), entry.Name()), false)
 			if checkErr != nil {
-				return nil, checkErr
+				return nil, 0, 0, checkErr
 			}
 			if !allowed {
 				continue
@@ -225,11 +236,13 @@ func (a *App) directoryPages(directory *os.File, item Item) ([]string, error) {
 				continue
 			}
 			if info.Size() > maxPageBytes {
-				return nil, fmt.Errorf("漫画页面超过 32 MiB 限制")
+				return nil, 0, 0, fmt.Errorf("漫画页面超过 32 MiB 限制")
 			}
 			pages = append(pages, entry.Name())
+			size += info.Size()
+			modTime = max(modTime, info.ModTime().UnixNano())
 			if len(pages) > maxComicPages {
-				return nil, fmt.Errorf("漫画超过 10000 页限制")
+				return nil, 0, 0, fmt.Errorf("漫画超过 10000 页限制")
 			}
 		}
 		if err == io.EOF {
@@ -238,9 +251,9 @@ func (a *App) directoryPages(directory *os.File, item Item) ([]string, error) {
 	}
 	sort.Slice(pages, func(i int, j int) bool { return naturalLess(pages[i], pages[j]) })
 	if len(pages) == 0 {
-		return nil, fmt.Errorf("目录中没有图片页面")
+		return nil, 0, 0, fmt.Errorf("目录中没有图片页面")
 	}
-	return pages, nil
+	return pages, size, modTime, nil
 }
 
 // comic 返回受约束的漫画页目录，前端按需加载页图。

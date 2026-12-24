@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "imageId": "sha256:46a4b702725c79a29d9e40365ff8b81bfe4a38d549b56f3343bbffff5e5fd376",
+  "image": "nas-content-manager:image-cover-2b0a173df74d",
+  "containerId": "5f30f2b4f8c28147c9e274487227e48c98341304d1b7731cf26449c4748d3c9f",
+  "previousImageId": "sha256:bd6bf7d4147c58f506995eab64cdd748d70bb9fe7fc7a74428dafb579a4dd48a",
+  "previousImage": "nas-content-manager:auto-b3770beb22e4",
+  "otherContainersUnchanged": 14,
+  "directBindsPreserved": true,
+  "onlineSQLiteBackupVerified": true,
+  "schema": 13,
+  "existingForeignKeyCount": 4,
+  "binarySHA256": "550ac81f8eba43514945880376e2feb729a9c67c57b15d5a32ae57c74f7ca339",
+  "htmlSHA256": "438b849dd1d738add149becf21b5d8633ee30e37d17cd23e82a61a9e6e58a382",
+  "workerAndHelperReady": true,
+  "sources": [
+    "internal/app/cache.go",
+    "internal/app/image_preview.go",
+    "web/src/App.vue"
+  ]
+}

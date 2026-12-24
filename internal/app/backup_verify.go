@@ -223,7 +223,7 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 	if err = checkVideoSeriesSchemaStructure(ctx, conn); err != nil {
 		return 0, err
 	}
-	if err = checkComicSeriesSchemaStructure(ctx, conn); err != nil {
+	if err = checkComicSeriesSchemaStructure(ctx, conn, true); err != nil {
 		return 0, err
 	}
 	if err = checkSnapshotIntegrity(ctx, conn); err != nil {

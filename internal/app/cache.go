@@ -27,6 +27,14 @@ import (
 // videoProbeFormats 限定视频探测与封面解码封装，和可扫描的 FLV 一并维护。
 const videoProbeFormats string = "mov,matroska,webm,avi,flv,mpegts,mpeg"
 
+const (
+	maxCoverSide  = 480     // 单张 JPEG 封面最长边的像素上限。
+	maxCoverBytes = 2 << 20 // 单张 JPEG 封面缓存的字节上限。
+)
+
+// imageCoverStreams 限制未命中缓存的封面请求，不占用原件播放和下载的连接额度。
+var imageCoverStreams = make(chan struct{}, 16)
+
 // timeFromNano 将源文件时间转换为 HTTP 缓存时间。
 func timeFromNano(value int64) time.Time { return time.Unix(0, value) }
 
@@ -35,7 +43,7 @@ func (a *App) cachePath(item Item) string {
 	return filepath.Join(a.config.DataDir, "cache", fmt.Sprintf("%d-%x-%x.jpg", item.ID, item.ModTime, item.Size))
 }
 
-// cover 只读取已存在缓存或返回占位封面，不在 HTTP 路径启动重处理。
+// cover 优先提供已有缩略图，独立图片可回退到授权原件的兼容预览。
 func (a *App) cover(w http.ResponseWriter, r *http.Request) {
 	item, ok := a.requestItem(w, r)
 	if !ok {
@@ -46,15 +54,13 @@ func (a *App) cover(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, err.Error())
 		return
 	}
-	if file, err := os.Open(a.cachePath(item)); err == nil {
-		defer file.Close()
-		if info, statErr := file.Stat(); statErr == nil {
-			w.Header().Set("Content-Type", "image/jpeg")
-			// 家庭成员可能共用浏览器，授权资源不进入跨会话复用的 HTTP 缓存。
-			w.Header().Set("Cache-Control", "private, no-store")
-			http.ServeContent(w, r, info.Name(), info.ModTime(), file)
-			return
-		}
+	// 家庭成员可能共用浏览器，授权资源不进入跨会话复用的 HTTP 缓存。
+	w.Header().Set("Cache-Control", "private, no-store")
+	if a.serveCachedCover(w, r, item) || (item.Type == "image" && !item.IsDir && a.serveImageCover(w, r, item)) {
+		return
+	}
+	if r.Context().Err() != nil {
+		return
 	}
 	palette := map[string][2]string{"video": {"#1e3a46", "#5eead4"}, "image": {"#3b3150", "#d8b4fe"}, "comic": {"#3b3a25", "#fcd34d"}, "novel": {"#47352c", "#fdba74"}}
 	colors := palette[item.Type]
@@ -81,8 +87,58 @@ func (a *App) cover(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
-	w.Header().Set("Cache-Control", "private, no-store")
 	_, _ = io.WriteString(w, svg)
+}
+
+// serveCachedCover 返回已成功发布的缩略图；未命中时保留响应头和主体。
+func (a *App) serveCachedCover(w http.ResponseWriter, r *http.Request, item Item) bool {
+	file, err := os.Open(a.cachePath(item))
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return false
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	http.ServeContent(w, r, info.Name(), info.ModTime(), file)
+	return true
+}
+
+// serveImageCover 使用原图读取的同一目录句柄和媒体类型白名单，失败时交还占位封面。
+func (a *App) serveImageCover(w http.ResponseWriter, r *http.Request, item Item) bool {
+	// 同时限制原件句柄、格式探测和流式响应数量。
+	select {
+	case imageCoverStreams <- struct{}{}:
+		defer func() { <-imageCoverStreams }()
+	default:
+		return false
+	}
+	file, err := a.openSource(item)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return false
+	}
+	kind, err := sniffImagePreview(file)
+	if err != nil || kind == "" {
+		return false
+	}
+	if kind != "image/heif" {
+		serveRasterPreview(w, r, kind, file, info)
+		return true
+	}
+	data, _ := a.heifCover(r.Context(), item, file, info)
+	if len(data) == 0 || r.Context().Err() != nil {
+		return false
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	http.ServeContent(w, r, "cover.jpg", info.ModTime(), bytes.NewReader(data))
+	return true
 }
 
 // cacheEntry 记录可清理衍生文件，不包含原媒体路径。
@@ -136,7 +192,7 @@ func (a *App) ensureCacheBudget(needed int64) error {
 
 // publishCover 原子发布受限封面，避免请求读到半写文件。
 func (a *App) publishCover(item Item, data []byte) error {
-	if len(data) > 2<<20 {
+	if len(data) > maxCoverBytes {
 		return fmt.Errorf("生成的封面超过 2 MiB 限制")
 	}
 	a.cacheMu.Lock()
@@ -179,7 +235,7 @@ func thumbnail(data []byte) ([]byte, int, int, error) {
 	if err != nil {
 		return nil, 0, 0, fmt.Errorf("图片解码失败")
 	}
-	ratio := math.Min(1, 480.0/float64(max(config.Width, config.Height)))
+	ratio := math.Min(1, float64(maxCoverSide)/float64(max(config.Width, config.Height)))
 	width, height := max(1, int(float64(config.Width)*ratio)), max(1, int(float64(config.Height)*ratio))
 	target := image.NewRGBA(image.Rect(0, 0, width, height))
 	draw.CatmullRom.Scale(target, target.Bounds(), decoded, decoded.Bounds(), draw.Over, nil)
@@ -215,7 +271,7 @@ func (a *App) enrich(ctx context.Context, job Job) (resultErr error) {
 		return musicErr
 	}
 	a.cacheMu.Lock()
-	err = a.ensureCacheBudget(2 << 20)
+	err = a.ensureCacheBudget(maxCoverBytes)
 	a.cacheMu.Unlock()
 	if err != nil {
 		return err
@@ -227,14 +283,30 @@ func (a *App) enrich(ctx context.Context, job Job) (resultErr error) {
 	if item.Type == "comic" {
 		data, _, err = a.readComicPage(item, 0)
 	} else {
-		var file *os.File
-		file, err = a.openSource(item)
-		if err == nil {
-			data, err = io.ReadAll(io.LimitReader(file, maxPageBytes+1))
-			file.Close()
-			if int64(len(data)) > maxPageBytes {
-				err = fmt.Errorf("图片超过 32 MiB 缩略图上限")
+		file, openErr := a.openSource(item)
+		if openErr != nil {
+			return openErr
+		}
+		defer file.Close()
+		info, statErr := file.Stat()
+		if statErr != nil || !info.Mode().IsRegular() {
+			return fmt.Errorf("图片原件不可访问")
+		}
+		kind, sniffErr := sniffImagePreview(file)
+		if sniffErr != nil {
+			return sniffErr
+		}
+		if kind == "image/heif" {
+			// 不把衍生图尺寸写作 HEIF 原图尺寸；版本更换仍由扫描器重新登记。
+			if !matchesCoverSource(item, info) {
+				return fmt.Errorf("图片版本已变化，请重新扫描")
 			}
+			_, err = a.heifCover(ctx, item, file, info)
+			return err
+		}
+		data, err = io.ReadAll(io.LimitReader(file, maxPageBytes+1))
+		if int64(len(data)) > maxPageBytes {
+			err = fmt.Errorf("图片超过 32 MiB 缩略图上限")
 		}
 	}
 	if err != nil {

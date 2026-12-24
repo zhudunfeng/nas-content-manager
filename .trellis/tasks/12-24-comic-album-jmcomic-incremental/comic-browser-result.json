@@ -1,0 +1,274 @@
+{
+  "passed": true,
+  "failure": "",
+  "assertions": 61,
+  "unhandledErrors": 0,
+  "artifact": {
+    "path": ".runtime/verify/comic-incremental-final-app.exe",
+    "bytes": 24185856,
+    "sha256": "c82936a5198a6c0c4587201c735db4574280241bcb7e83ce29568f1f21aebf67"
+  },
+  "worker": {
+    "path": ".runtime/verify/comic-incremental-worker.exe",
+    "bytes": 13537792,
+    "sha256": "25d5b700972b7a3f16a5b995750336238b3911b11de29466e919bd2e0a70dde7"
+  },
+  "frontend": {
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 663,
+        "sha256": "c832d03ef10a814d2230af7d26c436da693bb4290f84005a6816d8c2192c391b"
+      },
+      {
+        "path": "assets/_commonjsHelpers-Cpj98o6Y.js",
+        "bytes": 236,
+        "sha256": "9625379badd4849610dfe6c15453cdf0c0071264c90eef177307fac094d2aa6c"
+      },
+      {
+        "path": "assets/AccountSecurity-Bswn33BU.js",
+        "bytes": 9771,
+        "sha256": "695c827856bda48a8772ef3d1e2a65cc942354b184fea7443a0de5054f50456a"
+      },
+      {
+        "path": "assets/AccountSecurity-DA0x_vhy.css",
+        "bytes": 1564,
+        "sha256": "2ada1dbe2e5c53acff5ca26feedb4580324a75d1e2bb30ceed3e3f96f615f9d9"
+      },
+      {
+        "path": "assets/AttentionCenter-Co6TBO20.js",
+        "bytes": 5301,
+        "sha256": "d6064b33eb9d981cd40ff42bf503106513ffc36241a06c3f29910c83c44a19c0"
+      },
+      {
+        "path": "assets/AutoImportCenter-CH3BWcPD.js",
+        "bytes": 12478,
+        "sha256": "1a72cda4109b7f0ddff555d3db4baccbcc9a3c1bc3348b0d6d2f7f630e696722"
+      },
+      {
+        "path": "assets/CapabilitySettings-DytfHZhc.css",
+        "bytes": 1645,
+        "sha256": "e7668ff7a474a303fb8fd8099fc2f0e031a14c2ced762d0ae4b4ec8df79b8c55"
+      },
+      {
+        "path": "assets/CapabilitySettings-lrVATGPK.js",
+        "bytes": 23849,
+        "sha256": "c6628d12401787deb7150ce8b5b00e8642f97d8088b7aea98ec99ce4b57ecbc8"
+      },
+      {
+        "path": "assets/collection-BEtmEhqU.css",
+        "bytes": 10312,
+        "sha256": "2b2fcb8be95f8a5d03a99c57b7ca398351df95a41a0e6fa34120793a4c98cd5e"
+      },
+      {
+        "path": "assets/CollectionCenter-B16q0sL8.js",
+        "bytes": 231581,
+        "sha256": "10daa1180851811ecfa036271c645fc63cb718dc9b55d951271ba8c550212639"
+      },
+      {
+        "path": "assets/CollectionCenter-DkUrmdHY.css",
+        "bytes": 10560,
+        "sha256": "94985a5c89c03ef32a1d312ced7b031a8a04c00d13ba26764d3490c8a8740395"
+      },
+      {
+        "path": "assets/CollectionTargetFields.vue_vue_type_script_setup_true_lang-DB8sn8ET.js",
+        "bytes": 3865,
+        "sha256": "c99fc8452444f2ce43f4c073977a2255e173b2c946c30a13ba0763b25a4971bb"
+      },
+      {
+        "path": "assets/comic-series-CHcbc84s.js",
+        "bytes": 208,
+        "sha256": "a1f7f809490673c7a0446e8d6988c77991a24240ba576353a055c67f0b58ede6"
+      },
+      {
+        "path": "assets/ComicSeriesPanel-C5YjxZnu.css",
+        "bytes": 2836,
+        "sha256": "c84fa17e7b3cddca27b80f505d135e2ed048b78a9b01efb64234e411dedb606b"
+      },
+      {
+        "path": "assets/ComicSeriesPanel-CZw24flM.js",
+        "bytes": 8918,
+        "sha256": "39ed4422fb5922bb82168f4dd725046a6dd8f6dbc3fa099b24cf746e579fe7aa"
+      },
+      {
+        "path": "assets/download-limits-Celf4kUE.js",
+        "bytes": 2824,
+        "sha256": "414556df66b81e754b428fd83ee0ba79a346e120531298e56b48a34af185db14"
+      },
+      {
+        "path": "assets/DownloadCenter-Dpf8nYz_.js",
+        "bytes": 49255,
+        "sha256": "4cbc15ed617cf0b3742d192069a87ff3a89c1ffae5ecfeac3f74f8fbe4642683"
+      },
+      {
+        "path": "assets/engines-D5vTaR1e.js",
+        "bytes": 2958,
+        "sha256": "2e726ba6d5ad62e5c629017e91f2f97a88817f0ced8517b128ae4d09dfe50203"
+      },
+      {
+        "path": "assets/EngineStatusCards.vue_vue_type_script_setup_true_lang-TBBMi6dT.js",
+        "bytes": 17746,
+        "sha256": "4ce94ccff8650ec2215679794aa762629999c478ec99d8021fa746521f2f0db1"
+      },
+      {
+        "path": "assets/FamilySharing-CASOKukA.js",
+        "bytes": 9189,
+        "sha256": "d7cda91eacdb7adc690005096eecae07b96d68f5831c628121753ebc1b93201b"
+      },
+      {
+        "path": "assets/FamilySharing-CYRTka79.css",
+        "bytes": 2142,
+        "sha256": "023a6d844dab7f3cc3ea70860e6cbbe52715f7af3f80078c380d23168caa7be1"
+      },
+      {
+        "path": "assets/index-DNAaMYrh.css",
+        "bytes": 84237,
+        "sha256": "b88d8b936a6d8435e12c16e22677ea9e3c7f565f0a5dde040c5559730b067fff"
+      },
+      {
+        "path": "assets/index-xxnsoZ6W.js",
+        "bytes": 192429,
+        "sha256": "ac9402f84c81e3ecba912ed1a5922ecde689677f109c15915b0a602fb10e1a42"
+      },
+      {
+        "path": "assets/ItemAlbumPicker-Ds3AVIjH.js",
+        "bytes": 4879,
+        "sha256": "33807418e425981c01f68d55b65f5381b3d60bd20dd5dacabcf0ef6c43ab0aee"
+      },
+      {
+        "path": "assets/ItemAlbumPicker-DXTS6Vlz.css",
+        "bytes": 1236,
+        "sha256": "bcc29634d5ea9a2b61bed36a8637c9aa384256ea9b0116d862e5cc2e1fd1c321"
+      },
+      {
+        "path": "assets/ItemComicSeriesPicker-B-n1sf23.js",
+        "bytes": 5220,
+        "sha256": "caa403b62d67b913464357526fb7f9e8c094c376b14914b825921021cdbc5189"
+      },
+      {
+        "path": "assets/ItemComicSeriesPicker-BXuY-Wj7.css",
+        "bytes": 896,
+        "sha256": "84e7be1d9417355f0b0502f1998a69816aac049c92a6d9e77cc05e90ca7c6008"
+      },
+      {
+        "path": "assets/ItemEpisodeEditor-BJ04SC-R.js",
+        "bytes": 5505,
+        "sha256": "db5a1005550e3431a2a8347cd24b55d86eaebca694a98ce658a93007c0741215"
+      },
+      {
+        "path": "assets/ItemEpisodeEditor-CXm4TYbK.css",
+        "bytes": 1159,
+        "sha256": "734080de4880a11aa7301a4dd6dbead0e0c7f3e66dbce7362163b99a141c1595"
+      },
+      {
+        "path": "assets/MediaAlbums-BrXPFvn8.css",
+        "bytes": 6222,
+        "sha256": "20cedbe0239d188c89d8cdee92abbea4df6da1bab180bc5d4be2abd0f70ffa4e"
+      },
+      {
+        "path": "assets/MediaAlbums-Cq9FbZdW.js",
+        "bytes": 18630,
+        "sha256": "4999868de88377f6d3b90c08ef1ac549e759a5a9ac5bd96f5b7a36e3f9a983c4"
+      },
+      {
+        "path": "assets/mpegts-Ch31hpGy.js",
+        "bytes": 277238,
+        "sha256": "cb568f2282acfc49e8edec4f2f0c59b26629fc56d170a4e177fb6c8746532556"
+      },
+      {
+        "path": "assets/ReaderDialog-CTQAX8g2.js",
+        "bytes": 88144,
+        "sha256": "1f49e6781d92b71b2d3e317d59164def71acf301a761d20d7b4e851cbfd92eaf"
+      },
+      {
+        "path": "assets/ReaderDialog-CvG4J5pX.css",
+        "bytes": 6238,
+        "sha256": "fc51d24f1e5e5535a8103a8cafbc19c1e37e3b8c6c67fabc30229f86598d648c"
+      },
+      {
+        "path": "assets/RecycleBin-D788EjRP.css",
+        "bytes": 633,
+        "sha256": "eb3aeb7933f3e3a8b48550650fc313793497dae9d5ff482ed50fa77c44a25111"
+      },
+      {
+        "path": "assets/RecycleBin-MGtsDW_k.js",
+        "bytes": 7187,
+        "sha256": "4965a204ef454a9b66c22c5fd1681c86b210e0b47b30ef6d2547730b8cd9c4cd"
+      },
+      {
+        "path": "assets/RecycleSettings-DbAZZSz7.css",
+        "bytes": 1080,
+        "sha256": "e212e00635ede103a2faa07651eebc679997fe9211d4b91c7b9e5dc5eaed5517"
+      },
+      {
+        "path": "assets/RecycleSettings-RwvXTfSs.js",
+        "bytes": 4378,
+        "sha256": "20e2c9ac6b37694bc2be47e2a751fd5e49ac8c2a7fbc6385427a5aa934fecc05"
+      },
+      {
+        "path": "assets/ServiceLogs-BDPIIj8z.css",
+        "bytes": 8540,
+        "sha256": "19454e0a41e5b486f678942a800406083b12bcff35e6a3297dbb9728ba4d61a5"
+      },
+      {
+        "path": "assets/ServiceLogs-D57hDUF1.js",
+        "bytes": 14146,
+        "sha256": "ddcd39ccc82ab78351f5eeed9ee32f1b47eb5910296e242071f87698a9c108c9"
+      },
+      {
+        "path": "assets/ServiceMonitor-BLN2mDVz.css",
+        "bytes": 9204,
+        "sha256": "09a8aaba5155718a16a1e31aaffcf4f9ba40649c7e7bdd5afc53dc02cc2042b0"
+      },
+      {
+        "path": "assets/ServiceMonitor-Dt_S5O3k.js",
+        "bytes": 11172,
+        "sha256": "c277cac9a842fc520c67f53b93299f8c9a31bad3586e5334c1fc440d212730b7"
+      },
+      {
+        "path": "assets/src-DN8bIy64.js",
+        "bytes": 355307,
+        "sha256": "9b25e23b9e7580165d0ed42224ab4a5b6e415ba2c74d4d7c2d9202e1d42dfc37"
+      },
+      {
+        "path": "assets/upload-hash.worker-BYMukc6o.js",
+        "bytes": 1849,
+        "sha256": "538f094540800ec5c6eef901c3c5fe3859794b9eb5eddcb52baa9f49c0ccdd54"
+      },
+      {
+        "path": "assets/VideoEpisodeList-Bb93sl1b.css",
+        "bytes": 3684,
+        "sha256": "9d75337ed07f40261b7541be225dceeb2107166ebed25f5bdcb85633c546c547"
+      },
+      {
+        "path": "assets/VideoEpisodeList-ChwqYtXC.js",
+        "bytes": 10049,
+        "sha256": "40547b98a11c1751976661e961702d6e4e47086b016f21823a1357c13201cc39"
+      },
+      {
+        "path": "assets/VideoSeriesBrowser-cKuVSJDN.js",
+        "bytes": 7973,
+        "sha256": "0eebdba46b6d64617b81a9081a6a9ff60847b7bb856396ebca6255924649f278"
+      },
+      {
+        "path": "assets/VideoSeriesBrowser-CPAXqhNI.css",
+        "bytes": 3168,
+        "sha256": "800dddd2b4d9103f34d5bb4c1c4323357dc4273e1852466b7708dfdee3f7da73"
+      }
+    ],
+    "sha256": "7d3c9bf85f13115ee0174642af111b56beace2aecf46a1b59347ffe471893fd8"
+  },
+  "source": {
+    "commit": "2902dd440f2d58622a6d90551c76385f2117874e",
+    "dirty": true,
+    "changedEntries": 51
+  },
+  "realApplication": true,
+  "realWorker": true,
+  "realImageDecoding": true,
+  "controlled503Fixture": true,
+  "upstreamProtocolFixture": true,
+  "realSiteDownload": false,
+  "targetNAS": false,
+  "runRoot": ".runtime/verify/comic-series-browser-20261224T033456709270Z-e0d81c"
+}

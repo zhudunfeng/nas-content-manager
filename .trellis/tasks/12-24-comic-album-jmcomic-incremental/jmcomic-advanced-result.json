@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "case": "advanced",
+  "assertions": 148,
+  "realApplication": true,
+  "realWorker": true,
+  "pythonBridgeExecuted": false,
+  "upstreamProtocolFixture": true,
+  "realSiteSearch": false,
+  "realSiteDownload": false,
+  "dockerExecuted": false
+}

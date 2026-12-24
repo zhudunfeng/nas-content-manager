@@ -17,6 +17,7 @@ from verify import generate_password
 from verify_account_browser import frontend_identity
 from verify_baseline import clean_environment, file_identity, new_run_root, source_identity, write_json
 from verify_comic_series import ComicSeriesHarness, clean_generated_sources, parser_arguments
+from verify_jmcomic_browser import BrowserCheck
 from verify_recycle import request
 
 
@@ -207,6 +208,99 @@ def verify_viewer(browser: Browser, harness: ComicSeriesHarness, data: dict[str,
         context.close()
 
 
+def verify_membership_update(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
+    """通过正式详情和下载弹窗验证加入、无更新及新增章预览。"""
+    item, series_id, _, _ = harness.prepare_manual_membership(data['firstTask'])
+    page.get_by_role('region', name='漫集章节', exact=True).get_by_role('button', name='返回漫画列表').click()
+    page.get_by_label('搜索内容、文件名或标签').fill(item['title'])
+    page.set_viewport_size({'width': 375, 'height': 900})
+    page.get_by_role('button', name=f'打开漫画：{item["title"]}', exact=True).click()
+    picker = page.get_by_role('region', name='漫集归属', exact=True)
+    picker.get_by_role('button', name='加入已有漫集').click()
+    expect(picker.get_by_role('searchbox')).to_be_focused()
+    picker.get_by_role('combobox', name='选择同库漫集').select_option(str(series_id))
+    with page.expect_response(lambda response: response.url.endswith(f'/api/items/{item["id"]}/comic-series') and response.request.method == 'PUT') as joined:
+        picker.get_by_role('button', name='追加为新一章').click()
+    expect(picker.get_by_role('status')).to_have_text('已加入漫集。')
+    expect(page.locator('dialog[open]')).to_have_count(1)
+    harness.check(joined.value.status == 200, '375px原漫画详情在同一弹窗内完成真实漫集写入')
+    picker.get_by_role('button', name='手工追加验证').click()
+    expect(page.get_by_role('region', name='漫集章节', exact=True).locator('.comic-chapter-list > li')).to_have_count(3)
+    harness.check(True, '归属链接打开真实漫集并显示追加的第三章')
+
+    harness.accept(data['source'], '2024')
+    page.goto(harness.base + '/#collection')
+    BrowserCheck(page, harness.root).open_search()
+    dialog = page.get_by_role('dialog', name='JMComic 漫画搜索与下载')
+    dialog.locator('#jmcomic-album').fill('2024')
+    dialog.get_by_role('button', name='预览漫画', exact=True).click()
+    expect(dialog.get_by_text('当前选择没有待下载的章节。')).to_be_visible()
+    expect(dialog.get_by_role('button', name='确认下载并入库')).to_have_count(0)
+    harness.check(True, '真实无新增章节时浏览器不展示提交按钮')
+    (harness.fixture_dir / 'new-comic-chapter').touch()
+    dialog.get_by_role('button', name='预览漫画', exact=True).click()
+    expect(dialog.get_by_role('checkbox', name=re.compile('后续章节'))).to_be_checked()
+    expect(dialog.get_by_role('checkbox', name=re.compile('第一章'))).to_be_disabled()
+    expect(dialog.get_by_text('本次绑定 1 个章节', exact=False)).to_be_visible()
+    harness.check(True, '真实目录增长后单本预览只勾选新增章节，已入库章禁选')
+    dialog.get_by_role('button', name='批量编号', exact=True).click()
+    dialog.locator('#jmcomic-batch').fill('2024\n2001')
+    dialog.get_by_role('button', name='预览批次', exact=True).click()
+    expect(dialog.locator('[data-album-id="2024"]').get_by_text('待下载 1 个章节', exact=False)).to_be_visible()
+    expect(dialog.locator('[data-album-id="2001"]').get_by_text('没有待下载的章节', exact=False)).to_be_visible()
+    expect(dialog.get_by_role('button', name='确认下载 1 本')).to_be_enabled()
+    harness.check(True, '真实批量预览筛掉无更新作品，只保留一个可提交条目')
+
+
+def verify_deferred_directory(browser: Browser, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
+    """用真实混合列表和受控挂起的请求验证大漫集打开与返回互不阻塞。"""
+    task: dict[str, Any] = harness.accept(data['source'], '2011', None, data['libraryId'])
+    series_id: int = harness.by_task(task)['series']['id']
+    harness.verify_many_cards()
+    page: Page = browser.new_page(viewport={'width': 1440, 'height': 960}, reduced_motion='reduce')
+    chapter_route: str = f'**/api/comic-series/{series_id}?*'
+    list_route: str = '**/api/comic-entries?*'
+    directory_requests: list[Route] = []
+    list_requests: list[Route] = []
+
+    def hold_directory(route: Route) -> None:
+        """保持章节请求挂起，直到返回列表触发取消。"""
+        directory_requests.append(route)
+
+    def hold_refresh(route: Route) -> None:
+        """挂起后台刷新以检测当前页是否先恢复。"""
+        list_requests.append(route)
+
+    try:
+        page.route(re.compile(r'/api/comic-series/\d+\?'), hold_directory)
+        login(page, harness)
+        standalone: Locator = page.get_by_role('button', name=re.compile('^打开漫画：分页单章')).first
+        expect(standalone).to_be_visible()
+        harness.check(not directory_requests, '浏览器展示普通漫画卡片时不预读大漫集章节')
+        page.get_by_role('button', name='下一页', exact=True).click()
+        card: Locator = page.get_by_role('button', name=re.compile(r'^打开漫集：.*，共 101 章$'), exact=False)
+        expect(card).to_be_visible()
+        card.scroll_into_view_if_needed()
+        scroll: int = page.evaluate('() => window.scrollY')
+        with page.expect_request(chapter_route):
+            card.click()
+        panel: Locator = page.get_by_role('region', name='漫集章节', exact=True)
+        expect(panel).to_have_attribute('aria-busy', 'true')
+        page.route(list_route, hold_refresh)
+        with page.expect_request(list_route):
+            panel.get_by_role('button', name='返回漫画列表', exact=True).click()
+        expect(card).to_be_visible()
+        expect(panel).to_have_count(0)
+        page.wait_for_function('(top) => Math.abs(window.scrollY - top) <= 1', arg=scroll)
+        harness.check(len(directory_requests) == 1 and len(list_requests) == 1, '章节请求和后台列表刷新挂起时仍恢复大漫集卡片、页码及滚动位置')
+    finally:
+        try:
+            for route in directory_requests + list_requests:
+                route.abort('aborted')
+        finally:
+            page.close()
+
+
 def main() -> int:
     """准备隔离真实下载结果并运行浏览器，退出时关闭全部自有服务。"""
     parser: argparse.ArgumentParser = parser_arguments(__doc__ or '')
@@ -239,6 +333,8 @@ def main() -> int:
                     verify_errors(page, harness, data)
                     verify_layout(page, harness, root)
                     verify_viewer(browser, harness, data)
+                    verify_membership_update(page, harness, data)
+                    verify_deferred_directory(browser, harness, data)
                     harness.check(not errors, '漫集浏览器全流程没有未处理JavaScript异常')
                     passed = True
                 except Exception:

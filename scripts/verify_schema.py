@@ -10,7 +10,7 @@ import sqlite3
 import time
 
 
-CURRENT_SCHEMA_VERSION: int = 13  # 漫集三表的当前头版本；历史夹具版本始终由调用方明确指定。
+CURRENT_SCHEMA_VERSION: int = 14  # 支持手工漫集归属的当前头；历史夹具版本由调用方明确指定。
 
 
 def create_legacy_database(target: Path, version: int, source: Path | None = None) -> dict[str, int]:

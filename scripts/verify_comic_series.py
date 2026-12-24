@@ -51,6 +51,12 @@ class ComicSeriesHarness(JMComicHarness):
         """只在生成样例工具期间注入目录，随后恢复共享模块常量。"""
         original: str = verify_jmcomic.FIXTURE_GO
         verify_jmcomic.FIXTURE_GO = original.replace('func chapters(albumID string) []chapterInfo {', 'func chapters(albumID string) []chapterInfo {' + SERIES_DIRECTORY)
+        verify_jmcomic.FIXTURE_GO = verify_jmcomic.FIXTURE_GO.replace('details := chapters(input.AlbumID)', '''details := chapters(input.AlbumID)
+        if input.AlbumID == "2024" {
+            if _, err := os.Stat(filepath.Join(directory,"new-comic-chapter")); err == nil {
+                details = append(details,chapterInfo{"13","后续章节",2})
+            }
+        }''')
         verify_jmcomic.FIXTURE_GO = verify_jmcomic.FIXTURE_GO.replace('title := "本地样例漫画 " + input.AlbumID', 'title := "本地样例漫画 " + input.AlbumID\n        if input.AlbumID == "2001" || input.AlbumID == "2002" { title = "同名但不同作品" }')
         try:
             super().__init__(args, root)
@@ -191,6 +197,83 @@ class ComicSeriesHarness(JMComicHarness):
         self.set_source_enabled(source, False)
         self.check(self.detail(int(other['series']['id']))['total'] == 2, '来源停用后已发布且原读取门禁有效的漫集仍可读')
 
+    def prepare_manual_membership(self, task: dict[str, Any]) -> tuple[dict[str, Any], int, int, list[int]]:
+        """准备真实扫描的普通漫画与同库有两个初始章的现有漫集。"""
+        base_dir: Path = self.root / 'media/manual-series'
+        for index in range(1, 4):
+            make_png(base_dir / str(index) / '1.png', index, 24, 32)
+        separate: dict[str, Any] = request(self.client, '/api/libraries', 'POST', {'name': '手工追加漫画库', 'type': 'comic', 'path': str(base_dir)}, 201)['library']
+        deadline: float = time.monotonic() + 20
+        ordinary: list[dict[str, Any]] = []
+        while time.monotonic() < deadline:
+            ordinary = request(self.client, f'/api/items?libraryId={separate["id"]}')['items']
+            if len(ordinary) == 3:
+                break
+            time.sleep(.1)
+        self.check(len(ordinary) == 3, '手工追加夹具经真实扫描生成三个普通漫画')
+        item_id: int = ordinary[0]['id']
+        # 构造一个与已发布源身份独立的现有作品，只注入两个初始册关系。
+        with closing(sqlite3.connect(self.root / 'data/library.db')) as db:
+            db.execute('PRAGMA foreign_keys=ON')
+            local_series: int = db.execute("INSERT INTO comic_series(library_id,provider,source_id,album_id,title,created_at,updated_at) VALUES(?,'jmcomic',?,'2025','手工追加验证','2026-12-19','2026-12-19')", (separate['id'], task['sourceId'])).lastrowid
+            for index, item in enumerate(ordinary[1:], 1):
+                db.execute('INSERT INTO comic_chapter_items(item_id,series_id,chapter_id,chapter_order,chapter_title,page_count,task_id) VALUES(?,?,?,?,?,1,?)', (item['id'], local_series, str(index), index, item['title'], task['id']))
+            db.commit()
+        return ordinary[0], local_series, separate['id'], [item['id'] for item in ordinary[1:]]
+
+    def verify_incremental_membership(self, source: dict[str, Any]) -> None:
+        """通过真实应用和执行端覆盖人工加入、章节增长和重放。"""
+        first: dict[str, Any] = self.accept(source, '2024')
+        library_id: int = first['libraryId']
+        series_id: int = self.by_task(first)['series']['id']
+        with closing(sqlite3.connect(self.root / 'data/library.db')) as db:
+            default_path: str = db.execute('SELECT path FROM libraries WHERE id=?', (library_id,)).fetchone()[0]
+        self.check(Path(default_path) == self.worker_root / 'complete', '默认入库目标稳定复用同一漫画媒体库')
+        first_items: list[int] = first['itemIds']
+        item, local_series, manual_library, preceding = self.prepare_manual_membership(first)
+        item_id: int = item['id']
+        self.check(self.client.request(f'/api/items/{item_id}/comic-series', 'PUT', {'seriesId': series_id})[0] == 404, '手工加入拒绝跨媒体库关系')
+        password: str = generate_password()
+        request(self.client, '/api/users', 'POST', {'username': 'manual-chapter-viewer', 'password': password, 'role': 'viewer', 'libraryIds': [manual_library]}, 201)
+        viewer: Client = Client(self.base)
+        request(viewer, '/api/login', 'POST', {'username': 'manual-chapter-viewer', 'password': password})
+        self.check(viewer.request(f'/api/items/{item_id}/comic-series', 'PUT', {'seriesId': local_series})[0] == 403, '即使可以阅读原漫画，家庭成员也不能修改公共漫集')
+        request(self.client, f'/api/items/{item_id}/favorite', 'POST', {'favorite': True})
+        request(self.client, f'/api/items/{item_id}/progress', 'PUT', {'position': 0, 'total': 1, 'locator': ''})
+        target: dict[str, Any] = request(self.client, f'/api/items/{item_id}/comic-series-targets?' + urlencode({'q': '手工追加', 'pageSize': 1}))
+        self.check(target['total'] == 1 and target['series'][0]['id'] == local_series, '条目详情可搜索并分页读取同库已有漫集')
+        for _ in range(2):
+            request(self.client, f'/api/items/{item_id}/comic-series', 'PUT', {'seriesId': local_series})
+        detail: dict[str, Any] = self.detail(local_series)
+        added: dict[str, Any] = detail['chapters'][-1]
+        context: dict[str, Any] = request(self.client, f'/api/items/{item_id}/chapter')
+        self.check(detail['total'] == 3 and added['item']['id'] == item_id and added['item']['favorite'] and added['item']['progress']['position'] == 0, '普通漫画幂等入集并保留 ID、收藏和原阅读进度')
+        self.check(context['chapter']['seriesId'] == local_series and context['previousItemId'] in preceding and context['nextItemId'] is None, '手工追加章节使用统一阅读器上下章导航')
+        self.check(len(request(self.client, f'/api/comic-series/{local_series}/chapters/{added["chapterId"]}/versions')['items']) == 1, '手工章节使用原条目的版本接口')
+
+        base: dict[str, Any] = {'sourceId': source['id'], 'albumId': '2024', 'incremental': True, 'libraryId': library_id}
+        preview: dict[str, Any] = request(self.client, '/api/collection/previews', 'POST', base)['preview']
+        self.check(preview['jmcomicIncremental']['noNewChapters'] and preview['jmcomic']['selectedChapterIds'] == [] and preview['jmcomic']['pageCount'] == 0, '全部章节已入库时不生成任何待下载章节')
+        body: dict[str, Any] = {'requestId': str(uuid.uuid4()), 'previewId': preview['id'], 'contentType': 'comic', 'createLibrary': False, 'libraryId': library_id}
+        self.check(self.client.request('/api/collection/tasks', 'POST', body)[0] == 409, '空增量预览禁止建任务')
+        (self.fixture_dir / 'new-comic-chapter').touch()
+        other_source: dict[str, Any] = self.source('jmcomic', '增量来源隔离')
+        independent: dict[str, Any] = request(self.client, '/api/collection/previews', 'POST', dict(base, sourceId=other_source['id']))['preview']
+        self.check(independent['jmcomic']['selectedChapterIds'] == ['11', '12', '13'], '不同来源中的同编号作品不会误跳现有章节')
+        previews: list[dict[str, Any]] = [request(self.client, '/api/collection/previews', 'POST', dict(base, libraryId=target_id))['preview'] for target_id in (library_id, 0)]
+        self.check(all(p['jmcomic']['selectedChapterIds'] == ['13'] and p['jmcomicIncremental']['excludedChapterIds'] == ['11', '12'] and p['jmcomic']['pageCount'] == 2 for p in previews), '来源目录从两章增到三章后，显式目标和同路径默认建库均只冻结第三章')
+        body['previewId'] = previews[0]['id']
+        task: dict[str, Any] = request(self.client, '/api/collection/tasks', 'POST', body, 202)['task']
+        duplicate: dict[str, Any] = dict(body, requestId=str(uuid.uuid4()), previewId=previews[1]['id'], createLibrary=True, libraryId=0)
+        self.check(self.client.request('/api/collection/tasks', 'POST', duplicate)[0] == 409, '另一份旧预览无法重复提交已受理章节')
+        self.check(request(self.client, '/api/collection/tasks', 'POST', body, 202)['task']['id'] == task['id'], '受理后同一 UUID 仍返回原任务')
+        finished: dict[str, Any] = self.wait_collection(task['id'], lambda value: value['importState'] in ('imported', 'failed'))
+        calls: list[dict[str, Any]] = [json.loads(line) for line in (self.fixture_dir / 'calls.jsonl').read_text(encoding='utf-8').splitlines()]
+        downloads: list[Any] = [call['chapterIds'] for call in calls if call['action'] == 'download' and call['albumId'] == '2024']
+        self.check(finished['importState'] == 'imported' and len(finished['itemIds']) == 1 and len(downloads) == 2 and downloads[-1] == ['13'], '执行端实际只下载第三章并发布一个新原条目')
+        chapters: list[dict[str, Any]] = self.detail(series_id)['chapters']
+        self.check([chapter['chapterId'] for chapter in chapters] == ['11', '12', '13'] and {chapter['item']['id'] for chapter in chapters[:2]} == set(first_items), '新增章节归入原漫集，旧章节原条目不变')
+
     def verify_library_key_fixture(self, data: dict[str, Any]) -> None:
         """为已真实扫描的普通漫画注入明确标注的关系夹具，验证不同库作品键。"""
         directory: Path = self.root / 'media/library-key-fixture'
@@ -319,11 +402,11 @@ class ComicSeriesHarness(JMComicHarness):
     def verify_backup_offline(self) -> None:
         """下载正式备份并停机离线改密，逐表证明新关系和全部业务行保留。"""
         status, _, payload = self.client.request('/api/backup')
-        self.check(status == 200 and payload.startswith(b'SQLite format 3\x00'), 'schema13漫集数据库通过原精确结构检查并可下载备份')
+        self.check(status == 200 and payload.startswith(b'SQLite format 3\x00'), '当前漫集数据库通过原精确结构检查并可下载备份')
         backup: Path = self.root / 'verified-comic-backup.db'
         backup.write_bytes(payload)
         with closing(sqlite3.connect(backup)) as database:
-            self.check(database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None, '实际schema13快照完整性与外键检查通过')
+            self.check(database.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION and database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None, '当前快照通过完整性与外键检查')
             for name in ('comic_series', 'comic_chapter_items', 'comic_task_chapters'):
                 self.check(database.execute('SELECT count(*) FROM ' + name).fetchone()[0] > 0, '备份保留非空漫集业务表：' + name)
         self.stop()
@@ -332,7 +415,7 @@ class ComicSeriesHarness(JMComicHarness):
         new_password: str = generate_password()
         code, _, _ = account_cli(self.binary, ['account', 'reset-password', '--data-dir', str(database_path.parent), '--password-stdin'], new_password.encode(), [new_password.encode()], self.root / 'offline-reset.log')
         after = snapshot(database_path)
-        self.check(code == 0 and before[:2] == after[:2] and all(before[2][name] == after[2][name] for name in before[2] if name not in ('users', 'sessions')), 'schema13离线账号维护显式支持新结构并保留全部非账号行')
+        self.check(code == 0 and before[:2] == after[:2] and all(before[2][name] == after[2][name] for name in before[2] if name not in ('users', 'sessions')), '离线账号维护支持当前结构并保留全部非账号行')
         self.start()
         request(self.client, '/api/login', 'POST', {'username': self.credentials['username'], 'password': new_password})
         self.credentials['password'] = new_password
@@ -387,7 +470,7 @@ def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
     try:
         harness.start()
         after = snapshot(harness.root / 'data/library.db')
-        harness.check(after[0] == CURRENT_SCHEMA_VERSION and all(after[2][name] == rows for name, rows in before[2].items()), '真实冻结schema12升级13保留所有原表行与个人状态')
+        harness.check(after[0] == CURRENT_SCHEMA_VERSION and all(after[2][name] == rows for name, rows in before[2].items()), '真实冻结 schema12 升级当前头，保留所有原表行与个人状态')
         request(harness.client, '/api/login', 'POST', {'username': 'comic-migration', 'password': LEGACY_PASSWORDS[0][1]})
         item: dict[str, Any] = request(harness.client, '/api/items/1')['item']
         harness.check(item['favorite'] and item['tags'] == ['旧漫画标签'] and item['progress']['position'] == 0, '迁移后原漫画Item编号和收藏标签进度仍可从原接口读取')
@@ -396,6 +479,28 @@ def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
             harness.check(count == 3 and database.execute('PRAGMA foreign_key_check').fetchone() is None, '迁移新增三张STRICT漫集表并保持外键有效')
     finally:
         harness.stop()
+    previous: AccountHarness = AccountHarness(binary, root / 'migration13', assertions)
+    frozen_schema12(previous)
+    with closing(previous.database()) as database:
+        database.execute('PRAGMA foreign_keys=ON')
+        script: str = (ROOT / 'internal/app/comic_series_schema.go').read_text(encoding='utf-8')
+        original_schema: str = re.findall(r'^const schemaV13 = `([^`]*)`', script, re.MULTILINE)[0]
+        database.executescript(original_schema)
+        database.execute("INSERT INTO collection_tasks(id,request_id,source_id,kind,title,content_type,fingerprint,created_at,updated_at,plan,state) VALUES('old-task','old-intent','old-source','jmcomic','旧漫集','comic','old-fingerprint','2026-12-01','2026-12-01','{}','completed')")
+        database.execute("INSERT INTO comic_series(id,library_id,provider,source_id,album_id,title,created_at,updated_at) VALUES(1,1,'jmcomic','old-source','2024','旧漫集','2026-12-01','2026-12-01')")
+        database.execute("INSERT INTO comic_task_chapters VALUES('old-task','11','2024',1,'00001','旧章节',1,1)")
+        database.execute("INSERT INTO comic_chapter_items VALUES(1,1,'11',1,'旧章节',1,'old-task')")
+        database.execute('PRAGMA user_version=13')
+        database.commit()
+    before = snapshot(previous.root / 'data/library.db')
+    try:
+        previous.start()
+        after = snapshot(previous.root / 'data/library.db')
+        with closing(previous.database()) as database:
+            nullable: int = database.execute('SELECT "notnull" FROM pragma_table_info(\'comic_chapter_items\') WHERE name=\'task_id\'').fetchone()[0]
+            previous.check(after[0] == CURRENT_SCHEMA_VERSION and before[2] == after[2] and nullable == 0 and database.execute('PRAGMA foreign_key_check').fetchone() is None, '真实冻结 schema13 的旧漫集、任务和章节行升级后完整保留，并允许手工归属')
+    finally:
+        previous.stop()
     for case in ('conflict', 'future'):
         rejected: AccountHarness = AccountHarness(binary, root / ('migration-' + case), assertions)
         frozen_schema12(rejected)
@@ -404,7 +509,7 @@ def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
                 database.execute('CREATE TABLE comic_series(sentinel TEXT)')
                 database.execute("INSERT INTO comic_series VALUES('preserved')")
             else:
-                database.execute('PRAGMA user_version=14')
+                database.execute('PRAGMA user_version=' + str(CURRENT_SCHEMA_VERSION + 1))
             database.commit()
         original = snapshot(rejected.root / 'data/library.db')
         refused: bool = False
@@ -415,7 +520,7 @@ def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
         finally:
             rejected.stop()
         final = snapshot(rejected.root / 'data/library.db')
-        harness.check(refused and original == final, ('冲突对象' if case == 'conflict' else '未来schema14') + '被明确拒绝且数据库原版本原行保持')
+        harness.check(refused and original == final, ('冲突对象' if case == 'conflict' else '未来 schema') + '被明确拒绝且数据库原版本原行保持')
 
 
 def main() -> int:
@@ -438,6 +543,7 @@ def main() -> int:
         harness.verify_access(data)
         harness.verify_publication_fixture(data)
         harness.verify_history(data)
+        harness.verify_incremental_membership(data['source'])
         harness.verify_backup_offline()
         verify_migrations(args.binary.resolve(), root, harness.assertions)
         passed = True

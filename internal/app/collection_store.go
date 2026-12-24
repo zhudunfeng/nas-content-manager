@@ -18,20 +18,21 @@ import (
 
 // collectionPrivate 将敏感来源和不可变获取输入与普通数据库隔离。
 type collectionPrivate struct {
-	URL              string                              `json:"url"`                        // 私密 RSS 或资源地址。
-	ETag             string                              `json:"etag"`                       // 有界条件请求标识。
-	LastModified     string                              `json:"lastModified"`               // 有界服务器修改时间。
-	Request          collectioncontract.OperationRequest `json:"request"`                    // 执行端固定类型请求。
-	Identity         string                              `json:"identity"`                   // 来源内容和输出规格身份。
-	LocalPath        string                              `json:"localPath"`                  // 只读登记的已授权真实目录。
-	TargetMode       string                              `json:"targetMode,omitempty"`       // 预览冻结的register、copy或acquire模式。
-	SourceRevision   int64                               `json:"sourceRevision"`             // 提交时来源版本。
-	WorkerInstance   string                              `json:"workerInstance"`             // 已验证的持久执行端实例身份。
-	SettingsRevision string                              `json:"settingsRevision,omitempty"` // 新预览使用的运行设置修订，不参与原始操作请求摘要。
-	External         *externalapi.Config                 `json:"external,omitempty"`         // 不可变外部 API 连接快照。
-	Mutation         *externalapi.Mutation               `json:"mutation,omitempty"`         // 外部固定动作私密参数。
-	ExternalData     json.RawMessage                     `json:"externalData,omitempty"`     // 仅由服务端生成的固定工作流秘密快照。
-	UAVAuth          []collectioncontract.UAVAuth        `json:"uavAuth,omitempty"`          // 仅存在不可变私密文件中的视频域名会话。
+	URL               string                              `json:"url"`                         // 私密 RSS 或资源地址。
+	ETag              string                              `json:"etag"`                        // 有界条件请求标识。
+	LastModified      string                              `json:"lastModified"`                // 有界服务器修改时间。
+	Request           collectioncontract.OperationRequest `json:"request"`                     // 执行端固定类型请求。
+	Identity          string                              `json:"identity"`                    // 来源内容和输出规格身份。
+	LocalPath         string                              `json:"localPath"`                   // 只读登记的已授权真实目录。
+	TargetMode        string                              `json:"targetMode,omitempty"`        // 预览冻结的register、copy或acquire模式。
+	SourceRevision    int64                               `json:"sourceRevision"`              // 提交时来源版本。
+	WorkerInstance    string                              `json:"workerInstance"`              // 已验证的持久执行端实例身份。
+	SettingsRevision  string                              `json:"settingsRevision,omitempty"`  // 新预览使用的运行设置修订，不参与原始操作请求摘要。
+	JMComicTargetPath string                              `json:"jmcomicTargetPath,omitempty"` // 增量预览冻结的目标库目录，仅供服务端核对。
+	External          *externalapi.Config                 `json:"external,omitempty"`          // 不可变外部 API 连接快照。
+	Mutation          *externalapi.Mutation               `json:"mutation,omitempty"`          // 外部固定动作私密参数。
+	ExternalData      json.RawMessage                     `json:"externalData,omitempty"`      // 仅由服务端生成的固定工作流秘密快照。
+	UAVAuth           []collectioncontract.UAVAuth        `json:"uavAuth,omitempty"`           // 仅存在不可变私密文件中的视频域名会话。
 }
 
 // collectionPlan 仅保存私密引用和经过授权的选文件策略。

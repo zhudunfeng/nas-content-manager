@@ -53,8 +53,48 @@ func migrateComicSeriesSchema(ctx context.Context, db *sql.DB) error {
 	return tx.Commit()
 }
 
-// checkComicSeriesSchemaStructure 核验全部普通STRICT表及非隐藏声明字段，拒绝伪造数据库头。
-func checkComicSeriesSchemaStructure(ctx context.Context, reader recycleSchemaReader) error {
+// schemaV14 允许手工章节无下载任务，原自动章节的任务引用和值原样复制。
+const schemaV14 = `
+CREATE TABLE comic_chapter_items_v14 (
+ item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+ series_id INTEGER NOT NULL REFERENCES comic_series(id) ON DELETE CASCADE,
+ chapter_id TEXT NOT NULL, chapter_order INTEGER NOT NULL CHECK(chapter_order>0),
+ chapter_title TEXT NOT NULL, page_count INTEGER NOT NULL CHECK(page_count>0),
+ task_id TEXT REFERENCES collection_tasks(id),
+ CHECK(task_id IS NOT NULL OR chapter_id='local-'||item_id)
+) STRICT;
+INSERT INTO comic_chapter_items_v14(item_id,series_id,chapter_id,chapter_order,chapter_title,page_count,task_id)
+ SELECT item_id,series_id,chapter_id,chapter_order,chapter_title,page_count,task_id FROM comic_chapter_items;
+DROP TABLE comic_chapter_items;
+ALTER TABLE comic_chapter_items_v14 RENAME TO comic_chapter_items;
+CREATE INDEX idx_comic_chapters_order ON comic_chapter_items(series_id,chapter_order,chapter_id,item_id);
+CREATE INDEX idx_comic_chapters_task ON comic_chapter_items(task_id);
+`
+
+// migrateManualComicChaptersSchema 在单一事务中重新生成章节表及原索引，保留原有章节和外键。
+func migrateManualComicChaptersSchema(ctx context.Context, db *sql.DB) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = checkComicSeriesSchemaStructure(ctx, tx, false); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, schemaV14); err != nil {
+		return err
+	}
+	if err = checkComicSeriesSchemaStructure(ctx, tx, true); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, "PRAGMA user_version=14"); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// checkComicSeriesSchemaStructure 核验普通STRICT表、非隐藏字段及当前版本的章节来源列约束。
+func checkComicSeriesSchemaStructure(ctx context.Context, reader recycleSchemaReader, allowsManual bool) error {
 	columns := map[string]string{
 		"comic_series":        "id:INTEGER library_id:INTEGER provider:TEXT source_id:TEXT album_id:TEXT title:TEXT created_at:TEXT updated_at:TEXT",
 		"comic_task_chapters": "task_id:TEXT chapter_id:TEXT album_id:TEXT chapter_order:INTEGER relative_prefix:TEXT chapter_title:TEXT page_count:INTEGER mapping_version:INTEGER",
@@ -70,7 +110,7 @@ func checkComicSeriesSchemaStructure(ctx context.Context, reader recycleSchemaRe
 			parts := strings.SplitN(field, ":", 2)
 			expected[parts[0]] = parts[1]
 		}
-		rows, err := reader.QueryContext(ctx, "SELECT name,type,hidden FROM pragma_table_xinfo(?)", table)
+		rows, err := reader.QueryContext(ctx, `SELECT name,type,hidden,"notnull" FROM pragma_table_xinfo(?)`, table)
 		if err != nil {
 			return errors.New("漫集字段不可读取")
 		}
@@ -78,7 +118,9 @@ func checkComicSeriesSchemaStructure(ctx context.Context, reader recycleSchemaRe
 		for rows.Next() {
 			var name, kind string
 			var hidden int
-			if rows.Scan(&name, &kind, &hidden) != nil || hidden != 0 || expected[name] != kind {
+			var notNull bool
+			if rows.Scan(&name, &kind, &hidden, &notNull) != nil || hidden != 0 || expected[name] != kind ||
+				table == "comic_chapter_items" && name == "task_id" && notNull == allowsManual {
 				valid = false
 			}
 			count++

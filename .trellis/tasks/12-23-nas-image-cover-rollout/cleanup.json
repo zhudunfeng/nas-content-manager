@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "removed": "nas-content-manager:auto-b3770beb22e4",
+  "remainingImages": 15,
+  "referencedImages": 15,
+  "noOtherDockerResourcesChanged": true,
+  "rollbackArchive": "/mnt/data/nas_data/image-rollback/auto-b3770beb22e4.tar",
+  "rollbackArchiveBytes": 541592064,
+  "rollbackArchiveSHA256": "39d0d5339646ac703ed012697bf1bcea9a89329e54f7618868980ac1b1861836"
+}
