@@ -1072,3 +1072,34 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 34: 漫画详情加入漫集与 JMComic 增量下载
+
+**Date**: 2026-12-24
+**Task**: 漫画详情加入漫集与 JMComic 增量下载
+**Branch**: `auto`
+
+### Summary
+
+已实现同库普通漫画手工追加漫集章节与 JMComic 增量差集预览；2026-12-24 Windows 夹具验证通过（漫集99、浏览器61、JMComic 148、核心基线64），临时 Go 单测已清除，真实站点与人工验收待执行。归档总结 .trellis/tasks/archive/2026-12/12-24-comic-album-jmcomic-incremental/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

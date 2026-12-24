@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 33
-- **Last Active**: 2026-12-23
+- **Total Sessions**: 34
+- **Last Active**: 2026-12-24
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1074 | Active |
+| `journal-1.md` | ~1105 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 34 | 2026-12-24 | 漫画详情加入漫集与 JMComic 增量下载 | - | `auto` |
 | 33 | 2026-12-23 | 修复生产图片预览与本地上传入口 | - | `auto` |
 | 32 | 2026-12-21 | OCI上线图片上传格式校验移除 | - | `auto` |
 | 31 | 2026-12-21 | 移除图片上传格式与后缀一致性校验 | - | `auto` |

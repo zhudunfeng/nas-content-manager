@@ -1,0 +1,13 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "bash17",
+			"type": "shell",
+			"command": "cd /e/GoLandProjects/nas-content-manager && cat .trellis/tasks/archive/2026-12/12-24-comic-album-jmcomic-incremental/summary.md; echo ===; grep -n \"12-24\\|Session 34\" .trellis/workspace/codex/index.md | head; echo ===; tail -20 .trellis/workspace/codex/journal-1.md",
+			"args": [],
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

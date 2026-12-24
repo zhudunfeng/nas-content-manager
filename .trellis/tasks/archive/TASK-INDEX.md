@@ -1,8 +1,8 @@
 # 全部 135 项任务逐项导航
 
-更新：2026-12-21（Asia/Shanghai）。保留既有 93 项，归档原活动任务 42 项，总计 135。状态列保存归档前事实；CLI 的 `completed` 不表示已实现或已验收。
+更新：2026-12-24（Asia/Shanghai）。保留既有 135 项，另归档原活动任务 1 项，总计 136。状态列保存归档前事实；CLI 的 `completed` 不表示已实现或已验收。
 
-来源：[11 月总结](2026-11/ARCHIVE-SUMMARY.md)、[12 月 2 日总结](2026-12/ARCHIVE-SUMMARY.md)、[12 月 10 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 21 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)及[本批归档前快照](2026-12/ARCHIVE-AUDIT-2026-12-21/pre-archive-inventory.json)。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
+来源：[11 月总结](2026-11/ARCHIVE-SUMMARY.md)、[12 月 2 日总结](2026-12/ARCHIVE-SUMMARY.md)、[12 月 10 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 21 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[本批归档前快照](2026-12/ARCHIVE-AUDIT-2026-12-21/pre-archive-inventory.json)及 12 月 24 日单任务总结。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
 
 | 任务与PRD | 原状态 | 实际交付/后续要点 | 总结入口 |
 | --- | --- | --- | --- |
@@ -146,3 +146,4 @@
 | [12-19-oci-native-latest](2026-12/12-19-oci-native-latest/prd.md) | completed | OCI 原机 ARM64 发布 `c9637ee`，仅重建 NAS，保持 worker 和其他组件 | [任务回顾](2026-12/12-19-oci-native-latest/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
 | [12-19-oci-recycle-write](2026-12/12-19-oci-recycle-write/prd.md) | completed | 最后生效的机器覆盖曾把完成区硬编码成只读 | [任务回顾](2026-12/12-19-oci-recycle-write/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
 | [12-19-prod-uav-ffmpeg](2026-12/12-19-prod-uav-ffmpeg/prd.md) | completed | FFmpeg 实际已安装，初次探针失败后缓存清空 | [任务回顾](2026-12/12-19-prod-uav-ffmpeg/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
+| [12-24-comic-album-jmcomic-incremental](2026-12/12-24-comic-album-jmcomic-incremental/prd.md) | review | 漫画详情将同库普通漫画追加为手工章节并保持原条目与个人状态；JMComic 单本、选章、批量按来源与完整入库求差集，仅下载缺失章节，目标或覆盖变化需重预览。 | [总结](2026-12/12-24-comic-album-jmcomic-incremental/summary.md) |
