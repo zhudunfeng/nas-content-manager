@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "finished": true,
+  "rollbackArchive": "/mnt/data/nas_data/image-rollback/before-auto-5e9bfd13da1a.tar",
+  "rollbackArchiveBytes": 1520086528,
+  "rollbackArchiveSHA256": "ef75c9616637627e53f5062c12af8cee73bd1a3cbb550219cec3cd7ca92c5518",
+  "removed": [
+    "nas-collection-worker:aac-1e8c4ce1957b",
+    "nas-engine-helper:auto-b3770beb22e4",
+    "nas-content-manager:auto-e5ef5db9cde4",
+    "nas-collection-worker:auto-b3770beb22e4",
+    "nas-content-manager:auto-5e9bfd13da1a",
+    "nas-release-build:auto-5e9bfd13da1a"
+  ],
+  "remainingImages": 15,
+  "referencedImages": 15,
+  "noOtherDockerResourcesChanged": true
+}

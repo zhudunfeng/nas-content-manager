@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "finished": true,
+  "phase": "verified",
+  "schema": 14,
+  "existingForeignKeys": 4,
+  "otherContainerCount": 12,
+  "otherIdsImagesEnvMountsPreserved": true,
+  "portsNetworksAndAllMountsPreserved": true,
+  "completeRemainsWritable": true,
+  "stateRootRemainsReadOnly": true,
+  "allRunning": true,
+  "onlyOwnedServicesRecreated": true,
+  "revision": "5e9bfd13da1ac976210250f9b0b9d26038e47873",
+  "sourceSha256": "cb3116777901a5de8dc3889b574831521856c8e8bda29330eec6667a64fc7661",
+  "images": {
+    "nas": {
+      "reference": "nas-content-manager:auto-5e9bfd13da1a",
+      "imageId": "sha256:9b9536d865ef9cffd8318f70ea2f32c011c4c2b5efd667ebde9dc188b05b1a91",
+      "binarySHA256": "8207c5cc81a82d719bc78907ac63e1589bd16d327ae1289d0fe104d6f66da6b8"
+    },
+    "nas-collection-worker": {
+      "reference": "nas-collection-worker:auto-5e9bfd13da1a",
+      "imageId": "sha256:45d24b74778a1785de8ad5cb8a7183f1273bdd13432c8c83bc4483032265e972",
+      "binarySHA256": "a7c10ad5112363a7727a7f887fb8282d9991c0fdec0b14e2d39e8db6cdb4e301"
+    },
+    "nas-engine-helper": {
+      "reference": "nas-engine-helper:auto-5e9bfd13da1a",
+      "imageId": "sha256:ef074207529c091cc8d9993463c08364b8a03553a2f8ebda4b754dc80488455b",
+      "binarySHA256": "4ba72bbbcc0c98ea3eaded2216e02dbd4c424840834341418b7b26f0aa22d1b5"
+    }
+  },
+  "previousImages": {
+    "nas-collection-worker": {
+      "reference": "nas-collection-worker:aac-1e8c4ce1957b",
+      "imageId": "sha256:601894128d7310c4f0d7ed4dcdd9f3f1cbf7e0d119837d349075226e13535883"
+    },
+    "nas-engine-helper": {
+      "reference": "nas-engine-helper:auto-b3770beb22e4",
+      "imageId": "sha256:8c868b3efbbed0c8eb393b1f65e8d0f8be179b95bb17b2e8c62e509835008259"
+    },
+    "nas": {
+      "reference": "nas-content-manager:auto-e5ef5db9cde4",
+      "imageId": "sha256:e4da1de691d8c9ac6217074eee52d005758240ca463e0ad2356b9ee458b70e62"
+    }
+  },
+  "image": "nas-content-manager:auto-5e9bfd13da1a",
+  "imageId": "sha256:9b9536d865ef9cffd8318f70ea2f32c011c4c2b5efd667ebde9dc188b05b1a91",
+  "containerId": "f698358bcffd4b610866b9bfe92023e6e9636a1b97e0857f2880255f837f784b",
+  "workerCapabilities": [
+    "jmcomic",
+    "local",
+    "uav",
+    "web"
+  ],
+  "helperLogState": "ready",
+  "helperDatabasePreserved": true,
+  "protectedSettingsPreserved": true,
+  "updatedDownloadFieldDescriptions": 66,
+  "preservedWorkerOperationCount": 487,
+  "directStorageBinds": true,
+  "installedSourceFiles": 36
+}

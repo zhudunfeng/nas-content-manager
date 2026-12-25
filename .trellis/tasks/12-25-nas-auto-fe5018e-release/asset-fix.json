@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "finished": true,
+  "phase": "verified",
+  "image": {
+    "reference": "nas-content-manager:auto-5e9bfd13da1a-assets",
+    "imageId": "sha256:c0625c53a1c9995f72a1bb26ce44e329d8ccbfb4fac20953370308f4e35042ec",
+    "binarySHA256": "8207c5cc81a82d719bc78907ac63e1589bd16d327ae1289d0fe104d6f66da6b8",
+    "assetsVerified": 49
+  },
+  "containerId": "af31aefd300e7cd912270a9476a5abb969b0ae81184729b1424a0b6abfbe3a64",
+  "supersededImage": "nas-content-manager:auto-5e9bfd13da1a",
+  "supersededImageId": "sha256:9b9536d865ef9cffd8318f70ea2f32c011c4c2b5efd667ebde9dc188b05b1a91",
+  "otherContainersUnchangedDuringRepair": 14,
+  "sourceSha256": "cb3116777901a5de8dc3889b574831521856c8e8bda29330eec6667a64fc7661",
+  "applicationBinaryUnchanged": true
+}

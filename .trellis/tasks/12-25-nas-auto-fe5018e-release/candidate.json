@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "finished": true,
+  "phase": "verified",
+  "evidenceDirectory": "candidate-private-893409ddabd6",
+  "images": {
+    "nas": "sha256:9b9536d865ef9cffd8318f70ea2f32c011c4c2b5efd667ebde9dc188b05b1a91",
+    "nas-collection-worker": "sha256:45d24b74778a1785de8ad5cb8a7183f1273bdd13432c8c83bc4483032265e972",
+    "nas-engine-helper": "sha256:ef074207529c091cc8d9993463c08364b8a03553a2f8ebda4b754dc80488455b"
+  },
+  "imageId": "sha256:9b9536d865ef9cffd8318f70ea2f32c011c4c2b5efd667ebde9dc188b05b1a91",
+  "sourceSha256": "cb3116777901a5de8dc3889b574831521856c8e8bda29330eec6667a64fc7661",
+  "serviceLogs": {
+    "passed": true,
+    "assertions": 11,
+    "realSources": 3
+  },
+  "schema": 14,
+  "existingForeignKeys": 4,
+  "databasePreserved": true,
+  "baselineCatalog": "b48ba361c58c3e3bdfe36d1b0305f8bfbd1bdc359f02d1ef6b418a4913792e3d",
+  "baselineForeignDigest": "52f39ea29bff8a3d4d68ab9284414ec3fd3e6a65e463c4d8729fa906104e18e6",
+  "previousImageId": "sha256:e4da1de691d8c9ac6217074eee52d005758240ca463e0ad2356b9ee458b70e62",
+  "checks": {
+    "candidate": {
+      "imageId": "sha256:9b9536d865ef9cffd8318f70ea2f32c011c4c2b5efd667ebde9dc188b05b1a91",
+      "binarySHA256": "8207c5cc81a82d719bc78907ac63e1589bd16d327ae1289d0fe104d6f66da6b8",
+      "htmlSHA256": "3ede4031ea550da4766ca1214669a21c9b0969a907b028c3593805a55b4ec31d",
+      "assetCount": 49,
+      "healthy": true
+    },
+    "rollback": {
+      "imageId": "sha256:e4da1de691d8c9ac6217074eee52d005758240ca463e0ad2356b9ee458b70e62",
+      "binarySHA256": "37ba743e99ee36a332d750e787f003e8b6f10e2e4be1dedb2110908aacc58423",
+      "htmlSHA256": "dd2eb614d52df0e775487420de88b3bf216c66fee66a473c44d2552938b803df",
+      "assetCount": 49,
+      "healthy": true
+    }
+  },
+  "uav": {
+    "passed": true,
+    "assertions": 137,
+    "offline": true
+  },
+  "aac": {
+    "passed": true,
+    "scenarios": 4,
+    "diagnosticsCheck": true,
+    "realReadonlyFaultReplay": true
+  }
+}
