@@ -1165,3 +1165,34 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 37: 优化漫画阅读与分集导航高优先级路径
+
+**Date**: 2026-12-25
+**Task**: 优化漫画阅读与分集导航高优先级路径
+**Branch**: `auto`
+
+### Summary
+
+交付章节版本、上下章、上下集、目录与 CBZ 页索引及请求级发布门禁优化。最终 HTTP 对照、漫集与剧集 API/浏览器、605 页阅读器及核心回归通过。证据见 .trellis/tasks/12-25-reader-navigation-performance/summary.md。NAS 部署待安排。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

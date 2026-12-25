@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"os"
 	"strings"
 
 	"nas-content-manager/internal/collectioncontract"
@@ -229,93 +230,12 @@ func (a *App) getComicChapterVersions(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	userID := currentUser(r).ID
-	cte := a.comicSeriesVisibleCTE()
-	var total int64
-	args := []any{userID, "", 0, id, chapterID}
-	if err := a.db.QueryRowContext(r.Context(), cte+"SELECT count(*) FROM visible WHERE series_id=?4 AND chapter_id=?5", args...).Scan(&total); err != nil {
-		a.comicSeriesError(w, r, err)
-		return
-	}
-	if total == 0 {
-		a.comicSeriesError(w, r, sql.ErrNoRows)
-		return
-	}
-	rows, err := a.db.QueryContext(r.Context(), cte+"SELECT id FROM ranked WHERE series_id=?4 AND chapter_id=?5 ORDER BY preference LIMIT ?6 OFFSET ?7", append(args, size, (page-1)*size)...)
+	items, total, err := a.readComicVersionPage(r.Context(), currentUser(r).ID, id, chapterID, page, size)
 	if err != nil {
 		a.comicSeriesError(w, r, err)
 		return
 	}
-	ids := []int64{}
-	for rows.Next() {
-		var itemID int64
-		if err = rows.Scan(&itemID); err != nil {
-			break
-		}
-		ids = append(ids, itemID)
-	}
-	readErr, closeErr := rows.Err(), rows.Close()
-	if err = errors.Join(err, readErr, closeErr); err != nil {
-		a.comicSeriesError(w, r, err)
-		return
-	}
-	items := []Item{}
-	for _, itemID := range ids {
-		item, readErr := a.comicReadItem(r.Context(), userID, itemID)
-		if readErr != nil {
-			a.comicSeriesError(w, r, readErr)
-			return
-		}
-		items = append(items, item)
-	}
 	respond(w, 200, map[string]any{"items": items, "total": total, "page": page, "pageSize": size})
-}
-
-// comicNeighbor 按作品章序跨分页查找不同章节，重新核验实际读取门禁并跳过失效副本。
-func (a *App) comicNeighbor(ctx context.Context, userID int64, current ComicChapterContext, next bool) (*int64, error) {
-	operator, order := ">", "ASC"
-	if !next {
-		operator, order = "<", "DESC"
-	}
-	var offset int
-	for ctx.Err() == nil {
-		query := a.comicSeriesVisibleCTE() + `SELECT id FROM ranked WHERE chapter_id<>?5 AND (chapter_order ` + operator + ` ?6 OR (chapter_order=?6 AND chapter_id ` + operator + ` ?5)) ORDER BY chapter_order ` + order + `,chapter_id ` + order + `,preference LIMIT 96 OFFSET ?7`
-		rows, err := a.db.QueryContext(ctx, query, userID, "", 0, current.SeriesID, current.ChapterID, current.ChapterOrder, offset)
-		if err != nil {
-			return nil, err
-		}
-		ids := []int64{}
-		for rows.Next() {
-			var id int64
-			if err = rows.Scan(&id); err != nil {
-				break
-			}
-			ids = append(ids, id)
-		}
-		readErr, closeErr := rows.Err(), rows.Close()
-		if err = errors.Join(err, readErr, closeErr); err != nil {
-			return nil, err
-		}
-		for _, id := range ids {
-			item, readErr := a.comicReadItem(ctx, userID, id)
-			if readErr != nil {
-				if errors.Is(readErr, sql.ErrNoRows) {
-					continue
-				}
-				return nil, readErr
-			}
-			file, openErr := a.openSource(item)
-			if openErr == nil {
-				_ = file.Close()
-				return &id, nil
-			}
-		}
-		if len(ids) < 96 {
-			return nil, nil
-		}
-		offset += 96
-	}
-	return nil, ctx.Err()
 }
 
 // getComicChapter 返回原章节及实时相邻章，独立漫画仍可获得明确空上下文。
@@ -328,19 +248,30 @@ func (a *App) getComicChapter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userID := currentUser(r).ID
-	item, err := a.comicReadItem(r.Context(), userID, id)
+	ctx := r.Context()
+	item, err := a.comicReadItem(ctx, userID, id)
 	if err != nil {
 		a.comicSeriesError(w, r, err)
 		return
 	}
-	file, err := a.openSource(item)
+	gate, err := a.loadMediaReadGate(ctx)
+	if err == nil {
+		// 当前章节与相邻版本使用相同的根和发布清单，仍逐一核对要打开的实际路径。
+		var file *os.File
+		file, err = a.openSourceWithGate(item, gate)
+		if err == nil {
+			_ = file.Close()
+		}
+	}
 	if err != nil {
-		a.comicSeriesError(w, r, sql.ErrNoRows)
+		if !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+			err = sql.ErrNoRows
+		}
+		a.comicSeriesError(w, r, err)
 		return
 	}
-	_ = file.Close()
 	var chapter ComicChapterContext
-	err = a.db.QueryRowContext(r.Context(), `SELECT c.series_id,s.title,c.chapter_id,c.chapter_order,c.chapter_title,c.page_count FROM comic_chapter_items c JOIN comic_series s ON s.id=c.series_id WHERE c.item_id=? AND s.library_id=?`, id, item.LibraryID).Scan(&chapter.SeriesID, &chapter.SeriesTitle, &chapter.ChapterID, &chapter.ChapterOrder, &chapter.ChapterTitle, &chapter.PageCount)
+	err = a.db.QueryRowContext(ctx, `SELECT c.series_id,s.title,c.chapter_id,c.chapter_order,c.chapter_title,c.page_count FROM comic_chapter_items c JOIN comic_series s ON s.id=c.series_id WHERE c.item_id=? AND s.library_id=?`, id, item.LibraryID).Scan(&chapter.SeriesID, &chapter.SeriesTitle, &chapter.ChapterID, &chapter.ChapterOrder, &chapter.ChapterTitle, &chapter.PageCount)
 	if errors.Is(err, sql.ErrNoRows) {
 		respond(w, 200, map[string]any{"chapter": nil, "previousItemId": nil, "nextItemId": nil})
 		return
@@ -349,11 +280,7 @@ func (a *App) getComicChapter(w http.ResponseWriter, r *http.Request) {
 		a.comicSeriesError(w, r, err)
 		return
 	}
-	previous, err := a.comicNeighbor(r.Context(), userID, chapter, false)
-	var next *int64
-	if err == nil {
-		next, err = a.comicNeighbor(r.Context(), userID, chapter, true)
-	}
+	previous, next, err := a.comicNeighbors(ctx, userID, item.LibraryID, chapter, gate)
 	if err != nil {
 		a.comicSeriesError(w, r, err)
 		return

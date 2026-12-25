@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 36
+- **Total Sessions**: 37
 - **Last Active**: 2026-12-25
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1167 | Active |
+| `journal-1.md` | ~1198 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 37 | 2026-12-25 | 优化漫画阅读与分集导航高优先级路径 | - | `auto` |
 | 36 | 2026-12-25 | 优化漫集、剧集与合集详情加载性能 | - | `auto` |
 | 35 | 2026-12-25 | 能力设置影响说明收尾 | - | `auto` |
 | 34 | 2026-12-24 | 漫画详情加入漫集与 JMComic 增量下载 | - | `auto` |

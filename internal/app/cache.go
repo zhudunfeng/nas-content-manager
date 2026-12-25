@@ -50,13 +50,17 @@ func (a *App) cover(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 缓存也不能绕过冻结或未发布下载的可见性限制。
-	if err := a.checkDownloadPath(filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath)), item.IsDir); err != nil {
+	gate, err := a.loadMediaReadGate(r.Context())
+	if err == nil {
+		err = gate.check(filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath)), item.IsDir)
+	}
+	if err != nil {
 		fail(w, 404, err.Error())
 		return
 	}
 	// 家庭成员可能共用浏览器，授权资源不进入跨会话复用的 HTTP 缓存。
 	w.Header().Set("Cache-Control", "private, no-store")
-	if a.serveCachedCover(w, r, item) || (item.Type == "image" && !item.IsDir && a.serveImageCover(w, r, item)) {
+	if a.serveCachedCover(w, r, item) || (item.Type == "image" && !item.IsDir && a.serveImageCover(w, r, item, gate)) {
 		return
 	}
 	if r.Context().Err() != nil {
@@ -107,7 +111,7 @@ func (a *App) serveCachedCover(w http.ResponseWriter, r *http.Request, item Item
 }
 
 // serveImageCover 使用原图读取的同一目录句柄和媒体类型白名单，失败时交还占位封面。
-func (a *App) serveImageCover(w http.ResponseWriter, r *http.Request, item Item) bool {
+func (a *App) serveImageCover(w http.ResponseWriter, r *http.Request, item Item, gate *downloadGate) bool {
 	// 同时限制原件句柄、格式探测和流式响应数量。
 	select {
 	case imageCoverStreams <- struct{}{}:
@@ -115,7 +119,7 @@ func (a *App) serveImageCover(w http.ResponseWriter, r *http.Request, item Item)
 	default:
 		return false
 	}
-	file, err := a.openSource(item)
+	file, err := a.openSourceWithGate(item, gate)
 	if err != nil {
 		return false
 	}

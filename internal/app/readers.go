@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -91,7 +92,7 @@ func naturalLess(left string, right string) bool {
 }
 
 // preflightZIP 检查中心目录预算，避免解析归档时先分配海量条目。
-func preflightZIP(file *os.File, size int64) error {
+func preflightZIP(file io.ReaderAt, size int64) error {
 	if size < 22 || size > maxArchiveBytes {
 		return fmt.Errorf("CBZ 需为有效 ZIP，且不超过 2 GiB")
 	}
@@ -162,10 +163,15 @@ func archivePages(file *os.File) ([]*zip.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = preflightZIP(file, info.Size()); err != nil {
+	return archivePagesAt(file, info.Size())
+}
+
+// archivePagesAt 基于可定位的已授权数据源解析归档，统一预算和路径约束。
+func archivePagesAt(file io.ReaderAt, size int64) ([]*zip.File, error) {
+	if err := preflightZIP(file, size); err != nil {
 		return nil, err
 	}
-	archive, err := zip.NewReader(file, info.Size())
+	archive, err := zip.NewReader(file, size)
 	if err != nil {
 		return nil, fmt.Errorf("CBZ 解析失败，请检查文件是否完整")
 	}
@@ -198,20 +204,19 @@ func archivePages(file *os.File) ([]*zip.File, error) {
 	return pages, nil
 }
 
-// directoryPages 列出漫画目录中已发布的所选图片，不跟随软链接。
-func (a *App) directoryPages(directory *os.File, item Item) ([]string, error) {
-	pages, _, _, err := a.comicDirectoryIndex(a.ctx, directory, item)
-	return pages, err
-}
-
 // comicDirectoryIndex 同时计算可读页面和原目录索引版本，供手工归属核对。
 func (a *App) comicDirectoryIndex(ctx context.Context, directory *os.File, item Item) ([]string, int64, int64, error) {
-	pages := []string{}
-	var size, modTime int64
 	gate, gateErr := a.loadDownloadGate(ctx)
 	if gateErr != nil {
 		return nil, 0, 0, gateErr
 	}
+	return comicDirectoryIndexWithGate(ctx, directory, item, gate)
+}
+
+// comicDirectoryIndexWithGate 使用本次操作的发布门禁列出漫画中的有效直系图片，不跟随软链接。
+func comicDirectoryIndexWithGate(ctx context.Context, directory *os.File, item Item, gate *downloadGate) ([]string, int64, int64, error) {
+	pages := []string{}
+	var size, modTime int64
 	for {
 		if err := ctx.Err(); err != nil {
 			return nil, 0, 0, err
@@ -270,73 +275,74 @@ func (a *App) comic(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "此内容不是漫画")
 		return
 	}
-	file, err := a.openSource(item)
+	gate, err := a.loadMediaReadGate(r.Context())
+	if err != nil {
+		fail(w, 404, err.Error())
+		return
+	}
+	file, err := a.openSourceWithGate(item, gate)
 	if err != nil {
 		fail(w, 404, err.Error())
 		return
 	}
 	defer file.Close()
-	names := []string{}
+	var index *comicPageIndex
 	if item.IsDir {
-		names, err = a.directoryPages(file, item)
+		index, err = a.refreshComicDirectoryIndex(r.Context(), file, item, gate)
 	} else {
-		var pages []*zip.File
-		pages, err = archivePages(file)
-		for _, page := range pages {
-			names = append(names, page.Name)
-		}
+		index, err = a.comicArchiveIndex(file, item)
 	}
 	if err != nil {
 		fail(w, 422, err.Error())
 		return
 	}
-	pages := []comicPageInfo{}
-	for index, name := range names {
-		pages = append(pages, comicPageInfo{Index: index, Name: name, URL: fmt.Sprintf("/api/items/%d/pages/%d", item.ID, index)})
+	pages := make([]comicPageInfo, 0, len(index.names))
+	for position, name := range index.names {
+		address := fmt.Sprintf("/api/items/%d/pages/%d", item.ID, position)
+		if item.IsDir {
+			// 将本次目录中的页图身份交给客户端，旧数字接口仍保留动态页序。
+			address += "?entry=" + url.QueryEscape(name)
+		}
+		pages = append(pages, comicPageInfo{Index: position, Name: name, URL: address})
 	}
 	respond(w, 200, map[string]any{"pages": pages})
 }
 
 // readComicPage 有界读取一张页面，用于页面响应或后台封面。
 func (a *App) readComicPage(item Item, index int) ([]byte, string, error) {
-	file, err := a.openSource(item)
+	return a.readComicPageAt(a.ctx, item, index, "")
+}
+
+// readComicPageAt 读取当前授权的页图，整个操作复用同一份新建的物理发布门禁。
+func (a *App) readComicPageAt(ctx context.Context, item Item, index int, entry string) ([]byte, string, error) {
+	if index < 0 {
+		return nil, "", fmt.Errorf("页码无效")
+	}
+	if index >= maxComicPages {
+		return nil, "", fmt.Errorf("页码超出漫画范围")
+	}
+	gate, err := a.loadMediaReadGate(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+	file, err := a.openSourceWithGate(item, gate)
 	if err != nil {
 		return nil, "", err
 	}
 	defer file.Close()
-	if index < 0 {
-		return nil, "", fmt.Errorf("页码无效")
-	}
 	if item.IsDir {
-		names, readErr := a.directoryPages(file, item)
-		if readErr != nil {
-			return nil, "", readErr
-		}
-		if index >= len(names) {
-			return nil, "", fmt.Errorf("页码超出漫画范围")
-		}
-		pageItem := item
-		pageItem.IsDir = false
-		pageItem.RelativePath = filepath.ToSlash(filepath.Join(filepath.FromSlash(item.RelativePath), names[index]))
-		page, openErr := a.openSource(pageItem)
-		if openErr != nil {
-			return nil, "", openErr
-		}
-		defer page.Close()
-		data, readErr := io.ReadAll(io.LimitReader(page, maxPageBytes+1))
-		if readErr != nil || int64(len(data)) > maxPageBytes {
-			return nil, "", fmt.Errorf("页面读取失败或超过大小限制")
-		}
-		return data, fileMIME(names[index]), nil
+		return a.readComicDirectoryPage(ctx, item, file, index, entry, gate)
 	}
-	pages, err := archivePages(file)
+	pageIndex, err := a.comicArchiveIndex(file, item)
 	if err != nil {
 		return nil, "", err
 	}
-	if index >= len(pages) {
+	if index >= len(pageIndex.archive) {
 		return nil, "", fmt.Errorf("页码超出漫画范围")
 	}
-	page, err := pages[index].Open()
+	pageIndex.archiveInput.attach(file)
+	defer pageIndex.archiveInput.detach(file)
+	page, err := pageIndex.archive[index].Open()
 	if err != nil {
 		return nil, "", fmt.Errorf("页面无法解压")
 	}
@@ -345,7 +351,70 @@ func (a *App) readComicPage(item Item, index int) ([]byte, string, error) {
 	if err != nil || int64(len(data)) > maxPageBytes {
 		return nil, "", fmt.Errorf("页面解压失败或超过大小限制")
 	}
-	return data, fileMIME(pages[index].Name), nil
+	return data, fileMIME(pageIndex.names[index]), nil
+}
+
+// readComicDirectoryPage 优先按已列出的精确页名寻找单张页图，旧数字地址按当前有效目录定位。
+func (a *App) readComicDirectoryPage(ctx context.Context, item Item, directory *os.File, index int, entry string, gate *downloadGate) ([]byte, string, error) {
+	name, err := a.comicDirectoryPageName(ctx, item, directory, index, entry, gate)
+	if err != nil {
+		return nil, "", err
+	}
+	pageItem := item
+	pageItem.IsDir = false
+	pageItem.RelativePath = filepath.ToSlash(filepath.Join(filepath.FromSlash(item.RelativePath), name))
+	// 打开前后核对真实目标，并重新检查发布门禁及软链接边界。
+	path := filepath.Join(item.LibraryPath, filepath.FromSlash(pageItem.RelativePath))
+	before, err := os.Lstat(path)
+	if err != nil || !before.Mode().IsRegular() || before.Size() > maxPageBytes {
+		return nil, "", fmt.Errorf("页面已变化、不可读取或超过大小限制")
+	}
+	page, err := a.openSourceWithGate(pageItem, gate)
+	if err != nil {
+		return nil, "", err
+	}
+	defer page.Close()
+	actual, err := page.Stat()
+	if err != nil || !sameComicIndexSource(before, actual) {
+		return nil, "", fmt.Errorf("页面已变化，请重新打开漫画")
+	}
+	data, err := io.ReadAll(io.LimitReader(page, maxPageBytes+1))
+	if err != nil || int64(len(data)) > maxPageBytes {
+		return nil, "", fmt.Errorf("页面读取失败或超过大小限制")
+	}
+	return data, fileMIME(name), nil
+}
+
+// comicDirectoryPageName 只从服务端页表取名称，任何请求参数都不会直接拼入文件路径。
+func (a *App) comicDirectoryPageName(ctx context.Context, item Item, directory *os.File, position int, entry string, gate *downloadGate) (string, error) {
+	if entry != "" {
+		info, err := directory.Stat()
+		if err != nil {
+			return "", err
+		}
+		if !info.IsDir() {
+			return "", fmt.Errorf("原漫画目录已变化")
+		}
+		if index := a.comicIndices.get(item, info); index != nil {
+			if name, present := index.matchedPageName(position, entry); present {
+				return name, nil
+			}
+		}
+	}
+	index, err := a.refreshComicDirectoryIndex(ctx, directory, item, gate)
+	if err != nil {
+		return "", err
+	}
+	if entry != "" {
+		if name, present := index.matchedPageName(position, entry); present {
+			return name, nil
+		}
+		return "", fmt.Errorf("页图已变化或不可读取，请重新打开漫画")
+	}
+	if position >= len(index.names) {
+		return "", fmt.Errorf("页码超出漫画范围")
+	}
+	return index.names[position], nil
 }
 
 // comicPage 返回单张受限页面，禁止无界解压与任意磁盘写入。
@@ -367,7 +436,20 @@ func (a *App) comicPage(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "页码无效")
 		return
 	}
-	data, contentType, err := a.readComicPage(item, index)
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		fail(w, 400, "页图查询参数格式无效")
+		return
+	}
+	var entry string
+	if entries, present := query["entry"]; present {
+		if !item.IsDir || len(entries) != 1 || entries[0] == "" || len(entries[0]) > 4096 || strings.ContainsRune(entries[0], 0) {
+			fail(w, 400, "页图名称无效")
+			return
+		}
+		entry = entries[0]
+	}
+	data, contentType, err := a.readComicPageAt(r.Context(), item, index, entry)
 	if err != nil {
 		fail(w, 422, err.Error())
 		return
@@ -392,7 +474,7 @@ func (a *App) text(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "此内容不是 TXT 小说")
 		return
 	}
-	file, err := a.openSource(item)
+	file, err := a.openMediaSource(r.Context(), item)
 	if err != nil {
 		fail(w, 404, err.Error())
 		return

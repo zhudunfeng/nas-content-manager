@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -12,12 +13,13 @@ import (
 
 // downloadGate 为一次扫描或读取提供持久化下载发布清单的只读快照。
 type downloadGate struct {
-	roots   []string                        // 即使关闭模块也必须隔离的历史下载根。
-	tasks   map[string]*downloadPublication // 任务标识对应的发布依据。
-	finals  map[string]*downloadPublication // 按成品目录定位任务，避免每个文件遍历全部历史任务。
-	anchors []downloadAnchor                // 识别相同物理目录的不同挂载路径。
-	aliases map[string]string               // 每次扫描只解析一次目录别名，空值表示已确认的普通目录。
-	mounts  []downloadMount                 // Linux 真实挂载根映射，覆盖任意深度的绑定子目录。
+	roots         []string                        // 即使关闭模块也必须隔离的历史下载根。
+	tasks         map[string]*downloadPublication // 任务标识对应的发布依据。
+	finals        map[string]*downloadPublication // 按成品目录定位任务，避免每个文件遍历全部历史任务。
+	anchors       []downloadAnchor                // 识别相同物理目录的不同挂载路径。
+	anchorsLoaded bool                            // 本次门禁是否已读取各目录的物理身份。
+	aliases       map[string]string               // 每次扫描只解析一次目录别名，空值表示已确认的普通目录。
+	mounts        []downloadMount                 // Linux 真实挂载根映射，覆盖任意深度的绑定子目录。
 }
 
 // downloadMount 保存 Linux 挂载命名空间中目录到同设备真实根的映射。
@@ -39,6 +41,7 @@ type downloadPublication struct {
 	app         *App                        // 按访问任务延迟读取清单，避免每个 Range 请求装入全库选集。
 	ctx         context.Context             // 当前扫描或读取的取消上下文。
 	id          string                      // 持久化任务编号。
+	collection  string                      // 采集任务原编号，用于按需读取已发布清单。
 	loaded      bool                        // 当前任务清单是否已经载入快照。
 	upload      bool                        // 上传产物使用独立账本，仍共享统一读门禁。
 	sourceTitle string                      // 固定插件已获取的展示主标题，不参与路径或发布授权。
@@ -117,8 +120,18 @@ func (g *downloadGate) collectionLogicalTitle(path string, contentType string, i
 	return ""
 }
 
-// loadDownloadGate 先关闭查询再处理文件系统，避免单连接数据库嵌套读取死锁。
+// loadDownloadGate 为后台扫描、回收等操作完整读取持久化发布门禁。
 func (a *App) loadDownloadGate(ctx context.Context) (*downloadGate, error) {
+	return a.loadPublicationGate(ctx, false)
+}
+
+// loadMediaReadGate 为一次媒体请求准备门禁，只在需要时读取命中任务的采集清单和目录身份。
+func (a *App) loadMediaReadGate(ctx context.Context) (*downloadGate, error) {
+	return a.loadPublicationGate(ctx, true)
+}
+
+// loadPublicationGate 先关闭查询再处理文件系统，避免单连接数据库嵌套读取死锁。
+func (a *App) loadPublicationGate(ctx context.Context, lazy bool) (*downloadGate, error) {
 	gate := &downloadGate{tasks: make(map[string]*downloadPublication), finals: make(map[string]*downloadPublication), aliases: make(map[string]string)}
 	roots := make(map[string]bool)
 	if a.config.Downloads.Root != "" {
@@ -126,7 +139,7 @@ func (a *App) loadDownloadGate(ctx context.Context) (*downloadGate, error) {
 	}
 	rows, err := a.db.QueryContext(ctx, "SELECT id,local_root,final_path,staging_path,ready,manifest_version FROM downloads")
 	if err != nil {
-		return nil, fmt.Errorf("无法读取下载发布状态")
+		return nil, publicationReadError(err, "无法读取下载发布状态")
 	}
 	for rows.Next() {
 		var id string
@@ -150,7 +163,7 @@ func (a *App) loadDownloadGate(ctx context.Context) (*downloadGate, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = a.addCollectionGate(ctx, gate, roots); err != nil {
+	if err = a.addCollectionGate(ctx, gate, roots, lazy); err != nil {
 		return nil, err
 	}
 	if err = a.addUploadGate(ctx, gate, roots); err != nil {
@@ -166,14 +179,36 @@ func (a *App) loadDownloadGate(ctx context.Context) (*downloadGate, error) {
 		anchors[publication.staging] = true
 	}
 	for path := range anchors {
-		info, _ := os.Stat(path)
-		gate.anchors = append(gate.anchors, downloadAnchor{path: path, info: info})
+		gate.anchors = append(gate.anchors, downloadAnchor{path: path})
+	}
+	if !lazy {
+		gate.loadAnchorIdentities()
 	}
 	gate.mounts, err = loadDownloadMounts()
 	if err != nil {
 		return nil, err
 	}
 	return gate, nil
+}
+
+// publicationReadError 保留请求取消语义，对外隐藏清单查询的内部错误细节。
+func publicationReadError(err error, message string) error {
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return err
+	}
+	return errors.New(message)
+}
+
+// loadAnchorIdentities 在一次读取中只收集一次目录身份，供非文本关联的挂载回退检查复用。
+func (g *downloadGate) loadAnchorIdentities() {
+	if g.anchorsLoaded {
+		return
+	}
+	for index := range g.anchors {
+		anchor := &g.anchors[index]
+		anchor.info, _ = os.Stat(anchor.path)
+	}
+	g.anchorsLoaded = true
 }
 
 // loadDownloadMounts 有界解析内核挂载表，其他平台沿用规范路径及目录身份检查。
@@ -258,6 +293,9 @@ func (p *downloadPublication) loadFiles() error {
 	if p.loaded {
 		return nil
 	}
+	if p.collection != "" {
+		return p.loadCollectionFiles()
+	}
 	p.files = make(map[string]downloadGateFile)
 	p.dirs = make(map[string]bool)
 	query := "SELECT f.relative_path,f.size_bytes,f.mod_time FROM download_files f JOIN downloads d ON d.id=f.download_id AND d.manifest_version=f.version WHERE f.download_id=? AND f.version=? AND f.selected=1 AND d.ready=1 AND NOT " + removedDownloadFile("f")
@@ -268,7 +306,7 @@ func (p *downloadPublication) loadFiles() error {
 	}
 	rows, err := p.app.db.QueryContext(p.ctx, query, args...)
 	if err != nil {
-		return fmt.Errorf("无法读取下载选集清单")
+		return publicationReadError(err, "无法读取下载选集清单")
 	}
 	defer rows.Close()
 	for rows.Next() {
@@ -399,6 +437,7 @@ func (g *downloadGate) allow(path string, isDir bool) (bool, error) {
 
 // resolveAlias 按真实目录身份识别绑定挂载，并缓存父目录结果供同一扫描复用。
 func (g *downloadGate) resolveAlias(directory string) (string, bool) {
+	g.loadAnchorIdentities()
 	for ancestor := directory; ; ancestor = filepath.Dir(ancestor) {
 		if cached, exists := g.aliases[downloadPathKey(ancestor)]; exists {
 			if cached == "" {
@@ -435,6 +474,9 @@ func (p *downloadPublication) allow(path string, isDir bool) (bool, error) {
 	}
 	if err := p.loadFiles(); err != nil {
 		return false, err
+	}
+	if !p.ready {
+		return false, nil
 	}
 	relative, err := filepath.Rel(p.final, path)
 	if err != nil {
@@ -474,9 +516,25 @@ func (a *App) checkDownloadPath(path string, isDir bool) error {
 	if err != nil {
 		return err
 	}
-	allowed, err := gate.allow(path, isDir)
+	return gate.check(path, isDir)
+}
+
+// publicationGateError 区分门禁读取故障与文件本身不可用，导航不得吞掉存储错误。
+type publicationGateError struct {
+	cause error // 清单或发布规则读取失败的原始原因。
+}
+
+// Error 保留原门禁错误文案。
+func (failure *publicationGateError) Error() string { return failure.cause.Error() }
+
+// Unwrap 保留请求取消和已有错误分类。
+func (failure *publicationGateError) Unwrap() error { return failure.cause }
+
+// check 将发布门禁的判定转换为原件读取使用的统一中文错误。
+func (g *downloadGate) check(path string, isDir bool) error {
+	allowed, err := g.allow(path, isDir)
 	if err != nil {
-		return err
+		return &publicationGateError{cause: err}
 	}
 	if !allowed {
 		return fmt.Errorf("下载内容尚未发布、未被选择或文件版本已变化")

@@ -6,7 +6,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -189,22 +188,18 @@ func (a *App) getVideoEpisode(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "视频文件已缺失")
 		return
 	}
-	gate, err := a.loadDownloadGate(r.Context())
+	gate, err := a.loadMediaReadGate(r.Context())
 	if err != nil {
 		a.videoSeriesError(w, err)
 		return
 	}
-	allowed, err := gate.allow(filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath)), false)
-	if err != nil || !allowed {
+	if ready, _ := a.videoSourceReady(item, gate); !ready {
 		fail(w, 404, "视频尚未发布或文件版本已变化")
 		return
 	}
 	var previous, next *int64
 	if item.Episode != nil {
-		previous, err = a.videoNeighborItemID(r.Context(), currentUser(r).ID, *item.Episode, false, gate)
-		if err == nil {
-			next, err = a.videoNeighborItemID(r.Context(), currentUser(r).ID, *item.Episode, true, gate)
-		}
+		previous, next, err = a.videoNeighborItemIDs(r.Context(), currentUser(r).ID, *item.Episode, gate)
 	}
 	if err != nil {
 		a.videoSeriesError(w, err)

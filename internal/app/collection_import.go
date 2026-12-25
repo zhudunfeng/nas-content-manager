@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -32,12 +33,16 @@ func (a *App) collectionHistoricalRoots(ctx context.Context) ([]string, error) {
 	return out, rows.Err()
 }
 
-// addCollectionGate 将收集产物纳入全部扫描、流播放和封面读取共用的发布门禁。
-func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots map[string]bool) error {
+// addCollectionGate 登记全部收集产物的门禁路径，按调用范围决定是否预读清单。
+func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots map[string]bool, lazy bool) error {
 	if a.config.Collection.ReadRoot != "" {
 		roots[a.config.Collection.ReadRoot] = true
 	}
-	rows, err := a.db.QueryContext(ctx, "SELECT id,local_root,final_path,ready,files,kind,content_type,title,plan FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'")
+	columns := "id,local_root,final_path,ready,kind,content_type,title"
+	if !lazy {
+		columns += ",files,plan"
+	}
+	rows, err := a.db.QueryContext(ctx, "SELECT "+columns+" FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'")
 	if err != nil {
 		return err
 	}
@@ -45,57 +50,90 @@ func (a *App) addCollectionGate(ctx context.Context, gate *downloadGate, roots m
 	for rows.Next() {
 		var id, root, final, body, kind, contentType, title, plan string
 		var ready bool
-		if err = rows.Scan(&id, &root, &final, &ready, &body, &kind, &contentType, &title, &plan); err != nil {
+		values := []any{&id, &root, &final, &ready, &kind, &contentType, &title}
+		if !lazy {
+			values = append(values, &body, &plan)
+		}
+		if err = rows.Scan(values...); err != nil {
 			return err
 		}
 		if !filepath.IsAbs(root) || final != filepath.Join(root, "complete", id) || !validDownloadUUID(id) {
 			return fmt.Errorf("收集发布路径记录异常")
 		}
-		var files []CollectionFile
-		if json.Unmarshal([]byte(body), &files) != nil {
-			return fmt.Errorf("收集发布清单异常")
-		}
-		maxFiles := 10000
-		if (kind == "jmcomic" || kind == "uav") && len(files) > 0 {
-			var frozen collectionPlan
-			if json.Unmarshal([]byte(plan), &frozen) != nil {
-				return fmt.Errorf("收集发布计划异常")
-			}
-			if frozen.ExecutionBudget != nil {
-				if !collectionValidExecutionBudget(frozen.ExecutionBudget, collectioncontract.OperationRequest{Kind: kind, MaxFiles: 100000}) {
-					return fmt.Errorf("收集发布实际预算异常")
-				}
-				maxFiles = frozen.ExecutionBudget.MaxFiles
-			}
-		}
-		if len(files) > maxFiles {
-			return fmt.Errorf("收集发布清单异常")
-		}
-		p := &downloadPublication{root: root, final: final, staging: filepath.Join(root, "staging", id), ready: ready, files: map[string]downloadGateFile{}, dirs: map[string]bool{}, loaded: true, ctx: ctx, app: a, id: "collection-" + id}
+		p := &downloadPublication{root: root, final: final, staging: filepath.Join(root, "staging", id), ready: ready, ctx: ctx, app: a, id: "collection-" + id, collection: id}
 		p.sourceTitle = collectionAcquiredTitle(kind, contentType, title)
 		p.titleType = contentType
-		for _, file := range files {
-			if file.Removed {
-				continue
+		if !lazy {
+			if err = p.setCollectionFiles(body, kind, plan); err != nil {
+				return err
 			}
-			if _, e := collectionRelative(file.Path); e != nil || file.Path == "" {
-				return fmt.Errorf("收集发布文件路径异常")
-			}
-			key := downloadPathKey(filepath.FromSlash(file.Path))
-			p.files[key] = downloadGateFile{size: file.Size, modTime: file.ModTime}
-			for dir := filepath.Dir(filepath.FromSlash(file.Path)); dir != "."; dir = filepath.Dir(dir) {
-				p.dirs[downloadPathKey(dir)] = true
-			}
-		}
-		// 全部产物已回收时不再授权成品根，避免同名重建目录沿用旧发布权限。
-		if len(p.files) > 0 {
-			p.dirs[downloadPathKey(".")] = true
 		}
 		roots[root] = true
 		gate.tasks[p.id] = p
 		gate.finals[downloadPathKey(final)] = p
 	}
 	return rows.Err()
+}
+
+// loadCollectionFiles 在首次命中时读取该任务的当前发布清单，冻结、移除或迁移后的任务不能提供旧清单。
+func (p *downloadPublication) loadCollectionFiles() error {
+	var body, kind, plan string
+	err := p.app.db.QueryRowContext(p.ctx, "SELECT files,kind,plan FROM collection_tasks WHERE id=? AND local_root=? AND final_path=? AND kind<>'bt' AND ready=1", p.collection, p.root, p.final).Scan(&body, &kind, &plan)
+	if errors.Is(err, sql.ErrNoRows) {
+		// 目录事实读取后又被撤销时，拒绝当前任务，允许导航继续核对其他候选。
+		p.ready = false
+		p.loaded = true
+		return nil
+	}
+	if err != nil {
+		return publicationReadError(err, "无法读取收集发布清单")
+	}
+	return p.setCollectionFiles(body, kind, plan)
+}
+
+// setCollectionFiles 校验采集预算和文件相对路径，生成精确的文件与祖先目录索引。
+func (p *downloadPublication) setCollectionFiles(body string, kind string, plan string) error {
+	var files []CollectionFile
+	if json.Unmarshal([]byte(body), &files) != nil {
+		return fmt.Errorf("收集发布清单异常")
+	}
+	maxFiles := 10000
+	if (kind == "jmcomic" || kind == "uav") && len(files) > 0 {
+		var frozen collectionPlan
+		if json.Unmarshal([]byte(plan), &frozen) != nil {
+			return fmt.Errorf("收集发布计划异常")
+		}
+		if frozen.ExecutionBudget != nil {
+			if !collectionValidExecutionBudget(frozen.ExecutionBudget, collectioncontract.OperationRequest{Kind: kind, MaxFiles: 100000}) {
+				return fmt.Errorf("收集发布实际预算异常")
+			}
+			maxFiles = frozen.ExecutionBudget.MaxFiles
+		}
+	}
+	if len(files) > maxFiles {
+		return fmt.Errorf("收集发布清单异常")
+	}
+	p.files = make(map[string]downloadGateFile, len(files))
+	p.dirs = make(map[string]bool)
+	for _, file := range files {
+		if file.Removed {
+			continue
+		}
+		if _, err := collectionRelative(file.Path); err != nil || file.Path == "" {
+			return fmt.Errorf("收集发布文件路径异常")
+		}
+		relative := filepath.FromSlash(file.Path)
+		p.files[downloadPathKey(relative)] = downloadGateFile{size: file.Size, modTime: file.ModTime}
+		for dir := filepath.Dir(relative); dir != "."; dir = filepath.Dir(dir) {
+			p.dirs[downloadPathKey(dir)] = true
+		}
+	}
+	// 全部产物已回收时不再授权成品根，避免同名重建目录沿用旧发布权限。
+	if len(p.files) > 0 {
+		p.dirs[downloadPathKey(".")] = true
+	}
+	p.loaded = true
+	return nil
 }
 
 // collectionAcquiredTitle 保留固定插件获取时的有效主标题，异常历史记录回退到原有文件命名。

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"math"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -269,48 +268,4 @@ func (a *App) startVideoSeriesBackfill() {
 			}
 		}
 	}()
-}
-
-// videoNeighborItemID 按不同季集坐标分页找相邻可播放条目，跳过被冻结版本且不受当前前端页限制。
-func (a *App) videoNeighborItemID(ctx context.Context, userID int64, episode VideoEpisode, next bool, gate *downloadGate) (*int64, error) {
-	operator, order := ">", "ASC"
-	if !next {
-		operator, order = "<", "DESC"
-	}
-	statement := `SELECT i.id,e.season_number,e.episode_number,i.relative_path,l.path FROM video_episodes e JOIN items i ON i.id=e.item_id JOIN video_series s ON s.id=e.series_id JOIN libraries l ON l.id=i.library_id WHERE e.series_id=? AND i.library_id=s.library_id AND i.type='video' AND i.missing=0 AND ` + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id") + " AND (e.season_number " + operator + " ? OR (e.season_number=? AND e.episode_number " + operator + " ?) OR (e.season_number=? AND e.episode_number=? AND i.id>?)) ORDER BY e.season_number " + order + ",e.episode_number " + order + ",i.id ASC LIMIT 100"
-	season, number, afterID := episode.SeasonNumber, episode.EpisodeNumber, int64(math.MaxInt64)
-	for ctx.Err() == nil {
-		rows, err := a.db.QueryContext(ctx, statement, episode.SeriesID, userID, season, season, number, season, number, afterID)
-		if err != nil {
-			return nil, err
-		}
-		candidates := []Item{}
-		for rows.Next() {
-			var item Item
-			item.Episode = &VideoEpisode{}
-			if err = rows.Scan(&item.ID, &item.Episode.SeasonNumber, &item.Episode.EpisodeNumber, &item.RelativePath, &item.LibraryPath); err != nil {
-				break
-			}
-			candidates = append(candidates, item)
-		}
-		readErr, closeErr := rows.Err(), rows.Close()
-		if err = errors.Join(err, readErr, closeErr); err != nil {
-			return nil, err
-		}
-		// 先释放单连接游标，再按统一发布门禁确认候选；冻结版本不阻断同坐标的其他有效版本。
-		for _, item := range candidates {
-			allowed, gateErr := gate.allow(filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath)), false)
-			if gateErr != nil {
-				return nil, gateErr
-			}
-			if allowed {
-				return &item.ID, nil
-			}
-			season, number, afterID = item.Episode.SeasonNumber, item.Episode.EpisodeNumber, item.ID
-		}
-		if len(candidates) < 100 {
-			return nil, nil
-		}
-	}
-	return nil, ctx.Err()
 }

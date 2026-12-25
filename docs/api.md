@@ -203,8 +203,8 @@ Music libraries index MP3, M4A, AAC, FLAC, OGG, OPUS, WAV and AIF/AIFF files cas
 
 Audio duration and optional embedded artwork are extracted asynchronously with bounded external-tool budgets. Audio without artwork is a successful metadata-only result and receives the music SVG cover; unchanged rescans do not repeatedly enqueue artwork jobs. Failed probing remains visible in jobs and does not prevent file access. Progress uses seconds with an empty locator.
 
-- `GET /api/items/{id}/comic` → `{ pages: { index: number, name: string, url: string }[] }`. Image-directory comic and CBZ supported; natural sort; page index is zero-based.
-- `GET /api/items/{id}/pages/{index}` → a bounded image from the registered directory/archive. Never unpack arbitrary archive paths to disk.
+- `GET /api/items/{id}/comic` → `{ pages: { index: number, name: string, url: string }[] }`. Image-directory comics and CBZ use zero-based natural page order. Use the returned `url` as supplied.
+- `GET /api/items/{id}/pages/{index}` → a bounded image from the registered directory or archive. A directory page URL carries an encoded `entry` that identifies the listed page even if earlier entries move. The server confirms the name against its page index and checks the actual page on every request. A bare numeric URL still resolves the current natural order. Missing or unavailable named pages are rejected.
 - `GET /api/items/{id}/text?encoding=` → `{ title: string, paragraphs: string[], chapters: { title: string, index: number }[], truncated: boolean }`. Bounded TXT parsing, UTF-8/GB18030; unsupported huge input gets an explicit error rather than unbounded allocation.
 - EPUB is served from `/file` and read by the bundled EPUB component with scripts disabled; same session used for its download. Save EPUB location in progress.locator.
 

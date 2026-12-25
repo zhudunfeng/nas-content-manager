@@ -79,18 +79,29 @@ func (a *App) comicVisibleCTE() string {
 // comicSeriesVisibleCTE 只投影指定漫集的候选条目，第四个参数固定为漫集编号。
 func (a *App) comicSeriesVisibleCTE() string {
 	// 先按漫集索引定位章节关系，再读取原条目，避免枚举媒体库中的其他漫画。
-	return a.comicScopedVisibleCTE(`FROM comic_series s JOIN comic_chapter_items c ON c.series_id=s.id
- CROSS JOIN items i ON i.id=c.item_id AND i.library_id=s.library_id
- JOIN libraries l ON l.id=i.library_id`, " AND s.id=?4")
+	return a.comicScopedVisibleCTE(comicSeriesCandidates, " AND s.id=?4")
 }
+
+// comicSeriesCandidates 从指定漫集定位原章节关系，保留同库要求。
+const comicSeriesCandidates = `FROM comic_series s JOIN comic_chapter_items c ON c.series_id=s.id
+ CROSS JOIN items i ON i.id=c.item_id AND i.library_id=s.library_id
+ JOIN libraries l ON l.id=i.library_id`
+
+// comicVersionOrder 优先当前账号最近读过的原版本，其次按入库时间和编号稳定排序。
+const comicVersionOrder = `CASE WHEN progress_at<>'' THEN 0 ELSE 1 END,progress_at DESC,added_at,id`
 
 // comicScopedVisibleCTE 在本次查询内共享发布校验结果，避免按章节反复解析同一个任务清单。
 func (a *App) comicScopedVisibleCTE(candidateSource string, scope string) string {
+	return "WITH " + a.comicVisibilityCTEs(candidateSource, scope)
+}
+
+// comicVisibilityCTEs 构造可与有界导航候选合并的漫集可见性投影。
+func (a *App) comicVisibilityCTEs(candidateSource string, scope string) string {
 	access := strings.ReplaceAll(libraryAccessCondition("i.library_id"), "?", "?1")
 	path := videoSQLPath("l.path||'/'||i.relative_path")
 	collection := `EXISTS(SELECT 1 FROM comic_collection_versions cv WHERE cv.library_id=i.library_id AND cv.root=vr.root AND cv.directory_path=d.path AND ` + sqlPathContains("d.path", "cv.owner_path") + ` AND cv.size=i.size AND cv.mod_time=i.mod_time)`
 	// 将规范受管根固定在本次读取中，让同一目录分页中的候选项复用根列表。
-	return `WITH candidates AS MATERIALIZED (
+	return `candidates AS MATERIALIZED (
  SELECT i.id,i.library_id,i.is_dir,` + path + ` AS path,c.chapter_id,c.chapter_order,c.chapter_title,c.page_count,s.id AS series_id,s.title AS series_title
  ` + candidateSource + `
  WHERE i.type='comic' AND i.missing=0 AND ` + activeRecycleItem("i") + ` AND ` + access + ` AND (?3=0 OR i.library_id=?3)` + scope + `
@@ -105,7 +116,7 @@ func (a *App) comicScopedVisibleCTE(candidateSource string, scope string) string
  LEFT JOIN user_items u ON u.item_id=i.id AND u.user_id=?1
  WHERE ` + a.comicPublishedItemConditionWithCollection(collection, "comic_managed_roots") + `
 ), ranked AS (
- SELECT *,row_number() OVER(PARTITION BY coalesce(series_id,-id),coalesce(chapter_id,cast(id AS TEXT)) ORDER BY CASE WHEN progress_at<>'' THEN 0 ELSE 1 END,progress_at DESC,added_at,id) AS preference,
+ SELECT *,row_number() OVER(PARTITION BY coalesce(series_id,-id),coalesce(chapter_id,cast(id AS TEXT)) ORDER BY ` + comicVersionOrder + `) AS preference,
  count(*) OVER(PARTITION BY coalesce(series_id,-id),coalesce(chapter_id,cast(id AS TEXT))) AS version_count,
  max(matched) OVER(PARTITION BY coalesce(series_id,-id),coalesce(chapter_id,cast(id AS TEXT))) AS chapter_match
  FROM visible

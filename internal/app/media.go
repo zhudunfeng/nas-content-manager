@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"mime"
@@ -11,13 +12,45 @@ import (
 	"time"
 )
 
-// openSource 以目录句柄打开相对路径，阻止路径穿越和软链接越界。
+// openSource 使用完整发布门禁打开后台处理所需的原始媒体。
 func (a *App) openSource(item Item) (*os.File, error) {
+	gate, err := a.loadDownloadGate(a.ctx)
+	if err != nil {
+		return nil, err
+	}
+	return a.openSourceWithGate(item, gate)
+}
+
+// openMediaSource 在单次 HTTP 读取中按需加载匹配的发布清单。
+func (a *App) openMediaSource(ctx context.Context, item Item) (*os.File, error) {
+	gate, err := a.loadMediaReadGate(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return a.openSourceWithGate(item, gate)
+}
+
+// openSourceWithGate 复用本次读取的门禁，以目录句柄打开相对路径并阻止软链接越界。
+func (a *App) openSourceWithGate(item Item, gate *downloadGate) (*os.File, error) {
+	root, err := a.mediaSourceRoot(item, gate)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	file, err := root.Open(filepath.FromSlash(item.RelativePath))
+	if err != nil {
+		return nil, fmt.Errorf("原文件不可访问，请检查挂载并重新扫描")
+	}
+	return file, nil
+}
+
+// mediaSourceRoot 先核对物理发布门禁和回收路径，再提供受授权限制的目录句柄。
+func (a *App) mediaSourceRoot(item Item, gate *downloadGate) (*os.Root, error) {
 	canonical, err := a.allowedPath(item.LibraryPath)
 	if err != nil || canonical != item.LibraryPath {
 		return nil, fmt.Errorf("媒体挂载已变化或不可访问")
 	}
-	if err = a.checkDownloadPath(filepath.Join(canonical, filepath.FromSlash(item.RelativePath)), item.IsDir); err != nil {
+	if err = gate.check(filepath.Join(canonical, filepath.FromSlash(item.RelativePath)), item.IsDir); err != nil {
 		return nil, err
 	}
 	// 旧索引及媒体根内的别名也不能读取已进入回收站的实体。
@@ -28,12 +61,7 @@ func (a *App) openSource(item Item) (*os.File, error) {
 	if err != nil {
 		return nil, fmt.Errorf("媒体目录离线或无读取权限")
 	}
-	defer root.Close()
-	file, err := root.Open(filepath.FromSlash(item.RelativePath))
-	if err != nil {
-		return nil, fmt.Errorf("原文件不可访问，请检查挂载并重新扫描")
-	}
-	return file, nil
+	return root, nil
 }
 
 // file 通过文件句柄提供 64 位 Range/HEAD，不全量读取或压缩媒体响应。
@@ -61,7 +89,7 @@ func (a *App) file(w http.ResponseWriter, r *http.Request) {
 		fail(w, 503, "播放连接较多，请稍后重试")
 		return
 	}
-	file, err := a.openSource(item)
+	file, err := a.openMediaSource(r.Context(), item)
 	if err != nil {
 		fail(w, 404, err.Error())
 		return

@@ -45,6 +45,7 @@ type App struct {
 	recycleMu      sync.RWMutex                 // 协调媒体扫描、媒体库变更和回收动作。
 	streams        chan struct{}                // 限制并发大文件流数量。
 	readerSlots    chan struct{}                // 限制同时解压漫画或解析文本的请求数。
+	comicIndices   comicPageIndexCache          // 漫画目录及 CBZ 的有界索引缓存，只保存索引元数据。
 	downloads      *downloadManager             // 独立下载协调器，不占用媒体扫描执行器。
 	torrentSearch  *torrentSearchManager        // 只保存有限搜索快照和独立网络限额的搜种适配器。
 	collections    *collectionManager           // 独立资源收集协调器，全部执行受应用生命周期控制。
