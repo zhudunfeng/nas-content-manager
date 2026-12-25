@@ -1,0 +1,2 @@
+{"file":".trellis/spec/backend/uav-contract.md","reason":"坏音轨恢复与拒绝路径"}
+{"file":".trellis/spec/backend/oci-storage-contract.md","reason":"实际挂载、仅替换执行端和回退验证"}

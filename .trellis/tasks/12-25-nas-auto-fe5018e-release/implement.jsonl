@@ -1,0 +1,2 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "OCI 发布、回退及镜像清理"}

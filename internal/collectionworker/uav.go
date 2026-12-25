@@ -580,7 +580,6 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 		return fmt.Errorf("%w：视频传输失败", errUAVCandidate)
 	}
 	source := filepath.Join(target, "media.download")
-	destination := filepath.Join(target, "media.mp4")
 	stat, err := os.Lstat(source)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -594,8 +593,15 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	if stat.Size() < 1 {
 		return fmt.Errorf("%w：视频下载产物为空", errUAVCandidate)
 	}
-	s.uavProgressStage(input.ID, attempt, "remuxing", stat.Size())
-	if input.UAVSite == "supjav" && media.Manifest != "" {
+	return s.finishUAVMedia(ctx, input, target, attempt, expectedSeconds, stat.Size())
+}
+
+// finishUAVMedia 封装本任务已下载的普通文件，严格离线校验后才返回可发布成品。
+func (s *Service) finishUAVMedia(ctx context.Context, input contract.OperationRequest, target string, attempt int, expectedSeconds float64, sourceBytes int64) error {
+	source := filepath.Join(target, "media.download")
+	destination := filepath.Join(target, "media.mp4")
+	s.uavProgressStage(input.ID, attempt, "remuxing", sourceBytes)
+	if input.UAVSite == "supjav" && expectedSeconds > 0 {
 		stripped, normalizeErr := normalizeSupJavTS(ctx, source)
 		if normalizeErr != nil {
 			return normalizeErr
@@ -604,7 +610,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	}
 	offline := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-xerror", "-err_detect", "explode", "-protocol_whitelist", "file,pipe,crypto,data", "-i", source}
 	remux := append(append([]string{}, offline...), "-map", "0:v:0", "-map", "0:a?", "-c", "copy", "-movflags", "+faststart", "-f", "mp4", "-n", destination)
-	if _, err = s.runTool(ctx, s.ffmpeg, remux, target, nil, 4096, false); err != nil {
+	if _, err := s.runTool(ctx, s.ffmpeg, remux, target, nil, 4096, false); err != nil {
 		if ctx.Err() != nil || errors.Is(err, errUAVStorage) || errors.Is(err, errUAVProcess) {
 			return err
 		}
@@ -612,17 +618,22 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	}
 	decode := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-stats_period", "86400", "-xerror", "-err_detect", "explode", "-protocol_whitelist", "file,pipe,crypto,data", "-i", destination, "-map", "0:v:0", "-map", "0:a?", "-f", "null", "-"}
 	s.uavProgressStage(input.ID, attempt, "validating", 0)
-	decoded, decodeErr := s.runTool(ctx, s.ffmpeg, decode, target, nil, 4096, false)
+	decoded := &limitedOutput{limit: 4096}
+	stderr, decodeErr := s.runToolDiagnostics(ctx, s.ffmpeg, decode, target, nil, decoded, false)
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
 	if errors.Is(decodeErr, errUAVStorage) || errors.Is(decodeErr, errUAVProcess) {
 		return decodeErr
 	}
-	if decodeErr != nil || !uavDecodedFrames(decoded) || !uavDecodedDuration(decoded, expectedSeconds) {
+	if decodeErr != nil && input.UAVSite == "huangguo" && expectedSeconds > 0 && uavAACDuplicateCount(stderr) > 0 {
+		if err := s.recoverHuangguoAAC(ctx, input, target, source, destination, decode, expectedSeconds); err != nil {
+			return err
+		}
+	} else if decodeErr != nil || !uavDecodedFrames(decoded.data.Bytes()) || !uavDecodedDuration(decoded.data.Bytes(), expectedSeconds) {
 		return fmt.Errorf("%w：视频完整解码校验失败，拒绝发布", errUAVCandidate)
 	}
-	if err = os.Remove(source); err != nil {
+	if err := os.Remove(source); err != nil {
 		return errors.New("视频临时产物无法清理，拒绝发布")
 	}
 	entries, err := os.ReadDir(target)

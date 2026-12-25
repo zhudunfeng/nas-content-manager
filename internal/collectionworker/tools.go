@@ -27,13 +27,15 @@ import (
 
 // limitedOutput 保留有界工具输出；超限后返回错误，不允许全量JSON撑满内存。
 type limitedOutput struct {
-	data  bytes.Buffer
-	limit int
-} // data为已捕获字节，limit为字节上限。
+	data     bytes.Buffer // 已捕获的工具输出。
+	limit    int          // 输出字节上限。
+	overflow bool         // 已出现未捕获输出，禁止基于剩余片段做诊断。
+}
 
 // Write 拒绝超限工具输出，不回显原始stderr。
 func (b *limitedOutput) Write(p []byte) (int, error) {
 	if len(p) > b.limit-b.data.Len() {
+		b.overflow = true
 		return 0, errors.New("工具响应超过大小限制")
 	}
 	return b.data.Write(p)
@@ -127,6 +129,12 @@ func (s *Service) runTool(ctx context.Context, executable string, args []string,
 
 // runToolOutput 复用受管进程归属和错误分类，允许固定视频下载器流式消费进度。
 func (s *Service) runToolOutput(ctx context.Context, executable string, args []string, dir string, input io.Reader, stdout io.Writer, web bool) error {
+	_, err := s.runToolDiagnostics(ctx, executable, args, dir, input, stdout, web)
+	return err
+}
+
+// runToolDiagnostics 仅供包内识别固定诊断类别，标准错误不得写入日志、状态或用户响应。
+func (s *Service) runToolDiagnostics(ctx context.Context, executable string, args []string, dir string, input io.Reader, stdout io.Writer, web bool) ([]byte, error) {
 	command := exec.CommandContext(ctx, executable, args...)
 	command.Dir = dir
 	command.Env = s.toolEnvironmentForContext(ctx, web)
@@ -138,18 +146,21 @@ func (s *Service) runToolOutput(ctx context.Context, executable string, args []s
 	command.Stderr = stderr
 	runErr, cleanupErr := runWorkerProcess(command)
 	if cleanupErr != nil {
-		return errUAVProcess
+		return nil, errUAVProcess
 	}
 	if ctx.Err() != nil {
-		return ctx.Err()
+		return nil, ctx.Err()
+	}
+	if stderr.overflow {
+		return nil, errors.New("工具诊断超过大小限制")
 	}
 	if runErr != nil {
 		if (executable == s.ytdlp || executable == s.ffmpeg) && uavToolStorageFailure(stderr.data.Bytes()) {
-			return errUAVStorage
+			return nil, errUAVStorage
 		}
-		return errors.New("获取工具执行失败，来源可能不支持、需要认证或网络不可用")
+		return stderr.data.Bytes(), errors.New("获取工具执行失败，来源可能不支持、需要认证或网络不可用")
 	}
-	return nil
+	return stderr.data.Bytes(), nil
 }
 
 // validateRequest 规范化固定业务输入并确认来源预算，不执行下载或复制。
