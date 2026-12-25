@@ -56,9 +56,36 @@ func cleanMediaAlbumName(value string) (string, bool) {
 	return value, true
 }
 
-// mediaAlbumSelect 在同一查询内计算当前账号可见的成员、封面和指定内容归属，避免N+1游标占用。
+// mediaAlbumVisibleMembers 固定合集成员的类型、回收状态与实时库授权条件。
+func mediaAlbumVisibleMembers() string {
+	return " FROM media_album_items m JOIN items i ON i.id=m.item_id WHERE m.album_id=a.id AND i.type=a.type AND " + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id")
+}
+
+// mediaAlbumListQuery 先选定本人合集，每个合集只扫描一次可见成员以计算数量、封面及归属。
+func mediaAlbumListQuery(userID int64, kind string, itemID int64) (string, []any) {
+	owned := "SELECT id,name,type,revision,created_at,updated_at FROM media_albums WHERE user_id=?"
+	args := []any{userID}
+	if kind != "" {
+		owned += " AND type=?"
+		args = append(args, kind)
+	}
+	owned += " ORDER BY updated_at DESC,id DESC LIMIT ?"
+	args = append(args, maxMediaAlbumsPerUser, itemID, userID)
+	// SQLite 的单个 max 让 i.id 来自封面所在行。十六进制保留时间文本的比较次序，
+	// 分隔符排在所有十六进制字符之前，再以符号位和定宽编号精确打破时间并列。
+	return `WITH owned AS (` + owned + `), summaries AS MATERIALIZED (
+	 SELECT a.*, (SELECT json_array(count(*),i.id,count(CASE WHEN i.id=? THEN 1 END)>0)` + mediaAlbumVisibleMembers() + `
+	  HAVING max(hex(m.added_at) || '!' || (i.id>=0) || printf('%016X',i.id)) IS NOT NULL) AS stats
+	 FROM owned a
+	)
+	SELECT id,name,type,revision,created_at,updated_at,
+	 coalesce(json_extract(stats,'$[0]'),0),coalesce(json_extract(stats,'$[1]'),0),coalesce(json_extract(stats,'$[2]'),0)
+	FROM summaries ORDER BY updated_at DESC,id DESC`, args
+}
+
+// mediaAlbumSelect 读取事务中单个合集的实时数量、封面及指定内容归属。
 func mediaAlbumSelect() string {
-	visible := " FROM media_album_items m JOIN items i ON i.id=m.item_id WHERE m.album_id=a.id AND i.type=a.type AND " + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id")
+	visible := mediaAlbumVisibleMembers()
 	return `SELECT a.id,a.name,a.type,a.revision,a.created_at,a.updated_at,
 	 (SELECT count(*)` + visible + `),
 	 coalesce((SELECT i.id` + visible + ` ORDER BY m.added_at DESC,i.id DESC LIMIT 1),0),

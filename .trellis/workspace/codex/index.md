@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 37
+- **Total Sessions**: 38
 - **Last Active**: 2026-12-25
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1198 | Active |
+| `journal-1.md` | ~1229 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 38 | 2026-12-25 | 中优先级媒体加载优化 | - | `auto` |
 | 37 | 2026-12-25 | 优化漫画阅读与分集导航高优先级路径 | - | `auto` |
 | 36 | 2026-12-25 | 优化漫集、剧集与合集详情加载性能 | - | `auto` |
 | 35 | 2026-12-25 | 能力设置影响说明收尾 | - | `auto` |

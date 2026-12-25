@@ -1,6 +1,7 @@
 package app
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -701,33 +702,53 @@ func (a *App) collectionIgnoreCandidate(w http.ResponseWriter, r *http.Request) 
 func (a *App) collectionListTasks(w http.ResponseWriter, r *http.Request) {
 	page, size := collectionPage(r)
 	state := r.URL.Query().Get("state")
-	where := ""
+	projection := "SELECT rowid,created_at FROM collection_tasks"
+	order := "created_at DESC,rowid"
 	args := []any{}
 	if state != "" {
-		where = " WHERE state=?"
+		projection = "SELECT rowid,created_at,updated_at FROM collection_tasks WHERE state=?"
+		// 状态索引按更新时间和行号遍历，并列创建时间沿用原有顺序。
+		order = "created_at DESC,updated_at,rowid"
 		args = append(args, state)
 	}
-	var total int
-	if err := a.db.QueryRowContext(r.Context(), "SELECT count(*) FROM collection_tasks"+where, args...).Scan(&total); err != nil {
-		collectionFail(w, err)
-		return
-	}
-	args = append(args, size, (page-1)*size)
-	rows, err := a.db.QueryContext(r.Context(), collectionSelect+where+" ORDER BY created_at DESC LIMIT ? OFFSET ?", args...)
+	tx, err := a.db.BeginTx(r.Context(), &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		collectionFail(w, err)
 		return
 	}
-	defer rows.Close()
-	out := []CollectionTask{}
-	for rows.Next() {
-		t, e := scanCollectionTask(rows)
-		if e != nil {
-			collectionFail(w, e)
+	defer tx.Rollback()
+	offset := (page - 1) * size
+	ids, total, err := readTaskListPage(r.Context(), tx, projection, order, args, size, offset)
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	out := make([]CollectionTask, 0, max(0, min(size, total-offset)))
+	if offset < total {
+		rows, err := tx.QueryContext(r.Context(), "SELECT "+collectionTaskFields+" FROM collection_tasks"+taskListPageWhere+order, ids)
+		if err != nil {
+			collectionFail(w, err)
 			return
 		}
-		out = append(out, t.CollectionTask)
+		defer rows.Close()
+		for rows.Next() {
+			var task CollectionTask
+			if err := scanCollectionTaskFields(rows, &task); err != nil {
+				collectionFail(w, err)
+				return
+			}
+			out = append(out, task)
+		}
+		if err := rows.Err(); err != nil {
+			collectionFail(w, err)
+			return
+		}
 	}
+	if err := tx.Commit(); err != nil {
+		collectionFail(w, err)
+		return
+	}
+	a.logger.DebugContext(r.Context(), "收集任务分页已读取", "page", page, "tasks", len(out), "total", total)
 	respond(w, 200, map[string]any{"tasks": out, "total": total, "page": page, "pageSize": size})
 }
 

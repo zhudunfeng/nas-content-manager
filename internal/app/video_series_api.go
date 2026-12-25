@@ -79,47 +79,21 @@ func (a *App) listVideoSeries(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	conditions := []string{libraryAccessCondition("l.id"), "EXISTS(SELECT 1" + a.videoVisibleMembers() + ")"}
-	args := []any{currentUser(r).ID}
+	var libraryID int64
 	if values, exists := r.URL.Query()["libraryId"]; exists {
 		id, valid := mediaAlbumID(w, values[0], "媒体库")
 		if !valid {
 			return
 		}
-		conditions = append(conditions, "s.library_id=?")
-		args = append(args, id)
+		libraryID = id
 	}
-	if search := strings.TrimSpace(r.URL.Query().Get("q")); search != "" {
-		if len(search) > 300 {
-			fail(w, 400, "搜索内容过长")
-			return
-		}
-		conditions = append(conditions, "s.title LIKE ?")
-		args = append(args, "%"+search+"%")
-	}
-	where := " WHERE " + strings.Join(conditions, " AND ")
-	var total int64
-	if err := a.db.QueryRowContext(r.Context(), "SELECT count(*) FROM video_series s JOIN libraries l ON l.id=s.library_id"+where, args...).Scan(&total); err != nil {
-		a.videoSeriesError(w, err)
+	search := strings.TrimSpace(r.URL.Query().Get("q"))
+	if len(search) > 300 {
+		fail(w, 400, "搜索内容过长")
 		return
 	}
-	args = append(args, size, (page-1)*size)
-	rows, err := a.db.QueryContext(r.Context(), a.videoSeriesSelect()+where+" ORDER BY s.updated_at DESC,s.id DESC LIMIT ? OFFSET ?", args...)
+	series, total, err := a.readVideoSeriesList(r.Context(), currentUser(r).ID, libraryID, search, page, size)
 	if err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
-	series := []VideoSeries{}
-	for rows.Next() {
-		var value VideoSeries
-		value, err = scanVideoSeries(rows)
-		if err != nil {
-			break
-		}
-		series = append(series, value)
-	}
-	readErr, closeErr := rows.Err(), rows.Close()
-	if err = errors.Join(err, readErr, closeErr); err != nil {
 		a.videoSeriesError(w, err)
 		return
 	}

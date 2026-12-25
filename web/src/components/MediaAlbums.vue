@@ -60,6 +60,19 @@ function canApply(request: AbortController): boolean {
   return !disposed && !request.signal.aborted && generation === sessionGeneration()
 }
 
+/** 离开合集时取消正在读取的成员页并清空该合集的视图状态。 */
+function resetMembers(): void {
+  memberRequest?.abort()
+  memberRequest = null
+  activeID.value = null
+  members.value = []
+  memberTotal.value = 0
+  memberPage.value = 1
+  memberLoading.value = false
+  memberError.value = ''
+  addedIDs.value = new Set<number>()
+}
+
 /** 读取当前类型的个人合集，保留已打开合集并校对最新修订。 */
 async function refreshAlbums(): Promise<boolean> {
   if (disposed || generation !== sessionGeneration()) return false
@@ -73,11 +86,7 @@ async function refreshAlbums(): Promise<boolean> {
     if (!canApply(request) || listRequest !== request) return false
     albums.value = result.albums
     failedCovers.value = new Set<number>()
-    if (activeID.value !== null && !activeAlbum.value) {
-      activeID.value = null
-      members.value = []
-      memberTotal.value = 0
-    }
+    if (activeID.value !== null && !activeAlbum.value) resetMembers()
     return true
   } catch (error: unknown) {
     if (!isAbort(error) && canApply(request) && listRequest === request) listError.value = errorMessage(error)
@@ -89,8 +98,8 @@ async function refreshAlbums(): Promise<boolean> {
 
 /** 合集成员直接复用既有媒体分页和个人状态，不另建阅读模型。 */
 async function refreshMembers(): Promise<void> {
+  if (disposed || generation !== sessionGeneration() || !activeAlbum.value) return
   memberRequest?.abort()
-  if (!activeAlbum.value) return
   const request: AbortController = new AbortController()
   const albumID: number = activeAlbum.value.id
   memberRequest = request
@@ -117,42 +126,31 @@ async function refreshMembers(): Promise<void> {
 
 /** 内容或阅读进度变化后重新读取合集中仍有权限访问的成员。 */
 async function refresh(): Promise<void> {
-  if (await refreshAlbums()) await refreshMembers()
+  // 已选合集的成员读取独立校验所有权与媒体权限，可以先于合集摘要呈现。
+  await Promise.all([refreshAlbums(), refreshMembers()])
 }
 
 /** 切换类型时取消旧查询，避免把其他类型成员显示到新合集页。 */
 function selectType(next: AlbumType): void {
   if (busy.value || next === type.value) return
-  memberRequest?.abort()
+  resetMembers()
   candidateRequest?.abort()
   type.value = next
-  activeID.value = null
-  members.value = []
-  memberTotal.value = 0
-  memberError.value = ''
   feedback.value = ''
   void refreshAlbums()
 }
 
 /** 打开合集并从第一页读取内容。 */
 function openAlbum(album: MediaAlbum): void {
-  memberRequest?.abort()
+  resetMembers()
   activeID.value = album.id
-  memberPage.value = 1
-  members.value = []
-  addedIDs.value = new Set<number>()
   feedback.value = ''
   void refreshMembers()
 }
 
 /** 从合集内容返回同类型合集列表。 */
 function backToAlbums(): void {
-  memberRequest?.abort()
-  activeID.value = null
-  members.value = []
-  memberTotal.value = 0
-  memberError.value = ''
-  memberLoading.value = false
+  resetMembers()
   void refreshAlbums()
 }
 
@@ -220,31 +218,34 @@ async function saveAlbum(): Promise<void> {
     requiresRead.value = conflict || uncertainAlbumWrite(error)
     dialogError.value = requiresRead.value ? conflict ? '合集已被修改或达到数量上限，请读取最新合集后核对。' : '保存结果尚未确认，请读取最新合集后核对，避免重复创建或覆盖修改。' : errorMessage(error)
   } finally {
-    if (canApply(request)) { busy.value = false; writeRequest = null }
+    if (canApply(request) && writeRequest === request) { busy.value = false; writeRequest = null }
   }
 }
 
 /** 删除只移除合集和成员关系，原媒体文件不受影响。 */
 async function deleteAlbum(): Promise<void> {
   if (busy.value || requiresRead.value || !target.value) return
+  const albumID: number = target.value.id
   const request: AbortController = new AbortController()
   writeRequest = request
   busy.value = true
   dialogError.value = ''
   try {
-    await api(`/albums/${target.value.id}`, 'DELETE', undefined, request.signal)
+    await api(`/albums/${albumID}`, 'DELETE', undefined, request.signal)
     if (!canApply(request)) return
+    if (activeID.value === albumID) resetMembers()
+    albums.value = albums.value.filter((album: MediaAlbum): boolean => album.id !== albumID)
     feedback.value = '合集已删除，原内容仍保留在媒体库。'
     console.info('个人合集已删除，原媒体保留')
     busy.value = false
     closeDialog()
-    await refresh()
+    await refreshAlbums()
   } catch (error: unknown) {
     if (isAbort(error) || !canApply(request)) return
     requiresRead.value = true
     dialogError.value = uncertainAlbumWrite(error) ? '删除结果尚未确认，请读取最新合集后核对。' : errorMessage(error)
   } finally {
-    if (canApply(request)) { busy.value = false; writeRequest = null }
+    if (canApply(request) && writeRequest === request) { busy.value = false; writeRequest = null }
   }
 }
 
@@ -375,21 +376,17 @@ function coverFailed(id: number): void {
 /** 会话变化立即停止旧请求并清空所有个人数据。 */
 function clear(): void {
   listRequest?.abort()
-  memberRequest?.abort()
+  resetMembers()
   candidateRequest?.abort()
   writeRequest?.abort()
   albums.value = []
-  members.value = []
   candidates.value = []
-  activeID.value = null
   dialog.value = null
   target.value = null
   name.value = ''
   candidateSearch.value = ''
-  addedIDs.value = new Set<number>()
   feedback.value = ''
   listError.value = ''
-  memberError.value = ''
   candidateError.value = ''
   dialogError.value = ''
 }

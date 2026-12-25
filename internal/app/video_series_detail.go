@@ -8,21 +8,30 @@ import (
 	"strings"
 )
 
-// videoSeriesDetailCTE 在一次查询中限定剧集与库权限，共享分集发布结果与相交任务的清单。
-func (a *App) videoSeriesDetailCTE() string {
+// videoSeriesTargetCTEs 先限定获授权的目标剧集，并共享当前和历史发布根。
+func (a *App) videoSeriesTargetCTEs(targetCondition string) string {
+	return `WITH roots AS MATERIALIZED (` + a.normalizedPublicationRoots() + `), target AS MATERIALIZED (
+ SELECT s.id,s.library_id,s.title,s.revision,s.updated_at,l.path AS library_path
+ FROM video_series s JOIN libraries l ON l.id=s.library_id
+ WHERE ` + targetCondition + `
+ ) `
+}
+
+// videoEpisodeMemberCondition 保留同库、有效视频及实时回收边界。
+func videoEpisodeMemberCondition() string {
+	return "i.library_id=s.library_id AND i.type='video' AND i.missing=0 AND " + activeRecycleItem("i")
+}
+
+// videoVisibleEpisodesCTEs 从调用方指定的剧集集合展开可见分集，复用相交任务的发布清单。
+func videoVisibleEpisodesCTEs(seriesSource string) string {
 	path := videoSQLPath("s.library_path||'/'||i.relative_path")
 	filePath := videoSQLPath("vc.final_path||'/'||json_extract(vf.value,'$.path')")
 	collection := `EXISTS(SELECT 1 FROM collection_files cf WHERE cf.root=vr.root AND cf.path=i.path AND cf.size=i.size AND cf.mod_time=i.mod_time)`
-	return `WITH target AS MATERIALIZED (
- SELECT s.id,s.library_id,s.title,s.revision,s.updated_at,l.path AS library_path
- FROM video_series s JOIN libraries l ON l.id=s.library_id
- WHERE s.id=?1 AND ` + strings.ReplaceAll(libraryAccessCondition("l.id"), "?", "?2") + `
-), candidates AS MATERIALIZED (
- SELECT i.id,i.title,i.relative_path,i.size,i.mod_time,` + path + ` AS path,ve.season_number,ve.episode_number,ve.episode_title
- FROM target s JOIN video_episodes ve ON ve.series_id=s.id JOIN items i ON i.id=ve.item_id
- WHERE i.library_id=s.library_id AND i.type='video' AND i.missing=0 AND ` + activeRecycleItem("i") + `
-), roots AS MATERIALIZED (` + a.normalizedPublicationRoots() + `),
- collection_owners AS MATERIALIZED (
+	return `, candidates AS MATERIALIZED (
+ SELECT s.id AS series_id,i.id,i.title,i.relative_path,i.size,i.mod_time,` + path + ` AS path,ve.season_number,ve.episode_number,ve.episode_title
+ FROM ` + seriesSource + ` s CROSS JOIN video_episodes ve ON ve.series_id=s.id CROSS JOIN items i ON i.id=ve.item_id
+ WHERE ` + videoEpisodeMemberCondition() + `
+), collection_owners AS MATERIALIZED (
  SELECT vc.id FROM collection_tasks vc WHERE vc.kind<>'bt' AND vc.ready=1 AND EXISTS (
  SELECT 1 FROM candidates i WHERE ` + sqlPathContains("i.path", videoSQLPath("vc.final_path")) + `)
 ), collection_files AS MATERIALIZED (
@@ -31,7 +40,7 @@ func (a *App) videoSeriesDetailCTE() string {
  FROM collection_owners o CROSS JOIN collection_tasks vc ON vc.id=o.id CROSS JOIN jsonb_each(vc.files) vf
  WHERE coalesce(json_extract(vf.value,'$.removed'),0)=0 AND json_extract(vf.value,'$.modTime')>0
 ), visible AS MATERIALIZED (
- SELECT i.id,i.title,i.relative_path,i.season_number,i.episode_number,i.episode_title FROM candidates i
+ SELECT i.series_id,i.id,i.title,i.relative_path,i.season_number,i.episode_number,i.episode_title FROM candidates i
  WHERE ` + filePublishedCondition("i.path", "vr.root", "roots", collection) + `
 ) `
 }
@@ -56,7 +65,7 @@ func (a *App) readVideoSeriesPage(ctx context.Context, userID int64, id int64, s
 		args = append(args, searchArgs...)
 	}
 	// 写入 SQL 的只有固定筛选结构，编号、搜索词和分页均使用绑定参数。
-	query := a.videoSeriesDetailCTE()
+	query := a.videoSeriesTargetCTEs("s.id=? AND "+libraryAccessCondition("l.id")) + videoVisibleEpisodesCTEs("target")
 	matched := "visible"
 	if len(filters) > 0 {
 		matched = "matched_episodes"

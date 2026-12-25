@@ -1,0 +1,33 @@
+{
+  "id": "media-workflow-list-performance",
+  "name": "media-workflow-list-performance",
+  "title": "优化媒体列表、下载清单与待处理投影",
+  "description": "",
+  "status": "review",
+  "dev_type": "fullstack",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "codex",
+  "assignee": "codex",
+  "createdAt": "2026-12-25",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "internal/app/video_series_list.go",
+    "internal/app/media_album_store.go",
+    "web/src/components/MediaAlbums.vue",
+    "internal/app/downloads.go",
+    "internal/app/collection_api.go",
+    "internal/app/automation_attention.go"
+  ],
+  "notes": "",
+  "meta": {}
+}

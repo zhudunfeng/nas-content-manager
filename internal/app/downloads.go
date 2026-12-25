@@ -141,31 +141,62 @@ func (a *App) listDownloads(w http.ResponseWriter, r *http.Request) {
 		args = append(args, "%"+search+"%")
 	}
 	where := " WHERE " + strings.Join(conditions, " AND ")
-	var total int64
-	if a.db.QueryRowContext(r.Context(), "SELECT count(*) FROM downloads"+where, args...).Scan(&total) != nil {
-		fail(w, 500, "下载列表读取失败")
-		return
-	}
-	args = append(args, size, (page-1)*size)
-	rows, err := a.db.QueryContext(r.Context(), downloadSelect+where+" ORDER BY created_at DESC,id LIMIT ? OFFSET ?", args...)
+	tx, err := a.db.BeginTx(r.Context(), &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		fail(w, 500, "下载列表读取失败")
 		return
 	}
-	defer rows.Close()
-	values := []Download{}
-	for rows.Next() {
-		value, scanErr := scanDownload(rows)
-		if scanErr != nil {
-			fail(w, 500, "下载记录无效")
+	defer tx.Rollback()
+	const order = "created_at DESC,id"
+	offset := (page - 1) * size
+	query := "SELECT " + downloadPublicFields + " FROM downloads"
+	var total int
+	if len(conditions) == 1 {
+		// 无状态和搜索条件时，按归档索引计数并直接读取有序页。
+		err = tx.QueryRowContext(r.Context(), "SELECT count(*) FROM downloads WHERE archived=0").Scan(&total)
+		query += where + " ORDER BY " + order + " LIMIT ? OFFSET ?"
+		args = []any{size, offset}
+	} else {
+		var ids string
+		filtered := "SELECT rowid,created_at,id FROM downloads" + where
+		ids, total, err = readTaskListPage(r.Context(), tx, filtered, order, args, size, offset)
+		query += taskListPageWhere + order
+		args = []any{ids}
+	}
+	if err != nil {
+		fail(w, 500, "下载列表读取失败")
+		return
+	}
+	values := make([]Download, 0, max(0, min(size, total-offset)))
+	if offset < total {
+		rows, err := tx.QueryContext(r.Context(), query, args...)
+		if err != nil {
+			fail(w, 500, "下载列表读取失败")
 			return
 		}
-		values = append(values, a.downloads.view(value))
+		defer rows.Close()
+		for rows.Next() {
+			var value Download
+			if err := scanDownloadFields(rows, &value); err != nil {
+				fail(w, 500, "下载记录无效")
+				return
+			}
+			values = append(values, value)
+		}
+		if rows.Err() != nil {
+			fail(w, 500, "下载列表读取中断")
+			return
+		}
 	}
-	if rows.Err() != nil {
+	if err = tx.Commit(); err != nil {
 		fail(w, 500, "下载列表读取中断")
 		return
 	}
+	// 退出数据库快照后再读取实时指标，修订号不一致时继续使用持久记录。
+	for i, value := range values {
+		values[i] = a.downloads.view(downloadRecord{Download: value})
+	}
+	a.logger.DebugContext(r.Context(), "下载任务分页已读取", "page", page, "tasks", len(values), "total", total)
 	respond(w, 200, map[string]any{"downloads": values, "total": total, "page": page, "pageSize": size})
 }
 
@@ -189,9 +220,8 @@ func (m *downloadManager) view(record downloadRecord) Download {
 
 // requestDownload 统一取得 UUID 路径任务，不接受任意路径或引擎 hash。
 func (a *App) requestDownload(w http.ResponseWriter, r *http.Request) (downloadRecord, bool) {
-	id := r.PathValue("id")
-	if !validDownloadUUID(id) {
-		fail(w, 400, "下载任务编号无效")
+	id, ok := requestDownloadID(w, r)
+	if !ok {
 		return downloadRecord{}, false
 	}
 	d, err := a.downloadByID(r.Context(), id)
@@ -204,6 +234,16 @@ func (a *App) requestDownload(w http.ResponseWriter, r *http.Request) (downloadR
 		return d, false
 	}
 	return d, true
+}
+
+// requestDownloadID 验证下载接口使用的本地 UUID。
+func requestDownloadID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	id := r.PathValue("id")
+	if !validDownloadUUID(id) {
+		fail(w, 400, "下载任务编号无效")
+		return "", false
+	}
+	return id, true
 }
 
 // getDownload 返回单任务状态，源文件与引擎凭据永不进入 DTO。
@@ -239,8 +279,27 @@ func removedDownloadFile(alias string) string {
 
 // downloadFiles 从本地清单分页，不为每个弹窗增加引擎轮询。
 func (a *App) downloadFiles(w http.ResponseWriter, r *http.Request) {
-	d, ok := a.requestDownload(w, r)
+	id, ok := requestDownloadID(w, r)
 	if !ok {
+		return
+	}
+	ctx := r.Context()
+	tx, err := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		fail(w, 500, "下载任务读取失败")
+		return
+	}
+	defer tx.Rollback()
+	// 清单版本与锁定状态和随后读取的清单行属于同一个快照。
+	var version int
+	var locked bool
+	err = tx.QueryRowContext(ctx, "SELECT manifest_version,selection_locked FROM downloads WHERE id=?", id).Scan(&version, &locked)
+	if errors.Is(err, sql.ErrNoRows) {
+		fail(w, 404, "下载任务不存在")
+		return
+	}
+	if err != nil {
+		fail(w, 500, "下载任务读取失败")
 		return
 	}
 	page, size, err := downloadPage(r, 100, 500)
@@ -248,21 +307,42 @@ func (a *App) downloadFiles(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, err.Error())
 		return
 	}
-	files, err := a.readDownloadFiles(r.Context(), d)
+	files, total, err := readDownloadFilePage(ctx, tx, id, version, size, (page-1)*size)
+	if err == nil {
+		err = tx.Commit()
+	}
 	if err != nil {
 		fail(w, 500, "下载文件清单读取失败")
 		return
 	}
-	total := len(files)
-	start := (page - 1) * size
-	if start > total {
-		start = total
+	a.logger.DebugContext(ctx, "下载文件清单分页已读取", "page", page, "files", len(files), "total", total, "manifest_version", version)
+	respond(w, 200, map[string]any{"files": files, "total": total, "page": page, "pageSize": size, "manifestVersion": version, "selectionLocked": locked})
+}
+
+// readDownloadFilePage 用清单主键计数和分页，只读取接口公开的文件字段。
+func readDownloadFilePage(ctx context.Context, tx *sql.Tx, id string, version int, size int, offset int) ([]DownloadFile, int, error) {
+	const scope = " FROM download_files WHERE download_id=? AND version=?"
+	var total int
+	if err := tx.QueryRowContext(ctx, "SELECT count(*)"+scope, id, version).Scan(&total); err != nil {
+		return nil, 0, err
 	}
-	end := start + size
-	if end > total {
-		end = total
+	files := []DownloadFile{}
+	if offset >= total {
+		return files, total, nil
 	}
-	respond(w, 200, map[string]any{"files": files[start:end], "total": total, "page": page, "pageSize": size, "manifestVersion": d.ManifestVersion, "selectionLocked": d.SelectionLocked})
+	rows, err := tx.QueryContext(ctx, "SELECT file_index,relative_path,size_bytes,selected,progress"+scope+" ORDER BY file_index LIMIT ? OFFSET ?", id, version, size, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var file DownloadFile
+		if err := rows.Scan(&file.Index, &file.Path, &file.SizeBytes, &file.Selected, &file.Progress); err != nil {
+			return nil, 0, err
+		}
+		files = append(files, file)
+	}
+	return files, total, rows.Err()
 }
 
 // readDownloadSource 只接受有限 JSON 磁力或单个 multipart 种子，不把上传写入媒体卷。

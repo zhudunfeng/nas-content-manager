@@ -117,10 +117,17 @@ type downloadManager struct {
 // scanDownload 把数据库行转换为内部实体，空目标库输出 null。
 func scanDownload(row rowScanner) (downloadRecord, error) {
 	var d downloadRecord
+	err := scanDownloadFields(row, &d.Download, &d.RequestID, &d.IdentityV1, &d.IdentityV2, &d.EngineHash, &d.LocalRoot, &d.StagingPath, &d.FinalPath, &d.SourceFile, &d.SourceKind, &d.CreateLibrary, &d.LibraryBound, &d.ScanJobID, &d.ScanAttempts)
+	return d, err
+}
+
+// scanDownloadFields 读取下载公开字段，内部调用可追加所有权和恢复字段。
+func scanDownloadFields(row rowScanner, d *Download, privateFields ...any) error {
 	var library, eta sql.NullInt64
 	var seriesTitle sql.NullString
 	var seriesSeason sql.NullInt64
-	err := row.Scan(&d.ID, &d.RequestID, &d.IdentityV1, &d.IdentityV2, &d.EngineHash, &d.Name, &d.ContentType, &library, &d.State, &d.EngineState, &d.ImportState, &d.SizeBytes, &d.DownloadedBytes, &d.DownloadSpeed, &d.UploadSpeed, &d.UploadedBytes, &d.Ratio, &d.Peers, &eta, &d.ManifestVersion, &d.SelectionLocked, &d.Revision, &d.Ready, &d.Archived, &d.LastSyncedAt, &d.LastError, &d.CreatedAt, &d.UpdatedAt, &d.LocalRoot, &d.StagingPath, &d.FinalPath, &d.SourceFile, &d.SourceKind, &d.CreateLibrary, &d.LibraryBound, &d.ScanJobID, &d.ScanAttempts, &seriesTitle, &seriesSeason)
+	fields := []any{&d.ID, &d.Name, &d.ContentType, &library, &d.State, &d.EngineState, &d.ImportState, &d.SizeBytes, &d.DownloadedBytes, &d.DownloadSpeed, &d.UploadSpeed, &d.UploadedBytes, &d.Ratio, &d.Peers, &eta, &d.ManifestVersion, &d.SelectionLocked, &d.Revision, &d.Ready, &d.Archived, &d.LastSyncedAt, &d.LastError, &d.CreatedAt, &d.UpdatedAt, &seriesTitle, &seriesSeason}
+	err := row.Scan(append(fields, privateFields...)...)
 	if library.Valid {
 		d.LibraryID = &library.Int64
 	}
@@ -130,10 +137,14 @@ func scanDownload(row rowScanner) (downloadRecord, error) {
 	if seriesTitle.Valid {
 		d.Series = &DownloadSeries{Title: seriesTitle.String, SeasonNumber: int(seriesSeason.Int64)}
 	}
-	return d, err
+	return err
 }
 
-const downloadSelect = `SELECT id,request_id,identity_v1,identity_v2,engine_hash,name,content_type,target_library_id,state,engine_state,import_state,size_bytes,downloaded_bytes,download_speed,upload_speed,uploaded_bytes,ratio,peers,eta_seconds,manifest_version,selection_locked,revision,ready,archived,last_synced_at,last_error,created_at,updated_at,local_root,staging_path,final_path,source_file,source_kind,create_library,library_bound,scan_job_id,scan_attempts,(SELECT title FROM video_download_series WHERE download_id=downloads.id),(SELECT season_number FROM video_download_series WHERE download_id=downloads.id) FROM downloads` // 实体查询使用稳定列顺序，并在同一快照读取冻结剧集意图。
+// downloadPublicFields 是任务列表与内部记录共用的公开字段和冻结剧集意图。
+const downloadPublicFields = `id,name,content_type,target_library_id,state,engine_state,import_state,size_bytes,downloaded_bytes,download_speed,upload_speed,uploaded_bytes,ratio,peers,eta_seconds,manifest_version,selection_locked,revision,ready,archived,last_synced_at,last_error,created_at,updated_at,(SELECT title FROM video_download_series WHERE download_id=downloads.id),(SELECT season_number FROM video_download_series WHERE download_id=downloads.id)`
+
+// downloadSelect 在公开字段后附加协调器和发布恢复所需的字段。
+const downloadSelect = `SELECT ` + downloadPublicFields + `,request_id,identity_v1,identity_v2,engine_hash,local_root,staging_path,final_path,source_file,source_kind,create_library,library_bound,scan_job_id,scan_attempts FROM downloads`
 
 // downloadByID 仅读取本地任务，不把浏览器读取变成引擎请求。
 func (a *App) downloadByID(ctx context.Context, id string) (downloadRecord, error) {

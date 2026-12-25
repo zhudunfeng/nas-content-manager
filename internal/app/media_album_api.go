@@ -67,14 +67,7 @@ func (a *App) listMediaAlbums(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	statement := mediaAlbumSelect() + " WHERE a.user_id=?"
-	args := []any{userID, userID, userID, itemID, userID}
-	if kind != "" {
-		statement += " AND a.type=?"
-		args = append(args, kind)
-	}
-	statement += " ORDER BY a.updated_at DESC,a.id DESC LIMIT ?"
-	args = append(args, maxMediaAlbumsPerUser)
+	statement, args := mediaAlbumListQuery(userID, kind, itemID)
 	rows, err := a.db.QueryContext(r.Context(), statement, args...)
 	if err != nil {
 		a.mediaAlbumError(w, err)

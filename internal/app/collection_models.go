@@ -188,20 +188,34 @@ type collectionManager struct {
 	deleting      map[string]bool                            // 删除网络核对期间的任务占用，防止并发重试或取消改变原任务。
 }
 
-// collectionSelect 为内部任务提供稳定的读取顺序。
-const collectionSelect = `SELECT id,request_id,source_id,candidate_id,kind,title,content_type,state,import_state,message,revision,download_id,library_id,job_id,item_ids,bytes,created_at,updated_at,plan,fingerprint,local_root,final_path,ready,create_library,files FROM collection_tasks`
+// collectionTaskFields 是任务列表与内部记录共用的公开字段顺序。
+const collectionTaskFields = `id,request_id,source_id,candidate_id,kind,title,content_type,state,import_state,message,revision,download_id,library_id,job_id,item_ids,bytes,created_at,updated_at`
+
+// collectionSelect 在公开字段后附加内部恢复所需的字段。
+const collectionSelect = `SELECT ` + collectionTaskFields + `,plan,fingerprint,local_root,final_path,ready,create_library,files FROM collection_tasks`
+
+// scanCollectionTaskFields 读取公开任务字段，允许内部调用追加恢复字段。
+func scanCollectionTaskFields(row rowScanner, t *CollectionTask, privateFields ...any) error {
+	var ids string
+	fields := []any{&t.ID, &t.RequestID, &t.SourceID, &t.CandidateID, &t.Kind, &t.Title, &t.ContentType, &t.State, &t.ImportState, &t.Message, &t.Revision, &t.DownloadID, &t.LibraryID, &t.JobID, &ids, &t.Bytes, &t.CreatedAt, &t.UpdatedAt}
+	t.ItemIDs = []int64{}
+	if err := row.Scan(append(fields, privateFields...)...); err != nil {
+		return err
+	}
+	if json.Unmarshal([]byte(ids), &t.ItemIDs) != nil {
+		return sql.ErrNoRows
+	}
+	return nil
+}
 
 // scanCollectionTask 解码任务并保证数组有值。
 func scanCollectionTask(row rowScanner) (collectionTaskRecord, error) {
 	var t collectionTaskRecord
-	var ids, files string
-	err := row.Scan(&t.ID, &t.RequestID, &t.SourceID, &t.CandidateID, &t.Kind, &t.Title, &t.ContentType, &t.State, &t.ImportState, &t.Message, &t.Revision, &t.DownloadID, &t.LibraryID, &t.JobID, &ids, &t.Bytes, &t.CreatedAt, &t.UpdatedAt, &t.Plan, &t.Fingerprint, &t.LocalRoot, &t.FinalPath, &t.Ready, &t.CreateLibrary, &files)
-	t.ItemIDs = []int64{}
+	var files string
+	err := scanCollectionTaskFields(row, &t.CollectionTask, &t.Plan, &t.Fingerprint, &t.LocalRoot, &t.FinalPath, &t.Ready, &t.CreateLibrary, &files)
 	t.Files = []CollectionFile{}
-	if err == nil {
-		if json.Unmarshal([]byte(ids), &t.ItemIDs) != nil || json.Unmarshal([]byte(files), &t.Files) != nil {
-			err = sql.ErrNoRows
-		}
+	if err == nil && json.Unmarshal([]byte(files), &t.Files) != nil {
+		err = sql.ErrNoRows
 	}
 	return t, err
 }

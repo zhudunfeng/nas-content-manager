@@ -1196,3 +1196,34 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 38: 中优先级媒体加载优化
+
+**Date**: 2026-12-25
+**Task**: 中优先级媒体加载优化
+**Branch**: `auto`
+
+### Summary
+
+剧集、合集、下载清单、下载与采集任务、待处理中心已完成本地回归。实测、限制和目标环境待验事项见 .trellis/tasks/12-25-media-workflow-list-performance/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

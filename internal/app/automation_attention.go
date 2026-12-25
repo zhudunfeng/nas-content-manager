@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"strconv"
 	"strings"
 )
 
@@ -14,132 +13,78 @@ func automationFact(kind string, id string, cause string, message string, revisi
 	return AttentionItem{ID: collectionDigest(kind + "\x00" + id + "\x00" + cause), EntityKind: kind, EntityID: id, CauseCode: cause, State: "open", Message: message, Actions: []AttentionAction{{Kind: actionKind, Label: "查看并处理", EntityID: id, Revision: revision}}}
 }
 
-// collectAutomationFacts 完整读取每个权威域，任何读取错误都不允许批量解除告警。
+// attentionFactsSQL 在单条语句内读取权威事实，正常任务只参与关联任务去重。
+const attentionFactsSQL = `WITH linked_jobs AS MATERIALIZED (
+ SELECT scan_job_id AS id FROM downloads WHERE archived=0
+ UNION SELECT job_id FROM collection_tasks
+), sources AS (SELECT body FROM collection_sources ORDER BY id LIMIT 64),
+ mappings AS (SELECT body FROM collection_import_mappings ORDER BY id LIMIT 65)
+SELECT 'download',id,
+ CASE WHEN state='awaiting_selection' THEN 'selection' WHEN import_state IN('failed','target_missing') THEN 'import' ELSE 'transfer' END,
+ CASE WHEN state='awaiting_selection' THEN '下载文件清单已就绪，请确认需要获取的文件'
+      WHEN last_error<>'' THEN last_error ELSE '下载任务需要检查，请查看当前任务事实' END,
+ revision,'',''
+FROM downloads WHERE archived=0 AND (state IN('awaiting_selection','error','missing') OR import_state IN('failed','target_missing'))
+UNION ALL
+SELECT 'collection',id,CASE WHEN import_state='failed' THEN 'import' ELSE 'acquire' END,message,revision,'',''
+FROM collection_tasks WHERE download_id='' AND (import_state='failed' OR state IN('failed','reconciliation_required'))
+UNION ALL
+SELECT 'job',CAST(j.id AS TEXT),'failed',j.message,0,'','' FROM jobs j
+ LEFT JOIN linked_jobs l ON l.id=j.id WHERE j.status='failed' AND l.id IS NULL
+UNION ALL
+SELECT 'external-action',id,'uncertain',message,0,source_id,'' FROM collection_external_actions WHERE state IN('uncertain','unconfirmed')
+UNION ALL
+SELECT 'source','','','',0,'',body FROM sources
+UNION ALL
+SELECT 'mapping','','','',0,'',body FROM mappings`
+
+// collectAutomationFacts 只组合告警所需字段，完整读取成功后才允许解除历史告警。
 func (a *App) collectAutomationFacts(ctx context.Context) ([]AttentionItem, error) {
+	rows, err := a.db.QueryContext(ctx, attentionFactsSQL)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 	facts := []AttentionItem{}
-	rows, err := a.db.QueryContext(ctx, downloadSelect+" WHERE archived=0")
-	if err != nil {
-		return nil, err
-	}
-	jobIDs := map[int64]bool{}
+	var mappingCount int
 	for rows.Next() {
-		d, e := scanDownload(rows)
-		if e != nil {
-			_ = rows.Close()
-			return nil, e
+		var kind, id, cause, message, target, body string
+		var revision int64
+		if err = rows.Scan(&kind, &id, &cause, &message, &revision, &target, &body); err != nil {
+			return nil, err
 		}
-		jobIDs[d.ScanJobID] = true
-		cause := ""
-		message := d.LastError
-		if d.State == "awaiting_selection" {
-			cause = "selection"
-			message = "下载文件清单已就绪，请确认需要获取的文件"
-		} else if d.ImportState == "failed" || d.ImportState == "target_missing" {
-			cause = "import"
-		} else if d.State == "error" || d.State == "missing" {
-			cause = "transfer"
-		}
-		if cause != "" {
-			if message == "" {
-				message = "下载任务需要检查，请查看当前任务事实"
+		switch kind {
+		case "source":
+			var source CollectionSource
+			if err = json.Unmarshal([]byte(body), &source); err != nil {
+				return nil, err
 			}
-			facts = append(facts, automationFact("download", d.ID, cause, message, d.Revision, "download"))
+			if source.Enabled && source.LastError != "" {
+				facts = append(facts, automationFact(kind, source.ID, "connection", source.LastError, source.Revision, kind))
+			}
+		case "mapping":
+			mappingCount++
+			if mappingCount > 64 {
+				return nil, fmt.Errorf("自动入库映射超过64项上限")
+			}
+			var mapping importMappingRecord
+			if err = json.Unmarshal([]byte(body), &mapping); err != nil {
+				return nil, err
+			}
+			if mapping.Enabled && mapping.LastError != "" {
+				facts = append(facts, automationFact(kind, mapping.ID, "blocked", mapping.LastError, mapping.Revision, kind))
+			}
+		case "external-action":
+			fact := automationFact(kind, id, cause, message, revision, "source")
+			fact.Actions[0].EntityID = target
+			fact.Actions[0].Label = "核对外部操作结果"
+			facts = append(facts, fact)
+		default:
+			facts = append(facts, automationFact(kind, id, cause, message, revision, kind))
 		}
 	}
-	err = rows.Err()
-	_ = rows.Close()
-	if err != nil {
+	if err = rows.Err(); err != nil {
 		return nil, err
-	}
-	rows, err = a.db.QueryContext(ctx, collectionSelect)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
-		t, e := scanCollectionTask(rows)
-		if e != nil {
-			_ = rows.Close()
-			return nil, e
-		}
-		jobIDs[t.JobID] = true
-		// BT派生任务与其下载共用一个入口，避免同一故障重复三次。
-		if t.DownloadID != "" {
-			continue
-		}
-		cause := ""
-		if t.ImportState == "failed" {
-			cause = "import"
-		} else if t.State == "failed" || t.State == "reconciliation_required" {
-			cause = "acquire"
-		}
-		if cause != "" {
-			facts = append(facts, automationFact("collection", t.ID, cause, t.Message, t.Revision, "collection"))
-		}
-	}
-	err = rows.Err()
-	_ = rows.Close()
-	if err != nil {
-		return nil, err
-	}
-	sources, err := a.collectionSources(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, s := range sources {
-		if s.Enabled && s.LastError != "" {
-			facts = append(facts, automationFact("source", s.ID, "connection", s.LastError, s.Revision, "source"))
-		}
-	}
-	rows, err = a.db.QueryContext(ctx, "SELECT id,source_id,state,message FROM collection_external_actions WHERE state IN('uncertain','unconfirmed')")
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
-		var id, source, state, message string
-		if err = rows.Scan(&id, &source, &state, &message); err != nil {
-			break
-		}
-		f := automationFact("external-action", id, "uncertain", message, 0, "source")
-		f.Actions[0].EntityID = source
-		f.Actions[0].Label = "核对外部操作结果"
-		facts = append(facts, f)
-	}
-	if err == nil {
-		err = rows.Err()
-	}
-	_ = rows.Close()
-	if err != nil {
-		return nil, err
-	}
-	rows, err = a.db.QueryContext(ctx, "SELECT id,message FROM jobs WHERE status='failed'")
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
-		var id int64
-		var message string
-		if err = rows.Scan(&id, &message); err != nil {
-			break
-		}
-		if !jobIDs[id] {
-			facts = append(facts, automationFact("job", strconv.FormatInt(id, 10), "failed", message, 0, "job"))
-		}
-	}
-	if err == nil {
-		err = rows.Err()
-	}
-	_ = rows.Close()
-	if err != nil {
-		return nil, err
-	}
-	mappings, err := a.importMappingRecords(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, m := range mappings {
-		if m.Enabled && m.LastError != "" {
-			facts = append(facts, automationFact("mapping", m.ID, "blocked", m.LastError, m.Revision, "mapping"))
-		}
 	}
 	return facts, nil
 }
@@ -150,7 +95,14 @@ func (a *App) refreshAutomationAttention(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	rows, err := a.db.QueryContext(ctx, "SELECT id,fact_hash,body FROM attention_items")
+	// 已恢复的历史只在同一事实再次出现时读取，保留原首次时间和修订。
+	ids := make([]string, 0, len(facts))
+	for _, fact := range facts {
+		ids = append(ids, fact.ID)
+	}
+	rows, err := a.db.QueryContext(ctx, `SELECT id,fact_hash,body FROM attention_items WHERE state='open'
+ UNION ALL SELECT a.id,a.fact_hash,a.body FROM json_each(?) f
+ JOIN attention_items a ON a.id=f.value WHERE a.state='resolved'`, collectionJSON(ids))
 	if err != nil {
 		return err
 	}
@@ -185,6 +137,7 @@ func (a *App) refreshAutomationAttention(ctx context.Context) error {
 	defer tx.Rollback()
 	stamp := now()
 	seen := map[string]bool{}
+	var changed, resolved int
 	for _, f := range facts {
 		seen[f.ID] = true
 		hash := collectionDigest(f.Message + "\x00" + collectionJSON(f.Actions))
@@ -203,6 +156,7 @@ func (a *App) refreshAutomationAttention(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		changed++
 	}
 	for id, previous := range old {
 		if seen[id] || previous.item.State == "resolved" {
@@ -216,10 +170,14 @@ func (a *App) refreshAutomationAttention(ctx context.Context) error {
 		if _, err = tx.ExecContext(ctx, "UPDATE attention_items SET state='resolved',body=? WHERE id=?", collectionJSON(f), id); err != nil {
 			return err
 		}
+		resolved++
 	}
 	if err = tx.Commit(); err == nil {
 		a.automation.lastRefreshedAt = stamp
 		a.automation.stale = false
+		if changed != 0 || resolved != 0 {
+			a.logger.DebugContext(ctx, "待处理事项已更新", "changed", changed, "resolved", resolved)
+		}
 	}
 	return err
 }
