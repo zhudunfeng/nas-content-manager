@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "imageId": "sha256:e4da1de691d8c9ac6217074eee52d005758240ca463e0ad2356b9ee458b70e62",
+  "binarySHA256": "37ba743e99ee36a332d750e787f003e8b6f10e2e4be1dedb2110908aacc58423",
+  "assertions": {
+    "video": 42,
+    "albums": 34,
+    "attention": 55
+  },
+  "controlledFixtures": true
+}

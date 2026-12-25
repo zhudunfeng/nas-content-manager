@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "architecture": "aarch64",
+  "revision": "e5ef5db9cde4a4b7d155c50835a02945d8e41615",
+  "sourceFiles": 486,
+  "sourceChanges": 36,
+  "otherBuildInputsUnchanged": 118,
+  "sharedDescriptionOnlyFiles": 1,
+  "desktopOnlyFiles": 1,
+  "previousImage": "nas-content-manager:auto-204261ff69b0"
+}

@@ -43,7 +43,9 @@ interface BatchRow {
 }
 /** 弹窗只保留一张展开的封面，不写入预览和任务对象。 */
 interface OpenCover {
-  /** 展开的预览编号。 */ previewId: string
+  /** 搜索结果行或下载预览的面板编号。 */ panelId: string
+  /** 当前面板使用的同源封面接口。 */ endpoint: string
+  /** 下载预览编号，仅预览封面依赖有效期。 */ previewId?: string
   /** 请求是否仍在读取。 */ loading: boolean
   /** 已验证的 JPEG 展示地址。 */ imageSrc: string
   /** 仅在封面面板内展示的错误。 */ error: string
@@ -163,6 +165,7 @@ function clearPageFeedback(): void {
 }
 /** 主动清除当前结果与分页草稿；跨页勾选由查询条件单独管理。 */
 function clearSearch(): void {
+  clearSearchCover()
   stopSearch()
   result.value = null
   searchError.value = ''
@@ -229,18 +232,33 @@ function clearCover(): void {
   coverExpiryTimer = null
   cover.value = null
 }
+/** 搜索条件或页码变化只释放结果封面，保留有效的下载预览封面。 */
+function clearSearchCover(): void {
+  if (cover.value && !cover.value.previewId) clearCover()
+}
 /** 同一弹窗仅展开一张封面，再次点击当前封面会收起而不重新请求。 */
-function toggleCover(candidate: CollectionPreview): void {
-  const wasOpen: boolean = cover.value?.previewId === candidate.id
+function toggleCover(panelId: string, endpoint: string, candidate?: CollectionPreview): void {
+  const wasOpen: boolean = cover.value?.panelId === panelId
   clearCover()
-  if (wasOpen || previewExpired(candidate, Date.now())) return
-  cover.value = { previewId: candidate.id, loading: false, imageSrc: '', error: '' }
-  if (coverPreview.value !== candidate) { clearCover(); return }
-  coverExpiryTimer = setTimeout((): void => {
-    clearCover()
-    now.value = Date.now()
-  }, Date.parse(candidate.expiresAt) - Date.now())
+  if (wasOpen || (candidate && previewExpired(candidate, Date.now()))) return
+  cover.value = { panelId, endpoint, previewId: candidate?.id, loading: false, imageSrc: '', error: '' }
+  if (candidate) {
+    if (coverPreview.value !== candidate) { clearCover(); return }
+    coverExpiryTimer = setTimeout((): void => {
+      clearCover()
+      now.value = Date.now()
+    }, Date.parse(candidate.expiresAt) - Date.now())
+  }
   void readCover()
+}
+/** 结果行凭当前来源和漫画编号直接读取封面，不生成下载预览。 */
+function toggleSearchCover(item: CollectionJMComicItem, panelId: string): void {
+  if (searching.value || unavailableReason.value) return
+  toggleCover(panelId, `/collection/sources/${encodeURIComponent(sourceId.value)}/jmcomic/covers/${encodeURIComponent(item.albumId)}`)
+}
+/** 手动编号与批次仍凭对应下载预览读取封面。 */
+function togglePreviewCover(candidate: CollectionPreview): void {
+  toggleCover(candidate.id, `/collection/previews/${encodeURIComponent(candidate.id)}/jmcomic/cover`, candidate)
 }
 /** 只接受大小受限的 Base64 JPEG；绝不把响应中的任意内容绑定为图片地址。 */
 function coverImageSource(value: unknown): string {
@@ -253,19 +271,20 @@ function coverImageSource(value: unknown): string {
 async function readCover(): Promise<void> {
   const current: OpenCover | null = cover.value
   const candidate: CollectionPreview | null = coverPreview.value
-  if (!current || !candidate || coverController || previewExpired(candidate, Date.now())) return
+  if (!current || coverController) return
+  if (current.previewId && (!candidate || previewExpired(candidate, Date.now()))) return
   const request: AbortController = new AbortController()
   coverController = request
   current.loading = true
   current.error = ''
   try {
-    const response = await api<CollectionJMComicCover>(`/collection/previews/${encodeURIComponent(candidate.id)}/jmcomic/cover`, 'GET', undefined, request.signal)
+    const response = await api<CollectionJMComicCover>(current.endpoint, 'GET', undefined, request.signal)
     // 浏览器可能在取消后收到迟到响应；再核对身份及实际时间，避免显示旧图片。
-    if (coverController !== request || coverPreview.value !== candidate || previewExpired(candidate, Date.now())) return
+    if (coverController !== request || (candidate && (coverPreview.value !== candidate || previewExpired(candidate, Date.now())))) return
     current.imageSrc = coverImageSource(response?.jpeg)
     console.info('漫画封面已读取')
   } catch (failure: unknown) {
-    if (coverController !== request || coverPreview.value !== candidate || previewExpired(candidate, Date.now()) || isAbort(failure)) return
+    if (coverController !== request || (candidate && (coverPreview.value !== candidate || previewExpired(candidate, Date.now()))) || isAbort(failure)) return
     current.error = coverFailureMessage
     console.warn('漫画封面读取失败')
   } finally {
@@ -275,7 +294,7 @@ async function readCover(): Promise<void> {
 /** 浏览器不能解码时只清理当前图片，仍可重试且不影响下载。 */
 function coverImageFailed(id: string): void {
   const current: OpenCover | null = cover.value
-  if (current?.previewId !== id || !current.imageSrc) return
+  if (current?.panelId !== id || !current.imageSrc) return
   current.imageSrc = ''
   current.error = coverFailureMessage
   console.warn('漫画封面图片无法显示')
@@ -322,6 +341,8 @@ async function search(page: number = 1, paged: boolean = false): Promise<void> {
   if (!value || Array.from(value).length > keywordLimit.value || /[\u0000-\u001f\u007f-\u009f]/.test(value)) { searchError.value = `请输入 1–${keywordLimit.value} 个字符的关键词或漫画编号。`; return }
   const limit: number = paged ? pageJumpLimit.value : searchPageLimit.value
   if (!Number.isSafeInteger(page) || page < 1 || page > limit) { searchError.value = `搜索页码必须为1–${limit}的整数。`; return }
+  // 先取消旧结果的封面请求，避免翻页和封面同时占用查询资源。
+  clearSearchCover()
   stopSearch()
   clearPageFeedback()
   searchError.value = ''
@@ -536,7 +557,7 @@ watch(albumId, invalidatePreview, { flush: 'sync' })
 watch(batchText, (): void => { if (!locked.value) { rows.value = []; error.value = '' } }, { flush: 'sync' })
 watch([targetID, targetMissing], (): void => {
   if (locked.value) return
-  clearCover()
+  if (cover.value?.previewId) clearCover()
   previewGeneration.value += 1
   invalidatePreview()
   rows.value = []
@@ -556,6 +577,7 @@ watch((): string => `${sourceId.value}:${selectedSource.value?.revision ?? 'miss
   albumId.value = ''; invalidatePreview(); rows.value = []
 }, { flush: 'sync' })
 watch(mode, clearCover, { flush: 'sync' })
+watch(unavailableReason, (reason: string): void => { if (reason) clearSearchCover() }, { flush: 'sync' })
 watch(coverPreview, (current: CollectionPreview | null, previous: CollectionPreview | null): void => {
   if (cover.value && previous && current !== previous) clearCover()
 }, { flush: 'sync' })
@@ -612,9 +634,11 @@ onBeforeUnmount((): void => { clearCover(); invalidateSearch(); controller.abort
           <div class="collection-section-heading"><h3>搜索结果</h3><span class="field-hint">第 {{ result.page }} 页 · 共 {{ result.total }} 项</span></div>
           <p v-if="!result.items.length" class="section-note" role="status">没有找到匹配的漫画，请更换关键词。</p>
           <div v-else class="jmcomic-results">
-            <article v-for="item in result.items" :key="item.albumId" class="collection-preview-row" :data-search-album-id="item.albumId">
+            <article v-for="(item, index) in result.items" :key="`${item.albumId}-${index}`" class="collection-preview-row" :data-search-album-id="item.albumId">
               <label class="collection-check jmcomic-result-choice"><input type="checkbox" :value="item.albumId" :checked="selectedSearchIds.has(item.albumId)" :disabled="busy || locked || searching || !!unavailableReason || (!selectedSearchIds.has(item.albumId) && searchSelection.length >= collectionBatchLimit)" :aria-label="`选择漫画 ${item.title}（编号 ${item.albumId}）`" aria-describedby="jmcomic-selection-hint" @change="toggleSearchAlbum(item, $event)" /><span><strong>{{ item.title }}</strong><span class="field-hint">编号 {{ item.albumId }}<span v-if="item.tags.length"> · {{ item.tags.join('、') }}</span></span></span></label>
-              <button class="text-button collection-self-start" type="button" :disabled="busy || locked || targetMissing || preferenceLoading" @click="selectAlbum(item)">选择并预览<Icon name="arrow" :size="16" /></button>
+              <CollectionJMComicCoverPanel :panel-id="`result-${item.albumId}-${index}`" :title="item.title" :state="cover?.panelId === `result-${item.albumId}-${index}` ? cover : null" :disabled="searching || !!unavailableReason" @toggle="toggleSearchCover(item, `result-${item.albumId}-${index}`)" @retry="readCover" @image-error="coverImageFailed(`result-${item.albumId}-${index}`)">
+                <button class="text-button" type="button" :disabled="busy || locked || targetMissing || preferenceLoading" @click="selectAlbum(item)">选择并预览<Icon name="arrow" :size="16" /></button>
+              </CollectionJMComicCoverPanel>
             </article>
           </div>
           <nav class="jmcomic-pagination" aria-label="漫画搜索分页">
@@ -647,7 +671,7 @@ onBeforeUnmount((): void => { clearCover(); invalidateSearch(); controller.abort
             <p class="field-hint">实际文件数量和大小在获取后校验，完成发布后才会扫描入库。</p>
             <p v-for="(warning, index) in preview.warnings" :key="index" class="collection-warning">{{ warning }}</p>
             <p v-if="preview.jmcomic?.overBudget" class="collection-warning" role="status">所选页数超过本次任务预算，请减少章节并更新章节预览。</p>
-            <CollectionJMComicCoverPanel v-if="canViewCover(preview, singlePreviewGeneration)" :key="preview.id" :preview-id="preview.id" :title="preview.title" :state="cover?.previewId === preview.id ? cover : null" @toggle="toggleCover(preview)" @retry="readCover" @image-error="coverImageFailed(preview.id)" />
+            <CollectionJMComicCoverPanel v-if="canViewCover(preview, singlePreviewGeneration)" :key="preview.id" :panel-id="preview.id" :title="preview.title" :state="cover?.panelId === preview.id ? cover : null" @toggle="togglePreviewCover(preview)" @retry="readCover" @image-error="coverImageFailed(preview.id)" />
           </article>
           <fieldset v-if="preview.jmcomic" class="jmcomic-chapters" :disabled="busy || locked">
             <legend>下载章节</legend>
@@ -669,7 +693,7 @@ onBeforeUnmount((): void => { clearCover(); invalidateSearch(); controller.abort
             <strong>{{ row.preview?.title || `漫画编号 ${row.albumId}` }}</strong><p class="field-hint">编号 {{ row.albumId }} · {{ batchStateLabel(row) }}</p>
             <p v-if="row.preview?.jmcomic && !row.preview.jmcomicIncremental?.noNewChapters" class="field-hint">待下载 {{ row.preview.jmcomic.selectedChapterIds.length }} 个章节 · {{ row.preview.jmcomic.pageCount }} 页<span v-if="row.preview.jmcomic.maxPages"> · 最大 {{ row.preview.jmcomic.maxPages }} 页</span></p>
             <p v-if="row.preview" class="field-hint">预览有效至 {{ collectionTime(row.preview.expiresAt) }}</p>
-            <CollectionJMComicCoverPanel v-if="row.preview && row.state !== 'previewing' && canViewCover(row.preview, row.previewGeneration)" :key="row.preview.id" :preview-id="row.preview.id" :title="row.preview.title" :state="cover?.previewId === row.preview.id ? cover : null" @toggle="toggleCover(row.preview)" @retry="readCover" @image-error="coverImageFailed(row.preview.id)" />
+            <CollectionJMComicCoverPanel v-if="row.preview && row.state !== 'previewing' && canViewCover(row.preview, row.previewGeneration)" :key="row.preview.id" :panel-id="row.preview.id" :title="row.preview.title" :state="cover?.panelId === row.preview.id ? cover : null" @toggle="togglePreviewCover(row.preview)" @retry="readCover" @image-error="coverImageFailed(row.preview.id)" />
             <p v-for="(warning, index) in row.preview?.warnings || []" :key="index" class="collection-warning">{{ warning }}</p>
             <p v-if="row.preview?.jmcomic?.overBudget" class="collection-warning">此本超过页数预算，不能整本提交；请切换“搜索与选章”减少章节后下载。</p>
             <p v-if="row.error" class="error-box" role="alert">{{ row.error }}<span v-if="row.input && row.state !== 'existing'"> 重试只核对本条目的原请求，不会重发已受理条目。</span></p>

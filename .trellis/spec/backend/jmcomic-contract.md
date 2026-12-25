@@ -16,6 +16,7 @@ This adapter adds no separate migration: sources use existing JSON and tasks use
 POST /api/collection/sources              # existing source CRUD, kind=jmcomic
 POST /api/collection/sources/{id}/test     # dependency/shared-root check only
 POST /api/collection/sources/{id}/jmcomic/search
+GET /api/collection/sources/{id}/jmcomic/covers/{albumId} # administrator, no query -> {jpeg}
 POST /api/collection/sources/{id}/jmcomic/addresses/refresh # {} -> {source,jmcomicAddressStatus}
 POST /v1/jmcomic/search                   # private authenticated worker API
 POST /v1/jmcomic/addresses                # private saved-address observation
@@ -145,9 +146,10 @@ the empty value must not change hashes for historical operations.
   ineligible. This repair uses persisted task facts without refetching metadata,
   changing scan coverage or requiring an unexpired preview.
 
-### On-demand preview cover
+### On-demand album cover
 
-- The metadata preview is still metadata-only; the UI requests a cover only after an explicit action. Resolve the numeric album ID from the existing, unexpired JMComic preview UUID and its still-enabled source revision. Recheck after the network call. No cover metadata/identity is frozen into the operation and nothing is published, written to media storage or cached.
+- The search result action calls the source cover route with the saved JMComic source ID and a canonical album ID matching `[1-9][0-9]{0,11}`. The preview cover route resolves these IDs from the existing unexpired JMComic preview, with its source revision still enabled. Both routes require an administrator session and accept no query parameters. The source route also rejects `Sec-Fetch-Site: same-site` with or without an `Origin` header. Same-origin browser and authenticated CLI requests that omit origin metadata are supported under the existing origin checks. The source route reads the enabled source without creating or reading download previews or tasks. Recheck the source kind, enablement and revision after the network call. The preview route also rechecks preview binding and expiry.
+- Search, pagination and metadata preview issue zero cover requests. One explicit cover action sends one cover request for the current album, with its own loading and retry state. No cover metadata or identity is frozen into the operation. Nothing is published, written to media storage or cached.
 - The application injects source network authorization and image host configuration. If image discovery is authorized, a validated latest observation may take priority over configured fallback image hosts, up to eight candidates. The worker accepts only the trusted internal DTO and uses the source-selected authenticated proxy. For each candidate the fixed Python bridge tries the canonical thumbnail and original cover paths; it never follows redirects or accepts a caller-provided URL. Deadlines, shutdown/settings cancellation and concurrency reuse the shared read-only query boundary (at most 20 seconds for a cover, also capped by `jmSearchSeconds`).
 - Reject non-200 non-image and truncated or oversized responses. Stop incoming transfer above 2 MiB per read, check input width×height (up to 4 million pixels, capped by `jmImagePixels`), and re-encode a thumbnail at up to 640 px per edge, up to 192 KiB JPEG and within `jmOutputBytes`. Go verifies the bounds and JPEG at both hops. Both responses provide only `jpeg` (Base64 of JPEG); no original upstream headers or URLs. `Cache-Control: no-store` applies on both hops.
 
@@ -310,7 +312,7 @@ renders the durable message and requires no JMComic-specific error surface.
 | Untrusted checkpoint or metadata drift on retry | Reject reuse or safely reacquire; never publish partial output |
 | Cancellation | Stop owned process tree; no staging publication |
 
-Cover-specific checks: anonymous/member 401/403; a cross-site request 403; an extra query 400; a missing or non-JMComic preview 404; expired preview or a disabled/changed source 409; unavailable/older worker 503; query slots exhausted 429; invalid/missing upstream cover 502. None of these outcomes changes download state.
+Cover-specific checks: anonymous/member 401/403; a cross-site request or a source cover request with same-site Fetch Metadata 403; extra query parameters or an invalid direct album ID 400; a missing or non-JMComic source/preview 404; expired preview or a disabled/changed source 409; unavailable/older worker 503; query slots exhausted 429; invalid/missing upstream cover 502. None of these outcomes changes download state.
 
 ## 5. Good / Base / Bad Cases
 
@@ -335,6 +337,7 @@ Cover-specific checks: anonymous/member 401/403; a cross-site request 403; an ex
 ## 6. Tests Required
 
 - `verify_jmcomic.py` core and `verify_jmcomic_browser.py --case cover-jump`: validate cover authorization, source/expiry checks and result scope, lazy single/batch loading, retry, cancellation and direct page requests with unchanged filters/selection; assert failure leaves prior results and downloading stays independent. `verify_jmcomic_bridge.py` checks the real pinned bridge image handling on local fixtures, separately from worker protocol fixtures.
+- For the search result action, count zero cover requests during search and pagination, one request on click and zero preview/task requests from that click. Check that a late response after a source revision change is discarded, and exercise both cover routes.
 
 - `verify_jmcomic.py --case address-settings`: address defaults, create/edit/read,
   strict rejection, source toggles, refresh observation/config separation,

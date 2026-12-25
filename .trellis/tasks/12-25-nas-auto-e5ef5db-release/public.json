@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "assetCountPerHost": 49,
+  "hosts": {
+    "nas.adun01.ccwu.cc": {
+      "originHealth": 200,
+      "publicHealth": 200,
+      "anonymousCover": 401,
+      "anonymousSettings": 401
+    },
+    "nas1.adun01.ccwu.cc": {
+      "originHealth": 200,
+      "publicHealth": 200,
+      "anonymousCover": 401,
+      "anonymousSettings": 401
+    },
+    "nas2.adun01.ccwu.cc": {
+      "originHealth": 200,
+      "publicHealth": 200,
+      "anonymousCover": 401,
+      "anonymousSettings": 401
+    }
+  },
+  "otherProducts": {
+    "vscode.adun01.ccwu.cc": 200,
+    "n8n.adun01.ccwu.cc": 200
+  }
+}

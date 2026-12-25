@@ -113,19 +113,22 @@ class BrowserCheck:
         self.check(self.page.get_by_role('button', name='漫画搜索下载', exact=True).evaluate('(node) => node === document.activeElement'), 'Escape关闭后焦点恢复到漫画入口')
 
     def cover_and_jump(self, width: int, theme: str) -> None:
-        """验证按需封面与跨页跳转；只有故障注入的一次响应在浏览器拦截。"""
+        """验证结果封面、预览封面与跨页跳转，失败重试使用明确的网络故障注入。"""
         self.page.set_viewport_size({'width': width, 'height': 940})
         if self.page.locator('html').get_attribute('data-theme') != theme:
             self.page.get_by_role('button', name='切换到浅色主题' if theme == 'light' else '切换到深色主题').click()
         covers: list[str] = []
+        previews: list[str] = []
         tasks: list[str] = []
         pages: list[int] = []
 
         def observe(request: Any) -> None:
             """仅记录已知接口路径和页码，验证没有预取或隐式提交。"""
             path: str = urlsplit(request.url).path
-            if path.endswith('/jmcomic/cover'):
+            if path.endswith('/jmcomic/cover') or '/jmcomic/covers/' in path:
                 covers.append(path)
+            elif path == '/api/collection/previews' and request.method == 'POST':
+                previews.append(path)
             elif path == '/api/collection/tasks' and request.method == 'POST':
                 tasks.append(path)
             elif path.endswith('/jmcomic/search'):
@@ -139,7 +142,26 @@ class BrowserCheck:
             self.page.locator('#jmcomic-time').select_option('w')
             self.search('jump')
             first = self.page.locator('[data-search-album-id="1001"]')
+            second = self.page.locator('[data-search-album-id="1002"]')
+            first_cover = first.get_by_role('button', name='查看封面', exact=True)
+            expect(first_cover).to_be_enabled()
+            self.check(not covers and not previews and not tasks, f'{width}px 搜索只读取结果，不预取封面或创建预览和任务')
+            if width == 375:
+                self.page.route('**/jmcomic/covers/1001', lambda route: route.abort('failed'), times=1)
+                first_cover.click()
+                expect(first.get_by_role('alert')).to_contain_text('封面加载失败')
+                expect(first.get_by_role('button', name='选择并预览')).to_be_enabled()
+                first_cover = first.get_by_role('button', name='重试封面', exact=True)
+            cover_count: int = len(covers)
+            with self.page.expect_response('**/jmcomic/covers/1001') as direct_cover:
+                first_cover.click()
+            expect(first.get_by_role('img')).to_be_visible()
+            self.check(direct_cover.value.ok and len(covers) == cover_count + 1 and not previews and not tasks, f'{width}px 结果行每次只读选中封面，无需下载预览或任务')
+            second.get_by_role('button', name='查看封面', exact=True).click()
+            expect(second.get_by_role('img')).to_be_visible()
+            expect(first.get_by_role('img')).to_have_count(0)
             first.get_by_role('checkbox').check()
+            cover_count = len(covers)
             pager = self.page.get_by_role('navigation', name='漫画搜索分页')
             page_input = pager.get_by_label('跳转页码')
             jump = pager.get_by_role('button', name='跳转', exact=True)
@@ -156,6 +178,7 @@ class BrowserCheck:
             third = self.page.locator('[data-search-album-id="1004"]')
             expect(third).to_be_visible()
             expect(page_input).to_be_focused()
+            expect(self.page.locator('.jmcomic-results img')).to_have_count(0)
             expect(pager.get_by_text('第 3 页 / 共 3 页', exact=True)).to_be_visible()
             expect(self.page.get_by_role('button', name='预览已选 1 本')).to_be_enabled()
             self.check(pages == [1, 3], f'{width}px 跳转不请求中间页且保留跨页选择与键盘焦点')
@@ -180,7 +203,7 @@ class BrowserCheck:
             show = single.get_by_role('button', name='查看封面', exact=True)
             expect(show).to_be_visible()
             expect(single.get_by_role('img')).to_have_count(0)
-            self.check(not covers and not tasks, f'{width}px 搜索与普通预览不预取封面或提交任务')
+            self.check(len(covers) == cover_count and not tasks, f'{width}px 翻页与普通预览不预取封面或提交任务')
             if width == 375:
                 self.page.route('**/jmcomic/cover', lambda route: route.abort('failed'), times=1)
                 show.click()
@@ -201,7 +224,7 @@ class BrowserCheck:
             expect(image).to_have_count(0)
             self.page.get_by_role('button', name='批量编号', exact=True).click()
             self.page.locator('#jmcomic-batch').fill('1001,1002')
-            cover_count: int = len(covers)
+            cover_count = len(covers)
             self.page.get_by_role('button', name='预览批次', exact=True).click()
             first_row = self.page.locator('[data-album-id="1001"]')
             second_row = self.page.locator('[data-album-id="1002"]')
@@ -224,6 +247,20 @@ class BrowserCheck:
                     self.page.locator('#jmcomic-album').fill('1002')
                 expect(single).to_have_count(0)
                 self.check(True, '更换编号立即取消在途封面，不会显示上一本的响应')
+                self.search('cover-duplicate')
+                duplicate = self.page.locator('[data-search-album-id="1001"]')
+                expect(duplicate).to_have_count(2)
+                duplicate.first.get_by_role('button', name='查看封面', exact=True).click()
+                expect(duplicate.first.get_by_role('img')).to_be_visible()
+                expect(duplicate.last.get_by_role('img')).to_have_count(0)
+                self.check(True, '同页出现相同漫画编号时只展开点击的行')
+                self.search('cover-slow')
+                with self.page.expect_request('**/jmcomic/covers/1037'):
+                    self.page.locator('[data-search-album-id="1037"]').get_by_role('button', name='查看封面', exact=True).click()
+                with self.page.expect_event('requestfailed', predicate=lambda request: request.url.endswith('/jmcomic/covers/1037')):
+                    self.search('empty')
+                expect(self.page.locator('.jmcomic-results img')).to_have_count(0)
+                self.check(True, '修改搜索条件会取消在途结果封面，后续查询无需等待封面返回')
             self.page.keyboard.press('Escape')
             expect(self.page.locator('dialog[open]')).to_have_count(0)
         finally:

@@ -35,7 +35,12 @@ func (a *App) collectionJMComicCoverInput(ctx context.Context, id string) (colle
 	if err != nil || source.Kind != "jmcomic" || !source.Enabled || source.Revision != revision || collectionExpired(expires) {
 		return input, collectionProblem(409, "漫画来源或预览已失效，请重新预览")
 	}
-	// 只用保存配置和有效预览；已授权图床自动更新时，优先尝试最近验证过的观测节点。
+	return collectionJMComicCoverRequest(source, preview.JMComic.AlbumID), nil
+}
+
+// collectionJMComicCoverRequest 使用保存的来源配置构造单张封面的内部请求。
+func collectionJMComicCoverRequest(source CollectionSource, albumID string) collectioncontract.JMComicCoverRequest {
+	// 来源授权图床自动更新时，优先尝试最近验证过的观测节点。
 	addresses := source.JMComicAddresses
 	if observed := source.JMComicAddressStatus; observed != nil && (addresses == nil || addresses.AutoUpdateImages) && collectioncontract.ValidateJMComicAddressStatus(observed) == nil {
 		effective := collectioncontract.DefaultJMComicAddresses()
@@ -54,17 +59,71 @@ func (a *App) collectionJMComicCoverInput(ctx context.Context, id string) (colle
 		effective.ImageDomains = domains
 		addresses = &effective
 	}
-	return collectioncontract.JMComicCoverRequest{AlbumID: preview.JMComic.AlbumID, JMComicAddresses: addresses, AllowPrivate: source.AllowPrivate}, nil
+	return collectioncontract.JMComicCoverRequest{AlbumID: albumID, JMComicAddresses: addresses, AllowPrivate: source.AllowPrivate}
+}
+
+// allowCollectionJMComicCover 校验两个封面入口共用的同源限制和参数边界。
+func (a *App) allowCollectionJMComicCover(w http.ResponseWriter, r *http.Request) bool {
+	if !a.sameOriginRequest(r) {
+		fail(w, http.StatusForbidden, "不允许跨站读取漫画封面")
+		return false
+	}
+	if r.URL.RawQuery != "" {
+		fail(w, http.StatusBadRequest, "读取漫画封面不接受附加参数")
+		return false
+	}
+	return true
+}
+
+// collectionJMComicSourceCover 根据启用来源和漫画编号读取封面，无需创建下载预览。
+func (a *App) collectionJMComicSourceCover(w http.ResponseWriter, r *http.Request) {
+	if !a.allowCollectionJMComicCover(w, r) {
+		return
+	}
+	// 同站不同源的 GET 可能不携带 Origin，仍需拒绝浏览器声明的跨源读取。
+	for _, value := range r.Header.Values("Sec-Fetch-Site") {
+		for _, site := range strings.Split(value, ",") {
+			if strings.EqualFold(strings.TrimSpace(site), "same-site") {
+				fail(w, http.StatusForbidden, "不允许跨站读取漫画封面")
+				return
+			}
+		}
+	}
+	albumID := r.PathValue("albumId")
+	if !collectioncontract.ValidJMComicAlbumID(albumID) {
+		fail(w, http.StatusBadRequest, "漫画封面编号无效")
+		return
+	}
+	sourceID := r.PathValue("id")
+	source, err := a.collectionSourceByID(r.Context(), sourceID)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && source.Kind != "jmcomic" {
+		fail(w, http.StatusNotFound, "漫画插件来源不存在")
+		return
+	}
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	if !source.Enabled {
+		fail(w, http.StatusConflict, "漫画插件来源已停用")
+		return
+	}
+	a.collectionServeJMComicCover(w, r, collectionJMComicCoverRequest(source, albumID), func(ctx context.Context) error {
+		// 读取期间来源停用或修订变化时，丢弃按原配置取得的图片。
+		current, err := a.collectionSourceByID(ctx, sourceID)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+		if err != nil || current.Kind != "jmcomic" || !current.Enabled || current.Revision != source.Revision {
+			return collectionProblem(http.StatusConflict, "漫画来源已变更，请重新搜索")
+		}
+		return nil
+	})
 }
 
 // collectionJMComicCover 按需返回有效漫画预览的单张封面，不写入任务或导入数据。
 func (a *App) collectionJMComicCover(w http.ResponseWriter, r *http.Request) {
-	if !a.sameOriginRequest(r) {
-		fail(w, http.StatusForbidden, "不允许跨站读取漫画下载预览封面")
-		return
-	}
-	if r.URL.RawQuery != "" {
-		fail(w, http.StatusBadRequest, "读取漫画封面不接受附加参数")
+	if !a.allowCollectionJMComicCover(w, r) {
 		return
 	}
 	id := r.PathValue("id")
@@ -73,6 +132,14 @@ func (a *App) collectionJMComicCover(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
+	a.collectionServeJMComicCover(w, r, input, func(ctx context.Context) error {
+		_, err := a.collectionJMComicCoverInput(ctx, id)
+		return err
+	})
+}
+
+// collectionServeJMComicCover 复用执行端的图片读取和校验，只返回仍获授权的封面。
+func (a *App) collectionServeJMComicCover(w http.ResponseWriter, r *http.Request, input collectioncontract.JMComicCoverRequest, recheck func(context.Context) error) {
 	var output collectioncontract.JMComicCoverResponse
 	if status, err := a.collectionWorkerCall(r.Context(), http.MethodPost, "/v1/jmcomic/cover", input, &output); err != nil {
 		a.logger.WarnContext(r.Context(), "漫画封面未能读取", "albumId", input.AlbumID, "status", status)
@@ -93,8 +160,8 @@ func (a *App) collectionJMComicCover(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadGateway, "封面图片无效，可重试或继续下载")
 		return
 	}
-	// 封面网络请求不持有写锁，返回前重新核验来源和有效期。
-	if _, err := a.collectionJMComicCoverInput(r.Context(), id); err != nil {
+	// 封面网络请求不持有写锁，返回前按入口重新核验来源与预览状态。
+	if err := recheck(r.Context()); err != nil {
 		collectionFail(w, err)
 		return
 	}

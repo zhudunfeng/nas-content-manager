@@ -164,7 +164,15 @@ func main() {
         items := []map[string]any{}
         total := 3
         totalPages := 2
-        if input.Query == "empty" { total = 0; totalPages = 0 } else if input.Query == "advanced" || input.Query == "1010" || input.Query == "1011" {
+        if input.Query == "empty" { total = 0; totalPages = 0 } else if input.Query == "cover-slow" {
+            total = 1
+            totalPages = 1
+            items = append(items,map[string]any{"albumId":"1037","title":"慢封面样例","tags":[]string{}})
+        } else if input.Query == "cover-duplicate" {
+            total = 2
+            totalPages = 1
+            items = append(items,map[string]any{"albumId":"1001","title":"重复样例甲","tags":[]string{}},map[string]any{"albumId":"1001","title":"重复样例乙","tags":[]string{}})
+        } else if input.Query == "advanced" || input.Query == "1010" || input.Query == "1011" {
             total = 2
             totalPages = 1
             items = append(items,map[string]any{"albumId":"1010","title":"高级样例：章节选择与逐页进度","tags":[]string{"高级能力","三章节"}})

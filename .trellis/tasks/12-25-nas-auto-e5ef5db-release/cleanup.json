@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "removed": "nas-content-manager:auto-204261ff69b0",
+  "removedBuilder": "nas-release-build:e5ef5db9cde4",
+  "remainingImages": 15,
+  "referencedImages": 15,
+  "noOtherDockerResourcesChanged": true,
+  "rollbackArchive": "/mnt/data/nas_data/image-rollback/auto-204261ff69b0.tar",
+  "rollbackArchiveBytes": 541602304,
+  "rollbackArchiveSHA256": "2b94f2428efd37be89ea161ca8d0619e6f78eeebe96abe819d9bca845fedf2a6"
+}

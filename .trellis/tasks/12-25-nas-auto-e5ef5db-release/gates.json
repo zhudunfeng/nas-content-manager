@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "finished": true,
+  "completed": [
+    "rehearse",
+    "integration"
+  ],
+  "phase": "verified"
+}

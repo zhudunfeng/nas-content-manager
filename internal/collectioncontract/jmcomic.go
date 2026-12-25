@@ -88,7 +88,7 @@ const JMComicCoverEdge = 640
 
 // JMComicCoverRequest 只供有认证的内部工作端使用，浏览器不能提供这些字段。
 type JMComicCoverRequest struct {
-	AlbumID          string            `json:"albumId"`                    // 由已存在的预览提取的正整数编号。
+	AlbumID          string            `json:"albumId"`                    // 控制面校验通过的正整数漫画编号。
 	JMComicAddresses *JMComicAddresses `json:"jmcomicAddresses,omitempty"` // 来源配置的有界图床候选。
 	AllowPrivate     bool              `json:"allowPrivate,omitempty"`     // 来源管理员授权的网络策略。
 }

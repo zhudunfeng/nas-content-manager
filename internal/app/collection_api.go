@@ -29,6 +29,7 @@ func (a *App) collectionRoutes(mux *http.ServeMux) {
 	register("POST /api/collection/sources/{id}/test", a.collectionTestSource)
 	register("POST /api/collection/sources/{id}/refresh", a.collectionRefreshSource)
 	register("POST /api/collection/sources/{id}/jmcomic/search", a.collectionJMComicSearch)
+	register("GET /api/collection/sources/{id}/jmcomic/covers/{albumId}", a.collectionJMComicSourceCover)
 	register("POST /api/collection/sources/{id}/jmcomic/addresses/refresh", a.collectionRefreshJMComicAddresses)
 	register("POST /api/collection/sources/{id}/uav/search", a.collectionUAVSearch)
 	register("GET /api/collection/subscriptions", a.collectionListSubscriptions)

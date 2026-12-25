@@ -1,0 +1,3 @@
+{"file": ".claude/commands/trellis/finish-work.md", "reason": "Finish work checklist"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/oci-storage-contract.md", "reason": "数据卷、已有外键和镜像回退范围"}

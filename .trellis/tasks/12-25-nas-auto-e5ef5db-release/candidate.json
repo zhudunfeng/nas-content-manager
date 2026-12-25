@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "schema": 14,
+  "existingForeignKeys": 4,
+  "databasePreserved": true,
+  "checks": {
+    "candidate": {
+      "imageId": "sha256:e4da1de691d8c9ac6217074eee52d005758240ca463e0ad2356b9ee458b70e62",
+      "binarySHA256": "37ba743e99ee36a332d750e787f003e8b6f10e2e4be1dedb2110908aacc58423",
+      "htmlSHA256": "dd2eb614d52df0e775487420de88b3bf216c66fee66a473c44d2552938b803df",
+      "assetCount": 49,
+      "healthy": true
+    },
+    "rollback": {
+      "imageId": "sha256:579bd7383d3cb0c459246c8570d86f69728d2436f03e50df5ba5f19fb940ddc5",
+      "binarySHA256": "6184a0f76b5a42c62623e183c23b56b56ee765483afc5420510525321fc4f76a",
+      "htmlSHA256": "9e3d1cafe90d2df50b5cd3385f372ba9f69f0a9ea113152f6175e3d913d18ea3",
+      "assetCount": 49,
+      "healthy": true
+    }
+  },
+  "imageId": "sha256:e4da1de691d8c9ac6217074eee52d005758240ca463e0ad2356b9ee458b70e62",
+  "previousImageId": "sha256:579bd7383d3cb0c459246c8570d86f69728d2436f03e50df5ba5f19fb940ddc5"
+}

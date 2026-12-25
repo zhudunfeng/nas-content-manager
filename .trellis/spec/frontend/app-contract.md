@@ -85,6 +85,14 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 
 ### JMComic advanced flow
 
+Each search result in `CollectionJMComicDialog` exposes **查看封面** alongside
+**选择并预览**. Search and pagination return text and IDs without prefetching
+covers. On explicit action, fetch one image from the current source and album
+ID, independent of download targets, selection and preview state. Reuse the
+single open cover panel and its inline retry. Cancel a pending result cover on
+search, filter or source changes, paging, mode changes and dialog closure.
+Keep the existing preview-bound cover for manual and batch downloads.
+
 `CollectionJMComicAddressFields` is embedded in the source dialog. Populate all
 six address categories from saved `jmcomicAddresses` or the server's
 `jmcomicAddressDefaults`; default API discovery and image auto-update are on.
