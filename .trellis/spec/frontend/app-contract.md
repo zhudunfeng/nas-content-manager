@@ -25,6 +25,8 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 
 ## 3. Contracts
 
+- `ComicSeriesPanel.vue` uses `detail.series.coverUrl` in the work header. The API derives it from the first readable chapter in the complete directory and that chapter's preferred version. Chapter searches, empty search results and pagination keep the same cover unless the refreshed summary changes its URL. Show a placeholder if the image cannot load and keep the chapter controls available. The reader directory hides the cover with the rest of the work header.
+
 - Original-file saving follows [Browser download contract](./browser-download-contract.md): large files use bounded sequential Range and local writable streams where supported; smaller files and unavailable capabilities use native download management. Keep the per-request SQLite snapshot independent.
 
 - Personal comic/video/image albums follow [Media album contract](../backend/media-album-contract.md). `MediaAlbums.vue` owns `#albums` list/member/single-modal flows; `ItemAlbumPicker.vue` embeds same-type selection and inline creation in existing item details. Both roles retain this personal navigation. Bind requests to the account generation and cancel superseded requests; uncertain writes require read reconciliation. Reuse `DialogShell`, `MediaCard` and `ReaderDialog`, and pass the current album page to image previous/next. Do not substitute the main library results or nest native modals.

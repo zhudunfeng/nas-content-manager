@@ -46,6 +46,54 @@ def open_fixture_series(page: Page) -> None:
     expect(page.locator('.comic-chapter-list > li')).to_have_count(3)
 
 
+def verify_cover(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
+    """验证首章封面解码、跨搜索稳定和受控图片失败回退。"""
+    panel: Locator = page.get_by_role('region', name='漫集章节', exact=True)
+    cover: Locator = panel.locator('.comic-series-detail-cover > img')
+    cover_url: str = f'/api/items/{data["firstId"]}/cover'
+    expect(cover).to_have_attribute('src', cover_url)
+    expect(cover).not_to_have_js_property('naturalWidth', 0)
+    status, _, image = harness.client.request(cover_url)
+    harness.check(status == 200 and image.startswith(b'\xff\xd8\xff'), '首章原封面接口返回真实JPEG缩略图')
+    search: Locator = panel.get_by_label('搜索章节', exact=True)
+    search.fill('中间章节独特词')
+    panel.get_by_role('button', name='搜索', exact=True).click()
+    expect(panel.locator('.comic-chapter-list > li')).to_have_count(1)
+    expect(panel.locator('.comic-chapter-list > li')).to_contain_text('中间章节独特词')
+    expect(cover).to_have_attribute('src', cover_url)
+    harness.check(True, '详情首章封面实际解码，搜索仅匹配第二章时仍保留首章封面')
+
+    panel.get_by_role('button', name='返回漫画列表', exact=True).click()
+    card: Locator = page.locator('.comic-series-card .cover-button')
+    expect(card.locator('img')).not_to_have_js_property('naturalWidth', 0)
+
+    def fail_cover(route: Route) -> None:
+        """仅中止下一次首章封面请求。"""
+        route.abort()
+
+    page.route('**' + cover_url, fail_cover, times=1)
+    card.click()
+    expect(panel.locator('.comic-series-detail-cover-fallback')).to_be_visible()
+    expect(panel.get_by_role('button', name='继续阅读', exact=True)).to_be_enabled()
+    expect(panel.locator('.comic-chapter-list > li')).to_have_count(3)
+    harness.check(True, '受控首章封面请求失败时显示占位图，章节目录和继续阅读仍可用')
+
+    first_chapter: dict[str, Any] = harness.detail(data['seriesId'])['chapters'][0]
+    versions: dict[str, Any] = request(harness.client, f'/api/comic-series/{data["seriesId"]}/chapters/{first_chapter["chapterId"]}/versions')
+    alternate_id: int = next(item['id'] for item in versions['items'] if item['id'] != data['firstId'])
+    progress: dict[str, Any] = {'position': 1, 'total': 3, 'locator': ''}
+    request(harness.client, f'/api/items/{alternate_id}/progress', 'PUT', progress)
+    panel.get_by_role('button', name='刷新漫画章节', exact=True).click()
+    expect(cover).to_have_attribute('src', f'/api/items/{alternate_id}/cover')
+    expect(cover).not_to_have_js_property('naturalWidth', 0)
+    harness.check(True, '当前账号改读首章另一版本后刷新详情，封面从占位图恢复并切换至最新代表版本')
+
+    request(harness.client, f'/api/items/{data["firstId"]}/progress', 'PUT', progress)
+    panel.get_by_role('button', name='刷新漫画章节', exact=True).click()
+    expect(cover).to_have_attribute('src', cover_url)
+    expect(cover).not_to_have_js_property('naturalWidth', 0)
+
+
 def paint(page: Page) -> None:
     """等待两帧布局完成再检查新的视口和主题。"""
     page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
@@ -89,6 +137,7 @@ def verify_reading(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]
     expect(page.locator('.reader-footer > span')).to_have_text('3 / 3 页')
     controls.get_by_role('button', name='章节目录', exact=True).click()
     selector = page.get_by_role('region', name='阅读器章节目录', exact=True)
+    expect(selector.locator('.comic-series-detail-cover')).to_have_count(0)
     selector.get_by_role('button', name='阅读章节：结束章节', exact=True).click()
     expect(controls).to_contain_text('结束章节')
     expect(controls.get_by_role('button', name='下一章', exact=True)).to_be_disabled()
@@ -114,10 +163,12 @@ def verify_reading(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]
 def verify_errors(page: Page, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
     """区分真实空搜索与受控503展示，并确认恢复后仍读取真实章节。"""
     panel = page.get_by_role('region', name='漫集章节', exact=True)
+    cover_url: str = harness.detail(data['seriesId'])['series']['coverUrl']
     panel.get_by_label('搜索章节', exact=True).fill('完全不存在的章节词')
     panel.get_by_role('button', name='搜索', exact=True).click()
     expect(panel.get_by_text('没有找到匹配的章节，请调整搜索条件。', exact=True)).to_be_visible()
-    harness.check(True, '真实章节空搜索保留作品面板并提供调整条件提示')
+    expect(panel.locator('.comic-series-detail-cover > img')).to_have_attribute('src', cover_url)
+    harness.check(True, '真实章节空搜索保留首章封面和作品面板，并提供调整条件提示')
     panel.get_by_label('搜索章节', exact=True).fill('')
     panel.get_by_role('button', name='搜索', exact=True).click()
     expect(panel.locator('.comic-chapter-list > li')).to_have_count(3)
@@ -253,9 +304,10 @@ def verify_membership_update(page: Page, harness: ComicSeriesHarness, data: dict
 
 
 def verify_deferred_directory(browser: Browser, harness: ComicSeriesHarness, data: dict[str, Any]) -> None:
-    """用真实混合列表和受控挂起的请求验证大漫集打开与返回互不阻塞。"""
+    """验证大漫集打开与返回互不阻塞，真实分页保留首章封面。"""
     task: dict[str, Any] = harness.accept(data['source'], '2011', None, data['libraryId'])
-    series_id: int = harness.by_task(task)['series']['id']
+    series: dict[str, Any] = harness.by_task(task)['series']
+    series_id: int = series['id']
     harness.verify_many_cards()
     page: Page = browser.new_page(viewport={'width': 1440, 'height': 960}, reduced_motion='reduce')
     chapter_route: str = f'**/api/comic-series/{series_id}?*'
@@ -300,6 +352,23 @@ def verify_deferred_directory(browser: Browser, harness: ComicSeriesHarness, dat
         finally:
             page.close()
 
+    page = browser.new_page(viewport={'width': 1440, 'height': 960}, reduced_motion='reduce')
+    try:
+        login(page, harness)
+        page.get_by_label('搜索内容、文件名或标签').fill(series['title'])
+        page.get_by_role('button', name=f'打开漫集：{series["title"]}，共 101 章', exact=True).click()
+        panel = page.get_by_role('region', name='漫集章节', exact=True)
+        cover: Locator = panel.locator('.comic-series-detail-cover > img')
+        cover_url: str = f'/api/items/{series["firstItemId"]}/cover'
+        expect(cover).to_have_attribute('src', cover_url)
+        panel.get_by_role('button', name='下一页', exact=True).click()
+        expect(panel.locator('.comic-chapter-list > li').first).to_contain_text('长篇第25章')
+        expect(cover).to_have_attribute('src', cover_url)
+        expect(cover).not_to_have_js_property('naturalWidth', 0)
+        harness.check(True, '大漫集翻到第二页后仍显示并解码首章封面')
+    finally:
+        page.close()
+
 
 def main() -> int:
     """准备隔离真实下载结果并运行浏览器，退出时关闭全部自有服务。"""
@@ -329,6 +398,7 @@ def main() -> int:
                 try:
                     login(page, harness)
                     open_fixture_series(page)
+                    verify_cover(page, harness, data)
                     verify_reading(page, harness, data)
                     verify_errors(page, harness, data)
                     verify_layout(page, harness, root)
