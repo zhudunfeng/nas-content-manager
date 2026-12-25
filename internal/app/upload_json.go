@@ -26,15 +26,15 @@ func decodeUploadJSON(w http.ResponseWriter, r *http.Request, target any) bool {
 		fail(w, 413, "上传控制请求超过64KiB")
 		return false
 	}
-	if err != nil || !utf8.Valid(data) || uploadJSONShape(data, reflect.TypeOf(target).Elem()) != nil || json.Unmarshal(data, target) != nil {
+	if err != nil || !utf8.Valid(data) || strictControlJSONShape(data, reflect.TypeOf(target).Elem()) != nil || json.Unmarshal(data, target) != nil {
 		fail(w, 400, "上传控制请求字段格式不正确")
 		return false
 	}
 	return true
 }
 
-// uploadJSONShape 根据请求实体类型检查每一层字段，防止标准JSON默认忽略重复和大小写别名。
-func uploadJSONShape(data []byte, kind reflect.Type) error {
+// strictControlJSONShape 根据控制请求实体类型检查每一层字段，防止标准JSON默认忽略重复和大小写别名。
+func strictControlJSONShape(data []byte, kind reflect.Type) error {
 	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
 		return fmt.Errorf("字段不能为null")
 	}
@@ -68,7 +68,7 @@ func uploadJSONShape(data []byte, kind reflect.Type) error {
 			}
 			seen[key] = true
 			var raw json.RawMessage
-			if decoder.Decode(&raw) != nil || uploadJSONShape(raw, field) != nil {
+			if decoder.Decode(&raw) != nil || strictControlJSONShape(raw, field) != nil {
 				return fmt.Errorf("字段格式错误")
 			}
 		}
@@ -92,7 +92,7 @@ func uploadJSONShape(data []byte, kind reflect.Type) error {
 			return fmt.Errorf("需要数组")
 		}
 		for _, value := range values {
-			if uploadJSONShape(value, kind.Elem()) != nil {
+			if strictControlJSONShape(value, kind.Elem()) != nil {
 				return fmt.Errorf("数组元素格式错误")
 			}
 		}

@@ -29,6 +29,11 @@ from verify_account import AccountHarness
 from verify_account_browser import AccountBrowserChecks, frontend_identity
 from verify_baseline import Blocked, OwnedProcess, clean_environment, file_identity, new_run_root, reserve_port, wait_ready, write_json
 
+SETTINGS_ROUTE: str = '/api/logs/settings'  # 固定管理员配置接口。
+DEFAULT_SETTINGS: dict[str, Any] = {  # 无自定义配置时服务端应提供的默认值。
+    'suppressPolling': True, 'includeCollectionWorker': True, 'includeEngineHelper': True, 'excludedRoutes': [], 'includedPollingRoutes': [],
+}
+
 
 class LogHarness(AccountHarness):
     """复用账号基线的进程树所有权，同时管理一个实际采集执行端。"""
@@ -168,6 +173,75 @@ class LogChecks(AccountBrowserChecks):
             raise AssertionError('日志查询响应trace不一致')
         return result
 
+    def settings(self, update: dict[str, Any] | None = None) -> dict[str, Any]:
+        """返回可编辑的配置，保留服务端发布的路由清单作为单独只读协议。"""
+        method: str = 'GET' if update is None else 'PUT'
+        result: dict[str, Any] = self.harness.client.json(SETTINGS_ROUTE, method, update)
+        result.pop('pollingRoutes')
+        return result
+
+    def default_polling_checks(self, anonymous: Client) -> None:
+        """核对默认写入规则和可诊断的拒绝，再打开轮询日志用于原追踪回归。"""
+        client: Client = self.harness.client
+        self.trace_response(anonymous.request(SETTINGS_ROUTE), 401, '匿名用户无法读取日志配置')
+        config: dict[str, Any] = self.settings()
+        self.check(config == {**DEFAULT_SETTINGS, 'revision': 'initial'}, '无配置文件时启用默认轮询降噪与两个固定远端来源')
+        catalogue: set[tuple[str, str]] = {(route['source'], route['path']) for route in client.json(SETTINGS_ROUTE)['pollingRoutes']}
+        self.check({('nas', '/api/jobs'), ('collection-worker', '/v1/capabilities'), ('engine-helper', '/v1/logs')}.issubset(catalogue), '配置发布三个固定服务的内置轮询路由清单')
+        for route in ('/api/jobs', '/api/downloads/status', '/api/collection/tasks', '/api/capabilities', '/api/logs'):
+            code, headers, _ = client.request(route, headers={'X-Qiku-Log-Polling': 'include'})
+            self.check(code == 200 and not any(row['message'] == 'HTTP请求已完成' for row in self.query(traceId=headers['X-Trace-ID'])['entries']), '默认不写入成功轮询完成日志：' + route)
+        code, headers, body = client.request('/healthz', 'HEAD')
+        self.check(code == 200 and body == b'' and not self.query(traceId=headers['X-Trace-ID'])['entries'], '默认屏蔽健康探测 HEAD 完成日志并保留追踪响应头')
+        failed: dict[str, Any] = self.trace_response(anonymous.request('/api/jobs'), 401, '轮询鉴权失败仍返回同一追踪标识')
+        self.check(any(row['fields'].get('status') == '401' for row in self.query(traceId=failed['traceId'])['entries']), '轮询鉴权失败仍记录普通查询可见的完成日志')
+        worker: Client = self.harness.worker_client()
+        _, headers, _ = worker.request('/healthz', headers={'X-Qiku-Log-Polling': 'include'})
+        self.check(not self.query(source='collection-worker', traceId=headers['X-Trace-ID'])['entries'], '匿名健康探测不能请求执行端恢复轮询日志')
+        saved: dict[str, Any] = self.settings({**config, 'suppressPolling': False})
+        self.check(not saved['suppressPolling'] and saved['revision'] != config['revision'], '运行期关闭内置屏蔽即保存新版本')
+
+    def settings_checks(self) -> None:
+        """验证设置变更、旧轮询记录、自定义路由、版本比较及写入失败回退。"""
+        self.stage = '日志动态配置'
+        client: Client = self.harness.client
+        config: dict[str, Any] = self.settings()
+        for bad in (['/api/stats?limit=1'], ['/api/*'], ['/api/stats', '/api/stats'], ['https://invalid.example/api/stats'], ['/api/test/' + 'x' * 120], ['/api/item' + str(index) for index in range(33)], None):
+            self.trace_response(client.request(SETTINGS_ROUTE, 'PUT', {**config, 'excludedRoutes': bad}), 400, '额外过滤规则严格限制路径模板、唯一性与大小')
+        self.trace_response(client.request(SETTINGS_ROUTE, 'PUT', {key: value for key, value in config.items() if key != 'suppressPolling'}), 400, '不完整设置不能隐式改变默认开关')
+        self.trace_response(client.request(SETTINGS_ROUTE, 'PUT', {**config, 'includedPollingRoutes': ['nas:/api/unknown']}), 400, '逐项恢复记录仅接受服务端发布的内置路由')
+        previous: dict[str, Any] = self.settings({**config, 'suppressPolling': True, 'excludedRoutes': ['/api/stats', '/api/items/{id}']})
+        self.trace_response(client.request(SETTINGS_ROUTE, 'PUT', config), 409, '先读取的设置版本无法覆盖已保存的新版本')
+        for source, path in (('nas', 'GET /api/monitor'), ('collection-worker', 'GET /v1/capabilities')):
+            hidden: dict[str, Any] = self.query(source=source, level='info', q=path, limit='1')
+            self.check(not hidden['entries'] and not hidden['truncated'], '内置历史过滤在来源限额前执行：' + source)
+        self.check({'nas', 'collection-worker'}.issubset({row['source'] for row in self.query(traceId=self.target_trace)['entries']}), '精确Trace查询仍可读取此前实际留存的成功轮询日志')
+        _, headers, _ = client.request('/api/stats?keep=yes')
+        self.check(not self.query(traceId=headers['X-Trace-ID'])['entries'], '自定义成功查询模板按匹配路由执行且不受查询参数干扰')
+        _, headers, _ = client.request('/api/items/987654321')
+        self.check(any(row['fields'].get('status') == '404' for row in self.query(traceId=headers['X-Trace-ID'])['entries']), '自定义参数路由仍保留失败请求完成日志')
+        selected: dict[str, Any] = self.settings({**previous, 'includedPollingRoutes': ['nas:/api/jobs', 'collection-worker:/v1/capabilities']})
+        _, headers, _ = client.request('/api/jobs')
+        self.check(any(row['fields'].get('route') == 'GET /api/jobs' for row in self.query(traceId=headers['X-Trace-ID'])['entries']), '仅恢复配置中单独选中的主服务轮询接口')
+        _, headers, _ = client.request('/api/collection/capabilities')
+        routes: set[str] = {row['fields'].get('route', '') for row in self.query(traceId=headers['X-Trace-ID'])['entries']}
+        self.check('GET /v1/capabilities' in routes and 'GET /api/collection/capabilities' not in routes and 'GET /v1/probe' not in routes, '执行端与主服务可独立恢复单条轮询路由')
+        self.check(bool(self.query(source='collection-worker', level='info', q='GET /v1/capabilities', limit='1')['entries']), '单条执行端规则在聚合查询中也即时生效')
+        hidden_worker: dict[str, Any] = self.settings({**selected, 'includeCollectionWorker': False})
+        source_result: dict[str, Any] = self.query(source='collection-worker', traceId=self.target_trace)
+        self.check(not source_result['entries'] and any(row['id'] == 'collection-worker' and row['state'] == 'disabled' for row in source_result['sources']), '关闭执行端聚合后显式标记停用且不返回其记录')
+        settings_file: Path = self.harness.root / 'data/service-log-settings.json'
+        prior_file: Path = settings_file.with_suffix('.fixture-old')
+        settings_file.rename(prior_file)
+        try:
+            settings_file.mkdir()
+            self.trace_response(client.request(SETTINGS_ROUTE, 'PUT', {**hidden_worker, 'suppressPolling': False}), 503, '持久化受阻时明确拒绝保存')
+            self.check(self.settings() == hidden_worker, '持久化失败保留原运行配置与版本')
+        finally:
+            if settings_file.is_dir():
+                settings_file.rmdir()
+            prior_file.rename(settings_file)
+
     def api_checks(self) -> None:
         """验证实际HTTP权限、trace传播、筛选、未知路径及安全日志范围。"""
         self.stage = '真实日志与trace接口'
@@ -175,6 +249,7 @@ class LogChecks(AccountBrowserChecks):
         anonymous.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         self.trace_response(anonymous.request('/api/logs'), 401, '匿名日志查询401且错误头与正文具有同一traceId')
         self.trace_response(self.harness.client.request('/healthz'), 200, '健康请求自动生成trace并出现在头与对象返回值')
+        self.default_polling_checks(anonymous)
         self.trace_response(self.harness.client.request('/api/monitor', headers={'X-Trace-ID': self.target_trace}), 200, '管理员监控接受规范请求头并返回同一traceId', self.target_trace)
         self.snapshot = self.query(traceId=self.target_trace, limit='200')
         entries: list[dict[str, Any]] = self.snapshot['entries']
@@ -219,6 +294,8 @@ class LogChecks(AccountBrowserChecks):
         viewer: Client = Client(self.harness.client.base)
         viewer.json('/api/login', 'POST', {'username': 'logs-viewer', 'password': self.viewer_password})
         self.trace_response(viewer.request('/api/logs'), 403, '成员日志查询403且错误响应有traceId')
+        self.trace_response(viewer.request(SETTINGS_ROUTE), 403, '只读成员不能读取日志配置')
+        self.trace_response(viewer.request(SETTINGS_ROUTE, 'PUT', DEFAULT_SETTINGS), 403, '只读成员不能修改日志配置')
         self.trace_response(self.harness.client.request('/api/logs', headers={'X-Qiku-User-ID': '999999'}), 401, '日志查询保留账号绑定拒绝')
         self.trace_response(self.harness.client.request('/api/logout', 'POST', {}, headers={'Origin': 'https://invalid.example'}), 403, '跨站写请求在业务前拒绝且头正文具有trace')
         marker: str = 'PrivateCanary-' + secrets.token_hex(16)
@@ -238,8 +315,11 @@ class LogChecks(AccountBrowserChecks):
     def persistence_checks(self) -> None:
         """真实重启确认有限journal恢复，并验证执行端离线的局部失败。"""
         self.stage = '日志持久化与局部故障'
+        prior: dict[str, Any] = self.settings()
         self.harness.stop()
         self.harness.start()
+        self.check(self.settings() == prior, '实际主服务重启后恢复自定义过滤与来源设置')
+        self.settings({**DEFAULT_SETTINGS, 'revision': prior['revision']})
         self.check(any(row['traceId'] == self.target_trace and row['source'] == 'nas' for row in self.query(source='nas', traceId=self.target_trace)['entries']), '实际主服务重启后仍可查询此前有限日志')
         self.harness.stop_worker()
         partial: dict[str, Any] = self.query(limit='200')
@@ -292,6 +372,7 @@ class LogChecks(AccountBrowserChecks):
             page.get_by_role('button', name='更多内容与管理', exact=True).click()
             page.get_by_role('dialog').get_by_role('button', name='服务日志', exact=True).click()
             self.check(page.get_by_role('dialog').count() == 0 and section.is_visible(), '手机更多菜单可进入日志查询', 'real-browser')
+            self.browser_settings_checks(page, section)
             page.set_viewport_size({'width': 1440, 'height': 960})
             trace_input: Locator = section.get_by_label('Trace ID', exact=True)
             trace_input.fill(self.target_trace)
@@ -315,6 +396,49 @@ class LogChecks(AccountBrowserChecks):
             self.stage = '已完成'
         finally:
             context.close()
+
+    def browser_settings_checks(self, page: Page, section: Locator) -> None:
+        """在手机宽度使用真实配置表单，覆盖版本冲突、读回与保存后重新查询。"""
+        self.stage = '真实日志配置浏览器'
+        panel: Locator = section.locator('details.logs-settings')
+        summary: Locator = panel.locator(':scope > summary')
+        rules: Locator = panel.get_by_label('额外屏蔽的主服务查询', exact=True)
+        worker: Locator = panel.get_by_role('checkbox', name='资源采集执行端', exact=True)
+        save: Locator = panel.get_by_role('button', name='保存日志配置', exact=True)
+        expect(rules).not_to_be_visible()
+        summary.focus()
+        summary.press('Enter')
+        expect(rules).to_be_visible()
+        expect(worker).to_be_checked()
+        self.check(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), '375px 下展开日志配置无横向溢出且键盘可打开', 'real-browser')
+        current: dict[str, Any] = self.settings()
+        self.settings({**current, 'excludedRoutes': ['/api/stats']})
+        worker.uncheck()
+        save.click()
+        expect(panel.get_by_role('alert')).to_contain_text('请重新读取')
+        expect(save).to_be_disabled()
+        panel.get_by_role('button', name='重新读取配置', exact=True).click()
+        expect(rules).to_have_value('/api/stats')
+        expect(worker).to_be_checked()
+        self.check(True, '配置冲突后锁定旧版本并通过真实接口读回当前值', 'real-browser')
+        panel.get_by_text('逐条配置轮询接口', exact=True).click()
+        jobs: Locator = panel.get_by_role('checkbox', name='/api/jobs', exact=True)
+        expect(jobs).to_be_checked()
+        jobs.uncheck()
+        rules.fill('/api/items/{id}')
+        worker.uncheck()
+        save.click()
+        expect(panel.get_by_role('status')).to_have_text('日志配置已保存并生效。')
+        expect(section.locator('[data-log-source="collection-worker"] .logs-source-state')).to_have_text('未启用')
+        current = self.settings()
+        self.check(current['excludedRoutes'] == ['/api/items/{id}'] and current['includedPollingRoutes'] == ['nas:/api/jobs'], '移动表单逐项保存内置及自定义规则并刷新来源状态', 'real-browser')
+        jobs.check()
+        rules.fill('')
+        worker.check()
+        save.click()
+        expect(panel.get_by_role('status')).to_have_text('日志配置已保存并生效。')
+        expect(section.locator('[data-log-source="collection-worker"] .logs-source-state')).not_to_have_text('未启用')
+        summary.click()
 
     def refresh_checks(self, page: Page, section: Locator) -> None:
         """以浏览器时钟和受控可见事件核对默认关闭、启用、暂停及恢复。"""
@@ -482,6 +606,7 @@ def main() -> int:
         for cookie in harness.client.cookies:
             checks.remember_session_token(cookie.value)
         checks.api_checks()
+        checks.settings_checks()
         checks.persistence_checks()
         if not args.api_only:
             with sync_playwright() as playwright:

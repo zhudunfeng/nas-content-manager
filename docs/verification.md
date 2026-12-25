@@ -1009,3 +1009,7 @@ Vue严格类型/生产构建、Go vet/test及三个服务Windows/Linux amd64/arm
 ## 2026-12-25 能力设置影响说明
 
 本地 Windows 主服务、执行端和 Edge 核对了 66 项下载及 18 项宿主说明，覆盖键盘展开、375／768／1024／1440 px 明暗主题、下载并发与上传开关的实际保存、执行端离线，以及执行端返回旧文案时的兼容读取和保存。前端生产构建、Go 构建和 vet 通过。临时 Go 验证确认字段定义变化仍被拒绝，已清除测试源。部署验收待完成。[验收总结与证据](../.trellis/tasks/archive/2026-12/12-25-settings-impact-help/summary.md)
+
+## 2026-12-25 日志聚合动态配置与轮询降噪
+
+Windows 回环日志验证通过 118 项，覆盖默认轮询屏蔽、逐条调整、主服务自定义模板、历史 Trace 查询、保存失败、重启恢复、移动端配置及版本冲突。监控通过 62 项，核心五媒体基线通过 64 项。前端生产构建、Go vet/test 和三项服务的 Windows、Linux amd64/arm64 构建通过。真实 NAS 与 Linux 助手运行验收待完成。[验收总结与证据](../.trellis/tasks/12-25-service-log-settings/summary.md)

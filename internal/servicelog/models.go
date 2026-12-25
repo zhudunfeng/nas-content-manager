@@ -11,7 +11,7 @@ const (
 	fieldValueLimit = 160          // 单项安全属性最大UTF-8字节数。
 	entryLimit      = 4096         // 单条日志编码后的最大字节数。
 	journalLimit    = 4 << 20      // 当前文件及一个轮转文件各自的最大字节数。
-	queryLimit      = 200          // 单次查询最多返回的日志条数。
+	MaxQueryLimit   = 200          // 单次查询最多返回的日志条数。
 )
 
 // Entry 仅保存受控服务已经脱敏的结构化日志。
@@ -45,13 +45,14 @@ type Result struct {
 
 // Query 定义只读筛选，不接收路径、命令或任意目标地址。
 type Query struct {
-	Source  string    // all或固定服务来源。
-	Level   string    // all或精确日志级别。
-	Keyword string    // 最多200字节的字面大小写不敏感关键词。
-	TraceID string    // 精确规范追踪标识。
-	Since   time.Time // 包含该起始时间，零值表示未设置。
-	Until   time.Time // 包含该结束时间，零值表示未设置。
-	Limit   int       // 返回条数，默认100，最大200。
+	Source        string           // all或固定服务来源。
+	Level         string           // all或精确日志级别。
+	Keyword       string           // 最多200字节的字面大小写不敏感关键词。
+	TraceID       string           // 精确规范追踪标识。
+	Since         time.Time        // 包含该起始时间，零值表示未设置。
+	Until         time.Time        // 包含该结束时间，零值表示未设置。
+	Limit         int              // 返回条数，默认100，最大200。
+	RequestPolicy RequestLogPolicy // 服务端对历史成功访问日志应用的规则，不接收公开查询参数。
 }
 
 // sourceName 返回固定中文服务名称，未知来源不导出调用方原文。

@@ -47,7 +47,7 @@ func (a *App) collectionWorkerCall(ctx context.Context, method string, endpoint 
 		return 503, collectionProblem(503, "执行端配置不可用")
 	}
 	request.Header.Set("Authorization", "Bearer "+strings.TrimSpace(string(token)))
-	servicelog.Propagate(request)
+	a.propagateServiceLogRequest(request, "collection-worker")
 	if input != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}

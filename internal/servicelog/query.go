@@ -56,7 +56,7 @@ func ParseQuery(values url.Values) (Query, error) {
 			}
 		case "limit":
 			limit, err := strconv.Atoi(value)
-			if err != nil || limit < 1 || limit > queryLimit || strconv.Itoa(limit) != value {
+			if err != nil || limit < 1 || limit > MaxQueryLimit || strconv.Itoa(limit) != value {
 				return Query{}, fmt.Errorf("日志条数需要为1至200的整数")
 			}
 			query.Limit = limit
@@ -131,7 +131,7 @@ func Merge(query Query, results ...Result) Result {
 		return a.ID > b.ID
 	})
 	limit := query.Limit
-	if limit < 1 || limit > queryLimit {
+	if limit < 1 || limit > MaxQueryLimit {
 		limit = 100
 	}
 	if len(result.Entries) > limit {
@@ -144,6 +144,9 @@ func Merge(query Query, results ...Result) Result {
 // matches 按脱敏后的日志精确应用来源、级别、追踪与包含端点的时间筛选。
 func matches(query Query, entry Entry) bool {
 	if query.Source != "" && query.Source != "all" && query.Source != entry.Source || query.Level != "" && query.Level != "all" && query.Level != entry.Level || query.TraceID != "" && query.TraceID != entry.TraceID {
+		return false
+	}
+	if query.TraceID == "" && query.RequestPolicy.suppressesEntry(entry) {
 		return false
 	}
 	when, err := time.Parse(time.RFC3339Nano, entry.Time)
@@ -165,7 +168,7 @@ func matches(query Query, entry Entry) bool {
 // SanitizeResult 严格核验整个远端结果并再次脱敏，任何不合法条目都使该来源失败。
 func SanitizeResult(result Result, expectedSource string) (Result, error) {
 	invalid := fmt.Errorf("日志来源响应无效或超过安全预算")
-	if !validSource(expectedSource) || result.Entries == nil || len(result.Entries) > queryLimit || len(result.Sources) != 1 || result.Sources[0].ID != expectedSource {
+	if !validSource(expectedSource) || result.Entries == nil || len(result.Entries) > MaxQueryLimit || len(result.Sources) != 1 || result.Sources[0].ID != expectedSource {
 		return Result{}, invalid
 	}
 	if len(result.CollectedAt) > 64 {

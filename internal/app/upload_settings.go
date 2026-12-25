@@ -65,7 +65,7 @@ func (m *uploadManager) loadSettings() {
 					}
 					file.Close()
 					var state uploadSettingsState
-					if err == nil && len(data) <= 16<<10 && uploadJSONShape(data, reflect.TypeOf(state)) == nil && json.Unmarshal(data, &state) == nil && validUploadSettings(state) {
+					if err == nil && len(data) <= 16<<10 && strictControlJSONShape(data, reflect.TypeOf(state)) == nil && json.Unmarshal(data, &state) == nil && validUploadSettings(state) {
 						// 兼容保留历史像素字段形状，但不再用于运行时图片准入。
 						m.settings, m.saved = state, true
 					} else {

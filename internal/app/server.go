@@ -32,6 +32,7 @@ type App struct {
 	db             *sql.DB                      // 本地数据库连接。
 	logger         *slog.Logger                 // 中文结构化业务日志。
 	serviceLogs    *servicelog.Store            // 当前实例的有界脱敏服务日志，与数据根租约共同管理。
+	logSettings    serviceLogSettingsState      // 受版本约束的服务日志运行设置。
 	ctx            context.Context              // 应用生命周期。
 	mu             sync.Mutex                   // 活跃任务与登录速率锁。
 	cancels        map[int64]context.CancelFunc // 可取消的任务句柄。
@@ -125,6 +126,7 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	workCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	a := &App{config: config, db: db, logger: logger, serviceLogs: serviceLogs, ctx: workCtx, cancels: make(map[int64]context.CancelFunc), loginAttempts: make(map[string]loginAttempt), wake: make(chan struct{}, 1), streams: make(chan struct{}, 16), readerSlots: make(chan struct{}, 4), capabilityHost: options.CapabilityHost, frontend: frontend, startedAt: time.Now()}
+	a.loadServiceLogSettings()
 	a.torrentSearch = newTorrentSearchManager(config.TorrentSearch)
 	defer a.torrentSearch.http.CloseIdleConnections()
 	a.startDownloads()
@@ -147,7 +149,8 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 		routes.ServeHTTP(w, r)
 	})
 	requests := &requestLifecycle{}
-	server := &http.Server{Addr: config.Addr, Handler: servicelog.Middleware(logger, requests.wrap(handler)), BaseContext: func(net.Listener) context.Context { return workCtx }, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
+	loggedHandler := servicelog.MiddlewareWithRequestPolicy(logger, requests.wrap(handler), "nas", a.serviceRequestLogPolicy)
+	server := &http.Server{Addr: config.Addr, Handler: loggedHandler, BaseContext: func(net.Listener) context.Context { return workCtx }, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
 	// 不设置全局 WriteTimeout，避免长视频被短响应超时截断。
 	serveDone := make(chan struct{})
 	var serveErr error
@@ -270,8 +273,8 @@ func (a *App) routes() http.Handler {
 		"GET /api/items/{id}/file": a.file, "GET /api/items/{id}/cover": a.cover,
 		"GET /api/items/{id}/comic": a.comic, "GET /api/items/{id}/pages/{index}": a.comicPage,
 		"GET /api/items/{id}/text": a.text, "GET /api/settings": a.settings, "GET /api/backup": a.backup,
-		"GET /api/monitor": a.monitor,
-		"GET /api/logs":    a.logs,
+		"GET /api/monitor": a.monitor, "GET /api/logs": a.logs,
+		"GET /api/logs/settings": a.getServiceLogSettings, "PUT /api/logs/settings": a.putServiceLogSettings,
 	} {
 		mux.HandleFunc(pattern, a.auth(handler))
 	}

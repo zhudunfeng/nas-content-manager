@@ -202,6 +202,11 @@ func preserveWriter(state *responseState) http.ResponseWriter {
 
 // Middleware 在所有鉴权和业务处理之外关联请求，记录安全完成日志并保留原媒体流。
 func Middleware(logger *slog.Logger, next http.Handler) http.Handler {
+	return MiddlewareWithRequestPolicy(logger, next, "", nil)
+}
+
+// MiddlewareWithRequestPolicy 在确定匹配路由和最终状态后应用访问日志策略，其他追踪能力不受影响。
+func MiddlewareWithRequestPolicy(logger *slog.Logger, next http.Handler, source string, policyFor func(*http.Request, string) RequestLogPolicy) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -235,6 +240,9 @@ func Middleware(logger *slog.Logger, next http.Handler) http.Handler {
 			if status == 0 {
 				status = http.StatusOK
 			}
+			if !failed && policyFor != nil && policyFor(request, source).suppressesRequest(source, request.Method, request.Pattern, status) {
+				return
+			}
 			route := request.Pattern
 			if route == "" || strings.ContainsAny(route, "?&#=@\\\r\n") || len(route) > fieldValueLimit {
 				route = "unmatched"
@@ -250,7 +258,7 @@ func Middleware(logger *slog.Logger, next http.Handler) http.Handler {
 				method = "[无效方法]"
 			}
 			// 不记录请求正文、查询串、认证头或异常原文；业务关联仅依赖规范traceId。
-			logger.Log(request.Context(), level, "HTTP请求已完成", "traceId", id, "method", method, "route", route, "status", status, "durationMs", time.Since(started).Milliseconds(), "bytes", state.bytes)
+			logger.Log(request.Context(), level, requestCompleted, "traceId", id, "method", method, "route", route, "status", status, "durationMs", time.Since(started).Milliseconds(), "bytes", state.bytes)
 			if failed && startedBeforeFailure {
 				panic(http.ErrAbortHandler)
 			}

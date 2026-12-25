@@ -24,9 +24,9 @@ Applies to `internal/servicelog`, application/worker/helper HTTP entry points, a
 ### Query and aggregation
 
 - Parameters: `source=all|nas|collection-worker|engine-helper` (default all), `level=all|debug|info|warn|error` (default all, exact), `q` (literal case-insensitive over sanitized message/fields, at most200 UTF-8 bytes), `traceId` (exact canonical ID), optional inclusive RFC3339Nano `since`/`until`, `limit` (default100,1–200). Reject unknown/repeated parameters, invalid values and inverted times.
-- Newest first, deterministic source/ID tie break, latest bounded matching set, explicit `truncated` when more exists. Frontend pages only that fixed set; live offset pagination is not complete history. User narrows filters when truncated.
+- Newest first, deterministic source/ID tie break and a bounded matching set. Preserve `truncated` when the aggregate or any queried source reached its window, including a legacy source before the main filter. The frontend pages only the returned set. Users narrow filters when truncated.
 - Remote queries each use2-second context and1MiB body limit. `DecodeResultJSON` checks raw complete required DTO keys, exact casing, duplicates, unknown keys and nulls before typed validation; a typed zero-value result alone cannot distinguish missing required bool/number/string fields. Revalidate source, times, IDs, levels and field/size bounds, then sanitize again. An unrelated200 object is not a valid empty source. Older missing routes are unsupported, offline/invalid sources unavailable; preserve other results.
-- No business lock/DB transaction spans remote queries. Queries never install/start services or modify settings. A query's completion record appears after its response and can be found in a later query.
+- No business lock/DB transaction spans remote queries. Queries never install/start services or modify settings. A retained query completion record appears after its response and can be found in a later query.
 
 ### Trace ID
 
@@ -34,7 +34,7 @@ Applies to `internal/servicelog`, application/worker/helper HTTP entry points, a
 - Browser fetch helpers generate a fresh ID/request using one helper. Preserve binding, Range, keepalive, abort and session guards. Native media/HTML requests receive server IDs; never buffer media merely to set a request header.
 - JSON object responses add top-level `traceId` without changing original fields. Arrays/scalars/null, binary/HTML/files keep their shape and carry the response header. Enrich/remove fields with `json.RawMessage`, preserving int64 precision. Add trace before enforcing upload's64KiB final encoding budget; do not add it to each estimated item.
 - app→worker/helper fixed calls propagate context trace. Do not forward to arbitrary third-party origins. Strict helper/desktop HTTP decoders validate/remove only top-level trace then retain original unknown-field rejection; older responses without trace remain readable. Control-pipe and stored JSON remain untouched.
-- Each completed request, including health/static/HEAD/rejection, records controlled Chinese text, trace, method, matched route template, final status and duration. Unknown routes use a fixed label. Never store raw path/query/header/body/panic. Preserve streaming, informational statuses, Flusher, ReaderFrom and ResponseController deadlines; no response buffering.
+- A recorded completion uses controlled Chinese text, trace, method, matched route template, final status and duration. Unknown routes use a fixed label. Apply success-only polling suppression at completion. Never store raw path/query/header/body/panic. Preserve streaming, informational statuses, Flusher, ReaderFrom and ResponseController deadlines; no response buffering.
 - Preserve the same request pointer within synchronous middleware/context replacement so ServeMux's matched `Pattern` remains visible to the outer completion logger. Store request accounting includes the outer completion log; close its journal only after that accounting drains. Create the helper journal after first-run volume claim, since an earlier directory would invalidate its empty-volume admission.
 - Request business logs use InfoContext/WarnContext/ErrorContext with actual context. Background logs may have empty trace; task/operation IDs associate asynchronous work. A request trace does not promise full post-restart task lineage.
 - Existing integration helpers use `verify.business_json` to validate/remove only optional top-level HTTP trace metadata before exact business DTO comparisons. Raw `Client.request` remains untouched so trace-specific checks see the original response. Never strip nested entity keys, control-pipe JSON or persisted fixtures. Readiness still requires exact health business fields and the owned process/static challenge.
@@ -62,7 +62,7 @@ Applies to `internal/servicelog`, application/worker/helper HTTP entry points, a
 
 ## 5. Good / Base / Bad Cases
 
-- Good: monitor calls worker capabilities using the same trace; the next filtered log query returns NAS and worker completions.
+- With monitoring and worker capability completion logging enabled, a single trace query returns both retained completions from the monitor call.
 - Base: worker disabled; admin sees local records and explicit source scope.
 - Bad: expose arbitrary stdout tokens; wrap every DTO in a new envelope; add trace to control pipes; trust unrelated200; store raw404 path containing a secret.
 
@@ -83,4 +83,52 @@ logger.Info("请求失败", "url", r.URL.String(), "body", input)
 logger.WarnContext(r.Context(), "请求未完成", "state", "rejected")
 servicelog.Propagate(internalRequest)
 servicelog.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "请求参数无效"})
+```
+
+## Scenario: Dynamic aggregation and successful polling requests
+
+### 1. Scope / Trigger
+
+Applies to collection of HTTP completion events, historical aggregation and the administrator settings panel inside the logs page.
+
+### 2. Signatures
+
+`GET /api/logs/settings` and `PUT /api/logs/settings` share the application DTO `{revision:string,suppressPolling:boolean,includeCollectionWorker:boolean,includeEngineHelper:boolean,excludedRoutes:string[],includedPollingRoutes:string[]}`. Responses also carry standard trace metadata and a read-only `pollingRoutes:{source:string,path:string}[]` catalogue. Each unique `source:path` in `includedPollingRoutes` restores recording for a built-in route in that service. The server accepts only entries from its own catalogue.
+
+### 3. Contracts
+
+- Default: `initial` revision, built-in suppression enabled, both fixed remote sources eligible, no custom templates. The NAS source is mandatory. Separate collection from aggregation eligibility so pausing a remote query leaves that service's history available after reactivation.
+- Apply configuration with one immutable runtime snapshot published after the private settings file is replaced. A read-only query takes a single snapshot for filtering and source selection. Save uses a last-read revision. After an unknown or conflicting save, the UI reads back current values before another write.
+- Match the canonical ServeMux route template and a real GET/HEAD with status 2xx or 304. Custom templates are exact `/api/` paths with literal segments or entire parameter segments such as `{id}`, at most32 distinct rules and120 bytes each. Custom rules remain active when built-in suppression is disabled. Never suppress errors, recovering panics, writes or independently emitted business logs.
+- Filter retained completion events before the per-source limit where supported. The main service reapplies the policy during aggregation for mixed versions. Older sources can reach their result limit before filtering, so preserve their truncation signal. An exact trace search bypasses historical hiding and still obeys aggregation source selection.
+- The main service can send `X-Qiku-Log-Polling: include` to the fixed worker/helper to restore built-in logging on these requests, or send the comma-separated built-in route templates selected for that peer. Only trusted worker requests and the private helper socket can use the header. Incoming public NAS requests cannot override suppression. The unauthenticated worker health probe keeps the fixed capture rule and is omitted from the editable catalogue. Trace headers remain independent.
+
+### 4. Validation & Error Matrix
+
+| Condition | Expected |
+| --- | --- |
+| Missing DTO fields, invalid or repeated templates | 400 and prior configuration |
+| Stale revision | 409 and prior configuration |
+| Persistence fails before replacement | 503 and prior runtime configuration |
+| Aggregation source unchecked | `disabled`, zero remote calls |
+| Legacy remote | Existing response format, main service filters the bounded snapshot |
+
+### 5. Good / Base / Bad Cases
+
+- `GET /api/jobs` 200 skips recording while a 401 on the same route remains visible.
+- A normal `GET /api/stats` completion is recorded until its template is added to the custom list.
+- Tests should fail if a rejected request can be hidden, a wildcard accepted, or a configuration change removes journal rows.
+
+### 6. Tests Required
+
+Run `scripts/verify_service_logs.py` to assert fresh defaults, remote correlation when enabled, historical filtering at the source limit, trace bypass, a failed settings save, restart, source toggles, permission boundaries and mobile conflict reconciliation. Exercise the common middleware and query matchers for HEAD, 304, failed responses and writes. Record mixed-version and private helper coverage separately from real loopback and NAS evidence.
+
+### 7. Wrong vs Correct
+
+```go
+// 错误：请求路径含实际标识，访问过滤不能按原始请求地址匹配。
+matchedRoute := request.URL.Path
+
+// 正确：使用路由模板，并在输出前核对实际方法和最终状态。
+matchedRoute := request.Pattern
 ```

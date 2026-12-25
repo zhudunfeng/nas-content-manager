@@ -285,7 +285,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("DELETE /v1/operations/{id}", s.deleteOperationHTTP)
 	mux.HandleFunc("GET /v1/probe", s.probeHTTP)
 	mux.HandleFunc("DELETE /v1/probe", s.probeHTTP)
-	return servicelog.Middleware(s.logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return servicelog.MiddlewareWithRequestPolicy(s.logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		if r.URL.Path != "/healthz" {
@@ -335,7 +335,7 @@ func (s *Service) Handler() http.Handler {
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, bodyLimit)
 		mux.ServeHTTP(w, r)
-	}))
+	}), "collection-worker", servicelog.RemoteRequestLogPolicy)
 }
 
 // logsHTTP 在既有Bearer认证和关闭准入内返回本执行端的有限安全日志。
@@ -354,6 +354,7 @@ func (s *Service) logsHTTP(w http.ResponseWriter, r *http.Request) {
 		failJSON(w, http.StatusServiceUnavailable, "获取服务日志暂不可用")
 		return
 	}
+	query.RequestPolicy = servicelog.RemoteRequestLogPolicy(r, "collection-worker")
 	writeJSON(w, http.StatusOK, s.serviceLogs.Query(query))
 }
 

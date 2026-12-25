@@ -2,15 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, ApiError, errorMessage, isAbort } from '../api'
 import { sessionGeneration } from '../session'
-import { defaultServiceLogFilters, serviceLogLevelLabel, serviceLogLimit, serviceLogPageSize, serviceLogParameters, serviceLogSourceStateLabel, validServiceLogTraceId, type ServiceLogEntry, type ServiceLogFilters, type ServiceLogResult } from '../serviceLogs'
+import { defaultServiceLogFilters, serviceLogLevelLabel, serviceLogPageSize, serviceLogParameters, serviceLogSourceNames, serviceLogSourceStateLabel, validServiceLogTraceId, type ServiceLogEntry, type ServiceLogFilters, type ServiceLogResult, type ServiceLogSourceID } from '../serviceLogs'
 import Icon from './Icon.vue'
+import ServiceLogSettings from './ServiceLogSettings.vue'
 
 /** 用户主动开启后每十五秒刷新一次，默认不轮询日志。 */
 const refreshMilliseconds: number = 15000
 /** 单轮聚合请求的浏览器等待上限，失败不抹掉上次结果。 */
 const timeoutMilliseconds: number = 12000
-/** 固定服务的中文名称，只用于没有返回来源元信息时的后备显示。 */
-const sourceNames: Record<string, string> = { nas: '栖库主服务', 'collection-worker': '资源采集执行端', 'engine-helper': '引擎部署助手' }
 const draft = ref<ServiceLogFilters>(defaultServiceLogFilters())
 const applied = ref<ServiceLogFilters>(defaultServiceLogFilters())
 /** 成功结果所使用的条件，失败后不得用新条件冒充旧快照范围。 */
@@ -48,7 +47,7 @@ function dateTime(value: string): string {
 
 /** 优先采用服务端来源名称，不把未知来源解释成已接入服务。 */
 function sourceName(id: string): string {
-  return result.value?.sources.find((source): boolean => source.id === id)?.name ?? sourceNames[id] ?? '未知来源'
+  return result.value?.sources.find((source): boolean => source.id === id)?.name ?? serviceLogSourceNames[id as ServiceLogSourceID] ?? '未知来源'
 }
 
 /** 为展开区生成稳定字段顺序，只显示已清理文本。 */
@@ -201,9 +200,11 @@ onBeforeUnmount((): void => {
   <section class="service-logs" aria-labelledby="service-logs-title">
     <div class="logs-heading"><div><h2 id="service-logs-title">日志查询</h2><p>聚合栖库与已接入执行端的近期日志，按请求关联标识追踪问题。</p></div><div class="logs-refresh-controls"><label class="logs-auto"><input v-model="automatic" type="checkbox" @change="changeAutomatic" /><span>自动刷新日志</span></label><button class="secondary-button" type="button" aria-label="刷新日志" :disabled="loading" @click="refresh"><Icon name="refresh" :size="17" />{{ loading ? '查询中…' : '刷新' }}</button></div></div>
 
+    <ServiceLogSettings @changed="load(applied)" />
+
     <form class="logs-filter" aria-label="日志筛选" @submit.prevent="submit">
       <div class="logs-filter-grid">
-        <label>日志来源<select v-model="draft.source"><option value="all">全部来源</option><option value="nas">栖库主服务</option><option value="collection-worker">资源采集执行端</option><option value="engine-helper">引擎部署助手</option></select></label>
+        <label>日志来源<select v-model="draft.source"><option value="all">全部来源</option><option v-for="(name, id) in serviceLogSourceNames" :key="id" :value="id">{{ name }}</option></select></label>
         <label>日志级别<select v-model="draft.level"><option value="all">全部级别</option><option value="debug">调试（精确级别）</option><option value="info">信息（精确级别）</option><option value="warn">警告（精确级别）</option><option value="error">错误（精确级别）</option></select></label>
         <label>时间范围<select v-model="draft.period"><option value="15m">最近 15 分钟</option><option value="1h">最近 1 小时</option><option value="24h">最近 24 小时</option><option value="all">保留全部</option><option value="custom">自定义起止</option></select></label>
         <label class="logs-keyword">关键词<input v-model="draft.keyword" type="search" maxlength="200" placeholder="搜索安全消息与字段" /></label>
@@ -221,7 +222,7 @@ onBeforeUnmount((): void => {
     <template v-if="result">
       <section class="logs-source-section" aria-labelledby="logs-sources-title"><div class="logs-section-heading"><h2 id="logs-sources-title">来源与留存</h2><span>采集于 {{ dateTime(result.collectedAt) }}</span></div><p v-if="partialSources" class="logs-partial">{{ partialSources }} 个来源暂不可用或尚未接入，其余可用来源仍会返回结果。</p><div class="logs-source-grid" :class="{ 'logs-stale': requestError }"><article v-for="source in result.sources" :key="source.id" class="logs-source-card" :data-log-source="source.id"><div class="logs-source-heading"><h3>{{ source.name }}</h3><span class="logs-source-state" :class="`logs-source-${source.state}`">{{ requestError ? '上次状态' : serviceLogSourceStateLabel(source.state) }}</span></div><p>{{ source.message }}</p><dl><div><dt>当前保留</dt><dd>{{ source.retained }} 条</dd></div><div><dt>最早留存</dt><dd>{{ dateTime(source.oldestAt) }}</dd></div></dl></article></div></section>
 
-      <section class="logs-result-section" aria-labelledby="logs-results-title"><div class="logs-section-heading"><div><h2 id="logs-results-title" ref="resultHeading" tabindex="-1">查询结果<span v-if="requestError" class="logs-old-label">上次快照</span></h2><p>{{ appliedDescription }}</p></div><span>{{ result.entries.length }} 条 · 最新优先</span></div><p v-if="result.truncated" class="logs-truncated" role="status"><Icon name="warning" :size="17" />匹配日志超过 {{ serviceLogLimit }} 条，当前仅显示最新 {{ result.entries.length }} 条。请缩小时间范围或添加关键词。</p><p class="logs-page-range">分页仅针对本次返回的最新 {{ result.entries.length }} 条，不能据此判断完整历史或匹配总量。</p>
+      <section class="logs-result-section" aria-labelledby="logs-results-title"><div class="logs-section-heading"><div><h2 id="logs-results-title" ref="resultHeading" tabindex="-1">查询结果<span v-if="requestError" class="logs-old-label">上次快照</span></h2><p>{{ appliedDescription }}</p></div><span>{{ result.entries.length }} 条 · 最新优先</span></div><p v-if="result.truncated" class="logs-truncated" role="status"><Icon name="warning" :size="17" />日志超出本次查询范围，当前返回 {{ result.entries.length }} 条。请缩小时间范围或添加关键词。</p><p class="logs-page-range">分页仅针对本次返回的最新 {{ result.entries.length }} 条，不能据此判断完整历史或匹配总量。</p>
         <div v-if="visibleEntries.length" class="logs-entry-list" :class="{ 'logs-stale': requestError }" :aria-busy="loading"><article v-for="entry in visibleEntries" :key="`${entry.source}:${entry.id}`" class="logs-entry" :data-log-id="entry.id"><div class="logs-entry-meta"><span class="logs-level" :class="`logs-level-${entry.level.toLowerCase()}`">{{ serviceLogLevelLabel(entry.level) }}</span><span class="logs-entry-source">{{ sourceName(entry.source) }}</span><time :datetime="entry.time">{{ dateTime(entry.time) }}</time></div><p class="logs-message">{{ entry.message }}</p><button v-if="validServiceLogTraceId(entry.traceId)" class="logs-entry-trace" type="button" :aria-label="`查询 Trace ID ${entry.traceId}`" @click="queryTrace(entry.traceId)"><Icon name="link" :size="15" /><span>Trace ID <code>{{ entry.traceId }}</code></span><Icon name="search" :size="14" /></button><details v-if="Object.keys(entry.fields).length" class="logs-entry-fields"><summary>查看字段（{{ Object.keys(entry.fields).length }}）</summary><dl><div v-for="[name, value] in entryFields(entry)" :key="name"><dt>{{ name }}</dt><dd>{{ value }}</dd></div></dl></details></article></div>
         <div v-else class="logs-empty"><Icon name="logs" :size="34" /><h3>没有找到匹配日志</h3><p>{{ partialSources ? '部分来源未返回结果，也可调整条件查询其他可用来源。' : '试试更宽的时间范围，或减少关键词与级别条件。' }}</p><button class="secondary-button" type="button" @click="reset">重置筛选</button></div>
         <nav v-if="result.entries.length > serviceLogPageSize" class="logs-pagination" aria-label="本次日志结果分页"><button class="secondary-button" type="button" :disabled="page <= 1" @click="changePage(-1)"><Icon name="back" :size="16" />上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button class="secondary-button" type="button" :disabled="page >= pages" @click="changePage(1)">下一页<Icon name="chevron" :size="16" /></button></nav>

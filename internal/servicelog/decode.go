@@ -23,7 +23,7 @@ func DecodeResultJSON(data []byte, expectedSource string) (Result, error) {
 	}
 	var entries []json.RawMessage
 	var sources []json.RawMessage
-	if json.Unmarshal(object["entries"], &entries) != nil || entries == nil || len(entries) > queryLimit || json.Unmarshal(object["sources"], &sources) != nil || len(sources) != 1 {
+	if json.Unmarshal(object["entries"], &entries) != nil || entries == nil || len(entries) > MaxQueryLimit || json.Unmarshal(object["sources"], &sources) != nil || len(sources) != 1 {
 		return Result{}, invalid
 	}
 	for _, raw := range sources {

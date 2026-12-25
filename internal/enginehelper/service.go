@@ -253,7 +253,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("POST /api/collection/components/{component}/start", s.handleCollectionStart)
 	mux.HandleFunc("GET /api/collection/components/tasks/{id}", s.handleCollectionTask)
 	mux.HandleFunc("POST /api/collection/components/tasks/{id}/retry", s.handleCollectionRetry)
-	return servicelog.Middleware(s.logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return servicelog.MiddlewareWithRequestPolicy(s.logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		s.requestMu.Lock()
 		if s.closing || s.ctx.Err() != nil {
@@ -270,7 +270,7 @@ func (s *Service) Handler() http.Handler {
 		// 不换请求指针，固定路由模板才能在外层完成日志中保留。
 		*r = *r.WithContext(ctx)
 		mux.ServeHTTP(w, r)
-	}))
+	}), "engine-helper", servicelog.RemoteRequestLogPolicy)
 }
 
 // handleLogs 仅经既有私有Unix socket返回本助手的有界脱敏记录。
@@ -289,6 +289,7 @@ func (s *Service) handleLogs(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusServiceUnavailable, "引擎助手日志暂不可用")
 		return
 	}
+	query.RequestPolicy = servicelog.RemoteRequestLogPolicy(r, "engine-helper")
 	respond(w, http.StatusOK, s.serviceLogs.Query(query))
 }
 

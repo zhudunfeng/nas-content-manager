@@ -1,5 +1,7 @@
 /** 日志来源限定为应用拥有的固定服务。 */
 export type ServiceLogSourceID = 'nas' | 'collection-worker' | 'engine-helper'
+/** 固定来源中文名称，用于来源筛选、配置和未返回来源元信息时的展示。 */
+export const serviceLogSourceNames: Record<ServiceLogSourceID, string> = { nas: '栖库主服务', 'collection-worker': '资源采集执行端', 'engine-helper': '引擎部署助手' }
 /** 来源筛选中的全部服务选项。 */
 export type ServiceLogSourceFilter = 'all' | ServiceLogSourceID
 /** 精确日志级别，不表示最低级别。 */
@@ -39,6 +41,27 @@ export interface ServiceLogResult {
   /** 是否还有未返回的匹配条目。 */ truncated: boolean
   /** 聚合结果采集时间。 */ collectedAt: string
   /** 当前查询请求的响应关联标识。 */ traceId?: string
+}
+
+/** 管理员可在运行中修改的服务日志配置。 */
+export interface ServiceLogSettings {
+  /** 页面读取时的版本，保存时用于检测并发修改。 */ revision: string
+  /** 是否跳过内置轮询路由的成功完成日志。 */ suppressPolling: boolean
+  /** 是否将资源采集执行端纳入聚合查询。 */ includeCollectionWorker: boolean
+  /** 是否将引擎部署助手纳入聚合查询。 */ includeEngineHelper: boolean
+  /** 额外屏蔽的主服务成功查询路由模板。 */ excludedRoutes: string[]
+  /** 恢复记录的内置轮询路由，使用“来源:路由模板”标识。 */ includedPollingRoutes: string[]
+}
+
+/** 一条可以单独恢复记录的内置轮询路由。 */
+export interface ServiceLogPollingRoute {
+  /** 负责该接口的固定服务。 */ source: ServiceLogSourceID
+  /** 服务端匹配的路由模板。 */ path: string
+}
+
+/** 配置响应附带服务端定义的内置路由，保存时仅提交可编辑字段。 */
+export interface ServiceLogSettingsView extends ServiceLogSettings {
+  /** 可逐项调整的内置路由。 */ pollingRoutes: ServiceLogPollingRoute[]
 }
 
 /** 表单草稿与已应用条件共用的显式筛选类型。 */

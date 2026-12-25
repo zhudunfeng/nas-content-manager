@@ -242,13 +242,19 @@ func (a *App) activateManagedDownload(ctx context.Context, connection enginecont
 
 // writeEnginePrivateJSON 原子保存无凭据的绑定或来源选择，避免中断留下半个文档。
 func writeEnginePrivateJSON(path string, value any) error {
+	_, err := publishPrivateJSON(path, value)
+	return err
+}
+
+// publishPrivateJSON 同步私有临时文件后原子发布，单独返回替换是否已发生以区分后续目录同步故障。
+func publishPrivateJSON(path string, value any) (bool, error) {
 	data, err := json.Marshal(value)
 	if err != nil {
-		return err
+		return false, err
 	}
-	f, err := os.CreateTemp(filepath.Dir(path), ".engine-*.tmp")
+	f, err := os.CreateTemp(filepath.Dir(path), ".private-*.tmp")
 	if err != nil {
-		return err
+		return false, err
 	}
 	name := f.Name()
 	defer os.Remove(name)
@@ -263,18 +269,18 @@ func writeEnginePrivateJSON(path string, value any) error {
 		err = closeErr
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	if err = os.Rename(name, path); err != nil {
-		return err
+		return false, err
 	}
 	if runtime.GOOS != "windows" {
 		directory, openErr := os.Open(filepath.Dir(path))
 		if openErr != nil {
-			return openErr
+			return true, openErr
 		}
 		defer directory.Close()
-		return directory.Sync()
+		return true, directory.Sync()
 	}
-	return nil
+	return true, nil
 }

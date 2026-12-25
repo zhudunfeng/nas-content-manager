@@ -61,7 +61,7 @@ func (a *App) helperCall(ctx context.Context, method string, path string, input 
 	if input != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
-	servicelog.Propagate(request)
+	a.propagateServiceLogRequest(request, "engine-helper")
 	response, err := a.engines.http.Do(request)
 	if err != nil {
 		return 503, fmt.Errorf("初始化助手暂不可用，请检查助手服务和私有通信目录")

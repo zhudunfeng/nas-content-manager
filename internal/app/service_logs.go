@@ -28,6 +28,9 @@ func (a *App) logs(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "日志筛选参数无效，请核对来源、级别、时间和数量")
 		return
 	}
+	settings := a.currentServiceLogSettings()
+	query.RequestPolicy = settings.requestPolicy()
+	remoteContext := context.WithValue(r.Context(), serviceLogRPCPolicyKey{}, query.RequestPolicy)
 	results := make([]servicelog.Result, 3)
 	results[0] = serviceLogSourceResult("nas", "栖库主服务", "unavailable", "当前应用日志暂不可用")
 	if a.serviceLogs != nil {
@@ -39,13 +42,19 @@ func (a *App) logs(w http.ResponseWriter, r *http.Request) {
 	for index, source := range []string{"collection-worker", "engine-helper"} {
 		position := index + 1
 		configured := a.config.Collection.WorkerURL != ""
+		included := settings.IncludeCollectionWorker
 		if source == "engine-helper" {
 			configured = a.config.Engines.Socket != ""
+			included = settings.IncludeEngineHelper
+		}
+		name := results[position].Sources[0].Name
+		if !included {
+			results[position] = serviceLogSourceResult(source, name, "disabled", "日志配置已关闭此来源的聚合")
+			continue
 		}
 		if !configured {
 			continue
 		}
-		name := results[position].Sources[0].Name
 		results[position] = serviceLogSourceResult(source, name, "unavailable", "当前筛选未读取此来源，请选择该来源或全部来源查询")
 		if query.Source != "all" && query.Source != source {
 			continue
@@ -54,7 +63,7 @@ func (a *App) logs(w http.ResponseWriter, r *http.Request) {
 		pending.Add(1)
 		go func(position int, source string, name string) {
 			defer pending.Done()
-			results[position] = a.remoteServiceLogs(r.Context(), query, source, name)
+			results[position] = a.remoteServiceLogs(remoteContext, query, source, name)
 		}(position, source, name)
 	}
 	pending.Wait()
@@ -65,6 +74,10 @@ func (a *App) logs(w http.ResponseWriter, r *http.Request) {
 func (a *App) remoteServiceLogs(ctx context.Context, query servicelog.Query, source string, name string) servicelog.Result {
 	ctx, cancel := context.WithTimeout(ctx, serviceLogTimeout)
 	defer cancel()
+	if query.RequestPolicy.SuppressPolling && query.TraceID == "" {
+		// 旧版来源仍可能将轮询日志计入上限，使用现有最大预算为主服务二次筛选保留余量。
+		query.Limit = servicelog.MaxQueryLimit
+	}
 	endpoint := "/v1/logs?" + query.Values().Encode()
 	var result servicelog.Result
 	var status int
