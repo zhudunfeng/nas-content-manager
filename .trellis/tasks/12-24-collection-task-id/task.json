@@ -1,0 +1,29 @@
+{
+  "id": "collection-task-id",
+  "name": "collection-task-id",
+  "title": "采集任务详情显示任务ID",
+  "description": "",
+  "status": "review",
+  "dev_type": "frontend",
+  "scope": "collection",
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-24",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "web/src/components/CollectionTaskDialog.vue",
+    ".trellis/spec/frontend/app-contract.md"
+  ],
+  "notes": "任务详情展示完整服务端任务ID并可选中复制；前端类型与生产构建、24项隔离真实任务/浏览器检查通过。见verification.md与summary.md。未提交、部署或归档。",
+  "meta": {}
+}

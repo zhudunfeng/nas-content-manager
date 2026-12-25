@@ -218,7 +218,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
 <template>
   <DialogShell title="收集任务详情" @close="emit('close')">
     <div class="collection-form">
-      <div class="collection-callout"><h3>{{ task.title }}</h3><p class="field-hint">{{ typeLabels[task.contentType] || task.contentType }} · {{ formatSize(task.bytes) }} · 创建于 {{ collectionTime(task.createdAt) }}</p><p v-if="task.kind === 'jmcomic' && task.albumId" class="field-hint">漫画编号 {{ task.albumId }}</p></div>
+      <div class="collection-callout"><h3>{{ task.title }}</h3><p class="field-hint">任务 ID：<code>{{ task.id }}</code></p><p class="field-hint">{{ typeLabels[task.contentType] || task.contentType }} · {{ formatSize(task.bytes) }} · 创建于 {{ collectionTime(task.createdAt) }}</p><p v-if="task.kind === 'jmcomic' && task.albumId" class="field-hint">漫画编号 {{ task.albumId }}</p></div>
       <div class="collection-stage-grid"><div><span class="field-hint">获取阶段</span><strong>{{ collectionStateLabel(task.state) }}</strong></div><div><span class="field-hint">媒体入库</span><strong>{{ collectionImportLabel(task.importState) }}</strong></div></div>
       <div v-if="jmcomicProgress" class="collection-callout" aria-label="漫画图片获取进度">
         <strong>图片获取：{{ jmcomicProgress.completedPages }} / {{ jmcomicProgress.totalPages }} 页</strong>

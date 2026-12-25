@@ -206,6 +206,11 @@ Collection adds overview/sources/subscriptions/candidates/tasks without adding a
 
 Collection acquisition and import states remain separate; only server item IDs enable media navigation. `retry_import` must never be described as re-downloading. BT selection/actions jump into the existing download details, and imported media returns through App's shared detail/reader lifecycle. Unmount the current native dialog and await `nextTick` before opening another. Guard delayed dry-run responses from creating nested dialogs. Pause polling while hidden and retain higher revisions when list/detail responses overlap.
 
+`CollectionTaskDialog.vue` displays the complete server `CollectionTask.id` under
+the task title with the label “任务 ID”. Keep it selectable and allow wrapping on
+narrow screens so error reports can include the exact task identity. Preserve
+the ID when detail reads fail and the previous snapshot remains visible.
+
 Collection task retry includes explicitly canceled non-BT tasks and keeps the
 original operation identity. JMComic detail may show only its validated
 `albumId`; after a failed retry, “重新预览漫画” closes the task dialog before
