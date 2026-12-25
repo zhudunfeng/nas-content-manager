@@ -147,92 +147,22 @@ func (a *App) getVideoSeries(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userID := currentUser(r).ID
-	ctx := r.Context()
-	// 本次响应从同一份实时授权及发布快照读取，避免统计与分页之间的状态变更造成错配。
-	tx, err := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
-	if err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
-	defer tx.Rollback()
-	series, err := a.readVideoSeries(ctx, tx, userID, id)
-	if err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
 	season := -1
 	if values, exists := r.URL.Query()["seasonNumber"]; exists {
-		season, err = strconv.Atoi(values[0])
-		if err != nil || season < 0 || season > maxVideoSeason || strconv.Itoa(season) != values[0] {
+		value, parseErr := strconv.Atoi(values[0])
+		if parseErr != nil || value < 0 || value > maxVideoSeason || strconv.Itoa(value) != values[0] {
+			// 保留原有错误顺序，先确认当前账号能读取所请求的剧集。
+			if _, err := a.readVideoSeries(r.Context(), a.db, userID, id); err != nil {
+				a.videoSeriesError(w, err)
+				return
+			}
 			fail(w, 400, "季号需为0至999的整数")
 			return
 		}
+		season = value
 	}
-	const members = " FROM video_episodes ve JOIN items i ON i.id=ve.item_id JOIN libraries l ON l.id=i.library_id"
-	// 季汇总、命中总数和分页共用权限及发布条件，搜索不能先分页再筛选。
-	where := " WHERE ve.series_id=? AND i.library_id=? AND i.type='video' AND i.missing=0 AND " + activeRecycleItem("i") + " AND " + libraryAccessCondition("i.library_id") + " AND " + a.videoPublishedItemCondition()
-	args := []any{id, series.LibraryID, userID}
-	rows, err := tx.QueryContext(ctx, "SELECT ve.season_number,count(*)"+members+where+" GROUP BY ve.season_number ORDER BY ve.season_number", args...)
+	series, seasons, items, total, err := a.readVideoSeriesPage(r.Context(), userID, id, season, keyword, page, size)
 	if err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
-	seasons := []VideoSeason{}
-	for rows.Next() {
-		var value VideoSeason
-		if err = rows.Scan(&value.SeasonNumber, &value.EpisodeCount); err != nil {
-			break
-		}
-		seasons = append(seasons, value)
-	}
-	readErr, closeErr := rows.Err(), rows.Close()
-	if err = errors.Join(err, readErr, closeErr); err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
-	total := series.EpisodeCount
-	if season >= 0 {
-		where += " AND ve.season_number=?"
-		args = append(args, season)
-		total = 0
-		for _, value := range seasons {
-			if value.SeasonNumber == season {
-				total = value.EpisodeCount
-				break
-			}
-		}
-	}
-	if keyword != "" {
-		condition, searchArgs := videoEpisodeSearchCondition(keyword)
-		where += " AND (" + condition + ")"
-		args = append(args, searchArgs...)
-		if err = tx.QueryRowContext(ctx, "SELECT count(*)"+members+where, args...).Scan(&total); err != nil {
-			a.videoSeriesError(w, err)
-			return
-		}
-	}
-	itemArgs := append([]any{userID, userID}, args...)
-	itemArgs = append(itemArgs, size, (page-1)*size)
-	rows, err = tx.QueryContext(ctx, itemSelect+where+" ORDER BY ve.season_number,ve.episode_number,i.id LIMIT ? OFFSET ?", itemArgs...)
-	if err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
-	items := []Item{}
-	for rows.Next() {
-		var item Item
-		item, err = scanItem(rows)
-		if err != nil {
-			break
-		}
-		items = append(items, item)
-	}
-	readErr, closeErr = rows.Err(), rows.Close()
-	if err = errors.Join(err, readErr, closeErr); err != nil {
-		a.videoSeriesError(w, err)
-		return
-	}
-	if err = tx.Commit(); err != nil {
 		a.videoSeriesError(w, err)
 		return
 	}

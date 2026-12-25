@@ -164,7 +164,7 @@ func (a *App) readComicEntryPage(ctx context.Context, userID int64, pattern stri
 	if err = errors.Join(err, rows.Err(), rows.Close()); err != nil {
 		return nil, 0, err
 	}
-	items, err := comicPageItems(ctx, tx, userID, itemIDs)
+	items, err := readPageItemsByID(ctx, tx, userID, itemIDs)
 	if err != nil {
 		return nil, 0, err
 	}

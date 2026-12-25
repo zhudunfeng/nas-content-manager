@@ -1,0 +1,5 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "详情读取顺序、实时访问边界及验收"}
+{"file": ".trellis/spec/backend/video-series-contract.md", "reason": "详情读取顺序、实时访问边界及验收"}
+{"file": ".trellis/spec/backend/media-album-contract.md", "reason": "详情读取顺序、实时访问边界及验收"}

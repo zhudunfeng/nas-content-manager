@@ -21,8 +21,8 @@ func videoSQLPath(expression string) string {
 	return value
 }
 
-// videoPublishedItemCondition 在分页前精确过滤持久发布事实，不持有游标调用需要再次查库的物理门禁。
-func (a *App) videoPublishedItemCondition() string {
+// managedPublicationRoots 汇集当前和历史托管根，配置路径只作为转义后的 SQL 字面量。
+func (a *App) managedPublicationRoots() string {
 	roots := []string{"SELECT local_root AS root FROM downloads WHERE local_root<>''", "SELECT local_root AS root FROM collection_tasks WHERE local_root<>'' AND kind<>'bt'", "SELECT root FROM uploads WHERE root<>''", "SELECT root FROM upload_targets WHERE root<>''"}
 	for _, root := range []string{a.config.Downloads.Root, a.config.Collection.ReadRoot, a.config.Uploads.Root} {
 		if root != "" {
@@ -30,12 +30,32 @@ func (a *App) videoPublishedItemCondition() string {
 			roots = append(roots, "SELECT '"+strings.ReplaceAll(root, "'", "''")+"' AS root")
 		}
 	}
+	return strings.Join(roots, " UNION ")
+}
+
+// normalizedPublicationRoots 对当前和历史托管根统一分隔符和大小写后去重。
+func (a *App) normalizedPublicationRoots() string {
+	return "SELECT DISTINCT " + videoSQLPath("root") + " AS root FROM (" + a.managedPublicationRoots() + ")"
+}
+
+// sqlPathContains 按完整路径边界预筛父目录或根，避免同名前缀串入结果。
+func sqlPathContains(path string, parent string) string {
+	return "(" + path + "=" + parent + " OR substr(" + path + ",1,length(" + parent + ")+1)=" + parent + "||'/')"
+}
+
+// videoPublishedItemCondition 在分页前精确过滤持久发布事实，不持有游标调用需要再次查库的物理门禁。
+func (a *App) videoPublishedItemCondition() string {
 	path, root := videoSQLPath("l.path||'/'||i.relative_path"), videoSQLPath("vr.root")
+	collection := `EXISTS(SELECT 1 FROM collection_tasks vc JOIN json_each(vc.files) vf WHERE vc.kind<>'bt' AND vc.ready=1 AND coalesce(json_extract(vf.value,'$.removed'),0)=0 AND json_extract(vf.value,'$.modTime')>0 AND json_extract(vf.value,'$.size')=i.size AND json_extract(vf.value,'$.modTime')=i.mod_time AND ` + videoSQLPath("vc.local_root") + `=` + root + ` AND ` + videoSQLPath("vc.final_path||'/'||json_extract(vf.value,'$.path')") + `=` + path + `)`
+	return filePublishedCondition(path, root, "("+a.managedPublicationRoots()+")", collection)
+}
+
+// filePublishedCondition 以相同的尺寸、时间及根路径规则校验单个媒体文件，允许调用方复用采集清单投影。
+func filePublishedCondition(path string, root string, roots string, collection string) string {
 	download := `EXISTS(SELECT 1 FROM downloads vd JOIN download_files vf ON vf.download_id=vd.id AND vf.version=vd.manifest_version WHERE vd.ready=1 AND vf.selected=1 AND NOT ` + removedDownloadFile("vf") + ` AND vf.mod_time>0 AND vf.size_bytes=i.size AND vf.mod_time=i.mod_time AND ` + videoSQLPath("vd.local_root") + `=` + root + ` AND ` + videoSQLPath("vd.final_path||'/'||vf.relative_path") + `=` + path + `)`
 	upload := `EXISTS(SELECT 1 FROM uploads vu JOIN upload_files vf ON vf.upload_id=vu.id WHERE vu.state='published' AND vf.mod_time>0 AND vf.size_bytes=i.size AND vf.mod_time=i.mod_time AND ` + videoSQLPath("vu.root") + `=` + root + ` AND ` + videoSQLPath("vu.root||'/complete/'||vu.content_type||'/'||vu.id||'/'||vf.relative_path") + `=` + path + `)`
-	collection := `EXISTS(SELECT 1 FROM collection_tasks vc JOIN json_each(vc.files) vf WHERE vc.kind<>'bt' AND vc.ready=1 AND coalesce(json_extract(vf.value,'$.removed'),0)=0 AND json_extract(vf.value,'$.modTime')>0 AND json_extract(vf.value,'$.size')=i.size AND json_extract(vf.value,'$.modTime')=i.mod_time AND ` + videoSQLPath("vc.local_root") + `=` + root + ` AND ` + videoSQLPath("vc.final_path||'/'||json_extract(vf.value,'$.path')") + `=` + path + `)`
 	// 同一受管根可以包含多个任务；必须匹配其中一个精确发布文件，不能被无关任务错误拒绝。
-	return `NOT EXISTS(SELECT 1 FROM (` + strings.Join(roots, " UNION ") + `) vr WHERE (` + path + `=` + root + ` OR substr(` + path + `,1,length(` + root + `)+1)=` + root + `||'/') AND NOT (` + download + ` OR ` + upload + ` OR ` + collection + `))`
+	return `NOT EXISTS(SELECT 1 FROM ` + roots + ` vr WHERE ` + sqlPathContains(path, root) + ` AND NOT (` + download + ` OR ` + upload + ` OR ` + collection + `))`
 }
 
 // videoVisibleMembers 返回同库有效分集SQL，计数、封面和列表共用缺失、回收及持久发布边界。
@@ -61,31 +81,31 @@ func videoEpisodeSearchCondition(keyword string) (string, []any) {
 			season, validSeason := parseVideoOrdinal(match[i])
 			episode, validEpisode := parseVideoOrdinal(match[i+1])
 			if validSeason && validEpisode && season <= maxVideoSeason && episode >= 1 && episode <= maxVideoEpisode {
-				return "ve.season_number=? AND ve.episode_number=?", []any{season, episode}
+				return "season_number=? AND episode_number=?", []any{season, episode}
 			}
 		}
 	}
 	if match := videoSeasonDirectory.FindStringSubmatch(coordinate); len(match) != 0 {
 		if season, ok := parseVideoOrdinal(match[1] + match[2]); ok && season <= maxVideoSeason {
-			return "ve.season_number=?", []any{season}
+			return "season_number=?", []any{season}
 		}
 	}
 	if match := videoSingleEpisodeMarker.FindStringSubmatch(coordinate); len(match) != 0 && match[0] == coordinate {
 		if episode, ok := parseVideoOrdinal(match[1] + match[2]); ok && episode >= 1 && episode <= maxVideoEpisode {
-			return "ve.episode_number=?", []any{episode}
+			return "episode_number=?", []any{episode}
 		}
 	}
 	// 扫描路径使用正斜杠，先转义成 JSON 字符串，再按路径段取末尾文件名；父目录不参与检索。
-	const fileName = `json_extract('[' || replace(json_quote(i.relative_path), '/', '","') || ']', '$[#-1]')`
+	const fileName = `json_extract('[' || replace(json_quote(relative_path), '/', '","') || ']', '$[#-1]')`
 	// instr 按字面子串匹配，百分号和下划线不会变成通配符。
-	condition := `instr(lower(ve.episode_title),lower(?))>0 OR instr(lower(i.title),lower(?))>0 OR instr(lower(` + fileName + `),lower(?))>0`
+	condition := `instr(lower(episode_title),lower(?))>0 OR instr(lower(title),lower(?))>0 OR instr(lower(` + fileName + `),lower(?))>0`
 	args := []any{keyword, keyword, keyword}
 	// 单搜特别篇时既保留字面文字命中，也找到没有同名标题的第0季视频。
 	if keyword == "特别篇" {
-		condition += " OR ve.season_number=0"
+		condition += " OR season_number=0"
 	}
 	if episode, err := strconv.Atoi(keyword); err == nil && episode >= 1 && episode <= maxVideoEpisode {
-		condition += " OR ve.episode_number=?"
+		condition += " OR episode_number=?"
 		args = append(args, episode)
 	}
 	return condition, args
@@ -98,10 +118,11 @@ func (a *App) videoSeriesSelect() string {
 }
 
 // scanVideoSeries 读取公开剧集摘要，封面仍经过原始媒体鉴权。
-func scanVideoSeries(row rowScanner) (VideoSeries, error) {
+func scanVideoSeries(row rowScanner, trailing ...any) (VideoSeries, error) {
 	var series VideoSeries
 	var coverID int64
-	err := row.Scan(&series.ID, &series.LibraryID, &series.Title, &series.Revision, &series.UpdatedAt, &series.EpisodeCount, &series.SeasonCount, &coverID)
+	fields := []any{&series.ID, &series.LibraryID, &series.Title, &series.Revision, &series.UpdatedAt, &series.EpisodeCount, &series.SeasonCount, &coverID}
+	err := row.Scan(append(fields, trailing...)...)
 	if err == nil && coverID > 0 {
 		series.CoverURL = fmt.Sprintf("/api/items/%d/cover", coverID)
 	}

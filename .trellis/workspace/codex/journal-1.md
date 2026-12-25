@@ -1134,3 +1134,34 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 36: 优化漫集、剧集与合集详情加载性能
+
+**Date**: 2026-12-25
+**Task**: 优化漫集、剧集与合集详情加载性能
+**Branch**: `auto`
+
+### Summary
+
+完成三类详情查询优化。同库本地 HTTP 对照匹配 17 个场景，API 与浏览器回归及核心基线通过。证据见 .trellis/tasks/12-25-media-detail-performance/summary.md，NAS 部署和实测待安排。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

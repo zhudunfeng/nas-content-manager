@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -12,8 +13,17 @@ import (
 	"unicode/utf8"
 )
 
+// itemFields 统一原始媒体字段与 scanItem 的列顺序。
+const itemFields = `SELECT i.id,i.library_id,i.title,i.type,i.relative_path,i.size,i.mime,i.added_at,i.updated_at,i.missing,i.duration,i.width,i.height,i.mod_time,i.is_dir,l.path,i.enrich_state,coalesce(u.favorite,0),coalesce(u.tags,'[]'),p.position,p.total,p.locator,p.updated_at,vs.id,vs.title,ve.season_number,ve.episode_number,ve.episode_title,ve.metadata_source`
+
+// itemPersonalJoins 为列表计数和详情共享当前账号的收藏、标签与进度。
+const itemPersonalJoins = ` LEFT JOIN user_items u ON u.item_id=i.id AND u.user_id=? LEFT JOIN progress p ON p.item_id=i.id AND p.user_id=?`
+
+// itemJoins 将媒体的库路径、个人状态和剧集信息附到原始媒体记录上。
+const itemJoins = ` JOIN libraries l ON l.id=i.library_id` + itemPersonalJoins + ` LEFT JOIN video_episodes ve ON ve.item_id=i.id LEFT JOIN video_series vs ON vs.id=ve.series_id AND vs.library_id=i.library_id AND i.type='video'`
+
 // itemSelect 将公共内容、用户收藏与进度一次查询，避免 N+1 读取。
-const itemSelect = `SELECT i.id,i.library_id,i.title,i.type,i.relative_path,i.size,i.mime,i.added_at,i.updated_at,i.missing,i.duration,i.width,i.height,i.mod_time,i.is_dir,l.path,i.enrich_state,coalesce(u.favorite,0),coalesce(u.tags,'[]'),p.position,p.total,p.locator,p.updated_at,vs.id,vs.title,ve.season_number,ve.episode_number,ve.episode_title,ve.metadata_source FROM items i JOIN libraries l ON l.id=i.library_id LEFT JOIN user_items u ON u.item_id=i.id AND u.user_id=? LEFT JOIN progress p ON p.item_id=i.id AND p.user_id=? LEFT JOIN video_episodes ve ON ve.item_id=i.id LEFT JOIN video_series vs ON vs.id=ve.series_id AND vs.library_id=i.library_id AND i.type='video'`
+const itemSelect = itemFields + ` FROM items i` + itemJoins
 
 // rowScanner 是数据库单行与多行结果共同支持的读取接口。
 type rowScanner interface {
@@ -57,6 +67,36 @@ func (a *App) indexedItemByID(ctx context.Context, id int64) (Item, error) {
 	return scanItem(a.db.QueryRowContext(ctx, itemSelect+" WHERE i.id=? AND "+activeRecycleItem("i"), 0, 0, id))
 }
 
+// readPageItemsByID 批量读取同一快照中已通过门禁的页内条目，保留个人状态。
+func readPageItemsByID(ctx context.Context, reader recycleSchemaReader, userID int64, ids []int64) (map[int64]Item, error) {
+	result := make(map[int64]Item, len(ids))
+	if len(ids) == 0 {
+		return result, nil
+	}
+	placeholders := make([]string, 0, len(ids))
+	args := []any{userID, userID}
+	for _, id := range ids {
+		placeholders = append(placeholders, "?")
+		args = append(args, id)
+	}
+	rows, err := reader.QueryContext(ctx, itemSelect+" WHERE i.id IN ("+strings.Join(placeholders, ",")+")", args...)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var item Item
+		item, err = scanItem(rows)
+		if err != nil {
+			break
+		}
+		result[item.ID] = item
+	}
+	if err = errors.Join(err, rows.Err(), rows.Close()); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 // listItems 应用参数化搜索、分页与白名单排序。
 func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
@@ -76,6 +116,10 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 		pageSize = 96
 	}
 	userID := currentUser(r).ID
+	ctx := r.Context()
+	var reader recycleSchemaReader = a.db
+	var albumTx *sql.Tx
+	itemSource := " FROM items i"
 	args := []any{userID, userID, userID}
 	conditions := []string{activeRecycleItem("i"), libraryAccessCondition("i.library_id")}
 	if values, exists := query["albumId"]; exists {
@@ -87,13 +131,27 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 		if !valid {
 			return
 		}
-		if _, err := readMediaAlbum(r.Context(), a.db, userID, albumID); err != nil {
+		// 使用同一份快照核对归属、计数及成员页，只读取必要的合集类型。
+		tx, err := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+		if err != nil {
 			a.mediaAlbumError(w, err)
 			return
 		}
-		// 列表与计数共享本人合集关系条件，回收和实时库授权仍由原媒体条件统一过滤。
-		conditions = append(conditions, "EXISTS(SELECT 1 FROM media_album_items album_member JOIN media_albums album_owner ON album_owner.id=album_member.album_id WHERE album_member.item_id=i.id AND album_owner.id=? AND album_owner.user_id=? AND album_owner.type=i.type)")
-		args = append(args, albumID, userID)
+		defer tx.Rollback()
+		var albumType string
+		err = tx.QueryRowContext(ctx, "SELECT type FROM media_albums WHERE id=? AND user_id=?", albumID, userID).Scan(&albumType)
+		if errors.Is(err, sql.ErrNoRows) {
+			err = errMediaAlbumMissing
+		}
+		if err != nil {
+			a.mediaAlbumError(w, err)
+			return
+		}
+		reader, albumTx = tx, tx
+		// 从目标合集的成员主键定位原媒体，避免从整个媒体库逐项探测成员关系。
+		itemSource = " FROM media_album_items album_member CROSS JOIN items i ON i.id=album_member.item_id"
+		conditions = append(conditions, "album_member.album_id=?", "i.type=?")
+		args = append(args, albumID, albumType)
 	}
 	if kind := query.Get("type"); kind != "" {
 		if !validType(kind) {
@@ -134,14 +192,14 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 	}
 	where := " WHERE " + strings.Join(conditions, " AND ")
 	var total int64
-	countSQL := `SELECT count(*) FROM items i LEFT JOIN user_items u ON u.item_id=i.id AND u.user_id=? LEFT JOIN progress p ON p.item_id=i.id AND p.user_id=?` + where
-	if err := a.db.QueryRowContext(r.Context(), countSQL, args...).Scan(&total); err != nil {
+	countSQL := `SELECT count(*)` + itemSource + itemPersonalJoins + where
+	if err := reader.QueryRowContext(ctx, countSQL, args...).Scan(&total); err != nil {
 		a.logger.Error("内容计数失败", "error", err)
 		fail(w, 500, "内容读取失败")
 		return
 	}
 	args = append(args, pageSize, (page-1)*pageSize)
-	rows, err := a.db.QueryContext(r.Context(), itemSelect+where+" ORDER BY "+order+" LIMIT ? OFFSET ?", args...)
+	rows, err := reader.QueryContext(ctx, itemFields+itemSource+itemJoins+where+" ORDER BY "+order+" LIMIT ? OFFSET ?", args...)
 	if err != nil {
 		fail(w, 500, "无法读取内容")
 		return
@@ -159,6 +217,12 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 	if err = rows.Err(); err != nil {
 		fail(w, 500, "内容读取中断")
 		return
+	}
+	if albumTx != nil {
+		if err = albumTx.Commit(); err != nil {
+			a.mediaAlbumError(w, err)
+			return
+		}
 	}
 	respond(w, 200, map[string]any{"items": items, "total": total, "page": page, "pageSize": pageSize})
 }

@@ -1,0 +1,5 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "详情读取顺序、实时访问边界及验收"}
+{"file": ".trellis/spec/backend/video-series-contract.md", "reason": "详情读取顺序、实时访问边界及验收"}
+{"file": ".trellis/spec/backend/media-album-contract.md", "reason": "详情读取顺序、实时访问边界及验收"}
