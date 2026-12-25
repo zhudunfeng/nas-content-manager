@@ -1005,3 +1005,7 @@ Vue严格类型和生产构建、Go格式/vet/test及Windows/Linux amd64/arm64�
 最终Windows主服务SHA256为`f1d33b9db9a7bce87400b4b6935e1e28f5292df08bbbb665d74264c5a521fcf3`。日志 **78项通过**（45真实API、19真实浏览器、12展示夹具、2资产身份）；同产物监控62项、核心五媒体56项、浏览器下载38项、播放器40项、漫画阅读83项通过。日志验证涵盖两服务真实trace关联、头/正文一致、401/403/404、实际重启恢复、worker离线局部结果、四宽双主题和会话/卸载隔离。结果根为`.runtime/verify/service-logs-final-20261222/`，其他最终运行根、命令和摘要见[任务验证记录](../.trellis/tasks/12-22-service-log-query/verification.md)。
 
 Vue严格类型/生产构建、Go vet/test及三个服务Windows/Linux amd64/arm64共9份构建通过；共享10组和后端6组临时行为专项通过后清源。独立检查修复远端必填零值字段缺失未被发现、字段名/组名前缀泄密两项边界。清源后Go test仅为包编译证据；Windows符号链接运行子用例跳过，race因CGO/gcc不可用未执行。helper为定向handler/协议及交叉构建，未运行Linux真实私有socket。未做目标NAS、长期负载、多GiB、断电及外部服务原生日志验收，未部署、提交或归档。交付总结与下一步见[summary.md](../.trellis/tasks/12-22-service-log-query/summary.md)。
+
+## 2026-12-25 能力设置影响说明
+
+本地 Windows 主服务、执行端和 Edge 核对了 66 项下载及 18 项宿主说明，覆盖键盘展开、375／768／1024／1440 px 明暗主题、下载并发与上传开关的实际保存、执行端离线，以及执行端返回旧文案时的兼容读取和保存。前端生产构建、Go 构建和 vet 通过。临时 Go 验证确认字段定义变化仍被拒绝，已清除测试源。部署验收待完成。[验收总结与证据](../.trellis/tasks/archive/2026-12/12-25-settings-impact-help/summary.md)

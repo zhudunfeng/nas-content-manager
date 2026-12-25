@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "能力设置呈现和无障碍约定"}
+{"file": ".trellis/spec/backend/download-settings-contract.md", "reason": "下载目录和执行策略"}
+{"file": ".trellis/spec/backend/capability-settings-contract.md", "reason": "宿主保存、重启与覆盖行为"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "上传开关与已有分片"}

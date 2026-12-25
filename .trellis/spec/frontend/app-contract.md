@@ -342,4 +342,6 @@ For the character whitelist, reject any match of `/[^\x21-\x7e]/`. JavaScript `$
 
 ## Download runtime settings
 
-The capability page includes the independent66-field administrator card; follow [download runtime settings](../backend/download-settings-contract.md) for immutable draft/CAS, unknown-write retry, polling, account cleanup and dynamic source/search/batch constraints. Host save/apply restarts are a separate API.
+The capability page includes the independent 66-field administrator card. Follow [download runtime settings](../backend/download-settings-contract.md) for draft/CAS, unknown-write retry, polling, account cleanup and dynamic source/search/batch constraints. Host save/apply restarts use a separate API.
+
+Render the field impact from the server's `description` next to the control and reference it with `aria-describedby`, including the advanced search file. Keep the effect of changing a field and linked validation rules in the registry (`DownloadLimitFields` or `CapabilityFields`), using the linked field's visible Chinese label. Show numeric defaults and ranges from the same metadata. The upload card explains its immediate effect locally. Check that existing task recovery, published content and the host restart boundary are described separately in their relevant controls or cards.

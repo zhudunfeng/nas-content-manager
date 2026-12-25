@@ -93,7 +93,8 @@ onBeforeUnmount((): void => { disposed = true; controller?.abort(); pending.valu
       <p v-if="settings.reason" class="section-note">{{ settings.reason }}</p>
       <form class="upload-settings-form" @submit.prevent="save">
         <label class="upload-settings-toggle" for="upload-settings-enabled"><input id="upload-settings-enabled" v-model="enabled" type="checkbox" :disabled="loading || saving || !!pending || requiresRead" aria-describedby="upload-settings-hint" @change="markDirty" /><span>启用本地上传</span></label>
-        <p id="upload-settings-hint" class="field-hint">关闭后停止上传写入和后台整理，保留已确认分片及已有内容；重新启用后可继续处理。配置来源：{{ source }}。</p>
+        <p id="upload-settings-hint" class="field-hint">关闭后无法新建上传或继续写入分片，后台整理也会暂停。已确认的分片会保留，重新启用后可以继续处理。已经入库的内容仍可访问。</p>
+        <p class="field-hint">配置来源 · {{ source }}</p>
         <div class="automation-actions"><button class="primary-button" type="submit" :disabled="loading || saving || requiresRead || (!pending && !changed)">{{ saving ? '正在保存…' : pending ? '重试原保存请求' : '保存上传设置' }}</button><button class="secondary-button" type="button" :disabled="loading || saving" @click="refresh(true)">重新读取上传设置</button></div>
         <p v-if="pending && !saving" class="field-hint" role="status">本次保存结果待确认，开关已锁定。重试会使用原来的选择和请求编号。</p>
       </form>

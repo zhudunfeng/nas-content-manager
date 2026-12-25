@@ -74,24 +74,24 @@ func (e *CapabilityError) Error() string { return e.Message }
 // CapabilityFields 返回前后端共用的固定参数说明，不携带实际值或秘密。
 func CapabilityFields() []CapabilityField {
 	fields := []CapabilityField{
-		{Key: "collectionMode", Label: "资源获取方式", Group: "collection", Type: "select", Description: "disabled停用；managed由原生桌面准备和托管固定漫画/视频插件；external连接已有执行端。", Options: []string{"disabled", "managed", "external"}},
-		{Key: "comicEnabled", Label: "漫画插件", Group: "collection", Type: "select", Description: "auto沿用随包检测；true明确启用并允许准备固定依赖；false停用漫画插件。仅托管方式生效。", Options: []string{"auto", "true", "false"}},
-		{Key: "videoEnabled", Label: "视频插件", Group: "collection", Type: "select", Description: "auto沿用随包检测；true明确启用并允许准备固定依赖；false停用视频插件。仅托管方式生效。", Options: []string{"auto", "true", "false"}},
-		{Key: "downloadMode", Label: "BT下载方式", Group: "bt", Type: "select", Description: "disabled停用协调；external连接已安装的qBittorrent；原生入口不安装或接管外部引擎。", Options: []string{"disabled", "external"}},
-		{Key: "downloadRoot", Label: "专用下载根", Group: "bt", Type: "text", Description: "已存在的绝对目录，与应用数据和普通媒体根分离；只允许complete中的已发布内容入库。"},
-		{Key: "downloadEngineRoot", Label: "下载器看到的目录", Group: "bt", Type: "text", Description: "qBittorrent看到的同一下载根绝对路径；留空沿用专用下载根。"},
-		{Key: "qbURL", Label: "qBittorrent地址", Group: "bt", Type: "text", Description: "已有qBittorrent WebUI的HTTP(S)基地址，不能包含凭据、查询或片段。"},
-		{Key: "qbUsername", Label: "qBittorrent用户名", Group: "bt", Type: "text", Description: "下载器独立账号；修改地址或账号后必须重新输入密码。"},
-		{Key: "qbPassword", Label: "qBittorrent密码", Group: "bt", Type: "secret", Description: "只写入当前私密配置；留空保留已保存密码，保存后不回显，原样保留空格。"},
-		{Key: "searchMode", Label: "BT搜索方式", Group: "search", Type: "select", Description: "disabled停用；external连接Jackett/Prowlarr的Torznab来源。", Options: []string{"disabled", "external"}},
-		{Key: "sourceName", Label: "索引来源名称", Group: "search", Type: "text", Description: "普通单源配置的显示名，最多80个字符；系统自动生成私密来源文件。"},
-		{Key: "sourceURL", Label: "Torznab接口地址", Group: "search", Type: "text", Description: "完整HTTP(S) Torznab API端点，不能包含API密钥、查询或内嵌凭据；修改后需重输密钥。"},
-		{Key: "sourceAPIKey", Label: "Torznab API密钥", Group: "search", Type: "secret", Description: "只写入私密单源配置；留空保留已保存密钥，不向浏览器回显。"},
-		{Key: "searchSourcesFile", Label: "高级来源文件", Group: "search", Type: "text", Description: "可选绝对路径，接入现有1–8源私密JSON；填写时优先于普通单源配置。"},
-		{Key: "workerURL", Label: "外接执行端地址", Group: "worker", Type: "text", Description: "external方式使用的HTTP(S)基地址；修改后必须重新输入执行端令牌。"},
-		{Key: "workerToken", Label: "外接执行端令牌", Group: "worker", Type: "secret", Description: "至少24字节的Bearer秘密；只写入私密配置，留空保留，不回显。"},
-		{Key: "workerReadRoot", Label: "外接产物只读映射", Group: "worker", Type: "text", Description: "执行端数据根在当前主服务上的绝对只读映射；检测会验证目录挑战。"},
-		{Key: "workerAllowHTTP", Label: "允许内网HTTP", Group: "worker", Type: "select", Description: "默认false；仅明确允许时接入受限内网HTTP执行端，公网必须HTTPS。", Options: []string{"false", "true"}},
+		{Key: "collectionMode", Label: "资源获取方式", Group: "collection", Type: "select", Description: "「未启用」停用桌面管理的获取执行端。「由栖库管理」由原生桌面准备并运行漫画和视频插件。「连接已有服务」使用下方的外接地址、令牌与只读映射。", Options: []string{"disabled", "managed", "external"}},
+		{Key: "comicEnabled", Label: "漫画插件", Group: "collection", Type: "select", Description: "仅在「由栖库管理」时生效。自动检测按随包依赖判断。明确启用允许准备 JMComic 的固定依赖。关闭后，托管执行端不提供 JMComic 搜索和获取。", Options: []string{"auto", "true", "false"}},
+		{Key: "videoEnabled", Label: "视频插件", Group: "collection", Type: "select", Description: "仅在「由栖库管理」时生效。自动检测按随包依赖判断。明确启用允许准备 UAV 的固定依赖。关闭后，托管执行端不提供 UAV 搜索和获取。", Options: []string{"auto", "true", "false"}},
+		{Key: "downloadMode", Label: "BT下载方式", Group: "bt", Type: "select", Description: "「未启用」关闭栖库的 BT 任务协调。「连接已有服务」让栖库向已有 qBittorrent 提交任务并读取进度。原生入口不会安装或接管该服务。", Options: []string{"disabled", "external"}},
+		{Key: "downloadRoot", Label: "专用下载根", Group: "bt", Type: "text", Description: "栖库用于 BT 暂存和发布的实际磁盘目录。使用已存在且与应用数据、普通媒体目录分离的绝对路径，只有 complete 内已发布的文件可按此入口入库。"},
+		{Key: "downloadEngineRoot", Label: "下载器看到的目录", Group: "bt", Type: "text", Description: "填 qBittorrent 看到的同一下载根路径。两端路径名称可不同，但须映射到同一目录，否则可能找不到已下载文件。留空沿用「专用下载根」。"},
+		{Key: "qbURL", Label: "qBittorrent地址", Group: "bt", Type: "text", Description: "决定 BT 任务提交和状态读取连接哪个 qBittorrent。填 WebUI 的 HTTP(S) 基地址，省略凭据、查询和片段。更换地址时需重新输入密码。"},
+		{Key: "qbUsername", Label: "qBittorrent用户名", Group: "bt", Type: "text", Description: "栖库用这个账号登录 qBittorrent WebUI。账号不匹配会导致 BT 连接失败。更换账号时需同时重新输入密码。"},
+		{Key: "qbPassword", Label: "qBittorrent密码", Group: "bt", Type: "secret", Description: "用于 qBittorrent WebUI 登录。地址和账号未变时，留空保留原密码。输入时保留实际空格，保存后仅显示配置状态。"},
+		{Key: "searchMode", Label: "BT搜索方式", Group: "search", Type: "select", Description: "「未启用」停用 BT 索引搜索。「连接已有服务」通过 Jackett 或 Prowlarr 的 Torznab 来源找种子。提交下载另由「BT下载方式」控制。", Options: []string{"disabled", "external"}},
+		{Key: "sourceName", Label: "索引来源名称", Group: "search", Type: "text", Description: "修改后会改变普通单源在 BT 搜索中的来源显示名，最多 80 个字符。搜索请求的目标由「Torznab接口地址」决定。"},
+		{Key: "sourceURL", Label: "Torznab接口地址", Group: "search", Type: "text", Description: "决定普通单源向哪个索引查询。填完整 HTTP(S) Torznab API 端点，省略查询、API 密钥和内嵌凭据。更换地址时需重输密钥。"},
+		{Key: "sourceAPIKey", Label: "Torznab API密钥", Group: "search", Type: "secret", Description: "用于鉴权普通单源的 Torznab 查询。密钥不匹配时查询可能失败。地址未变时可留空保留原密钥，保存后仅显示配置状态。"},
+		{Key: "searchSourcesFile", Label: "高级来源文件", Group: "search", Type: "text", Description: "填主服务可读取的私密 JSON 文件绝对路径，支持 1–8 个索引。文件生效后，BT 搜索按该文件选取来源，优先于普通单源。"},
+		{Key: "workerURL", Label: "外接执行端地址", Group: "worker", Type: "text", Description: "「连接已有服务」时用于发送搜索、预览和获取请求。填外接执行端的 HTTP(S) 基地址。更换地址时需重输令牌。"},
+		{Key: "workerToken", Label: "外接执行端令牌", Group: "worker", Type: "secret", Description: "用于外接执行端鉴权，至少 24 字节。地址未变时可留空保留原令牌。令牌不匹配时，主服务无法使用该执行端。"},
+		{Key: "workerReadRoot", Label: "外接产物只读映射", Group: "worker", Type: "text", Description: "填执行端数据根在主服务一侧的绝对只读映射。连接通过后，目录映射仍需通过检测，栖库才可从对应位置读取产物并入库。"},
+		{Key: "workerAllowHTTP", Label: "允许内网HTTP", Group: "worker", Type: "select", Description: "默认关闭，外接执行端使用 HTTPS。打开后仅允许受限内网地址使用 HTTP，公网仍须使用 HTTPS。HTTP 连接不会加密传输内容。", Options: []string{"false", "true"}},
 	}
 	for index := range fields {
 		if fields[index].Options == nil {
@@ -111,7 +111,7 @@ func (a *App) capabilityRoutes(mux *http.ServeMux) {
 
 // capabilitySnapshot 只读取已载入配置和内存状态，GET不会探测、安装或重启。
 func (a *App) capabilitySnapshot(ctx context.Context) (CapabilitySettings, error) {
-	settings := CapabilitySettings{Revision: "deployment", Mode: "external", Editable: false, Message: "当前服务由CLI或容器部署管理；请修改部署配置并重启。此页面仅显示实际配置和检测结果。", Fields: CapabilityFields(), States: []CapabilityState{}}
+	settings := CapabilitySettings{Revision: "deployment", Mode: "external", Editable: false, Message: "下方宿主配置由 CLI 或容器部署管理。修改部署配置后重启服务，便可在这里查看生效值和检测结果。", Fields: CapabilityFields(), States: []CapabilityState{}}
 	if a.capabilityHost != nil {
 		var err error
 		settings, err = a.capabilityHost.CapabilitySettings(ctx)

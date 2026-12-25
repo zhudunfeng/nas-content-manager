@@ -39,12 +39,24 @@ func (a *App) collectionCacheSettings(revision string, instance string, values c
 	return nil
 }
 
-// collectionValidateSettingsView 验证公开字段目录，防止执行端返回非白名单参数。
-func (a *App) collectionValidateSettingsView(view collectioncontract.DownloadSettingsView) error {
-	if view.Applying < 0 || view.Applying > 100000 || !reflect.DeepEqual(view.Fields, collectioncontract.DownloadLimitFields()) || (view.Source != "default" && view.Source != "deployment" && view.Source != "saved") {
+// collectionValidateSettingsView 严格验证字段定义并以主服务的固定中文说明呈现。
+func (a *App) collectionValidateSettingsView(view *collectioncontract.DownloadSettingsView) error {
+	fields := collectioncontract.DownloadLimitFields()
+	if view.Applying < 0 || view.Applying > 100000 || len(view.Fields) != len(fields) || (view.Source != "default" && view.Source != "deployment" && view.Source != "saved") {
 		return collectionProblem(502, "执行端下载设置说明无效")
 	}
-	return a.collectionCacheSettings(view.Revision, view.InstanceID, view.Values)
+	for index, field := range view.Fields {
+		// 文案调整允许主服务与执行端分批更新，键、顺序、单位和数值定义仍须严格一致。
+		field.Description = fields[index].Description
+		if field != fields[index] {
+			return collectionProblem(502, "执行端下载设置说明无效")
+		}
+	}
+	if err := a.collectionCacheSettings(view.Revision, view.InstanceID, view.Values); err != nil {
+		return err
+	}
+	view.Fields = fields
+	return nil
 }
 
 // collectionGetSettings 读取认证执行端的真实保存值和切换状态。
@@ -54,7 +66,7 @@ func (a *App) collectionGetSettings(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	if err := a.collectionValidateSettingsView(view); err != nil {
+	if err := a.collectionValidateSettingsView(&view); err != nil {
 		collectionFail(w, err)
 		return
 	}
@@ -83,7 +95,7 @@ func (a *App) collectionPutSettings(w http.ResponseWriter, r *http.Request) {
 		collectionFail(w, err)
 		return
 	}
-	if err = a.collectionValidateSettingsView(view); err != nil {
+	if err = a.collectionValidateSettingsView(&view); err != nil {
 		collectionFail(w, err)
 		return
 	}

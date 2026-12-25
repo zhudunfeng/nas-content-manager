@@ -111,8 +111,8 @@ onBeforeUnmount(dispose)
 <template>
   <section class="automation-card download-settings-card" aria-labelledby="download-settings-heading" :aria-busy="saving">
     <h3 id="download-settings-heading">下载限制与运行策略<span v-if="settings" class="status-pill">{{ pending ? '保存待确认' : readError ? '状态待确认' : settings.applying ? '正在更新现有任务' : '执行端已应用' }}</span></h3>
-    <p class="field-hint">统一配置 JMComic、UAV 和黄果的数量、时间、并发及恢复策略。保存后无需重启；现有任务安全停止当前阶段后按新设置恢复，无法续传时重新下载。</p>
-    <p class="field-hint">来源访问授权、支持的协议与媒体格式、页面和分片完整性校验始终保留。各来源的漫画选章页数仍在来源中单独设置。</p>
+    <p class="field-hint">保存后无需重启。正在运行的 JMComic、UAV 和黄果任务会安全停止当前阶段，再按新策略恢复。无法续传时会重新下载。</p>
+    <p class="field-hint">保存后需重新生成尚未提交的预览。已发布内容按发布时的预算继续访问。已有漫画来源的选章页数可在各来源中调整。</p>
     <p v-if="loading && !settings" class="field-hint" role="status">正在读取执行端下载设置…</p>
     <template v-if="settings && baseline">
       <p class="field-hint">配置来源：{{ source }} · 共 {{ baseline.fields.length }} 项参数</p>
@@ -150,7 +150,7 @@ onBeforeUnmount(dispose)
 .download-settings-group[open] summary::before { transform: rotate(90deg); }
 .download-settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; padding: 4px 16px 18px; }
 .download-settings-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.download-settings-field label { display: flex; flex-wrap: wrap; gap: 4px; font-weight: 500; }
+.download-settings-field label { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px; font-weight: 500; }
 .download-settings-field input, .download-settings-field select { width: 100%; min-width: 0; min-height: 44px; }
 .download-settings-range { display: block; margin-top: 4px; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .download-settings-fields { grid-template-columns: minmax(0, 1fr); } .download-settings-form .automation-actions > button { flex: 1 1 100%; } }

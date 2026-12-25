@@ -404,7 +404,7 @@ func (c *controller) CapabilitySettings(ctx context.Context) (app.CapabilitySett
 	saved := cloneDesktopCapabilities(c.capabilitySaved)
 	active := cloneDesktopCapabilities(c.capabilityActive)
 	c.capabilityMu.Unlock()
-	settings := app.CapabilitySettings{Revision: saved.Revision, Mode: cfg.Mode, Editable: cfg.Mode == "native", Message: "仅保存不会中断播放；保存并应用会按顺序重启本机媒体与获取服务。进程、同级.env和明确命令行参数优先。", RestartPending: saved.Revision != active.Revision, Fields: app.CapabilityFields(), States: []app.CapabilityState{}}
+	settings := app.CapabilitySettings{Revision: saved.Revision, Mode: cfg.Mode, Editable: cfg.Mode == "native", Message: "仅保存会记录设置，等下次启动后生效。保存并应用会重启本机媒体与获取服务，当前播放和下载协调可能短暂中断。启动参数、进程环境和程序 .env 可覆盖保存值。", RestartPending: saved.Revision != active.Revision, Fields: app.CapabilityFields(), States: []app.CapabilityState{}}
 	if settings.Revision == "" {
 		settings.Revision = "initial"
 	}

@@ -415,7 +415,7 @@ func (a *App) collectionCreateTask(w http.ResponseWriter, r *http.Request) {
 		// 在写锁外刷新实时设置；原UUID的已受理结果仍在下方优先返回。
 		var settings collectioncontract.DownloadSettingsView
 		if _, settingsErr := a.collectionWorkerCall(r.Context(), http.MethodGet, "/v1/settings", nil, &settings); settingsErr == nil {
-			_ = a.collectionValidateSettingsView(settings)
+			_ = a.collectionValidateSettingsView(&settings)
 		}
 	}
 	a.collections.mu.Lock()

@@ -102,6 +102,11 @@ provenance and completeness checks remain mandatory.
   and clears values, errors and feedback. New field values immediately feed
   source defaults, search keyword/page bounds, result/batch limits and selected
   preview validation. Legacy numeric defaults are compatibility fallbacks only.
+- The app verifies the worker's catalogue in order, comparing key, label,
+  group, unit, default and range against the local registry. Treat
+  `description` as presentation copy and return the local registry on both GET
+  and PUT. Changing copy alone therefore permits an app upgrade while the
+  worker still returns the previous wording. Any other field mismatch is502.
 
 ## 4. Validation & Error Matrix
 

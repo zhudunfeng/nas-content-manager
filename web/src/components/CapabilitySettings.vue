@@ -156,20 +156,44 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(timer); controller?.
 
 <template>
   <section class="automation-page" aria-label="统一能力设置">
-    <div class="automation-heading"><div><h2>获取与自动化能力</h2><p class="field-hint">设置、依赖准备、实际连接和入库分别判断。打开页面不会安装或获取资源。</p></div><div class="automation-actions"><button class="secondary-button" :disabled="busy || loading" @click="refresh(true)"><Icon name="refresh" />重新读取配置</button><button class="secondary-button" :disabled="busy || loading" @click="check">检测当前能力</button></div></div>
+    <div class="automation-heading"><div><h2>获取与自动化能力</h2><p class="field-hint">在字段下查看调整影响。检测当前能力会检查已生效的连接和配置。</p></div><div class="automation-actions"><button class="secondary-button" :disabled="busy || loading" @click="refresh(true)"><Icon name="refresh" />重新读取配置</button><button class="secondary-button" :disabled="busy || loading" @click="check">检测当前能力</button></div></div>
     <p v-if="loading" role="status">正在读取能力设置…</p>
     <p v-if="error" class="error-box" role="alert">{{ error }}</p>
     <p v-if="feedback" class="automation-feedback" role="status">{{ feedback }}</p>
     <UploadSettingsCard />
     <DownloadSettingsCard />
     <template v-if="settings">
+      <div class="automation-grid"><article v-for="state in settings.states" :key="state.kind" class="automation-card"><h3>{{ state.name }}<span class="status-pill">{{ stateLabel(state.state) }}</span></h3><p class="field-hint">{{ state.reason }}</p></article></div>
+      <h3 id="capability-host-heading">宿主连接与插件配置</h3>
       <p class="section-note">{{ settings.message }}</p>
       <p v-if="settings.restartPending" class="automation-feedback" role="status">存在已保存且等待应用的设置。应用会重新启动服务，当前播放和下载协调可能短暂中断。</p>
-      <div class="automation-grid"><article v-for="state in settings.states" :key="state.kind" class="automation-card"><h3>{{ state.name }}<span class="status-pill">{{ stateLabel(state.state) }}</span></h3><p class="field-hint">{{ state.reason }}</p></article></div>
-      <form v-if="settings.fields.length" class="collection-form capability-form" @submit.prevent="save(false)">
-        <fieldset v-for="group in groups" :key="group" class="automation-fieldset" :disabled="busy || !!pending || !settings.editable"><legend>{{ groupLabel(group) }}</legend><div class="automation-field-grid"><div v-for="field in fieldsFor(group)" :key="field.key" class="automation-field"><label :for="`capability-${field.key}`">{{ field.label }}</label><select v-if="field.type === 'select'" :id="`capability-${field.key}`" v-model="values[field.key]" :aria-describedby="`capability-hint-${field.key}`" @change="dirty = true"><option v-for="option in field.options" :key="option" :value="option">{{ optionLabel(option) }}</option></select><PasswordInput v-else-if="field.type === 'secret'" :id="`capability-${field.key}`" :key="`${field.key}-${secretReset}`" v-model="values[field.key]!" :secret-label="field.label" :disabled="busy || !!pending || !settings.editable" autocomplete="new-password" :placeholder="field.configured ? '已配置；留空保留原值' : '输入凭据'" :aria-describedby="`capability-hint-${field.key}`" @input="dirty = true" /><input v-else :id="`capability-${field.key}`" v-model="values[field.key]" autocomplete="off" :aria-describedby="`capability-hint-${field.key}`" @input="dirty = true" /><p :id="`capability-hint-${field.key}`" class="field-hint">{{ field.description }}</p><p class="field-hint">当前来源：{{ sourceLabel(field.source) }}<template v-if="field.type !== 'secret'"> · 生效值：{{ field.value || '未设置' }}</template><template v-else> · {{ field.configured ? '已配置凭据' : '尚未配置凭据' }}</template><strong v-if="field.overridden" class="danger-text"> · 保存值受上层配置覆盖</strong></p></div></div></fieldset>
-        <details v-if="settings.fields.some((field): boolean => field.key === 'searchSourcesFile')" class="automation-fieldset"><summary>高级搜索来源文件</summary><div v-for="field in settings.fields.filter((entry): boolean => entry.key === 'searchSourcesFile')" :key="field.key" class="automation-field"><label :for="`capability-${field.key}`">{{ field.label }}</label><input :id="`capability-${field.key}`" v-model="values[field.key]" :disabled="busy || !!pending || !settings.editable" @input="dirty = true" /><p class="field-hint">{{ field.description }}</p><p class="field-hint">高级来源文件优先于普通单源。修改普通单源的名称、接口地址或密钥时，保存会明确清空此路径；只修改高级路径时，继续使用该文件。</p><button v-if="settings.editable" class="secondary-button" type="button" :disabled="busy || !!pending" @click="useSimpleSearch">清空高级文件，使用普通单源</button></div></details>
-        <p class="field-hint">凭据留空保留已有值。更换服务地址或账号时需要重新输入相应凭据。检测使用当前生效配置；保存成功不表示已连接。</p>
+      <form v-if="settings.fields.length" class="collection-form capability-form" aria-labelledby="capability-host-heading" @submit.prevent="save(false)">
+        <fieldset v-for="group in groups" :key="group" class="automation-fieldset" :disabled="busy || !!pending || !settings.editable">
+          <legend>{{ groupLabel(group) }}</legend>
+          <div class="automation-field-grid">
+            <div v-for="field in fieldsFor(group)" :key="field.key" class="automation-field">
+              <label :for="`capability-${field.key}`">{{ field.label }}</label>
+              <select v-if="field.type === 'select'" :id="`capability-${field.key}`" v-model="values[field.key]" :aria-describedby="`capability-hint-${field.key}`" @change="dirty = true">
+                <option v-for="option in field.options" :key="option" :value="option">{{ optionLabel(option) }}</option>
+              </select>
+              <PasswordInput v-else-if="field.type === 'secret'" :id="`capability-${field.key}`" :key="`${field.key}-${secretReset}`" v-model="values[field.key]!" :secret-label="field.label" :disabled="busy || !!pending || !settings.editable" autocomplete="new-password" :placeholder="field.configured ? '已配置，留空保留原值' : '输入凭据'" :aria-describedby="`capability-hint-${field.key}`" @input="dirty = true" />
+              <input v-else :id="`capability-${field.key}`" v-model="values[field.key]" autocomplete="off" :aria-describedby="`capability-hint-${field.key}`" @input="dirty = true" />
+              <p :id="`capability-hint-${field.key}`" class="field-hint">{{ field.description }}</p>
+              <p class="field-hint">当前来源：{{ sourceLabel(field.source) }}<template v-if="field.type !== 'secret'"> · 生效值：{{ field.value || '未设置' }}</template><template v-else> · {{ field.configured ? '已配置凭据' : '尚未配置凭据' }}</template><strong v-if="field.overridden" class="danger-text"> · 保存值受上层配置覆盖</strong></p>
+            </div>
+          </div>
+        </fieldset>
+        <details v-if="settings.fields.some((field): boolean => field.key === 'searchSourcesFile')" class="automation-fieldset">
+          <summary>高级搜索来源文件</summary>
+          <div v-for="field in settings.fields.filter((entry): boolean => entry.key === 'searchSourcesFile')" :key="field.key" class="automation-field">
+            <label :for="`capability-${field.key}`">{{ field.label }}</label>
+            <input :id="`capability-${field.key}`" v-model="values[field.key]" :disabled="busy || !!pending || !settings.editable" :aria-describedby="`capability-hint-${field.key} capability-advanced-search-switch`" @input="dirty = true" />
+            <p :id="`capability-hint-${field.key}`" class="field-hint">{{ field.description }}</p>
+            <p id="capability-advanced-search-switch" class="field-hint">修改普通单源的名称、接口地址或密钥时，保存会清空高级文件路径并切回普通单源。</p>
+            <button v-if="settings.editable" class="secondary-button" type="button" :disabled="busy || !!pending" @click="useSimpleSearch">清空高级文件，使用普通单源</button>
+          </div>
+        </details>
+        <p v-if="settings.editable" class="field-hint">应用后，可用「检测当前能力」核实新连接。</p>
         <div v-if="settings.editable && !pending" class="automation-actions"><button class="secondary-button" type="submit" :disabled="busy">{{ busy ? '正在处理…' : '仅保存设置' }}</button><button class="primary-button" type="button" :disabled="busy" @click="save(true)">保存并应用（重启服务）</button></div>
         <div v-if="pending" class="automation-feedback" role="status"><p>本次{{ pending.apply ? '保存并应用' : '仅保存' }}结果待确认。请保留此页面，重试会沿用原请求，不改变已冻结参数。</p><button class="secondary-button" type="button" :disabled="busy" @click="save(pending.apply)">重试原保存请求</button></div>
       </form>

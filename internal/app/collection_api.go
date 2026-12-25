@@ -165,7 +165,7 @@ func (a *App) collectionSaveSource(w http.ResponseWriter, r *http.Request) {
 		} else if settingsErr != nil {
 			err = settingsErr
 		} else {
-			err = a.collectionValidateSettingsView(settings)
+			err = a.collectionValidateSettingsView(&settings)
 		}
 		if err != nil {
 			collectionFail(w, err)

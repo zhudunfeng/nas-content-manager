@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "字段说明、关联和响应式验收"}
+{"file": ".trellis/spec/backend/download-settings-contract.md", "reason": "设置元数据校验与文案兼容边界"}

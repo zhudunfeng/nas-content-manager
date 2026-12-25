@@ -1103,3 +1103,34 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 35: 能力设置影响说明收尾
+
+**Date**: 2026-12-25
+**Task**: 能力设置影响说明收尾
+**Branch**: `auto`
+
+### Summary
+
+补齐 66 项下载和 18 项宿主配置影响说明及上传生效提示。主服务使用本地说明并验证其余执行端字段定义。双主题四宽度、真实保存及旧文案执行端兼容复验通过。目标 NAS 与桌面实际重启待验收。归档总结见 .trellis/tasks/archive/2026-12/12-25-settings-impact-help/summary.md。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
