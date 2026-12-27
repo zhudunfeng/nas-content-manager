@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "archive": "/mnt/data/nas_data/image-rollback/before-auto-0b3ef69c2e1a.tar",
+  "sha256": "0b5546791f320b4053cb4cfdb035356068207e452e01438bcd8f9410e76dd888",
+  "removed": [
+    "nas-content-manager:comic-preview-6c2a",
+    "nas-content-manager:auto-5e9bfd13da1a-assets",
+    "nas-collection-worker:auto-5e9bfd13da1a",
+    "nas-release-build:auto-0b3ef69c2e1a"
+  ],
+  "containersPreserved": 15,
+  "protectedTags": [
+    "nas-collection-worker:oracle-20261212-da80933"
+  ]
+}

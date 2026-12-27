@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "phase": "verified",
+  "previousImage": "nas-content-manager:comic-preview-6c2a",
+  "previousId": "sha256:30607679b35cca4d7e1007ec0eb7655671f69c233dc8dc6991388a3af4cc61fe",
+  "operationCount": 509,
+  "sqliteBackup": true,
+  "image": "nas-content-manager:auto-0b3ef69c2e1a",
+  "revision": "0b3ef69c2e1a08276befa96494dbc1b13adf27bc",
+  "otherContainersUnchanged": 14,
+  "cataloguePages": 40000,
+  "taskPages": 40000,
+  "newSourcePages": 40000,
+  "ioSourceSha256": "255ee872dc6e57e6bf2776e1060b110415406afc304c0c19f560bc4c9a9622a0",
+  "public": {
+    "nas.adun01.ccwu.cc": {
+      "health": 200,
+      "assetCount": 49
+    },
+    "nas1.adun01.ccwu.cc": {
+      "health": 200,
+      "assetCount": 49
+    },
+    "nas2.adun01.ccwu.cc": {
+      "health": 200,
+      "assetCount": 49
+    }
+  }
+}

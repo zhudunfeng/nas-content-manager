@@ -1,0 +1,4 @@
+{"file": ".claude/commands/trellis/finish-work.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "OCI 原生构建、切换以及回退边界"}
+{"file": ".trellis/spec/backend/oci-storage-contract.md", "reason": "生产盘与真实绑定路径核验"}
