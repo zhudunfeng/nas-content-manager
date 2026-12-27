@@ -30,7 +30,7 @@ type RequestLogPolicy struct {
 // defaultPollingRoutes 列出真实定时查询使用的固定模板，供记录、查询和配置界面复用。
 var defaultPollingRoutes = map[string][]string{
 	"nas": {
-		"/healthz", "/api/jobs", "/api/libraries", "/api/monitor", "/api/logs", "/api/capabilities",
+		"/healthz", "/api/jobs", "/api/libraries", "/api/monitor", "/api/logs", "/api/capabilities", "/api/content-tasks",
 		"/api/downloads", "/api/downloads/status", "/api/downloads/{id}", "/api/uploads/{id}",
 		"/api/automation/attention", "/api/automation/import-mappings",
 		"/api/collection/capabilities", "/api/collection/settings", "/api/collection/sources",

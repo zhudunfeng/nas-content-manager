@@ -26,6 +26,10 @@ export const ServiceLogsView = defineAsyncComponent(
 export const AttentionView = defineAsyncComponent(
   (): Promise<typeof import('../views/automation/AttentionView.vue')> => import('../views/automation/AttentionView.vue')
 )
+/** 内容任务和首页管理员摘要共享一个按需加载的视图。 */
+export const ContentTasksView = defineAsyncComponent(
+  (): Promise<typeof import('../views/content-tasks/ContentTasksView.vue')> => import('../views/content-tasks/ContentTasksView.vue')
+)
 export const AutoImportView = defineAsyncComponent(
   (): Promise<typeof import('../views/automation/AutoImportView.vue')> => import('../views/automation/AutoImportView.vue')
 )

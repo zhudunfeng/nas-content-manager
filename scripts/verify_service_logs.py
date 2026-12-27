@@ -187,8 +187,8 @@ class LogChecks(AccountBrowserChecks):
         config: dict[str, Any] = self.settings()
         self.check(config == {**DEFAULT_SETTINGS, 'revision': 'initial'}, '无配置文件时启用默认轮询降噪与两个固定远端来源')
         catalogue: set[tuple[str, str]] = {(route['source'], route['path']) for route in client.json(SETTINGS_ROUTE)['pollingRoutes']}
-        self.check({('nas', '/api/jobs'), ('collection-worker', '/v1/capabilities'), ('engine-helper', '/v1/logs')}.issubset(catalogue), '配置发布三个固定服务的内置轮询路由清单')
-        for route in ('/api/jobs', '/api/downloads/status', '/api/collection/tasks', '/api/capabilities', '/api/logs'):
+        self.check({('nas', '/api/jobs'), ('nas', '/api/content-tasks'), ('collection-worker', '/v1/capabilities'), ('engine-helper', '/v1/logs')}.issubset(catalogue), '配置发布三个固定服务的内置轮询路由清单')
+        for route in ('/api/jobs', '/api/downloads/status', '/api/collection/tasks', '/api/capabilities', '/api/content-tasks', '/api/logs'):
             code, headers, _ = client.request(route, headers={'X-Qiku-Log-Polling': 'include'})
             self.check(code == 200 and not any(row['message'] == 'HTTP请求已完成' for row in self.query(traceId=headers['X-Trace-ID'])['entries']), '默认不写入成功轮询完成日志：' + route)
         code, headers, body = client.request('/healthz', 'HEAD')
@@ -355,7 +355,8 @@ class LogChecks(AccountBrowserChecks):
             expect(section.get_by_role('button', name='查询日志', exact=True)).to_be_enabled()
             expect(section.locator('[data-log-id]').first).to_be_visible()
             self.check(section.is_visible(), '真实管理员可进入有实际日志的查询页', 'real-browser')
-            page.get_by_role('navigation', name='内容管理', exact=True).get_by_role('button', name='服务日志', exact=True).click()
+            system_nav: Locator = page.get_by_role('navigation', name='系统管理', exact=True)
+            system_nav.get_by_role('button', name='服务日志', exact=True).click()
             self.check(section.is_visible(), '桌面导航提供管理员服务日志入口', 'real-browser')
             for theme in ('light', 'dark'):
                 if page.locator('html').get_attribute('data-theme') != theme:

@@ -5,7 +5,7 @@ import { downloadBytes, downloadEta, downloadPercent, downloadStateLabel, import
 import { typeLabels } from '../../utils/format'
 import type { EngineComponentId } from '../../features/downloads/engine-types'
 import type { TorrentSearchResult } from '../../features/downloads/torrent-types'
-import type { Download, DownloadAction, DownloadPage, DownloadStatus } from '../../features/downloads/types'
+import type { Download, DownloadAction, DownloadDetailMode, DownloadPage, DownloadStatus } from '../../features/downloads/types'
 import type { Item } from '../../types/media'
 import AddDownloadDialog from '../../components/downloads/AddDownloadDialog.vue'
 import DownloadDetailDialog from '../../components/downloads/DownloadDetailDialog.vue'
@@ -21,7 +21,10 @@ interface PendingAction {
   /** 该操作首次提交时看到的修订号。 */ revision: number
 }
 /** 收集中心可按已有引用定位到原下载详情。 */
-interface Props { /** 等待打开的原下载编号。 */ initialDownloadId?: string }
+interface Props {
+  /** 等待打开的原下载编号。 */ initialDownloadId?: string
+  /** 本次打开后定位的步骤。 */ initialDownloadMode?: DownloadDetailMode
+}
 const props = defineProps<Props>()
 const emit = defineEmits<{ 'open-item': [item: Item]; 'opened-download': [] }>()
 /** 下载列表每页展示三十项。 */
@@ -54,6 +57,7 @@ const engineComponent = ref<EngineComponentId | undefined>(undefined)
 const engineRefreshKey = ref<number>(0)
 const selectedSearchResult = ref<TorrentSearchResult | null>(null)
 const selectedDownload = ref<Download | null>(null)
+const detailMode = ref<DownloadDetailMode>('details')
 const removing = ref<Download | null>(null)
 const busyIds = ref<Set<string>>(new Set<string>())
 const pendingActions: Map<string, PendingAction> = new Map<string, PendingAction>()
@@ -214,6 +218,7 @@ async function created(download: Download): Promise<void> {
   await nextTick()
   if (disposed) return
   selectedDownload.value = download
+  detailMode.value = 'details'
   feedback.value = '下载已受理。获取元数据后，请在详情中确认文件选集。'
   restartRefresh(true)
 }
@@ -262,6 +267,9 @@ function closeEngineManagement(): void {
 
 /** 打开详情后由同一轮询读取服务端最新修订。 */
 function openDetails(download: Download): void {
+  actionError.value = ''
+  feedback.value = ''
+  detailMode.value = download.state === 'awaiting_selection' ? 'selection' : 'details'
   selectedDownload.value = download
   restartRefresh(true)
 }
@@ -287,11 +295,15 @@ function canPause(download: Download): boolean {
 async function openRequestedDownload(id: string): Promise<void> {
   requestedController?.abort()
   if (!id || disposed) return
+  const mode: DownloadDetailMode = props.initialDownloadMode ?? 'details'
   const request: AbortController = new AbortController()
   requestedController = request
   try {
     const result = await api<{ download: Download }>(`/downloads/${encodeURIComponent(id)}`, 'GET', undefined, request.signal)
     if (request.signal.aborted || requestedController !== request || disposed) return
+    actionError.value = ''
+    feedback.value = ''
+    detailMode.value = mode
     selectedDownload.value = result.download
     emit('opened-download')
     restartRefresh(true)
@@ -349,6 +361,20 @@ onBeforeUnmount((): void => {
   <TorrentSearchDialog v-if="searchingTorrents" :can-download="canAdd" @close="searchingTorrents = false" @select="selectSearchResult" @manage-engines="manageSearchEngine" />
   <EngineSetupDialog v-if="managingEngines" :initial-component="engineComponent" @close="closeEngineManagement" @changed="restartRefresh(true)" />
   <AddDownloadDialog v-if="adding" :search-result="selectedSearchResult" @close="closeAdd" @created="created" />
-  <DownloadDetailDialog v-if="selectedDownload" :key="selectedDownload.id" :download="selectedDownload" :live="live" @close="selectedDownload = null" @updated="updated" @open-item="openItem" />
+  <DownloadDetailDialog
+    v-if="selectedDownload"
+    :key="selectedDownload.id"
+    :download="selectedDownload"
+    :live="live"
+    :mode="detailMode"
+    :can-start="canStart(selectedDownload)"
+    :action-busy="busyIds.has(selectedDownload.id)"
+    :recovery-error="actionError"
+    :recovery-feedback="feedback"
+    @close="selectedDownload = null"
+    @updated="updated"
+    @open-item="openItem"
+    @recover="performAction(selectedDownload, $event)"
+  />
   <DialogShell v-if="removing" title="移除下载管理" @close="!busyIds.has(removing.id) && (removing = null)"><div class="confirm-body"><p>移除“{{ removing.name }}”的下载管理？</p><p class="muted">此操作会从下载器移除任务，保留所有下载文件和已发布的入库内容，不删除媒体数据。</p><p v-if="actionError" class="error-box" role="alert">{{ actionError }}</p><div class="dialog-actions"><button class="secondary-button" :disabled="busyIds.has(removing.id)" @click="removing = null">保留任务</button><button class="danger-button" :disabled="!live || busyIds.has(removing.id)" @click="removeDownload">{{ busyIds.has(removing.id) ? '正在确认…' : '移除管理，保留文件' }}</button></div></div></DialogShell>
 </template>

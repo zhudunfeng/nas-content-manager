@@ -1,7 +1,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { api, errorMessage, isAbort } from '../../utils/api'
-import { progressPercent, typeLabels } from '../../utils/format'
+import { typeLabels } from '../../utils/format'
 import { sessionGeneration } from '../../stores/session'
 import type { User } from '../account/types'
 import type { ItemPage } from './types'
@@ -12,6 +12,8 @@ import type { Item } from '../../types/media'
 
 /** 列表接口与分页控件共同使用的页容量。 */
 export const catalogPageSize = 48
+/** 首页与阅读页对每个续读书架最多显示六项。 */
+const continuingShelfLimit: number = 6
 
 interface CatalogOptions {
   /** 当前登录账号。 */
@@ -58,7 +60,21 @@ export function useCatalog({ user, view, isContentView, libraries, navigate }: C
   let contentController: AbortController | null = null
 
   const filteredLibraries = computed<Library[]>((): Library[] => libraries.value.filter((library: Library): boolean => !(view.value in typeLabels) || library.type === view.value))
-  const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1)
+  const homeShelves = computed<boolean>((): boolean => view.value === 'home' && !debouncedSearch.value && !libraryFilter.value && page.value === 1 && sort.value === 'recent')
+
+  /** 阅读页分别请求漫画与小说，让其他媒体的记录不会挤走续读内容。 */
+  async function readContinuing(target: 'home' | 'reading', signal: AbortSignal): Promise<Item[]> {
+    const path: string = `/items?sort=continue&page=1&pageSize=${continuingShelfLimit}`
+    const types: readonly ('comic' | 'novel')[] = ['comic', 'novel']
+    if (target === 'home') {
+      const result: ItemPage = await api<ItemPage>(path, 'GET', undefined, signal)
+      return result.items
+    }
+    const results: ItemPage[] = await Promise.all(types.map((type: 'comic' | 'novel'): Promise<ItemPage> =>
+      api<ItemPage>(`${path}&type=${type}`, 'GET', undefined, signal)
+    ))
+    return results.flatMap((result: ItemPage): Item[] => result.items)
+  }
 
   /** 分页读取索引；取消过期搜索，避免旧请求覆盖新筛选。 */
   async function loadItems(silent: boolean = false): Promise<void> {
@@ -72,7 +88,11 @@ export function useCatalog({ user, view, isContentView, libraries, navigate }: C
     if (view.value === 'video' && videoMode.value === 'series') { loading.value = false; return }
     const controller: AbortController = new AbortController()
     const generation: number = sessionGeneration()
+    const target: ViewName = view.value
+    const showHomeShelves: boolean = homeShelves.value
     contentController = controller
+    // 首次进入或切换页面时，避免短暂展示上个页面的继续记录。
+    if (!silent) continuing.value = []
     if (!silent) loading.value = true
     contentError.value = ''
     const query: URLSearchParams = new URLSearchParams({ page: String(page.value), pageSize: String(catalogPageSize), sort: sort.value })
@@ -81,7 +101,15 @@ export function useCatalog({ user, view, isContentView, libraries, navigate }: C
     if (debouncedSearch.value) query.set('q', debouncedSearch.value)
     if (libraryFilter.value) query.set('libraryId', libraryFilter.value)
     try {
-      if (view.value === 'comic') {
+      if (target === 'reading') {
+        const progressItems: Item[] = await readContinuing(target, controller.signal)
+        if (controller.signal.aborted || generation !== sessionGeneration() || contentController !== controller || view.value !== target) return
+        continuing.value = progressItems
+        items.value = []
+        total.value = progressItems.length
+        return
+      }
+      if (target === 'comic') {
         query.delete('type')
         const result: ComicEntryPage = await api<ComicEntryPage>(`/comic-entries?${query}`, 'GET', undefined, controller.signal)
         if (controller.signal.aborted || generation !== sessionGeneration() || contentController !== controller) return
@@ -95,11 +123,10 @@ export function useCatalog({ user, view, isContentView, libraries, navigate }: C
         items.value = result.items
         total.value = result.total
       }
-      if (homeShelves.value) {
-        const progressResult = await api<ItemPage>('/items?sort=progress&page=1&pageSize=12', 'GET', undefined, controller.signal)
-        if (controller.signal.aborted) return
-        continuing.value = progressResult.items.filter((item: Item): boolean => !!item.progress && item.type !== 'image' && progressPercent(item) < 99.5).slice(0, 6)
-      }
+      if (!showHomeShelves) return
+      const progressItems: Item[] = await readContinuing('home', controller.signal)
+      if (controller.signal.aborted || generation !== sessionGeneration() || contentController !== controller || !homeShelves.value) return
+      continuing.value = progressItems
     } catch (error: unknown) { if (!isAbort(error) && generation === sessionGeneration() && contentController === controller) contentError.value = errorMessage(error) }
     finally { if (contentController === controller) loading.value = false }
   }
@@ -182,7 +209,12 @@ export function useCatalog({ user, view, isContentView, libraries, navigate }: C
 
   watch(search, (value: string): void => {
     clearTimeout(searchTimer)
-    searchTimer = setTimeout((): void => { if (!isContentView.value) navigate('home'); debouncedSearch.value = value.trim(); page.value = 1 }, 300)
+    searchTimer = setTimeout((): void => {
+      const term: string = value.trim()
+      if (term && (!isContentView.value || view.value === 'reading')) navigate('home')
+      debouncedSearch.value = term
+      page.value = 1
+    }, 300)
   })
   watch([view, debouncedSearch, sort, libraryFilter], (): void => { activeComicSeriesId.value = null })
 

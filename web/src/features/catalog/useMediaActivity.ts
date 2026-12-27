@@ -185,26 +185,34 @@ export function useMediaActivity({ user, isAdmin, view, items, continuing, serie
     finally { if (generation === sessionGeneration()) tagsBusy.value = false }
   }
 
-  /** 进入沉浸模式前保存列表位置，关闭后恢复。 */
+  /** 从手中条目打开内容，已知失联时及时提示。 */
   async function startReading(item: Item, autoplay: boolean = false, restart: boolean = false): Promise<void> {
-    const generation: number = sessionGeneration()
     if (item.missing) { notify('源文件暂不可用，请检查媒体挂载并重新扫描'); return }
+    await startReadingById(item.id, autoplay, restart)
+  }
+
+  /** 重新核对媒体访问权限并进入播放器或阅读器，关闭后恢复原浏览位置。 */
+  async function startReadingById(id: number, autoplay: boolean = false, restart: boolean = false): Promise<void> {
+    const generation: number = sessionGeneration()
+    const origin: ViewName = view.value
     readingController?.abort()
     const request: AbortController = new AbortController()
     const sequence: number = ++readingRequest
     readingController = request
     try {
-      const result = await api<{ item: Item }>(`/items/${item.id}`, 'GET', undefined, request.signal)
-      if (request.signal.aborted || sequence !== readingRequest || generation !== sessionGeneration()) return
+      const result = await api<{ item: Item }>(`/items/${id}`, 'GET', undefined, request.signal)
+      if (request.signal.aborted || sequence !== readingRequest || generation !== sessionGeneration() || origin !== view.value) return
       if (result.item.missing) { notify('源文件暂不可用，请检查媒体挂载并重新扫描'); return }
       if (!reading.value) savedListScroll = window.scrollY
       selected.value = null
       await nextTick()
-      if (request.signal.aborted || sequence !== readingRequest || generation !== sessionGeneration() || !user.value) return
+      if (request.signal.aborted || sequence !== readingRequest || generation !== sessionGeneration() || origin !== view.value || !user.value) return
       readingAutoplay.value = autoplay
       readingComicContinuation.value = undefined
       reading.value = restart && result.item.type === 'comic' ? { ...result.item, progress: null } : result.item
-    } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
+    } catch (error: unknown) {
+      if (!request.signal.aborted && sequence === readingRequest && generation === sessionGeneration() && origin === view.value && !isAbort(error)) notify(errorMessage(error))
+    }
   }
 
   /** 阅读器已重新授权目标并保存旧进度，直接交接新章节或分集。 */
@@ -265,6 +273,6 @@ export function useMediaActivity({ user, isAdmin, view, items, continuing, serie
     tagsBusy, detailError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite,
     openDetails, episodeUpdated, openAlbumItem, albumsChanged, comicMembershipChanged, showRecycleConfirmation,
     cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, startReading,
-    navigateReading, stopReading, resetActivity,
+    startReadingById, navigateReading, stopReading, resetActivity,
   }
 }

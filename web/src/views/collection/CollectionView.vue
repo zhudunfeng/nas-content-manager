@@ -39,6 +39,7 @@ interface RulePreview {
 /** 需要处理入口携带持久实体编号，页面只做读取和定位。 */
 interface Props {
   /** 需要查看的收集任务。 */ initialTaskId?: string
+  /** 打开任务时定位入库结果。 */ initialTaskItems?: boolean
   /** 需要查看的来源。 */ initialSourceId?: string
 }
 const props = defineProps<Props>()
@@ -81,6 +82,7 @@ const previewSourceId = ref<string>('')
 const previewKind = ref<CollectionKind>('web')
 const acquiring = ref<CollectionCandidate | null>(null)
 const selectedTask = ref<CollectionTask | null>(null)
+const focusTaskItems = ref<boolean>(false)
 const externalSource = ref<CollectionSource | null>(null)
 const backfillSource = ref<CollectionSource | null>(null)
 const backfillConsent = ref<boolean>(false)
@@ -153,7 +155,11 @@ async function refresh(silent: boolean = false): Promise<void> {
       else actionError.value = '该来源已不可用，请查看当前来源列表。'
       emit('opened-target')
     }
-    if (props.initialTaskId && !modalActive.value) { tab.value = 'tasks'; void openTaskId(props.initialTaskId); emit('opened-target') }
+    if (props.initialTaskId && !modalActive.value && !busyId.value) {
+      tab.value = 'tasks'
+      void openTaskId(props.initialTaskId, props.initialTaskItems)
+      emit('opened-target')
+    }
   } finally { if (controller === request) { controller = null; loading.value = false; schedule() } }
 }
 /** 筛选或操作变动时取消过时请求，并只接受新快照。 */
@@ -219,7 +225,11 @@ function openUAV(source: CollectionSource | null = null): void {
   uavDialog.value = true
 }
 /** 异步试运行期间禁止再开其他弹窗，避免响应到达时嵌套原生对话框。 */
-function openTask(task: CollectionTask): void { if (!busyId.value && !modalActive.value) selectedTask.value = task }
+function openTask(task: CollectionTask): void {
+  if (busyId.value || modalActive.value) return
+  focusTaskItems.value = false
+  selectedTask.value = task
+}
 /** 人工获取保留当前候选版本。 */
 function openAcquire(candidate: CollectionCandidate): void { if (!busyId.value && !modalActive.value) acquiring.value = candidate }
 /** 历史回填始终重新取得明确的本次选择。 */
@@ -279,10 +289,13 @@ async function ignoreCandidate(candidate: CollectionCandidate): Promise<void> {
 /** 已有任务不重复获取；历史基线必须先明确回填。 */
 function canAcquire(candidate: CollectionCandidate): boolean { return !candidate.taskId && ['review', 'pending_review', 'matched'].includes(candidate.decision) }
 /** 候选任务引用通过后端读取后再打开，独立显示读取失败。 */
-async function openTaskId(id: string): Promise<void> {
+async function openTaskId(id: string, showItems: boolean = false): Promise<void> {
   if (busyId.value) return
   const result = await mutate<{ task: CollectionTask }>(id, `/collection/tasks/${encodeURIComponent(id)}`, undefined, 'GET')
-  if (result) selectedTask.value = result.task
+  if (result) {
+    focusTaskItems.value = showItems
+    selectedTask.value = result.task
+  }
 }
 /** 创建成功后先卸载预览或确认弹窗，再显示任务详情。 */
 async function taskCreated(task: CollectionTask): Promise<void> {
@@ -293,6 +306,7 @@ async function taskCreated(task: CollectionTask): Promise<void> {
   jmcomicAlbumId.value = ''
   await nextTick()
   if (disposed) return
+  focusTaskItems.value = false
   selectedTask.value = task
   feedback.value = '已打开收集任务，获取与入库状态将分别更新。'
   restart(true)
@@ -387,7 +401,7 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
   <CollectionJMComicDialog v-if="jmcomicDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="jmcomicSourceId" :initial-album-id="jmcomicAlbumId" @close="jmcomicDialog = false; jmcomicAlbumId = ''" @created="restart(true)" @open-task="taskCreated" />
   <CollectionUAVDialog v-if="uavDialog" :sources="sources" :libraries="libraries" :capabilities="errors.capabilities ? null : capabilities" :initial-source-id="uavSourceId" @close="uavDialog = false" @created="restart(true)" @open-task="taskCreated" />
   <CollectionAcquireDialog v-if="acquiring" :candidate="acquiring" :libraries="libraries" @close="acquiring = null" @created="taskCreated" />
-  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" @close="selectedTask = null" @updated="taskUpdated" @deleted="taskDeleted" @open-item="openItem" @open-comic-series="openComicSeries" @open-download="openDownload" @re-preview="rePreviewComic" />
+  <CollectionTaskDialog v-if="selectedTask" :key="selectedTask.id" :initial-task="selectedTask" :focus-items="focusTaskItems" @close="selectedTask = null" @updated="taskUpdated" @deleted="taskDeleted" @open-item="openItem" @open-comic-series="openComicSeries" @open-download="openDownload" @re-preview="rePreviewComic" />
   <CollectionExternalPanel v-if="externalSource" :key="externalSource.id" :source="externalSource" @close="externalSource = null" @edit="editExternal" @import="importExternal" />
   <DialogShell v-if="backfillSource" title="确认历史回填" @close="backfillSource = null"><div class="collection-form"><p>回填“{{ backfillSource.name }}”的有界历史条目。历史资源将成为可审查候选，确认前不会按普通首次基线忽略。</p><label class="collection-check collection-consent"><input v-model="backfillConsent" type="checkbox" /><span>我需要审查该来源当前可回填的历史条目</span></label><p v-if="actionError" class="error-box" role="alert">{{ actionError }}</p><div class="dialog-actions"><button class="secondary-button" @click="backfillSource = null">取消</button><button class="primary-button" :disabled="!backfillConsent || !!busyId" @click="refreshSource(backfillSource, true)">{{ busyId ? '回填中…' : '确认历史回填' }}</button></div></div></DialogShell>
   <DialogShell v-if="rulePreview" title="订阅规则试运行" @close="rulePreview = null"><div class="collection-form"><p>“{{ rulePreview.name }}”匹配 {{ rulePreview.matched }} 条。此次试运行没有创建获取任务。</p><div v-for="candidate in rulePreview.candidates" :key="candidate.id" class="collection-preview-row"><strong>{{ candidate.title }}</strong><p class="field-hint">{{ collectionDecisionLabel(candidate.decision) }} · {{ candidate.reason }}</p></div><p v-if="!rulePreview.candidates.length" class="field-hint">当前保存的候选中没有匹配。可先收取来源或调整规则。</p><div class="dialog-actions"><button class="secondary-button" @click="rulePreview = null">关闭</button></div></div></DialogShell>

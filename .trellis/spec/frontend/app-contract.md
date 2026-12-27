@@ -25,6 +25,9 @@ Applies to `web/**`, new API consumers, reader behavior, and responsive/theme ch
 
 ## 3. Contracts
 
+- The default home view prioritizes personal continuation and recently indexed media. `#reading` links to both comic and novel catalogues and reads account-scoped continuation for each type. Keep the existing media Hash routes available. Desktop groups acquisition and system administration separately. The mobile reading shortcut covers child catalogue routes, and administrators have a direct task shortcut.
+- `#content-tasks` and the compact home task list mount for administrators only. Filter and paginate the persisted content task projection, cancel superseded requests, and pause polling while hidden. Keep a stale result visibly marked on refresh failure. Selection or recovery opens the existing task and uses its existing authorization and revision controls. The single-result shortcut reopens through the authorized media reader. Multi-result shortcuts land at the original task's imported items.
+
 - `ComicSeriesPanel.vue` uses `detail.series.coverUrl` in the work header. The API derives it from the first readable chapter in the complete directory and that chapter's preferred version. Chapter searches, empty search results and pagination keep the same cover unless the refreshed summary changes its URL. Show a placeholder if the image cannot load and keep the chapter controls available. The reader directory hides the cover with the rest of the work header.
 
 - Original-file saving follows [Browser download contract](./browser-download-contract.md): large files use bounded sequential Range and local writable streams where supported; smaller files and unavailable capabilities use native download management. Keep the per-request SQLite snapshot independent.

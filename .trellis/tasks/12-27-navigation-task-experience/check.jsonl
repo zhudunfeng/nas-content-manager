@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "交付与验收记录"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "质量检查流程"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "前端验证规范"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "后端验证规范"}

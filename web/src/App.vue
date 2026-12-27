@@ -15,7 +15,7 @@ import './styles/automation.css'
 import { defineAsyncComponent } from 'vue'
 import { useWorkspace } from './features/workspace/useWorkspace'
 import {
-  AlbumsView, AttentionView, AutoImportView, CapabilitiesView, CollectionView, DownloadsView,
+  AlbumsView, AttentionView, AutoImportView, CapabilitiesView, CollectionView, ContentTasksView, DownloadsView,
   RecycleBinView, ServiceLogsView, ServiceMonitorView,
 } from './routers/lazy-views'
 
@@ -25,8 +25,9 @@ const ReaderDialog = defineAsyncComponent(
 )
 const {
   status, user, starting, startupError, username, password, passwordConfirm, authBusy, authError, boot,
-  authenticate, logout, accountRequiresLogin, view, isAdmin, isContentView, requestedDownloadId, requestedCollectionTaskId,
+  authenticate, logout, accountRequiresLogin, view, isAdmin, isContentView, requestedDownloadId, requestedDownloadMode, requestedCollectionTaskId, requestedCollectionItems,
   requestedSourceId, requestedMappingId, showMoreNavigation, navigate, openCollectionDownload, openAttentionAction,
+  contentTaskPhase, openContentTask,
   search, debouncedSearch, sort, libraryFilter, page, items, comicEntries, activeComicSeriesId, comicRefreshKey, continuing,
   total, loading, contentError, videoMode, seriesRefreshKey, requestedSeriesId, filteredLibraries, homeShelves, changePage,
   backToComics, libraries, jobs, settings, stats, metadataError, showLibraryDialog, deleting, actionBusy, activeJobs,
@@ -129,7 +130,17 @@ const {
       @add-library="showLibraryDialog = true"
       @clear-filters="clearFilters"
       @change-page="changePage"
-    />
+    >
+      <template v-if="isAdmin" #home-tasks>
+        <ContentTasksView
+          :key="user.id"
+          v-model:phase="contentTaskPhase"
+          compact
+          @navigate="navigate"
+          @open="openContentTask"
+        />
+      </template>
+    </CatalogView>
     <AlbumsView
       v-else-if="view === 'albums'"
       :key="user.id"
@@ -139,12 +150,21 @@ const {
     <DownloadsView
       v-else-if="isAdmin && view === 'downloads'"
       :initial-download-id="requestedDownloadId"
+      :initial-download-mode="requestedDownloadMode"
       @open-item="openDetails"
       @opened-download="requestedDownloadId = ''"
+    />
+    <ContentTasksView
+      v-else-if="isAdmin && view === 'content-tasks'"
+      :key="user.id"
+      v-model:phase="contentTaskPhase"
+      @navigate="navigate"
+      @open="openContentTask"
     />
     <CollectionView
       v-else-if="isAdmin && view === 'collection'"
       :initial-task-id="requestedCollectionTaskId"
+      :initial-task-items="requestedCollectionItems"
       :initial-source-id="requestedSourceId"
       @opened-target="clearCollectionTarget"
       @open-item="openDetails"

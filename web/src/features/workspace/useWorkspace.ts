@@ -9,6 +9,9 @@ import { resetOriginalDownload } from '../original-download/original-download'
 import { sessionGeneration } from '../../stores/session'
 import type { Library } from '../library/types'
 import type { UploadType } from '../uploads/uploads'
+import type { ViewName } from '../../routers/types'
+import { contentTaskNeedsSelection } from '../content-tasks/content-tasks'
+import type { ContentTask, ContentTaskPhase } from '../content-tasks/content-tasks'
 
 /** 连接各业务模块的页面状态、过滤条件和全局交互。 */
 export function useWorkspace() {
@@ -30,8 +33,8 @@ export function useWorkspace() {
     authenticate, logout, accountRequiresLogin,
   } = useAccountSession({ initialize: initializeLibrary, resetWorkspace, notify })
   const {
-    view, isAdmin, isContentView, requestedDownloadId, requestedCollectionTaskId, requestedSourceId,
-    requestedMappingId, showMoreNavigation, navigate, enforcePermissions, openCollectionDownload, openAttentionAction,
+    view, isAdmin, isContentView, requestedDownloadId, requestedDownloadMode, requestedCollectionTaskId, requestedCollectionItems, requestedSourceId,
+    requestedMappingId, showMoreNavigation, navigate, enforcePermissions, openCollectionDownload, openCollectionTask, openAttentionAction,
     resetNavigation,
   } = useWorkspaceRouter(user, resetPageFilters)
   const {
@@ -48,7 +51,7 @@ export function useWorkspace() {
     selected, reading, readingAutoplay, readingComicContinuation, imageItems, albumRefreshKey, tagsText, tagsBusy,
     detailError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite, openDetails,
     episodeUpdated, openAlbumItem, albumsChanged, comicMembershipChanged, showRecycleConfirmation,
-    cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, startReading,
+    cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, startReading, startReadingById,
     navigateReading, stopReading, resetActivity,
   } = useMediaActivity({
     user,
@@ -68,6 +71,8 @@ export function useWorkspace() {
   const uploadLoaded = ref<boolean>(false)
   /** 本地上传原生面板显示状态。 */
   const showUploads = ref<boolean>(false)
+  /** 首页摘要和任务页沿用同一个分组选择。 */
+  const contentTaskPhase = ref<ContentTaskPhase>('active')
   /** 当前四类页面作为上传类型提示，媒体库页默认视频。 */
   const uploadType = computed<UploadType>(
     (): UploadType => (['video', 'comic', 'novel', 'image'].includes(view.value) ? (view.value as UploadType) : 'video')
@@ -78,8 +83,9 @@ export function useWorkspace() {
   const pageDescription = computed<string>((): string => descriptions[view.value])
 
   /** 路由切换后清除上个分类的筛选。 */
-  function resetPageFilters(): void {
+  function resetPageFilters(target: ViewName): void {
     resetFilters()
+    if (target === 'home') sort.value = 'recent'
   }
 
   /** 为页面反馈保留一个统一的消息计时器。 */
@@ -112,6 +118,7 @@ export function useWorkspace() {
   function resetWorkspace(): void {
     showUploads.value = false
     uploadLoaded.value = false
+    contentTaskPhase.value = 'active'
     resetActivity()
     resetLibrary()
     resetCatalog()
@@ -153,7 +160,22 @@ export function useWorkspace() {
   /** 收集页面成功定位目标后清空本次定位参数。 */
   function clearCollectionTarget(): void {
     requestedCollectionTaskId.value = ''
+    requestedCollectionItems.value = false
     requestedSourceId.value = ''
+  }
+
+  /** 聚合只读取状态，打开结果及执行恢复仍使用原业务路径。 */
+  function openContentTask(task: ContentTask, phase: ContentTaskPhase): void {
+    if (!isAdmin.value) return
+    if (phase === 'ready' && task.openItemId) {
+      void startReadingById(task.openItemId, task.contentType === 'video' || task.contentType === 'music')
+      return
+    }
+    if (task.kind === 'download') {
+      openCollectionDownload(task.id, phase === 'ready' ? 'items' : contentTaskNeedsSelection(task) ? 'selection' : 'details')
+      return
+    }
+    openCollectionTask(task.id, phase === 'ready')
   }
 
   /** 关闭上传面板并跳到可编辑上传能力的设置页。 */
@@ -222,8 +244,9 @@ export function useWorkspace() {
 
   return {
     status, user, starting, startupError, username, password, passwordConfirm, authBusy, authError, boot,
-    authenticate, logout, accountRequiresLogin, view, isAdmin, isContentView, requestedDownloadId, requestedCollectionTaskId,
+    authenticate, logout, accountRequiresLogin, view, isAdmin, isContentView, requestedDownloadId, requestedDownloadMode, requestedCollectionTaskId, requestedCollectionItems,
     requestedSourceId, requestedMappingId, showMoreNavigation, navigate, openCollectionDownload, openAttentionAction,
+    contentTaskPhase, openContentTask,
     search, debouncedSearch, sort, libraryFilter, page, items, comicEntries, activeComicSeriesId, comicRefreshKey, continuing,
     total, loading, contentError, videoMode, seriesRefreshKey, requestedSeriesId, filteredLibraries, homeShelves, changePage,
     backToComics, libraries, jobs, settings, stats, metadataError, showLibraryDialog, deleting, actionBusy, activeJobs,

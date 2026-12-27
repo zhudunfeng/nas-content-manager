@@ -75,3 +75,6 @@ export interface DownloadFilePage {
 
 /** 允许通过栖库提交的受管任务操作。 */
 export type DownloadAction = 'start' | 'pause' | 'reconcile' | 'remove'
+
+/** 打开下载详情时定位的业务区域。 */
+export type DownloadDetailMode = 'details' | 'selection' | 'items'

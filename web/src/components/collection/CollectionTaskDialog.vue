@@ -11,7 +11,10 @@ import DialogShell from '../shared/DialogShell.vue'
 import Icon from '../shared/Icon.vue'
 
 /** 详情保留获取和入库的独立安全快照。 */
-interface Props { /** 首次打开时的任务。 */ initialTask: CollectionTask }
+interface Props {
+  /** 首次打开时的任务。 */ initialTask: CollectionTask
+  /** 由已入库任务入口打开时定位可选媒体。 */ focusItems?: boolean
+}
 /** 服务端支持的固定任务操作。 */
 type TaskAction = 'cancel' | 'retry' | 'retry_import'
 const props = defineProps<Props>()
@@ -25,6 +28,7 @@ const actionError = ref<string>('')
 const feedback = ref<string>('')
 const busy = ref<boolean>(false)
 const openingItem = ref<boolean>(false)
+const importedHeading = ref<HTMLHeadingElement | null>(null)
 /** 删除入口必须等待本次详情读取成功，不使用首次打开时的旧快照。 */
 const detailLoaded = ref<boolean>(false)
 /** 行内确认保留原任务修订号，未知删除结果沿用该版本重试。 */
@@ -214,7 +218,11 @@ async function openItem(id: number): Promise<void> {
   } catch (failure: unknown) { if (!isAbort(failure)) actionError.value = errorMessage(failure) }
   finally { actionControllers.delete(request); openingItem.value = false }
 }
-onMounted((): void => { document.addEventListener('visibilitychange', visibilityChanged); void refresh() })
+onMounted((): void => {
+  document.addEventListener('visibilitychange', visibilityChanged)
+  void refresh()
+  if (props.focusItems) void nextTick((): void => { importedHeading.value?.focus() })
+})
 onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controller?.abort(); for (const request of actionControllers) request.abort(); document.removeEventListener('visibilitychange', visibilityChanged) })
 </script>
 
@@ -255,8 +263,14 @@ onBeforeUnmount((): void => { disposed = true; clearTimeout(pollTimer); controll
         <button v-if="task.kind === 'jmcomic' && task.albumId && ['failed', 'canceled', 'cancelled'].includes(task.state)" class="secondary-button" :disabled="busy" @click="emit('re-preview', task)">重新预览漫画</button>
         <button v-if="collectionCanRetryImport(task)" class="secondary-button" :disabled="busy" @click="performAction('retry_import')">仅重试入库</button>
         <button v-if="canDelete && !confirmingDelete" ref="deleteEntryButton" class="danger-button" :disabled="busy" @click="beginDelete">删除收集任务</button>
-        <button v-for="(id, index) in task.itemIds" :key="id" class="secondary-button" :disabled="openingItem" @click="openItem(id)"><Icon name="play" :size="16" />打开媒体 {{ index + 1 }}</button>
       </div>
+      <section v-if="task.itemIds.length || focusItems" class="collection-form" aria-labelledby="collection-imported-heading">
+        <h3 id="collection-imported-heading" ref="importedHeading" tabindex="-1">入库内容</h3>
+        <div v-if="task.itemIds.length" class="collection-actions">
+          <button v-for="(id, index) in task.itemIds" :key="id" class="secondary-button" :disabled="openingItem" @click="openItem(id)"><Icon name="play" :size="16" />打开媒体 {{ index + 1 }}</button>
+        </div>
+        <p v-else class="field-hint">当前没有可打开的入库内容。</p>
+      </section>
       <div v-if="confirmingDelete" class="collection-callout" role="group" aria-labelledby="collection-delete-title" aria-describedby="collection-delete-description">
         <h3 id="collection-delete-title">删除这个失败任务？</h3>
         <p id="collection-delete-description" class="field-hint">将删除此任务的记录、处理记录和失败暂存，保留来源原文件。删除后可重新预览并收集相同资源，已下载分片将无法继续复用。</p>

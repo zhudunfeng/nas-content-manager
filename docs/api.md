@@ -186,7 +186,7 @@ Only the exact `nas account reset-password --help` performs resource-free help. 
 
 All queries/counts/search/continue-reading/statistics are scoped to current library grants. Missing and ungranted item IDs return the same404, including original files, covers, comic pages, text and personal-state writes. Favorites/tags/progress use the real Cookie user; a client cannot select another owner. Private originals and derivatives return `Cache-Control: private, no-store` so browser caches cannot bypass a later account switch or revocation.
 
-- `GET /api/items?type=&q=&favorite=&libraryId=&page=1&pageSize=48&sort=recent` → `{ items: Item[], total: number, page: number, pageSize: number }`. Sort supports recent, title, progress. Search title/path/tags. Favorite is `true` when enabled.
+- `GET /api/items?type=&q=&favorite=&libraryId=&page=1&pageSize=48&sort=recent` → `{ items: Item[], total: number, page: number, pageSize: number }`. Sort supports recent, title, progress, and continue. Continue orders the current account's unfinished progress by update time, excluding images and missing items before pagination. Search title/path/tags. Favorite is `true` when enabled.
 - `GET /api/items/{id}` → `{ item: Item }`.
 - `POST /api/items/{id}/favorite` body `{ favorite: boolean }` → `{ ok: true }`.
 - `PUT /api/items/{id}/tags` body `{ tags: string[] }` → `{ ok: true }`.
@@ -220,6 +220,12 @@ Audio duration and optional embedded artwork are extracted asynchronously with b
 - `NAS_BACKUP_DIR` and the package-internal root/publication protocol add no public route in S03.2.2; local independent acceptance is complete and real Linux/NAS validation remains pending. They do not initialize the persistent root during ordinary startup or change this synchronous download API. See [root/publication contract](../.trellis/spec/backend/backup-publish-contract.md).
 - Restoration must preserve current data and use a separate stopped, isolated directory; source files and other recovery materials remain independent. A snapshot also preserves its then-valid sessions. The explicit session-revoking recovery-preparation workflow is pending S03.3: this slice's read-only snapshot checks do not revoke sessions or authorize exposing a restored copy.
 - `/healthz` is unauthenticated and returns `{ status: "ok" }` only after storage initialization.
+
+## Content tasks
+
+`GET /api/content-tasks?phase=active|attention|ready&page=1` is an administrator-only read of persisted BT and collection tasks. The default phase is `active`. It returns `{tasks,total,page,pageSize}` with 20 rows per page, newest task update first. A row carries `{kind,id,title,contentType,state,importState,message,updatedAt,openItemId?}`, where `kind` is `download` or `collection`.
+
+Selection, paused transfer, acquisition failure and import failure use the attention phase. The ready phase requires confirmed publication and import, plus a live indexed item with neither a missing flag nor a recycle marker. `openItemId` identifies a single visible result when available. For multiple results, use the original task's result controls. The existing item and file endpoints still authorize every request and enforce publication and media read gates. A collection task linked to an active managed BT record appears as the original BT task. The endpoint starts no jobs and does not contact an engine.
 
 ## Optional BT downloads
 
