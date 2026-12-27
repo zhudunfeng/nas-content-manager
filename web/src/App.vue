@@ -130,17 +130,7 @@ const {
       @add-library="showLibraryDialog = true"
       @clear-filters="clearFilters"
       @change-page="changePage"
-    >
-      <template v-if="isAdmin" #home-tasks>
-        <ContentTasksView
-          :key="user.id"
-          v-model:phase="contentTaskPhase"
-          compact
-          @navigate="navigate"
-          @open="openContentTask"
-        />
-      </template>
-    </CatalogView>
+    />
     <AlbumsView
       v-else-if="view === 'albums'"
       :key="user.id"

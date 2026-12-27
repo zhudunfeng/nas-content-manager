@@ -355,8 +355,7 @@ class LogChecks(AccountBrowserChecks):
             expect(section.get_by_role('button', name='查询日志', exact=True)).to_be_enabled()
             expect(section.locator('[data-log-id]').first).to_be_visible()
             self.check(section.is_visible(), '真实管理员可进入有实际日志的查询页', 'real-browser')
-            system_nav: Locator = page.get_by_role('navigation', name='系统管理', exact=True)
-            system_nav.get_by_role('button', name='服务日志', exact=True).click()
+            page.get_by_role('navigation', name='内容管理', exact=True).get_by_role('button', name='服务日志', exact=True).click()
             self.check(section.is_visible(), '桌面导航提供管理员服务日志入口', 'real-browser')
             for theme in ('light', 'dark'):
                 if page.locator('html').get_attribute('data-theme') != theme:

@@ -189,12 +189,6 @@ func (a *App) listItems(w http.ResponseWriter, r *http.Request) {
 	case "progress":
 		order = "p.updated_at DESC,i.id DESC"
 		conditions = append(conditions, "p.item_id IS NOT NULL")
-	case "continue":
-		// 与阅读器的进度语义一致，漫画页与 TXT 段落采用零起始位置。
-		order = "rtrim(p.updated_at,'Z') DESC,i.id DESC"
-		conditions = append(conditions, `p.item_id IS NOT NULL AND i.missing=0 AND i.type<>'image' AND
-			(p.total=0 OR
-			 (p.position+CASE WHEN i.type='comic' OR (i.type='novel' AND lower(substr(i.relative_path,-5))<>'.epub') THEN 1 ELSE 0 END)<p.total*0.995)`)
 	}
 	where := " WHERE " + strings.Join(conditions, " AND ")
 	var total int64

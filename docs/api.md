@@ -186,7 +186,7 @@ Only the exact `nas account reset-password --help` performs resource-free help. 
 
 All queries/counts/search/continue-reading/statistics are scoped to current library grants. Missing and ungranted item IDs return the same404, including original files, covers, comic pages, text and personal-state writes. Favorites/tags/progress use the real Cookie user; a client cannot select another owner. Private originals and derivatives return `Cache-Control: private, no-store` so browser caches cannot bypass a later account switch or revocation.
 
-- `GET /api/items?type=&q=&favorite=&libraryId=&page=1&pageSize=48&sort=recent` → `{ items: Item[], total: number, page: number, pageSize: number }`. Sort supports recent, title, progress, and continue. Continue orders the current account's unfinished progress by update time, excluding images and missing items before pagination. Search title/path/tags. Favorite is `true` when enabled.
+- `GET /api/items?type=&q=&favorite=&libraryId=&page=1&pageSize=48&sort=recent` → `{ items: Item[], total: number, page: number, pageSize: number }`. Sort supports recent, title, progress. Search title/path/tags. Favorite is `true` when enabled.
 - `GET /api/items/{id}` → `{ item: Item }`.
 - `POST /api/items/{id}/favorite` body `{ favorite: boolean }` → `{ ok: true }`.
 - `PUT /api/items/{id}/tags` body `{ tags: string[] }` → `{ ok: true }`.

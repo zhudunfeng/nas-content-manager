@@ -9,7 +9,6 @@ import { resetOriginalDownload } from '../original-download/original-download'
 import { sessionGeneration } from '../../stores/session'
 import type { Library } from '../library/types'
 import type { UploadType } from '../uploads/uploads'
-import type { ViewName } from '../../routers/types'
 import { contentTaskNeedsSelection } from '../content-tasks/content-tasks'
 import type { ContentTask, ContentTaskPhase } from '../content-tasks/content-tasks'
 
@@ -71,7 +70,7 @@ export function useWorkspace() {
   const uploadLoaded = ref<boolean>(false)
   /** 本地上传原生面板显示状态。 */
   const showUploads = ref<boolean>(false)
-  /** 首页摘要和任务页沿用同一个分组选择。 */
+  /** 从原任务详情返回时保留内容任务的分组选择。 */
   const contentTaskPhase = ref<ContentTaskPhase>('active')
   /** 当前四类页面作为上传类型提示，媒体库页默认视频。 */
   const uploadType = computed<UploadType>(
@@ -83,9 +82,8 @@ export function useWorkspace() {
   const pageDescription = computed<string>((): string => descriptions[view.value])
 
   /** 路由切换后清除上个分类的筛选。 */
-  function resetPageFilters(target: ViewName): void {
+  function resetPageFilters(): void {
     resetFilters()
-    if (target === 'home') sort.value = 'recent'
   }
 
   /** 为页面反馈保留一个统一的消息计时器。 */

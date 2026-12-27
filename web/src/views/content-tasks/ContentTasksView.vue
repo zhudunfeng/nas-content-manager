@@ -7,10 +7,6 @@ import type { ViewName } from '../../routers/types'
 import { api, errorMessage, isAbort } from '../../utils/api'
 import { formatDate, typeLabels } from '../../utils/format'
 
-const props = defineProps<{
-  /** 首页只展示当前分组前几项。 */
-  compact?: boolean
-}>()
 const phase = defineModel<ContentTaskPhase>('phase', { required: true })
 const emit = defineEmits<{
   navigate: [view: ViewName]
@@ -19,8 +15,6 @@ const emit = defineEmits<{
 
 /** 只刷新当前可见分组的持久任务状态。 */
 const refreshInterval: number = 12000
-/** 首页保留最近三条任务，完整清单在内容任务页。 */
-const homeLimit: number = 3
 const phases: { /** 分组标识。 */ id: ContentTaskPhase; /** 分组名称。 */ label: string; /** 空状态提示。 */ empty: string }[] = [
   { id: 'active', label: '进行中', empty: '当前没有正在获取或入库的任务。' },
   { id: 'attention', label: '需要处理', empty: '当前没有待选择或需要恢复的内容任务。' },
@@ -30,10 +24,7 @@ const page = ref<number>(1)
 const snapshot = ref<ContentTaskPage | null>(null)
 const loading = ref<boolean>(true)
 const error = ref<string>('')
-const visibleTasks = computed<ContentTask[]>((): ContentTask[] => {
-  const tasks: ContentTask[] = snapshot.value?.tasks ?? []
-  return props.compact ? tasks.slice(0, homeLimit) : tasks
-})
+const visibleTasks = computed<ContentTask[]>((): ContentTask[] => snapshot.value?.tasks ?? [])
 const pageCount = computed<number>((): number =>
   snapshot.value ? Math.max(1, Math.ceil(snapshot.value.total / snapshot.value.pageSize)) : 1
 )
@@ -107,13 +98,10 @@ onBeforeUnmount((): void => {
 </script>
 
 <template>
-  <section class="content-tasks" :class="{ 'content-tasks-compact': compact }" aria-label="内容任务">
+  <section class="content-tasks" aria-label="内容任务">
     <div class="task-section-heading">
-      <h2>{{ compact ? '内容任务' : '获取与入库' }}</h2>
-      <button v-if="compact" class="text-button" @click="emit('navigate', 'content-tasks')">
-        全部任务<Icon name="chevron" :size="16" />
-      </button>
-      <div v-else class="task-links">
+      <h2>获取与入库</h2>
+      <div class="task-links">
         <button class="text-button" @click="emit('navigate', 'collection')">资源收集</button>
         <button class="text-button" @click="emit('navigate', 'downloads')">下载中心</button>
       </div>
@@ -129,7 +117,7 @@ onBeforeUnmount((): void => {
         >{{ entry.label }}</button>
       </div>
       <button
-        v-if="!compact && phase === 'attention'"
+        v-if="phase === 'attention'"
         class="text-button"
         @click="emit('navigate', 'attention')"
       >查看其他异常<Icon name="chevron" :size="16" /></button>
@@ -145,11 +133,11 @@ onBeforeUnmount((): void => {
         <span class="task-icon"><Icon :name="task.contentType" :size="20" /></span>
         <div class="task-copy">
           <h3>{{ task.title || (task.kind === 'download' ? '等待下载名称' : '收集任务') }}</h3>
-          <p v-if="!compact" class="task-origin">
+          <p class="task-origin">
             {{ task.kind === 'download' ? 'BT 下载' : '资源收集' }} · {{ typeLabels[task.contentType] }} · {{ formatDate(task.updatedAt) }}
           </p>
           <p class="task-stage" :class="{ 'task-stage-attention': phase === 'attention' }">{{ contentTaskStage(task) }}</p>
-          <p v-if="task.message && (!compact || phase === 'attention')" class="task-message">{{ task.message }}</p>
+          <p v-if="task.message" class="task-message">{{ task.message }}</p>
         </div>
         <button
           type="button"
@@ -160,7 +148,7 @@ onBeforeUnmount((): void => {
         >{{ contentTaskActionLabel(task, phase) }}<Icon name="chevron" :size="16" /></button>
       </li>
     </ul>
-    <div v-if="!compact && pageCount > 1" class="task-page-controls" aria-label="内容任务分页">
+    <div v-if="pageCount > 1" class="task-page-controls" aria-label="内容任务分页">
       <button class="secondary-button" :disabled="page <= 1 || loading" @click="changePage(page - 1)">上一页</button>
       <span>第 {{ page }} / {{ pageCount }} 页</span>
       <button class="secondary-button" :disabled="page >= pageCount || loading" @click="changePage(page + 1)">下一页</button>
@@ -170,7 +158,6 @@ onBeforeUnmount((): void => {
 
 <style scoped>
 .content-tasks { display: grid; gap: 16px; min-width: 0; }
-.content-tasks-compact { margin-block: 26px; gap: 12px; }
 .task-section-heading, .task-phase-bar, .task-links {
   display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
 }

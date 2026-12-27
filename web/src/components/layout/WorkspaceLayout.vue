@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { formatSize, typeLabels } from '../../utils/format'
-import { acquisitionNav, mobileNavigation, primaryNav, systemNav } from '../../routers/navigation'
-import type { Navigation } from '../../routers/navigation'
+import { mobileNav, primaryNav, secondaryNav, canNavigate } from '../../routers/navigation'
 import type { User } from '../../features/account/types'
 import type { Stats } from '../../features/library/types'
 import type { ViewName } from '../../routers/types'
@@ -59,23 +58,12 @@ const emit = defineEmits<{
 }>()
 const showMoreNavigation = defineModel<boolean>('showMoreNavigation', { required: true })
 const searchInput = ref<HTMLInputElement | null>(null)
-const showSystemNavigation = ref<boolean>(false)
-const mobileNav = computed<Navigation[]>((): Navigation[] => mobileNavigation(props.isAdmin))
-const moreContentNav = computed<Navigation[]>((): Navigation[] => {
-  const directViews: Set<ViewName> = new Set(mobileNav.value.map((entry: Navigation): ViewName => entry.id))
-  return primaryNav.filter((entry: Navigation): boolean => !directViews.has(entry.id))
-})
-const activeSystemView = computed<boolean>(
-  (): boolean => systemNav.some((entry: Navigation): boolean => entry.id === props.view)
+const visibleSecondaryNav = computed(() =>
+  secondaryNav.filter((entry): boolean => canNavigate(entry.id, props.isAdmin))
 )
 const moreNavigationActive = computed<boolean>(
-  (): boolean => !mobileNav.value.some((entry: Navigation): boolean => mobileViewActive(entry.id))
+  (): boolean => !mobileNav.some((entry): boolean => entry.id === props.view)
 )
-
-/** 漫画与小说作为阅读的子入口，保持手机导航的当前区域高亮。 */
-function mobileViewActive(id: ViewName): boolean {
-  return id === props.view || (id === 'reading' && (props.view === 'comic' || props.view === 'novel'))
-}
 
 /** 将桌面与移动导航动作交给应用路由。 */
 function navigate(view: ViewName): void {
@@ -97,9 +85,6 @@ function shortcut(event: KeyboardEvent): void {
 
 onMounted((): void => document.addEventListener('keydown', shortcut))
 onBeforeUnmount((): void => document.removeEventListener('keydown', shortcut))
-watch((): ViewName => props.view, (): void => {
-  if (activeSystemView.value) showSystemNavigation.value = true
-}, { immediate: true })
 </script>
 
 <template>
@@ -108,16 +93,14 @@ watch((): ViewName => props.view, (): void => {
     <aside class="sidebar">
       <button class="brand brand-button" aria-label="栖库首页" @click="navigate('home')">
         <div class="brand-mark"><Icon name="comic" :size="26" /></div>
-        <span>栖库<small>QIKU</small></span>
-      </button>
-      <nav class="workspace-nav" aria-label="主要导航">
-        <span class="nav-caption">浏览</span>
+        <span>栖库<small>QIKU</small></span></button
+      ><span class="nav-caption">我的内容空间</span>
+      <nav aria-label="主要导航">
         <button
           v-for="entry in primaryNav"
           :key="entry.id"
           class="nav-item"
           :aria-label="entry.label"
-          :title="entry.label"
           :class="{ active: view === entry.id }"
           :aria-current="view === entry.id ? 'page' : undefined"
           @click="navigate(entry.id)"
@@ -126,49 +109,20 @@ watch((): ViewName => props.view, (): void => {
           ><small v-if="navCount(entry.id)">{{ navCount(entry.id).toLocaleString() }}</small>
         </button>
       </nav>
-      <nav v-if="isAdmin" class="workspace-nav workspace-nav-separated" aria-label="获取与任务">
-        <span class="nav-caption">获取与任务</span>
+      <div class="nav-divider" />
+      <nav aria-label="内容管理">
         <button
-          v-for="entry in acquisitionNav"
+          v-for="entry in visibleSecondaryNav"
           :key="entry.id"
           class="nav-item"
           :aria-label="entry.label"
-          :title="entry.label"
           :class="{ active: view === entry.id }"
           :aria-current="view === entry.id ? 'page' : undefined"
           @click="navigate(entry.id)"
         >
-          <Icon :name="entry.icon" /><span>{{ entry.label }}</span>
+          <Icon :name="entry.icon" /><span>{{ entry.label }}</span
+          ><small v-if="entry.id === 'jobs' && activeJobCount" class="task-count">{{ activeJobCount }}</small>
         </button>
-      </nav>
-      <nav v-if="isAdmin" class="workspace-nav workspace-nav-separated" aria-label="系统管理">
-        <button
-          type="button"
-          class="nav-item system-nav-toggle"
-          aria-label="系统管理"
-          title="系统管理"
-          aria-controls="workspace-system-nav"
-          :aria-expanded="showSystemNavigation"
-          :class="{ active: activeSystemView && !showSystemNavigation }"
-          @click="showSystemNavigation = !showSystemNavigation"
-        >
-          <Icon name="settings" /><span>系统管理</span><Icon class="system-nav-chevron" name="chevron" :size="14" />
-        </button>
-        <div v-show="showSystemNavigation" id="workspace-system-nav" class="system-nav-items">
-          <button
-            v-for="entry in systemNav"
-            :key="entry.id"
-            class="nav-item"
-            :aria-label="entry.label"
-            :title="entry.label"
-            :class="{ active: view === entry.id }"
-            :aria-current="view === entry.id ? 'page' : undefined"
-            @click="navigate(entry.id)"
-          >
-            <Icon :name="entry.icon" /><span>{{ entry.label }}</span>
-            <small v-if="entry.id === 'jobs' && activeJobCount" class="task-count">{{ activeJobCount }}</small>
-          </button>
-        </div>
       </nav>
       <div class="sidebar-bottom">
         <div class="local-badge">
@@ -182,8 +136,6 @@ watch((): ViewName => props.view, (): void => {
         <button
           class="nav-item"
           aria-label="设置"
-          title="设置"
-          :aria-current="view === 'settings' ? 'page' : undefined"
           :class="{ active: view === 'settings' }"
           @click="navigate('settings')"
         >
@@ -227,7 +179,7 @@ watch((): ViewName => props.view, (): void => {
             @click="navigate(isAdmin && view !== 'libraries' ? 'libraries' : 'settings')"
           >
             <Icon name="settings" /></button
-          ><button v-if="isAdmin" class="primary-button add-top" aria-label="添加媒体库" @click="emit('add-library')">
+          ><button v-if="isAdmin" class="primary-button add-top" @click="emit('add-library')">
             <Icon name="plus" /><span>添加媒体库</span>
           </button>
         </div>
@@ -235,8 +187,17 @@ watch((): ViewName => props.view, (): void => {
       <main id="main-content" class="main-content" tabindex="-1">
         <div class="page-heading">
           <div>
+            <span class="eyebrow">{{
+              view === 'home'
+                ? 'YOUR PRIVATE COLLECTION'
+                : view === 'favorites'
+                  ? 'COLLECTED WITH LOVE'
+                  : isContentView
+                    ? 'EXPLORE YOUR LIBRARY'
+                    : 'MAKE IT YOURS'
+            }}</span>
             <h1>{{ pageTitle }}<span v-if="view === 'home' && !debouncedSearch" class="heading-dot">.</span></h1>
-            <p v-if="view !== 'home' || debouncedSearch">{{ pageDescription }}</p>
+            <p>{{ pageDescription }}</p>
           </div>
           <div class="page-heading-actions">
             <button
@@ -254,7 +215,7 @@ watch((): ViewName => props.view, (): void => {
             >
               <Icon name="refresh" />刷新</button
             ><span
-              v-else-if="isContentView && view !== 'reading' && stats.total && (view !== 'video' || videoMode === 'all')"
+              v-else-if="isContentView && stats.total && (view !== 'video' || videoMode === 'all')"
               class="collection-count"
               >{{ total.toLocaleString() }} {{ view === 'comic' ? '部漫画' : '个内容' }}</span
             >
@@ -276,8 +237,9 @@ watch((): ViewName => props.view, (): void => {
         <footer class="page-footer">
           <span>栖库 · 你的私人内容空间</span><span>内容在本地，故事在继续。</span>
           <div class="mobile-settings-links">
-            <button class="text-button" @click="navigate('favorites')">收藏</button>
-            <button class="text-button" @click="navigate('settings')">设置</button>
+            <button class="text-button" @click="navigate('favorites')">收藏</button
+            ><button v-if="isAdmin" class="text-button" @click="navigate('jobs')">任务</button
+            ><button class="text-button" @click="navigate('settings')">设置</button>
           </div>
         </footer>
       </main>
@@ -286,8 +248,8 @@ watch((): ViewName => props.view, (): void => {
       <button
         v-for="entry in mobileNav"
         :key="entry.id"
-        :class="{ active: mobileViewActive(entry.id) }"
-        :aria-current="view === entry.id ? 'page' : mobileViewActive(entry.id) ? 'location' : undefined"
+        :class="{ active: view === entry.id }"
+        :aria-current="view === entry.id ? 'page' : undefined"
         @click="navigate(entry.id)"
       >
         <Icon :name="entry.icon" :size="21" /><span>{{ entry.label }}</span></button
@@ -304,10 +266,9 @@ watch((): ViewName => props.view, (): void => {
   </div>
   <DialogShell v-if="showMoreNavigation" title="浏览与管理" @close="showMoreNavigation = false">
     <nav class="more-navigation" aria-label="全部内容与管理导航">
-      <h3>浏览</h3>
       <div class="more-content-types">
         <button
-          v-for="entry in moreContentNav"
+          v-for="entry in primaryNav"
           :key="entry.id"
           :class="{ active: view === entry.id }"
           :aria-current="view === entry.id ? 'page' : undefined"
@@ -316,48 +277,14 @@ watch((): ViewName => props.view, (): void => {
           <Icon :name="entry.icon" :size="24" /><span>{{ entry.label }}</span>
         </button>
       </div>
-      <div v-if="isAdmin" class="more-management">
-        <h3>获取与任务</h3>
-        <button v-for="entry in acquisitionNav" :key="entry.id" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)">
-          <Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" />
-        </button>
-      </div>
       <div class="more-management">
-        <h3>{{ isAdmin ? '系统管理' : '账号' }}</h3>
-        <template v-if="isAdmin">
-          <button v-for="entry in systemNav" :key="entry.id" :aria-current="view === entry.id ? 'page' : undefined" @click="navigate(entry.id)">
-            <Icon :name="entry.icon" /><span>{{ entry.label }}</span><Icon name="chevron" :size="16" />
-          </button>
-        </template>
-        <button :aria-current="view === 'settings' ? 'page' : undefined" @click="navigate('settings')">
+        <button v-for="entry in visibleSecondaryNav" :key="entry.id" @click="navigate(entry.id)">
+          <Icon :name="entry.icon" /><span>{{ entry.label }}</span
+          ><Icon name="chevron" :size="16" /></button
+        ><button @click="navigate('settings')">
           <Icon name="settings" /><span>设置</span><Icon name="chevron" :size="16" />
         </button>
       </div>
     </nav>
   </DialogShell>
 </template>
-
-<style scoped>
-.sidebar > .brand { margin-bottom: 24px; }
-.workspace-nav { flex: 0 0 auto; }
-.workspace-nav .nav-caption { display: block; margin: 0 14px 6px; }
-.workspace-nav .nav-item { min-height: 44px; padding-block: 9px; margin-bottom: 2px; }
-.workspace-nav-separated { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
-.system-nav-items { padding-left: 10px; }
-.system-nav-chevron { color: var(--faint); }
-.system-nav-toggle[aria-expanded='true'] .system-nav-chevron { transform: rotate(90deg); }
-.sidebar-bottom { padding-top: 18px; }
-.more-navigation h3 { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-.more-navigation .more-management > button[aria-current='page'] { background: var(--accent-soft); color: var(--accent); }
-
-@media (max-width: 900px) {
-  .sidebar { overflow-y: auto; }
-  .workspace-nav .nav-caption, .system-nav-chevron { display: none; }
-  .system-nav-items { padding-left: 0; }
-}
-
-@media (max-width: 700px) {
-  .bottom-nav > button { font-size: 11px; }
-  .more-content-types > button { min-height: 64px; gap: 7px; }
-}
-</style>

@@ -7,7 +7,7 @@ import type { DownloadDetailMode } from '../features/downloads/types'
 import type { ViewName } from './types'
 
 /** 管理现有 Hash 路由和跨页面实体定位。 */
-export function useWorkspaceRouter(user: Readonly<Ref<User | null>>, resetFilters: (target: ViewName) => void) {
+export function useWorkspaceRouter(user: Readonly<Ref<User | null>>, resetFilters: () => void) {
   const view = ref<ViewName>('home')
   const requestedDownloadId = ref<string>('')
   const requestedDownloadMode = ref<DownloadDetailMode>('details')
@@ -34,7 +34,7 @@ export function useWorkspaceRouter(user: Readonly<Ref<User | null>>, resetFilter
       return
     }
     view.value = target
-    resetFilters(target)
+    resetFilters()
     location.hash = target
     window.scrollTo({ top: 0 })
   }
@@ -71,14 +71,11 @@ export function useWorkspaceRouter(user: Readonly<Ref<User | null>>, resetFilter
   function restoreHash(): void {
     const target: ViewName | undefined = hashView(location.hash)
     if (!target) return
-    showMoreNavigation.value = false
     if (user.value && !canNavigate(target, isAdmin.value)) {
       view.value = 'home'
-      resetFilters('home')
       history.replaceState(history.state, '', '#home')
       return
     }
-    if (target !== view.value) resetFilters(target)
     view.value = target
   }
 

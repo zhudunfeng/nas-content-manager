@@ -75,22 +75,21 @@ if (!request.signal.aborted && current === request && !touched && !props.disable
 
 Wrong: increment imported counts after a successful directory scan. Correct: persist acceptance and read the existing task's exact scanner coverage; show acceptance and import separately.
 
-## Scenario: Content task overview and continuation
+## Scenario: Content task overview
 
 ### 1. Scope / Trigger
 
-Applies to the administrator's acquisition overview, the home task summary and the account-scoped continuation shelves. The overview reads durable facts without invoking the engine, worker or scanner.
+Applies to the administrator's acquisition overview. The overview reads durable facts without invoking the engine, worker or scanner.
 
 ### 2. Signatures
 
-- `GET /api/content-tasks?phase=active|attention|ready&page=1` returns `{tasks,total,page,pageSize}`. Phase defaults to `active`, and page size is20. Each item includes `kind,id,title,contentType,state,importState,message,updatedAt` and optionally `openItemId`. See [API](../../../docs/api.md#content-tasks).
-- `GET /api/items?sort=continue&type=&page=1&pageSize=6` uses existing item DTOs and authorization. It filters unfinished, non-missing, non-image progress before pagination. Comic pages and TXT positions remain zero-based.
+- `GET /api/content-tasks?phase=active|attention|ready&page=1` returns `{tasks,total,page,pageSize}`. Phase defaults to `active`, and page size is 20. Each item includes `kind,id,title,contentType,state,importState,message,updatedAt` and optionally `openItemId`. See [API](../../../docs/api.md#content-tasks).
 
 ### 3. Contracts
 
 - A linked live BT record represents its collection task. An archived linked record may still be represented by a completed collection task with confirmed publication and an accessible index.
 - Ready requires confirmed publication, confirmed import and at least one visible index in the correct target library. Count and page share one database statement with deterministic update-time ordering. Project a singleton media ID only when there is exactly one visible result for that task. File and reader routes continue to recheck current access and publication gates.
-- Active covers acquisition and import work. Attention covers explicit selection, paused transfer and recoverable errors. Canceled or unsupported unknown states do not claim progress or success. Continue queries are scoped by actor and granted library.
+- Active covers acquisition and import work. Attention covers explicit selection, paused transfer and recoverable errors. Canceled or unsupported unknown states do not claim progress or success.
 - Only administrators mount the overview and the periodic query. Successful overview polls are built-in log suppression candidates. Failures remain recorded.
 
 ### 4. Validation & Error Matrix
@@ -107,11 +106,10 @@ Applies to the administrator's acquisition overview, the home task summary and t
 
 - A pending BT selection appears once in Attention and opens its original selection controls.
 - One result provides a direct reader entry. Multiple results enter the original task's imported item area.
-- A historical completed item does not consume a continuation slot. Newer completed items cannot displace older unfinished progress at pagination boundaries.
 
 ### 6. Tests Required
 
-Exercise the real task endpoint with both roles, actual scan coverage, a paused or pending-selection task, single and multiple results, and a member's unfinished progress. Verify browser navigation in the four supported widths and both themes. Run collection, media, household and log regressions. Record protocol fixtures separately from target NAS evidence.
+Exercise the real task endpoint with both roles, actual scan coverage, a paused or pending-selection task, and single and multiple results. Verify the task page across screen widths and both themes. Run collection, media, household and log regressions as applicable. Record protocol fixtures separately from target NAS evidence.
 
 ### 7. Wrong vs Correct
 

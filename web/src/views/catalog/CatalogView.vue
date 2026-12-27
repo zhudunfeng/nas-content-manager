@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import Icon from '../../components/shared/Icon.vue'
 import MediaCard from '../../components/catalog/MediaCard.vue'
-import ContinueMediaCard from '../../components/catalog/ContinueMediaCard.vue'
-import ReadingShelves from '../../components/catalog/ReadingShelves.vue'
 import ComicSeriesCard from '../../components/comics/ComicSeriesCard.vue'
 import { typeLabels } from '../../utils/format'
 import { catalogPageSize } from '../../features/catalog/useCatalog'
@@ -83,14 +81,6 @@ const emit = defineEmits<{
 const hasContent = computed<boolean>((): boolean =>
   props.view === 'comic' ? props.comicEntries.length > 0 : props.items.length > 0
 )
-const showFullRecent = ref<boolean>(false)
-/** 首页最近入库的默认显示数量。 */
-const recentPreviewLimit: number = 6
-/** 首页先显示六项最近内容，展开后继续使用原列表和分页。 */
-const visibleItems = computed<Item[]>(
-  (): Item[] => props.homeShelves && !showFullRecent.value ? props.items.slice(0, recentPreviewLimit) : props.items
-)
-watch((): ViewName => props.view, (): void => { showFullRecent.value = false })
 /** 回到全部视频时清除上一次的剧集定位。 */
 function showAllVideos(): void {
   videoMode.value = 'all'
@@ -99,16 +89,6 @@ function showAllVideos(): void {
 </script>
 
 <template>
-  <ReadingShelves
-    v-if="view === 'reading'"
-    :items="continuing"
-    :stats="stats"
-    :loading="loading"
-    :error="contentError"
-    @browse="emit('navigate', $event)"
-    @read="emit('read', $event)"
-    @favorite="emit('favorite', $event)"
-  />
   <nav v-if="view === 'video'" class="video-view-switch" aria-label="视频浏览方式">
     <button
       type="button"
@@ -126,26 +106,37 @@ function showAllVideos(): void {
       <Icon name="list" :size="17" />剧集
     </button>
   </nav>
-  <section v-if="homeShelves && continuing.length" class="continue-shelf" aria-labelledby="home-continue-title">
+  <div v-if="homeShelves && libraries.length" class="type-shortcuts">
+    <button v-for="(label, key) in typeLabels" :key="key" :class="`shortcut-${key}`" @click="emit('navigate', key)">
+      <span class="shortcut-icon"><Icon :name="key" :size="24" /></span
+      ><span
+        >{{ label
+        }}<small
+          >{{ stats[key].toLocaleString() }} 个{{
+            key === 'video' ? '视频' : key === 'image' ? '瞬间' : key === 'comic' ? '故事' : '作品'
+          }}</small
+        ></span
+      ><Icon name="arrow" :size="18" />
+    </button>
+  </div>
+  <section v-if="homeShelves && continuing.length" class="shelf">
     <div class="section-heading">
-      <h2 id="home-continue-title">继续观看、收听与阅读</h2>
-      <button class="text-button home-shelf-link" type="button" @click="emit('navigate', 'reading')">
-        我的阅读<Icon name="chevron" :size="16" />
-      </button>
+      <h2>继续观看、收听与阅读<span>CONTINUE</span></h2>
     </div>
-    <div class="home-continue-items">
-      <ContinueMediaCard
+    <div class="continue-grid">
+      <MediaCard
         v-for="item in continuing"
         :key="item.id"
         :item="item"
+        wide
         @open="emit('read', $event)"
         @favorite="emit('favorite', $event)"
       />
     </div>
   </section>
-  <div v-if="view !== 'reading' && libraries.length && !activeComicSeriesId" class="content-toolbar">
+  <div v-if="libraries.length && !activeComicSeriesId" class="content-toolbar">
     <div>
-      <h2 v-if="homeShelves">最近入库</h2>
+      <h2 v-if="homeShelves">最近添加<span class="section-english">RECENTLY ADDED</span></h2>
       <span v-else-if="view !== 'video' || videoMode === 'all'" class="result-count"
         >{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}{{ total }} 个结果</span
       ><span v-else class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}按剧集浏览</span>
@@ -183,7 +174,7 @@ function showAllVideos(): void {
     @open-item="emit('details', $event)"
     @play-item="emit('read', $event, true)"
   />
-  <template v-else-if="view !== 'reading'">
+  <template v-else>
     <div v-if="loading && !hasContent" class="media-grid" aria-label="正在加载内容" aria-busy="true">
       <div v-for="skeleton in 8" :key="skeleton" class="skeleton-card">
         <div />
@@ -281,7 +272,6 @@ function showAllVideos(): void {
     </div>
     <div
       v-else-if="items.length"
-      :id="homeShelves ? 'home-recent-items' : undefined"
       class="media-grid"
       :class="{
         'photo-grid': view === 'image',
@@ -291,25 +281,14 @@ function showAllVideos(): void {
       :aria-busy="loading"
     >
       <MediaCard
-        v-for="item in visibleItems"
+        v-for="item in items"
         :key="item.id"
         :item="item"
         @open="emit('details', $event)"
         @favorite="emit('favorite', $event)"
       />
     </div>
-    <div v-if="homeShelves && items.length > recentPreviewLimit" class="home-recent-toggle">
-      <button
-        class="secondary-button"
-        type="button"
-        aria-controls="home-recent-items"
-        :aria-expanded="showFullRecent"
-        @click="showFullRecent = !showFullRecent"
-      >
-        {{ showFullRecent ? '收起最近入库' : '查看全部最近入库' }}
-      </button>
-    </div>
-    <div v-if="total > catalogPageSize && (!homeShelves || showFullRecent)" class="pagination">
+    <div v-if="total > catalogPageSize" class="pagination">
       <button class="secondary-button" :disabled="page <= 1 || loading" @click="emit('change-page', -1)">
         <Icon name="back" />上一页</button
       ><span>第 {{ page }} / {{ Math.ceil(total / catalogPageSize) }} 页</span
@@ -322,54 +301,9 @@ function showAllVideos(): void {
       </button>
     </div>
   </template>
-  <div v-if="homeShelves && $slots['home-tasks']" class="home-tasks-slot">
-    <slot name="home-tasks" />
-  </div>
-  <nav v-if="homeShelves && libraries.length" aria-label="内容分类" class="home-category-shelf">
-    <div class="section-heading"><h2>浏览分类</h2></div>
-    <div class="type-shortcuts">
-      <button v-for="(label, key) in typeLabels" :key="key" :class="`shortcut-${key}`" @click="emit('navigate', key)">
-        <span class="shortcut-icon"><Icon :name="key" :size="24" /></span>
-        <span>{{ label }}<small>{{ stats[key].toLocaleString() }} 项内容</small></span>
-        <Icon name="chevron" :size="16" />
-      </button>
-    </div>
-  </nav>
 </template>
 
 <style scoped>
-.continue-shelf { margin-bottom: 24px; }
-.continue-shelf .section-heading { margin-bottom: 12px; }
-.home-shelf-link { min-height: 44px; white-space: nowrap; }
-.home-continue-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-.home-tasks-slot { margin-block: 24px; }
-.home-recent-toggle { margin-top: 18px; display: flex; justify-content: center; }
-.home-category-shelf { margin: 28px 0 0; }
-.home-category-shelf .type-shortcuts { margin-bottom: 0; }
-.content-toolbar > div { min-width: 0; }
-.filter-controls { max-width: 100%; }
-.filter-controls > select { min-width: 0; }
-
-@media (max-width: 1100px) {
-  .home-continue-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 700px) {
-  .content-toolbar .filter-controls { margin-left: 0; flex: 1 1 100%; flex-wrap: wrap; }
-  .filter-controls > select { flex: 1 1 7rem; }
-  .home-continue-items {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(85%, 280px);
-    overflow-x: auto;
-    padding: 4px;
-    margin: -4px;
-    scroll-padding: 4px;
-    scroll-snap-type: x proximity;
-  }
-  .home-continue-items > * { scroll-snap-align: start; }
-}
-
 .video-view-switch {
   display: inline-flex;
   padding: 4px;
