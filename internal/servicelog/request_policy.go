@@ -35,7 +35,7 @@ var defaultPollingRoutes = map[string][]string{
 		"/api/automation/attention", "/api/automation/import-mappings",
 		"/api/collection/capabilities", "/api/collection/settings", "/api/collection/sources",
 		"/api/collection/subscriptions", "/api/collection/candidates", "/api/collection/tasks",
-		"/api/collection/tasks/{id}", "/api/collection/tasks/{id}/events",
+		"/api/collection/tasks/{id}", "/api/collection/tasks/{id}/events", "/api/collection/previews/pending/{id}",
 		"/api/collection/components", "/api/collection/components/tasks/{id}",
 		"/api/engines", "/api/engines/initializations/{id}",
 	},

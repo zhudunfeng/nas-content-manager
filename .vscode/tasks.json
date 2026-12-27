@@ -8,6 +8,207 @@
 			"args": [],
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "trellis-probe",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"--no-pager",
+				"status",
+				"--short"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-list",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && python -B scripts/project_env.py -- python -B .trellis/scripts/task.py list"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-bash",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && git --no-pager status --short | head -60; echo '=== LOG ==='; git --no-pager log --oneline -15; echo '=== CURRENT ==='; cat .trellis/workspace/current_task.json 2>/dev/null || ls .trellis/workspace; echo '=== ARCHIVE 2026-12 ==='; ls .trellis/tasks/archive/2026-12 | head -80"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-dump",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && git --no-pager log --oneline -15 > .runtime/probe.txt 2>&1; echo '=== STATUS ===' >> .runtime/probe.txt; git --no-pager status --short >> .runtime/probe.txt 2>&1; echo '=== WORKSPACE ===' >> .runtime/probe.txt; ls .trellis/workspace >> .runtime/probe.txt 2>&1; cat .trellis/workspace/current_task.json >> .runtime/probe.txt 2>&1; echo '=== ARCHIVE12 ===' >> .runtime/probe.txt; ls .trellis/tasks/archive/2026-12 >> .runtime/probe.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-dump2",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && ls .trellis/tasks/archive/2026-12 > .runtime/probe2.txt 2>&1; echo '=== ROOT ARCHIVE ===' >> .runtime/probe2.txt; ls .trellis/tasks/archive >> .runtime/probe2.txt 2>&1; echo '=== CURRENT PTR ===' >> .runtime/probe2.txt; find .trellis -maxdepth 2 -name '*current*' >> .runtime/probe2.txt 2>&1; echo '=== TASK FILES ===' >> .runtime/probe2.txt; for d in .trellis/tasks/12-*; do echo \"--- $d\"; ls $d; done >> .runtime/probe2.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-dump3",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && echo '=== CURRENT TASK ===' > .runtime/probe3.txt 2>&1; cat .trellis/.current-task >> .runtime/probe3.txt 2>&1; echo '' >> .runtime/probe3.txt; echo '=== LAST ARCHIVE COMMIT ===' >> .runtime/probe3.txt; git --no-pager show --stat --oneline bfe77d8 >> .runtime/probe3.txt 2>&1; echo '=== TASK INDEX HEAD ===' >> .runtime/probe3.txt; head -40 .trellis/tasks/archive/TASK-INDEX.md >> .runtime/probe3.txt 2>&1; echo '=== TASK INDEX TAIL ===' >> .runtime/probe3.txt; tail -30 .trellis/tasks/archive/TASK-INDEX.md >> .runtime/probe3.txt 2>&1; echo '=== STATUS TRELLIS ===' >> .runtime/probe3.txt; git --no-pager status --short .trellis >> .runtime/probe3.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-p3",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && git --no-pager status --short > .runtime/probe3.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q1",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && ls .trellis/tasks > .runtime/q1.txt 2>&1; echo '=== CUR ===' >> .runtime/q1.txt; ls -a .trellis | head -40 >> .runtime/q1.txt 2>&1; echo '=== WORKSPACE ===' >> .runtime/q1.txt; ls .trellis/workspace >> .runtime/q1.txt 2>&1; echo '=== INDEX TAIL ===' >> .runtime/q1.txt; tail -40 .trellis/tasks/archive/TASK-INDEX.md >> .runtime/q1.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q2",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd /e/GoLandProjects/nas-content-manager && { echo '=== .trellis ==='; ls -a .trellis; echo '=== workspace ==='; ls .trellis/workspace; echo '=== index tail ==='; tail -40 .trellis/tasks/archive/TASK-INDEX.md; echo '=== audit dir ==='; ls .trellis/tasks/archive/2026-12/ARCHIVE-AUDIT-2026-12-21; } > .runtime/q2.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q3",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe.sh > /e/GoLandProjects/nas-content-manager/.runtime/q2.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q4",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_b.sh > /e/GoLandProjects/nas-content-manager/.runtime/q3.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q5",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_c.sh > /e/GoLandProjects/nas-content-manager/.runtime/q4.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q6",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_d.sh > /e/GoLandProjects/nas-content-manager/.runtime/q5.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q7",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_e.sh > /e/GoLandProjects/nas-content-manager/.runtime/q6.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q8",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_f.sh > /e/GoLandProjects/nas-content-manager/.runtime/q7.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q9",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_g.sh > /e/GoLandProjects/nas-content-manager/.runtime/q8.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q10",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_h.sh > /e/GoLandProjects/nas-content-manager/.runtime/q9.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q11",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_i.sh > /e/GoLandProjects/nas-content-manager/.runtime/q10.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q12",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_j.sh > /e/GoLandProjects/nas-content-manager/.runtime/q11.txt 2>&1"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "trellis-q13",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"bash /e/GoLandProjects/nas-content-manager/.runtime/probe_k.sh > /e/GoLandProjects/nas-content-manager/.runtime/q12.txt 2>&1"
+			],
+			"problemMatcher": []
 		}
 	]
 }

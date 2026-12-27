@@ -120,74 +120,81 @@ func (a *App) collectionLocalPreview(ctx context.Context, root string) ([]Collec
 	return files, total, warnings, err
 }
 
+// collectionPreviewInput 描述同步与异步预览共享的严格入参。
+type collectionPreviewInput struct {
+	SourceID    string                `json:"sourceId"`    /* 来源编号。 */
+	URL         string                `json:"url"`         /* 单条网页链接。 */
+	Path        string                `json:"path"`        /* 来源内相对路径。 */
+	Profile     string                `json:"profile"`     /* 网页video/audio输出，固定插件只用其内容规格。 */
+	Mode        string                `json:"mode"`        /* register/copy。 */
+	AlbumID     string                `json:"albumId"`     /* JMComic 固定漫画编号。 */
+	UAVSite     string                `json:"uavSite"`     /* UAV 固定站点标识。 */
+	VideoID     string                `json:"videoId"`     /* 所选固定站点的视频编号。 */
+	ChapterIDs  []string              `json:"chapterIds"`  /* 漫画显式选章，空表示全本。 */
+	Incremental bool                  `json:"incremental"` /* 在指定入库目标中排除已入库或受理的漫画章节。 */
+	LibraryID   int64                 `json:"libraryId"`   /* 增量预览的已有漫画库，零表示默认建库目标。 */
+	UAVOptions  *collectionUAVOptions `json:"uavOptions"`  /* 不包含秘密字段的固定视频选择。 */
+	UAVURL      string                `json:"uavUrl"`      /* 上游固定适配器的单视频入口。 */
+}
+
 // collectionCreatePreview 建立有时效且绑定来源版本的服务器预览。
 func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
-	var input struct {
-		SourceID    string                `json:"sourceId"`    /* 来源编号。 */
-		URL         string                `json:"url"`         /* 单条网页链接。 */
-		Path        string                `json:"path"`        /* 来源内相对路径。 */
-		Profile     string                `json:"profile"`     /* 网页video/audio输出，固定插件只用其内容规格。 */
-		Mode        string                `json:"mode"`        /* register/copy。 */
-		AlbumID     string                `json:"albumId"`     /* JMComic 固定漫画编号。 */
-		UAVSite     string                `json:"uavSite"`     /* UAV 固定站点标识。 */
-		VideoID     string                `json:"videoId"`     /* 所选固定站点的视频编号。 */
-		ChapterIDs  []string              `json:"chapterIds"`  /* 漫画显式选章，空表示全本。 */
-		Incremental bool                  `json:"incremental"` /* 在指定入库目标中排除已入库或受理的漫画章节。 */
-		LibraryID   int64                 `json:"libraryId"`   /* 增量预览的已有漫画库，零表示默认建库目标。 */
-		UAVOptions  *collectionUAVOptions `json:"uavOptions"`  /* 不包含秘密字段的固定视频选择。 */
-		UAVURL      string                `json:"uavUrl"`      /* 上游固定适配器的单视频入口。 */
-	}
+	var input collectionPreviewInput
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	s, err := a.collectionSourceByID(r.Context(), input.SourceID)
-	if err != nil {
-		fail(w, 404, "收集来源不存在")
+	if r.Header.Get("Prefer") == "respond-async" && input.AlbumID != "" {
+		a.collectionStartPreview(w, r, input)
 		return
+	}
+	preview, err := a.collectionBuildPreview(r.Context(), input)
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	respond(w, http.StatusOK, map[string]any{"preview": preview})
+}
+
+// collectionBuildPreview 核验来源与目录，并持久化供任务受理使用的预览快照。
+func (a *App) collectionBuildPreview(ctx context.Context, input collectionPreviewInput) (CollectionPreview, error) {
+	s, err := a.collectionSourceByID(ctx, input.SourceID)
+	if err != nil {
+		return CollectionPreview{}, collectionProblem(404, "收集来源不存在")
 	}
 	if !s.Enabled {
-		fail(w, 409, "来源已停用")
-		return
+		return CollectionPreview{}, collectionProblem(409, "来源已停用")
 	}
 	if input.LibraryID < 0 || input.LibraryID != 0 && !input.Incremental || input.Incremental && s.Kind != "jmcomic" {
-		fail(w, 400, "增量预览的漫画来源或入库目标无效")
-		return
+		return CollectionPreview{}, collectionProblem(400, "增量预览的漫画来源或入库目标无效")
 	}
 	if s.Kind == "jmcomic" {
 		if err = collectioncontract.ValidateJMComicChapters(input.ChapterIDs); err != nil {
-			fail(w, 400, err.Error())
-			return
+			return CollectionPreview{}, collectionProblem(400, err.Error())
 		}
 		if !collectioncontract.ValidJMComicAlbumID(input.AlbumID) || input.URL != "" || input.Path != "" || (input.Profile != "" && input.Profile != "comic") {
-			fail(w, 400, "漫画插件只接受正整数漫画编号")
-			return
+			return CollectionPreview{}, collectionProblem(400, "漫画插件只接受正整数漫画编号")
 		}
 		input.Profile = "comic"
 	} else if input.AlbumID != "" || len(input.ChapterIDs) > 0 {
-		fail(w, 400, "漫画编号只能用于漫画插件来源")
-		return
+		return CollectionPreview{}, collectionProblem(400, "漫画编号只能用于漫画插件来源")
 	}
 	var uavOptions *collectioncontract.UAVOptions
 	if s.Kind == "uav" {
 		input.VideoID, input.UAVURL, err = collectioncontract.NormalizeUAVTarget(input.UAVSite, input.VideoID, input.UAVURL)
 		if err != nil || input.URL != "" || input.Path != "" || (input.Profile != "" && input.Profile != "video") {
-			fail(w, 400, "视频插件只接受固定站点和有效视频编号")
-			return
+			return CollectionPreview{}, collectionProblem(400, "视频插件只接受固定站点和有效视频编号")
 		}
 		input.Profile = "video"
 		// 先校验公开选择与来源会话，再发出执行端能力探针，避免无效意图触发任何网络工作。
-		uavOptions, err = a.collectionUAVOptionsForSource(r.Context(), s, input.UAVSite, input.UAVOptions)
+		uavOptions, err = a.collectionUAVOptionsForSource(ctx, s, input.UAVSite, input.UAVOptions)
 		if err != nil {
-			collectionFail(w, err)
-			return
+			return CollectionPreview{}, err
 		}
 	} else if input.UAVSite != "" || input.VideoID != "" || input.UAVURL != "" || input.UAVOptions != nil {
-		fail(w, 400, "视频站点和编号只能用于视频插件来源")
-		return
+		return CollectionPreview{}, collectionProblem(400, "视频站点和编号只能用于视频插件来源")
 	}
 	if _, err = collectionRelative(input.Path); err != nil {
-		collectionFail(w, err)
-		return
+		return CollectionPreview{}, err
 	}
 	if input.Profile == "" {
 		input.Profile = s.OutputProfile
@@ -196,20 +203,17 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		input.Profile = "video"
 	}
 	if input.Profile != "video" && input.Profile != "audio" && !(s.Kind == "jmcomic" && input.Profile == "comic") {
-		fail(w, 400, "输出规格必须为视频或音频")
-		return
+		return CollectionPreview{}, collectionProblem(400, "输出规格必须为视频或音频")
 	}
 	if input.Mode == "" {
 		input.Mode = "register"
 	}
 	if input.Mode != "register" && input.Mode != "copy" {
-		fail(w, 400, "导入模式无效")
-		return
+		return CollectionPreview{}, collectionProblem(400, "导入模式无效")
 	}
 	id, err := newDownloadUUID()
 	if err != nil {
-		collectionFail(w, err)
-		return
+		return CollectionPreview{}, err
 	}
 	p := CollectionPreview{ID: id, SourceID: s.ID, Title: s.Name, Profile: input.Profile, Files: []CollectionFile{}, Formats: []CollectionFormat{}, Warnings: []string{}, ExpiresAt: collectionFuture(15)}
 	private := collectionPrivate{SourceRevision: s.Revision}
@@ -221,17 +225,16 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 	if (s.Kind == "local" || s.Kind == "external") && input.Mode == "register" {
 		private.LocalPath, err = a.collectionLocalDirectory(s, input.Path)
 		if err == nil {
-			p.Files, p.TotalBytes, p.Warnings, err = a.collectionLocalPreview(r.Context(), private.LocalPath)
+			p.Files, p.TotalBytes, p.Warnings, err = a.collectionLocalPreview(ctx, private.LocalPath)
 		}
 		p.Kind = "register"
 		p.Title = filepath.Base(private.LocalPath)
 		private.Identity = collectionDigest("register\x00" + private.LocalPath + "\x00" + collectionJSON(p.Files))
 		p.Warnings = append(p.Warnings, "只读登记现有媒体，不复制、不改名、不改写原标签；提交前请确认目录内容已完整")
 	} else if s.Kind == "web" || s.Kind == "local" || s.Kind == "remote" || s.Kind == "jmcomic" || s.Kind == "uav" {
-		caps, e := a.collectionWorkerReady(r.Context())
+		caps, e := a.collectionWorkerReady(ctx)
 		if e != nil {
-			collectionFail(w, e)
-			return
+			return CollectionPreview{}, e
 		}
 		available := false
 		for _, c := range caps.Capabilities {
@@ -240,8 +243,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if !available {
-			fail(w, 503, "执行端未具备该来源的工具或安全执行能力")
-			return
+			return CollectionPreview{}, collectionProblem(503, "执行端未具备该来源的工具或安全执行能力")
 		}
 		// 预览与后续执行保存相同的双方最小预算，避免执行端规范化后改变意图摘要。
 		request := collectioncontract.PreviewRequest{Kind: s.Kind, Profile: input.Profile, SourceID: s.RootID, Path: filepath.ToSlash(filepath.Join(filepath.FromSlash(s.Path), filepath.FromSlash(input.Path))), MaxBytes: min(a.config.Collection.MaxBytes, caps.MaxBytes), MaxFiles: min(a.config.Collection.MaxFiles, caps.MaxFiles)}
@@ -261,8 +263,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 		}
 		if s.Kind == "web" {
 			if _, e = collectionParseURL(input.URL); e != nil {
-				collectionFail(w, e)
-				return
+				return CollectionPreview{}, e
 			}
 			request.URL = input.URL
 			request.Path = ""
@@ -297,14 +298,16 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			if !found {
-				fail(w, 400, "执行端未配置该输入根")
-				return
+				return CollectionPreview{}, collectionProblem(400, "执行端未配置该输入根")
 			}
 		}
 		var preview collectioncontract.Preview
-		_, err = a.collectionWorkerCall(r.Context(), "POST", "/v1/previews", request, &preview)
+		if s.Kind == "jmcomic" {
+			a.logger.InfoContext(ctx, "正在读取漫画预览目录", "albumId", request.AlbumID)
+		}
+		_, err = a.collectionWorkerCall(ctx, "POST", "/v1/previews", request, &preview)
 		if err == nil && input.Incremental {
-			err = a.applyJMComicIncrementalPreview(r.Context(), s.ID, input.LibraryID, &request, &preview, &p, &private)
+			err = a.applyJMComicIncrementalPreview(ctx, s.ID, input.LibraryID, &request, &preview, &p, &private)
 		}
 		if err == nil && s.Kind == "jmcomic" {
 			jmcomicAddressStatus = preview.JMComicAddressStatus
@@ -321,7 +324,7 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 					}
 					// 差异提示由已校验数字生成，不能把来源未列出的页面当作已经获取。
 					p.Warnings = append(p.Warnings, fmt.Sprintf("来源标注全本 %d 页，当前章节目录共 %d 页；本次仅采集冻结目录列出的页面，未列出页面的完整性无法确认", preview.JMComic.ReportedPageCount, cataloguePages))
-					a.logger.WarnContext(r.Context(), "漫画预览保留来源标注与章节目录的页数差异", "albumId", request.AlbumID, "reportedPages", preview.JMComic.ReportedPageCount, "cataloguePages", cataloguePages)
+					a.logger.WarnContext(ctx, "漫画预览保留来源标注与章节目录的页数差异", "albumId", request.AlbumID, "reportedPages", preview.JMComic.ReportedPageCount, "cataloguePages", cataloguePages)
 				}
 				if len(request.ChapterIDs) > 0 {
 					request.ChapterIDs = append([]string{}, preview.JMComic.SelectedChapterIDs...)
@@ -360,37 +363,31 @@ func (a *App) collectionCreatePreview(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else {
-		fail(w, 400, "RSS 候选请通过候选确认；外部应用成品请选择只读登记")
-		return
+		return CollectionPreview{}, collectionProblem(400, "RSS 候选请通过候选确认；外部应用成品请选择只读登记")
 	}
 	if err != nil {
-		collectionFail(w, err)
-		return
+		return CollectionPreview{}, err
 	}
 	if s.Kind == "uav" || s.Kind == "jmcomic" {
-		current, currentErr := a.collectionSourceByID(r.Context(), s.ID)
+		current, currentErr := a.collectionSourceByID(ctx, s.ID)
 		if currentErr != nil || !current.Enabled || current.Revision != s.Revision {
-			fail(w, 409, "插件来源已变化或停用，请重新预览")
-			return
+			return CollectionPreview{}, collectionProblem(409, "插件来源已变化或停用，请重新预览")
 		}
 	}
 	if s.Kind == "jmcomic" {
-		if _, err = a.collectionSaveJMComicAddressStatus(r.Context(), s, jmcomicAddressStatus); err != nil {
-			collectionFail(w, err)
-			return
+		if _, err = a.collectionSaveJMComicAddressStatus(ctx, s, jmcomicAddressStatus); err != nil {
+			return CollectionPreview{}, err
 		}
 	}
 	if err = a.writeCollectionPrivate(id, private); err != nil {
-		collectionFail(w, err)
-		return
+		return CollectionPreview{}, err
 	}
-	_, err = a.db.ExecContext(r.Context(), "INSERT INTO collection_previews(id,source_id,source_revision,body,private_ref,expires_at) VALUES(?,?,?,?,?,?)", id, s.ID, s.Revision, collectionJSON(p), id, p.ExpiresAt)
+	_, err = a.db.ExecContext(ctx, "INSERT INTO collection_previews(id,source_id,source_revision,body,private_ref,expires_at) VALUES(?,?,?,?,?,?)", id, s.ID, s.Revision, collectionJSON(p), id, p.ExpiresAt)
 	if err != nil {
-		collectionFail(w, err)
-		return
+		return CollectionPreview{}, err
 	}
-	a.logger.InfoContext(r.Context(), "资源预览已生成", "kind", s.Kind, "sourceId", s.ID)
-	respond(w, 200, map[string]any{"preview": p})
+	a.logger.InfoContext(ctx, "资源预览已生成", "kind", s.Kind, "sourceId", s.ID)
+	return p, nil
 }
 
 // collectionCreateTask 将有效预览转换为持久化意图，重试沿用原幂等编号。

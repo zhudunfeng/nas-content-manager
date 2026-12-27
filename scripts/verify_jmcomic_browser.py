@@ -274,7 +274,7 @@ class BrowserCheck:
         self.open_search()
         warning: str = '来源标注全本 7 页，当前章节目录共 4 页；本次仅采集冻结目录列出的页面，未列出页面的完整性无法确认'
         self.page.locator('#jmcomic-album').fill('1030')
-        with self.page.expect_response('**/api/collection/previews') as response:
+        with self.page.expect_response(lambda reply: '/api/collection/previews/pending/' in reply.url and reply.status == 200) as response:
             self.page.get_by_role('button', name='预览漫画', exact=True).click()
         payload: dict[str, Any] = response.value.json()['preview']
         self.check(payload['jmcomic']['pageCount'] == 4 and payload['jmcomic']['reportedPageCount'] == 7, f'{width}px {theme} 单本从真实应用取得目录数和来源标注')
@@ -423,17 +423,18 @@ class BrowserCheck:
             """仅更改真实预览的有效期，验证客户端阻止过期确认。"""
             response = route.fetch()
             body: dict[str, Any] = response.json()
-            body['preview']['expiresAt'] = '2000-01-01T00:00:00Z'
+            if response.status == 200:
+                body['preview']['expiresAt'] = '2000-01-01T00:00:00Z'
             route.fulfill(response=response, json=body)
 
-        self.page.route('**/api/collection/previews', expired_preview)
+        self.page.route('**/api/collection/previews/pending/*', expired_preview)
         try:
             self.page.locator('#jmcomic-album').fill('1002')
             self.page.get_by_role('button', name='预览漫画', exact=True).click()
             expect(self.page.get_by_text('预览已过期，请重新预览', exact=False)).to_be_visible()
             self.check(self.page.get_by_role('button', name='确认下载并入库', exact=True).is_disabled(), '可控响应专项：过期预览禁止新提交')
         finally:
-            self.page.unroute('**/api/collection/previews', expired_preview)
+            self.page.unroute('**/api/collection/previews/pending/*', expired_preview)
         self.page.locator('#jmcomic-album').fill('1002')
         self.page.get_by_role('button', name='预览漫画', exact=True).click()
         expect(self.page.get_by_label('漫画下载预览')).to_be_visible()
@@ -712,12 +713,13 @@ class AdvancedCheck(BrowserCheck):
             """保留真实预览身份与计数，仅模拟有界的长中文标题。"""
             response = route.fetch()
             body: dict[str, Any] = response.json()
-            body['preview']['title'] = '超长漫画展示标题' * 25
-            for chapter in body['preview']['jmcomic']['chapters']:
-                chapter['title'] = '超长章节展示名称' * 30
+            if response.status == 200:
+                body['preview']['title'] = '超长漫画展示标题' * 25
+                for chapter in body['preview']['jmcomic']['chapters']:
+                    chapter['title'] = '超长章节展示名称' * 30
             route.fulfill(response=response, json=body)
 
-        self.page.route('**/api/collection/previews', long_titles)
+        self.page.route('**/api/collection/previews/pending/*', long_titles)
         try:
             self.open_search()
             self.preview_album('1004')
@@ -725,7 +727,7 @@ class AdvancedCheck(BrowserCheck):
             self.page.locator('.jmcomic-chapters').screenshot(path=str(self.output / 'advanced-long-chapters.png'))
             self.page.keyboard.press('Escape')
         finally:
-            self.page.unroute('**/api/collection/previews', long_titles)
+            self.page.unroute('**/api/collection/previews/pending/*', long_titles)
 
     def page_progress(self) -> None:
         """观察真实worker进度响应与原生进度条，不以界面模拟充当下载证据。"""

@@ -37,7 +37,7 @@ project_environment=$(python3 -B scripts/project_env.py --shell sh) && eval "$pr
 
 ## 配置与目录
 
-编辑 `scripts/project-env.json` 的 `runtimeDirectory.value`，默认 `.runtime`，也可使用 `.runtime/build` 等专用子目录；`description` 是中文用途说明。该路径必须为 `.runtime` 或其子目录，不能使用绝对路径、`..`、仓库根、软链接或 Windows junction。目录不可写或配置无效时立即失败，不会回退系统临时目录。
+编辑 `scripts/project-env.json` 的 `runtimeDirectory.value`，默认 `.runtime`，也可使用 `.runtime/build` 等专用子目录；`description` 是中文用途说明。该路径必须为 `.runtime` 或其子目录，不能使用绝对路径、`..`、仓库根或 Windows junction。默认拒绝软链接。只有 Linux OCI 的 `/opt/nas-content-manager/.runtime` 可以链接到 `/mnt/data/nas_data/.runtime`；入口会先核对真实数据盘 UUID，并继续拒绝其下的软链接。目录不可写、磁盘未就绪或配置无效时立即失败，不会回退系统临时目录。
 
 以下相对路径均相对于配置的目录：
 

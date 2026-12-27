@@ -24,6 +24,7 @@ from typing import Any
 
 ROOT: Path = Path(__file__).resolve().parents[1]  # 以源码位置确定当前仓库，不依赖调用者工作目录。
 CONFIG: Path = ROOT / "scripts/project-env.json"  # 唯一可编辑配置，参数含义写在 JSON 的中文说明中。
+OCI_PROJECT_ROOT: Path = Path("/opt/nas-content-manager")  # 只允许该 Linux 实例部署根使用运行目录兼容链接。
 DIRECTORIES: dict[str, str] = {
     "TEMP": "tmp",  # Windows 和原生工具的通用临时目录。
     "TMP": "tmp",  # 兼容使用 TMP 的构建与脚本工具。
@@ -87,10 +88,31 @@ def runtime_directory() -> Path:
     return ROOT.joinpath(*PurePosixPath(value).parts)
 
 
+def oci_runtime_target(link: Path) -> Path:
+    """仅接受 OCI 生产固定的运行目录链接，并确认数据盘已按预期挂载。"""
+    if not sys.platform.startswith("linux") or ROOT != OCI_PROJECT_ROOT or link != ROOT / ".runtime":
+        raise ValueError(f"构建目录不能使用符号链接：{link}")
+    from verify_oci_storage import DEFAULT_MOUNTPOINT, DEFAULT_ROOT, DEFAULT_UUID, canonical_directory, verify_mountpoint
+
+    target: Path = Path(DEFAULT_ROOT) / ".runtime"
+    if os.readlink(link) != str(target):
+        raise ValueError("OCI 运行目录链接没有指向指定的数据盘目录")
+    mountpoint: Path = Path(DEFAULT_MOUNTPOINT)
+    try:
+        verify_mountpoint(mountpoint, DEFAULT_UUID)
+        canonical_directory(target)
+        if mountpoint.stat().st_dev != target.stat().st_dev:
+            raise ValueError("OCI 运行目录不在预期数据盘上")
+    except (RuntimeError, subprocess.SubprocessError) as error:
+        raise ValueError(f"OCI 运行目录检查失败：{error}") from error
+    return target
+
+
 def check_directory(path: Path) -> None:
-    """逐级核对目录和 Windows 重解析点，禁止缓存路径通过链接离开仓库。"""
+    """逐级核对目录，除指定 OCI 入口外拒绝软链接和 Windows 重解析点。"""
     relative: Path = path.relative_to(ROOT)
     current: Path = ROOT
+    expected: Path = path
     # 在每一级创建前后核对链接，既拒绝已有 junction，也不穿过失效软链接。
     for part in ("", *relative.parts):
         if part:
@@ -101,10 +123,12 @@ def check_directory(path: Path) -> None:
             current.mkdir()
             metadata = current.lstat()
         attributes: int = getattr(metadata, "st_file_attributes", 0)
-        if stat.S_ISLNK(metadata.st_mode) or attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024) or not stat.S_ISDIR(metadata.st_mode):
+        if stat.S_ISLNK(metadata.st_mode):
+            expected = oci_runtime_target(current) / path.relative_to(current)
+        elif attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024) or not stat.S_ISDIR(metadata.st_mode):
             raise ValueError(f"构建目录不能是文件、符号链接或重解析点：{current}")
-    if not path.resolve().is_relative_to(ROOT):
-        raise ValueError("构建目录规范路径越出当前仓库")
+    if path.resolve() != expected:
+        raise ValueError("构建目录的规范路径与已验证的位置不一致")
 
 
 def verify_writable(path: Path) -> None:

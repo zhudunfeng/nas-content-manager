@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "章节边界、原进度与访问权限回归"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "现有连续分组与响应式阅读器契约"}

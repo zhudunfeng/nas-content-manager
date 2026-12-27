@@ -4,6 +4,7 @@ import { api, ApiError, errorMessage, isAbort } from './api'
 import { resetOriginalDownload } from './original-download'
 import { isAlbumType } from './albums'
 import type { AttentionAction } from './automation'
+import type { ComicReadingContinuation } from './comic-series'
 import { extension, formatDate, formatDuration, formatSize, isTimeMedia, progressPercent, typeLabels } from './format'
 import { newPasswordHint, validNewPassword } from './password'
 import { bindSessionUser, broadcastSessionChange, invalidateSession, sessionChangeKey, sessionGeneration } from './session'
@@ -118,6 +119,8 @@ const seriesRefreshKey = ref<number>(0)
 const requestedSeriesId = ref<number | null>(null)
 /** 连续切集需要在新播放器恢复位置后真正发起播放。 */
 const readingAutoplay = ref<boolean>(false)
+/** 自动跨章时保留当前阅读设置，并由新章节的页面目录决定落点。 */
+const readingComicContinuation = ref<ComicReadingContinuation | undefined>()
 /** 当前合集成员页，供图片阅读器维持原合集上下文。 */
 const albumImageItems = ref<Item[]>([])
 /** 当前账号内内容变更后刷新合集页面，不重置已打开的合集。 */
@@ -578,17 +581,19 @@ async function startReading(item: Item, autoplay: boolean = false, restart: bool
     await nextTick()
     if (request.signal.aborted || sequence !== readingRequest || generation !== sessionGeneration() || !status.value.user) return
     readingAutoplay.value = autoplay
+    readingComicContinuation.value = undefined
     reading.value = restart && result.item.type === 'comic' ? { ...result.item, progress: null } : result.item
   } catch (error: unknown) { if (!isAbort(error)) notify(errorMessage(error)) }
 }
 
-/** 视频切集已由阅读器读取当前权限和视频；旧进度落盘后直接交接新实例。 */
-function navigateReading(item: Item, autoplay: boolean = false): void {
+/** 阅读器已重新授权目标并保存旧进度，直接交接新章节或分集。 */
+function navigateReading(item: Item, autoplay: boolean = false, comicContinuation?: ComicReadingContinuation): void {
   if (!status.value.user) return
   if ((reading.value?.type === 'video' && item.type === 'video') || (reading.value?.type === 'comic' && item.type === 'comic')) {
     readingRequest++
     readingController?.abort()
     readingAutoplay.value = autoplay
+    readingComicContinuation.value = comicContinuation
     reading.value = item
     seriesRefreshKey.value++
   } else void startReading(item)
@@ -601,6 +606,7 @@ async function stopReading(): Promise<void> {
   readingController?.abort()
   reading.value = null
   readingAutoplay.value = false
+  readingComicContinuation.value = undefined
   seriesRefreshKey.value++
   await nextTick()
   if (generation !== sessionGeneration() || !status.value.user) return
@@ -702,6 +708,7 @@ function expireSession(): void {
   readingRequest++
   readingController?.abort()
   readingAutoplay.value = false
+  readingComicContinuation.value = undefined
   videoMode.value = 'all'
   requestedSeriesId.value = null
   seriesRefreshKey.value = 0
@@ -916,7 +923,7 @@ onBeforeUnmount((): void => {
     </div>
   </DialogShell>
   <DialogShell v-if="deleting && isAdmin" title="移除媒体库" @close="deleting = null"><div class="confirm-body"><p>确定移除“{{ deleting.name }}”的索引？关联的收藏、标签和进度也会移除。</p><p class="muted">源目录和媒体原文件不会被删除。</p><div class="dialog-actions"><button class="secondary-button" @click="deleting = null">保留媒体库</button><button class="danger-button" :disabled="actionBusy" @click="deleteLibrary">{{ actionBusy ? '正在移除…' : '移除索引' }}</button></div></div></DialogShell>
-  <ReaderDialog v-if="reading && status.user" :key="`${status.user.id}-${reading.id}`" :item="reading" :image-items="imageItems" :autoplay="readingAutoplay" @close="stopReading" @navigate="navigateReading" />
+  <ReaderDialog v-if="reading && status.user" :key="`${status.user.id}-${reading.id}`" :item="reading" :image-items="imageItems" :autoplay="readingAutoplay" :comic-continuation="readingComicContinuation" @close="stopReading" @navigate="navigateReading" />
 </template>
 
 <style scoped>

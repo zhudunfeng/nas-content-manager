@@ -23,6 +23,7 @@ POST /v1/jmcomic/addresses                # private saved-address observation
 POST /v1/jmcomic/cover                    # private {albumId,jmcomicAddresses?,allowPrivate?} -> {jpeg}
 GET /api/collection/previews/{id}/jmcomic/cover # administrator, no query -> {jpeg}
 POST /api/collection/previews             # {sourceId, albumId, chapterIds?}
+GET|DELETE /api/collection/previews/pending/{id} # only the creating admin session
 POST /api/collection/tasks                # existing durable task protocol
 ```
 
@@ -30,6 +31,13 @@ The shared Go contract owns `ValidJMComicAlbumID(string) bool` and
 `NormalizeJMComicSearch(*JMComicSearchRequest) error`. New `AlbumID` members on
 persisted preview/operation request types MUST use `json:"albumId,omitempty"`:
 the empty value must not change hashes for historical operations.
+
+Browser previews opt in with `Prefer: respond-async` so an edge proxy's
+single-response timeout does not govern a slow catalogue. The 202 handle is
+temporary and session-bound; the ordinary preview ID is issued only after the
+same canonical validation and persistence used by synchronous requests.
+Bound concurrent/retained handles; cancel on dismissal, inactivity or service
+shutdown. Do not reuse a handle as a task ID or loosen any catalogue checks.
 
 ## 3. Contracts
 
@@ -458,6 +466,9 @@ in the existing public `CollectionPreview.warnings` array.
   validate both the source aggregate and catalogue against the full budgets.
 - Use the current catalogue sum for bridge `pageCount`, frozen identity and all
   execution/publication checks. The public `pageCount` remains the selected sum.
+  An upstream total of zero is an unreported aggregate: omit `reportedPageCount`
+  and use the fully validated, nonempty chapter catalogue. Negative or over-budget
+  aggregates remain invalid. This does not relax the per-source download budget.
   Emit `reportedPageCount` only on an actual aggregate/catalogue discrepancy;
   omit it for matching/legacy data so ordinary historical identity bytes remain
   compatible. Compare the source aggregate to the full chapter sum even when
@@ -483,6 +494,7 @@ in the existing public `CollectionPreview.warnings` array.
 | --- | --- |
 | Aggregate and full catalogue match | Existing metadata shape and identity; no mismatch notice |
 | Valid185 aggregate and182 current catalogue | Preview182, source aggregate185 and visible uncertainty notice |
+| Zero aggregate and2000 valid pages in the current catalogue | Preview2000, no reported aggregate; download still requires a sufficient budget and all frozen pages |
 | Subset selected from a matching full catalogue | Selected count without a false aggregate discrepancy |
 | Empty chapter, invalid/duplicate/aliased ID or either full budget exceeded | Reject without a usable preview |
 | Changed frozen chapter distribution, incomplete or corrupted output | Fail without publication |

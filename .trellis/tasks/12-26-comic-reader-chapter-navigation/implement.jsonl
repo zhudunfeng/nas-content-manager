@@ -1,0 +1,4 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/comic-series-contract.md", "reason": "章节相邻关系与原阅读进度交接"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "现有连续分组与阅读器会话生命周期"}

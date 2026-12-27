@@ -46,7 +46,8 @@ def deny_network(*args: Any, **kwargs: Any) -> Any:
 
 def make_album() -> JmAlbumDetail:
     """创建真实上游实体，包含两章四页与不参与路径的危险标题。"""
-    reported: int = 7 if MODE in ("summary-overcount", "summary-partial") else 2 if MODE == "summary-undercount" else 0 if MODE == "summary-zero" else 4
+    reported: int = {"summary-overcount": 7, "summary-partial": 7, "summary-undercount": 2,
+                     "summary-zero": 0, "summary-zero-partial": 0, "summary-negative": -1}.get(MODE, 4)
     return jm.JmAlbumDetail("100", "0", "../../离线漫画", [("102", "20", "second"), ("101", "10", "first")],
                             reported, "", "", "0", "0", 0, [], [], ["fixture"], ["测试"])
 
@@ -75,7 +76,7 @@ def get_photo(self: Any, value: str, *args: Any, **kwargs: Any) -> JmPhotoDetail
 def image_response(self: Any, url: str) -> JmImageResp:
     """只替换图片传输层，真实传输响应仍由上游执行解码和格式转换。"""
     IMAGE_CALLS.append(url)
-    if MODE in ("partial", "summary-partial") and "/102/00002" in url:
+    if MODE in ("partial", "summary-partial", "summary-zero-partial") and "/102/00002" in url:
         raise RuntimeError("fixture raw source error must never escape protocol")
     target: io.BytesIO = io.BytesIO()
     Image.new("RGB", (16, 20), (45, 90, 130)).save(target, "GIF" if ".gif" in url else "PNG")
@@ -511,7 +512,10 @@ def main() -> None:
         different: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, mode)
         assert different["pageCount"] == 4 and different["reportedPageCount"] == reported
         assert sum(chapter["pageCount"] for chapter in different["chapterDetails"]) == 4
-    for mode in ("summary-zero", "duplicate-source-page", "chapter-alias"):
+    MODE = "summary-zero"
+    unreported: dict[str, Any] = action(namespace, {"action": "album", "albumId": "100", "proxy": proxy}, "summary-unreported")
+    assert unreported["pageCount"] == 4 and "reportedPageCount" not in unreported
+    for mode in ("summary-negative", "duplicate-source-page", "chapter-alias"):
         MODE = mode
         expect_failure(partial(action, namespace, {"action": "album", "albumId": "100", "proxy": proxy}, mode))
     MODE = "normal"
@@ -563,6 +567,11 @@ def main() -> None:
     assert differing_download["files"] == differing_download["pageCount"] == 4 and differing_download["reportedPageCount"] == 7
     MODE = "summary-partial"
     expect_failure(lambda: action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "summary-current-directory-missing-page"))
+    MODE = "summary-zero"
+    unreported_download: dict[str, Any] = action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "summary-unreported-download")
+    assert unreported_download["files"] == unreported_download["pageCount"] == 4 and "reportedPageCount" not in unreported_download
+    MODE = "summary-zero-partial"
+    expect_failure(lambda: action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "summary-unreported-missing-page"))
     MODE = "partial"
     try:
         action(namespace, {"action": "download", "albumId": "100", "maxBytes": 1048576, "maxFiles": 4, "proxy": proxy}, "partial")

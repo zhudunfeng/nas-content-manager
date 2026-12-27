@@ -1,0 +1,14 @@
+# 以 systemd-escape 为 Where 路径生成的名字安装，不使用仓库文件名直接启用。
+[Unit]
+# 与 NAS 主服务的直接绑定共享下载存储。
+Description=NAS 托管组件下载目录绑定
+# 先挂载 iSCSI 数据盘，再绑定数据盘上的下载目录。
+RequiresMountsFor=/mnt/data/nas_data/downloads
+
+[Mount]
+# 数据盘真实下载根。
+What=/mnt/data/nas_data/downloads
+# 助手和现有托管容器认可的固定宿主来源。
+Where=/opt/nas-content-manager/engines/downloads
+# bind 复用同一目录；_netdev 将本单元排在网络存储启动阶段。
+Options=bind,_netdev

@@ -44,10 +44,11 @@ export function responseTraceId(response: Response, bodyTraceId?: unknown): stri
 }
 
 /** 发送同源 JSON 请求；媒体流始终交由浏览器直接请求。 */
-export async function api<T>(path: string, method: string = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function api<T>(path: string, method: string = 'GET', body?: unknown, signal?: AbortSignal, preference?: 'respond-async'): Promise<T> {
   const generation: number = sessionGeneration()
   try {
     const headers: Record<string, string> = traceHeaders()
+    if (preference) headers.Prefer = preference
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     const userID: number | null = sessionUserID()
     if (userID !== null && !['/status', '/login', '/setup'].includes(path)) headers['X-Qiku-User-ID'] = String(userID)

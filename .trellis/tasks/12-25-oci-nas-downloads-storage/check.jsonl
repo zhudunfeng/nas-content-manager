@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/oci-storage-contract.md", "reason": "OCI 数据盘和 NAS 下载部署约束"}
+{"file": ".trellis/spec/backend/engine-bootstrap-contract.md", "reason": "托管下载组件路径与身份约束"}

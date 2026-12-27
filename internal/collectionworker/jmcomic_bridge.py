@@ -108,8 +108,8 @@ def album_data(album: Any, client: Any, selection: list[str]) -> dict[str, Any]:
         count: int = integer(len(photo), 1, MAX_FILES - pages)
         pages += count
         details.append({"id": expected_id, "title": text(photo.name, 160), "pageCount": count})
-    reported_pages: int = integer(album.page_count, 1, MAX_FILES)
-    # 来源总统计和当前逐章目录可能不一致；冻结全部实际目录，另行展示差异而非补造页面。
+    reported_pages: int = integer(album.page_count, 0, MAX_FILES)
+    # 来源返回 0 时表示没有可用的全本统计；实际章节仍须逐章验证，不能用统计补造页面。
     result: dict[str, Any] = {
         "albumId": album_id(str(album.album_id)),
         "title": text(album.name, 160),
@@ -119,7 +119,7 @@ def album_data(album: Any, client: Any, selection: list[str]) -> dict[str, Any]:
         "chapterDetails": details,
         "selectedChapterIds": [aid for aid in chapters if not selection or aid in selection],
     }
-    if reported_pages != pages:
+    if reported_pages and reported_pages != pages:
         result["reportedPageCount"] = reported_pages
     return result
 

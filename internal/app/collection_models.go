@@ -177,15 +177,16 @@ type collectionTaskRecord struct {
 
 // collectionManager 串行协调有限获取作业，不占用扫描任务队列。
 type collectionManager struct {
-	mu            sync.Mutex                                 // 仅串行化业务写入，不覆盖网络操作。
-	refreshMu     sync.Mutex                                 // 同一时刻只刷新一个有界 RSS 来源。
-	wake          chan struct{}                              // 合并唤醒。
-	client        *http.Client                               // 独立超时和重定向策略。
-	settings      atomic.Pointer[collectionSettingsSnapshot] // 已核验执行端设置的不可变快照。
-	verifyAfter   int64                                      // 周期完整性检查的行号游标，避免旧成品占满检查窗口。
-	externalBusy  map[string]bool                            // 来源写操作占用，锁内变更且不跨网络持锁。
-	externalSlots chan struct{}                              // 外部有界网络请求并发上限。
-	deleting      map[string]bool                            // 删除网络核对期间的任务占用，防止并发重试或取消改变原任务。
+	previewRequests collectionPreviewRequests                  // 浏览器长耗时漫画预览的受限临时请求。
+	mu              sync.Mutex                                 // 仅串行化业务写入，不覆盖网络操作。
+	refreshMu       sync.Mutex                                 // 同一时刻只刷新一个有界 RSS 来源。
+	wake            chan struct{}                              // 合并唤醒。
+	client          *http.Client                               // 独立超时和重定向策略。
+	settings        atomic.Pointer[collectionSettingsSnapshot] // 已核验执行端设置的不可变快照。
+	verifyAfter     int64                                      // 周期完整性检查的行号游标，避免旧成品占满检查窗口。
+	externalBusy    map[string]bool                            // 来源写操作占用，锁内变更且不跨网络持锁。
+	externalSlots   chan struct{}                              // 外部有界网络请求并发上限。
+	deleting        map[string]bool                            // 删除网络核对期间的任务占用，防止并发重试或取消改变原任务。
 }
 
 // collectionTaskFields 是任务列表与内部记录共用的公开字段顺序。

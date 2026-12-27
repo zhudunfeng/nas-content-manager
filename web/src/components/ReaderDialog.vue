@@ -9,7 +9,7 @@ import { assertCurrentSession, sessionGeneration, sessionUserID } from '../sessi
 import { fetchEpub, sanitizeEpubSection } from '../epub-safety'
 import { extension, formatDuration, formatSize, isTimeMedia, typeLabels } from '../format'
 import type { ComicChapterNavigation, ComicPage, Item, TextBook, VideoEpisode, VideoEpisodeContext } from '../types'
-import { comicChapterLabel } from '../comic-series'
+import { comicChapterLabel, type ComicReadingContinuation } from '../comic-series'
 import { episodeLabel } from '../video-series'
 import ComicPageImage from './ComicPageImage.vue'
 import DialogShell from './DialogShell.vue'
@@ -28,9 +28,14 @@ interface VideoPlayerHandle {
 }
 
 /** 沉浸阅读所需内容与相邻图片。 */
-interface Props { /** 当前内容。 */ item: Item; /** 当前列表中的图片。 */ imageItems?: Item[]; /** 从上一集交接时在恢复位置后发起播放。 */ autoplay?: boolean }
+interface Props {
+  /** 当前内容。 */ item: Item
+  /** 当前列表中的图片。 */ imageItems?: Item[]
+  /** 从上一集交接时在恢复位置后发起播放。 */ autoplay?: boolean
+  /** 自动跨章时保留的阅读设置与章内落点。 */ comicContinuation?: ComicReadingContinuation
+}
 const props = defineProps<Props>()
-const emit = defineEmits<{ close: []; updated: []; navigate: [item: Item, autoplay?: boolean] }>()
+const emit = defineEmits<{ close: []; updated: []; navigate: [item: Item, autoplay?: boolean, comicContinuation?: ComicReadingContinuation] }>()
 const busy = ref<boolean>(false)
 const failure = ref<string>('')
 const saveFailure = ref<string>('')
@@ -58,8 +63,8 @@ const showComicChapters = ref<boolean>(false)
 /** 窄屏工具栏只在本次阅读器打开期间记住展开状态。 */
 const comicToolbarExpanded = ref<boolean>(false)
 const comicToolbarID: string = `comic-reader-controls-${useId()}`
-/** 折叠可能改变滚动视口高度；仅真实翻页或滚动可解除本次进度保护。 */
-let preserveComicToolbarPosition: boolean = false
+/** 工具栏或切章提示可能改变视口高度，真实翻页或滚动才解除进度保护。 */
+let preserveComicPosition: boolean = false
 const switchingChapter = ref<boolean>(false)
 /** 章节上下文独立于原漫画页请求，重试目录不影响已打开页面。 */
 let chapterRequest: AbortController | null = null
@@ -77,8 +82,10 @@ const mediaStatus = ref<string>(`正在准备${props.item.type === 'music' ? '�
 const playbackDuration = ref<number>(props.item.duration)
 const artworkFailed = ref<boolean>(false)
 const pages = ref<ComicPage[]>([])
-const pageIndex = ref<number>(Math.max(0, Math.floor(props.item.progress?.position || 0)))
-const comicMode = ref<'single' | 'double' | 'continuous'>('single')
+/** 页面目录首次成功加载后消费边界落点，重试页图时沿用实际页码。 */
+let comicStartAt: ComicReadingContinuation['startAt'] | undefined = props.comicContinuation?.startAt
+const pageIndex = ref<number>(comicStartAt ? 0 : Math.max(0, Math.floor(props.item.progress?.position || 0)))
+const comicMode = ref<ComicReadingContinuation['mode']>(props.comicContinuation?.mode ?? 'single')
 /** 连续阅读未设置时每组挂载的页数。 */
 const defaultComicGroupSize: number = 300
 /** 每组至少包含一页，避免产生空组。 */
@@ -88,12 +95,12 @@ const maxComicGroupSize: number = 1000
 /** 仅存储设备阅读偏好，不包含账号或漫画业务状态。 */
 const comicGroupSizeKey: string = 'reader-comic-group-size'
 /** 当前已校验并生效的连续阅读分组页数。 */
-const comicGroupSize = ref<number>(readComicGroupSize())
+const comicGroupSize = ref<number>(props.comicContinuation?.groupSize ?? readComicGroupSize())
 /** 与已生效配置分离的输入草稿，非法值不能改变当前分组。 */
 const comicGroupSizeDraft = ref<string>(String(comicGroupSize.value))
 /** 分组配置的就近校验提示。 */
 const comicGroupSizeError = ref<string>('')
-const direction = ref<'ltr' | 'rtl'>('ltr')
+const direction = ref<ComicReadingContinuation['direction']>(props.comicContinuation?.direction ?? 'ltr')
 const textBook = ref<TextBook | null>(null)
 const paragraphIndex = ref<number>(Math.max(0, Math.floor(props.item.progress?.position || 0)))
 const encoding = ref<string>('')
@@ -137,18 +144,23 @@ const openingUserID: number | null = sessionUserID()
 /** 账号退出时立即取消在途进度，不影响正常关闭的最终保存。 */
 const progressController: AbortController = new AbortController()
 const textStart = ref<number>(textBase)
-const comicStart = ref<number>(Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value)
+/** 当前展示的首页，双页末组和连续分组内的阅读位置可晚于此页。 */
+const comicStart = ref<number>(pageIndex.value)
 const isEpub = computed<boolean>((): boolean => extension(props.item.relativePath) === 'EPUB')
 const isPlayback = computed<boolean>((): boolean => isTimeMedia(props.item))
 const media = computed<HTMLMediaElement | null>((): HTMLMediaElement | null => props.item.type === 'music' ? audio.value : video.value)
 const fileUrl = computed<string>((): string => `/api/items/${props.item.id}/file`)
 /** 将预览请求固定到打开阅读器时的账号，避免切换账号后复用旧页面。 */
 const imagePreviewUrl = computed<string>((): string => `${fileUrl.value}?preview=1&downloadUserId=${openingUserID ?? ''}`)
-const displayedPages = computed<ComicPage[]>((): ComicPage[] => comicMode.value === 'continuous' ? pages.value.slice(comicStart.value, comicStart.value + comicGroupSize.value) : pages.value.slice(pageIndex.value, pageIndex.value + (comicMode.value === 'double' ? 2 : 1)))
-/** 连续翻组按组起点判断边界，滚动中的当前页不会提前禁用下一组。 */
-const hasPreviousComicPage = computed<boolean>((): boolean => comicMode.value === 'continuous' ? comicStart.value > 0 : pageIndex.value > 0)
-/** 单双页沿用当前页步长，连续阅读仅允许进入实际存在的下一组。 */
-const hasNextComicPage = computed<boolean>((): boolean => comicMode.value === 'continuous' ? comicStart.value + comicGroupSize.value < pages.value.length : pageIndex.value + (comicMode.value === 'double' ? 2 : 1) < pages.value.length)
+/** 各模式沿用当前展示的页数与翻页步长。 */
+const comicPageStep = computed<number>((): number => comicMode.value === 'continuous' ? comicGroupSize.value : comicMode.value === 'double' ? 2 : 1)
+const displayedPages = computed<ComicPage[]>((): ComicPage[] => pages.value.slice(comicStart.value, comicStart.value + comicPageStep.value))
+/** 翻页边界使用展示区间，组内阅读位置仍按实际页保存。 */
+const hasPreviousComicPage = computed<boolean>((): boolean => comicStart.value > 0)
+const hasNextComicPage = computed<boolean>((): boolean => comicStart.value + comicPageStep.value < pages.value.length)
+/** 只有当前已有页可读且已到章界时，页脚才显示对应跨章动作。 */
+const previousComicChapter = computed<boolean>((): boolean => pages.value.length > 0 && !hasPreviousComicPage.value && !!chapterContext.value?.previousItemId)
+const nextComicChapter = computed<boolean>((): boolean => pages.value.length > 0 && !hasNextComicPage.value && !!chapterContext.value?.nextItemId)
 const displayedParagraphs = computed<string[]>((): string[] => textBook.value?.paragraphs.slice(textStart.value, textStart.value + 80) || [])
 const currentPosition = computed<number>((): number => props.item.type === 'comic' ? pageIndex.value : isEpub.value ? epubPosition.value : paragraphIndex.value)
 const totalPosition = computed<number>((): number => props.item.type === 'comic' ? pages.value.length : isEpub.value ? epubTotal.value : textBook.value?.paragraphs.length || 0)
@@ -158,6 +170,7 @@ const currentEpisode = computed<VideoEpisode | null>((): VideoEpisode | null => 
 
 /** 根据媒体类型重试实际失败的预览或读取请求。 */
 function retryReader(): void {
+  if (switchingChapter.value) return
   if (isPlayback.value) retryMedia()
   else if (props.item.type === 'image') {
     failure.value = ''
@@ -225,14 +238,14 @@ function comicPageLoaded(): void {
 
 /** 展开或折叠控件，不重建阅读正文或把视口高度变化写入进度。 */
 function toggleComicToolbar(): void {
-  preserveComicToolbarPosition = comicMode.value === 'continuous'
+  preserveComicPosition = comicMode.value === 'continuous'
   comicToolbarExpanded.value = !comicToolbarExpanded.value
   console.info(comicToolbarExpanded.value ? '漫画阅读工具栏已展开' : '漫画阅读工具栏已收起')
 }
 
 /** 清理当前跳页锚点及尚未执行的布局更新。 */
 function clearComicAnchor(): void {
-  preserveComicToolbarPosition = false
+  preserveComicPosition = false
   comicAnchor = null
   if (comicViewportFrame !== null) cancelAnimationFrame(comicViewportFrame)
   comicViewportFrame = null
@@ -252,10 +265,10 @@ function scheduleComicViewportUpdate(): void {
   })
 }
 
-/** 按真实视口确定当前漫画页，滚到组尾时也能保存未进入顶部观察带的短页。 */
-function updateComicProgress(): void {
+/** 按真实视口确定当前漫画页，切章可只读取位置并交给最终快照保存。 */
+function updateComicProgress(save: boolean = true): void {
   const body: HTMLElement | null = readerBody.value
-  if (!body || busy.value || switchingChapter.value || comicAnchor !== null || preserveComicToolbarPosition || comicMode.value !== 'continuous') return
+  if (!body || busy.value || switchingChapter.value || comicAnchor !== null || preserveComicPosition || comicMode.value !== 'continuous') return
   const figures: NodeListOf<HTMLElement> = body.querySelectorAll<HTMLElement>('[data-index]')
   if (!figures.length) return
   const bounds: DOMRect = body.getBoundingClientRect()
@@ -267,7 +280,7 @@ function updateComicProgress(): void {
   const index: number = Number(visible.dataset.index)
   if (!Number.isInteger(index) || index === pageIndex.value) return
   pageIndex.value = index
-  void saveProgress()
+  if (save) void saveProgress()
 }
 
 /** 程序滚动只维持跳页锚点，真实滚动后的可见页按帧合并计算。 */
@@ -439,9 +452,18 @@ async function loadReadingData(): Promise<void> {
       const result = await api<{ pages: ComicPage[] }>(`/items/${props.item.id}/comic`, 'GET', undefined, signal)
       if (signal.aborted) return
       pages.value = result.pages
-      pageIndex.value = Math.min(pageIndex.value, Math.max(0, pages.value.length - 1))
-      comicStart.value = Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value
       if (!pages.value.length) throw new Error('此漫画还没有可读取的图片页面')
+      const lastPage: number = pages.value.length - 1
+      // 双页回退保留末页作为阅读进度，同时展示末页所在的完整双页组。
+      if (comicStartAt === 'last') {
+        pageIndex.value = lastPage
+        comicStart.value = comicMode.value === 'double' ? lastPage - lastPage % 2 : lastPage
+      } else {
+        pageIndex.value = Math.min(pageIndex.value, lastPage)
+        comicStart.value = Math.min(comicStart.value, pageIndex.value)
+      }
+      comicStartAt = undefined
+      if (comicMode.value === 'continuous') comicStart.value = Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value
     } else if (props.item.type === 'novel' && !isEpub.value) {
       const result: TextBook = await api<TextBook>(`/items/${props.item.id}/text?encoding=${encodeURIComponent(encoding.value)}`, 'GET', undefined, signal)
       if (signal.aborted) return
@@ -549,11 +571,11 @@ async function jumpPage(target: number): Promise<void> {
   clearComicAnchor()
   disconnectProgressObserver()
   pageIndex.value = Math.max(0, Math.min(pages.value.length - 1, Math.floor(target)))
-  comicStart.value = Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value
+  comicStart.value = comicMode.value === 'continuous' ? Math.floor(pageIndex.value / comicGroupSize.value) * comicGroupSize.value : pageIndex.value
   // 显式目标优先于组尾裁切或图片加载触发的可见性变化，直到用户主动滚动。
   if (comicMode.value === 'continuous') comicAnchor = pageIndex.value
   await nextTick()
-  if (closed || navigation !== comicNavigation || openingGeneration !== sessionGeneration()) return
+  if (closed || switchingChapter.value || navigation !== comicNavigation || openingGeneration !== sessionGeneration()) return
   if (comicMode.value === 'continuous') {
     readerBody.value?.querySelector(`[data-index="${pageIndex.value}"]`)?.scrollIntoView({ block: 'start' })
     observeProgress()
@@ -586,15 +608,20 @@ async function jumpEpub(href: string): Promise<void> {
   catch (error: unknown) { failure.value = errorMessage(error) }
 }
 
-/** 前后翻页，同时兼容漫画和电子书。 */
-async function turnPage(delta: number): Promise<void> {
+/** 前后翻页，漫画越过可读章界时转为同方向切章。 */
+async function turnPage(delta: -1 | 1, repeated: boolean = false): Promise<void> {
   if (isEpub.value) {
     try { if (delta > 0) await rendition?.next(); else await rendition?.prev(); void saveProgress(true) }
     catch (error: unknown) { failure.value = errorMessage(error) }
   } else if (props.item.type === 'comic') {
-    if (busy.value || switchingChapter.value || (delta < 0 ? !hasPreviousComicPage.value : !hasNextComicPage.value)) return
-    // 连续阅读从分组边界移动，当前可见页仅用于真实阅读进度。
-    const target: number = comicMode.value === 'continuous' ? comicStart.value + delta * comicGroupSize.value : pageIndex.value + delta * (comicMode.value === 'double' ? 2 : 1)
+    if (busy.value || switchingChapter.value) return
+    if (delta < 0 ? !hasPreviousComicPage.value : !hasNextComicPage.value) {
+      // 按住方向键可以继续章内翻页，越过章界需要新的翻页动作。
+      if (!repeated && (delta < 0 ? previousComicChapter.value : nextComicChapter.value)) await adjacentChapter(delta, true)
+      return
+    }
+    // 从当前展示区间翻页，避免双页或连续模式的组内位置偏移翻页步长。
+    const target: number = comicStart.value + delta * comicPageStep.value
     await jumpPage(target)
   }
   else await jumpParagraph(textStart.value + delta * 80)
@@ -704,22 +731,40 @@ async function loadChapterContext(): Promise<ComicChapterNavigation | null> {
   } finally { if (chapterRequest === request && !closed) chapterLoading.value = false }
 }
 
-/** 先保存旧章快照，再释放旧图片和观察器，重新授权后交接原阅读器。 */
-async function switchChapter(target: Item | number): Promise<void> {
-  const id: number = typeof target === 'number' ? target : target.id
-  if (closed || switchingChapter.value || busy.value || id === props.item.id || openingGeneration !== sessionGeneration()) return
+/** 由实时相邻关系选择目标，页脚跨章需要按边界定位。 */
+interface AdjacentComicChapter {
+  /** 前后章节方向。 */ delta: -1 | 1
+  /** 是否由章内翻页到达章节边界。 */ throughPage: boolean
+}
+
+/** 串行查询邻章、授权目标和保存旧章进度，成功后交接原阅读器。 */
+async function switchChapter(target: Item | AdjacentComicChapter): Promise<void> {
+  if (closed || switchingChapter.value || chapterLoading.value || busy.value || openingGeneration !== sessionGeneration()) return
+  // 捕获最后一帧真实滚动，随后锁定进度，防止切章提示的布局重排被记为翻页。
+  updateComicProgress(false)
+  preserveComicPosition = comicMode.value === 'continuous'
   const request: AbortController = new AbortController()
   switchRequest = request
   switchingChapter.value = true
   chapterFailure.value = ''
   try {
+    let id: number | null
+    let continuation: ComicReadingContinuation | undefined
+    if ('delta' in target) {
+      const context: ComicChapterNavigation | null = await loadChapterContext()
+      if (!context?.chapter || closed || request.signal.aborted || openingGeneration !== sessionGeneration()) return
+      id = target.delta === -1 ? context.previousItemId : context.nextItemId
+      if (target.throughPage) {
+        continuation = { startAt: target.delta === -1 ? 'last' : 'first', mode: comicMode.value, direction: direction.value, groupSize: comicGroupSize.value }
+      }
+    } else id = target.id
+    if (id === null || id === props.item.id) return
     const result = await api<{ item: Item }>(`/items/${id}`, 'GET', undefined, request.signal)
     if (closed || request.signal.aborted || switchRequest !== request || openingGeneration !== sessionGeneration()) return
     if (result.item.type !== 'comic' || result.item.missing) throw new Error('目标章节暂不可读，请刷新目录。')
     const snapshot: ProgressSnapshot | null = progressSnapshot()
-    // 保存期间冻结章内交互，防止最终快照被迟到滚动改写；保存失败留在当前章。
-    disconnectProgressObserver()
-    clearComicAnchor()
+    // 双页末组可能显示两页，往前跨章时保存已翻过的实际末页。
+    if (snapshot && continuation?.startAt === 'first' && comicMode.value === 'double') snapshot.position = pages.value.length - 1
     if (snapshot) await enqueueProgress(snapshot, true)
     else if (pendingProgress) await pendingProgress
     if (closed || request.signal.aborted || openingGeneration !== sessionGeneration()) return
@@ -727,26 +772,16 @@ async function switchChapter(target: Item | number): Promise<void> {
     closed = true
     releaseMedia()
     pages.value = []
-    console.info('漫画章节已交接，旧章节请求和观察器已释放', { previousItemId: props.item.id, itemId: id })
-    emit('navigate', result.item, false)
+    console.info('漫画章节已交接，旧章节请求和观察器已释放', { previousItemId: props.item.id, itemId: id, startAt: continuation?.startAt ?? 'saved' })
+    emit('navigate', result.item, false, continuation)
   } catch (error: unknown) {
     if (!closed && !isAbort(error) && openingGeneration === sessionGeneration()) chapterFailure.value = errorMessage(error)
-  } finally {
-    if (!closed && switchRequest === request) {
-      switchingChapter.value = false
-      observeProgress()
-      if (comicMode.value === 'continuous') await jumpPage(pageIndex.value)
-    }
-  }
+  } finally { if (!closed && switchRequest === request) switchingChapter.value = false }
 }
 
-/** 点击上下章时重新读取关系，不把当前目录页当作整部作品边界。 */
-async function adjacentChapter(delta: -1 | 1): Promise<void> {
-  if (closed || switchingChapter.value || chapterLoading.value || busy.value) return
-  const context: ComicChapterNavigation | null = await loadChapterContext()
-  if (!context || closed || switchingChapter.value) return
-  const id: number | null = delta === -1 ? context.previousItemId : context.nextItemId
-  if (id !== null) await switchChapter(id)
+/** 工具栏上下章恢复原进度，页脚或键盘越界时按翻页方向定位。 */
+async function adjacentChapter(delta: -1 | 1, throughPage: boolean = false): Promise<void> {
+  await switchChapter({ delta, throughPage })
 }
 
 /** 用户切换上下集前重新查询关系，不把当前列表分页当导航边界。 */
@@ -820,9 +855,9 @@ function onKey(event: KeyboardEvent): void {
   if (event.target instanceof Node && readerBody.value?.contains(event.target) && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) onComicScrollIntent(event)
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault()
-    const delta: number = event.key === 'ArrowRight' ? 1 : -1
+    const delta: -1 | 1 = event.key === 'ArrowRight' ? 1 : -1
     if (props.item.type === 'image') adjacentImage(delta)
-    else void turnPage(direction.value === 'rtl' ? -delta : delta)
+    else void turnPage(direction.value === 'rtl' ? (delta === 1 ? -1 : 1) : delta, event.repeat)
   }
 }
 
@@ -871,7 +906,7 @@ onBeforeUnmount((): void => {
         <button class="icon-button" aria-label="关闭阅读器" @click="closeReader"><Icon name="close" /></button>
       </header>
       <div v-if="showInfo" class="reader-info"><span>{{ extension(item.relativePath) }} · {{ formatSize(item.size) }}</span><span>{{ item.relativePath }}</span><span v-if="item.type === 'video'">MP4 等按需读取原文件，FLV/TS 可由浏览器流式解封装；TS 解封装仅顺播，实际编码兼容性取决于浏览器。</span><OriginalDownloadButton :item="item" /></div>
-      <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" @click="retryReader">重试</button><OriginalDownloadButton v-if="isPlayback || item.type === 'image'" :item="item" /></div>
+      <div v-if="failure" class="reader-error error-box" role="alert"><Icon name="warning" /><span>{{ failure }}</span><button class="text-button" :disabled="switchingChapter" @click="retryReader">重试</button><OriginalDownloadButton v-if="isPlayback || item.type === 'image'" :item="item" /></div>
       <OriginalDownloadStatus compact />
       <p v-if="saveFailure" class="reader-save-error" role="status">{{ saveFailure }}</p><p v-if="closing" class="reader-save-error" role="status">正在保存进度…</p>
       <div v-if="item.type === 'video' && currentEpisode" class="video-episode-toolbar" aria-label="剧集播放控制"><div class="video-current-episode"><strong>{{ currentEpisode.seriesTitle }}</strong><span>{{ episodeLabel(currentEpisode) }}<span v-if="currentEpisode.episodeTitle"> · {{ currentEpisode.episodeTitle }}</span></span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.previousItemId" @click="adjacentEpisode(-1)"><Icon name="back" :size="16" />上一集</button><button type="button" class="secondary-button" :aria-expanded="showEpisodes" :disabled="switchingEpisode" @click="showEpisodes = !showEpisodes"><Icon name="list" :size="16" />选集</button><button type="button" class="secondary-button" :disabled="switchingEpisode || episodeLoading || !episodeContext?.nextItemId" @click="adjacentEpisode(1)">下一集<Icon name="chevron" :size="16" /></button><label class="video-auto-next"><input v-model="autoNext" type="checkbox" :disabled="switchingEpisode" />自动下一集</label></div></div>
@@ -882,7 +917,7 @@ onBeforeUnmount((): void => {
       <!-- 正文与底部翻页独立挂载，折叠不重建已加载的漫画页或目录。 -->
       <div v-if="item.type === 'comic'" :id="comicToolbarID" class="comic-reader-controls" :class="{ 'is-collapsed': !comicToolbarExpanded }">
         <div v-if="chapterContext?.chapter" class="video-episode-toolbar" aria-label="漫集章节控制"><div class="video-current-episode"><strong>{{ chapterContext.chapter.seriesTitle }}</strong><span>{{ comicChapterLabel(chapterContext.chapter) }}</span></div><div class="video-episode-controls"><button type="button" class="secondary-button" :disabled="switchingChapter || chapterLoading || busy || chapterContext.previousItemId === null" @click="adjacentChapter(-1)"><Icon name="back" :size="16" />上一章</button><button type="button" class="secondary-button" :aria-expanded="showComicChapters" :disabled="switchingChapter || busy" @click="showComicChapters = !showComicChapters"><Icon name="list" :size="16" />章节目录</button><button type="button" class="secondary-button" :disabled="switchingChapter || chapterLoading || busy || chapterContext.nextItemId === null" @click="adjacentChapter(1)">下一章<Icon name="chevron" :size="16" /></button></div></div>
-        <div v-if="chapterContext?.chapter && showComicChapters" class="video-episode-panel" aria-label="漫画选章"><ComicSeriesPanel :series-id="chapterContext.chapter.seriesId" :current-item-id="item.id" :show-heading="false" :show-details="false" :disabled="switchingChapter || busy" @read="switchChapter" /></div>
+        <div v-if="chapterContext?.chapter && showComicChapters" class="video-episode-panel" aria-label="漫画选章"><ComicSeriesPanel :series-id="chapterContext.chapter.seriesId" :current-item-id="item.id" :show-heading="false" :show-details="false" :disabled="switchingChapter || chapterLoading || busy" @read="switchChapter" /></div>
         <div class="reader-toolbar" :inert="switchingChapter || undefined">
           <label>阅读模式<select v-model="comicMode"><option value="single">单页</option><option value="double">双页</option><option value="continuous">连续滚动（每组 {{ comicGroupSize }} 页）</option></select></label>
           <div v-if="comicMode === 'continuous'" class="comic-group-setting">
@@ -916,7 +951,11 @@ onBeforeUnmount((): void => {
           </div>
           <article v-else-if="textBook && !isEpub" class="text-page"><p v-if="textBook.truncated" class="error-box">文本超过读取限额，仅展示部分内容，请拆分为较小文件。</p><p v-for="(paragraph, index) in displayedParagraphs" :key="textStart + index" :data-index="textStart + index">{{ paragraph }}</p><p v-if="!textBook.paragraphs.length" class="muted">此文件没有可读取的正文。</p></article>
         </div>
-        <footer class="reader-footer"><button class="secondary-button" :disabled="busy || switchingChapter || (!isEpub && (item.type === 'comic' ? !hasPreviousComicPage : textStart <= 0))" @click="turnPage(-1)"><Icon name="back" />上一{{ item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}</button><span>{{ item.type === 'comic' ? `${Math.min(pageIndex + 1, pages.length)} / ${pages.length} 页` : isEpub ? `第 ${Math.min(Math.floor(epubPosition) + 1, epubTotal)} / ${epubTotal} 节` : `${Math.min(paragraphIndex + 1, totalPosition)} / ${totalPosition} 段` }}</span><button class="secondary-button" :disabled="busy || switchingChapter || (!isEpub && (item.type === 'comic' ? !hasNextComicPage : textStart + 80 >= totalPosition))" @click="turnPage(1)">下一{{ item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}<Icon name="chevron" /></button></footer>
+        <footer class="reader-footer">
+          <button type="button" class="secondary-button" :disabled="busy || switchingChapter || (!isEpub && (item.type === 'comic' ? !hasPreviousComicPage && (!previousComicChapter || chapterLoading) : textStart <= 0))" @click="turnPage(-1)"><Icon name="back" />上一{{ previousComicChapter ? '章' : item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}</button>
+          <span>{{ item.type === 'comic' ? `${Math.min(pageIndex + 1, pages.length)} / ${pages.length} 页` : isEpub ? `第 ${Math.min(Math.floor(epubPosition) + 1, epubTotal)} / ${epubTotal} 节` : `${Math.min(paragraphIndex + 1, totalPosition)} / ${totalPosition} 段` }}</span>
+          <button type="button" class="secondary-button" :disabled="busy || switchingChapter || (!isEpub && (item.type === 'comic' ? !hasNextComicPage && (!nextComicChapter || chapterLoading) : textStart + 80 >= totalPosition))" @click="turnPage(1)">下一{{ nextComicChapter ? '章' : item.type === 'comic' && comicMode === 'continuous' ? '组' : '页' }}<Icon name="chevron" /></button>
+        </footer>
       </template>
     </div>
   </DialogShell>

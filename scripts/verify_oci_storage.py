@@ -17,6 +17,7 @@ DEFAULT_ROOT: str = '/mnt/data/nas_data'  # 数据盘上的真实业务数据根
 DEFAULT_MOUNTPOINT: str = '/mnt/data'  # 必须是实际挂载点，不能只检查目录存在。
 DEFAULT_UUID: str = 'd57e6611-b8e4-4ed7-afbf-cdb5e07195c5'  # ADUN003 已验收数据盘文件系统 UUID。
 OVERLAY: str = 'deploy/compose.oci-storage.yaml'  # 必须最后生效的显式宿主绑定覆盖。
+MANAGED_ENGINE_ROOT: Path = Path('/opt/nas-content-manager/engines')  # 助手与托管组件固定的宿主根。
 OPERATOR_UID: int = 1000  # NAS 容器运行账号，权限检查不依赖 SSH 用户名。
 OPERATOR_GID: int = 1000  # NAS 容器运行组，不递归改变已有属主。
 
@@ -58,13 +59,11 @@ def check_operator_access(paths: List[Path], writable: bool) -> None:
     command(arguments)
 
 
-def verify_storage(root: Path, mountpoint: Path, expected_uuid: str, boot: bool = False) -> Dict[str, Any]:
-    """核对真实挂载 UUID、读写状态及全部迁移目录，开机模式无需 Docker daemon。"""
+def verify_mountpoint(mountpoint: Path, expected_uuid: str) -> Dict[str, Any]:
+    """核对真实挂载点是否为预期 UUID 的可写 ext4 文件系统。"""
     require(sys.platform.startswith('linux'), 'OCI 存储检查必须在目标 Linux 实例运行')
     require(bool(re.fullmatch(r'[A-Fa-f0-9-]{36}', expected_uuid)), '预期文件系统 UUID 格式不正确')
     canonical_directory(mountpoint)
-    canonical_directory(root)
-    require(root != mountpoint and mountpoint in root.parents, '数据根必须位于指定数据挂载点内')
     result: Dict[str, Any] = json.loads(command(['findmnt', '--json', '--mountpoint', str(mountpoint),
         '--output', 'TARGET,SOURCE,FSTYPE,UUID,OPTIONS']))
     mounts: List[Dict[str, Any]] = result.get('filesystems', [])
@@ -74,10 +73,19 @@ def verify_storage(root: Path, mountpoint: Path, expected_uuid: str, boot: bool 
             '数据盘挂载 UUID 与预期不符，禁止启动服务')
     require(mounted.get('fstype') == 'ext4' and 'rw' in str(mounted.get('options', '')).split(','),
             '数据盘必须是已验收的可写 ext4 文件系统')
+    return mounted
+
+
+def verify_storage(root: Path, mountpoint: Path, expected_uuid: str, boot: bool = False) -> Dict[str, Any]:
+    """核对真实挂载 UUID、读写状态及全部迁移目录，开机模式无需 Docker daemon。"""
+    mounted: Dict[str, Any] = verify_mountpoint(mountpoint, expected_uuid)
+    canonical_directory(root)
+    require(root != mountpoint and mountpoint in root.parents, '数据根必须位于指定数据挂载点内')
     device: int = mountpoint.stat().st_dev
     require(root.stat().st_dev == device, '数据根不在预期文件系统上')
-    relative: Tuple[str, ...] = ('data', 'uploads', 'collection', 'collection/data',
-        'collection/data/complete', 'collection/secrets')
+    relative: Tuple[str, ...] = ('data', 'media', 'uploads', 'downloads', 'downloads/staging', 'downloads/complete',
+        'collection-media', 'collection-media/library', 'collection', 'collection/data', 'collection/data/complete',
+        'collection/secrets')
     for name in relative:
         path: Path = canonical_directory(root / name)
         require(path.stat().st_dev == device, '迁移子目录不在预期数据盘上')
@@ -88,11 +96,20 @@ def verify_storage(root: Path, mountpoint: Path, expected_uuid: str, boot: bool 
         if os.path.lexists(str(old)):
             require(old.is_symlink() and old.resolve(strict=True) == root / name,
                     '原路径存在但不是指向新数据目录的兼容软链接')
+    # 托管助手按固定宿主路径识别引擎；固定挂载与 NAS 直绑必须共享同一物理目录。
+    for role in ('downloads', 'collection-media'):
+        managed: Path = canonical_directory(MANAGED_ENGINE_ROOT / role)
+        command(['findmnt', '--noheadings', '--mountpoint', str(managed), '--output', 'TARGET'])
+        require(os.path.samestat(managed.stat(), (root / role).stat()),
+                '托管目录挂载未指向当前数据盘的对应角色，禁止启动服务：' + role)
     if not boot:
-        check_operator_access([root / 'data', root / 'uploads'], writable=True)
-        check_operator_access([root / 'collection/data/complete'], writable=False)
+        check_operator_access([root / 'data', root / 'uploads', root / 'downloads',
+            root / 'downloads/staging', root / 'downloads/complete', root / 'collection-media',
+            root / 'collection-media/library'], writable=True)
+        check_operator_access([root / 'media', root / 'collection/data/complete'], writable=False)
     return {'passed': True, 'mountpoint': str(mountpoint), 'root': str(root), 'uuid': expected_uuid,
         'filesystem': mounted['fstype'], 'readWrite': True, 'directoriesVerified': len(relative),
+        'managedDownloadsMountVerified': True, 'managedCollectionMediaMountVerified': True,
         'operatorPermissionChecked': not boot, 'bootMode': boot, 'instanceRebootTested': False}
 
 
@@ -102,7 +119,7 @@ def compose_command(project: Path) -> List[str]:
 
 
 def verify_compose(project: Path, root: Path) -> Dict[str, Any]:
-    """在内存核对最终七项绑定及权限，绝不打印完整 Compose 或环境。"""
+    """在内存核对最终 OCI 绑定及权限，绝不打印完整 Compose 或环境。"""
     require(project.is_dir() and (project / '.env').is_file(), 'OCI 部署根或现有 .env 缺失')
     prefix: List[str] = compose_command(project)
     environment: Dict[str, str] = dict(line.split('=', 1) for line in command(prefix + ['config', '--environment'], project).splitlines() if '=' in line)
@@ -120,10 +137,30 @@ def verify_compose(project: Path, root: Path) -> Dict[str, Any]:
     require(original_mode in ('ro', 'rw') and readonly_value in ('true', 'false'), '采集完成区权限配置值无效')
     readonly: bool = readonly_value == 'true'
     require(readonly == (original_mode == 'ro'), 'OCI 完成区布尔权限必须与原 COLLECTION_ACCESS_MODE 一致')
+    download_mode: str = environment.get('DOWNLOAD_ACCESS_MODE', 'ro')
+    download_readonly_value: str = environment.get('OCI_DOWNLOAD_READ_ONLY', 'true').lower()
+    require(download_mode in ('ro', 'rw') and download_readonly_value in ('true', 'false'), '下载区权限配置值无效')
+    download_readonly: bool = download_readonly_value == 'true'
+    require(download_readonly == (download_mode == 'ro'), 'OCI 下载区布尔权限必须与原 DOWNLOAD_ACCESS_MODE 一致')
+    media_mode: str = environment.get('MEDIA_ACCESS_MODE', 'ro')
+    media_readonly_value: str = environment.get('OCI_MEDIA_READ_ONLY', 'true').lower()
+    require(media_mode in ('ro', 'rw') and media_readonly_value in ('true', 'false'), '普通媒体权限配置值无效')
+    media_readonly: bool = media_readonly_value == 'true'
+    require(media_readonly == (media_mode == 'ro'), 'OCI 普通媒体布尔权限必须与 MEDIA_ACCESS_MODE 一致')
     config: Dict[str, Any] = json.loads(command(prefix + ['config', '--format', 'json'], project))
     services: Dict[str, Any] = config.get('services', {})
+    # 确保未来发布不能把助手和动态创建的引擎指回另一个下载目录。
+    helper: Dict[str, Any] = services.get('nas-engine-helper', {})
+    helper_root: str = str(MANAGED_ENGINE_ROOT)
+    helper_mounts: List[Dict[str, Any]] = [v for v in helper.get('volumes', [])
+        if v.get('target') == '/managed' or str(v.get('target', '')).startswith('/managed/')]
+    require(helper.get('environment', {}).get('ENGINE_HOST_ROOT') == helper_root and len(helper_mounts) == 1
+            and helper_mounts[0].get('target') == '/managed' and helper_mounts[0].get('type') == 'bind'
+            and helper_mounts[0].get('source') == helper_root and not helper_mounts[0].get('read_only', False),
+            '托管助手的固定宿主根或挂载已改变，无法保证引擎与 NAS 共用下载目录')
     required: Dict[str, Dict[str, Tuple[str, bool]]] = {
-        'nas': {'/data': ('data', False), '/uploads': ('uploads', False),
+        'nas': {'/data': ('data', False), '/media': ('media', media_readonly), '/uploads': ('uploads', False),
+            '/downloads': ('downloads', download_readonly), '/collection-media': ('collection-media', True),
             '/collection': ('collection/data', True), '/collection/complete': ('collection/data/complete', readonly),
             '/run/nas-collection': ('collection/secrets', True)},
         'nas-collection-worker': {'/collection': ('collection/data', False), '/run/nas-collection': ('collection/secrets', False)}}
@@ -145,8 +182,11 @@ def verify_compose(project: Path, root: Path) -> Dict[str, Any]:
             count += 1
     if not readonly:
         check_operator_access([root / 'collection/data/complete'], writable=True)
+    if not media_readonly:
+        check_operator_access([root / 'media'], writable=True)
     return {'passed': True, 'explicitBindCount': count, 'overlayLast': True,
-        'completeReadOnly': readonly, 'privateConfigurationPrinted': False}
+        'completeReadOnly': readonly, 'downloadsReadOnly': download_readonly, 'mediaReadOnly': media_readonly,
+        'privateConfigurationPrinted': False}
 
 
 def add_storage_arguments(parser: argparse.ArgumentParser) -> None:

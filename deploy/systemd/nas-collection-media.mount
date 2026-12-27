@@ -1,0 +1,14 @@
+# 以 systemd-escape 为 Where 路径生成的名字安装，不使用仓库文件名直接启用。
+[Unit]
+# 与 NAS 主服务的直接绑定共享托管资源目录。
+Description=NAS 托管资源组件媒体目录绑定
+# 先挂载 iSCSI 数据盘，再绑定数据盘上的资源目录。
+RequiresMountsFor=/mnt/data/nas_data/collection-media
+
+[Mount]
+# 数据盘上的独立托管资源目录，包含原有认领标记与 library 子树。
+What=/mnt/data/nas_data/collection-media
+# 助手和四个托管资源组件认可的固定宿主来源。
+Where=/opt/nas-content-manager/engines/collection-media
+# bind 复用同一目录；_netdev 将本单元排在网络存储启动阶段。
+Options=bind,_netdev

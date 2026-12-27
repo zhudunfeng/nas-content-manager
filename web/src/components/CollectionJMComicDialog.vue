@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api, ApiError, createRequestId, isAbort } from '../api'
 import { collectionTime } from '../collection'
+import { requestComicPreview } from '../collection-comic-preview'
 import { downloadLimit, useDownloadLimits } from '../download-limits'
 import type { CollectionCapabilities, CollectionJMComicChapter, CollectionJMComicCover, CollectionJMComicItem, CollectionJMComicOrder, CollectionJMComicPage, CollectionJMComicTime, CollectionPreview, CollectionSource, CollectionTask, Library } from '../types'
 import CollectionJMComicCoverPanel from './CollectionJMComicCover.vue'
@@ -392,7 +393,7 @@ async function loadPreview(): Promise<void> {
   error.value = ''
   stopSearch()
   try {
-    const response = await api<{ preview: CollectionPreview }>('/collection/previews', 'POST', { sourceId: sourceId.value, albumId: albumId.value, incremental: true, libraryId: targetID.value, ...(chapterSelection ? { chapterIds: chapterSelection } : {}) }, controller.signal)
+    const response = { preview: await requestComicPreview({ sourceId: sourceId.value, albumId: albumId.value, incremental: true, libraryId: targetID.value, ...(chapterSelection ? { chapterIds: chapterSelection } : {}) }, controller.signal) }
     if (currentPreviewGeneration(generation)) {
       singlePreviewGeneration.value = generation
       preview.value = response.preview
@@ -455,7 +456,7 @@ async function readBatchPreview(row: BatchRow, generation: number = previewGener
   row.state = 'previewing'
   row.error = ''
   try {
-    const response = await api<{ preview: CollectionPreview }>('/collection/previews', 'POST', { sourceId: sourceId.value, albumId: row.albumId, incremental: true, libraryId: targetID.value }, controller.signal)
+    const response = { preview: await requestComicPreview({ sourceId: sourceId.value, albumId: row.albumId, incremental: true, libraryId: targetID.value }, controller.signal) }
     if (!currentPreviewGeneration(generation)) return
     row.previewGeneration = generation
     row.preview = response.preview

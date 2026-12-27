@@ -203,6 +203,8 @@ Cache cleanup example: wrong — recursively remove `%TEMP%` or all browser prof
 
 Build environment example: wrong — run `go env -w GOCACHE=...` or set a fake `GOTELEMETRYDIR` environment variable and claim all system writes are isolated; correct — use `python -B scripts/project_env.py -- go build ...`, validate the actual cache paths, and document the scope of third-party tool settings.
 
+The only out-of-project cache location is ADUN003's Linux production `/opt/nas-content-manager/.runtime` link to the literal `/mnt/data/nas_data/.runtime`. The environment entry validates the mounted ext4 UUID and real target device before traversing the link; nested symlinks, other roots, incorrect/missing mounts and Windows reparse points still fail closed. Keep child process environment paths under the project-facing alias. Verify the exact production link with a non-root process without offlining the disk; use isolated wrong-target, wrong-UUID and nested-link cases. See [OCI storage operations](./oci-storage-contract.md#scenario-adun003-host-runtime-storage).
+
 Release CLI encoding must be configured before argparse can print Chinese help:
 
 ```python

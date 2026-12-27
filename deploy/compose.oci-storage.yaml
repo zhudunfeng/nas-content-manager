@@ -4,6 +4,22 @@ services:
   # NAS 主服务仅把持久化宿主来源切换到数据盘。
   nas:
     volumes:
+      # OCI_MEDIA_READ_ONLY：默认 true；仅 MEDIA_ACCESS_MODE=rw 时显式设 false。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/media
+        target: /media
+        read_only: ${OCI_MEDIA_READ_ONLY:-true}
+        bind:
+          # 普通媒体必须来自已经存在的数据盘目录，不允许自动创建空媒体根。
+          create_host_path: false
+      # 托管资源目录继续只读；应用的媒体授权仍限制在 library 子树。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/collection-media
+        target: /collection-media
+        read_only: true
+        bind:
+          # 必须使用已认领并迁移的目录，不能创建新的空资源根。
+          create_host_path: false
       # 数据库、缓存和私密业务状态保留原 /data 容器路径及读写权限。
       - type: bind
         source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/data
@@ -19,6 +35,14 @@ services:
         read_only: false
         bind:
           # 禁止缺盘或路径拼写错误时自动创建源目录。
+          create_host_path: false
+      # OCI_DOWNLOAD_READ_ONLY：默认 true；仅 DOWNLOAD_ACCESS_MODE=rw 时显式设 false。
+      - type: bind
+        source: ${NAS_STORAGE_ROOT:-/mnt/data/nas_data}/downloads
+        target: /downloads
+        read_only: ${OCI_DOWNLOAD_READ_ONLY:-true}
+        bind:
+          # NAS 直接绑定已存在的数据盘目录，不允许在系统盘创建回退目录。
           create_host_path: false
       # 采集状态根只读；只在下方显式开放已完成子树。
       - type: bind

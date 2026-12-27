@@ -8,7 +8,9 @@ data
 media
 # OCI 真实数据及旧路径兼容软链接均不得进入镜像构建上下文。
 collection
+collection-media
 uploads
+downloads
 engines
 run
 nas_data

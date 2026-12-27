@@ -9,7 +9,11 @@ bin/
 qiku-data/
 data/
 media/
-.runtime/
+/collection-media/
+/downloads/
+# 运行目录在 OCI 可为软链接；本地目录和迁移回退副本也不入库。
+.runtime
+/.runtime.pre-migration-*
 .playwright-mcp/
 *.log
 # 编辑器与操作系统缓存。

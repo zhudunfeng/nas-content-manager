@@ -203,6 +203,10 @@ func main() {
         output = map[string][]byte{"jpeg":cover.Bytes()}
     case "album", "download":
         if input.Proxy == "" { os.Exit(3) }
+        if input.Action == "album" && input.AlbumID == "1040" {
+            // 模拟耗时目录，确保提交连接结束后独立预览仍能完成。
+            time.Sleep(2*time.Second)
+        }
         if input.AlbumID == "1999" { os.Exit(4) }
         if input.AlbumID == "1035" {
             _ = json.NewEncoder(os.Stdout).Encode(map[string]string{"error":"漫画或章节不存在，请核对编号并重新预览"})
@@ -1189,6 +1193,39 @@ class JMComicCatalogueCountHarness(JMComicHarness):
         print(f'漫画目录页数差异专项通过：{self.client.passed}项；真实应用与worker，固定上游协议样例。', flush=True)
 
 
+class JMComicAsyncPreviewHarness(JMComicHarness):
+    """覆盖真实主服务与执行端之间的异步漫画预览、会话归属及取消。"""
+
+    def run_jmcomic(self) -> None:
+        """在慢桥接仍运行时读状态，等待同一持久化预览或取消。"""
+        source: dict[str, Any] = self.initialize()
+        path: str = '/api/collection/previews'
+        pending: dict[str, str] = {'Prefer': 'respond-async'}
+        payload: dict[str, str] = {'sourceId': source['id'], 'albumId': '1040'}
+        started: float = time.monotonic()
+        status, headers, raw = self.client.request(path, 'POST', payload, pending)
+        self.client.check(status == 202 and headers.get('Preference-Applied') == 'respond-async' and time.monotonic() - started < 1.5, '慢漫画提交立即返回而不阻塞原连接')
+        request_id: str = json.loads(raw)['requestId']
+        probe: str = f'{path}/pending/{request_id}'
+        self.client.check(self.client.request(probe)[0] == 202, '原提交连接结束后，仍能查询运行中的预览')
+        other: Client = Client(self.base)
+        self.client.check(other.request(probe)[0] == 401, '匿名不能读取预览状态')
+        other.json('/api/login', 'POST', self.credentials)
+        self.client.check(other.request(probe)[0] == 404, '同一账号的另一个登录会话不能读取本次预览')
+        self.client.check(other.request(probe, 'DELETE')[0] == 204 and self.client.request(probe)[0] != 404, '其他会话无法取消本次预览')
+        until: float = time.monotonic() + 12
+        while status == 202 and time.monotonic() < until:
+            time.sleep(0.15)
+            status, _, raw = self.client.request(probe)
+        preview: dict[str, Any] = json.loads(raw).get('preview', {})
+        self.client.check(status == 200 and preview['jmcomic']['albumId'] == '1040' and preview['id'] != request_id, '慢目录完成后返回真实任务可用的预览编号')
+        self.client.check(self.client.json(probe)['preview']['id'] == preview['id'], '完成结果可重复读取且不创建第二份预览')
+        status, _, raw = self.client.request(path, 'POST', payload, pending)
+        cancel_path: str = f"{path}/pending/{json.loads(raw)['requestId']}"
+        self.client.check(status == 202 and self.client.request(cancel_path, 'DELETE')[0] == 204 and self.client.request(cancel_path)[0] == 404, '关闭预览后不再交付结果')
+        self.client.check(self.preview(source, '1001')['jmcomic']['albumId'] == '1001', '无异步偏好的旧客户端继续使用同步预览')
+
+
 CASES: dict[str, type[JMComicHarness]] = {
     'core': JMComicHarness,  # 基础漫画搜索、任务、发布、阅读与恢复回归。
     'advanced': AdvancedJMComicHarness,  # 高级筛选、选章、进度与冻结身份回归。
@@ -1196,6 +1233,7 @@ CASES: dict[str, type[JMComicHarness]] = {
     'page-budget': PageBudgetHarness,  # 来源页数预算及一千五百张实际图片发布回归。
     'address-settings': JMComicAddressSettingsHarness,  # 来源全部地址动态配置、冻结和重启回归。
     'catalogue-count': JMComicCatalogueCountHarness,  # 来源标注差异、可见警告与当前目录缺页隔离。
+    'async-preview': JMComicAsyncPreviewHarness,  # 慢目录短轮询及同会话生命周期。
 }  # 每次只选择一个独立隔离场景，不隐式连跑基础或其他专项。
 
 
