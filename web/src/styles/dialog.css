@@ -1,0 +1,53 @@
+/* 原生对话框提供焦点约束、Esc 退出和正确的层级。 */
+.dialog { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 15px; width: min(760px, calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 56px); padding: 0; box-shadow: var(--shadow); }
+.dialog::backdrop { background: #05080bcc; }
+.dialog-inner { min-width: 0; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); gap: 15px; }
+.dialog-heading h2 { font-size: 17px; }
+.library-form { padding: 26px; display: flex; flex-direction: column; gap: 23px; }
+.library-form > .muted { font-size: 12px; }
+.library-form label, .library-form legend, .field-heading { font-size: 12px; }
+.type-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.type-picker button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 8px; padding: 12px 8px; color: var(--muted); min-height: 48px; font-size: 12px; }
+.type-picker button.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.field-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: -14px; }
+.field-heading .text-button { font-size: 11px; }
+.folder-browser { border: 1px solid var(--border); border-radius: 9px; overflow: auto; max-height: 280px; min-height: 150px; }
+.folder-location { padding: 10px 15px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); background: var(--surface-subtle); font-size: 11px; position: sticky; top: 0; z-index: 1; }
+.folder-location > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.folder-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; width: 100%; border: 0; background: none; text-align: left; min-height: 45px; font-size: 12px; }
+.folder-row > span { flex: 1; overflow-wrap: anywhere; }
+.folder-row svg { color: var(--faint); }
+.folder-row:hover { background: var(--surface-hover); }
+.folder-row + .folder-row { border-top: 1px solid var(--line); }
+.folder-empty { padding: 23px 16px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.8; }
+.library-form > .field-hint { margin-top: -10px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 4px; }
+.detail-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 30px; padding: 30px; }
+.detail-cover { border-radius: 9px; overflow: hidden; align-self: start; background: var(--surface-subtle); aspect-ratio: 2 / 3; }
+.detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.music-detail-cover { aspect-ratio: 1; }
+
+/* 更多导航沿用原生模态框的焦点约束，手机主导航始终不超过五项。 */
+.more-navigation { padding: 22px; }
+.more-content-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.more-content-types > button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 86px; gap: 12px; padding: 12px; background: var(--surface-subtle); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; }
+.more-content-types > button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.more-content-types > button:hover, .more-management > button:hover { background: var(--surface-hover); }
+.more-management { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); margin-top: 22px; padding-top: 15px; }
+.more-management > button { display: flex; align-items: center; gap: 13px; min-height: 48px; padding: 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); text-align: left; }
+.more-management > button > span { flex: 1; }
+.detail-copy h3 { font-size: 24px; margin: 12px 0 16px; }
+.detail-copy > .muted { font-size: 12px; }
+.detail-progress { font-size: 12px; color: var(--accent); margin-top: 13px; }
+.detail-path { font-size: 10px; color: var(--faint); overflow-wrap: anywhere; line-height: 1.8; margin: 16px 0 22px; }
+.detail-actions { display: flex; gap: 12px; margin: 22px 0 24px; }
+.detail-actions .primary-button { font-size: 12px; }
+.tags-form { border-top: 1px solid var(--line); padding-top: 24px; }
+.tags-form label { font-size: 12px; }
+.tags-form input { font-size: 11px; }
+.tags-form > .secondary-button { margin-top: 14px; font-size: 11px; min-height: 38px; }
+.tags-form .error-box { margin-top: 12px; }
+.confirm-body { padding: 24px; }
+.confirm-body > p { margin-bottom: 14px; }
+

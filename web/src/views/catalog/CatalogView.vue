@@ -1,0 +1,333 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent } from 'vue'
+import Icon from '../../components/shared/Icon.vue'
+import MediaCard from '../../components/catalog/MediaCard.vue'
+import ComicSeriesCard from '../../components/comics/ComicSeriesCard.vue'
+import { typeLabels } from '../../utils/format'
+import { catalogPageSize } from '../../features/catalog/useCatalog'
+import type { ComicEntry } from '../../features/comics/types'
+import type { Library, Stats } from '../../features/library/types'
+import type { ViewName } from '../../routers/types'
+import type { Item } from '../../types/media'
+
+// 按需加载漫集和剧集页面自己的列表与请求逻辑。
+const ComicSeriesPanel = defineAsyncComponent(
+  (): Promise<typeof import('../../components/comics/ComicSeriesPanel.vue')> =>
+    import('../../components/comics/ComicSeriesPanel.vue')
+)
+const VideoSeriesBrowser = defineAsyncComponent(
+  (): Promise<typeof import('../../components/video/VideoSeriesBrowser.vue')> =>
+    import('../../components/video/VideoSeriesBrowser.vue')
+)
+
+const props = defineProps<{
+  /** 当前目录页。 */
+  view: ViewName
+  /** 当前会话账号，用于隔离目录组件。 */
+  userId: number
+  /** 是否允许管理媒体库。 */
+  isAdmin: boolean
+  /** 当前账号可见的媒体库。 */
+  libraries: Library[]
+  /** 允许筛选的媒体库。 */
+  filteredLibraries: Library[]
+  /** 首页内容统计。 */
+  stats: Stats
+  /** 当前是否有活跃索引任务。 */
+  hasActiveJobs: boolean
+  /** 已防抖的搜索词。 */
+  debouncedSearch: string
+  /** 是否展示首页书架。 */
+  homeShelves: boolean
+  /** 继续观看、收听与阅读记录。 */
+  continuing: Item[]
+  /** 当前页普通内容。 */
+  items: Item[]
+  /** 当前页漫画与漫集。 */
+  comicEntries: ComicEntry[]
+  /** 当前展开的漫集。 */
+  activeComicSeriesId: number | null
+  /** 漫集目录刷新版本。 */
+  comicRefreshKey: number
+  /** 剧集状态刷新版本。 */
+  seriesRefreshKey: number
+  /** 当前筛选的总记录数。 */
+  total: number
+  /** 当前列表正在加载。 */
+  loading: boolean
+  /** 当前列表读取错误。 */
+  contentError: string
+  /** 媒体库元数据读取错误。 */
+  metadataError: string
+}>()
+const libraryFilter = defineModel<string>('libraryFilter', { required: true })
+const sort = defineModel<string>('sort', { required: true })
+const page = defineModel<number>('page', { required: true })
+const videoMode = defineModel<'all' | 'series'>('videoMode', { required: true })
+const requestedSeriesId = defineModel<number | null>('requestedSeriesId', { required: true })
+const emit = defineEmits<{
+  navigate: [view: ViewName]
+  read: [item: Item, autoplay?: boolean, restart?: boolean]
+  details: [item: Item]
+  favorite: [item: Item]
+  'open-comic-series': [id: number]
+  'back-to-comics': []
+  'add-library': []
+  'clear-filters': []
+  'change-page': [delta: number]
+}>()
+
+/** 漫画列表混合显示普通漫画和漫集，使用相同的空页面规则。 */
+const hasContent = computed<boolean>((): boolean =>
+  props.view === 'comic' ? props.comicEntries.length > 0 : props.items.length > 0
+)
+/** 回到全部视频时清除上一次的剧集定位。 */
+function showAllVideos(): void {
+  videoMode.value = 'all'
+  requestedSeriesId.value = null
+}
+</script>
+
+<template>
+  <nav v-if="view === 'video'" class="video-view-switch" aria-label="视频浏览方式">
+    <button
+      type="button"
+      :class="{ active: videoMode === 'all' }"
+      :aria-pressed="videoMode === 'all'"
+      @click="showAllVideos"
+    >
+      全部视频</button
+    ><button
+      type="button"
+      :class="{ active: videoMode === 'series' }"
+      :aria-pressed="videoMode === 'series'"
+      @click="videoMode = 'series'"
+    >
+      <Icon name="list" :size="17" />剧集
+    </button>
+  </nav>
+  <div v-if="homeShelves && libraries.length" class="type-shortcuts">
+    <button v-for="(label, key) in typeLabels" :key="key" :class="`shortcut-${key}`" @click="emit('navigate', key)">
+      <span class="shortcut-icon"><Icon :name="key" :size="24" /></span
+      ><span
+        >{{ label
+        }}<small
+          >{{ stats[key].toLocaleString() }} 个{{
+            key === 'video' ? '视频' : key === 'image' ? '瞬间' : key === 'comic' ? '故事' : '作品'
+          }}</small
+        ></span
+      ><Icon name="arrow" :size="18" />
+    </button>
+  </div>
+  <section v-if="homeShelves && continuing.length" class="shelf">
+    <div class="section-heading">
+      <h2>继续观看、收听与阅读<span>CONTINUE</span></h2>
+    </div>
+    <div class="continue-grid">
+      <MediaCard
+        v-for="item in continuing"
+        :key="item.id"
+        :item="item"
+        wide
+        @open="emit('read', $event)"
+        @favorite="emit('favorite', $event)"
+      />
+    </div>
+  </section>
+  <div v-if="libraries.length && !activeComicSeriesId" class="content-toolbar">
+    <div>
+      <h2 v-if="homeShelves">最近添加<span class="section-english">RECENTLY ADDED</span></h2>
+      <span v-else-if="view !== 'video' || videoMode === 'all'" class="result-count"
+        >{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}{{ total }} 个结果</span
+      ><span v-else class="result-count">{{ debouncedSearch ? `“${debouncedSearch}” · ` : '' }}按剧集浏览</span>
+    </div>
+    <div class="filter-controls">
+      <select v-model="libraryFilter" aria-label="筛选媒体库" @change="page = 1">
+        <option value="">全部媒体库</option>
+        <option v-for="library in filteredLibraries" :key="library.id" :value="String(library.id)">
+          {{ library.name }}
+        </option></select
+      ><select v-if="view !== 'video' || videoMode === 'all'" v-model="sort" aria-label="内容排序">
+        <option value="recent">最近添加</option>
+        <option value="title">标题顺序</option>
+        <option value="progress">最近播放 / 阅读</option>
+      </select>
+    </div>
+  </div>
+  <ComicSeriesPanel
+    v-if="view === 'comic' && activeComicSeriesId"
+    :key="`${userId}-${activeComicSeriesId}`"
+    :series-id="activeComicSeriesId"
+    :refresh-key="comicRefreshKey"
+    @back="emit('back-to-comics')"
+    @read="(item, restart) => emit('read', item, false, restart)"
+    @details="emit('details', $event)"
+  />
+  <VideoSeriesBrowser
+    v-else-if="view === 'video' && videoMode === 'series'"
+    :key="userId"
+    :query="debouncedSearch"
+    :library-id="libraryFilter"
+    :admin="isAdmin"
+    :refresh-key="seriesRefreshKey"
+    :initial-series-id="requestedSeriesId"
+    @open-item="emit('details', $event)"
+    @play-item="emit('read', $event, true)"
+  />
+  <template v-else>
+    <div v-if="loading && !hasContent" class="media-grid" aria-label="正在加载内容" aria-busy="true">
+      <div v-for="skeleton in 8" :key="skeleton" class="skeleton-card">
+        <div />
+        <span /><small />
+      </div>
+    </div>
+    <div
+      v-else-if="!hasContent && !contentError && !metadataError"
+      class="empty-state"
+      :class="{ 'welcome-empty': !libraries.length }"
+    >
+      <div class="empty-art" aria-hidden="true">
+        <span />
+        <div>
+          <Icon
+            :name="
+              !libraries.length
+                ? 'folder'
+                : view === 'favorites'
+                  ? 'heart'
+                  : debouncedSearch
+                    ? 'search'
+                    : view === 'home'
+                      ? 'book'
+                      : view
+            "
+            :size="48"
+          />
+        </div>
+        <span />
+      </div>
+      <span class="eyebrow">{{
+        !libraries.length ? '一切从这里开始' : debouncedSearch ? 'SEARCH YOUR COLLECTION' : '留一点空间，给喜欢的内容'
+      }}</span>
+      <h2>
+        {{
+          !libraries.length
+            ? isAdmin
+              ? '让你的收藏，在这里相遇'
+              : '尚未分配媒体库'
+            : debouncedSearch
+              ? '没有找到匹配的内容'
+              : view === 'favorites'
+                ? '把喜欢的内容，留在手边'
+                : hasActiveJobs
+                  ? '正在整理你的内容'
+                  : '这里还没有内容'
+        }}
+      </h2>
+      <p>
+        {{
+          !libraries.length
+            ? isAdmin
+              ? '添加 NAS 上的媒体目录，栖库会自动建立索引。\n原文件保持原样，浏览与阅读从此更简单。'
+              : '请联系管理员，为你的账号分配媒体库。授权后重新登录即可浏览。'
+            : debouncedSearch
+              ? '试试其他关键词，或切换媒体库筛选。'
+              : view === 'favorites'
+                ? '点亮内容卡片上的爱心，喜欢的影像、音乐和文字会收集在这里。'
+                : hasActiveJobs
+                  ? '扫描在后台进行，发现的内容会陆续显示。你可以先去看看任务进度。'
+                  : isAdmin
+                    ? '请检查此目录的格式是否支持，或添加一个新的媒体库。'
+                    : '这个媒体库暂时没有内容，请等待管理员完成整理。'
+        }}
+      </p>
+      <button
+        v-if="isAdmin && (!libraries.length || (!debouncedSearch && view !== 'favorites'))"
+        class="primary-button"
+        @click="!libraries.length || !hasActiveJobs ? emit('add-library') : emit('navigate', 'jobs')"
+      >
+        <Icon :name="hasActiveJobs ? 'jobs' : 'plus'" />{{
+          hasActiveJobs ? '查看后台任务' : '添加第一个媒体库'
+        }}</button
+      ><button v-if="debouncedSearch" class="secondary-button" @click="emit('clear-filters')">清除筛选</button>
+      <div v-if="!libraries.length" class="supported-types">
+        <span><Icon name="video" />视频直放</span><span><Icon name="image" />图片浏览</span
+        ><span><Icon name="comic" />漫画阅读</span><span><Icon name="novel" />TXT / EPUB</span
+        ><span><Icon name="music" />音乐播放</span>
+      </div>
+    </div>
+    <div v-else-if="view === 'comic' && comicEntries.length" class="media-grid book-grid" :aria-busy="loading">
+      <template
+        v-for="entry in comicEntries"
+        :key="entry.kind === 'series' ? `series:${entry.series.id}` : `item:${entry.item.id}`"
+        ><ComicSeriesCard
+          v-if="entry.kind === 'series'"
+          :series="entry.series"
+          @open="emit('open-comic-series', $event)" /><MediaCard
+          v-else
+          :item="entry.item"
+          @open="emit('details', $event)"
+          @favorite="emit('favorite', $event)"
+      /></template>
+    </div>
+    <div
+      v-else-if="items.length"
+      class="media-grid"
+      :class="{
+        'photo-grid': view === 'image',
+        'music-grid': view === 'music',
+        'book-grid': view === 'novel' || view === 'comic',
+      }"
+      :aria-busy="loading"
+    >
+      <MediaCard
+        v-for="item in items"
+        :key="item.id"
+        :item="item"
+        @open="emit('details', $event)"
+        @favorite="emit('favorite', $event)"
+      />
+    </div>
+    <div v-if="total > catalogPageSize" class="pagination">
+      <button class="secondary-button" :disabled="page <= 1 || loading" @click="emit('change-page', -1)">
+        <Icon name="back" />上一页</button
+      ><span>第 {{ page }} / {{ Math.ceil(total / catalogPageSize) }} 页</span
+      ><button
+        class="secondary-button"
+        :disabled="page * catalogPageSize >= total || loading"
+        @click="emit('change-page', 1)"
+      >
+        下一页<Icon name="chevron" />
+      </button>
+    </div>
+  </template>
+</template>
+
+<style scoped>
+.video-view-switch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.video-view-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 20px;
+  min-height: 44px;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 600;
+}
+.video-view-switch button.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+</style>

@@ -1,0 +1,206 @@
+/* 平板和窄屏：保持相同的内容优先级，避免引入多套界面。 */
+@media (min-width: 1600px) { .media-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); } }
+@media (max-width: 1199px) {
+  .sidebar { width: 200px; padding-inline: 12px; }
+  .sidebar > .brand { margin-inline: 12px; }
+  .main-column { margin-left: 200px; width: calc(100% - 200px); }
+  .topbar { padding-inline: 28px; gap: 10px; }
+  .main-content { padding-inline: 28px; }
+  .type-shortcuts { gap: 10px; }
+  .type-shortcuts > button { padding: 15px 12px; gap: 9px; }
+  .shortcut-icon { width: 38px; height: 42px; }
+  .type-shortcuts > button > svg:last-child { display: none; }
+  .continue-grid { gap: 16px; }
+  .media-grid { gap: 24px 17px; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-panel { padding: 24px; }
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+@media (max-width: 900px) {
+  .sidebar { width: 84px; align-items: center; padding: 28px 10px 12px; overflow: visible; }
+  .sidebar > .brand { margin: 0 0 38px; }
+  .sidebar .brand > span, .nav-caption, .nav-item > span, .nav-item > small, .local-badge, .profile-row > div, .profile-row > .icon-button { display: none; }
+  .sidebar nav { width: 100%; }
+  .sidebar .nav-item { padding: 14px; justify-content: center; }
+  .nav-divider { width: 30px; margin-block: 18px; }
+  .sidebar-bottom { width: 100%; }
+  .profile-row { justify-content: center; padding: 20px 0 0; }
+  .main-column { margin-left: 84px; width: calc(100% - 84px); }
+  .type-shortcuts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .type-shortcuts > button { padding: 15px 10px; gap: 8px; }
+  .shortcut-icon { width: 32px; }
+  .shortcut-icon > svg { width: 20px; height: 20px; }
+  .type-shortcuts small { font-size: 9px; }
+  .continue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .continue-grid > :nth-child(n + 5) { display: none; }
+  .auth-story { padding: 40px; }
+  .auth-main { padding-inline: 32px; }
+  .auth-art { max-width: 270px; }
+  .art-video { width: 110px; height: 162px; }
+  .art-book { width: 110px; height: 156px; padding: 20px 15px; }
+  .art-photo { width: 145px; height: 108px; left: 21%; }
+  .auth-note { font-size: 9px; }
+}
+@media (max-width: 700px) {
+  :root { font-size: 14px; }
+  input, select { font-size: 16px; }
+  .sidebar { display: none; }
+  .main-column { margin-left: 0; width: 100%; }
+  .topbar { height: auto; min-height: 72px; padding: calc(13px + env(safe-area-inset-top)) 20px 13px; gap: 15px; flex-wrap: wrap; }
+  .mobile-brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font-size: 19px; font-weight: 600; letter-spacing: .05em; }
+  .mobile-brand > svg { color: var(--accent); }
+  .mobile-manage { display: inline-flex; }
+  .topbar-actions { gap: 3px; }
+  .topbar-actions > .icon-button { width: 40px; height: 42px; }
+  .add-top { min-width: 40px; min-height: 40px; padding: 10px; margin-left: 7px; }
+  .add-top span { display: none; }
+  .search-field { order: 3; flex-basis: 100%; max-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .search-field > svg { left: 11px; width: 17px; height: 17px; }
+  .search-field input { padding: 11px 40px; font-size: 12px; min-height: 42px; }
+  .search-field kbd { display: none; }
+  .main-content { padding: 28px 20px 0; }
+  .page-heading { gap: 14px; margin-bottom: 25px; }
+  .page-heading h1 { font-size: 27px; margin-top: 8px; }
+  .page-heading p { font-size: 11px; }
+  .page-heading .eyebrow { font-size: 8px; }
+  .collection-count { display: none; }
+  .page-heading > .secondary-button { font-size: 11px; padding: 9px 13px; }
+  .page-heading-actions { gap: 8px; }
+  .page-heading-actions .secondary-button { min-height: 44px; font-size: 12px; padding: 9px 12px; }
+  .type-shortcuts { grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 31px; }
+  .type-shortcuts > button:last-child { grid-column: 1 / -1; }
+  .type-shortcuts > button { padding: 15px 14px; gap: 13px; }
+  .type-shortcuts small { font-size: 10px; }
+  .shortcut-icon { width: 38px; height: 41px; }
+  .shortcut-icon > svg { width: 22px; height: 22px; }
+  .continue-grid { gap: 16px; }
+  .continue-grid > :nth-child(n + 3) { display: none; }
+  .section-heading h2, .content-toolbar h2 { font-size: 16px; }
+  .section-heading h2 > span, .section-english { display: none; }
+  .content-toolbar { flex-wrap: wrap; align-items: center; gap: 15px; }
+  .filter-controls { gap: 7px; margin-left: auto; }
+  .filter-controls select { font-size: 11px; max-width: 140px; min-height: 40px; padding-right: 20px; }
+  .media-grid, .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 23px 16px; }
+  .media-card .card-title { font-size: 12px; }
+  .card-copy > p { font-size: 9px; }
+  .card-bottom { gap: 0; }
+  .favorite-button { width: 40px; height: 44px; padding: 11px; margin-top: -7px; margin-right: -10px; }
+  .media-kind { top: 8px; left: 8px; font-size: 8px; padding: 4px 6px; }
+  .cover-action { opacity: 1; width: 35px; height: 35px; left: auto; top: auto; bottom: 10px; right: 10px; border-color: #fff5; }
+  .cover-action > svg { width: 16px; height: 16px; }
+  .cover-button { border-radius: 8px; }
+  .bottom-nav { position: fixed; inset: auto 0 0; min-height: calc(65px + env(safe-area-inset-bottom)); padding: 7px 14px calc(7px + env(safe-area-inset-bottom)); display: flex; background: var(--sidebar); border-top: 1px solid var(--border); z-index: 20; }
+  .bottom-nav > button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 4px; border: 0; background: none; color: var(--faint); min-height: 48px; font-size: 9px; border-radius: 6px; }
+  .bottom-nav > button.active { color: var(--accent); background: var(--accent-soft); }
+  .page-footer { margin-top: 34px; padding: 22px 0 calc(90px + env(safe-area-inset-bottom)); flex-wrap: wrap; font-size: 8px; gap: 12px; }
+  .page-footer > span:last-of-type { margin-left: auto; }
+  .mobile-settings-links { display: flex; width: 100%; gap: 14px; }
+  .mobile-settings-links > button { color: var(--muted); font-size: 11px; min-width: 44px; min-height: 44px; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); font-size: 11px; padding: 12px 16px; }
+  .desktop-only { display: none; }
+  .scan-banner { margin-bottom: 22px; padding: 7px 12px; gap: 10px; font-size: 10px; }
+  .scan-banner .text-button { font-size: 10px; }
+  .empty-state { min-height: 360px; padding: 35px 16px; gap: 16px; }
+  .welcome-empty { min-height: 440px; }
+  .empty-state h2 { font-size: 21px; }
+  .empty-state p { font-size: 11px; }
+  .supported-types { gap: 16px; font-size: 9px; margin-top: 20px; max-width: 250px; }
+  .supported-types svg { width: 14px; height: 14px; }
+  .section-note { flex-wrap: wrap; padding: 14px 16px; font-size: 11px; gap: 10px; }
+  .section-note > p { min-width: 200px; }
+  .section-note .primary-button { margin-left: 30px; }
+  .library-grid { grid-template-columns: minmax(0, 1fr); }
+  .library-card { padding: 21px; }
+  .job-row { gap: 12px; padding: 18px 15px; flex-wrap: wrap; }
+  .job-status-icon { width: 34px; height: 34px; align-self: flex-start; }
+  .job-copy { flex-basis: calc(100% - 55px); }
+  .job-row > button { margin-left: 46px; min-height: 40px; }
+  .job-copy h2 { font-size: 12px; gap: 8px; }
+  .job-copy p { font-size: 11px; }
+  .settings-layout { gap: 18px; }
+  .settings-panel { padding: 22px 19px; }
+  .settings-panel h2 { font-size: 16px; }
+  .setting-row { gap: 12px; align-items: flex-start; }
+  .setting-row .secondary-button { font-size: 10px; padding: 8px 10px; }
+  .capability-list { font-size: 11px; }
+  .auth-page { display: flex; flex-direction: column; min-height: 100dvh; }
+  .auth-story { padding: 32px 28px 28px; background: var(--surface-subtle); border-right: 0; border-bottom: 1px solid var(--line); }
+  .auth-story > .brand { font-size: 20px; }
+  .auth-story > h1 { margin-top: 30px; font-size: 26px; line-height: 1.5; }
+  .auth-story > h1 br { display: none; }
+  .auth-story > p { font-size: 12px; margin-top: 12px; }
+  .auth-story > p br { display: none; }
+  .auth-note, .auth-art { display: none; }
+  .auth-theme { top: 28px; right: 20px; }
+  .auth-main { padding: 34px 28px 24px; flex: 1; }
+  .auth-form { max-width: 430px; }
+  .auth-form h2 { font-size: 23px; }
+  .auth-form > .muted { margin-bottom: 28px; font-size: 12px; }
+  .auth-form input { font-size: 16px; }
+  .setup-steps { margin-top: -2px; gap: 18px; }
+  .auth-copyright { margin-top: 32px; }
+  .dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 32px); border-radius: 12px; }
+  .dialog-heading { padding: 13px 18px; }
+  .dialog-heading h2 { font-size: 16px; }
+  .library-form { padding: 21px 18px; gap: 22px; }
+  .library-form label input { font-size: 16px; }
+  .type-picker { gap: 7px; }
+  .type-picker button { font-size: 11px; flex-direction: column; padding: 10px 6px; gap: 8px; }
+  .folder-browser { max-height: 230px; }
+  .dialog-actions .primary-button, .dialog-actions .secondary-button { font-size: 12px; padding-inline: 14px; }
+  .detail-layout { grid-template-columns: 90px minmax(0, 1fr); gap: 18px; padding: 22px 18px; }
+  .detail-copy h3 { font-size: 20px; }
+  .detail-copy > .eyebrow { font-size: 9px; }
+  .detail-actions { flex-wrap: wrap; }
+  .detail-actions .primary-button { font-size: 11px; }
+  .tags-form input { font-size: 16px; }
+  .dialog-full { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .reader-header { padding: calc(6px + env(safe-area-inset-top)) 6px 6px; gap: 5px; }
+  .reader-header .icon-button { width: 40px; height: 44px; padding: 10px; }
+  .reader-status { display: none; }
+  .reader-title > h2 { font-size: 12px; }
+  .reader-toolbar { padding: 9px 10px; gap: 8px; justify-content: flex-start; }
+  .reader-toolbar label { font-size: 10px; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
+  .reader-toolbar select { max-width: 170px; min-width: 65px; min-height: 40px; font-size: 12px; padding: 8px 6px; }
+  .reader-comic .reader-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reader-comic .reader-toolbar label { min-width: 0; width: 100%; }
+  .reader-comic .reader-toolbar label:first-child { grid-column: 1 / -1; }
+  .reader-comic .reader-toolbar select { flex: 1; max-width: 100%; min-width: 72px; width: 0; }
+  .comic-group-setting { grid-column: 1 / -1; max-width: none; }
+  .comic-group-setting input { width: 100px; flex: 0 1 100px; }
+  .reader-toolbar .secondary-button { padding: 8px; font-size: 11px; min-height: 40px; }
+  .reader-footer { padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); gap: 12px; }
+  .reader-footer .secondary-button { min-height: 44px; padding: 9px 11px; font-size: 11px; }
+  .reader-footer > span { font-size: 10px; min-width: 66px; }
+  .reader-info { padding: 12px 16px; font-size: 10px; gap: 8px 15px; }
+  .reader-error { margin: 8px 10px; padding: 10px 12px; font-size: 11px; gap: 9px; }
+  .reader-error > svg { display: none; }
+  .reader-save-error { font-size: 10px; padding: 6px 15px; }
+  .music-stage { padding: 26px 24px 34px; }
+  .music-player { grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 27px; }
+  .music-artwork { width: min(250px, 70vw); justify-self: center; }
+  .music-player-copy > h3 { font-size: 25px; }
+  .music-meta { margin-block: 11px 24px; }
+  .image-controls { padding: 9px 10px; gap: 8px; }
+  .image-controls > .secondary-button { padding: 9px; font-size: 10px; gap: 4px; }
+  .image-controls label { font-size: 10px; gap: 6px; }
+  .image-controls select { font-size: 12px; max-width: 100px; padding: 8px; }
+  .image-stage { padding: 10px; }
+  .comic-pages { padding: 10px; }
+  .comic-single img, .comic-double img { max-height: calc(100dvh - 250px); }
+  .comic-page-number { right: 6px; bottom: 6px; }
+  .comic-continuous { gap: 8px; }
+  .text-page { padding: 30px 22px 45px; }
+  .chapter-panel { top: 168px; bottom: 70px; }
+}
+/* 横屏低高度下横向滚动工具栏，保留图片视口和完整的 44px 阅读控件。 */
+@media (max-height: 500px) {
+  .reader-comic .reader-header { padding: 6px 10px; gap: 8px; }
+  .reader-comic .reader-toolbar { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 10px; padding: 6px 10px; max-height: 90px; overflow: auto; }
+  .reader-comic .reader-toolbar > label { width: auto; flex: 0 0 auto; white-space: nowrap; }
+  .reader-comic .reader-toolbar select { width: auto; flex: 0 0 auto; max-width: 220px; }
+  .reader-comic .comic-group-setting { flex: 0 0 280px; max-width: 280px; }
+  .reader-comic .reader-error { margin: 4px 10px; padding: 4px 10px; max-height: 56px; font-size: 11px; gap: 8px; }
+  .reader-comic .reader-info { padding: 6px 10px; max-height: 60px; }
+  .reader-comic .reader-footer { padding: 6px 10px; gap: 12px; }
+}

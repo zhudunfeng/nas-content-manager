@@ -1,0 +1,47 @@
+/* 媒体库、维护与后台任务。 */
+.section-note { display: flex; align-items: center; gap: 12px; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; color: var(--muted); margin-bottom: 26px; font-size: 12px; }
+.section-note > p { flex: 1; }
+.section-note > .primary-button { font-size: 11px; }
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+.library-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-width: 0; }
+.library-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.library-card h2 { font-size: 18px; }
+.status-pill { font-size: 10px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); background: var(--accent-soft); padding: 4px 8px; border-radius: 5px; white-space: nowrap; }
+.status-pill.warning { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 20%, transparent); }
+.library-path { color: var(--muted); font-size: 11px; margin-top: 10px; overflow-wrap: anywhere; min-height: 38px; }
+.library-meta { color: var(--faint); font-size: 10px; display: flex; align-items: center; justify-content: space-between; margin: 24px 0 18px; gap: 10px; }
+.library-actions { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--line); }
+.library-actions .secondary-button { font-size: 11px; min-height: 40px; padding: 9px 12px; }
+.job-list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.job-row { display: flex; align-items: center; gap: 18px; padding: 23px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.job-row:last-child { border-bottom: 0; }
+.job-status-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: var(--muted); flex: 0 0 auto; }
+.job-completed { color: var(--accent); background: var(--accent-soft); }
+.job-failed { color: var(--danger); background: var(--danger-soft); }
+.job-copy { min-width: 0; flex: 1; }
+.job-copy h2 { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; flex-wrap: wrap; }
+.job-copy p { color: var(--muted); font-size: 12px; margin: 8px 0 5px; overflow-wrap: anywhere; }
+.job-copy small { color: var(--faint); font-size: 10px; }
+.job-row > .secondary-button { font-size: 11px; }
+.settings-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.settings-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 26px; min-width: 0; }
+.settings-panel h2 { font-size: 17px; }
+.settings-list { margin: 0; }
+.settings-list > div { padding: 17px 0; border-bottom: 1px solid var(--line); }
+.settings-list > div:first-child { padding-top: 0; }
+.settings-list dt { color: var(--faint); font-size: 11px; margin-bottom: 9px; }
+.settings-list dd { margin: 0; font-size: 12px; overflow-wrap: anywhere; line-height: 1.8; }
+.settings-panel > .field-hint { margin-top: 20px; font-size: 11px; }
+.path-line { display: block; }
+.backup-icon { color: var(--accent); width: 60px; height: 60px; border-radius: 13px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin: 5px 0 26px; }
+.backup-panel > p:not(.field-hint) { color: var(--muted); font-size: 12px; line-height: 1.9; margin: 15px 0 23px; }
+.backup-panel .primary-button { font-size: 12px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.setting-row:last-child { border: 0; padding-bottom: 0; }
+.setting-row strong { font-size: 12px; font-weight: 500; }
+.setting-row p { font-size: 11px; margin-top: 7px; }
+.setting-row .secondary-button { font-size: 11px; }
+.capability-list { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 20px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.capability-list li { display: flex; align-items: flex-start; gap: 14px; }
+.capability-list svg { margin-top: 2px; color: var(--accent); }
+

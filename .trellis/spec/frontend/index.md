@@ -16,6 +16,7 @@ For the service logs view or HTTP trace headers, also read [Service logs and tra
 1. Read [Application contract](./app-contract.md), `docs/api.md`, and the task's visual design.
 2. Inspect actual neighboring components, shared types, and API helpers.
 3. Preserve Chinese method/field/config comments, explicit types, and accessible controls.
+   Use the [directory structure](./directory-structure.md) to locate the owning page, component, or feature package.
 4. For the JMComic search/download dialog and its source form, also read [JMComic plugin contract](../backend/jmcomic-contract.md); preserve stable submission IDs and metadata invalidation.
 5. For UAV video search/download, also read [UAV plugin contract](../backend/uav-contract.md) and [UAV access contract](../backend/uav-access-contract.md); preserve single-episode IDs, expiring metadata, secret cleanup, response generations and stable submission UUIDs across access/mirror/provider/quality/URL selections.
 6. For family accounts, grants, member navigation or account switching, also read [Family sharing contract](../backend/family-sharing-contract.md); verify server ACL as well as UI admission, per-account async generations and shared-Cookie binding.
@@ -51,7 +52,7 @@ Run `npm --prefix web run build`, which already includes `typecheck`; use `npm -
 | [Application contract](./app-contract.md) | Actual state, API, readers, safety, responsive interaction | Implemented |
 | [Video playback contract](./video-playback-contract.md) | Native Range, lazy MSE, sequential TS, retry/resume and cleanup | Implemented locally; target pending |
 | [Automation contract](../backend/automation-contract.md) | Capabilities, target preferences, attention, templates and completed-directory import | Implemented locally; target pending |
-| [Directory Structure](./directory-structure.md) | Module organization and file layout | To fill |
+| [Directory Structure](./directory-structure.md) | Page, component, feature, router, session, type, and stylesheet ownership | Implemented |
 | [Component Guidelines](./component-guidelines.md) | Component patterns, props, composition | To fill |
 | [Hook Guidelines](./hook-guidelines.md) | Custom hooks, data fetching patterns | To fill |
 | [State Management](./state-management.md) | Local state, global state, server state | To fill |

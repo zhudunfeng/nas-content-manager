@@ -1,0 +1,78 @@
+/* 媒体阅读器：独立的可滚动内容区，桌面与触屏均有显式控制。 */
+.dialog-full { width: calc(100vw - 32px); height: calc(100dvh - 32px); max-height: none; max-width: none; }
+.dialog-full > .dialog-inner { height: 100%; }
+.reader-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; background: var(--bg); }
+.reader-header { display: flex; align-items: center; padding: 10px 15px; gap: 12px; flex: 0 0 auto; border-bottom: 1px solid var(--line); background: var(--surface); }
+.reader-title { min-width: 0; flex: 1; }
+.reader-title > span { font-size: 9px; color: var(--faint); letter-spacing: .1em; }
+.reader-title > h2 { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+.reader-status { font-size: 11px; color: var(--muted); }
+.reader-info { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 25px; padding: 14px 25px; border-bottom: 1px solid var(--line); background: var(--surface-subtle); color: var(--muted); font-size: 11px; max-height: 170px; overflow: auto; line-height: 1.8; }
+.reader-info > span { overflow-wrap: anywhere; }
+.reader-info > span:nth-child(3) { flex-basis: 100%; }
+.reader-info > a { margin-left: auto; }
+.reader-error { margin: 10px 18px; display: flex; align-items: center; gap: 12px; flex: 0 0 auto; max-height: 180px; overflow: auto; }
+.reader-error > span { flex: 1; }
+.reader-save-error { color: var(--warning); padding: 7px 25px; font-size: 11px; background: var(--surface-subtle); }
+
+/* 音乐播放器直接交给浏览器处理字节请求，不创建整文件下载缓存。 */
+.music-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: safe center; justify-content: center; padding: 44px; background: radial-gradient(ellipse at top, var(--music-tint), transparent 70%); }
+.music-player { display: grid; grid-template-columns: minmax(180px, 300px) minmax(0, 430px); align-items: center; gap: 48px; width: min(100%, 820px); margin-block: auto; }
+.music-artwork { aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: var(--music-tint); box-shadow: var(--shadow); border: 1px solid var(--border); }
+.music-artwork > img { width: 100%; height: 100%; object-fit: cover; }
+.music-artwork-fallback { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--music-ink); }
+.music-player-copy { min-width: 0; }
+.music-player-copy > h3 { margin-top: 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.5; }
+.music-meta { color: var(--muted); margin: 15px 0 28px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+.music-player audio { display: block; width: 100%; max-width: 100%; min-width: 0; height: 54px; }
+.music-playback-note { display: flex; align-items: center; gap: 8px; color: var(--music-ink); font-size: 12px; margin: 22px 0 12px; }
+.music-player-copy > .field-hint { max-width: 390px; }
+.music-player-copy > .text-button { margin-top: 14px; font-size: 12px; }
+.image-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 15px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.image-controls > label { display: flex; align-items: center; flex-direction: row; gap: 10px; color: var(--muted); font-size: 11px; }
+.image-controls select { font-size: 11px; }
+.image-controls > button { font-size: 11px; }
+.image-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: safe center; justify-content: safe center; padding: 20px; background: var(--bg); }
+.image-stage img { object-fit: contain; flex: 0 0 auto; }
+.reader-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--surface-subtle); flex: 0 0 auto; }
+.reader-toolbar label { display: flex; align-items: center; flex-direction: row; font-size: 11px; color: var(--muted); gap: 8px; min-width: 0; }
+.reader-toolbar select { font-size: 11px; padding: 8px; min-height: 40px; max-width: 250px; }
+.reader-comic .reader-toolbar select, .comic-group-setting input { min-height: 44px; }
+.comic-group-setting { min-width: 0; max-width: 280px; }
+.comic-group-setting input { width: 90px; min-width: 0; padding: 8px; font-size: 12px; }
+.comic-group-hint, .comic-group-error { margin: 5px 0 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.comic-group-hint { color: var(--muted); }
+.comic-group-error { color: var(--danger); }
+.comic-group-setting input[aria-invalid="true"] { border-color: var(--danger); }
+.reader-toolbar button { font-size: 11px; min-height: 40px; padding: 8px 12px; }
+.reader-body { min-height: 0; flex: 1; overflow: auto; position: relative; scrollbar-gutter: stable; }
+.reader-loading { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 2; background: var(--surface); padding: 12px 20px; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.comic-pages { display: flex; justify-content: center; gap: 4px; width: 100%; min-height: 100%; padding: 20px; }
+.comic-pages figure { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+/* 页码以实际图片包装定位，双页模式的空白页槽不会成为锚点。 */
+.comic-page-image { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.comic-pages img { display: block; max-width: 100%; height: auto; object-fit: contain; background: var(--surface); }
+.comic-single img { max-height: calc(100dvh - 265px); }
+.comic-page-number { position: absolute; right: 8px; bottom: 8px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 5px; color: var(--text); background: var(--surface); font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.comic-double figure { width: 50%; }
+.comic-double img { max-height: calc(100dvh - 265px); }
+.comic-rtl:not(.comic-continuous) { flex-direction: row-reverse; }
+.comic-continuous { flex-direction: column; align-items: center; gap: 14px; }
+.comic-continuous figure { width: min(900px, 100%); scroll-margin-top: 15px; }
+.comic-continuous .comic-page-image { width: 100%; }
+.comic-continuous img { width: 100%; height: auto; }
+/* 图片未到达时保留懒加载占位；实际横图加载后不留额外高度。 */
+.comic-continuous img:not(.comic-image-loaded) { min-height: 300px; }
+.text-page { max-width: 790px; margin: 0 auto; padding: 48px 40px 64px; font-family: Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: var(--reader-font-size); line-height: var(--reader-line-height); }
+.text-page > p { line-height: var(--reader-line-height); margin-bottom: 1.1em; text-indent: 2em; overflow-wrap: anywhere; scroll-margin-top: 24px; }
+.text-page > .error-box { text-indent: 0; }
+.reader-paper { --bg: #eee5d3; --surface: #f5eddf; --surface-subtle: #e9dfcc; --text: #3f3528; --muted: #665741; --faint: #71644f; --border: #c8bba0; --line: #d9cdb7; --accent: #5e6240; --accent-soft: #e3e3ca; }
+.epub-host { height: 100%; min-height: 260px; width: min(880px, 100%); margin: 0 auto; }
+.reader-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 32px; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--surface); }
+.reader-footer > span { font-size: 11px; color: var(--muted); text-align: center; min-width: 90px; }
+.reader-footer .secondary-button { font-size: 11px; }
+.chapter-panel { position: absolute; z-index: 5; left: 0; top: 130px; bottom: 65px; width: min(340px, 90%); border-right: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); padding: 25px 18px; overflow: auto; }
+.chapter-panel h3 { font-size: 17px; margin: 0 12px 18px; }
+.chapter-panel > button { display: block; padding: 13px 12px; text-align: left; border: 0; background: none; width: 100%; color: var(--muted); font-size: 12px; line-height: 1.7; border-radius: 6px; }
+.chapter-panel > button:hover { background: var(--surface-hover); color: var(--text); }
+

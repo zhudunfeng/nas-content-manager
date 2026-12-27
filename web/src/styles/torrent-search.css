@@ -1,0 +1,94 @@
+/* 搜种复用现有主题与原生对话框，来源凭据始终由服务端保管。 */
+.download-toolbar-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+.download-toolbar-actions > button { min-height: 44px; }
+.torrent-search-modal { width: min(960px, calc(100vw - 40px)); }
+.torrent-search-dialog { padding: 25px 26px 20px; min-width: 0; }
+.torrent-search-intro { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+.torrent-search-emblem { display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; flex-shrink: 0; color: var(--accent); background: var(--accent-soft); border-radius: 13px; }
+.torrent-search-intro > div { min-width: 0; }
+.torrent-search-intro .eyebrow { font-size: 10px; margin: 0 0 7px; }
+.torrent-search-intro h3 { font-size: 19px; line-height: 1.6; margin: 0; }
+.torrent-search-intro p:last-child { color: var(--muted); font-size: 12px; line-height: 1.8; margin: 6px 0 0; }
+.torrent-search-form { padding-bottom: 19px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.torrent-search-form label { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 12px; }
+.torrent-search-input { display: flex; align-items: center; gap: 11px; background: var(--surface-subtle); border: 1px solid var(--border); padding: 0 14px; border-radius: 9px; }
+.torrent-search-input:focus-within { border-color: var(--accent); }
+.torrent-search-input > svg { flex-shrink: 0; }
+.torrent-search-input input { background: transparent; border: 0; min-height: 50px; width: 100%; min-width: 0; padding: 12px 0; font-size: 14px; }
+.torrent-search-input input:focus-visible { outline-offset: -3px; }
+.torrent-search-controls { display: flex; align-items: flex-end; gap: 12px; margin-top: 15px; }
+.torrent-search-controls > label { flex: 1; min-width: 0; }
+.torrent-search-controls select, .torrent-search-results-heading select { min-height: 44px; max-width: 100%; width: 100%; padding: 10px 28px 10px 12px; color: var(--text); font-size: 12px; }
+.torrent-search-controls > button { min-height: 44px; flex-shrink: 0; }
+.torrent-search-form > .field-hint { margin: 11px 0 0; }
+.torrent-search-notice { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); padding: 13px 14px; margin: 15px 0; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 8px; line-height: 1.8; font-size: 12px; overflow-wrap: anywhere; }
+.torrent-search-notice > svg { flex-shrink: 0; margin-top: 2px; }
+.torrent-search-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--muted); padding: 40px 22px; min-height: 220px; }
+.torrent-search-state > svg { color: var(--accent); opacity: .8; }
+.torrent-search-state h3 { color: var(--text); font-size: 16px; line-height: 1.7; margin: 0; }
+.torrent-search-state p { max-width: 390px; font-size: 12px; line-height: 1.9; margin: 0; overflow-wrap: anywhere; }
+.torrent-search-setup { padding: 25px 20px; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 10px; }
+.torrent-search-setup > svg { color: var(--accent); }
+.torrent-search-setup h3 { margin: 16px 0 10px; font-size: 16px; line-height: 1.7; }
+.torrent-search-setup p { color: var(--muted); font-size: 12px; line-height: 1.9; margin: 10px 0; overflow-wrap: anywhere; }
+.torrent-search-setup code { font-size: 11px; color: var(--text); }
+.torrent-search-setup > button { min-height: 44px; margin-top: 8px; }
+.torrent-search-warning { padding: 14px 16px; color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border)); background: var(--surface-subtle); border-radius: 9px; font-size: 12px; line-height: 1.8; margin: 15px 0; overflow-wrap: anywhere; }
+.torrent-search-warning > div { display: flex; align-items: center; gap: 8px; }
+.torrent-search-warning ul { margin: 8px 0; padding-left: 20px; }
+.torrent-search-warning p { color: var(--muted); margin: 7px 0 0; }
+.torrent-search-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 25px 0 14px; scroll-margin-top: 16px; }
+.torrent-search-results-heading > div { flex: 1; min-width: 0; }
+.torrent-search-results-heading h3 { font-size: 14px; line-height: 1.7; margin: 0; overflow-wrap: anywhere; }
+.torrent-search-results-heading p { font-size: 11px; color: var(--muted); line-height: 1.8; margin: 5px 0 0; }
+.torrent-search-results-heading label { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; color: var(--muted); font-size: 11px; }
+.torrent-search-results-heading select { width: 144px; }
+.torrent-search-results { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 11px; }
+.torrent-search-result { display: flex; gap: 18px; align-items: center; min-width: 0; padding: 18px 19px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-subtle); }
+.torrent-search-result-copy { flex: 1; min-width: 0; }
+.torrent-search-source { display: inline-block; color: var(--muted); border: 1px solid var(--border); background: var(--surface); border-radius: 4px; padding: 3px 7px; font-size: 10px; line-height: 1.5; max-width: 100%; overflow-wrap: anywhere; }
+.torrent-search-result h4 { font-size: 13px; line-height: 1.8; margin: 8px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.torrent-search-result dl { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; }
+.torrent-search-result dl > div { display: flex; gap: 6px; font-size: 11px; line-height: 1.7; }
+.torrent-search-result dt { color: var(--muted); }
+.torrent-search-result dd { color: var(--text); margin: 0; font-variant-numeric: tabular-nums; }
+.torrent-search-result dd.torrent-search-seeders { color: var(--accent); }
+.torrent-search-result > button { min-height: 44px; flex-shrink: 0; font-size: 12px; }
+.torrent-search-result .field-hint { margin: 9px 0 0; }
+.torrent-search-pagination { margin-top: 24px; gap: 12px; }
+.torrent-search-pagination > button { min-height: 44px; }
+.torrent-search-footer { margin: 21px 0 0; }
+.torrent-search-footer > svg { vertical-align: -2px; margin-right: 5px; }
+.download-search-selection { min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-subtle); padding: 18px; }
+.download-search-selection .status-pill { display: inline-block; white-space: normal; overflow-wrap: anywhere; }
+.download-search-selection h3 { font-size: 15px; line-height: 1.8; margin: 12px 0 8px; overflow-wrap: anywhere; }
+.download-search-selection p { margin: 7px 0 0; }
+@media (max-width: 700px) {
+  .download-toolbar-actions { width: 100%; }
+  .download-toolbar-actions > button { flex: 1; justify-content: center; }
+  .torrent-search-modal { width: calc(100vw - 24px); max-height: calc(100dvh - 28px); }
+  .torrent-search-dialog { padding: 21px 16px; }
+  .torrent-search-intro { gap: 12px; align-items: flex-start; margin-bottom: 20px; }
+  .torrent-search-emblem { width: 41px; height: 41px; border-radius: 10px; }
+  .torrent-search-intro h3 { font-size: 16px; }
+  .torrent-search-intro p:last-child { font-size: 11px; }
+  .torrent-search-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+  .torrent-search-controls > button { justify-content: center; }
+  .torrent-search-controls > .primary-button { grid-column: 1 / -1; }
+  .torrent-search-controls > .secondary-button { grid-column: 1 / -1; }
+  .torrent-search-input input { font-size: 16px; }
+  .torrent-search-controls select, .torrent-search-results-heading select { font-size: 16px; }
+  .torrent-search-results-heading { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .torrent-search-results-heading > div { flex-basis: 100%; }
+  .torrent-search-results-heading label { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .torrent-search-results-heading select { width: min(190px, 72%); }
+  .torrent-search-result { flex-direction: column; align-items: stretch; padding: 16px 14px; gap: 14px; }
+  .torrent-search-result > button { align-self: flex-end; }
+  .torrent-search-result dl { gap: 7px 15px; }
+  .torrent-search-result h4 { font-size: 13px; }
+  .torrent-search-pagination { justify-content: space-between; font-size: 11px; gap: 6px; }
+  .torrent-search-pagination button { padding: 10px; font-size: 12px; }
+  .torrent-search-setup { padding: 21px 16px; }
+  .download-search-selection { padding: 15px; }
+}
+
