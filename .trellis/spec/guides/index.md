@@ -25,6 +25,8 @@ These guides help you **ask the right questions before coding**.
 | [Cross-Layer Thinking Guide](./cross-layer-thinking-guide.md) | Think through data flow across layers | Features spanning multiple layers |
 | [Archive Retrospective Guide](./archive-retrospective-guide.md) | Preserve reusable decisions, evidence and unfinished work | Before any single-task or batch archive |
 | [Private Connection Records Guide](./private-connection-records-guide.md) | Keep real SSH connection values in ignored local records | Before writing PRDs, deployment records, summaries or commit descriptions |
+| [Frontend Directory Structure](../frontend/directory-structure.md) | Frontend ownership, entry points, and rules for moving code | Before modifying or moving code under `web/src` |
+| [Frontend Refactor Retrospective](../../tasks/archive/2026-12/12-27-frontend-view-module-refactor/summary.md) | Implementation sources, local browser evidence, and open acceptance items | When tracing the frontend package split or its verification |
 | [Settings Impact Retrospective](../../tasks/archive/2026-12/12-25-settings-impact-help/summary.md) | Field help, mixed-version rollout order and local acceptance | Before changing settings catalogue copy or field metadata |
 | [All-task Summary and Index](../../tasks/archive/ARCHIVE-SUMMARY.md) | Current delivery, reusable decisions and remaining work across all 135 tasks | Before resuming archived work or choosing the next iteration |
 | [December 21 Archive Summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-21.md) | 42 historical task records, production evidence, unresolved acceptance and plans | Before continuing uploads, collection, media organization or OCI operations |

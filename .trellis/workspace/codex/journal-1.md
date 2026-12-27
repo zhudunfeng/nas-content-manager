@@ -1227,3 +1227,36 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+
+## Session 39: 前端分包重构归档与维护规范
+
+**Date**: 2026-12-27
+**Task**: 前端分包重构归档与维护规范
+**Branch**: `auto`
+
+### Summary
+
+页面、组件、业务逻辑、路由与会话按归属拆分；AGENTS.md 指向长期前端目录规范；历史本机浏览器证据、验证限制和生产待验事项见 [前端重构归档](../../tasks/archive/2026-12/12-27-frontend-view-module-refactor/summary.md)。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `60314dd` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
