@@ -58,7 +58,7 @@ func (store *Store) open(directory string) error {
 	}
 	parentPath := filepath.Dir(filepath.Clean(directory))
 	parentInfo, err := os.Lstat(parentPath)
-	if err != nil || !parentInfo.IsDir() || parentInfo.Mode()&os.ModeSymlink != 0 {
+	if err != nil || !parentInfo.IsDir() || journalReparsePoint(parentInfo) {
 		return fmt.Errorf("安全日志数据根无效")
 	}
 	canonical, err := filepath.EvalSymlinks(parentPath)
@@ -78,7 +78,7 @@ func (store *Store) open(directory string) error {
 		return err
 	}
 	info, err := parent.Lstat("service-logs")
-	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+	if err != nil || !info.IsDir() || journalReparsePoint(info) {
 		return fmt.Errorf("安全日志目录不能是链接")
 	}
 	root, err := parent.OpenRoot("service-logs")
@@ -125,7 +125,7 @@ func (store *Store) checkedFile(name string, flags int) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !before.Mode().IsRegular() || before.Mode()&os.ModeSymlink != 0 || before.Size() > journalLimit {
+	if !before.Mode().IsRegular() || journalReparsePoint(before) || before.Size() > journalLimit {
 		return nil, fmt.Errorf("安全日志不是有界普通文件")
 	}
 	file, err := store.root.OpenFile(name, flags&^os.O_CREATE, 0600)
@@ -133,7 +133,7 @@ func (store *Store) checkedFile(name string, flags int) (*os.File, error) {
 		return nil, err
 	}
 	after, err := file.Stat()
-	if err != nil || !after.Mode().IsRegular() || !os.SameFile(before, after) || after.Size() > journalLimit {
+	if err != nil || !after.Mode().IsRegular() || journalReparsePoint(after) || !os.SameFile(before, after) || after.Size() > journalLimit {
 		file.Close()
 		return nil, fmt.Errorf("安全日志文件身份变化")
 	}
@@ -157,12 +157,12 @@ func (store *Store) restore(name string) error {
 	scanner := bufio.NewScanner(io.LimitReader(file, journalLimit+1))
 	scanner.Buffer(make([]byte, entryLimit+1), entryLimit+1)
 	for scanner.Scan() {
-		var entry Entry
 		data := scanner.Bytes()
 		if len(data) == 0 {
 			continue
 		}
-		if len(data) > entryLimit || json.Unmarshal(data, &entry) != nil || entry.Source != store.source || !ValidTraceID(entry.ID) || !validLevel(entry.Level) || entry.TraceID != "" && !ValidTraceID(entry.TraceID) {
+		entry, ok := decodeJournalEntry(data, store.source)
+		if !ok {
 			store.message = "已跳过不可用的历史日志行；仅查询安全格式的有限留存记录"
 			continue
 		}
@@ -176,6 +176,14 @@ func (store *Store) restore(name string) error {
 		return fmt.Errorf("安全日志行超过恢复预算")
 	}
 	return nil
+}
+
+// decodeJournalEntry 让日志恢复与清理共用有限行长、来源和记录标识校验。
+func decodeJournalEntry(data []byte, source string) (Entry, bool) {
+	var entry Entry
+	valid := len(data) <= entryLimit && json.Unmarshal(data, &entry) == nil && entry.Source == source &&
+		ValidTraceID(entry.ID) && validLevel(entry.Level) && (entry.TraceID == "" || ValidTraceID(entry.TraceID))
+	return entry, valid
 }
 
 // openCurrent 打开固定追加文件并隔离上次异常退出留下的不完整末行。
@@ -262,7 +270,7 @@ func (store *Store) rotate() error {
 		store.file = nil
 	}
 	if info, err := store.root.Lstat(rotatedName); err == nil {
-		if !info.Mode().IsRegular() || info.Mode()&os.ModeSymlink != 0 {
+		if !info.Mode().IsRegular() || journalReparsePoint(info) {
 			return fmt.Errorf("安全日志轮转目标无效")
 		}
 		if err = store.root.Remove(rotatedName); err != nil {
@@ -272,7 +280,7 @@ func (store *Store) rotate() error {
 		return err
 	}
 	info, err := store.root.Lstat(journalName)
-	if err != nil || !info.Mode().IsRegular() || info.Mode()&os.ModeSymlink != 0 {
+	if err != nil || !info.Mode().IsRegular() || journalReparsePoint(info) {
 		return fmt.Errorf("安全日志轮转源无效")
 	}
 	if err = store.root.Rename(journalName, rotatedName); err != nil {

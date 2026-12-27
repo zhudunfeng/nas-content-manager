@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -76,34 +77,63 @@ func (a *App) collectionDeleteTask(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "任务编号或修订号无效，请重新读取任务")
 		return
 	}
+	err := a.removeStoppedCollectionTask(r.Context(), r.PathValue("id"), input.Revision, time.Time{})
+	if errors.Is(err, sql.ErrNoRows) {
+		fail(w, 404, "收集任务不存在或已经删除")
+		return
+	}
+	if err != nil {
+		collectionFail(w, err)
+		return
+	}
+	respond(w, 200, map[string]bool{"ok": true})
+}
+
+// reserveStoppedCollectionTask 核对最新记录并占用删除资格；非零截止点表示自动清理。
+func (a *App) reserveStoppedCollectionTask(ctx context.Context, id string, revision int64, cutoff time.Time) (collectionTaskRecord, error) {
 	a.collections.mu.Lock()
-	task, err := a.collectionTaskByID(r.Context(), r.PathValue("id"))
-	if err == nil && task.Revision != input.Revision {
+	defer a.collections.mu.Unlock()
+	task, err := a.collectionTaskByID(ctx, id)
+	if err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			a.logger.ErrorContext(ctx, "收集删除任务状态读取失败", "reason", err.Error())
+			return task, collectionProblem(500, "收集任务读取失败，请稍后重试")
+		}
+		return task, err
+	}
+	if task.Revision != revision {
 		err = collectionProblem(409, "任务版本已更新，请刷新后删除")
 	}
+	if err == nil && !cutoff.IsZero() {
+		updated, parseErr := time.Parse(time.RFC3339Nano, task.UpdatedAt)
+		if parseErr != nil || !updated.Before(cutoff) {
+			err = collectionProblem(409, "收集任务尚未确认过期，已保留原记录")
+		} else {
+			err = checkScheduledCollectionReferences(ctx, a.db, task)
+		}
+	}
 	if err == nil {
-		err = a.collectionTaskDeletable(r.Context(), task)
+		err = a.collectionTaskDeletable(ctx, task)
 	}
 	if err == nil && a.collections.deleting[task.ID] {
 		err = collectionProblem(409, "此任务正在核对并删除，请等待结果后重新读取")
 	}
 	if err != nil {
-		a.collections.mu.Unlock()
-		if err == sql.ErrNoRows {
-			fail(w, 404, "收集任务不存在或已经删除")
-		} else if _, ok := err.(collectionFailure); ok {
-			collectionFail(w, err)
-		} else {
-			a.logger.ErrorContext(r.Context(), "收集删除任务状态读取失败", "reason", err.Error())
-			fail(w, 500, "收集任务读取失败，请稍后重试")
-		}
-		return
+		return task, err
 	}
 	if a.collections.deleting == nil {
 		a.collections.deleting = map[string]bool{}
 	}
 	a.collections.deleting[task.ID] = true
-	a.collections.mu.Unlock()
+	return task, nil
+}
+
+// removeStoppedCollectionTask 让手动删除和定时清理共用执行端核对、任务占用及事务。
+func (a *App) removeStoppedCollectionTask(ctx context.Context, id string, revision int64, cutoff time.Time) error {
+	task, err := a.reserveStoppedCollectionTask(ctx, id, revision, cutoff)
+	if err != nil {
+		return err
+	}
 	defer func() {
 		a.collections.mu.Lock()
 		delete(a.collections.deleting, task.ID)
@@ -111,38 +141,23 @@ func (a *App) collectionDeleteTask(w http.ResponseWriter, r *http.Request) {
 	}()
 
 	// 核对期间只保留本任务占用；不跨网络持有数据库事务或全局业务锁。
-	cleanupContext, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	cleanupContext, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	if task.Kind != "register" {
 		if err = a.collectionDeleteWorkerOperation(cleanupContext, task); err != nil {
-			a.logger.WarnContext(r.Context(), "失败收集任务删除未完成，原记录保留", "taskId", task.ID, "reason", err.Error())
-			collectionFail(w, err)
-			return
+			a.logger.WarnContext(ctx, "失败收集任务删除未完成，原记录保留", "taskId", task.ID, "reason", err.Error())
+			return err
 		}
 	}
 	a.collections.mu.Lock()
-	current, readErr := a.collectionTaskByID(r.Context(), task.ID)
-	if readErr == nil && current.Revision != task.Revision {
-		readErr = collectionProblem(409, "任务版本已更新，删除未完成，请重新读取")
-	}
-	if readErr == nil {
-		readErr = a.collectionTaskDeletable(r.Context(), current)
-	}
-	if readErr != nil {
-		a.collections.mu.Unlock()
-		collectionFail(w, readErr)
-		return
-	}
-	err = a.deleteCollectionTaskRecord(r.Context(), current)
+	defer a.collections.mu.Unlock()
+	err = a.deleteCollectionTaskRecord(ctx, task, !cutoff.IsZero())
 	if err != nil {
-		a.collections.mu.Unlock()
-		collectionFail(w, err)
-		return
+		return err
 	}
-	a.cleanupDeletedCollectionPrivate(r.Context(), task)
-	a.collections.mu.Unlock()
-	a.logger.InfoContext(r.Context(), "失败收集任务和事件已删除，可重新预览同一资源", "taskId", task.ID, "kind", task.Kind)
-	respond(w, 200, map[string]bool{"ok": true})
+	a.cleanupDeletedCollectionPrivate(ctx, task)
+	a.logger.InfoContext(ctx, "失败或取消的收集任务和事件已清理", "taskId", task.ID, "kind", task.Kind)
+	return nil
 }
 
 // collectionDeleteWorkerOperation 绑定原实例、请求摘要和操作状态后请求执行端清理隔离暂存。
@@ -212,7 +227,7 @@ func (a *App) collectionDeleteWorkerOperation(ctx context.Context, task collecti
 }
 
 // deleteCollectionTaskRecord 在同一事务重新校验快照并删除事件和任务，原子释放请求号与指纹。
-func (a *App) deleteCollectionTaskRecord(ctx context.Context, expected collectionTaskRecord) error {
+func (a *App) deleteCollectionTaskRecord(ctx context.Context, expected collectionTaskRecord, scheduled bool) error {
 	// 完成目录检查放在事务外，避免数据库写锁跨越文件系统访问。
 	current, err := a.collectionTaskByID(ctx, expected.ID)
 	if err != nil {
@@ -235,6 +250,11 @@ func (a *App) deleteCollectionTaskRecord(ctx context.Context, expected collectio
 	}
 	if task.Revision != expected.Revision || task.Plan != expected.Plan || task.Kind != expected.Kind || task.Fingerprint != expected.Fingerprint {
 		return collectionProblem(409, "任务版本已更新，删除未完成，请重新读取")
+	}
+	if scheduled {
+		if err = checkScheduledCollectionReferences(ctx, tx, task); err != nil {
+			return err
+		}
 	}
 	// 文件检查已在网络前和执行端完成，事务内仅校验数据库事实，不访问文件系统。
 	if task.State != "failed" && task.State != "canceled" || task.Kind == "bt" || task.CandidateID != "" || task.DownloadID != "" || task.Ready || task.JobID != 0 || len(task.ItemIDs) != 0 || (task.ImportState != "pending" && task.ImportState != "failed") {

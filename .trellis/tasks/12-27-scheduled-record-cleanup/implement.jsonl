@@ -1,0 +1,8 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "后台任务和应用生命周期"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "资源收集删除边界"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "NAS 脱敏日志边界"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "设置页模块归属"}
+{"file": ".trellis/spec/backend/record-cleanup-contract.md", "reason": "定时清理接口和数据保留边界"}

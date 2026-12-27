@@ -19,6 +19,11 @@ const RecycleSettings = defineAsyncComponent(
   (): Promise<typeof import('../../components/recycle/RecycleSettings.vue')> =>
     import('../../components/recycle/RecycleSettings.vue')
 )
+// 清理配置由设置页按需加载，仅在管理员会话中挂载。
+const CleanupSettings = defineAsyncComponent(
+  (): Promise<typeof import('../../components/maintenance/CleanupSettings.vue')> =>
+    import('../../components/maintenance/CleanupSettings.vue')
+)
 
 defineProps<{
   /** 当前已登录账号。 */
@@ -58,7 +63,10 @@ const emit = defineEmits<{
       :libraries="libraries"
       :current-user="user"
       @require-login="emit('require-login', $event)"
-    /><RecycleSettings v-if="isAdmin" /><AccountSecurity @require-login="emit('require-login', $event)" />
+    />
+    <RecycleSettings v-if="isAdmin" />
+    <CleanupSettings v-if="isAdmin" />
+    <AccountSecurity @require-login="emit('require-login', $event)" />
     <section v-if="!isAdmin" class="settings-panel">
       <h2>我的共享权限</h2>
       <p class="muted">只读成员 · {{ libraries.length }} 个获授权媒体库</p>

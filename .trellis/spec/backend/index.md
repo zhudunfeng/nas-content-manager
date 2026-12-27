@@ -12,6 +12,7 @@ The first release is a standard-library Go HTTP service with pure-Go SQLite. Its
 
 For service monitoring or system/storage metrics, also read [NAS monitoring contract](./monitor-contract.md).
 For service log aggregation, request tracing or HTTP JSON metadata, also read [Service logs and tracing](./logging-guidelines.md).
+For scheduled history retention and changes to record ownership, also read [Scheduled record cleanup](./record-cleanup-contract.md).
 
 1. Read [Runtime contract](./runtime-contract.md), `docs/api.md`, and the current task PRD.
 2. Inspect the affected handler and its storage/path helpers before changing behavior.

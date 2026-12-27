@@ -33,6 +33,7 @@ type App struct {
 	logger         *slog.Logger                 // 中文结构化业务日志。
 	serviceLogs    *servicelog.Store            // 当前实例的有界脱敏服务日志，与数据根租约共同管理。
 	logSettings    serviceLogSettingsState      // 受版本约束的服务日志运行设置。
+	recordCleanup  recordCleanupState           // 可动态配置的历史记录清理计划与最近执行结果。
 	ctx            context.Context              // 应用生命周期。
 	mu             sync.Mutex                   // 活跃任务与登录速率锁。
 	cancels        map[int64]context.CancelFunc // 可取消的任务句柄。
@@ -138,6 +139,7 @@ func RunWithOptions(ctx context.Context, config Config, logger *slog.Logger, opt
 	a.startCollections()
 	a.startAutomation()
 	a.startRecycleCleanup()
+	a.startRecordCleanup()
 	defer a.collections.client.CloseIdleConnections()
 	readyToken := rand.Text()
 	routes := a.routes()
@@ -276,6 +278,7 @@ func (a *App) routes() http.Handler {
 		"GET /api/items/{id}/text": a.text, "GET /api/settings": a.settings, "GET /api/backup": a.backup,
 		"GET /api/monitor": a.monitor, "GET /api/logs": a.logs,
 		"GET /api/logs/settings": a.getServiceLogSettings, "PUT /api/logs/settings": a.putServiceLogSettings,
+		"GET /api/maintenance/cleanup": a.getRecordCleanup, "PUT /api/maintenance/cleanup": a.putRecordCleanup,
 	} {
 		mux.HandleFunc(pattern, a.auth(handler))
 	}
