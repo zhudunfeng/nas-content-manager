@@ -1,8 +1,57 @@
-# 全部 139 项任务逐项导航
+# 全部 181 项任务逐项导航
 
-更新：2026-12-28（Asia/Shanghai）。截至 12 月 24 日的 136 项之后，已补录 12 月 25 日与 27 日两项既有回顾，并归档本次任务，总计 139。状态列保存归档前事实；CLI 的 `completed` 不表示已实现或已验收。
+更新：2026-12-28（Asia/Shanghai）。归档前索引有 139 项，本批再归档 42 项；状态列保留 CLI 改写前的事实，归档后的 `completed` 不表示已实现或已验收。按任务目录日期，12 月共有 125 项；12 月 2 日批次中 4 个 `11-` 任务保留在历史索引但不计入 12 月日期数。
 
-来源：[11 月总结](2026-11/ARCHIVE-SUMMARY.md)、[12 月 2 日总结](2026-12/ARCHIVE-SUMMARY.md)、[12 月 10 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 21 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[本批归档前快照](2026-12/ARCHIVE-AUDIT-2026-12-21/pre-archive-inventory.json)及 12 月 24 日单任务总结。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
+来源：[12 月全月总结](2026-12/ARCHIVE-SUMMARY-2026-12-28.md)、[12 月 28 日归档前快照与核验](2026-12/ARCHIVE-AUDIT-2026-12-28/archive-verification.json)、[12 月 21 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[12 月 10 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 2 日历史批次](2026-12/ARCHIVE-SUMMARY.md)、[11 月总结](2026-11/ARCHIVE-SUMMARY.md)。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
+
+## 12 月 28 日新增归档（42 项）
+
+| 任务与 PRD | 原状态 | 实际交付 / 后续要点 | 总结入口 |
+| --- | --- | --- | --- |
+| [12-19-adun003-docker-image-cleanup](2026-12/12-19-adun003-docker-image-cleanup/prd.md) | completed | 精确移除 17 个未引用镜像；物理磁盘空间未证明有净回收。 | [总结](2026-12/12-19-adun003-docker-image-cleanup/summary.md) |
+| [12-21-adun003-nas-latest-deploy](2026-12/12-21-adun003-nas-latest-deploy/prd.md) | completed | 仅更新 NAS 服务并验证真实候选/公网；既有 4 条外键异常仍保持。 | [总结](2026-12/12-21-adun003-nas-latest-deploy/summary.md) |
+| [12-21-deploy-jenkins-instabox](2026-12/12-21-deploy-jenkins-instabox/prd.md) | planning | 仅预检和 Compose 准备；系统盘空间阻塞，Jenkins/Agent 未启动。 | [总结](2026-12/12-21-deploy-jenkins-instabox/summary.md) |
+| [12-21-oci-upload-extension-deploy](2026-12/12-21-oci-upload-extension-deploy/prd.md) | completed | 上传格式一致性策略已原机构建并发布；真实附件传输和 HEIC 支持未包含。 | [总结](2026-12/12-21-oci-upload-extension-deploy/summary.md) |
+| [12-21-upload-image-extension-relax](2026-12/12-21-upload-image-extension-relax/prd.md) | completed | 本地移除图片正文/后缀比较，保留字节与 CBZ 边界；目标发布由独立任务完成。 | [总结](2026-12/12-21-upload-image-extension-relax/summary.md) |
+| [12-21-upload-stale-pixel-error](2026-12/12-21-upload-stale-pixel-error/prd.md) | completed | 核实历史失败和真实已入库图片；误标 HEIC/JPG 仍须正确格式，未重传用户文件。 | [总结](2026-12/12-21-upload-stale-pixel-error/summary.md) |
+| [12-22-improve-episode-search-mobile-reader-toolbar](2026-12/12-22-improve-episode-search-mobile-reader-toolbar/prd.md) | review | 加入跨季分集搜索和手机阅读工具栏折叠；实体手机/NAS 尚未验收。 | [总结](2026-12/12-22-improve-episode-search-mobile-reader-toolbar/summary.md) |
+| [12-22-jmcomic-preview-cover-page-jump](2026-12/12-22-jmcomic-preview-cover-page-jump/prd.md) | review | JMComic 预览支持按需封面和搜索页跳转；真实站点与目标设备待验。 | [总结](2026-12/12-22-jmcomic-preview-cover-page-jump/summary.md) |
+| [12-22-nas-service-monitor](2026-12/12-22-nas-service-monitor/prd.md) | review | 完成本机只读服务/容量监控；未部署目标 NAS。 | [总结](2026-12/12-22-nas-service-monitor/summary.md) |
+| [12-22-prod-local-image-read](2026-12/12-22-prod-local-image-read/prd.md) | completed | 生产部署图片实际格式预览修复；没有重传用户原件或修改历史媒体。 | [总结](2026-12/12-22-prod-local-image-read/summary.md) |
+| [12-22-service-log-query](2026-12/12-22-service-log-query/prd.md) | review | 本机完成固定来源日志聚合和跨服务 trace；NAS 部署及真实 socket 待验。 | [总结](2026-12/12-22-service-log-query/summary.md) |
+| [12-23-local-image-cover](2026-12/12-23-local-image-cover/prd.md) | completed | 图片列表/详情无缓存封面能力通过隔离验收；生产发布见后续任务。 | [总结](2026-12/12-23-local-image-cover/summary.md) |
+| [12-23-nas-auto-full-release](2026-12/12-23-nas-auto-full-release/prd.md) | completed | 三个自有服务原机构建发布，恢复一次失败切换后成功；后续版本已覆盖。 | [总结](2026-12/12-23-nas-auto-full-release/summary.md) |
+| [12-23-nas-image-cover-rollout](2026-12/12-23-nas-image-cover-rollout/prd.md) | completed | 生产上线图片封面修复并核对资源、存储与访问边界。 | [总结](2026-12/12-23-nas-image-cover-rollout/summary.md) |
+| [12-23-upload-button-feedback](2026-12/12-23-upload-button-feedback/prd.md) | review | 本地修复上传面板即时反馈；生产上线由独立发布任务完成。 | [总结](2026-12/12-23-upload-button-feedback/summary.md) |
+| [12-23-upload-button-prod-rollout](2026-12/12-23-upload-button-prod-rollout/prd.md) | completed | 生产上线上传入口反馈并清理未引用镜像；不包含其他待发布功能。 | [总结](2026-12/12-23-upload-button-prod-rollout/summary.md) |
+| [12-24-collection-task-id](2026-12/12-24-collection-task-id/prd.md) | review | 详情展示完整稳定任务 ID；24 项本机浏览器检查通过，未部署。 | [总结](2026-12/12-24-collection-task-id/summary.md) |
+| [12-24-comic-list-performance](2026-12/12-24-comic-list-performance/prd.md) | review | 同库查询性能显著改善且业务响应一致；数据为本机夹具，无 NAS 延迟。 | [总结](2026-12/12-24-comic-list-performance/summary.md) |
+| [12-24-nas-auto-204261f-release](2026-12/12-24-nas-auto-204261f-release/prd.md) | completed | schema 14 发布与迁移演练通过；既有孤立外键记录保留，回退不覆盖新写入。 | [总结](2026-12/12-24-nas-auto-204261f-release/summary.md) |
+| [12-25-comic-series-first-chapter-cover](2026-12/12-25-comic-series-first-chapter-cover/prd.md) | review | 漫集详情显示首章封面；本地 72 项验证，目标 NAS/手机待验。 | [总结](2026-12/12-25-comic-series-first-chapter-cover/summary.md) |
+| [12-25-huangguo-aac-recovery](2026-12/12-25-huangguo-aac-recovery/prd.md) | completed | 限定 AAC 坏帧恢复已部署 worker；原失败任务仍需用户明确重试。 | [总结](2026-12/12-25-huangguo-aac-recovery/summary.md) |
+| [12-25-jmcomic-search-cover](2026-12/12-25-jmcomic-search-cover/prd.md) | review | 搜索结果按需查看封面；离线/本机验证不代表真实图床验收。 | [总结](2026-12/12-25-jmcomic-search-cover/summary.md) |
+| [12-25-media-detail-performance](2026-12/12-25-media-detail-performance/prd.md) | review | 漫集、剧集、合集详情在同库对比下优化；真实 NAS 延迟待测。 | [总结](2026-12/12-25-media-detail-performance/summary.md) |
+| [12-25-media-workflow-list-performance](2026-12/12-25-media-workflow-list-performance/prd.md) | review | 优化媒体/下载/待处理列表；真实 BT 与目标 NAS 吞吐待验。 | [总结](2026-12/12-25-media-workflow-list-performance/summary.md) |
+| [12-25-nas-auto-e5ef5db-release](2026-12/12-25-nas-auto-e5ef5db-release/prd.md) | completed | 生产发布 e5ef5db 并仅清理无引用镜像；属于历史时点记录。 | [总结](2026-12/12-25-nas-auto-e5ef5db-release/summary.md) |
+| [12-25-nas-auto-fe5018e-release](2026-12/12-25-nas-auto-fe5018e-release/prd.md) | completed | 三个自有服务上线 AAC 修复并处理静态权限问题；真实任务未重试。 | [总结](2026-12/12-25-nas-auto-fe5018e-release/summary.md) |
+| [12-25-oci-comic-download-trace](2026-12/12-25-oci-comic-download-trace/prd.md) | completed | 修复 0 页上游统计导致的目录误拒并实测生产预览；未创建下载/入库任务。 | [总结](2026-12/12-25-oci-comic-download-trace/summary.md) |
+| [12-25-oci-free-usage-audit](2026-12/12-25-oci-free-usage-audit/prd.md) | completed | 只读核对 OCI 计量、资源与免费额度；未改云资源或配额。 | [总结](2026-12/12-25-oci-free-usage-audit/summary.md) |
+| [12-25-oci-nas-downloads-storage](2026-12/12-25-oci-nas-downloads-storage/prd.md) | completed | 下载目录迁至数据盘并核验消费者共享/权限；未做实例重启验收。 | [总结](2026-12/12-25-oci-nas-downloads-storage/summary.md) |
+| [12-25-oci-remove-historical-volumes](2026-12/12-25-oci-remove-historical-volumes/prd.md) | completed | 只读确认两个历史收费卷已删除；本任务未再改云资源。 | [总结](2026-12/12-25-oci-remove-historical-volumes/summary.md) |
+| [12-25-oci-uav-e24ad4e6-aac-diagnosis](2026-12/12-25-oci-uav-e24ad4e6-aac-diagnosis/prd.md) | completed | 只读定位黄果 AAC 解码故障；恢复由另一个任务完成。 | [总结](2026-12/12-25-oci-uav-e24ad4e6-aac-diagnosis/summary.md) |
+| [12-25-reader-navigation-performance](2026-12/12-25-reader-navigation-performance/prd.md) | review | 优化漫画/视频导航与页图读取；下载完整脚本超限请求仍有 Windows 连接重置边界。 | [总结](2026-12/12-25-reader-navigation-performance/summary.md) |
+| [12-25-service-log-settings](2026-12/12-25-service-log-settings/prd.md) | review | 本机完成日志聚合配置和轮询降噪；Linux socket/目标部署待验。 | [总结](2026-12/12-25-service-log-settings/summary.md) |
+| [12-26-comic-reader-chapter-navigation](2026-12/12-26-comic-reader-chapter-navigation/prd.md) | review | 阅读器支持章内翻页并跨章；Edge 本机验证，目标设备未部署。 | [总结](2026-12/12-26-comic-reader-chapter-navigation/summary.md) |
+| [12-26-nas-production-trace-6c2a](2026-12/12-26-nas-production-trace-6c2a/prd.md) | planning | 实际发布异步漫画预览与 40000 页预算；保留原状态并注明私有证据边界。 | [总结](2026-12/12-26-nas-production-trace-6c2a/summary.md) |
+| [12-26-oci-nas-media-storage](2026-12/12-26-oci-nas-media-storage/prd.md) | completed | 普通媒体和托管资源目录直接迁移数据盘并核验共享 inode/权限。 | [总结](2026-12/12-26-oci-nas-media-storage/summary.md) |
+| [12-26-oci-nas-runtime-storage](2026-12/12-26-oci-nas-runtime-storage/prd.md) | completed | OCI 运行目录迁移到数据盘；系统盘旧副本仍保留，未释放空间。 | [总结](2026-12/12-26-oci-nas-runtime-storage/summary.md) |
+| [12-27-fnos-product-ui-gap](2026-12/12-27-fnos-product-ui-gap/prd.md) | planning | 只交付产品差距评估；首次使用向导和用户指标未实现/测量。 | [总结](2026-12/12-27-fnos-product-ui-gap/summary.md) |
+| [12-27-nas-auto-0b3ef69-release](2026-12/12-27-nas-auto-0b3ef69-release/prd.md) | review | 实际生产发布与镜像清理完成；状态保留 review，在线版本未重新核查。 | [总结](2026-12/12-27-nas-auto-0b3ef69-release/summary.md) |
+| [12-27-navigation-task-experience](2026-12/12-27-navigation-task-experience/prd.md) | review | 内容任务入口本机交付并恢复原首页布局；真实 qB/NAS 走查待做。 | [总结](2026-12/12-27-navigation-task-experience/summary.md) |
+| [12-27-scheduled-record-cleanup](2026-12/12-27-scheduled-record-cleanup/prd.md) | review | 三类历史记录可配置定时清理并通过本机验证；生产时区/NAS 待验。 | [总结](2026-12/12-27-scheduled-record-cleanup/summary.md) |
+| [12-28-archive-december-2026](2026-12/12-28-archive-december-2026/prd.md) | planning | 批次归档、月度总结与索引维护；本次未运行产品测试。 | [总结](2026-12/12-28-archive-december-2026/summary.md) |
+
+## 此前归档任务
 
 | 任务与PRD | 原状态 | 实际交付/后续要点 | 总结入口 |
 | --- | --- | --- | --- |
@@ -111,7 +160,7 @@
 | [12-10-managed-media-recycle](2026-12/12-10-managed-media-recycle/prd.md) | review | 允许通过发布门禁的精确下载/采集条目回收 | [任务回顾](2026-12/12-10-managed-media-recycle/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
 | [12-10-upload-settings](2026-12/12-10-upload-settings/prd.md) | review | 上传默认启用，专属持久卷 | [任务回顾](2026-12/12-10-upload-settings/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
 | [12-10-video-series](2026-12/12-10-video-series/prd.md) | review | 下载意图→入库季集→纠错/分页→播放器选集与上下集 | [任务回顾](2026-12/12-10-video-series/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-10-日任务) |
-| [12-11-first-screen-loading](2026-12/12-11-first-screen-loading/prd.md) | planning | 仅有现状调查与计划：登录后首批媒体不应等待无关元数据 | [需求记录](2026-12/12-11-first-screen-loading/prd.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
+| [12-11-first-screen-loading](2026-12/12-11-first-screen-loading/prd.md) | planning | 仅有首屏等待链调查与优化计划；无实现、性能采样或回归证据 | [任务复盘](2026-12/12-11-first-screen-loading/summary.md)、[需求记录](2026-12/12-11-first-screen-loading/prd.md) |
 | [12-11-huangguo-download-retry](2026-12/12-11-huangguo-download-retry/prd.md) | planning | 同任务优先按有效清单和分片账本续传 | [任务回顾](2026-12/12-11-huangguo-download-retry/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
 | [12-11-instabox-latest-deploy-1211](2026-12/12-11-instabox-latest-deploy-1211/prd.md) | planning | 原状态 planning，证据为 `baf0ba6` 三服务已切换 | [任务回顾](2026-12/12-11-instabox-latest-deploy-1211/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
 | [12-11-job-task-recovery](2026-12/12-11-job-task-recovery/prd.md) | review | 可恢复已取消的非 BT 任务并保留原操作 ID | [任务回顾](2026-12/12-11-job-task-recovery/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-11-日任务) |
@@ -132,7 +181,7 @@
 | [12-13-oci-free-quota-audit](2026-12/12-13-oci-free-quota-audit/prd.md) | completed | 当日只读核对实例、区间、配额、数据卷和费用 | [任务回顾](2026-12/12-13-oci-free-quota-audit/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
 | [12-13-oci-huangguo-rollout](2026-12/12-13-oci-huangguo-rollout/prd.md) | completed | 仅发布 OCI worker `d62cac3057` 对应补丁，保留 NAS 及其他容器 | [任务回顾](2026-12/12-13-oci-huangguo-rollout/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
 | [12-13-oci-latest-deploy-1213](2026-12/12-13-oci-latest-deploy-1213/prd.md) | completed | OCI 原生 ARM64 发布 `a546716` 的 NAS 与 worker | [任务回顾](2026-12/12-13-oci-latest-deploy-1213/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-13-日任务) |
-| [12-14-moviepilot-complete-flow](2026-12/12-14-moviepilot-complete-flow/prd.md) | planning | 计划及页面只读观察：用户要求先配置、不下载 | [需求记录](2026-12/12-14-moviepilot-complete-flow/prd.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-14-日任务) |
+| [12-14-moviepilot-complete-flow](2026-12/12-14-moviepilot-complete-flow/prd.md) | planning | 仅记录访问域名保存和只读观察；下载器、授权站点与端到端流程未验收 | [任务复盘](2026-12/12-14-moviepilot-complete-flow/summary.md)、[需求记录](2026-12/12-14-moviepilot-complete-flow/prd.md) |
 | [12-14-nas-alias-https](2026-12/12-14-nas-alias-https/prd.md) | completed | 两条 NAS 入口别名并存 | [任务回顾](2026-12/12-14-nas-alias-https/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-14-日任务) |
 | [12-14-upload-image-pixel-limit](2026-12/12-14-upload-image-pixel-limit/prd.md) | review | 12 月 21 日最终移除上传图片/散图/CBZ 的解码和像素准入，保留 512 字节签名、32 MiB 单图与 CBZ 结构/CRC | [任务回顾](2026-12/12-14-upload-image-pixel-limit/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-14-日任务) |
 | [12-19-adun003-data-volume](2026-12/12-19-adun003-data-volume/prd.md) | completed | 受控确认 OCI 现有 iSCSI 卷身份及空白后挂载 `/mnt/data` | [任务回顾](2026-12/12-19-adun003-data-volume/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |

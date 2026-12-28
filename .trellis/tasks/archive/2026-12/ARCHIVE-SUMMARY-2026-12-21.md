@@ -26,7 +26,7 @@
 
 | 任务（PRD） | 原状态 | 实际交付 / 可复用决策与约束 | 历史证据 / 待办 |
 | --- | --- | --- | --- |
-| [12-11-first-screen-loading](12-11-first-screen-loading/prd.md) | planning | 仅有现状调查与计划：登录后首批媒体不应等待无关元数据；先测请求瀑布，不假设页面未拆包。 [规范](../../../spec/frontend/app-contract.md) | 未找到实施/验收材料。后续先测慢统计/管理任务与首屏时序，并保持会话隔离、独立加载和错误状态，再验桌面/移动。 来源：[prd.md](12-11-first-screen-loading/prd.md)。 |
+| [12-11-first-screen-loading](12-11-first-screen-loading/prd.md) | planning | 仅有现状调查与计划：登录后首批媒体不应等待无关元数据；先测请求瀑布，不假设页面未拆包。 [规范](../../../spec/frontend/app-contract.md) | 该次归档时没有实施或验收证据；现已补写[任务复盘](12-11-first-screen-loading/summary.md)，仍待基线测量、实现和桌面/移动回归。 来源：[prd.md](12-11-first-screen-loading/prd.md)。 |
 | [12-11-huangguo-download-retry](12-11-huangguo-download-retry/prd.md) | planning | 同任务优先按有效清单和分片账本续传；明确排除取消、磁盘、授权、身份类错误的全量重下。可删除满足限制的失败/取消任务并重新发起。 [规范](../../../spec/backend/uav-contract.md) | 本机固定 yt-dlp/HLS 85 项、删除重建 17 项；12 月 11 日 `152e304` 已发布至 Instabox 三服务并核对 41 静态资源。未用真实生产黄果载荷确认续传。 来源：[summary.md](12-11-huangguo-download-retry/summary.md)、[source-manifest.json](12-11-huangguo-download-retry/source-manifest.json)。 |
 | [12-11-instabox-latest-deploy-1211](12-11-instabox-latest-deploy-1211/prd.md) | planning | 原状态 planning，证据为 `baf0ba6` 三服务已切换；新增专属上传卷，清理前先导出相邻旧镜像，保留外部应用、卷和当前镜像。 [规范](../../../spec/backend/runtime-contract.md) | 记录隔离 schema 12 预检、生产健康和 16 个旧镜像清理；后续 `152e304` 是另一发布。未执行真实站点、生产下载或指定 NAS 媒体点。 来源：[summary.md](12-11-instabox-latest-deploy-1211/summary.md)、[cleanup-verification.json](12-11-instabox-latest-deploy-1211/cleanup-verification.json)。 |
 | [12-11-job-task-recovery](12-11-job-task-recovery/prd.md) | review | 可恢复已取消的非 BT 任务并保留原操作 ID；JMComic 显示已校验编号，重试耗尽后允许预填重新预览，不自动重建。 [规范](../../../spec/backend/collection-contract.md) | 本机协议夹具 106 项、浏览器 47 项；本地登记任务重扫只做状态流复核，真实站点、Docker 和目标 NAS 未验。 来源：[summary.md](12-11-job-task-recovery/summary.md)、[prd.md](12-11-job-task-recovery/prd.md)。 |
@@ -62,7 +62,7 @@
 
 | 任务（PRD） | 原状态 | 实际交付 / 可复用决策与约束 | 历史证据 / 待办 |
 | --- | --- | --- | --- |
-| [12-14-moviepilot-complete-flow](12-14-moviepilot-complete-flow/prd.md) | planning | 计划及页面只读观察：用户要求先配置、不下载；既有浏览器登录不证明已有站点、下载器和存储。 [规范](../../../spec/backend/collection-component-contract.md) | 无配置保存/连接验证材料。待用户授权站点与存储，确认下载器连接且不改 qB 全局设置；真实下载另行授权。 来源：[prd.md](12-14-moviepilot-complete-flow/prd.md)。 |
+| [12-14-moviepilot-complete-flow](12-14-moviepilot-complete-flow/prd.md) | planning | 计划及页面只读观察：用户要求先配置、不下载；既有浏览器登录不证明已有站点、下载器和存储。 [规范](../../../spec/backend/collection-component-contract.md) | 该次归档时没有下载器或站点验收证据；现已补写[任务复盘](12-14-moviepilot-complete-flow/summary.md)，待只读核对存储/qB 偏好并完成授权站点与连接检查。 来源：[prd.md](12-14-moviepilot-complete-flow/prd.md)。 |
 | [12-14-nas-alias-https](12-14-nas-alias-https/prd.md) | completed | 两条 NAS 入口别名并存；HTTPS 保留地址栏及路径参数，同一应用只接受可信代理转成规范化的自己的来源，不扩宽 CSRF。 [规范](../../../spec/backend/runtime-contract.md) | 当日三域名与原应用资产、165 项发布后来源探针通过；未在三个来源重做真实登录会话，来源间不复制 Cookie。 来源：[verification.json](12-14-nas-alias-https/verification.json)、[check.md](12-14-nas-alias-https/check.md)。 |
 | [12-14-upload-image-pixel-limit](12-14-upload-image-pixel-limit/prd.md) | review | 12 月 21 日最终移除上传图片/散图/CBZ 的解码和像素准入，保留 512 字节签名、32 MiB 单图与 CBZ 结构/CRC；历史回执仍区分旧字段存在与值。 [规范](../../../spec/backend/upload-contract.md) | 本机设置 78、生命周期 66、浏览器 20 项。高像素头与损坏正文只证明准入/原字节，不保证显示。12 月 19 日 OCI 的旧像素限制验收不证明此版本上线；目标 NAS、真实巨图内存和断电待验。 来源：[summary.md](12-14-upload-image-pixel-limit/summary.md)、[remove-image-limit.md](12-14-upload-image-pixel-limit/research/remove-image-limit.md)。 |
 

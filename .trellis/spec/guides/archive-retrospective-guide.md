@@ -28,10 +28,10 @@ python -B scripts/project_env.py -- python -B .trellis/scripts/task.py list
 
 ## Useful starting points
 
-- [All-task summary and next steps](../../tasks/archive/ARCHIVE-SUMMARY.md) — current delivery map and unresolved work; [complete task index](../../tasks/archive/TASK-INDEX.md) covers all 135 tasks as of 2026-12-21.
-- [December 21 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-21.md) — 42 task retrospectives with pre-archive states, real delivery evidence and outstanding checks, including archived plans with no implementation evidence.
-- [December 10 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md) — 25 original tasks plus archive maintenance, with production deployment evidence, planning-only work and unresolved acceptance kept distinct.
-- [December 2026 archive summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY.md) — 14 original tasks plus the archive maintenance task, with original lifecycle/relationship evidence and local-versus-target validation boundaries.
+- [All-task summary and next steps](../../tasks/archive/ARCHIVE-SUMMARY.md) — current delivery map and unresolved work; [complete task index](../../tasks/archive/TASK-INDEX.md) covers 181 tasks as of 2026-12-28.
+- [December 2026 consolidated summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-28.md) — all 125 tasks whose task-directory dates are in December, including original pre-archive states, delivery evidence and remaining acceptance.
+- [December 28 archive audit](../../tasks/archive/2026-12/ARCHIVE-AUDIT-2026-12-28/archive-verification.json) — pre-archive snapshot and post-archive verification for the 42-task batch.
+- Earlier December batch summaries for December 2, 10 and 21 remain available as dated historical records; use the consolidated summary and index for current totals and next steps.
 - [November 2026 archive summary](../../tasks/archive/2026-11/ARCHIVE-SUMMARY.md) — retrospective for the 50-task batch of 2026-11-27; preserves the distinction between archive status and delivery evidence.
 - [Regression baseline contract](../backend/baseline-contract.md) — evidence kinds and truthful target acceptance.
 - [Development workflow](../../workflow.md) — lifecycle and spec-update requirements.

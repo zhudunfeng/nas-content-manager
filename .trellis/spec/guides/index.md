@@ -29,10 +29,10 @@ These guides help you **ask the right questions before coding**.
 | [Frontend Refactor Retrospective](../../tasks/archive/2026-12/12-27-frontend-view-module-refactor/summary.md) | Implementation sources, local browser evidence, and open acceptance items | When tracing the frontend package split or its verification |
 | [Settings Impact Retrospective](../../tasks/archive/2026-12/12-25-settings-impact-help/summary.md) | Field help, mixed-version rollout order and local acceptance | Before changing settings catalogue copy or field metadata |
 | [Download Incremental Scan Retrospective](../../tasks/archive/2026-12/12-28-download-incremental-scan/summary.md) | Durable scan scopes, traversal-count evidence, and NAS acceptance boundary | Before changing download scan scope, coalescing, recovery, or performance checks |
-| [All-task Summary and Index](../../tasks/archive/ARCHIVE-SUMMARY.md) | Current delivery, reusable decisions and remaining work across all 139 tasks | Before resuming archived work or choosing the next iteration |
+| [All-task Summary and Index](../../tasks/archive/ARCHIVE-SUMMARY.md) | Current delivery, reusable decisions and remaining work across all 181 tasks | Before resuming archived work or choosing the next iteration |
 | [December 21 Archive Summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-21.md) | 42 historical task records, production evidence, unresolved acceptance and plans | Before continuing uploads, collection, media organization or OCI operations |
 | [December 10 Archive Summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-10.md) | 25 original tasks plus maintenance, deployment evidence, reusable contracts and unfinished acceptance | Before continuing plugin networking, media readers, collection or Instabox operations |
-| [December 2026 Archive Summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY.md) | Retrospectives for the 14 original active tasks and this archive's maintenance record | Before extending family sharing, private runtimes, capability settings or automation |
+| [December 2026 Consolidated Summary](../../tasks/archive/2026-12/ARCHIVE-SUMMARY-2026-12-28.md) | Consolidated evidence, original task states and remaining acceptance for all 125 December tasks | Before resuming December work or selecting related follow-up |
 | [November 2026 Archive Summary](../../tasks/archive/2026-11/ARCHIVE-SUMMARY.md) | Project lessons and evidence from the 50-task archive batch | Before extending existing runtime, collection, plugin or NAS work |
 
 ---
