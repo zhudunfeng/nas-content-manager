@@ -49,7 +49,7 @@
 
 - 遵守后端规范：中文方法/字段注释、关键业务行中文注释和日志、参数/返回值显式类型。
 - 完成必要的回归验证及项目相关检查。
-- 不提交、部署或归档。
+- 不提交或部署；归档遵从用户后续明确要求。
 
 ## Out of Scope (explicit)
 
@@ -63,4 +63,4 @@
 - 全量遍历负责缺失标记；增量目录遍历只登记/更新项目，不对范围外索引做缺失判定。
 - 全量扫描默认间隔需同步更新 `internal/app/config.go`、`compose.yaml`、`README.md` 及运行时契约。测试脚本显式指定的较短周期仍用于隔离测试。
 - 主要文件：`internal/app/jobs.go`、`internal/app/libraries.go`、`internal/app/download_import.go`、`internal/app/store.go`、`internal/app/scan_job_schema.go`、`scripts/verify_downloads.py`。
-- 适用规范：[`runtime-contract.md`](../../spec/backend/runtime-contract.md)、[`download-contract.md`](../../spec/backend/download-contract.md)、[`logging-guidelines.md`](../../spec/backend/logging-guidelines.md)。
+- 适用规范：[`runtime-contract.md`](../../../../spec/backend/runtime-contract.md)、[`download-contract.md`](../../../../spec/backend/download-contract.md)、[`logging-guidelines.md`](../../../../spec/backend/logging-guidelines.md)。

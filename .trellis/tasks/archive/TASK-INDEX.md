@@ -1,6 +1,6 @@
-# 全部 135 项任务逐项导航
+# 全部 139 项任务逐项导航
 
-更新：2026-12-24（Asia/Shanghai）。保留既有 135 项，另归档原活动任务 1 项，总计 136。状态列保存归档前事实；CLI 的 `completed` 不表示已实现或已验收。
+更新：2026-12-28（Asia/Shanghai）。截至 12 月 24 日的 136 项之后，已补录 12 月 25 日与 27 日两项既有回顾，并归档本次任务，总计 139。状态列保存归档前事实；CLI 的 `completed` 不表示已实现或已验收。
 
 来源：[11 月总结](2026-11/ARCHIVE-SUMMARY.md)、[12 月 2 日总结](2026-12/ARCHIVE-SUMMARY.md)、[12 月 10 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 21 日总结](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[本批归档前快照](2026-12/ARCHIVE-AUDIT-2026-12-21/pre-archive-inventory.json)及 12 月 24 日单任务总结。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
 
@@ -147,3 +147,6 @@
 | [12-19-oci-recycle-write](2026-12/12-19-oci-recycle-write/prd.md) | completed | 最后生效的机器覆盖曾把完成区硬编码成只读 | [任务回顾](2026-12/12-19-oci-recycle-write/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
 | [12-19-prod-uav-ffmpeg](2026-12/12-19-prod-uav-ffmpeg/prd.md) | completed | FFmpeg 实际已安装，初次探针失败后缓存清空 | [任务回顾](2026-12/12-19-prod-uav-ffmpeg/summary.md)、[批次详表](2026-12/ARCHIVE-SUMMARY-2026-12-21.md#12-月-19-日任务) |
 | [12-24-comic-album-jmcomic-incremental](2026-12/12-24-comic-album-jmcomic-incremental/prd.md) | review | 漫画详情将同库普通漫画追加为手工章节并保持原条目与个人状态；JMComic 单本、选章、批量按来源与完整入库求差集，仅下载缺失章节，目标或覆盖变化需重预览。 | [总结](2026-12/12-24-comic-album-jmcomic-incremental/summary.md) |
+| [12-25-settings-impact-help](2026-12/12-25-settings-impact-help/prd.md) | review | 为 66 项下载设置、18 项宿主配置和上传行为补充字段级影响说明；本机主服务/执行端与 Edge 验收通过，原生桌面宿主和目标 NAS 仍待验证。 | [总结](2026-12/12-25-settings-impact-help/summary.md) |
+| [12-27-frontend-view-module-refactor](2026-12/12-27-frontend-view-module-refactor/prd.md) | review | 按业务拆分 web/src 视图、组件与 features；本机生产构建及多场景浏览器回归通过，已记录基线超时和生产 NAS/真实上游待验。 | [总结](2026-12/12-27-frontend-view-module-refactor/summary.md) |
+| [12-28-download-incremental-scan](2026-12/12-28-download-incremental-scan/prd.md) | review | 下载按最终下载 ID 目录增量扫描；schema 15 持久合并/恢复范围；全库默认每 360 分钟。50,000 个范围外文件回归通过，本机 fake qB 之外的真实 NAS 吞吐仍待验收。 | [总结](2026-12/12-28-download-incremental-scan/summary.md) |

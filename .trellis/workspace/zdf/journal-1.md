@@ -94,7 +94,9 @@
 
 ### Main Changes
 
-(Add details)
+- 下载入库限定扫描到 `complete/<type>/<downloadID>`；schema 15 持久化全量和增量范围，合并运行任务、重启恢复，增量范围按最多 64 项批次消费。
+- 周期全库扫描默认 360 分钟；仅全量扫描负责库级缺失 reconciliation。运行时契约记录 processed 与 visitedEntries 以区分登记量和实际遍历量。
+- 在归档索引补入当前任务及两项已有回顾，并修正索引总数为139。
 
 ### Git Commits
 
@@ -102,7 +104,9 @@
 
 ### Testing
 
-- [OK] (Add test results)
+- [OK] 2026-12-28 记录的 `go test ./...`、`go vet ./...`、主程序构建均通过。
+- [OK] 下载集成回归 51 项断言通过；50,000 个范围外文件未进入目标增量扫描，运行中全量任务补扫与 schema 14→15 中断恢复通过。
+- 边界：回归使用真实应用与可控假 qB；真实 BT、Docker 和目标 NAS 吞吐没有验证。
 
 ### Status
 
@@ -110,7 +114,7 @@
 
 ### Next Steps
 
-- None - task complete
+- 如验收要求包含目标设备性能，在目标 NAS 上针对代表性媒体库记录实际扫描耗时和 I/O。
 
 
 ## Session 4: 家庭共享：多用户、库授权与状态隔离交付
@@ -1190,6 +1194,37 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Summary
 
 已实现管理员日志聚合与来源/级别/时间/关键词/trace筛选，X-Trace-ID请求头响应头及JSON traceId一致，固定app-worker-helper透传；日志78、监控62、核心56、下载38、播放器40、漫画83项通过，三服务9构建与vet通过。临时测试清源，符号链接子例/race限制及NAS待验见 .trellis/tasks/12-22-service-log-query/verification.md；总结同目录summary.md。任务review，未提交部署归档。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
+
+
+## Session 34: 完成下载增量扫描归档
+
+**Date**: 2026-12-28
+**Task**: 完成下载增量扫描归档
+**Branch**: `auto`
+
+### Summary
+
+已归档 .trellis/tasks/archive/2026-12/12-28-download-incremental-scan，回顾记录 schema 15 持久扫描范围、增量 64 项批次、全库默认 360 分钟及运行中补扫/重启恢复契约。2026-12-28 本机 fake qB 集成回归 51 项断言通过，范围外 50,000 文件未被增量遍历；真实 BT、Docker 与目标 NAS 吞吐尚未验收。已清理 8 个 downloads-scanperf 夹具目录和 .runtime/nas-build.exe；本次未提交。
 
 ### Main Changes
 
