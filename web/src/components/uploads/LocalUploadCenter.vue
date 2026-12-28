@@ -181,7 +181,7 @@ function stateLabel(entry: UploadQueueEntry): string {
   const upload = entry.upload
   if (!upload) return entry.running ? '准备上传' : '等待继续'
   if (upload.state === 'published') return importStateLabels[upload.importState] || '已保存'
-  if (upload.state === 'processing') return ({ verifying: '正在校验', assembling: '正在合并', validating: '正在验证格式' } as Record<string, string>)[upload.stage] || '正在整理文件'
+	if (upload.state === 'processing') return ({ verifying: '正在校验', assembling: '正在合并', validating: '正在验证格式', transcoding: '正在转码为 MP4' } as Record<string, string>)[upload.stage] || '正在整理文件'
   return ({ manifesting: '登记文件清单', receiving: entry.running ? '正在上传' : '已暂停 · 等待源文件', publishing: '正在发布', blocked: '等待恢复权限或配置', failed: '整理失败', recovery_required: '需要管理员核对存储', cancelling: '正在取消', cancelled: '已取消', expired: '已过期' } as Record<string, string>)[upload.state] || '等待状态确认'
 }
 
@@ -252,7 +252,7 @@ onBeforeUnmount((): void => { capabilityController?.abort(); clearInterval(pollT
           <input ref="fileInput" class="upload-hidden-input" type="file" :accept="accept" multiple tabindex="-1" aria-label="选择本地上传文件" @change="chooseFiles" />
           <input ref="folderInput" class="upload-hidden-input" type="file" webkitdirectory multiple tabindex="-1" aria-label="选择漫画图片文件夹" @change="chooseFiles" />
         </div>
-        <p class="field-hint">{{ kind === 'video' ? '支持常见视频封装；不自动转码，播放能力取决于浏览器与编码。' : kind === 'image' ? 'JPG、JPEG、PNG、GIF、WebP，单图不超过 32 MiB。' : kind === 'novel' ? 'TXT 不超过 16 MiB；EPUB 不超过 64 MiB，正文还需通过阅读器安全验证。' : 'CBZ 不超过 2 GiB，单页不超过 32 MiB；不支持 CBR、加密、分卷或 ZIP64。' }}</p>
+		<p class="field-hint">{{ kind === 'video' ? 'AVI 上传后会自动转为 H.264/AAC MP4，再发布到视频库。' : kind === 'image' ? 'JPG、JPEG、PNG、GIF、WebP，单图不超过 32 MiB。' : kind === 'novel' ? 'TXT 不超过 16 MiB；EPUB 不超过 64 MiB，正文还需通过阅读器安全验证。' : 'CBZ 不超过 2 GiB，单页不超过 32 MiB；不支持 CBR、加密、分卷或 ZIP64。' }}</p>
         <template v-if="selectedFiles.length">
           <div class="upload-selection-heading"><strong>{{ selectedFiles.length }} 个文件 · {{ formatSize(totalBytes) }}</strong><button class="text-button" type="button" @click="clearSelection">清空选择</button></div>
           <label for="upload-batch-title">批次名称<input id="upload-batch-title" v-model="title" required maxlength="150" /></label>

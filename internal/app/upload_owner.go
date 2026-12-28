@@ -146,7 +146,11 @@ func (m *uploadManager) clearPrepared(u Upload) error {
 			}
 		}
 		if e == io.EOF || len(entries) == 0 {
-			return syncUploadDirectory(m.root, base)
+			if err = syncUploadDirectory(m.root, base); err != nil {
+				return err
+			}
+			_, err = m.app.db.ExecContext(m.app.ctx, "DELETE FROM upload_file_outputs WHERE file_id IN (SELECT id FROM upload_files WHERE upload_id=?)", u.ID)
+			return err
 		}
 	}
 }

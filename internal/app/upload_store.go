@@ -187,7 +187,8 @@ func (m *uploadManager) request(w http.ResponseWriter, r *http.Request) (Upload,
 
 // files 分页读取清单及持久确认字节，不在打开游标期间做嵌套查询。
 func (m *uploadManager) files(ctx context.Context, id, after string, limit int) ([]UploadFile, error) {
-	rows, err := m.app.db.QueryContext(ctx, `SELECT f.id,f.client_file_id,f.relative_path,f.size_bytes,f.last_modified_ms,f.part_count,f.sha256,f.mod_time,COALESCE((SELECT SUM(p.size_bytes) FROM upload_parts p WHERE p.file_id=f.id),0) FROM upload_files f WHERE f.upload_id=? AND f.id>? ORDER BY f.id LIMIT ?`, id, after, limit)
+	rows, err := m.app.db.QueryContext(ctx, `SELECT f.id,f.client_file_id,f.relative_path,f.size_bytes,f.last_modified_ms,f.part_count,f.sha256,f.mod_time,COALESCE((SELECT SUM(p.size_bytes) FROM upload_parts p WHERE p.file_id=f.id),0),COALESCE(o.relative_path,''),COALESCE(o.temp_path,''),COALESCE(o.size_bytes,0),COALESCE(o.sha256,''),COALESCE(o.mod_time,0)
+		FROM upload_files f LEFT JOIN upload_file_outputs o ON o.file_id=f.id WHERE f.upload_id=? AND f.id>? ORDER BY f.id LIMIT ?`, id, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -195,7 +196,7 @@ func (m *uploadManager) files(ctx context.Context, id, after string, limit int) 
 	out := []UploadFile{}
 	for rows.Next() {
 		var f UploadFile
-		if err = rows.Scan(&f.ID, &f.ClientFileID, &f.RelativePath, &f.SizeBytes, &f.LastModifiedMs, &f.PartCount, &f.SHA256, &f.modTime, &f.ConfirmedBytes); err != nil {
+		if err = rows.Scan(&f.ID, &f.ClientFileID, &f.RelativePath, &f.SizeBytes, &f.LastModifiedMs, &f.PartCount, &f.SHA256, &f.modTime, &f.ConfirmedBytes, &f.PublishedPath, &f.tempPath, &f.PublishedSizeBytes, &f.publishedSHA256, &f.publishedModTime); err != nil {
 			return nil, err
 		}
 		out = append(out, f)

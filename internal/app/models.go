@@ -56,7 +56,7 @@ type Item struct {
 type Job struct {
 	ID        int64  `json:"id"`        // 任务编号。
 	LibraryID int64  `json:"libraryId"` // 所属媒体库编号。
-	Kind      string `json:"kind"`      // scan 或 enrich。
+	Kind      string `json:"kind"`      // scan、enrich或transcode。
 	Status    string `json:"status"`    // queued/running/completed/failed/cancelled。
 	Processed int64  `json:"processed"` // 本轮已处理内容数量。
 	Message   string `json:"message"`   // 中文状态或错误说明。

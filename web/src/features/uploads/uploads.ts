@@ -59,6 +59,8 @@ export interface UploadManifestFile {
 /** 服务端分配的文件及确认事实。 */
 export interface UploadFileRecord extends UploadManifestFile {
   /** 服务端文件编号。 */ id: string
+  /** 转码后实际发布的相对路径。 */ publishedPath?: string
+  /** 转码后实际发布的字节数。 */ publishedSizeBytes?: number
   /** 分片总数。 */ partCount: number
   /** 已确认字节。 */ confirmedBytes: number
   /** 合并后完整摘要。 */ sha256: string

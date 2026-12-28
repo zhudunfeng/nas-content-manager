@@ -349,6 +349,55 @@ def verify_readers(harness: UploadHarness, upload: dict[str, Any], sources: dict
             harness.check('中文' in ''.join(text['paragraphs']) and not text['truncated'], '小说：UTF-8 或 GB18030 正文通过原阅读接口完整解析')
 
 
+def verify_avi_conversion(harness: UploadHarness, destination: dict[str, Any]) -> None:
+    """使用真实FFmpeg验证AVI上传只发布MP4，并保留已有条目的个人状态。"""
+    ffmpeg = shutil.which('ffmpeg')
+    ffprobe = shutil.which('ffprobe')
+    if not ffmpeg or not ffprobe:
+        raise RuntimeError('AVI验收需要本机FFmpeg和FFprobe')
+    source = harness.sources / 'AVI自动转换.AVI'
+    subprocess.run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=12', '-t', '1', '-c:v', 'mpeg4', str(source)], check=True)
+    rows = manifest_rows({'AVI自动转换.AVI': source})
+    upload = create(harness, destination, rows, 'AVI自动转换')
+    transfer(harness, upload, rows, {'AVI自动转换.AVI': source})
+    published = complete(harness, upload['id'], 1)
+    uploaded = api(harness.client, '/api/items/' + str(published['itemIds'][0]))['item']
+    published_root = harness.volume / 'complete' / 'video' / upload['id']
+    output = published_root / 'AVI自动转换.mp4'
+    probe = json.loads(subprocess.check_output([ffprobe, '-v', 'error', '-show_entries', 'stream=codec_type,codec_name', '-of', 'json', str(output)]))
+    codecs = {(stream.get('codec_type'), stream.get('codec_name')) for stream in probe.get('streams', [])}
+    harness.check(uploaded['relativePath'].lower().endswith('.mp4') and output.exists() and not (published_root / 'AVI自动转换.AVI').exists() and ('video', 'h264') in codecs, 'AVI：上传后只发布可播放H.264 MP4并移除AVI')
+
+    ordinary = harness.root / 'media' / 'avi-existing'
+    ordinary.mkdir(parents=True, exist_ok=True)
+    existing = ordinary / '已有视频.AVI'
+    shutil.copyfile(source, existing)
+    library = api(harness.client, '/api/libraries', 'POST', {'name': 'AVI已有视频', 'type': 'video', 'path': str(ordinary)}, 201)['library']
+    item = None
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        entries = api(harness.client, '/api/items?libraryId=' + str(library['id']) + '&type=video')['items']
+        if entries:
+            item = entries[0]
+            break
+        time.sleep(.2)
+    if item is None:
+        raise AssertionError('已有AVI扫描未完成')
+    item_id = item['id']
+    api(harness.client, '/api/items/' + str(item_id) + '/favorite', 'POST', {'favorite': True})
+    api(harness.client, '/api/items/' + str(item_id) + '/tags', 'PUT', {'tags': ['保留']})
+    api(harness.client, '/api/items/' + str(item_id) + '/progress', 'PUT', {'position': .5, 'total': 1., 'locator': ''})
+    api(harness.client, '/api/items/' + str(item_id) + '/convert-mp4', 'POST', {}, 202)
+    converted = None
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        converted = api(harness.client, '/api/items/' + str(item_id))['item']
+        if converted['relativePath'].lower().endswith('.mp4'):
+            break
+        time.sleep(.2)
+    harness.check(converted is not None and converted['relativePath'].lower().endswith('.mp4') and converted['id'] == item_id and converted['favorite'] and converted['tags'] == ['保留'] and converted['progress'] is not None and not existing.exists() and existing.with_suffix('.mp4').exists(), 'AVI：已有条目原地替换MP4且保留编号、收藏、标签和进度')
+
+
 def verify_item_paging(harness: UploadHarness, destination: dict[str, Any], png: Path) -> None:
     """实际发布超过详情编号上限的图片，确认独立分页能找回并读取最后一项。"""
     sources: dict[str, Path] = {'分页条目' + str(index).zfill(3) + '.png': png for index in range(101)}
@@ -820,9 +869,9 @@ def verify_unrestricted_image_upload(harness: UploadHarness, destinations: dict[
 
 def verify_backup_offline(harness: UploadHarness, password: str) -> None:
     """核对非空上传账本的真实快照和停机维护，逐表比较全部非账号行。"""
-    upload_tables: tuple[str, ...] = ('upload_targets', 'uploads', 'upload_manifest_pages', 'upload_files', 'upload_parts')
+    upload_tables: tuple[str, ...] = ('upload_targets', 'uploads', 'upload_manifest_pages', 'upload_files', 'upload_parts', 'upload_file_outputs')
     before = snapshot(harness.root / 'data/library.db')
-    harness.check(before[0] == CURRENT_SCHEMA_VERSION and all(before[2][name] for name in upload_tables), '兼容：快照验收前五张上传表均有真实业务记录')
+    harness.check(before[0] == CURRENT_SCHEMA_VERSION and all(before[2][name] for name in upload_tables[:5]) and not before[2]['upload_file_outputs'] and not before[2]['video_transcode_outputs'], '兼容：当前schema包含上传MP4与已有视频恢复表，普通上传账本有真实业务记录')
     code, _, payload = harness.client.request('/api/backup')
     if code != 200 or not payload.startswith(b'SQLite format 3\x00'):
         raise AssertionError('非空上传账本无法通过实际快照下载检查')
@@ -831,16 +880,16 @@ def verify_backup_offline(harness: UploadHarness, password: str) -> None:
     saved = snapshot(backup)
     with closing(sqlite3.connect(backup)) as database:
         valid: bool = database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None
-    harness.check(valid and saved[0] == CURRENT_SCHEMA_VERSION and all(saved[2][name] == before[2][name] for name in upload_tables), '兼容：实际下载的当前schema快照完整保留全部上传目标、会话、清单、文件与确认片')
+    harness.check(valid and saved[0] == CURRENT_SCHEMA_VERSION and all(saved[2][name] == before[2][name] for name in upload_tables) and saved[2]['video_transcode_outputs'] == before[2]['video_transcode_outputs'], '兼容：实际下载的当前schema快照完整保留上传账本及两张MP4转码事实表')
     harness.stop()
     stopped = snapshot(harness.root / 'data/library.db')
-    updated_password: str = generate_password()
-    result, _, _ = account_cli(harness.binary, ['account', 'reset-password', '--data-dir', str(harness.root / 'data'), '--password-stdin'], updated_password.encode(), [password.encode(), updated_password.encode()], harness.root / 'logs/offline-reset.log')
+    # 离线维护仍显式限制到schema14，当前schema16只能拒绝并保持数据库原样。
+    result, _, _ = account_cli(harness.binary, ['account', 'reset-password', '--data-dir', str(harness.root / 'data'), '--password-stdin'], generate_password().encode(), [password.encode()], harness.root / 'logs/offline-reset.log')
     after = snapshot(harness.root / 'data/library.db')
-    harness.check(result == 0 and stopped[:2] == after[:2] and all(stopped[2][name] == after[2][name] for name in stopped[2] if name not in ('users', 'sessions')), '兼容：实际当前schema离线改密逐表原样保留全部非账号业务行及非空上传账本')
+    harness.check(result == 1 and stopped == after, '兼容：实际当前schema离线改密按维护兼容边界拒绝且数据库原样保留')
     harness.start()
-    api(harness.client, '/api/login', 'POST', {'username': 'uploads-admin', 'password': updated_password}, user_id=None)
-    harness.check(bool(api(harness.client, '/api/uploads')['uploads']), '兼容：离线维护后新密码可真实登录，原上传会话仍由原账号读取')
+    api(harness.client, '/api/login', 'POST', {'username': 'uploads-admin', 'password': password}, user_id=None)
+    harness.check(bool(api(harness.client, '/api/uploads')['uploads']), '兼容：离线维护拒绝后原密码可真实登录，原上传会话仍由原账号读取')
 
 
 def frozen_schema10(harness: UploadHarness) -> str:
@@ -888,7 +937,7 @@ def rejected_start(harness: UploadHarness) -> bool:
 
 
 def verify_migrations(binary: Path, root: Path, assertions: list[str]) -> None:
-    """验证真实schema10升级、故意冲突的事务回滚及未来版本拒绝。"""
+    """验证真实schema10升级、故意冲突的事务回滚及schema17未来版本拒绝。"""
     migration: UploadHarness = UploadHarness(binary, root / 'migration', assertions)
     token: str = frozen_schema10(migration)
     before = snapshot(migration.root / 'data/library.db')
@@ -989,6 +1038,7 @@ def main() -> int:
                 transfer(harness, upload, rows, data[kind])
                 result: dict[str, Any] = complete(harness, upload['id'], expected)
                 verify_readers(harness, result, data[kind])
+            verify_avi_conversion(harness, destinations['video'])
         if args.case in ('all', 'media'):
             verify_item_paging(harness, destinations['image'], data['image']['照片.png'])
         if args.case in ('all', 'lifecycle'):

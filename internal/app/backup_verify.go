@@ -172,6 +172,8 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 		"SELECT id,library_id,item_id,kind,status FROM jobs LIMIT 0",
 		"SELECT job_id,full_scan,relative_path FROM scan_job_scopes LIMIT 0",
 		"SELECT id FROM downloads LIMIT 0",
+		"SELECT file_id,relative_path,size_bytes,sha256,mod_time FROM upload_file_outputs LIMIT 0",
+		"SELECT job_id,relative_path,size_bytes,sha256,mod_time FROM video_transcode_outputs LIMIT 0",
 		"SELECT id,body FROM collection_sources LIMIT 0",
 		"SELECT id,source_id,state FROM collection_tasks LIMIT 0",
 		"SELECT id,source_id,state FROM collection_external_actions LIMIT 0",
@@ -201,7 +203,7 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 		}
 	}
 	var tables int
-	if err = conn.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('users','sessions','libraries','items','user_items','progress','jobs','scan_job_scopes','downloads','collection_sources','collection_tasks','collection_external_actions','backup_policy','backup_store','backup_runs','backup_files','backup_request_keys','library_grants','acquisition_target_preferences','attention_items','collection_import_mappings','collection_import_observations','recycle_entries','recycle_settings','media_albums','media_album_items','upload_targets','uploads','upload_manifest_pages','upload_files','upload_parts','video_series','video_episodes','video_download_series','comic_series','comic_task_chapters','comic_chapter_items')").Scan(&tables); err != nil || tables != 37 {
+	if err = conn.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('users','sessions','libraries','items','user_items','progress','jobs','scan_job_scopes','downloads','collection_sources','collection_tasks','collection_external_actions','backup_policy','backup_store','backup_runs','backup_files','backup_request_keys','library_grants','acquisition_target_preferences','attention_items','collection_import_mappings','collection_import_observations','recycle_entries','recycle_settings','media_albums','media_album_items','upload_targets','uploads','upload_manifest_pages','upload_files','upload_parts','upload_file_outputs','video_transcode_outputs','video_series','video_episodes','video_download_series','comic_series','comic_task_chapters','comic_chapter_items')").Scan(&tables); err != nil || tables != 39 {
 		return 0, errors.New("备份核心表结构不受支持")
 	}
 	if err = checkSnapshotBackupStructure(ctx, conn); err != nil {
@@ -218,6 +220,12 @@ func inspectSnapshotDatabase(ctx context.Context, uri string, path string, file 
 	}
 	// 上传域逐表检查严格类型与全部字段，避免仅推进版本号后接纳伪造或缺失结构。
 	if err = checkUploadSchemaStructure(ctx, conn); err != nil {
+		return 0, err
+	}
+	if err = checkUploadFileOutputSchemaStructure(ctx, conn); err != nil {
+		return 0, err
+	}
+	if err = checkVideoTranscodeOutputSchemaStructure(ctx, conn); err != nil {
 		return 0, err
 	}
 	// 当前头逐表核对剧集字段，不以额外表数量代替完整结构证明。

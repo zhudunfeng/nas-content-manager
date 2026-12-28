@@ -10,7 +10,7 @@ import sqlite3
 import time
 
 
-CURRENT_SCHEMA_VERSION: int = 15  # 持久化扫描范围的当前头；离线维护支持版本由调用方显式限定。
+CURRENT_SCHEMA_VERSION: int = 16  # 上传MP4产物账本与持久转码任务的当前头；离线维护支持版本由调用方显式限定。
 
 
 def create_legacy_database(target: Path, version: int, source: Path | None = None) -> dict[str, int]:

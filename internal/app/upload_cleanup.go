@@ -25,9 +25,26 @@ func (m *uploadManager) stagingOwned(u Upload) error {
 	parts := map[string]UploadFile{}
 	for _, file := range files {
 		paths["prepared/"+file.RelativePath] = true
+		paths["prepared/"+file.PublishedPath] = file.PublishedPath != ""
+		if file.tempPath != "" {
+			paths["prepared/"+file.tempPath] = true
+		}
+		if strings.EqualFold(filepath.Ext(file.RelativePath), ".avi") {
+			// AVI转码失败时尚未写入输出账本，仍需识别服务端自有的暂存文件以便安全清理。
+			temporary := filepath.ToSlash(filepath.Join(filepath.Dir(filepath.FromSlash(file.RelativePath)), ".qiku-transcode-"+file.ID+".pending"))
+			paths["prepared/"+temporary] = true
+		}
 		parts[file.ID] = file
 		for parent := filepath.ToSlash(filepath.Dir(file.RelativePath)); parent != "."; parent = filepath.ToSlash(filepath.Dir(parent)) {
 			paths["prepared/"+parent] = true
+		}
+		for _, published := range []string{file.PublishedPath, file.tempPath} {
+			if published == "" {
+				continue
+			}
+			for parent := filepath.ToSlash(filepath.Dir(filepath.FromSlash(published))); parent != "."; parent = filepath.ToSlash(filepath.Dir(parent)) {
+				paths["prepared/"+parent] = true
+			}
 		}
 	}
 	return m.checkStagingDirectory("staging/"+u.ID, "", paths, parts)

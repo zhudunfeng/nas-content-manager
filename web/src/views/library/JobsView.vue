@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from '../../components/shared/Icon.vue'
 import { formatDate } from '../../utils/format'
-import { jobLabel } from '../../features/library/job-label'
+import { jobLabel, jobTypeLabel } from '../../features/library/job-label'
 import type { Job, Library } from '../../features/library/types'
 
 defineProps<{
@@ -43,7 +43,7 @@ const emit = defineEmits<{ action: [job: Job, action: 'cancel' | 'retry'] }>()
         </h2>
         <p>{{ job.message || (job.kind === 'scan' ? '索引媒体目录' : '生成元数据和封面') }}</p>
         <small
-          >{{ job.kind === 'scan' ? '目录扫描' : '衍生处理' }} · 已处理 {{ job.processed }} 项 ·
+          >{{ jobTypeLabel(job.kind) }} · 已处理 {{ job.processed }} 项 ·
           {{ formatDate(job.updatedAt) }}</small
         >
       </div>

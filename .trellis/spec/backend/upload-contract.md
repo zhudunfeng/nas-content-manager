@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, and the persistent browser upload queue. Administrators upload local video, comic, novel or image files into dedicated managed libraries. Ordinary library creation does not grant write access. Uploads are enabled by default and have an app-owned persistent frontend switch. Base Compose provides a dedicated upload volume; `compose.uploads.yaml` optionally substitutes a host directory. User instructions are in `docs/uploads.md`.
+Applies to `upload_*.go`, schema11/schema16, publication checks in `download_gate.go`, and the persistent browser upload queue. Administrators upload local video, comic, novel or image files into dedicated managed libraries. Ordinary library creation does not grant write access. Uploads are enabled by default and have an app-owned persistent frontend switch. Base Compose provides a dedicated upload volume; `compose.uploads.yaml` optionally substitutes a host directory. User instructions are in `docs/uploads.md`.
 
 ## 2. Signatures
 
@@ -22,7 +22,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 | `PUT /api/uploads/{id}/files/{fileId}/parts/{index}` | Raw octet stream, `X-Qiku-Part-SHA256` lowercase hex; exact frozen part length |
 | `POST /api/uploads/{id}/{complete,cancel,retry-processing,retry-import}` | `{revision,requestId}` →202 `{upload}`; completed/terminal complete or cancel may return200, stale operations require GET reconciliation |
 
-`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. Keep historical schemas1–10 frozen. `checkUploadSchemaStructure(ctx, reader)` validates exact ordinary STRICT table field/type sets. Current-head snapshots require15 and37 core tables, including the exact STRICT video-series, comic-series and scan-scope tables. Offline reset explicitly supports5–14 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
+`schemaV11` adds STRICT `upload_targets`, `uploads`, `upload_manifest_pages`, `upload_files`, `upload_parts`. `schemaV16` adds STRICT `upload_file_outputs` and `video_transcode_outputs`, with a partial unique index allowing one active existing-item conversion per item. Keep historical schemas1–15 frozen. `checkUploadSchemaStructure(ctx, reader)` and the AVI-output probes validate exact ordinary STRICT table field/type sets. Current-head snapshots require16 and39 core tables, including the exact STRICT video-series, comic-series, scan-scope and AVI-output tables. Offline reset explicitly supports5–14 and only validates/preserves upload rows; it never starts upload recovery, publication or cleanup.
 
 ## 3. Contracts
 
@@ -40,7 +40,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 - Settings JSON uses bounded persistent receipts (32) and revision CAS under the data-directory process lease. Sync a unique temporary file, replace through the data-root handle and attempt directory sync; local restart checks do not establish filesystem power-loss atomicity. Identical request retries survive restart and return the current snapshot without restoring historical intent; a requestId with changed intent/owner or a stale revision returns409. Malformed persisted settings fail upload writes closed. GET performs no initialization. Disabled startup does not create the upload root; enabling performs a lazy preflight. Successful root publication must synchronize with every later reader, and the handle stays open until handlers/workers stop. Do not mutate immutable `App.config` from requests.
 - Saving off linearizes with upload control mutations, final part confirmation and final publication. Background work pauses instead of recording disabled state as a disk failure. Keep already acknowledged parts and states; re-enabling resumes eligible work. Existing published media remains readable through the shared gate. Settings UI freezes revision/requestId/enabled after unknown results, locks editing and retries the complete original request. It is independent of the desktop host form's editable flag.
 - Long network bodies and publication hashes hold neither the settings commit gate nor a session lock that a gate holder may wait for. Reacquire gate then session lock before final publication. `updateWorkError(ctx, ...)` checks the original worker context inside the gate before changing failure facts, so rapid off/on cannot revive a cancelled worker. `unconfirmPart` uses the same gate and preserves confirmations while disabled or cancelled.
-- Format budgets: image32MiB with the existing manifest-extension allowlist; TXT16MiB UTF-8/GB18030 with paragraph budget; EPUB64MiB compressed/5000 entries/32MiB entry/256MiB expanded; CBZ2GiB compressed and expanded/10000 pages/32MiB page, no encryption/ZIP64. Video uses existing bounded native probe, without promising automatic transcoding.
+- Format budgets: image32MiB with the existing manifest-extension allowlist; TXT16MiB UTF-8/GB18030 with paragraph budget; EPUB64MiB compressed/5000 entries/32MiB entry/256MiB expanded; CBZ2GiB compressed and expanded/10000 pages/32MiB page, no encryption/ZIP64. Video uses the existing bounded native probe. AVI files additionally produce a verified H.264/AAC MP4 in the owned prepared tree before publication. The original AVI remains in prepared storage until the MP4 publication fact and final move succeed, then only the MP4 is published.
 - Image, comic-scatter and CBZ-page upload validation streams bounded bytes without sniffing signatures, comparing body format with the extension, parsing dimensions, limiting pixels or fully decoding image data. Mismatched formats or damaged bodies may publish. CBZ pages still validate actual decompressed length and CRC. Upload admission preserves original bytes and its filename allowlist. For standalone images, the separate preview path can display HEIF/HEIC inside an allowed filename on a runtime with the required tools. See the [runtime contract](./runtime-contract.md).
 - EPUB checks include well-formed container/package XML (each at most1MiB, depth64 and200000 tokens), unambiguous required metadata/manifest/spine, safe existing referenced entries and valid bounded spine reading documents. XHTML/SVG reading entries retain the32MiB entry budget. A valid ZIP or image header alone does not prove readable media.
 
@@ -73,7 +73,7 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 - `scripts/verify_uploads_browser.py`: real current frontend, four upload entry flows, original playback/readers, pause/reload/reselection mismatch and correct resume, closed-panel continuation, role boundary, four widths and two themes.
 - `scripts/verify_upload_settings.py`: clean defaults and automatic-root isolation, strict settings validation/CAS/idempotency, authorization, disabled writes, acknowledged-part retention, resume and restart precedence. Browser suite also checks settings save/reload, unavailable-to-settings navigation, unknown response exact retry, conflicts and keyboard controls.
 - `scripts/verify_uploads_large.py`: actually send every byte beyond4GiB, publish/index, stream every byte back and compare independent SHA256; sample owned process RSS and upload-volume logical size. Sparse source fixture and padded short video must be disclosed separately from actual network transfer.
-- Frozen head10 migration preserves existing rows; a structural conflict rolls back; future16 is rejected by current head15. Nonempty upload rows survive snapshot and offline-account operations unchanged. Run appropriate backup/account/family/recycle/album and core regressions.
+- Frozen head10 migration preserves existing rows; a structural conflict rolls back; future17 is rejected by current head16. Nonempty upload rows survive snapshot and offline-account operations unchanged. Run appropriate backup/account/family/recycle/album and core regressions.
 - Evidence binds the actual binary/frontend hashes. Local Windows/loopback checks do not prove NAS, power-loss, real proxy, real ENOSPC or mobile-device behavior. Record these boundaries honestly in task acceptance.
 
 ## 7. Wrong vs Correct
@@ -81,6 +81,42 @@ Applies to `upload_*.go`, schema11, publication checks in `download_gate.go`, an
 Wrong: mark a received final part as100% complete, scan staging, retry failed import while retaining the old failed `scan:<jobId>`, or accept a reselected file based on name/mtime.
 
 Correct: acknowledge synced part facts, separately persist processing/publication/index coverage, keep staging behind the shared gate, clear stale failed scan references on a permitted retry, and rehash every acknowledged part before resuming missing data.
+
+## Scenario: AVI upload conversion and existing-item replacement
+
+### 1. Scope / Trigger
+- Trigger: browser playback requires uploaded AVI files and administrator-selected existing AVI files to become H.264/AAC MP4 while preserving publication and item identity invariants.
+
+### 2. Signatures
+- `POST /api/items/{id}/convert-mp4` accepts no body and returns `202 {job:Job}` for an administrator and an indexed AVI in a writable ordinary or local-upload root.
+- `(*uploadManager).transcodePreparedAVI(ctx context.Context, upload Upload, file UploadFile) error` converts an AVI inside the owned prepared tree and records `upload_file_outputs(file_id,relative_path,temp_path,size_bytes,sha256,mod_time)`.
+- `(*App).transcodeVideoJob(ctx context.Context, job Job) error` converts an existing AVI through the persistent `transcode` job and records `video_transcode_outputs(job_id,relative_path,size_bytes,sha256,mod_time)` before replacement.
+
+### 3. Contracts
+- Upload processing converts only `.avi` inputs. The output uses the same relative stem with a lowercase `.mp4` extension, H.264 video, AAC audio when audio exists, `yuv420p`, and a browser-compatible MP4 container. The output is probed and hashed before it becomes the published path. The source AVI remains available until publication succeeds, then the final batch contains only the MP4.
+- Existing conversion requires administrator authorization, a writable media parent, no same-directory MP4 collision, and a publication gate owner that is an ordinary library or local upload. Download- and collection-managed publication paths remain immutable.
+- Existing conversion writes a same-directory `.qiku-transcode-<jobID>.pending`, records stable output facts, moves the AVI to `.qiku-transcode-<jobID>.source`, moves the MP4 into the final name without overwrite, updates the same item row, then removes the recovery source. Restart reconciliation verifies every recorded size, modification time, SHA256 and MP4 probe before completing or restoring the AVI.
+- The item ID is retained by the database update. Favorites, tags, albums, episode metadata and progress use the existing item foreign key and remain attached. Playback continues through authenticated `GET/HEAD/Range /api/items/{id}/file`.
+
+### 4. Validation & Error Matrix
+- Missing FFmpeg/FFprobe, invalid AVI, unsupported output, disk failure or cancellation before publication → failed/cancelled job, AVI retained, no published MP4.
+- Existing MP4 name, read-only parent, managed download/collection publication, missing source, or changed source identity → 409 at admission or durable failed job, AVI retained.
+- Output probe, hash, file identity or database update mismatch → recovery-required failure with the source or hidden recovery file preserved for reconciliation.
+- Restart with `.source` or a recorded output → verify the recovery facts and either finish the atomic replacement or restore the AVI. Never trust a filename alone.
+
+### 5. Good / Base / Bad Cases
+- Good: an uploaded AVI appears as one MP4 item with H.264/AAC metadata and byte-range seeking, while the AVI is absent from the published tree.
+- Base: an existing AVI conversion keeps its item number and personal relations after a successful same-directory replacement.
+- Bad: conversion output collides with an existing MP4, a failed FFmpeg process leaves a visible MP4, or a retry adopts an unknown pending file.
+
+### 6. Tests Required
+- Isolated upload integration with a real AVI fixture: assert automatic conversion, H.264/AAC probe, only-MP4 publication, authenticated Range response and scanner coverage.
+- Existing-item integration: assert administrator-only admission, writable-root and collision rejection, same item ID, favorite/tag/album/episode/progress preservation, cancellation, restart recovery and source retention on failure.
+- Run the schema/backup verifier with schema16 and the frontend build through `scripts/project_env.py`.
+
+### 7. Wrong vs Correct
+- Wrong: delete the AVI after FFmpeg exits successfully and then discover that MP4 publication or index update failed.
+- Correct: persist and validate MP4 facts first, coordinate source and output moves with a hidden recovery file, update the existing item, and remove the AVI only after the MP4 and index agree.
 
 ## Scenario: Local-upload images without signature, decode or pixel admission
 

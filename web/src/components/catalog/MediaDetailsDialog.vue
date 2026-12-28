@@ -38,6 +38,12 @@ const props = defineProps<{
   tagsBusy: boolean
   /** 标签操作错误。 */
   detailError: string
+  /** AVI转换请求是否正在提交。 */
+  conversionBusy: boolean
+  /** AVI转换任务提交结果。 */
+  conversionMessage: string
+  /** AVI转换请求错误。 */
+  conversionError: string
   /** 是否进入回收站确认步骤。 */
   confirmingRecycle: boolean
   /** 正在提交移入回收站。 */
@@ -53,6 +59,7 @@ const emit = defineEmits<{
   read: [item: Item]
   favorite: [item: Item]
   'save-tags': []
+  'convert-avi': []
   'confirm-recycle': []
   'cancel-recycle': []
   'inspect-recycle-bin': []
@@ -170,6 +177,13 @@ function cancelRecycleConfirmation(): void {
           </button>
           <OriginalDownloadButton :item="selected" />
         </div>
+        <div v-if="isAdmin && selected.type === 'video' && /\.avi$/i.test(selected.relativePath)" class="avi-conversion-actions">
+          <button class="secondary-button" type="button" :disabled="conversionBusy || recycleBusy || tagsBusy" @click="emit('convert-avi')">
+            {{ conversionBusy ? '正在提交转码任务…' : '转为 MP4' }}
+          </button>
+          <p v-if="conversionMessage" class="field-hint" role="status">{{ conversionMessage }}</p>
+          <p v-if="conversionError" class="error-box" role="alert">{{ conversionError }}</p>
+        </div>
         <OriginalDownloadStatus compact />
         <ItemComicSeriesPicker
           v-if="selected.type === 'comic' && !selected.missing"
@@ -224,6 +238,15 @@ function cancelRecycleConfirmation(): void {
   border-top: 1px solid var(--line);
   margin-top: 20px;
   padding-top: 16px;
+}
+.avi-conversion-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.avi-conversion-actions > button {
+  justify-self: start;
+  min-height: 44px;
 }
 .recycle-detail-actions {
   flex-wrap: wrap;

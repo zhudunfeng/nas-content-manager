@@ -12,7 +12,7 @@ Applies to physical content removal, recycle settings, schema9, scan/media gates
 - `POST /api/recycle-bin/clear` with `{confirm:true}` → `{removed:number,failed:number}` attempts the initial record range across all pages.
 - `GET /api/recycle-bin/settings` and `PUT /api/recycle-bin/settings` use `{retentionDays:number,revision:number}`.
 - `(*App).recycleMove(ctx context.Context, actor int64, itemID int64) error`, `recycleRestore(ctx context.Context, actor int64, id int64) error` and `recycleSweep(ctx context.Context, all bool) (int,int,error)` own filesystem transitions.
-- `schemaV9` adds STRICT `recycle_entries` and singleton STRICT `recycle_settings`. Current runtime/snapshot head is15; offline account maintenance explicitly supports5–14 and checks recycle structure at9–14, album structure at10–14 and upload structure at11–14. Schema15 remains outside that maintenance support set.
+- `schemaV9` adds STRICT `recycle_entries` and singleton STRICT `recycle_settings`. Current runtime/snapshot head is16; offline account maintenance explicitly supports5–14 and checks recycle structure at9–14, album structure at10–14 and upload structure at11–14. Schemas15–16 remain outside that maintenance support set.
 
 ## 3. Contracts
 

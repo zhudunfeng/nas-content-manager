@@ -682,7 +682,7 @@ class Harness:
         self.start()
         with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
             migrated_version = connection.execute('PRAGMA user_version').fetchone()[0]
-        client.check(migrated_version == 15, '旧版数据库升级到增量扫描范围结构')
+        client.check(migrated_version == 16, '旧版数据库升级到上传MP4产物与增量扫描结构')
         deadline = time.monotonic() + 60
         migrated_scan = None
         while time.monotonic() < deadline:

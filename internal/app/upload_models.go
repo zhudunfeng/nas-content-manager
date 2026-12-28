@@ -39,15 +39,20 @@ type Upload struct {
 
 // UploadFile 是分页文件清单与验证事实。
 type UploadFile struct {
-	ID             string `json:"id"`             // 服务端文件编号。
-	ClientFileID   string `json:"clientFileId"`   // 客户端稳定编号。
-	RelativePath   string `json:"relativePath"`   // 规范相对路径。
-	SizeBytes      int64  `json:"sizeBytes"`      // 文件字节数。
-	LastModifiedMs int64  `json:"lastModifiedMs"` // 本地修改时间提示。
-	PartCount      int64  `json:"partCount"`      // 分片总数。
-	ConfirmedBytes int64  `json:"confirmedBytes"` // 持久确认量。
-	SHA256         string `json:"sha256"`         // 合并后摘要。
-	modTime        int64  // 已发布纳秒版本。
+	ID                 string `json:"id"`                           // 服务端文件编号。
+	ClientFileID       string `json:"clientFileId"`                 // 客户端稳定编号。
+	RelativePath       string `json:"relativePath"`                 // 规范相对路径。
+	PublishedPath      string `json:"publishedPath,omitempty"`      // AVI转码后的MP4发布相对路径。
+	SizeBytes          int64  `json:"sizeBytes"`                    // 文件字节数。
+	PublishedSizeBytes int64  `json:"publishedSizeBytes,omitempty"` // AVI转码后MP4的文件字节数。
+	LastModifiedMs     int64  `json:"lastModifiedMs"`               // 本地修改时间提示。
+	PartCount          int64  `json:"partCount"`                    // 分片总数。
+	ConfirmedBytes     int64  `json:"confirmedBytes"`               // 持久确认量。
+	SHA256             string `json:"sha256"`                       // 合并后摘要。
+	modTime            int64  // 已发布纳秒版本。
+	tempPath           string // AVI转码时由服务端生成的暂存相对路径。
+	publishedSHA256    string // MP4完整文件摘要。
+	publishedModTime   int64  // MP4发布纳秒版本。
 }
 
 // uploadTarget 是不暴露绝对路径的受管上传库。

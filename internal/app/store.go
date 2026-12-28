@@ -14,7 +14,7 @@ import (
 )
 
 // currentDatabaseSchemaVersion 是当前启动器和独立快照检查器共同支持的数据库头版本。
-const currentDatabaseSchemaVersion = 15
+const currentDatabaseSchemaVersion = 16
 
 // openDatabase 打开本地 SQLite，依次应用版本化迁移并恢复中断任务。
 func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
@@ -236,6 +236,13 @@ func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
 			return nil, fmt.Errorf("升级增量扫描任务数据库失败: %w", err)
 		}
 		slog.Info("增量扫描任务数据库升级完成", "schemaVersion", 15)
+	}
+	if version < 16 {
+		if err = migrateVideoTranscodeSchema(ctx, db); err != nil {
+			db.Close()
+			return nil, fmt.Errorf("升级视频转码数据库失败: %w", err)
+		}
+		slog.Info("AVI转码发布事实数据库升级完成", "schemaVersion", 16)
 	}
 	// 写请求在进程中断后只能读取对账，绝不再次自动提交。
 	_, err = db.ExecContext(ctx, "UPDATE collection_external_actions SET state='uncertain',message='应用已重启，外部提交结果待核对',updated_at=? WHERE state='dispatching'", now())

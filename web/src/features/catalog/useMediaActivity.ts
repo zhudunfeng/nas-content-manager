@@ -47,6 +47,12 @@ export function useMediaActivity({ user, isAdmin, view, items, continuing, serie
   const tagsText = ref<string>('')
   const tagsBusy = ref<boolean>(false)
   const detailError = ref<string>('')
+  /** AVI转码任务提交请求状态。 */
+  const conversionBusy = ref<boolean>(false)
+  /** AVI转码任务提交反馈。 */
+  const conversionMessage = ref<string>('')
+  /** AVI转码请求错误。 */
+  const conversionError = ref<string>('')
   const confirmingRecycle = ref<boolean>(false)
   const recycleBusy = ref<boolean>(false)
   const recycleError = ref<string>('')
@@ -78,9 +84,32 @@ export function useMediaActivity({ user, isAdmin, view, items, continuing, serie
     selected.value = { ...item, tags: [...item.tags] }
     tagsText.value = item.tags.join('，')
     detailError.value = ''
+    conversionBusy.value = false
+    conversionMessage.value = ''
+    conversionError.value = ''
     confirmingRecycle.value = false
     recycleError.value = ''
     recycleUncertain.value = false
+  }
+
+  /** 为已有AVI创建管理员专属的MP4后台转换任务。 */
+  async function convertAVI(): Promise<void> {
+    const target: Item | null = selected.value
+    if (!isAdmin.value || !target || target.type !== 'video' || !/\.avi$/i.test(target.relativePath) || conversionBusy.value) return
+    const generation: number = sessionGeneration()
+    conversionBusy.value = true
+    conversionError.value = ''
+    conversionMessage.value = ''
+    try {
+      const result = await api<{ job: { id: number } }>(`/items/${target.id}/convert-mp4`, 'POST')
+      if (generation !== sessionGeneration() || selected.value?.id !== target.id) return
+      conversionMessage.value = `转码任务 #${result.job.id} 已加入后台队列，可在“后台任务”查看进度。完成后 AVI 将替换为 MP4。`
+      notify('AVI 已加入 MP4 转码队列')
+    } catch (error: unknown) {
+      if (!isAbort(error) && generation === sessionGeneration() && selected.value?.id === target.id) conversionError.value = errorMessage(error)
+    } finally {
+      if (generation === sessionGeneration()) conversionBusy.value = false
+    }
   }
 
   /** 季集写入确认后更新同一视频的所有当前投影。 */
@@ -257,6 +286,9 @@ export function useMediaActivity({ user, isAdmin, view, items, continuing, serie
     tagsText.value = ''
     tagsBusy.value = false
     detailError.value = ''
+    conversionBusy.value = false
+    conversionMessage.value = ''
+    conversionError.value = ''
     confirmingRecycle.value = false
     recycleBusy.value = false
     recycleError.value = ''
@@ -270,9 +302,9 @@ export function useMediaActivity({ user, isAdmin, view, items, continuing, serie
 
   return {
     selected, reading, readingAutoplay, readingComicContinuation, imageItems, albumRefreshKey, tagsText,
-    tagsBusy, detailError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite,
+    tagsBusy, detailError, conversionBusy, conversionMessage, conversionError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite,
     openDetails, episodeUpdated, openAlbumItem, albumsChanged, comicMembershipChanged, showRecycleConfirmation,
-    cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, startReading,
+    cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, convertAVI, startReading,
     startReadingById, navigateReading, stopReading, resetActivity,
   }
 }

@@ -235,6 +235,10 @@ func (m *uploadManager) process(u Upload) {
 		}
 		return
 	}
+	if err = uploadMP4PathCollision(files); err != nil {
+		m.updateWorkError(ctx, u.ID, "failed", err.Error())
+		return
+	}
 	if ctx.Err() != nil {
 		return
 	}
@@ -261,6 +265,15 @@ func (m *uploadManager) process(u Upload) {
 				_, e = m.app.db.ExecContext(ctx, "UPDATE upload_files SET sha256=?,mod_time=? WHERE id=? AND upload_id=?", hash, modTime, f.ID, u.ID)
 				if e == nil {
 					_, e = m.app.db.ExecContext(ctx, "UPDATE uploads SET reserved_bytes=MAX(0,reserved_bytes-?),updated_at=? WHERE id=? AND state='processing'", f.SizeBytes, now(), u.ID)
+				}
+				if e == nil && strings.EqualFold(filepath.Ext(f.RelativePath), ".avi") {
+					_, e = m.app.db.ExecContext(ctx, "UPDATE uploads SET stage='transcoding',updated_at=? WHERE id=? AND state='processing'", now(), u.ID)
+					if e == nil {
+						e = m.transcodePreparedAVI(ctx, u, f)
+					}
+					if e == nil {
+						_, e = m.app.db.ExecContext(ctx, "UPDATE uploads SET stage='validating',updated_at=? WHERE id=? AND state='processing'", now(), u.ID)
+					}
 				}
 			}
 		}
@@ -321,22 +334,29 @@ func (m *uploadManager) verifyPrepared(ctx context.Context, u Upload, base strin
 	}
 	expected := make(map[string]bool, len(files))
 	for _, f := range files {
-		if _, err = uploadPath(f.RelativePath); err != nil || len(f.SHA256) != 64 || f.modTime == 0 {
+		path, size, expectedDigest, modTime := f.RelativePath, f.SizeBytes, f.SHA256, f.modTime
+		if f.PublishedPath != "" {
+			if !validUploadFileOutput(f.PublishedPath, f.tempPath, f.PublishedSizeBytes, f.publishedSHA256, f.publishedModTime) {
+				return fmt.Errorf("MP4发布验证记录不完整")
+			}
+			path, size, expectedDigest, modTime = f.PublishedPath, f.PublishedSizeBytes, f.publishedSHA256, f.publishedModTime
+		}
+		if _, err = uploadPath(path); err != nil || len(expectedDigest) != 64 || modTime == 0 {
 			return fmt.Errorf("发布验证记录不完整")
 		}
-		expected[f.RelativePath] = true
-		file, e := m.openRegular(base+"/"+f.RelativePath, f.SizeBytes)
+		expected[path] = true
+		file, e := m.openRegular(base+"/"+path, size)
 		if e != nil {
 			return fmt.Errorf("发布文件缺失或身份变化")
 		}
 		info, e := file.Stat()
-		if e == nil && info.ModTime().UnixNano() != f.modTime {
+		if e == nil && info.ModTime().UnixNano() != modTime {
 			e = fmt.Errorf("发布文件版本变化")
 		}
 		if e == nil && hash {
-			digest := sha256.New()
-			_, e = io.CopyBuffer(digest, uploadContextReader{ctx, file}, make([]byte, 64<<10))
-			if e == nil && hex.EncodeToString(digest.Sum(nil)) != f.SHA256 {
+			actualDigest := sha256.New()
+			_, e = io.CopyBuffer(actualDigest, uploadContextReader{ctx, file}, make([]byte, 64<<10))
+			if e == nil && hex.EncodeToString(actualDigest.Sum(nil)) != expectedDigest {
 				e = fmt.Errorf("发布文件摘要变化")
 			}
 		}
@@ -496,15 +516,23 @@ func (m *uploadManager) importUpload(u Upload) {
 	targets := map[string]int64{}
 	versions := map[string]int64{}
 	for _, f := range files {
-		relative := u.ID + "/" + f.RelativePath
-		if u.ContentType == "comic" && isImage(f.RelativePath) {
-			relative = filepath.ToSlash(filepath.Dir(relative))
-			targets[relative] += f.SizeBytes
-		} else {
-			targets[relative] = f.SizeBytes
+		path, size, modTime := f.RelativePath, f.SizeBytes, f.modTime
+		if f.PublishedPath != "" {
+			if !validUploadFileOutput(f.PublishedPath, f.tempPath, f.PublishedSizeBytes, f.publishedSHA256, f.publishedModTime) {
+				_, _ = m.app.db.ExecContext(ctx, "UPDATE uploads SET import_state='failed',error='MP4发布事实无效，文件仍已保留',revision=revision+1,updated_at=? WHERE id=? AND state='published'", now(), u.ID)
+				return
+			}
+			path, size, modTime = f.PublishedPath, f.PublishedSizeBytes, f.publishedModTime
 		}
-		if f.modTime > versions[relative] {
-			versions[relative] = f.modTime
+		relative := u.ID + "/" + path
+		if u.ContentType == "comic" && isImage(path) {
+			relative = filepath.ToSlash(filepath.Dir(relative))
+			targets[relative] += size
+		} else {
+			targets[relative] = size
+		}
+		if modTime > versions[relative] {
+			versions[relative] = modTime
 		}
 	}
 	ids, covered, err := m.app.collectionCovered(ctx, u.LibraryID, targets, versions)

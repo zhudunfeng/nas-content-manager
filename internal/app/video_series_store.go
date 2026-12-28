@@ -52,7 +52,7 @@ func (a *App) videoPublishedItemCondition() string {
 // filePublishedCondition 以相同的尺寸、时间及根路径规则校验单个媒体文件，允许调用方复用采集清单投影。
 func filePublishedCondition(path string, root string, roots string, collection string) string {
 	download := `EXISTS(SELECT 1 FROM downloads vd JOIN download_files vf ON vf.download_id=vd.id AND vf.version=vd.manifest_version WHERE vd.ready=1 AND vf.selected=1 AND NOT ` + removedDownloadFile("vf") + ` AND vf.mod_time>0 AND vf.size_bytes=i.size AND vf.mod_time=i.mod_time AND ` + videoSQLPath("vd.local_root") + `=` + root + ` AND ` + videoSQLPath("vd.final_path||'/'||vf.relative_path") + `=` + path + `)`
-	upload := `EXISTS(SELECT 1 FROM uploads vu JOIN upload_files vf ON vf.upload_id=vu.id WHERE vu.state='published' AND vf.mod_time>0 AND vf.size_bytes=i.size AND vf.mod_time=i.mod_time AND ` + videoSQLPath("vu.root") + `=` + root + ` AND ` + videoSQLPath("vu.root||'/complete/'||vu.content_type||'/'||vu.id||'/'||vf.relative_path") + `=` + path + `)`
+	upload := `EXISTS(SELECT 1 FROM uploads vu JOIN upload_files vf ON vf.upload_id=vu.id LEFT JOIN upload_file_outputs vo ON vo.file_id=vf.id WHERE vu.state='published' AND coalesce(vo.mod_time,vf.mod_time)>0 AND coalesce(vo.size_bytes,vf.size_bytes)=i.size AND coalesce(vo.mod_time,vf.mod_time)=i.mod_time AND ` + videoSQLPath("vu.root") + `=` + root + ` AND ` + videoSQLPath("vu.root||'/complete/'||vu.content_type||'/'||vu.id||'/'||coalesce(vo.relative_path,vf.relative_path)") + `=` + path + `)`
 	// 同一受管根可以包含多个任务；必须匹配其中一个精确发布文件，不能被无关任务错误拒绝。
 	return `NOT EXISTS(SELECT 1 FROM ` + roots + ` vr WHERE ` + sqlPathContains(path, root) + ` AND NOT (` + download + ` OR ` + upload + ` OR ` + collection + `))`
 }

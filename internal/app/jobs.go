@@ -62,7 +62,11 @@ func (a *App) claimJob() (Job, error) {
 	}
 	defer tx.Rollback()
 	var job Job
-	err = tx.QueryRowContext(a.ctx, "SELECT id,library_id,kind,status,processed,message,created_at,updated_at,coalesce(item_id,0) FROM jobs WHERE status='queued' ORDER BY CASE kind WHEN 'scan' THEN 0 ELSE 1 END,id LIMIT 1").Scan(&job.ID, &job.LibraryID, &job.Kind, &job.Status, &job.Processed, &job.Message, &job.CreatedAt, &job.UpdatedAt, &job.ItemID)
+	err = tx.QueryRowContext(a.ctx, `SELECT j.id,j.library_id,j.kind,j.status,j.processed,j.message,j.created_at,j.updated_at,coalesce(j.item_id,0)
+		FROM jobs j WHERE j.status='queued'
+		AND NOT (j.kind='transcode' AND EXISTS(SELECT 1 FROM jobs active WHERE active.item_id=j.item_id AND active.kind='enrich' AND active.status='running'))
+		AND NOT (j.kind='enrich' AND EXISTS(SELECT 1 FROM jobs active WHERE active.item_id=j.item_id AND active.kind='transcode' AND active.status='running'))
+		ORDER BY CASE j.kind WHEN 'scan' THEN 0 ELSE 1 END,j.id LIMIT 1`).Scan(&job.ID, &job.LibraryID, &job.Kind, &job.Status, &job.Processed, &job.Message, &job.CreatedAt, &job.UpdatedAt, &job.ItemID)
 	if err != nil {
 		return job, err
 	}
@@ -114,6 +118,8 @@ func (a *App) worker() {
 			err = ctx.Err()
 		} else if job.Kind == "scan" {
 			err = a.runScan(ctx, job)
+		} else if job.Kind == "transcode" {
+			err = a.transcodeVideoJob(ctx, job)
 		} else {
 			err = a.enrich(ctx, job)
 		}
@@ -636,6 +642,8 @@ func fileMIME(path string) string {
 		return audioType
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
+	case ".mp4", ".m4v":
+		return "video/mp4"
 	case ".mkv":
 		return "video/x-matroska"
 	case ".cbz":

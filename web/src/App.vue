@@ -32,7 +32,8 @@ const {
   total, loading, contentError, videoMode, seriesRefreshKey, requestedSeriesId, filteredLibraries, homeShelves, changePage,
   backToComics, libraries, jobs, settings, stats, metadataError, showLibraryDialog, deleting, actionBusy, activeJobs,
   refreshMetadata, libraryCreated, scanLibrary, deleteLibrary, jobAction, selected, reading, readingAutoplay,
-  readingComicContinuation, imageItems, albumRefreshKey, tagsText, tagsBusy, detailError, confirmingRecycle, recycleBusy,
+  readingComicContinuation, imageItems, albumRefreshKey, tagsText, tagsBusy, detailError, conversionBusy, conversionMessage,
+  conversionError, convertAVI, confirmingRecycle, recycleBusy,
   recycleError, recycleUncertain, toggleFavorite, openDetails, episodeUpdated, openAlbumItem, albumsChanged,
   comicMembershipChanged, showRecycleConfirmation, cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin,
   recycleItem, saveTags, startReading, navigateReading, stopReading, uploadLoaded, showUploads, uploadType, pageTitle,
@@ -229,6 +230,9 @@ const {
     :is-admin="isAdmin"
     :tags-busy="tagsBusy"
     :detail-error="detailError"
+    :conversion-busy="conversionBusy"
+    :conversion-message="conversionMessage"
+    :conversion-error="conversionError"
     :confirming-recycle="confirmingRecycle"
     :recycle-busy="recycleBusy"
     :recycle-error="recycleError"
@@ -237,6 +241,7 @@ const {
     @read="startReading"
     @favorite="toggleFavorite"
     @save-tags="saveTags"
+    @convert-avi="convertAVI"
     @confirm-recycle="showRecycleConfirmation"
     @cancel-recycle="cancelRecycleConfirmation"
     @inspect-recycle-bin="inspectRecycleBin"

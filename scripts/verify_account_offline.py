@@ -638,11 +638,11 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
             original = snapshot(target)
             code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(target.parent), '--password-stdin'], password.encode(), secrets, root / ('logs/' + name + '.log'))
             harness.check(code == 1 and snapshot(target) == original and lock_available(target.parent), '离线预检：' + name + '拒绝、逻辑库不变且锁已释放')
-        unsupported_head = root / 'unsupported-schema15/library.db'
+        unsupported_head = root / 'unsupported-schema16/library.db'
         copy_database(source, unsupported_head)
         unsupported_before = snapshot(unsupported_head)
-        code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(unsupported_head.parent), '--password-stdin'], password.encode(), secrets, root / 'logs/unsupported-schema15.log')
-        harness.check(code == 1 and snapshot(unsupported_head) == unsupported_before and lock_available(unsupported_head.parent), '离线维护：当前schema15尚未扩展支持，数据库保持不变')
+        code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(unsupported_head.parent), '--password-stdin'], password.encode(), secrets, root / 'logs/unsupported-schema16.log')
+        harness.check(code == 1 and snapshot(unsupported_head) == unsupported_before and lock_available(unsupported_head.parent), '离线维护：当前schema16尚未扩展支持，数据库保持不变')
         old = root / 'true-v4/library.db'
         old.parent.mkdir()
         create_legacy_database(old, 4, source)
@@ -756,7 +756,7 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
             expected_tables = dict(old_snapshot[2], users=actual[2]['users'], sessions=[])
             harness.check(code == 0 and actual[:2] == old_snapshot[:2] and actual[2] == expected_tables and actual_user[:2] == previous_user[:2] and actual_user[2] != previous_user[2] and actual_user[3] == previous_user[3] + 1 and lock_available(target.parent), '离线成功：' + name + '真实输入仅改hash/修订并清全部会话')
 
-        # 用真实schema14覆盖最高的离线兼容版本；启动器随后将它正常迁移回schema15。
+        # 用真实schema14覆盖最高的离线兼容版本；启动器随后将它正常迁移回schema16。
         with closing(sqlite3.connect(source)) as database:
             database.execute('DROP TABLE scan_job_scopes')
             database.execute('PRAGMA user_version=14')

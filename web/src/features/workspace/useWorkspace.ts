@@ -48,9 +48,9 @@ export function useWorkspace() {
   } = useLibraryWorkspace({ user, libraries, isAdmin, notify, refreshCatalog, contentError })
   const {
     selected, reading, readingAutoplay, readingComicContinuation, imageItems, albumRefreshKey, tagsText, tagsBusy,
-    detailError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite, openDetails,
+    detailError, conversionBusy, conversionMessage, conversionError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite, openDetails,
     episodeUpdated, openAlbumItem, albumsChanged, comicMembershipChanged, showRecycleConfirmation,
-    cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, startReading, startReadingById,
+    cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin, recycleItem, saveTags, convertAVI, startReading, startReadingById,
     navigateReading, stopReading, resetActivity,
   } = useMediaActivity({
     user,
@@ -249,10 +249,10 @@ export function useWorkspace() {
     total, loading, contentError, videoMode, seriesRefreshKey, requestedSeriesId, filteredLibraries, homeShelves, changePage,
     backToComics, libraries, jobs, settings, stats, metadataError, showLibraryDialog, deleting, actionBusy, activeJobs,
     refreshMetadata, libraryCreated, scanLibrary, deleteLibrary, jobAction, selected, reading, readingAutoplay,
-    readingComicContinuation, imageItems, albumRefreshKey, tagsText, tagsBusy, detailError, confirmingRecycle, recycleBusy,
-    recycleError, recycleUncertain, toggleFavorite, openDetails, episodeUpdated, openAlbumItem, albumsChanged,
+    readingComicContinuation, imageItems, albumRefreshKey, tagsText, tagsBusy, detailError, conversionBusy, conversionMessage,
+    conversionError, confirmingRecycle, recycleBusy, recycleError, recycleUncertain, toggleFavorite, openDetails, episodeUpdated, openAlbumItem, albumsChanged,
     comicMembershipChanged, showRecycleConfirmation, cancelRecycleConfirmation, refreshAfterRecycle, inspectRecycleBin,
-    recycleItem, saveTags, startReading, navigateReading, stopReading, uploadLoaded, showUploads, uploadType, pageTitle,
+    recycleItem, saveTags, convertAVI, startReading, navigateReading, stopReading, uploadLoaded, showUploads, uploadType, pageTitle,
     pageDescription, toast, theme, showVideoSeries, showComicSeries, refreshView, retryView, openUploads, openUploadedLibrary,
     toggleTheme, clearFilters, clearCollectionTarget, openUploadSettings,
   }

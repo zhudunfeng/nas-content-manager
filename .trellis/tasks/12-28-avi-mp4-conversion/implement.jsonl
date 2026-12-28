@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "AVI uploads must preserve staged upload accounting and scanner coverage while transforming the published media"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "Conversion routes must use existing authenticated source opening, media streaming, and root boundaries"}
+{"file": ".trellis/spec/frontend/video-playback-contract.md", "reason": "Converted videos must preserve Range playback and item progress semantics"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "Place library actions in the owning catalog component and feature"}

@@ -15,7 +15,7 @@ export interface Library {
 export interface Job {
   /** 任务编号。 */ id: number
   /** 所属媒体库编号。 */ libraryId: number
-  /** 扫描或衍生处理类型。 */ kind: string
+  /** 扫描、衍生处理或视频转码类型。 */ kind: string
   /** 任务生命周期。 */ status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled'
   /** 已处理内容数量。 */ processed: number
   /** 中文任务说明。 */ message: string
