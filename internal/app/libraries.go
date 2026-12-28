@@ -249,9 +249,19 @@ func (a *App) createLibrary(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, "创建媒体库失败")
 		return
 	}
-	_, err = tx.ExecContext(r.Context(), "INSERT INTO jobs(library_id,kind,created_at,updated_at) VALUES(?,'scan',?,?)", id, now(), now())
+	jobResult, err := tx.ExecContext(r.Context(), "INSERT INTO jobs(library_id,kind,created_at,updated_at) VALUES(?,'scan',?,?)", id, now(), now())
 	if err != nil {
 		fail(w, 500, "创建扫描任务失败")
+		return
+	}
+	jobID, err := jobResult.LastInsertId()
+	if err != nil {
+		fail(w, 500, "创建扫描任务失败")
+		return
+	}
+	// 新媒体库初始化必须持久化全量范围，与媒体库和扫描任务同事务提交。
+	if _, err = tx.ExecContext(r.Context(), "INSERT INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,1,'')", jobID); err != nil {
+		fail(w, 500, "创建扫描范围失败")
 		return
 	}
 	if err = tx.Commit(); err != nil {
@@ -342,15 +352,57 @@ func (a *App) scanLibrary(w http.ResponseWriter, r *http.Request) {
 
 // enqueueScan 通过唯一索引保证同一媒体库仅有一个活跃扫描。
 func (a *App) enqueueScan(libraryID int64) (Job, error) {
-	_, err := a.db.ExecContext(a.ctx, "INSERT OR IGNORE INTO jobs(library_id,kind,created_at,updated_at) VALUES(?,'scan',?,?)", libraryID, now(), now())
+	return a.enqueueScanScope(libraryID, true, "")
+}
+
+// enqueueIncrementalScan 只请求扫描媒体库内指定下载任务目录。
+func (a *App) enqueueIncrementalScan(libraryID int64, relativePath string) (Job, error) {
+	library, err := a.libraryByID(libraryID)
 	if err != nil {
 		return Job{}, err
 	}
+	if _, err = scanScopePath(library, relativePath); err != nil {
+		return Job{}, err
+	}
+	return a.enqueueScanScope(libraryID, false, relativePath)
+}
+
+// enqueueScanScope 持久化全量或增量范围，并与任务结束检查串行化以防范围丢失。
+func (a *App) enqueueScanScope(libraryID int64, fullScan bool, relativePath string) (Job, error) {
+	// 扫描范围插入与执行器结束核对共用 App.mu；SQLite 事务内只执行有界元数据写入。
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	tx, err := a.db.BeginTx(a.ctx, nil)
+	if err != nil {
+		return Job{}, err
+	}
+	defer tx.Rollback()
+	if _, err = tx.ExecContext(a.ctx, "INSERT OR IGNORE INTO jobs(library_id,kind,created_at,updated_at) VALUES(?,'scan',?,?)", libraryID, now(), now()); err != nil {
+		return Job{}, err
+	}
 	var job Job
-	err = a.db.QueryRowContext(a.ctx, "SELECT id,library_id,kind,status,processed,message,created_at,updated_at,coalesce(item_id,0) FROM jobs WHERE library_id=? AND kind='scan' AND status IN ('queued','running') ORDER BY id DESC LIMIT 1", libraryID).Scan(&job.ID, &job.LibraryID, &job.Kind, &job.Status, &job.Processed, &job.Message, &job.CreatedAt, &job.UpdatedAt, &job.ItemID)
+	err = tx.QueryRowContext(a.ctx, "SELECT id,library_id,kind,status,processed,message,created_at,updated_at,coalesce(item_id,0) FROM jobs WHERE library_id=? AND kind='scan' AND status IN ('queued','running') ORDER BY id DESC LIMIT 1", libraryID).Scan(&job.ID, &job.LibraryID, &job.Kind, &job.Status, &job.Processed, &job.Message, &job.CreatedAt, &job.UpdatedAt, &job.ItemID)
 	if err == sql.ErrNoRows {
 		return job, fmt.Errorf("扫描任务已结束，请刷新列表")
 	}
+	if err != nil {
+		return Job{}, err
+	}
+	fullValue := 0
+	if fullScan {
+		fullValue = 1
+		relativePath = ""
+	}
+	if _, err = tx.ExecContext(a.ctx, "INSERT OR IGNORE INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,?,?)", job.ID, fullValue, relativePath); err != nil {
+		return Job{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Job{}, err
+	}
+	if !fullScan {
+		// 相同下载目录由主键去重，避免重复下载状态轮询放大文件遍历工作量。
+		a.logger.Info("下载增量扫描范围已排队", "libraryId", libraryID, "jobId", job.ID)
+	}
 	a.notifyWorkers()
-	return job, err
+	return job, nil
 }

@@ -526,7 +526,8 @@ class Harness:
         status = client.json('/api/downloads/connection-test', 'POST', {})
         client.check(status['state'] == 'ready' and status['version'] == 'v5.2.4', '探测固定引擎版本且接受空正文SID登录')
         client.check(client.request('/api/downloads', 'POST', {'requestId': secrets.token_hex(16), 'magnet': 'https://invalid.example/torrent', 'contentType': 'novel', 'createLibrary': True})[0] == 400, '拒绝任意远程种子URL')
-        client.check(client.request('/api/downloads', 'POST', {'requestId': secrets.token_hex(16), 'magnet': 'x' * 70000, 'contentType': 'novel', 'createLibrary': True})[0] == 413, '普通JSON仍受64KiB限制')
+        # 超限请求会被服务主动关闭连接，隔离该请求避免 Windows 把其 RST 误用于下一请求。
+        client.check(client.request('/api/downloads', 'POST', {'requestId': secrets.token_hex(16), 'magnet': 'x' * 70000, 'contentType': 'novel', 'createLibrary': True}, {'Connection': 'close'})[0] == 413, '普通JSON仍受64KiB限制')
         oversized = Fixture('超限上传', [('sample.txt', b'bounded')])
         oversized.torrent = b'x' * (8 * 1024 * 1024 + 1)
         client.check(self.upload(oversized, 'novel')[0] == 413, '种子本体超过8MiB返回413')
@@ -571,11 +572,126 @@ class Harness:
         client.check(task['ready'] and len(items) == 1 and items[0]['relativePath'].endswith('selected.txt'), '所选清单经真实扫描入库，未选占位文件不泄漏')
         item_id = items[0]['id']
         client.check(client.request(f'/api/items/{item_id}/file')[2] == text, '入库读取返回原始字节')
+
+        # 先发布一组真实选中文件，为运行中全量扫描建立经过门禁认可的工作负载。
+        bulk_entries = [(f'selected-{index:04}.txt', f'全量扫描压力项目 {index}\n'.encode('utf-8')) for index in range(1000)]
+        bulk_fixture = self.engine.register(Fixture('全量扫描并发补扫验证', bulk_entries))
+        bulk_task = self.add(bulk_fixture, 'novel')
+        self.select(bulk_task, list(range(len(bulk_entries))))
+        self.wait_task(bulk_task['id'], lambda entry: entry['state'] == 'downloading')
+        self.engine.complete(bulk_fixture.hash)
+        bulk_task = self.wait_task(bulk_task['id'], lambda entry: entry['importState'] == 'imported', timeout=90)
+        client.check(bulk_task['ready'], '一千个选中文件完成发布和增量入库')
+
+        # 同库新下载必须只处理自己的目录，其他已发布下载与大批未选文件均不应进入本轮。
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline and any(job['kind'] == 'scan' and job['status'] in ('queued', 'running') for job in client.json('/api/jobs')['jobs']):
+            time.sleep(.2)
+        scans_before_incremental = [job for job in client.json('/api/jobs')['jobs'] if job['kind'] == 'scan']
+        client.check(not any(job['status'] in ('queued', 'running') for job in scans_before_incremental), '增量范围验证开始前没有活跃扫描')
+        prior_scan_ids = {job['id'] for job in scans_before_incremental}
+        with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+            library_id, library_path, bulk_path = connection.execute('SELECT l.id,l.path,d.final_path FROM downloads d JOIN libraries l ON l.id=d.target_library_id WHERE d.id=?', (bulk_task['id'],)).fetchone()
+        # 在另一受管下载的允许目录中放入未选文件；增量任务不应枚举该目录或扫描媒体库根目录。
+        bulk_files = 50000
+        bulk_sources = list(Path(bulk_path).rglob('selected-*.txt'))
+        if not bulk_sources:
+            raise RuntimeError('全量扫描性能夹具缺少已发布源文件')
+        for index in range(bulk_files):
+            # 分散到一千个真实源文件，避开 Windows 单文件硬链接数量上限。
+            os.link(bulk_sources[index % len(bulk_sources)], Path(bulk_path) / f'unselected-{index:05}.txt')
+        incremental_fixture = self.engine.register(Fixture('下载目录性能范围验证', [('incremental.txt', '只扫描此下载目录'.encode('utf-8'))]))
+        incremental_task = self.add(incremental_fixture, 'novel')
+        self.select(incremental_task, [0])
+        self.wait_task(incremental_task['id'], lambda entry: entry['state'] == 'downloading')
+        self.engine.complete(incremental_fixture.hash)
+        self.wait_task(incremental_task['id'], lambda entry: entry['importState'] == 'imported', timeout=60)
+        deadline = time.monotonic() + 30
+        new_scan_jobs: list[dict[str, Any]] = []
+        while time.monotonic() < deadline:
+            new_scan_jobs = [job for job in client.json('/api/jobs')['jobs'] if job['kind'] == 'scan' and job['id'] not in prior_scan_ids]
+            if len(new_scan_jobs) == 1 and new_scan_jobs[0]['status'] == 'completed':
+                break
+            time.sleep(.2)
+        client.check(len(new_scan_jobs) == 1 and new_scan_jobs[0]['status'] == 'completed' and new_scan_jobs[0]['processed'] == 1, '存在五万个目标目录外未选文件时，增量扫描仍只登记自身文件')
+        incremental_scan_id = new_scan_jobs[0]['id'] if len(new_scan_jobs) == 1 else None
+        incremental_scan_log = None
+        for line in (self.root / 'application.log').read_text(encoding='utf-8').splitlines():
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if record.get('msg') == '媒体扫描轮次结束' and record.get('jobId') == incremental_scan_id:
+                incremental_scan_log = record
+                break
+        client.check(incremental_scan_id is not None and incremental_scan_log is not None and incremental_scan_log.get('visitedEntries') == 3, '五万个目标外文件未被枚举，增量扫描只访问下载目录、标题目录和目标文件')
+        scan_log_records: list[dict[str, Any]] = []
+        for line in (self.root / 'application.log').read_text(encoding='utf-8').splitlines():
+            try:
+                scan_log_records.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+        client.check(any(record.get('msg') == '扫描任务最终完成' and record.get('jobId') == incremental_scan_id for record in scan_log_records), '只有最终任务状态完成后才记录扫描完成日志')
+
+        # 大批未选文件位于真实发布目录的允许父级；全量扫描会逐项检查门禁并保持运行窗口。
+        full_scan = client.json(f'/api/libraries/{library_id}/scan', 'POST', {}, status=202)['job']
+        deadline = time.monotonic() + 60
+        advanced_full_scan: dict[str, Any] | None = None
+        while time.monotonic() < deadline:
+            advanced_full_scan = next((job for job in client.json('/api/jobs')['jobs'] if job['id'] == full_scan['id']), None)
+            if advanced_full_scan and advanced_full_scan['status'] == 'running' and advanced_full_scan['processed'] >= 25:
+                break
+            if advanced_full_scan and advanced_full_scan['status'] in ('completed', 'failed', 'cancelled'):
+                break
+            time.sleep(.05)
+        client.check(advanced_full_scan is not None and advanced_full_scan['status'] == 'running' and advanced_full_scan['processed'] >= 25, '全量扫描已处理受管下载并进入五万未选文件范围')
+
+        # 下载协调器三秒轮询，而全量测试扫描更快；在根目录已读取后直接持久化一条已入库目录范围，确定性验证 worker 的补扫消费。
+        with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+            connection.execute("INSERT OR IGNORE INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,0,?)", (full_scan['id'], incremental_task['id']))
+            connection.execute("UPDATE downloads SET scan_job_id=?,import_state='scanning' WHERE id=?", (full_scan['id'], incremental_task['id']))
+        deadline = time.monotonic() + 60
+        completed_full_scan: dict[str, Any] | None = None
+        while time.monotonic() < deadline:
+            completed_full_scan = next((job for job in client.json('/api/jobs')['jobs'] if job['id'] == full_scan['id']), None)
+            if completed_full_scan and completed_full_scan['status'] == 'completed':
+                break
+            time.sleep(.1)
+        with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+            concurrent_scan_id = connection.execute('SELECT scan_job_id FROM downloads WHERE id=?', (incremental_task['id'],)).fetchone()[0]
+            remaining_scope = connection.execute('SELECT count(*) FROM scan_job_scopes WHERE job_id=? AND full_scan=0 AND relative_path=?', (full_scan['id'], incremental_task['id'])).fetchone()[0]
+        client.check(completed_full_scan is not None and completed_full_scan['status'] == 'completed' and concurrent_scan_id == full_scan['id'] and completed_full_scan['processed'] == len(bulk_entries) + 3 and remaining_scope == 0, '运行中的全量任务消费已持久化增量范围并恰好登记一千零三个项目')
+
+        # 移除未选压力文件，避免迁移验证重复承受目录外内容遍历成本。
+        for path in Path(bulk_path).glob('unselected-*.txt'):
+            path.unlink()
+
         client.json(f'/api/items/{item_id}/favorite', 'POST', {'favorite': True})
         client.json(f'/api/items/{item_id}/progress', 'PUT', {'position': 2, 'total': 5, 'locator': ''})
         before = sum(endpoint == 'torrents/add' for endpoint, _ in self.engine.commands)
         self.stop()
+        # 模拟仅含版本14结构的数据库，并保留排队全量任务验证迁移补齐扫描范围。
+        with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+            active_scans = connection.execute("SELECT count(*) FROM jobs WHERE kind='scan' AND status IN ('queued','running')").fetchone()[0]
+            assert active_scans == 0, '插入迁移验证任务前应没有活跃扫描'
+            library_id = connection.execute('SELECT target_library_id FROM downloads WHERE id=?', (id,)).fetchone()[0]
+            connection.execute("INSERT INTO jobs(library_id,kind,status,created_at,updated_at) VALUES(?,'scan','running',strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'))", (library_id,))
+            migration_scan_id = connection.execute('SELECT last_insert_rowid()').fetchone()[0]
+            connection.execute('DROP TABLE scan_job_scopes')
+            connection.execute('PRAGMA user_version=14')
         self.start()
+        with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+            migrated_version = connection.execute('PRAGMA user_version').fetchone()[0]
+        client.check(migrated_version == 15, '旧版数据库升级到增量扫描范围结构')
+        deadline = time.monotonic() + 60
+        migrated_scan = None
+        while time.monotonic() < deadline:
+            migrated_scan = next((job for job in client.json('/api/jobs')['jobs'] if job['id'] == migration_scan_id), None)
+            if migrated_scan and migrated_scan['status'] == 'completed':
+                break
+            time.sleep(.2)
+        migrated_processed_expected = len(bulk_entries) + 2
+        client.check(migrated_scan is not None and migrated_scan['status'] == 'completed' and migrated_scan['processed'] == migrated_processed_expected, '重启恢复旧运行中扫描并补全全量范围，扫描全部一千零二个已发布文件')
         restored = self.wait_task(id, lambda item: item['importState'] == 'imported')
         state = client.json(f'/api/items/{item_id}')['item']
         client.check(restored['id'] == id and state['favorite'] and state['progress']['position'] == 2, '应用重启保持任务、收藏和进度')

@@ -592,6 +592,13 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
         harness.stop()
         seed_unrelated(harness)
         source = harness.root / 'data/library.db'
+        supported_source = root / 'supported-v14/library.db'
+        copy_database(source, supported_source)
+        with closing(sqlite3.connect(supported_source)) as database:
+            database.execute('DROP TABLE scan_job_scopes')
+            database.execute('PRAGMA user_version=14')
+            database.commit()
+        supported_before = snapshot(supported_source)
         files = fixture_files(harness.root)
         before = snapshot(source)
 
@@ -624,13 +631,18 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
         ]
         for name, statements in invalid_sql:
             target = root / ('invalid-' + name) / 'library.db'
-            copy_database(source, target)
+            copy_database(supported_source, target)
             with closing(sqlite3.connect(target)) as database:
                 database.executescript(statements)
                 database.commit()
             original = snapshot(target)
             code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(target.parent), '--password-stdin'], password.encode(), secrets, root / ('logs/' + name + '.log'))
             harness.check(code == 1 and snapshot(target) == original and lock_available(target.parent), '离线预检：' + name + '拒绝、逻辑库不变且锁已释放')
+        unsupported_head = root / 'unsupported-schema15/library.db'
+        copy_database(source, unsupported_head)
+        unsupported_before = snapshot(unsupported_head)
+        code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(unsupported_head.parent), '--password-stdin'], password.encode(), secrets, root / 'logs/unsupported-schema15.log')
+        harness.check(code == 1 and snapshot(unsupported_head) == unsupported_before and lock_available(unsupported_head.parent), '离线维护：当前schema15尚未扩展支持，数据库保持不变')
         old = root / 'true-v4/library.db'
         old.parent.mkdir()
         create_legacy_database(old, 4, source)
@@ -665,7 +677,7 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
             code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(multiple.parent), '--password-stdin'], password.encode(), secrets, root / ('logs/true-v' + str(version) + '-multiple.log'))
             harness.check(code == 1 and snapshot(multiple) == multiple_before, '历史schema' + str(version) + '仍拒绝非法第二账号且原样保留')
         if os.name == 'nt':
-            for version, target_version, original_source in ((5, 6, legacy), (6, 5, legacy6), (CURRENT_SCHEMA_VERSION, 6, source), (6, 7, legacy6)):
+            for version, target_version, original_source in ((5, 6, legacy), (6, 5, legacy6), (14, 6, supported_source), (6, 7, legacy6)):
                 drift = root / ('drift-' + str(version) + '-' + str(target_version)) / 'library.db'
                 copy_database(original_source, drift)
                 drift_before = snapshot(drift)
@@ -711,32 +723,32 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
 
         # 真正Console的两种Ctrl+C分别覆盖两个提示，绝不以管道EOF代替。
         if os.name == 'nt':
-            evidence['permissionFixture'] = verify_windows_permission(binary, source, root, secrets, password)
+            evidence['permissionFixture'] = verify_windows_permission(binary, supported_source, root, secrets, password)
             evidence['actualPermissionDenial'] = evidence['permissionFixture'].get('established') is True
             if evidence['actualPermissionDenial']:
                 harness.check(True, '真实ACL：普通写句柄确被拒绝、维护退出1且无写，原始ACL完整恢复')
             for scenario in ('key-cancel', 'event-cancel', 'eof-cancel'):
                 for stage in (1, 2):
-                    record = run_console(binary, source.parent, scenario, stage, password, secrets, 'Partial1!' + generate_password())
+                    record = run_console(binary, supported_source.parent, scenario, stage, password, secrets, 'Partial1!' + generate_password())
                     evidence['windowsConsole'].append(record)
-                    harness.check(snapshot(source) == before and fixture_files(harness.root) == files and lock_available(source.parent), '真实Console：' + scenario + '提示' + str(stage) + '原模式恢复、秘密无回显、130退出且无写')
+                    harness.check(snapshot(supported_source) == supported_before and fixture_files(harness.root) == files and lock_available(supported_source.parent), '真实Console：' + scenario + '提示' + str(stage) + '原模式恢复、秘密无回显、130退出且无写')
             for scenario, stage in (('mismatch', 2), ('pipe-event', 1), ('stdin-terminal', 1)):
-                record = run_console(binary, source.parent, scenario, stage, password, secrets, 'Different1!' + generate_password())
+                record = run_console(binary, supported_source.parent, scenario, stage, password, secrets, 'Different1!' + generate_password())
                 evidence['windowsConsole'].append(record)
-                harness.check(snapshot(source) == before and fixture_files(harness.root) == files and lock_available(source.parent), '真实Console：' + scenario + '有界退出、恢复及无写通过')
+                harness.check(snapshot(supported_source) == supported_before and fixture_files(harness.root) == files and lock_available(supported_source.parent), '真实Console：' + scenario + '有界退出、恢复及无写通过')
             target = root / 'console-punctuation/library.db'
-            copy_database(source, target)
+            copy_database(supported_source, target)
             punctuation_password = 'Aa1' + string.punctuation
             record = run_console(binary, target.parent, 'success-separated', 2, punctuation_password, [*secrets, punctuation_password.encode()], punctuation_password + 'x\b')
             evidence['windowsConsole'].append(record)
             actual_console = snapshot(target)
-            harness.check(actual_console[2]['sessions'] == [] and actual_console[2]['users'][0][3] == before[2]['users'][0][3] + 1 and lock_available(target.parent), '真实Console：全部32个标点逐键及退格、两提示分开确认成功且模式恢复')
+            harness.check(actual_console[2]['sessions'] == [] and actual_console[2]['users'][0][3] == supported_before[2]['users'][0][3] + 1 and lock_available(target.parent), '真实Console：全部32个标点逐键及退格、两提示分开确认成功且模式恢复')
 
         # 每种合法边界独立副本真实执行，确认恰好一次推进修订并清掉旧会话。
         valid_inputs: list[tuple[str, bytes]] = [('ten', b'Aa1!abcdef'), ('seventy-two', b'Aa1!' + b'x' * 68), ('lf', password.encode() + b'\n'), ('crlf', password.encode() + b'\r\n'), ('punctuation', ('Aa1' + string.punctuation).encode())]
         for name, value in valid_inputs:
             target = root / ('valid-' + name) / 'library.db'
-            copy_database(source, target)
+            copy_database(supported_source, target)
             old_snapshot = snapshot(target)
             code, _, _ = run_cli(binary, ['account', 'reset-password', '--data-dir', str(target.parent), '--password-stdin'], value, [*secrets, value.rstrip(b'\r\n')], root / ('logs/valid-' + name + '.log'))
             actual = snapshot(target)
@@ -744,17 +756,25 @@ def verify_offline(binary: Path, root: Path, assertions: list[str]) -> dict[str,
             expected_tables = dict(old_snapshot[2], users=actual[2]['users'], sessions=[])
             harness.check(code == 0 and actual[:2] == old_snapshot[:2] and actual[2] == expected_tables and actual_user[:2] == previous_user[:2] and actual_user[2] != previous_user[2] and actual_user[3] == previous_user[3] + 1 and lock_available(target.parent), '离线成功：' + name + '真实输入仅改hash/修订并清全部会话')
 
+        # 用真实schema14覆盖最高的离线兼容版本；启动器随后将它正常迁移回schema15。
+        with closing(sqlite3.connect(source)) as database:
+            database.execute('DROP TABLE scan_job_scopes')
+            database.execute('PRAGMA user_version=14')
+            database.commit()
+        maintenance_before = snapshot(source)
         if os.name == 'nt':
             evidence['windowsConsole'].append(run_console(binary, source.parent, 'success', 1, password, secrets, password))
         else:
             code, _, _ = run_cli(binary, command, password.encode(), secrets, root / 'logs/final-success.log')
             harness.check(code == 0, '离线成功：实际停机密码重置返回成功')
         actual = snapshot(source)
-        harness.check(actual[0:2] == before[0:2] and actual[2] == dict(before[2], users=actual[2]['users'], sessions=[]) and actual[2]['users'][0][:2] == before[2]['users'][0][:2] and actual[2]['users'][0][2] != before[2]['users'][0][2] and actual[2]['users'][0][3] == before[2]['users'][0][3] + 1 and fixture_files(harness.root) == files and lock_available(source.parent), '离线最终：所有非账号表、running作业、dispatching动作、pending缓存与媒体原样保留')
+        harness.check(actual[0:2] == maintenance_before[0:2] and actual[2] == dict(maintenance_before[2], users=actual[2]['users'], sessions=[]) and actual[2]['users'][0][:2] == maintenance_before[2]['users'][0][:2] and actual[2]['users'][0][2] != maintenance_before[2]['users'][0][2] and actual[2]['users'][0][3] == maintenance_before[2]['users'][0][3] + 1 and fixture_files(harness.root) == files and lock_available(source.parent), '离线最终：schema14所有非账号表、pending动作与媒体原样保留')
         with closing(harness.database()) as database:
             harness.check(database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok' and database.execute('PRAGMA foreign_key_check').fetchone() is None, '离线最终：SQLite完整性与全部外键一致')
         harness.start()
-        harness.check(harness.client.request('/api/stats', headers={'Cookie': 'nas_session=' + token})[0] == 401 and harness.client.request('/api/login', 'POST', credentials)[0] == 401 and harness.client.request('/api/login', 'POST', dict(credentials, password=password))[0] == 200, '离线恢复：实际重启后全部旧Cookie/旧密码失效，新密码成功登录')
+        with closing(harness.database()) as database:
+            migrated_head = database.execute('PRAGMA user_version').fetchone()[0]
+        harness.check(migrated_head == CURRENT_SCHEMA_VERSION and harness.client.request('/api/stats', headers={'Cookie': 'nas_session=' + token})[0] == 401 and harness.client.request('/api/login', 'POST', credentials)[0] == 401 and harness.client.request('/api/login', 'POST', dict(credentials, password=password))[0] == 200, '离线恢复：schema14重置后升级当前头，旧Cookie/旧密码失效且新密码成功登录')
         evidence.update({'realCLI': True, 'rawOutputSecretScan': True, 'canonicalAliasLock': True, 'noRecoverySideEffects': True, 'restartCredentials': True})
         return evidence
     finally:

@@ -22,7 +22,7 @@ type Config struct {
 	WebDirExplicit      bool                // 是否显式配置 NAS_WEB_DIR；显式目录优先于发布包内嵌资源。
 	FFmpegPath          string              // NAS_FFMPEG_PATH，可选 FFmpeg 绝对路径；未设置时优先包内 tools，再查系统 PATH。
 	FFprobePath         string              // NAS_FFPROBE_PATH，可选 FFprobe 绝对路径；未设置时优先包内 tools，再查系统 PATH。
-	ScanIntervalMinutes int                 // 全库定期对账间隔分钟数，NAS_SCAN_INTERVAL_MINUTES，默认 60。
+	ScanIntervalMinutes int                 // 全库定期对账间隔分钟数，NAS_SCAN_INTERVAL_MINUTES，默认 360（6 小时）。
 	CacheMaxBytes       int64               // 封面缓存容量字节数，NAS_CACHE_MAX_MB，默认 1024 MiB。
 	MinFreeBytes        uint64              // 生成衍生物前要求的剩余空间，NAS_MIN_FREE_MB，默认 512 MiB。
 	CookieSecure        bool                // 是否仅通过 HTTPS 发送会话，NAS_COOKIE_SECURE，默认 false。
@@ -72,7 +72,7 @@ func LoadConfigWithLookup(lookup func(string) string) (Config, error) {
 	if len(c.MediaRoots) == 0 {
 		return c, fmt.Errorf("NAS_MEDIA_ROOTS 至少需要一个目录")
 	}
-	c.ScanIntervalMinutes, err = source.integer("NAS_SCAN_INTERVAL_MINUTES", 60, 1, 10080)
+	c.ScanIntervalMinutes, err = source.integer("NAS_SCAN_INTERVAL_MINUTES", 360, 1, 10080)
 	if err != nil {
 		return c, err
 	}

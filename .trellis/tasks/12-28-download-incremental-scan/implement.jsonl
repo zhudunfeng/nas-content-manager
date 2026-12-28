@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "扫描任务合并、恢复、状态与全量缺失标记契约"}
+{"file": ".trellis/spec/backend/download-contract.md", "reason": "下载发布门禁与实际入库覆盖语义"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "记录扫描策略切换与完成的中文业务日志"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "覆盖下载、持久任务、扫描执行和覆盖核对边界"}

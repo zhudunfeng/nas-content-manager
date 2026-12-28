@@ -331,7 +331,8 @@ func (m *downloadManager) syncImport(ctx context.Context, d downloadRecord, file
 			return err
 		}
 	}
-	job, err := m.app.enqueueScan(library)
+	// 每个下载任务只扫描自己的最终目录，避免重新枚举同库的历史下载与普通媒体。
+	job, err := m.app.enqueueIncrementalScan(library, d.ID)
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -340,7 +341,7 @@ func (m *downloadManager) syncImport(ctx context.Context, d downloadRecord, file
 	}
 	_, err = m.app.db.ExecContext(ctx, "UPDATE downloads SET scan_job_id=?,scan_attempts=scan_attempts+1,import_state='queued',updated_at=? WHERE id=? AND revision=?", job.ID, now(), d.ID, d.Revision)
 	if err == nil {
-		m.app.logger.Info("下载内容已安排媒体扫描", "downloadId", d.ID, "libraryId", library, "jobId", job.ID)
+		m.app.logger.Info("下载内容已安排目录增量扫描", "downloadId", d.ID, "libraryId", library, "jobId", job.ID)
 	}
 	return err
 }

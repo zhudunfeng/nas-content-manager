@@ -18,7 +18,7 @@ Applies to `media_album_*.go`, `listItems` album filters, schema10, and the `Med
 
 - `mutateMediaAlbum(ctx context.Context, db *sql.DB, actor accountMutationActor, action string, albumID int64, itemID int64, name string, kind string, revision int64) (MediaAlbum,error)` revalidates the actual account/session in the write transaction.
 - `schemaV10` adds STRICT `media_albums(id,user_id,name,type,revision,created_at,updated_at)` and `media_album_items(album_id,item_id,added_at)`. Owner/item references cascade; the member composite primary key makes PUT idempotent. Preserve frozen schemas1–9.
-- `checkMediaAlbumSchemaStructure(ctx context.Context, reader recycleSchemaReader) error` requires ordinary STRICT tables and exact nonhidden declared field/type sets. Snapshots require current head12 and33 core tables; offline account reset explicitly supports5–12, checks album structure at10–12 and upload structure at11/12 without recovering any upload work.
+- `checkMediaAlbumSchemaStructure(ctx context.Context, reader recycleSchemaReader) error` requires ordinary STRICT tables and exact nonhidden declared field/type sets. Snapshots require current head15 and37 core tables; offline account reset explicitly supports5–14, checks album structure at10–14 and upload structure at11–14 without recovering any upload work. Schema15 remains outside that maintenance support set.
 
 ## 3. Contracts
 

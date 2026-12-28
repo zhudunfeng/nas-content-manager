@@ -134,8 +134,29 @@ func (a *App) worker() {
 				message = "任务已取消"
 			}
 			a.logger.Warn("后台任务未完成", "jobId", job.ID, "kind", job.Kind, "error", message)
+		} else if job.Kind == "scan" {
+			// 入队与结束检查共用 App.mu，结束窗口内到达的范围会被重排而不丢失。
+			var pending bool
+			checkErr := a.db.QueryRowContext(a.ctx, "SELECT EXISTS(SELECT 1 FROM scan_job_scopes WHERE job_id=?)", job.ID).Scan(&pending)
+			if checkErr != nil {
+				status, message = "failed", "无法核对待扫描范围"
+				a.logger.Error("扫描任务结束核对失败", "jobId", job.ID, "error", checkErr)
+			} else if pending {
+				status, message = "queued", "发现新增扫描范围，继续处理"
+			}
 		}
-		_, _ = a.db.ExecContext(a.ctx, "UPDATE jobs SET status=?,message=?,updated_at=? WHERE id=? AND status='running'", status, message, now(), job.ID)
+		result, updateErr := a.db.ExecContext(a.ctx, "UPDATE jobs SET status=?,message=?,updated_at=? WHERE id=? AND status='running'", status, message, now(), job.ID)
+		if updateErr == nil {
+			if changed, rowsErr := result.RowsAffected(); rowsErr == nil && changed == 1 && job.Kind == "scan" {
+				if status == "completed" {
+					a.logger.InfoContext(a.ctx, "扫描任务最终完成", "jobId", job.ID, "libraryId", job.LibraryID)
+				} else if status == "queued" {
+					a.logger.InfoContext(a.ctx, "扫描任务重新排队", "jobId", job.ID, "libraryId", job.LibraryID)
+				}
+			}
+		} else {
+			a.logger.Error("后台任务状态保存失败", "jobId", job.ID, "kind", job.Kind, "error", updateErr)
+		}
 		if job.Kind == "enrich" {
 			// 处理期间源文件若被替换，旧任务不覆盖新版本状态，重新安排仍待处理的版本。
 			_, _ = a.db.ExecContext(a.ctx, "INSERT OR IGNORE INTO jobs(library_id,item_id,kind,created_at,updated_at) SELECT library_id,id,'enrich',?,? FROM items WHERE id=? AND enrich_state='pending' AND EXISTS(SELECT 1 FROM jobs WHERE id=? AND status<>'cancelled')", now(), now(), job.ItemID, job.ID)
@@ -218,7 +239,7 @@ func (a *App) retryJob(w http.ResponseWriter, r *http.Request) {
 	respond(w, 200, map[string]bool{"ok": true})
 }
 
-// runScan 轻量登记文件，扫描完全成功后才更新缺失标记。
+// runScan 按持久化范围执行增量或全库扫描，只有全库成功后更新全库缺失标记。
 func (a *App) runScan(ctx context.Context, job Job) error {
 	// 扫描完整持有共享锁，防止旧目录快照在移入回收站之后重新写入索引。
 	a.recycleMu.RLock()
@@ -237,14 +258,106 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 	}
 	_, _ = a.db.ExecContext(ctx, "UPDATE libraries SET status='scanning' WHERE id=?", library.ID)
 	a.logger.InfoContext(ctx, "媒体扫描开始", "libraryId", library.ID, "jobId", job.ID)
-	token := now()
-	var processed int64
-	var namedComics int64
-	var namedVideos int64
-	err = filepath.WalkDir(library.Path, func(path string, entry fs.DirEntry, walkErr error) error {
+	stats := scanStats{}
+	var fullScanCompleted bool
+	var fullScanProcessed int64
+	for {
+		var hasFullScan bool
+		err = a.db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM scan_job_scopes WHERE job_id=? AND full_scan=1)", job.ID).Scan(&hasFullScan)
+		if err != nil {
+			return err
+		}
+		if hasFullScan {
+			// 每轮全量扫描使用新令牌，避免多轮间相互掩盖文件缺失。
+			token := now()
+			before := stats.processed
+			if err = a.scanDirectory(ctx, job, library, gate, library.Path, token, &stats); err != nil {
+				_, _ = a.db.ExecContext(a.ctx, "UPDATE libraries SET status='error' WHERE id=?", library.ID)
+				return err
+			}
+			fullScanProcessed = stats.processed - before
+			// 空挂载可能只是网络存储临时失联；保留旧索引供用户确认，绝不清库。
+			if fullScanProcessed > 0 {
+				// 冻结、未发布或离线下载保留旧索引；普通媒体继续采用原缺失标记语义。
+				if err = a.markScanMissing(ctx, library, token, gate); err != nil {
+					return err
+				}
+			}
+			if _, err = a.db.ExecContext(ctx, "DELETE FROM scan_job_scopes WHERE job_id=? AND full_scan=1", job.ID); err != nil {
+				return err
+			}
+			fullScanCompleted = true
+		}
+		paths, queryErr := a.pendingScanPaths(ctx, job.ID, 64)
+		if queryErr != nil {
+			return queryErr
+		}
+		if len(paths) == 0 {
+			break
+		}
+		for _, relativePath := range paths {
+			root, pathErr := scanScopePath(library, relativePath)
+			if pathErr != nil {
+				_, _ = a.db.ExecContext(a.ctx, "UPDATE libraries SET status='error' WHERE id=?", library.ID)
+				return pathErr
+			}
+			token := now()
+			if err = a.scanDirectory(ctx, job, library, gate, root, token, &stats); err != nil {
+				_, _ = a.db.ExecContext(a.ctx, "UPDATE libraries SET status='error' WHERE id=?", library.ID)
+				return err
+			}
+			// 仅在本目录扫描成功后删除范围；中断会安全地重复执行同一幂等扫描。
+			if _, err = a.db.ExecContext(ctx, "DELETE FROM scan_job_scopes WHERE job_id=? AND full_scan=0 AND relative_path=?", job.ID, relativePath); err != nil {
+				return err
+			}
+		}
+	}
+	status := "empty"
+	if fullScanCompleted {
+		if fullScanProcessed > 0 {
+			status = "ready"
+		}
+	} else {
+		var hasItems bool
+		if err = a.db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM items WHERE library_id=? AND missing=0 AND "+activeRecycleItem("items")+")", library.ID).Scan(&hasItems); err != nil {
+			return err
+		}
+		if hasItems {
+			status = "ready"
+		}
+	}
+	_, err = a.db.ExecContext(ctx, "UPDATE libraries SET status=?,last_scanned_at=? WHERE id=?", status, now(), library.ID)
+	if err != nil {
+		return err
+	}
+	_, _ = a.db.ExecContext(ctx, "UPDATE jobs SET processed=?,updated_at=? WHERE id=?", stats.processed, now(), job.ID)
+	a.logger.InfoContext(ctx, "媒体扫描轮次结束", "libraryId", library.ID, "jobId", job.ID, "processed", stats.processed, "visitedEntries", stats.visitedEntries, "fullScan", fullScanCompleted)
+	if stats.namedComics > 0 {
+		a.logger.InfoContext(ctx, "漫画扫描已使用获取名称", "libraryId", library.ID, "count", stats.namedComics)
+	}
+	if stats.namedVideos > 0 {
+		a.logger.InfoContext(ctx, "视频扫描已使用获取名称", "libraryId", library.ID, "count", stats.namedVideos)
+	}
+	a.notifyWorkers()
+	return nil
+}
+
+// scanStats 汇总一项扫描任务实际登记的媒体与来源标题数。
+type scanStats struct {
+	processed      int64 // 本任务已登记的媒体数量。
+	visitedEntries int64 // WalkDir 实际访问的目录项数量，用于核对遍历范围。
+	namedComics    int64 // 使用来源标题的漫画目录数量。
+	namedVideos    int64 // 使用来源标题的视频数量。
+}
+
+// scanDirectory 只遍历指定根目录及其后代，并复用同一媒体登记与下载门禁逻辑。
+func (a *App) scanDirectory(ctx context.Context, job Job, library Library, gate *downloadGate, root string, token string, stats *scanStats) error {
+	return filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		// 记录真实遍历条目，避免仅凭入库数量漏掉无关目录的额外枚举成本。
+		stats.visitedEntries++
 		if walkErr != nil {
 			return fmt.Errorf("目录遍历失败，请检查挂载与权限")
 		}
@@ -300,9 +413,9 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 				return err
 			}
 			if comicTitle != "" {
-				namedComics++
+				stats.namedComics++
 			}
-			processed++
+			stats.processed++
 		} else {
 			if !matchesType(library.Type, path) {
 				return nil
@@ -320,41 +433,59 @@ func (a *App) runScan(ctx context.Context, job Job) error {
 				return err
 			}
 			if sourceTitle != "" {
-				namedVideos++
+				stats.namedVideos++
 			}
-			processed++
+			stats.processed++
 		}
-		if processed%25 == 0 {
-			_, _ = a.db.ExecContext(ctx, "UPDATE jobs SET processed=?,message='正在发现内容',updated_at=? WHERE id=?", processed, now(), job.ID)
+		if stats.processed%25 == 0 {
+			_, _ = a.db.ExecContext(ctx, "UPDATE jobs SET processed=?,message='正在发现内容',updated_at=? WHERE id=?", stats.processed, now(), job.ID)
 		}
 		return nil
 	})
+}
+
+// pendingScanPaths 返回有界的一批媒体库相对目录，限制单次任务的临时内存。
+func (a *App) pendingScanPaths(ctx context.Context, jobID int64, limit int) ([]string, error) {
+	rows, err := a.db.QueryContext(ctx, "SELECT relative_path FROM scan_job_scopes WHERE job_id=? AND full_scan=0 ORDER BY relative_path LIMIT ?", jobID, limit)
 	if err != nil {
-		_, _ = a.db.ExecContext(a.ctx, "UPDATE libraries SET status='error' WHERE id=?", library.ID)
-		return err
+		return nil, err
 	}
-	// 空挂载可能只是网络存储临时失联；保留旧索引供用户确认，绝不清库。
-	if processed > 0 {
-		// 冻结、未发布或离线下载保留旧索引；普通媒体继续采用原缺失标记语义。
-		err = a.markScanMissing(ctx, library, token, gate)
-		if err != nil {
-			return err
+	defer rows.Close()
+	paths := make([]string, 0, limit)
+	for rows.Next() {
+		var relativePath string
+		if err = rows.Scan(&relativePath); err != nil {
+			return nil, err
+		}
+		paths = append(paths, relativePath)
+	}
+	return paths, rows.Err()
+}
+
+// scanScopePath 校验增量扫描目录处于媒体库内，且路径各段均不是符号链接。
+func scanScopePath(library Library, relativePath string) (string, error) {
+	clean := filepath.Clean(filepath.FromSlash(relativePath))
+	if relativePath == "" || filepath.IsAbs(clean) || filepath.VolumeName(clean) != "" || clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(os.PathSeparator)) || filepath.ToSlash(clean) != relativePath {
+		return "", fmt.Errorf("增量扫描目录不安全")
+	}
+	rootInfo, err := os.Lstat(library.Path)
+	if err != nil || !rootInfo.IsDir() || rootInfo.Mode()&os.ModeSymlink != 0 {
+		return "", fmt.Errorf("媒体目录不可访问，请检查挂载与权限")
+	}
+	root := filepath.Clean(library.Path)
+	current := root
+	for _, segment := range strings.Split(clean, string(os.PathSeparator)) {
+		current = filepath.Join(current, segment)
+		info, statErr := os.Lstat(current)
+		if statErr != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			return "", fmt.Errorf("增量扫描目录不可访问或包含链接")
 		}
 	}
-	_, err = a.db.ExecContext(ctx, "UPDATE libraries SET status=?,last_scanned_at=? WHERE id=?", map[bool]string{true: "ready", false: "empty"}[processed > 0], now(), library.ID)
-	if err != nil {
-		return err
+	relative, err := filepath.Rel(root, current)
+	if err != nil || relative == ".." || strings.HasPrefix(relative, ".."+string(os.PathSeparator)) || filepath.IsAbs(relative) {
+		return "", fmt.Errorf("增量扫描目录超出媒体库范围")
 	}
-	_, _ = a.db.ExecContext(ctx, "UPDATE jobs SET processed=?,updated_at=? WHERE id=?", processed, now(), job.ID)
-	a.logger.InfoContext(ctx, "媒体扫描完成", "libraryId", library.ID, "processed", processed)
-	if namedComics > 0 {
-		a.logger.InfoContext(ctx, "漫画扫描已使用获取名称", "libraryId", library.ID, "count", namedComics)
-	}
-	if namedVideos > 0 {
-		a.logger.InfoContext(ctx, "视频扫描已使用获取名称", "libraryId", library.ID, "count", namedVideos)
-	}
-	a.notifyWorkers()
-	return nil
+	return current, nil
 }
 
 // markScanMissing 分批清理未见索引，门禁阻止的下载不能被误判为源文件已删除。

@@ -25,7 +25,7 @@ services:
       # 上传分片和成品的专属根目录，与数据及普通媒体卷隔离。
       NAS_UPLOAD_ROOT: /uploads
       # 定期重新扫描间隔，单位分钟。
-      NAS_SCAN_INTERVAL_MINUTES: ${SCAN_INTERVAL_MINUTES:-60}
+      NAS_SCAN_INTERVAL_MINUTES: ${SCAN_INTERVAL_MINUTES:-360}
       # 可重建封面缓存最大容量，单位 MiB。
       NAS_CACHE_MAX_MB: ${CACHE_MAX_MB:-1024}
       # 生成缓存前必须保留的剩余空间，单位 MiB。

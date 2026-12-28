@@ -204,7 +204,7 @@ python -B scripts/project_env.py -- npm --prefix web run build
 | `NAS_WEB_DIR` | `web/dist` | 已构建网页目录 |
 | `NAS_FFMPEG_PATH` | 自动定位 | 可选 FFmpeg 绝对路径；否则优先可执行文件旁 `tools`，其次安全 PATH |
 | `NAS_FFPROBE_PATH` | 自动定位 | 可选 ffprobe 绝对路径；封面、探测和诊断共用解析结果 |
-| `NAS_SCAN_INTERVAL_MINUTES` | `60` | 周期扫描间隔，单位分钟 |
+| `NAS_SCAN_INTERVAL_MINUTES` | `360` | 全库周期扫描间隔，单位分钟，默认每 6 小时 |
 | `NAS_CACHE_MAX_MB` | `1024` | 可重建封面缓存上限，单位 MiB |
 | `NAS_MIN_FREE_MB` | `512` | 缓存与数据库快照工作的最低余量基线，单位 MiB；具体操作另加所需空间，不代表已预留容量 |
 | `NAS_WORKERS` | `1` | 后台任务并发数，支持 1–4，低配置 NAS 使用 1 |

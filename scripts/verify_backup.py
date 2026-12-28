@@ -168,7 +168,7 @@ class BackupHarness:
         before = (target.stat().st_size, target.stat().st_mtime_ns, file_identity(target)['sha256'])
         members = sorted(path.name for path in self.root.iterdir())
         with closing(sqlite3.connect(target.as_uri() + '?mode=ro&immutable=1', uri=True)) as database:
-            self.check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,), '下载快照实际schema为12，未隐式迁移')
+            self.check(database.execute('PRAGMA user_version').fetchone() == (CURRENT_SCHEMA_VERSION,), '下载快照实际schema为当前头，未隐式迁移')
             self.check(database.execute('PRAGMA integrity_check(1)').fetchall() == [('ok',)] and not database.execute('PRAGMA foreign_key_check').fetchall(), '独立SQLite完整性与外键检查全部通过')
             pages = database.execute('PRAGMA page_count').fetchone()[0]
             size = database.execute('PRAGMA page_size').fetchone()[0]

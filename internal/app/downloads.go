@@ -383,6 +383,8 @@ func readDownloadSource(w http.ResponseWriter, r *http.Request) (downloadAddInpu
 				return input, nil, "", downloadUploadReadError(err)
 			}
 			if len(source) > maxTorrentBytes {
+				// 请求总额只比种子上限多64KiB；消费有界尾部，让客户端稳定收到413响应。
+				_, _ = io.CopyN(io.Discard, r.Body, (64<<10)+1)
 				return input, nil, "", errDownloadSourceTooLarge
 			}
 			continue
