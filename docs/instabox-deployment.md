@@ -1,5 +1,7 @@
 # Instabox Docker 部署
 
+通过 Instabox 接入 OCI 实例发布 NAS 的操作见 [Instabox OCI CLI 与 SSH 跳转发布](oci-nas-release-via-instabox.md)。
+
 本次部署根为 `/data/home/software/nas`，源码、Compose、数据和默认媒体均位于此目录。公网 8090 入口为 https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech 。管理员由使用者首次打开网页自行创建，部署过程不导入本机开发账号或数据库。
 
 SSH 操作统一使用本机已有别名 `instabox`。真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`，由本机 SSH 配置解析；新工作副本需先向授权维护者取得本地连接配置。

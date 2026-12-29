@@ -1,0 +1,63 @@
+{
+  "phase": "origin-verified",
+  "commit": "ecb9928b8598c4b06c4ff8238a3bfacfb0da0ede",
+  "previousImage": "nas-content-manager:auto-0b3ef69c2e1a",
+  "previousImageId": "sha256:27105dd330b9fec4f0f025f06b3913fd227e0e3fd50d0c21aa45ded4346428da",
+  "image": "nas-content-manager:oracle-20261229-ecb9928",
+  "imageId": "sha256:d45cb03ba8c66bf46fcd2ac28e63040be5b696c808f91c53b0bd953a55785b9e",
+  "binarySha256": "98786aca095339d6911dec909d70f037cee13102febf94966490fd088d024561",
+  "backupDir": "cutover-8izrphfj",
+  "preflight": {
+    "schema": 14,
+    "integrity": [
+      "ok"
+    ],
+    "fk": 4,
+    "fkDigest": "27ca72e5fb2db903895c7527949c950dcb0b38d9a8e546f9e89be513fbf0b41d",
+    "activeJobs": 0,
+    "collectionTasks": 606,
+    "reconciliation": 0
+  },
+  "productionChanged": true,
+  "stoppedBackup": {
+    "schema": 14,
+    "integrity": [
+      "ok"
+    ],
+    "fk": 4,
+    "fkDigest": "27ca72e5fb2db903895c7527949c950dcb0b38d9a8e546f9e89be513fbf0b41d",
+    "activeJobs": 0,
+    "collectionTasks": 606,
+    "reconciliation": 0
+  },
+  "backupSha256": "d334086286cd558d59a6a83eb77b74467d715a2ca44e0fea447523f8a4393def",
+  "repair": {
+    "schema": 14,
+    "integrity": [
+      "ok"
+    ],
+    "fk": 0,
+    "fkDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "activeJobs": 0,
+    "collectionTasks": 606,
+    "reconciliation": 0,
+    "inserted": 2
+  },
+  "post": {
+    "schema": 16,
+    "integrity": [
+      "ok"
+    ],
+    "fk": 0,
+    "fkDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "activeJobs": 0,
+    "collectionTasks": 606,
+    "reconciliation": 0,
+    "protectedTablesEqual": true,
+    "collectionTaskIdsPreserved": true,
+    "collectionTaskStateChanges": 0
+  },
+  "otherContainersUnchanged": 15,
+  "mountsUnchanged": 10,
+  "finishedUtc": "2026-12-29T06:21:34.910495+00:00"
+}

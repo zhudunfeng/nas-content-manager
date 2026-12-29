@@ -1,8 +1,14 @@
-# 全部 181 项任务逐项导航
+# 全部 182 项任务逐项导航
 
-更新：2026-12-28（Asia/Shanghai）。归档前索引有 139 项，本批再归档 42 项；状态列保留 CLI 改写前的事实，归档后的 `completed` 不表示已实现或已验收。按任务目录日期，12 月共有 125 项；12 月 2 日批次中 4 个 `11-` 任务保留在历史索引但不计入 12 月日期数。
+更新于 2026-12-29（Asia/Shanghai）。12 月 28 日快照记录 181 项，12 月 29 日新增 1 项。状态列记录归档前的状态，实际交付以各项验收证据为准。按任务目录日期，12 月共有 126 项，12 月 2 日批次的 4 个 `11-` 任务计入 11 月。
 
-来源：[12 月全月总结](2026-12/ARCHIVE-SUMMARY-2026-12-28.md)、[12 月 28 日归档前快照与核验](2026-12/ARCHIVE-AUDIT-2026-12-28/archive-verification.json)、[12 月 21 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[12 月 10 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 2 日历史批次](2026-12/ARCHIVE-SUMMARY.md)、[11 月总结](2026-11/ARCHIVE-SUMMARY.md)。跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。
+跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。历史资料见 [12 月 28 日归档总结](2026-12/ARCHIVE-SUMMARY-2026-12-28.md)、[12 月 28 日归档前快照与核验](2026-12/ARCHIVE-AUDIT-2026-12-28/archive-verification.json)、[12 月 21 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[12 月 10 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 2 日历史批次](2026-12/ARCHIVE-SUMMARY.md)、[11 月总结](2026-11/ARCHIVE-SUMMARY.md)。
+
+## 12 月 29 日新增归档（1 项）
+
+| 任务与 PRD | 原状态 | 实际交付 / 后续要点 | 总结入口 |
+| --- | --- | --- | --- |
+| [12-29-latest-oci-nas-deploy](2026-12/12-29-latest-oci-nas-deploy/prd.md) | review | 经 Instabox 发布 ADUN003 NAS `ecb9928` 并迁移至 SQLite v16；补回两条缺失媒体索引后外键校验通过，三个 HTTPS 入口和 51 个资产验收通过。 | [总结](2026-12/12-29-latest-oci-nas-deploy/summary.md)、[发布手册](../../../docs/oci-nas-release-via-instabox.md) |
 
 ## 12 月 28 日新增归档（42 项）
 

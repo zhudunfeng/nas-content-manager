@@ -191,6 +191,8 @@ When updating the collection worker, stop or defer deployment while it has activ
 
 Applies to updates of the existing OCI NAS stack, including a coupled app/worker release beside helper-managed products, Caddy and the independent n8n project.
 
+Operators may query the target through an authorized local OCI CLI or the existing OCI CLI on Instabox, then use the established OCI SSH route or `ssh -J instabox` respectively. For the jump route, verify the unique instance and primary VNIC through the CLI, verify the guest ID against IMDSv2, and keep the authorized guest SSH identity on the operator machine. CLI and jump-host success are access evidence. Staging, ARM64 build, migration checks and Compose cutover run on the confirmed OCI guest. Verify transferred bytes against the frozen source manifest before extraction. The same deployment and rollback checks below apply to both routes. [Instabox release runbook](../../../docs/oci-nas-release-via-instabox.md)
+
 ### 2. Signatures
 
 Build frozen source in a separate staging directory with an immutable release tag and `org.opencontainers.image.revision`. Stop only changed owned services, then apply `docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 120 nas-collection-worker nas`. Use existing worker Bearer authentication over protected stdin to read `/v1/settings` and `/v1/capabilities`.

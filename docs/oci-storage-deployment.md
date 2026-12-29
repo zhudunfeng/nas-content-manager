@@ -50,7 +50,12 @@ OCI 最后一层覆盖以 `${NAS_STORAGE_ROOT}/media` 为准，基础 Compose �
 
 ## 后续发布
 
-通过 `ssh instabox` 进入实例部署根；真实 SSH 连接值仅保存在被忽略的 `.trellis/local/instabox-connection.md`。部署源码只能包含审阅过的源码清单，禁止覆盖或删除 `data`、`uploads`、`downloads`、`collection`、`collection-media`、`engines`、`run`、`media`、`.env`、`.runtime`、任何迁移回退目录和卷内容，也禁止跟随软链接打包。`.dockerignore` 只保护 Docker 构建上下文，不能替代 tar/rsync 源码发布白名单。
+| 接入路径 | OCI 查询位置 | SSH 与发布位置 |
+|---|---|---|
+| 本机 OCI CLI | 在操作机使用已授权的 OCI CLI 查询实例和主 VNIC | 通过既有 OCI SSH 接入目标实例，在实例部署根构建及发布 |
+| Instabox OCI CLI + SSH 跳转 | 通过 `ssh instabox` 在 Instabox 上执行既有 OCI CLI | 从操作机经 Instabox 跳转到目标实例，在实例部署根构建及发布。见 [Instabox 路径操作手册](oci-nas-release-via-instabox.md) |
+
+两条路径进入目标实例后使用同一套存储、迁移与发布检查。部署源码仅包含审阅过的源码清单。发布包排除 `data`、`uploads`、`downloads`、`collection`、`collection-media`、`engines`、`run`、`media`、`.env`、`.runtime`、迁移回退目录及卷内容，且不跟随软链接打包。`.dockerignore` 保护 Docker 构建上下文，源码传输使用独立的白名单。
 
 ```sh
 # 只读检查卷身份、托管目录绑定和最终显式绑定；失败时不构建、不重建容器。

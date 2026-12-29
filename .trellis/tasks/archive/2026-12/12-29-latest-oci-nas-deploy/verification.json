@@ -1,0 +1,167 @@
+{
+  "build": {
+    "revision": "ecb9928b8598c4b06c4ff8238a3bfacfb0da0ede",
+    "sourceFiles": 440,
+    "arm64": true,
+    "goVetAndTest": 0,
+    "image": "sha256:d45cb03ba8c66bf46fcd2ac28e63040be5b696c808f91c53b0bd953a55785b9e",
+    "sha256": "98786aca095339d6911dec909d70f037cee13102febf94966490fd088d024561"
+  },
+  "original": {
+    "sqlite": "3.40.1",
+    "baseline_schema": 14,
+    "baseline_integrity": [
+      "ok"
+    ],
+    "baseline_fk_count": 4,
+    "baseline_old_tables": 44,
+    "candidate_schema": 16,
+    "candidate_integrity": [
+      "ok"
+    ],
+    "candidate_fk_count": 4,
+    "exact_same_fk": true,
+    "old_tables_preserved": false,
+    "changed_old_tables": [
+      "collection_tasks"
+    ],
+    "added_tables": [
+      "scan_job_scopes",
+      "upload_file_outputs",
+      "video_transcode_outputs"
+    ],
+    "utc": "2026-12-29T06:07:47.327944+00:00",
+    "candidate_health": true,
+    "candidate_exit_code": 0,
+    "scratch": "migration-rehearsal-0gxxhk33",
+    "commit": "ecb9928b8598c4b06c4ff8238a3bfacfb0da0ede",
+    "image_id": "sha256:d45cb03ba8c66bf46fcd2ac28e63040be5b696c808f91c53b0bd953a55785b9e",
+    "binary_sha256": "98786aca095339d6911dec909d70f037cee13102febf94966490fd088d024561"
+  },
+  "isolatedRepair": {
+    "sqlite": "3.40.1",
+    "baseline_schema": 14,
+    "baseline_integrity": [
+      "ok"
+    ],
+    "baseline_fk_count": 0,
+    "baseline_old_tables": 44,
+    "candidate_schema": 16,
+    "candidate_integrity": [
+      "ok"
+    ],
+    "candidate_fk_count": 0,
+    "exact_same_fk": true,
+    "old_tables_preserved": false,
+    "changed_old_tables": [
+      "collection_task_events",
+      "collection_tasks"
+    ],
+    "added_tables": [
+      "scan_job_scopes",
+      "upload_file_outputs",
+      "video_transcode_outputs"
+    ],
+    "utc": "2026-12-29T06:10:12.656581+00:00",
+    "repair": {
+      "inserted_missing_item_rows": 2,
+      "existing_rows_updated": 0,
+      "existing_rows_deleted": 0
+    },
+    "candidate_health": true,
+    "candidate_exit_code": 0,
+    "scratch": "migration-repair-rehearsal-fg4h3st2",
+    "commit": "ecb9928b8598c4b06c4ff8238a3bfacfb0da0ede",
+    "image_id": "sha256:d45cb03ba8c66bf46fcd2ac28e63040be5b696c808f91c53b0bd953a55785b9e",
+    "binary_sha256": "98786aca095339d6911dec909d70f037cee13102febf94966490fd088d024561"
+  },
+  "comparison": {
+    "changes": [
+      [
+        [
+          "completed",
+          "imported",
+          1,
+          8
+        ],
+        [
+          "reconciliation_required",
+          "failed",
+          0,
+          9
+        ],
+        [
+          "completed",
+          "imported",
+          1,
+          8
+        ]
+      ]
+    ],
+    "ids_preserved": true,
+    "tasks": 606,
+    "events": [
+      4259,
+      4260
+    ],
+    "live_schema": 14,
+    "live_fk": 4,
+    "live_items_missing": [
+      1607,
+      13094
+    ],
+    "active_jobs": 0
+  },
+  "production": "nas-content-manager:auto-0b3ef69c2e1a healthy",
+  "historical": {
+    "foreign_key_violations": 4,
+    "details": [
+      {
+        "copies": 4,
+        "consistent_full_rows": false,
+        "consistent_identity": true,
+        "matching_item_schema": true,
+        "within_library": true,
+        "media_exists": false,
+        "media_type_matches": false,
+        "already_indexed": 0,
+        "task_states": [
+          "completed",
+          "imported"
+        ],
+        "inventory_matches": false,
+        "joined_inventory_matches": true,
+        "inventory_count": 1,
+        "metadata_diff_cols": [
+          "scan_token"
+        ],
+        "latest_row_marked_missing": false,
+        "completed_jobs": 1,
+        "media_mount_matches": true
+      },
+      {
+        "copies": 4,
+        "consistent_full_rows": false,
+        "consistent_identity": true,
+        "matching_item_schema": true,
+        "within_library": true,
+        "media_exists": false,
+        "media_type_matches": false,
+        "already_indexed": 0,
+        "task_states": [
+          "completed",
+          "imported"
+        ],
+        "inventory_matches": false,
+        "joined_inventory_matches": true,
+        "inventory_count": 1,
+        "metadata_diff_cols": [
+          "scan_token"
+        ],
+        "latest_row_marked_missing": false,
+        "completed_jobs": 1,
+        "media_mount_matches": true
+      }
+    ]
+  }
+}

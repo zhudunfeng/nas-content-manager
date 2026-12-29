@@ -1245,3 +1245,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 35: 归档 OCI NAS 发布路径
+
+**Date**: 2026-12-29
+**Task**: 归档 OCI NAS 发布路径
+**Branch**: `auto`
+
+### Summary
+
+完成 latest-oci-nas-deploy 归档，保存 ADUN003 ecb9928 发布、SQLite v16 迁移、两条历史索引补回、外键归零和公网资源验收证据。记录 Instabox OCI CLI 加 ssh -J instabox 作为本机 OCI CLI 之外的第二条 OCI NAS 发布路径，操作手册为 docs/oci-nas-release-via-instabox.md，规格更新为 .trellis/spec/backend/runtime-contract.md。当前工作树改动未提交，生产未重复发布。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

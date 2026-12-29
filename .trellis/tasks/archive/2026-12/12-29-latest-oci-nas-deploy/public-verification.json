@@ -1,0 +1,63 @@
+{
+  "initial": {
+    "utc": "2026-12-29T06:22:26.478816+00:00",
+    "hosts": {
+      "nas.adun01.ccwu.cc": {
+        "health": 200,
+        "index": 200,
+        "indexMatches": false,
+        "assetListMatches": true,
+        "assetCount": 2,
+        "assetHashesMatch": true
+      },
+      "nas1.adun01.ccwu.cc": {
+        "health": 200,
+        "index": 200,
+        "indexMatches": false,
+        "assetListMatches": true,
+        "assetCount": 2,
+        "assetHashesMatch": true
+      },
+      "nas2.adun01.ccwu.cc": {
+        "health": 200,
+        "index": 200,
+        "indexMatches": false,
+        "assetListMatches": true,
+        "assetCount": 2,
+        "assetHashesMatch": true
+      }
+    },
+    "passed": false
+  },
+  "expanded": {
+    "utc": "2026-12-29T06:23:18.560891+00:00",
+    "hosts": {
+      "nas.adun01.ccwu.cc": {
+        "health": 200,
+        "index": 200,
+        "indexMatches": true,
+        "checked": 51,
+        "assetMatches": 51,
+        "indexDiff": []
+      },
+      "nas1.adun01.ccwu.cc": {
+        "health": 200,
+        "index": 200,
+        "indexMatches": true,
+        "checked": 51,
+        "assetMatches": 51,
+        "indexDiff": []
+      },
+      "nas2.adun01.ccwu.cc": {
+        "health": 200,
+        "index": 200,
+        "indexMatches": true,
+        "checked": 51,
+        "assetMatches": 51,
+        "indexDiff": []
+      }
+    },
+    "passed": true
+  },
+  "normalization": "去除 Cloudflare 统计脚本并规范化标签间空白，逐一对比实际运行镜像的前端文件。"
+}
