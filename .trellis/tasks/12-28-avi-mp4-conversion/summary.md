@@ -42,3 +42,11 @@
 - `internal/app/upload_process.go`
 - `internal/app/download_gate.go`
 - `scripts/verify_uploads.py`
+
+## 线上播放故障修复
+
+- 原因是旧版手动转码把包含上传批次编号的库内路径写入批次发布账本，读取时再次拼接批次编号，导致成品已存在而原文件接口返回 404。
+- 当前修复按批次保存成品路径。启动时核对历史成品的路径、文件版本和 SHA-256，事务修复账本并恢复原条目。原条目 ID 和 MP4 文件保留。
+- `go test ./...`、`go vet ./...`、本地 Go 构建通过。隔离媒体验收 39 项和 schema 验收 16 项通过。
+- 媒体验收 `.runtime/verify/uploads-20261229T091423116818Z-888a1c/result.json`，schema 验收 `.runtime/verify/uploads-20261229T091423065159Z-8d4fba/result.json`。
+- 生产切换及受影响条目的在线验收待完成。生产发布入口见 [OCI NAS 发布手册](../../../docs/oci-nas-release-via-instabox.md)。

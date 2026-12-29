@@ -225,11 +225,12 @@ func (a *App) syncIndexedVideoEpisode(ctx context.Context, libraryID int64, item
 	return nil
 }
 
-// startVideoSeriesBackfill 分页补齐历史视频索引的分集元数据，关闭游标后才逐项写入且不读取媒体正文。
+// startVideoSeriesBackfill 恢复历史视频发布路径后，分页补齐缺失的分集元数据。
 func (a *App) startVideoSeriesBackfill() {
 	a.wg.Add(1)
 	go func() {
 		defer a.wg.Done()
+		a.repairLegacyUploadMP4s()
 		var after int64
 		for a.ctx.Err() == nil {
 			rows, err := a.db.QueryContext(a.ctx, "SELECT i.id,i.library_id,i.relative_path,i.title,l.path FROM items i JOIN libraries l ON l.id=i.library_id LEFT JOIN video_episodes e ON e.item_id=i.id WHERE i.id>? AND i.type='video' AND i.missing=0 AND e.item_id IS NULL AND "+activeRecycleItem("i")+" ORDER BY i.id LIMIT 100", after)

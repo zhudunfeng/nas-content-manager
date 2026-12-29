@@ -349,7 +349,7 @@ def verify_readers(harness: UploadHarness, upload: dict[str, Any], sources: dict
             harness.check('中文' in ''.join(text['paragraphs']) and not text['truncated'], '小说：UTF-8 或 GB18030 正文通过原阅读接口完整解析')
 
 
-def verify_avi_conversion(harness: UploadHarness, destination: dict[str, Any]) -> None:
+def verify_avi_conversion(harness: UploadHarness, destination: dict[str, Any], password: str) -> None:
     """使用真实FFmpeg验证AVI上传只发布MP4，并保留已有条目的个人状态。"""
     ffmpeg = shutil.which('ffmpeg')
     ffprobe = shutil.which('ffprobe')
@@ -357,16 +357,20 @@ def verify_avi_conversion(harness: UploadHarness, destination: dict[str, Any]) -
         raise RuntimeError('AVI验收需要本机FFmpeg和FFprobe')
     source = harness.sources / 'AVI自动转换.AVI'
     subprocess.run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=12', '-t', '1', '-c:v', 'mpeg4', str(source)], check=True)
-    rows = manifest_rows({'AVI自动转换.AVI': source})
+    relative_avi: str = '旧上传/AVI自动转换.AVI'
+    relative_mp4: str = '旧上传/AVI自动转换.mp4'
+    rows = manifest_rows({relative_avi: source})
     upload = create(harness, destination, rows, 'AVI自动转换')
-    transfer(harness, upload, rows, {'AVI自动转换.AVI': source})
+    transfer(harness, upload, rows, {relative_avi: source})
     published = complete(harness, upload['id'], 1)
     uploaded = api(harness.client, '/api/items/' + str(published['itemIds'][0]))['item']
     published_root = harness.volume / 'complete' / 'video' / upload['id']
-    output = published_root / 'AVI自动转换.mp4'
+    output = published_root / relative_mp4
+    old_avi = published_root / relative_avi
     probe = json.loads(subprocess.check_output([ffprobe, '-v', 'error', '-show_entries', 'stream=codec_type,codec_name', '-of', 'json', str(output)]))
     codecs = {(stream.get('codec_type'), stream.get('codec_name')) for stream in probe.get('streams', [])}
-    harness.check(uploaded['relativePath'].lower().endswith('.mp4') and output.exists() and not (published_root / 'AVI自动转换.AVI').exists() and ('video', 'h264') in codecs, 'AVI：上传后只发布可播放H.264 MP4并移除AVI')
+    harness.check(uploaded['relativePath'] == upload['id'] + '/' + relative_mp4 and output.exists() and not old_avi.exists() and ('video', 'h264') in codecs, 'AVI：上传后只发布可播放H.264 MP4并移除AVI')
+    verify_published_avi_conversion(harness, uploaded['id'], upload['id'], source, old_avi, output, relative_avi, relative_mp4, password)
 
     ordinary = harness.root / 'media' / 'avi-existing'
     ordinary.mkdir(parents=True, exist_ok=True)
@@ -396,6 +400,78 @@ def verify_avi_conversion(harness: UploadHarness, destination: dict[str, Any]) -
             break
         time.sleep(.2)
     harness.check(converted is not None and converted['relativePath'].lower().endswith('.mp4') and converted['id'] == item_id and converted['favorite'] and converted['tags'] == ['保留'] and converted['progress'] is not None and not existing.exists() and existing.with_suffix('.mp4').exists(), 'AVI：已有条目原地替换MP4且保留编号、收藏、标签和进度')
+
+
+def verify_published_avi_conversion(harness: UploadHarness, item_id: int, upload_id: str, source: Path, old_avi: Path, output: Path, relative_avi: str, relative_mp4: str, password: str) -> None:
+    """复现旧版上传后的手动转码与历史错误路径，验证重启后的真实字节读取。"""
+    item_route: str = '/api/items/' + str(item_id)
+    indexed_mp4: str = upload_id + '/' + relative_mp4
+    login: dict[str, str] = {'username': 'uploads-admin', 'password': password}
+    harness.stop()
+    output.unlink()
+    shutil.copyfile(source, old_avi)
+    source_info = old_avi.stat()
+    with closing(harness.database()) as database, database:
+        (file_id,) = database.execute('SELECT id FROM upload_files WHERE upload_id=? AND relative_path=?', (upload_id, relative_avi)).fetchone()
+        database.execute('DELETE FROM upload_file_outputs WHERE file_id=?', (file_id,))
+        database.execute('UPDATE upload_files SET mod_time=? WHERE id=?', (source_info.st_mtime_ns, file_id))
+        database.execute("UPDATE items SET relative_path=?,size=?,mod_time=?,mime='video/x-msvideo',enrich_state='ready' WHERE id=?",
+                         (upload_id + '/' + relative_avi, source_info.st_size, source_info.st_mtime_ns, item_id))
+    harness.start()
+    api(harness.client, '/api/login', 'POST', login, user_id=None)
+    job = api(harness.client, item_route + '/convert-mp4', 'POST', None, 202)['job']
+    status: str = ''
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        with closing(harness.database()) as database:
+            (status,) = database.execute('SELECT status FROM jobs WHERE id=?', (job['id'],)).fetchone()
+        if status in ('failed', 'cancelled', 'completed'):
+            break
+        time.sleep(.2)
+    harness.check(status == 'completed' and not old_avi.exists(), '旧上传AVI：手动转码完成并替换原文件')
+    produced: bytes = output.read_bytes()
+    code, headers, body = wire(harness.client, item_route + '/file', headers={'Range': 'bytes=17-80'})
+    harness.check(code == 206 and headers['Content-Type'] == 'video/mp4' and body == produced[17:81],
+                  '旧上传AVI：转换后的原条目可通过认证Range读取正确MP4字节，实际状态=' + str(code))
+
+    harness.stop()
+    with closing(harness.database()) as database, database:
+        database.execute('PRAGMA foreign_keys=ON')
+        # 模拟旧版本写下的多余批次前缀，以及后续扫描将条目标为缺失。
+        database.execute('UPDATE upload_file_outputs SET relative_path=? WHERE file_id=?', (indexed_mp4, file_id))
+        database.execute('UPDATE items SET missing=1 WHERE id=?', (item_id,))
+        # 先固定一个错误摘要，再确认任务到期后只凭上传账本正确版本恢复。
+        database.execute('DELETE FROM jobs WHERE id=?', (job['id'],))
+        database.execute('UPDATE upload_file_outputs SET sha256=? WHERE file_id=?', ('0' * 64, file_id))
+    harness.start()
+    api(harness.client, '/api/login', 'POST', login, user_id=None)
+    deadline = time.monotonic() + 15
+    while harness.owned is not None and not any('历史上传MP4待核对' in line for line in harness.owned.tail):
+        if time.monotonic() >= deadline:
+            raise AssertionError('历史MP4摘要不一致的校验未完成')
+        time.sleep(.2)
+    code, _, _ = wire(harness.client, item_route + '/file', headers={'Range': 'bytes=17-80'})
+    harness.check(code == 404, '历史MP4：摘要不一致时不恢复发布权限')
+    harness.stop()
+    with closing(harness.database()) as database, database:
+        database.execute('UPDATE upload_file_outputs SET sha256=? WHERE file_id=?', (hashlib.sha256(produced).hexdigest(), file_id))
+    harness.start()
+    api(harness.client, '/api/login', 'POST', login, user_id=None)
+    deadline = time.monotonic() + 15
+    while True:
+        code, headers, body = wire(harness.client, item_route + '/file', headers={'Range': 'bytes=17-80'})
+        if code != 404 or time.monotonic() >= deadline:
+            break
+        time.sleep(.2)
+    harness.check(code == 206 and headers['Content-Range'] == 'bytes 17-80/' + str(len(produced)) and body == produced[17:81],
+                  '历史MP4：旧账本修复后原条目可播放，文件字节保持一致')
+    code, _, _ = wire(local_client(harness.client.base), item_route + '/file', headers={'Range': 'bytes=17-80'}, user_id=None)
+    harness.check(code == 401, '历史MP4：匿名请求仍无法读取文件')
+    with closing(harness.database()) as database:
+        ledger = database.execute('SELECT relative_path,size_bytes,sha256,mod_time FROM upload_file_outputs WHERE file_id=?', (file_id,)).fetchone()
+        item = database.execute('SELECT relative_path,missing FROM items WHERE id=?', (item_id,)).fetchone()
+    harness.check(ledger == (relative_mp4, len(produced), hashlib.sha256(produced).hexdigest(), output.stat().st_mtime_ns)
+                  and item == (indexed_mp4, 0), '历史MP4：发布账本持久修复，保留条目编号和成品身份')
 
 
 def verify_item_paging(harness: UploadHarness, destination: dict[str, Any], png: Path) -> None:
@@ -1038,7 +1114,7 @@ def main() -> int:
                 transfer(harness, upload, rows, data[kind])
                 result: dict[str, Any] = complete(harness, upload['id'], expected)
                 verify_readers(harness, result, data[kind])
-            verify_avi_conversion(harness, destinations['video'])
+            verify_avi_conversion(harness, destinations['video'], password)
         if args.case in ('all', 'media'):
             verify_item_paging(harness, destinations['image'], data['image']['照片.png'])
         if args.case in ('all', 'lifecycle'):

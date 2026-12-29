@@ -292,7 +292,7 @@ func (a *App) convertAVI(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusServiceUnavailable, "媒体发布权限暂不可核验")
 		return
 	}
-	if err = conversionPublicationOwner(item, gate); err != nil {
+	if _, err = conversionPublicationOwner(item, gate); err != nil {
 		fail(w, http.StatusConflict, err.Error())
 		return
 	}
@@ -360,7 +360,8 @@ func (a *App) transcodeVideoJob(ctx context.Context, job Job) error {
 	if err != nil {
 		return fmt.Errorf("媒体发布权限暂不可核验")
 	}
-	if err = conversionPublicationOwner(item, gate); err != nil {
+	publication, err := conversionPublicationOwner(item, gate)
+	if err != nil {
 		return err
 	}
 	canonical, err := a.allowedPath(item.LibraryPath)
@@ -385,7 +386,7 @@ func (a *App) transcodeVideoJob(ctx context.Context, job Job) error {
 		if outputErr != nil || outputPath != filepath.ToSlash(target) {
 			return fmt.Errorf("AVI转换恢复记录缺失，请检查媒体库状态")
 		}
-		return a.reconcileExistingConversion(ctx, job, item, root, source, target, temporary, backup, facts)
+		return a.reconcileExistingConversion(ctx, job, item, publication, root, source, target, temporary, backup, facts)
 	} else if !os.IsNotExist(err) {
 		return fmt.Errorf("AVI转换恢复文件不可读取")
 	}
@@ -447,7 +448,7 @@ func (a *App) transcodeVideoJob(ctx context.Context, job Job) error {
 		return context.Canceled
 	}
 	finishContext := context.WithoutCancel(ctx)
-	err = a.publishExistingConversion(finishContext, job, item, root, source, target, temporary, backup, facts)
+	err = a.publishExistingConversion(finishContext, job, item, publication, root, source, target, temporary, backup, facts)
 	a.mu.Unlock()
 	return err
 }
@@ -475,18 +476,26 @@ func openConversionSource(root *os.Root, relative string, item Item) (*os.File, 
 }
 
 // conversionPublicationOwner 允许普通库和本地上传产物，拒绝下载或采集发布物。
-func conversionPublicationOwner(item Item, gate *downloadGate) error {
+func conversionPublicationOwner(item Item, gate *downloadGate) (*downloadPublication, error) {
 	path := filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath))
-	for final, publication := range gate.finals {
-		if within(final, path) && !publication.upload {
-			return fmt.Errorf("下载或采集发布的AVI由原任务管理，暂不支持原地替换")
+	var owner *downloadPublication
+	for ancestor := filepath.Dir(path); ; ancestor = filepath.Dir(ancestor) {
+		if publication := gate.finals[downloadPathKey(ancestor)]; publication != nil {
+			if !publication.upload {
+				return nil, fmt.Errorf("下载或采集发布的AVI由原任务管理，暂不支持原地替换")
+			}
+			if owner == nil {
+				owner = publication
+			}
+		}
+		if filepath.Dir(ancestor) == ancestor {
+			return owner, nil
 		}
 	}
-	return nil
 }
 
 // publishExistingConversion 以隐藏恢复文件协调文件移动、条目更新与上传发布事实。
-func (a *App) publishExistingConversion(ctx context.Context, job Job, item Item, root *os.Root, source string, target string, temporary string, backup string, facts videoOutputFacts) error {
+func (a *App) publishExistingConversion(ctx context.Context, job Job, item Item, publication *downloadPublication, root *os.Root, source string, target string, temporary string, backup string, facts videoOutputFacts) error {
 	if err := uploadMove(root, source, backup); err != nil {
 		_ = root.Remove(temporary)
 		return fmt.Errorf("AVI原文件暂不能进入安全替换")
@@ -495,7 +504,7 @@ func (a *App) publishExistingConversion(ctx context.Context, job Job, item Item,
 		_ = uploadMove(root, backup, source)
 		return fmt.Errorf("MP4目标发布失败，AVI已恢复")
 	}
-	if err := a.updateConvertedItem(ctx, item, target, facts); err != nil {
+	if err := a.updateConvertedItem(ctx, item, publication, target, facts); err != nil {
 		current, readErr := a.indexedItemByID(ctx, item.ID)
 		if readErr == nil && current.RelativePath == filepath.ToSlash(target) {
 			if cleanupErr := root.Remove(backup); cleanupErr != nil {
@@ -561,7 +570,7 @@ func removeOwnedTranscodeTemporary(root *os.Root, path string) error {
 }
 
 // updateConvertedItem 事务更新原媒体条目与本地上传发布事实，保留个人关系外键。
-func (a *App) updateConvertedItem(ctx context.Context, item Item, target string, facts videoOutputFacts) error {
+func (a *App) updateConvertedItem(ctx context.Context, item Item, publication *downloadPublication, target string, facts videoOutputFacts) error {
 	tx, err := a.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("MP4媒体索引暂不可保存")
@@ -576,7 +585,7 @@ func (a *App) updateConvertedItem(ctx context.Context, item Item, target string,
 	if err != nil || changed != 1 {
 		return fmt.Errorf("AVI索引在转换期间已变化")
 	}
-	if err = updateUploadedOutputFacts(ctx, tx, item, filepath.ToSlash(target), facts); err != nil {
+	if err = updateUploadedOutputFacts(ctx, tx, item, publication, filepath.ToSlash(target), facts); err != nil {
 		return err
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO jobs(library_id,item_id,kind,created_at,updated_at)
@@ -589,26 +598,38 @@ func (a *App) updateConvertedItem(ctx context.Context, item Item, target string,
 	return nil
 }
 
-// updateUploadedOutputFacts 为已发布上传记录增加MP4发布版本，不改写原始分片清单。
-func updateUploadedOutputFacts(ctx context.Context, tx *sql.Tx, item Item, outputPath string, facts videoOutputFacts) error {
-	parts := strings.Split(filepath.ToSlash(item.RelativePath), "/")
-	if len(parts) < 2 || !validDownloadUUID(parts[0]) {
+// updateUploadedOutputFacts 为已发布上传记录增加批次内的MP4发布路径，保留原分片清单。
+func updateUploadedOutputFacts(ctx context.Context, tx *sql.Tx, item Item, publication *downloadPublication, libraryOutputPath string, facts videoOutputFacts) error {
+	if publication == nil {
 		return nil
 	}
-	inputPath := strings.Join(parts[1:], "/")
+	input, err := filepath.Rel(publication.final, filepath.Join(item.LibraryPath, filepath.FromSlash(item.RelativePath)))
+	if err != nil || !filepath.IsLocal(input) {
+		return fmt.Errorf("原AVI不在对应的上传批次内")
+	}
+	inputPath := filepath.ToSlash(input)
+	outputPath, err := aviMP4Path(inputPath)
+	if err != nil || !validUploadFileOutput(outputPath, "", facts.SizeBytes, facts.SHA256, facts.ModTime) ||
+		downloadPathKey(filepath.Join(item.LibraryPath, filepath.FromSlash(libraryOutputPath))) != downloadPathKey(filepath.Join(publication.final, filepath.FromSlash(outputPath))) {
+		return fmt.Errorf("本地上传MP4发布路径或文件版本无效")
+	}
 	var fileID string
-	uploadRoot := filepath.Dir(filepath.Dir(item.LibraryPath))
-	err := tx.QueryRowContext(ctx, `SELECT f.id FROM upload_files f JOIN uploads u ON u.id=f.upload_id
-		WHERE u.id=? AND u.root=? AND u.content_type='video' AND u.state='published' AND f.relative_path=? AND f.size_bytes=? AND f.mod_time=?`, parts[0], uploadRoot, inputPath, item.Size, item.ModTime).Scan(&fileID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
+	err = tx.QueryRowContext(ctx, `SELECT f.id FROM upload_files f JOIN uploads u ON u.id=f.upload_id
+		WHERE u.id=? AND u.root=? AND u.content_type='video' AND u.state='published' AND f.relative_path=? AND f.size_bytes=? AND f.mod_time=?`,
+		publication.id, publication.root, inputPath, item.Size, item.ModTime).Scan(&fileID)
 	if err != nil {
-		return fmt.Errorf("本地上传MP4发布事实暂不可读取")
+		return fmt.Errorf("无法核对原AVI的上传发布记录")
 	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO upload_file_outputs(file_id,relative_path,temp_path,size_bytes,sha256,mod_time)
-		VALUES(?,?,'',?,?,?) ON CONFLICT(file_id) DO UPDATE SET relative_path=excluded.relative_path,temp_path='',size_bytes=excluded.size_bytes,sha256=excluded.sha256,mod_time=excluded.mod_time`, fileID, outputPath, facts.SizeBytes, facts.SHA256, facts.ModTime); err != nil {
+	// 已存在的成品记录代表另一轮发布，事务失败时由调用者恢复原AVI。
+	result, err := tx.ExecContext(ctx, `INSERT INTO upload_file_outputs(file_id,relative_path,temp_path,size_bytes,sha256,mod_time)
+		SELECT ?,?,'',?,?,? WHERE NOT EXISTS(SELECT 1 FROM upload_files f LEFT JOIN upload_file_outputs o ON o.file_id=f.id
+		WHERE f.upload_id=? AND f.id<>? AND `+videoSQLPath("coalesce(o.relative_path,f.relative_path)")+`=`+videoSQLPath("?")+`)`,
+		fileID, outputPath, facts.SizeBytes, facts.SHA256, facts.ModTime, publication.id, fileID, outputPath)
+	if err != nil {
 		return fmt.Errorf("本地上传MP4发布事实暂不可保存")
+	}
+	if changed, err := result.RowsAffected(); err != nil || changed != 1 {
+		return fmt.Errorf("MP4目标已被同一上传批次的其他文件占用")
 	}
 	return nil
 }
@@ -650,7 +671,7 @@ func (a *App) finishExistingMP4(ctx context.Context, job Job, item Item) error {
 }
 
 // reconcileExistingConversion 恢复原AVI已移入隐藏恢复文件后的持久替换步骤。
-func (a *App) reconcileExistingConversion(ctx context.Context, job Job, item Item, root *os.Root, source string, target string, temporary string, backup string, expected videoOutputFacts) error {
+func (a *App) reconcileExistingConversion(ctx context.Context, job Job, item Item, publication *downloadPublication, root *os.Root, source string, target string, temporary string, backup string, expected videoOutputFacts) error {
 	if !a.recycleMu.TryLock() {
 		return fmt.Errorf("媒体库正在扫描或回收站正在处理，请稍后重试")
 	}
@@ -717,7 +738,7 @@ func (a *App) reconcileExistingConversion(ctx context.Context, job Job, item Ite
 	} else if !os.IsNotExist(tempErr) {
 		return fmt.Errorf("MP4恢复临时路径不可读取")
 	}
-	if err = a.updateConvertedItem(ctx, item, target, expected); err != nil {
+	if err = a.updateConvertedItem(ctx, item, publication, target, expected); err != nil {
 		current, readErr := a.indexedItemByID(ctx, item.ID)
 		if readErr != nil || current.RelativePath != filepath.ToSlash(target) {
 			if removeErr := root.Remove(target); removeErr != nil {

@@ -6,6 +6,10 @@ Make manually uploaded AVI videos playable through the existing browser player b
 
 ## Requirements
 
+- 修复旧版已上传 AVI 手动转成 MP4 后的播放 404。发布账本记录批次根内的相对路径，媒体索引继续使用库内相对路径。
+- 服务启动时恢复误写批次前缀的历史记录。仅在磁盘 MP4 与原发布摘要、大小、修改时间一致且无批次内路径冲突时更新账本，保留原条目和个人状态。
+- 将修复发布到当前生产 NAS，验收同一受影响条目的认证 Range、服务健康和恢复结果。
+
 - Automatically convert AVI inputs in local video uploads to browser-compatible MP4 before the upload is reported as successfully imported.
 - Provide an explicit conversion action for existing AVI items in writable media roots, replacing the source in the same directory.
 - A successful conversion leaves only the MP4. A failed or interrupted conversion retains the AVI.
@@ -15,6 +19,10 @@ Make manually uploaded AVI videos playable through the existing browser player b
 - Refuse output-path collisions and media roots that do not permit the requested replacement.
 
 ## Acceptance Criteria
+
+- [x] 隔离环境中，旧上传 AVI 手动转换后通过原条目返回 HTTP 206，内容与磁盘上 MP4 的对应字节一致。
+- [x] 模拟已过期任务遗留的错误发布路径，启动后恢复原条目的读取。摘要不符的记录不恢复读取，匿名请求仍返回 401。
+- [ ] 实际生产镜像完成切换，并验收历史 MP4 的播放读取。
 
 - [ ] A manually uploaded AVI is imported as an MP4 item with playable H.264 video and AAC audio in the supported browser test.
 - [ ] After successful automatic conversion, the source AVI is not left as a second visible video item.

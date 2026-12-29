@@ -97,12 +97,15 @@ Correct: acknowledge synced part facts, separately persist processing/publicatio
 - Existing conversion requires administrator authorization, a writable media parent, no same-directory MP4 collision, and a publication gate owner that is an ordinary library or local upload. Download- and collection-managed publication paths remain immutable.
 - Existing conversion writes a same-directory `.qiku-transcode-<jobID>.pending`, records stable output facts, moves the AVI to `.qiku-transcode-<jobID>.source`, moves the MP4 into the final name without overwrite, updates the same item row, then removes the recovery source. Restart reconciliation verifies every recorded size, modification time, SHA256 and MP4 probe before completing or restoring the AVI.
 - The item ID is retained by the database update. Favorites, tags, albums, episode metadata and progress use the existing item foreign key and remain attached. Playback continues through authenticated `GET/HEAD/Range /api/items/{id}/file`.
+- `upload_file_outputs.relative_path` is relative to the upload batch directory, such as `episode/clip.mp4`. The corresponding `items.relative_path` includes the batch ID, such as `<upload-id>/episode/clip.mp4`. Manual conversion of a published upload saves both paths in the same transaction using the owning upload publication.
+- Startup reconciliation recognizes the legacy extra batch prefix. It verifies the original AVI manifest, the indexed MP4, the existing file's identity, size, nanosecond modification time and recorded SHA-256, and checks for a batch-local collision. It then repairs the output path and clears the missing flag on the same item in one transaction. Reconciliation also works after conversion job history expires.
 
 ### 4. Validation & Error Matrix
 - Missing FFmpeg/FFprobe, invalid AVI, unsupported output, disk failure or cancellation before publication → failed/cancelled job, AVI retained, no published MP4.
 - Existing MP4 name, read-only parent, managed download/collection publication, missing source, or changed source identity → 409 at admission or durable failed job, AVI retained.
 - Output probe, hash, file identity or database update mismatch → recovery-required failure with the source or hidden recovery file preserved for reconciliation.
 - Restart with `.source` or a recorded output → verify the recovery facts and either finish the atomic replacement or restore the AVI. Never trust a filename alone.
+- A legacy ledger row with a missing file, mismatched digest, or occupied batch-local path remains unchanged. The existing playback authorization continues to apply.
 
 ### 5. Good / Base / Bad Cases
 - Good: an uploaded AVI appears as one MP4 item with H.264/AAC metadata and byte-range seeking, while the AVI is absent from the published tree.
@@ -112,6 +115,7 @@ Correct: acknowledge synced part facts, separately persist processing/publicatio
 ### 6. Tests Required
 - Isolated upload integration with a real AVI fixture: assert automatic conversion, H.264/AAC probe, only-MP4 publication, authenticated Range response and scanner coverage.
 - Existing-item integration: assert administrator-only admission, writable-root and collision rejection, same item ID, favorite/tag/album/episode/progress preservation, cancellation, restart recovery and source retention on failure.
+- Verify an existing upload with a nested path returns HTTP 206 after manual conversion. Persist a legacy path and remove its job history, then restart with an incorrect and a correct recorded digest. Assert the first restart leaves the file unavailable, the second serves the expected MP4 byte range on the same item, and anonymous access receives HTTP 401.
 - Run the schema/backup verifier with schema16 and the frontend build through `scripts/project_env.py`.
 
 ### 7. Wrong vs Correct
