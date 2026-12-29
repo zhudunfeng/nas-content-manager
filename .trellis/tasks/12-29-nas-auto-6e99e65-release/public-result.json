@@ -1,0 +1,17 @@
+{
+  "revision": "6e99e657e5bab026870efbc728c522e67287af41",
+  "public": {
+    "nas.adun01.ccwu.cc": {
+      "health": 200,
+      "assetCount": 53
+    },
+    "nas1.adun01.ccwu.cc": {
+      "health": 200,
+      "assetCount": 53
+    },
+    "nas2.adun01.ccwu.cc": {
+      "health": 200,
+      "assetCount": 53
+    }
+  }
+}
