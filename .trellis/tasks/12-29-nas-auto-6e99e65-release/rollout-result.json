@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "phase": "origin-verified",
+  "previousImage": "nas-content-manager:oracle-20261229-ecb9928",
+  "previousId": "sha256:d45cb03ba8c66bf46fcd2ac28e63040be5b696c808f91c53b0bd953a55785b9e",
+  "operationCount": 606,
+  "sqliteBackup": true,
+  "mp4": {
+    "matchedBefore": 1,
+    "repaired": 1,
+    "videoStreamProbed": 1
+  },
+  "backupSha256": "41a6b8f39ed6c40a7e57f843cc3def73cf8fae08b8cc54d5d4804f93f7c11636",
+  "mountsUnchanged": 10,
+  "image": "nas-content-manager:auto-6e99e657e5ba",
+  "revision": "6e99e657e5bab026870efbc728c522e67287af41",
+  "otherContainersUnchanged": 15,
+  "cataloguePages": 40000,
+  "taskPages": 40000,
+  "newSourcePages": 40000,
+  "ioSourceSha256": "db89bfd45d9779b0d54a8ddf65ae66ff376f2af9cfd7c41e2100065b7814e757"
+}
