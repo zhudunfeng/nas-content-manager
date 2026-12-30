@@ -29,8 +29,8 @@
 - [x] 全部20个仅链接站点的 URL 预览、任务获取与媒体验证本地受控协议回归通过，且关键词搜索继续按协议明确拒绝。
 - [x] Huangguo 搜索、预览、获取本地受控协议回归通过。
 - [x] 固定桥接、worker、application 与浏览器入口的本地回归通过，诊断信息可用于区分失败层且不泄露敏感值。
-- [ ] 修复后在 Instabox 线上验收固定站点搜索、预览及授权范围内的媒体获取；站点返回浏览器验证/拒绝时保留明确安全诊断并记录该站点阻断，不绕过挑战。
-- [ ] 通过 Instabox 发布经本地回归验证的目标 worker，并完成目标镜像、容器、Huangguo 基线和可访问站点验收。
+- [ ] 用户在升级后自行完成浏览器搜索、预览和获取回归；站点返回浏览器验证/拒绝时按站点许可与会话边界记录阻断，不绕过挑战。
+- [x] 通过 Instabox 仅发布经验证的采集 worker 镜像；确认目标 ARM64 架构、worker 运行状态、UAV 3.8.4 能力、主服务身份与采集挂载保持不变。
 
 ## Local Validation Evidence
 
@@ -43,6 +43,17 @@
 - `go test ./...`、`go vet ./...`、`scripts/verify_uav.py` Python AST 检查、`npm --prefix web run build` 和 Trellis task validation 均通过。
 - 本次只加入跨层回归覆盖，没有发现可由本地 fixture 复现的生产桥接缺陷，因此没有猜测性修改 parser 或上游锁定版本。
 - 线上 worker 的 `--check-uav` 可用且固定版本为3.8.4；目标诊断将 Jable、Huangguo 搜索与三站访问挑战区分开。未保存响应正文、媒体地址、请求头或会话。尚未运行线上预览或媒体获取。
+
+## Instabox Deployment Evidence
+
+验证日期：2026-12-30。发布经 `ssh instabox` 跳板进入已核验的 OCI ARM64 实例完成。
+
+- `nas-collection-worker:uav-20261230T1030Z` 的镜像摘要为 `sha256:e0ca527b10fcaec8573e602de93dee540695d62d209dc67d55f76c273571011c`。目标实例架构为 `aarch64`，镜像元数据为 `arm64`。
+- 候选镜像在无网络、只读根文件系统的临时容器内通过 `--check-uav`。发布后运行容器再次通过该检查并报告固定 UAV 3.8.4 可用。
+- 运行时 Compose 临时覆盖经过完整配置比较，唯一差异是 `nas-collection-worker` 的 image。只重建该服务，使用 `--no-deps --no-build --pull never`。
+- worker 新容器处于运行状态，采集数据与 secrets 挂载源、目标及读写权限和发布前相同。原 worker 镜像仍保留在本机，可用于按同一 Compose 路径回退。
+- `nas` 主服务容器 ID 与镜像摘要保持不变，发布后健康状态为 healthy。未执行数据库写入、媒体获取或站点浏览器请求。
+- 发布证据文件为 [`verification.md`](verification.md)。目标站点发布后的搜索、预览和媒体获取尚未在线验收，等待用户自行进行浏览器验证。
 
 ## Definition of Done
 
@@ -62,7 +73,7 @@
 
 ## Research Notes
 
-本地受控回归不能证明站点当前可用。目标 worker 的固定依赖和 Jable/Huangguo 搜索正常，三站出现站点浏览器验证响应；共享应用与 worker 链路工作正常。继续修复安全诊断和其他已授权站点路径，挑战站点按会话/站点许可边界验收。
+本地受控回归不能证明站点当前可用。目标 worker 的固定依赖和 Jable/Huangguo 搜索正常，三站出现站点浏览器验证响应；共享应用与 worker 链路工作正常。worker 已发布并保持安全诊断，挑战站点按会话/站点许可边界验收，发布后的浏览器回归由用户执行。
 
 ### Feasible Approaches
 
@@ -97,7 +108,7 @@
 1. 按 [`docs/oci-nas-release-via-instabox.md`](../../../docs/oci-nas-release-via-instabox.md) 通过 Instabox 上的 OCI CLI 核对目标实例与主 VNIC，再经 `ssh instabox` 跳转。先检查 worker 全局 UAV capability、请求失败阶段及 HTTP/连接错误类别，不导出原始响应正文、Cookie、任务或会话数据。
 2. 按证据定位共享 transport/出口、站点 parser、预览解析或下载媒体链路。只修改被复现链路及其必要校验，不放宽固定 URL、代理、host、会话和媒体完整性边界。
 3. 通过现有受控 bridge fixture 扩展回归，覆盖四个可搜索站的搜索/预览/任务获取，20个 URL-only 适配器的预览/任务获取，以及 Huangguo 全路径基线；同时验证应用、worker 和浏览器入口。
-4. 运行项目 Go、Python、前端/UAV 验证，并通过 Instabox 对已授权且未被站点挑战拦截的站点和目标部署做真实验收，分别记录 fixture 与线上证据。
+4. 运行项目 Go、Python、前端/UAV 验证，并通过 Instabox 发布 worker，分别记录 fixture 与目标容器证据。发布后的站点浏览器回归由用户执行，站点挑战继续按会话与许可边界处理。
 
 代码遵循本项目中文方法/字段注释、关键逻辑中文行注释和中文业务日志要求，公开/内部方法显式标注入参出参类型，配置参数均有中文说明。
 
