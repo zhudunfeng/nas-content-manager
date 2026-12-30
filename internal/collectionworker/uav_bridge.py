@@ -1093,6 +1093,9 @@ def safe_bridge_error(error: BaseException) -> str:
         return "视频站点或媒体资源请求超时"
     if "connection" in error_name:
         return "视频站点连接失败，请检查当前网络或代理出口"
+    # 站点浏览器验证需要独立诊断，不能混为页面结构错误。
+    if "mirrorsblocked" in error_name:
+        return "视频站点要求浏览器验证或拒绝当前访问，请配置该站点的有效会话后重试"
     if "httperror" in error_name:
         status = getattr(getattr(error, "response", None), "status_code", 0)
         if isinstance(status, int) and 100 <= status <= 599:

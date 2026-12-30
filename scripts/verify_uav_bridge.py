@@ -432,6 +432,7 @@ def bridge_checks() -> dict[str, Any]:
     from curl_cffi import requests as curl_requests
     from uav_downloader.core import config
     from uav_downloader.sites import jabletv, missav, hanime1, huangguo, supjav
+    from uav_downloader.sites.base import MirrorsBlockedError
 
     source = ROOT / "internal/collectionworker/uav_bridge.py"
     from fixed_bridge import fixed_bridge_program
@@ -466,6 +467,10 @@ def bridge_checks() -> dict[str, Any]:
         assert "\x1b" not in controlled_diagnostic
         counts["diagnostic"] += 1
         assert safe_bridge_error(TimeoutError("fixture timeout")) == "视频站点或媒体资源请求超时"
+        counts["diagnostic"] += 1
+        blocked_diagnostic: str = safe_bridge_error(MirrorsBlockedError("https://fixture.invalid/private"))
+        assert blocked_diagnostic == "视频站点要求浏览器验证或拒绝当前访问，请配置该站点的有效会话后重试"
+        assert len(blocked_diagnostic.encode("utf-8")) <= 240 and "://" not in blocked_diagnostic
         counts["diagnostic"] += 1
         responses = namespace["install_transport"]("http://worker:fixture@127.0.0.1:12345", config)
         for site in modules:

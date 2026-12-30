@@ -1,0 +1,8 @@
+{"file": ".claude/commands/trellis/finish-work.md", "reason": "Finish work checklist"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "核验固定 UAV 站点、媒体和诊断边界"}
+{"file": ".trellis/spec/backend/uav-access-contract.md", "reason": "核验会话与 URL-only 契约"}
+{"file": ".trellis/spec/backend/plugin-private-network-contract.md", "reason": "核验受控网络边界"}
+{"file": ".trellis/spec/backend/baseline-contract.md", "reason": "区分 fixture、线上和目标验收证据"}
+{"file": ".trellis/spec/guides/private-connection-records-guide.md", "reason": "检查 Instabox 私密连接记录保护"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Trellis 完成前代码质量检查"}
+{"file": ".trellis/spec/backend/uav-windows-contract.md", "reason": "核验固定运行时和发布来源"}

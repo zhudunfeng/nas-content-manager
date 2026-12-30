@@ -1,0 +1,9 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/uav-contract.md", "reason": "固定站点解析、媒体校验与错误诊断边界"}
+{"file": ".trellis/spec/backend/uav-access-contract.md", "reason": "会话、站点访问和 URL-only 适配器契约"}
+{"file": ".trellis/spec/backend/plugin-private-network-contract.md", "reason": "受控代理、DNS 与站点访问授权边界"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "worker 预览、获取和发布契约"}
+{"file": ".trellis/spec/backend/uav-windows-contract.md", "reason": "核验分发运行时和固定依赖来源"}
+{"file": ".trellis/spec/backend/baseline-contract.md", "reason": "区分受控回归与目标验收证据"}
+{"file": "docs/oci-nas-release-via-instabox.md", "reason": "目标 NAS 安全发布和回退步骤"}

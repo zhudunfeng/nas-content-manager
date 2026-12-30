@@ -661,14 +661,25 @@ class FullUAVHarness(UAVHarness):
         manual_failed, _ = self.submit_preview(manual_failed_preview)
         manual_failed = self.wait_collection(manual_failed["id"], lambda item: item["state"] == "failed")
         client.check(not manual_failed["itemIds"] and self.download_count("1105") == 1, "显式线路获取失败不改用另一条线路或发布文件")
+        for site in ("jable", "missav", "hanime1", "supjav"):
+            site_search: dict[str, Any] = client.json(endpoint, "POST", dict(search, site=site))
+            client.check(site_search["site"] == site and len(site_search["items"]) == 2, site + "关键词搜索返回可验证的固定解析结果")
+            video_id: str = site_search["items"][1]["videoId"]
+            site_preview: dict[str, Any] = self.selected_preview(source, site, video_id=video_id)
+            client.check(site_preview["kind"] == "uav" and site_preview["files"] == [] and "mediaUrl" not in site_preview, site + "搜索结果可预览且不泄露临时媒体地址")
+            site_task, _ = self.submit_preview(site_preview)
+            site_task = self.wait_collection(site_task["id"], lambda item: item["importState"] == "imported" or item["state"] == "failed")
+            self.verify_video(site_task)
+            request: dict[str, Any] = self.persisted_request(site_task)
+            client.check(request["videoId"] == video_id, site + "预览任务保留搜索选中的视频身份并完成获取")
         for site, url in LEGACY_URLS.items():
             legacy_preview = self.selected_preview(source, site, raw_url=url, options={"resolution": "lowest"})
             client.check(legacy_preview["kind"] == "uav" and legacy_preview["files"] == [] and "mediaUrl" not in legacy_preview, site + "固定链接可预览且不泄露媒体地址")
-            if site == "jableorg":
-                legacy_task, _ = self.submit_preview(legacy_preview)
-                self.verify_video(self.wait_collection(legacy_task["id"], lambda item: item["importState"] == "imported" or item["state"] == "failed"))
-                request = self.persisted_request(legacy_task)
-                client.check(request["videoId"] == hashlib.sha256(url.encode()).hexdigest() and request["uavUrl"] == url, "兼容站点的规范URL摘要身份与任务输入一致")
+            legacy_task, _ = self.submit_preview(legacy_preview)
+            legacy_task = self.wait_collection(legacy_task["id"], lambda item: item["importState"] == "imported" or item["state"] == "failed")
+            self.verify_video(legacy_task)
+            request: dict[str, Any] = self.persisted_request(legacy_task)
+            client.check(request["videoId"] == hashlib.sha256(url.encode()).hexdigest() and request["uavUrl"] == url, site + "规范URL身份冻结在真实获取与入库任务中")
             client.check(client.request(endpoint, "POST", dict(search, site=site))[0] == 400, "兼容站点明确拒绝不支持的关键词搜索")
         for raw_url in ("https://attacker.invalid/123.html", "https://www.jable.org/../123.html", "https://www.jable.org/123.html?token=fixture", "https://user:pass@www.jable.org/123.html", "http://www.jable.org/123.html", "https://www.jable.org:444/123.html"):
             client.check(client.request("/api/collection/previews", "POST", {"sourceId": source["id"], "uavSite": "jableorg", "uavUrl": raw_url})[0] == 400, "兼容URL拒绝外域、上级路径、额外查询、凭据或非规范协议端口")
