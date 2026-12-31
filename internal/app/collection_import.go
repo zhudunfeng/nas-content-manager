@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"unicode/utf8"
 
@@ -310,6 +312,50 @@ func collectionImportTargets(t collectionTaskRecord, library Library) map[string
 	return targets
 }
 
+// collectionScanDirectories 将实际覆盖目标映射为需要扫描的最小目录集合。
+func collectionScanDirectories(targets map[string]int64, contentType string, libraryPath string) ([]string, error) {
+	unique := make(map[string]struct{}, len(targets))
+	directories := make([]string, 0, len(targets))
+	for relativePath := range targets {
+		directory := relativePath
+		if contentType != "comic" {
+			directory = filepath.ToSlash(filepath.Dir(filepath.FromSlash(relativePath)))
+		} else {
+			// 目录漫画以目录本身为目标，CBZ 漫画则扫描归档所在目录。
+			info, err := os.Lstat(filepath.Join(libraryPath, filepath.FromSlash(relativePath)))
+			if err != nil {
+				return nil, fmt.Errorf("读取采集漫画目标失败: %w", err)
+			}
+			if !info.IsDir() {
+				directory = filepath.ToSlash(filepath.Dir(filepath.FromSlash(relativePath)))
+			}
+		}
+		if directory == "" {
+			directory = "."
+		}
+		if _, exists := unique[directory]; exists {
+			continue
+		}
+		unique[directory] = struct{}{}
+		directories = append(directories, directory)
+	}
+	sort.Strings(directories)
+	minimal := make([]string, 0, len(directories))
+	for _, directory := range directories {
+		covered := false
+		for _, parent := range minimal {
+			if parent == "." || strings.HasPrefix(directory, parent+"/") {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			minimal = append(minimal, directory)
+		}
+	}
+	return minimal, nil
+}
+
 // collectionCovered 核对每个预期条目及版本，不能把无关扫描完成当作入库成功。
 func (a *App) collectionCovered(ctx context.Context, library int64, targets map[string]int64, versions ...map[string]int64) ([]int64, bool, error) {
 	ids := []int64{}
@@ -416,10 +462,16 @@ func (a *App) importCollectionTask(ctx context.Context, t collectionTaskRecord) 
 			return
 		}
 	}
-	job, err := a.enqueueScan(library.ID)
+	// 按已发布清单推导目录范围，避免导入任务触发整库遍历。
+	directories, err := collectionScanDirectories(targets, t.ContentType, library.Path)
 	if err != nil {
 		return
 	}
+	job, err := a.enqueueIncrementalScans(library.ID, directories)
+	if err != nil {
+		return
+	}
+	a.logger.InfoContext(ctx, "采集入库已安排目标目录增量扫描", "taskId", t.ID, "libraryId", library.ID, "jobId", job.ID, "directories", len(directories))
 	plan.ScanAttempts++
 	t.Plan = collectionJSON(plan)
 	t.JobID = job.ID

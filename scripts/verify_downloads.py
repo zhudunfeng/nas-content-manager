@@ -10,6 +10,7 @@ if __name__ == "__main__":
 
 import argparse
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from email import policy
 from email.parser import BytesParser
 import hashlib
@@ -600,6 +601,21 @@ class Harness:
         for index in range(bulk_files):
             # 分散到一千个真实源文件，避开 Windows 单文件硬链接数量上限。
             os.link(bulk_sources[index % len(bulk_sources)], Path(bulk_path) / f'unselected-{index:05}.txt')
+
+        local_now = datetime.now(timezone(timedelta(hours=8)))
+        local_minute = local_now.hour * 60 + local_now.minute
+        window_start = 2 * 60
+        window_end = 5 * 60
+        near_window_boundary = min(abs(local_minute - window_start), abs(local_minute - window_end)) < 10
+        defer_scheduled_full_scan = not (window_start <= local_minute < window_end) and not near_window_boundary
+        scheduled_scan_id: int | None = None
+        if defer_scheduled_full_scan:
+            with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+                connection.execute("INSERT INTO jobs(library_id,kind,status,message,created_at,updated_at) VALUES(?,'scan','queued','定时全量扫描：等待窗口',strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'))", (library_id,))
+                scheduled_scan_id = connection.execute('SELECT last_insert_rowid()').fetchone()[0]
+                connection.execute("INSERT INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,1,'')", (scheduled_scan_id,))
+                connection.commit()
+
         incremental_fixture = self.engine.register(Fixture('下载目录性能范围验证', [('incremental.txt', '只扫描此下载目录'.encode('utf-8'))]))
         incremental_task = self.add(incremental_fixture, 'novel')
         self.select(incremental_task, [0])
@@ -610,10 +626,11 @@ class Harness:
         new_scan_jobs: list[dict[str, Any]] = []
         while time.monotonic() < deadline:
             new_scan_jobs = [job for job in client.json('/api/jobs')['jobs'] if job['kind'] == 'scan' and job['id'] not in prior_scan_ids]
-            if len(new_scan_jobs) == 1 and new_scan_jobs[0]['status'] == 'completed':
+            expected_status = 'queued' if defer_scheduled_full_scan else 'completed'
+            if len(new_scan_jobs) == 1 and new_scan_jobs[0]['status'] == expected_status:
                 break
             time.sleep(.2)
-        client.check(len(new_scan_jobs) == 1 and new_scan_jobs[0]['status'] == 'completed' and new_scan_jobs[0]['processed'] == 1, '存在五万个目标目录外未选文件时，增量扫描仍只登记自身文件')
+        client.check(len(new_scan_jobs) == 1 and new_scan_jobs[0]['status'] == ('queued' if defer_scheduled_full_scan else 'completed') and new_scan_jobs[0]['processed'] == 1, '存在五万个目标目录外未选文件时，增量扫描仍只登记自身文件')
         incremental_scan_id = new_scan_jobs[0]['id'] if len(new_scan_jobs) == 1 else None
         incremental_scan_log = None
         for line in (self.root / 'application.log').read_text(encoding='utf-8').splitlines():
@@ -625,13 +642,19 @@ class Harness:
                 incremental_scan_log = record
                 break
         client.check(incremental_scan_id is not None and incremental_scan_log is not None and incremental_scan_log.get('visitedEntries') == 3, '五万个目标外文件未被枚举，增量扫描只访问下载目录、标题目录和目标文件')
+        if defer_scheduled_full_scan:
+            with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:
+                waiting_full_scope = connection.execute('SELECT count(*) FROM scan_job_scopes WHERE job_id=? AND full_scan=1 AND relative_path=\'\'', (scheduled_scan_id,)).fetchone()[0]
+                ready_incremental_scope = connection.execute('SELECT count(*) FROM scan_job_scopes WHERE job_id=? AND full_scan=0 AND relative_path=?', (scheduled_scan_id, incremental_task['id'])).fetchone()[0]
+            client.check(incremental_scan_id == scheduled_scan_id and waiting_full_scope == 1 and ready_incremental_scope == 0, '周期全量等待窗口时仍先完成即时增量并保留全量范围')
         scan_log_records: list[dict[str, Any]] = []
         for line in (self.root / 'application.log').read_text(encoding='utf-8').splitlines():
             try:
                 scan_log_records.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-        client.check(any(record.get('msg') == '扫描任务最终完成' and record.get('jobId') == incremental_scan_id for record in scan_log_records), '只有最终任务状态完成后才记录扫描完成日志')
+        expected_final_message = '扫描任务重新排队' if defer_scheduled_full_scan else '扫描任务最终完成'
+        client.check(any(record.get('msg') == expected_final_message and record.get('jobId') == incremental_scan_id for record in scan_log_records), '扫描范围保留或最终完成后才记录对应任务状态日志')
 
         # 大批未选文件位于真实发布目录的允许父级；全量扫描会逐项检查门禁并保持运行窗口。
         full_scan = client.json(f'/api/libraries/{library_id}/scan', 'POST', {}, status=202)['job']
@@ -678,6 +701,10 @@ class Harness:
             connection.execute("INSERT INTO jobs(library_id,kind,status,created_at,updated_at) VALUES(?,'scan','running',strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'))", (library_id,))
             migration_scan_id = connection.execute('SELECT last_insert_rowid()').fetchone()[0]
             connection.execute('DROP TABLE scan_job_scopes')
+            # 构造真实schema14，不保留schema16的上传转码表和活跃转码索引。
+            connection.execute('DROP INDEX IF EXISTS idx_transcode_active')
+            connection.execute('DROP TABLE upload_file_outputs')
+            connection.execute('DROP TABLE video_transcode_outputs')
             connection.execute('PRAGMA user_version=14')
         self.start()
         with sqlite3.connect(self.root / 'data' / 'library.db', timeout=10) as connection:

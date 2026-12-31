@@ -250,7 +250,8 @@ func openDatabase(ctx context.Context, dataDir string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
-	_, err = db.ExecContext(ctx, "UPDATE jobs SET status='queued',message='应用重启，等待恢复',updated_at=? WHERE status='running'", now())
+	_, err = db.ExecContext(ctx, `UPDATE jobs SET status='queued',
+		message=CASE WHEN message LIKE ? THEN message ELSE '应用重启，等待恢复' END,updated_at=? WHERE status='running'`, scheduledFullScanMessagePrefix+"%", now())
 	if err != nil {
 		db.Close()
 		return nil, err

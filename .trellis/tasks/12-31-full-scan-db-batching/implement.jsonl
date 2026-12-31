@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/backend/runtime-contract.md", "reason": "扫描生命周期、SQLite连接和取消恢复约束"}
+{"file": ".trellis/spec/backend/download-contract.md", "reason": "全量与增量扫描范围、发布门禁和缺失对账约束"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "上传文件发布与真实入库覆盖约束"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "采集发布、恢复与实际入库覆盖约束"}

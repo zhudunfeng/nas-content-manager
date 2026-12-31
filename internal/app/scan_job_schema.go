@@ -6,7 +6,7 @@ import (
 	"errors"
 )
 
-// migrateScanJobSchema 为活跃扫描持久化全量请求或下载增量目录。
+// migrateScanJobSchema 为活跃扫描持久化全量请求或媒体增量目录。
 func migrateScanJobSchema(ctx context.Context, db *sql.DB) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {

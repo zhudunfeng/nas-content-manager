@@ -22,6 +22,7 @@ from typing import Any, Callable
 import urllib.request
 import uuid
 import wave
+import zipfile
 from xml.sax.saxutils import escape
 
 from project_env import verification_directory
@@ -182,6 +183,32 @@ class CollectionHarness(Harness):
             time.sleep(.25)
         raise AssertionError('收集状态未收敛：' + json.dumps(last, ensure_ascii=False))
 
+    def verify_incremental_collection_scan(self, task: dict[str, Any]) -> None:
+        """核对采集安排的扫描轮次只消费即时增量目录。"""
+        deadline = time.monotonic() + 10
+        scheduled: dict[str, Any] | None = None
+        round_log: dict[str, Any] | None = None
+        log_path = self.root / 'application.log'
+        while time.monotonic() < deadline:
+            for line in log_path.read_text(encoding='utf-8').splitlines():
+                try:
+                    record: dict[str, Any] = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if record.get('msg') == '采集入库已安排目标目录增量扫描' and record.get('taskId') == task['id']:
+                    scheduled = record
+                if scheduled is not None and record.get('msg') == '媒体扫描轮次结束' and record.get('jobId') == scheduled.get('jobId'):
+                    round_log = record
+                    break
+            if round_log is not None:
+                break
+            time.sleep(.05)
+        if scheduled is None or round_log is None:
+            raise AssertionError('采集目标增量扫描没有留下完整轮次记录')
+        if round_log.get('fullScan') is not False or round_log.get('processed') != len(task['itemIds']):
+            raise AssertionError('采集入库扫描执行了全量范围或登记了目标目录之外的条目')
+        self.client.check(True, '采集入库只执行即时增量目录并登记目标条目')
+
     def collect(self, source: dict[str, Any], kind: str = 'music', mode: str = 'register', url: str = '', profile: str = 'video') -> dict[str, Any]:
         """先预览再幂等提交，并验证实际媒体关联与原文件读取。"""
         preview = self.client.json('/api/collection/previews', 'POST', {'sourceId': source['id'], 'url': url, 'path': '', 'profile': profile, 'mode': mode})['preview']
@@ -193,6 +220,7 @@ class CollectionHarness(Harness):
         self.client.check(self.client.request('/api/collection/tasks', 'POST', conflict)[0] == 409, source['name'] + '：重复资源的新请求明确冲突，不留下未绑定幂等键')
         task = self.wait_collection(task['id'], lambda item: item['importState'] in ('imported', 'failed'))
         self.client.check(task['importState'] == 'imported' and bool(task['itemIds']), source['name'] + '：实际扫描覆盖后才入库完成')
+        self.verify_incremental_collection_scan(task)
         item_id = task['itemIds'][0]
         status, headers, body = self.client.request(f'/api/items/{item_id}/file', headers={'Range': 'bytes=0-31'})
         self.client.check(status == 206 and len(body) == 32 and headers['Content-Range'].startswith('bytes 0-31/'), source['name'] + '：入库文件支持鉴权Range读取')
@@ -211,6 +239,13 @@ class CollectionHarness(Harness):
         capability = client.json('/api/collection/capabilities')
         client.check(capability['workerReady'], '真实worker身份、令牌和共享根探针通过')
         local_root = next(root['id'] for root in capability['roots'] if Path(root['path']).resolve() == (self.root / 'media').resolve())
+        comic_chapter = self.root / 'media' / 'comic' / 'chapter'
+        comic_chapter.mkdir(parents=True)
+        with zipfile.ZipFile(comic_chapter / 'volume.cbz', 'w') as archive:
+            archive.writestr('page1.png', '隔离漫画归档页'.encode('utf-8'))
+        comic_source = self.source('local', '本地CBZ漫画', rootId=local_root, path='comic')
+        comic_task = self.collect(comic_source, kind='comic')
+        client.check(len(comic_task['itemIds']) == 1, 'CBZ采集按归档所在目录增量扫描并确认实际条目')
         local = self.source('local', '本地只读音乐', rootId=local_root, path='music')
         registered = self.collect(local)
         registered = self.verify_failed_collection_delete(local, registered)

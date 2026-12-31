@@ -1,0 +1,4 @@
+{"file": ".agents/skills/trellis-finish-work/SKILL.md", "reason": "Finish work checklist"}
+{"file": ".agents/skills/trellis-check/SKILL.md", "reason": "Code quality check spec"}
+{"file": ".trellis/spec/backend/upload-contract.md", "reason": "复核上传增量扫描与发布覆盖契约"}
+{"file": ".trellis/spec/backend/collection-contract.md", "reason": "复核采集增量扫描覆盖与恢复契约"}

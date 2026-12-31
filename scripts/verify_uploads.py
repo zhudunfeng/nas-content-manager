@@ -270,15 +270,62 @@ def cancel(harness: UploadHarness, upload_id: str) -> dict[str, Any]:
     return wait_upload(harness, upload_id, {'cancelled'})
 
 
+def wait_for_scan_idle(harness: UploadHarness) -> None:
+    """等目标库创建期扫描结束，避免把既有全量任务误判为上传触发。"""
+    deadline: float = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        jobs: list[dict[str, Any]] = harness.client.json('/api/jobs')['jobs']
+        if not any(job['kind'] == 'scan' and job['status'] in {'queued', 'running'} for job in jobs):
+            return
+        time.sleep(0.05)
+    raise AssertionError('上传入库前的媒体库初始化扫描未收敛')
+
+
+def verify_incremental_upload_scan(harness: UploadHarness, upload: dict[str, Any], prior_scan_ids: set[int], probe_relative: str) -> None:
+    """核对上传安排的扫描轮次只消费增量目录且未登记范围外探针。"""
+    deadline: float = time.monotonic() + 10
+    scan_job: dict[str, Any] | None = None
+    while time.monotonic() < deadline:
+        with closing(harness.database()) as database:
+            rows: list[tuple[int, str, int]] = database.execute("SELECT id,status,processed FROM jobs WHERE library_id=? AND kind='scan' ORDER BY id", (upload['libraryId'],)).fetchall()
+        candidates = [row for row in rows if int(row[0]) not in prior_scan_ids]
+        if candidates:
+            newest = candidates[-1]
+            scan_job = {'id': int(newest[0]), 'status': newest[1], 'processed': int(newest[2])}
+            if scan_job['status'] == 'completed':
+                break
+        time.sleep(0.05)
+    if scan_job is None or scan_job['status'] != 'completed':
+        raise AssertionError('上传目标扫描任务未完成或没有新建扫描任务')
+    with closing(harness.database()) as database:
+        probe_count: int = int(database.execute('SELECT count(*) FROM items WHERE library_id=? AND relative_path=?', (upload['libraryId'], probe_relative)).fetchone()[0])
+    if scan_job['processed'] != upload['itemCount'] or probe_count != 0:
+        raise AssertionError('上传入库扫描执行了全量范围或登记了目标目录之外的条目')
+    harness.check(True, upload['contentType'] + '：入库扫描只执行即时增量目录并登记目标条目')
+
+
 def complete(harness: UploadHarness, upload_id: str, expected_items: int) -> dict[str, Any]:
     """只领取异步工作，等真实条目覆盖后才认定入库完成。"""
+    wait_for_scan_idle(harness)
     upload: dict[str, Any] = detail(harness, upload_id)
+    with closing(harness.database()) as database:
+        prior_scan_ids: set[int] = {int(row[0]) for row in database.execute("SELECT id FROM jobs WHERE library_id=? AND kind='scan'", (upload['libraryId'],)).fetchall()}
+        library_row: tuple[str,] | None = database.execute('SELECT path FROM libraries WHERE id=?', (upload['libraryId'],)).fetchone()
+    if library_row is None:
+        raise AssertionError('上传目标媒体库不存在')
+    extensions: dict[str, str] = {'image': '.png', 'comic': '.cbz', 'novel': '.txt', 'video': '.mp4'}
+    library_path: Path = Path(library_row[0])
+    probe_name: str = '__upload_incremental_scope_probe_' + uuid.uuid4().hex + extensions[upload['contentType']]
+    probe_path: Path = library_path / probe_name
+    probe_path.write_bytes('范围外增量验证探针'.encode('utf-8'))
+    probe_relative: str = probe_name
     body: dict[str, Any] = {'revision': upload['revision'], 'requestId': operation_id()}
     api(harness.client, '/api/uploads/' + upload_id + '/complete', 'POST', body, 202)
     api(harness.client, '/api/uploads/' + upload_id + '/complete', 'POST', body, (200, 202))
     published: dict[str, Any] = wait_upload(harness, upload_id, {'published'}, True)
     ids: list[int] = item_pages(harness, upload_id, expected_items)
     harness.check(published['itemCount'] == expected_items and published['itemIds'] == ids[:100] and published['confirmedBytes'] == published['totalBytes'], published['contentType'] + '：确认字节、发布状态及真实条目覆盖全部一致')
+    verify_incremental_upload_scan(harness, published, prior_scan_ids, probe_relative)
     return dict(published, itemIds=ids)
 
 

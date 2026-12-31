@@ -19,7 +19,8 @@
   "pr_url": null,
   "subtasks": [],
   "children": [
-    "12-31-admin-job-polling"
+    "12-31-admin-job-polling",
+    "12-31-full-scan-db-batching"
   ],
   "parent": null,
   "relatedFiles": [],

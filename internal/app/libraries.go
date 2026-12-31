@@ -352,23 +352,46 @@ func (a *App) scanLibrary(w http.ResponseWriter, r *http.Request) {
 
 // enqueueScan 通过唯一索引保证同一媒体库仅有一个活跃扫描。
 func (a *App) enqueueScan(libraryID int64) (Job, error) {
-	return a.enqueueScanScope(libraryID, true, "")
+	return a.enqueueScanScopes(libraryID, true, nil, false)
 }
 
-// enqueueIncrementalScan 只请求扫描媒体库内指定下载任务目录。
+// enqueueScheduledScan 持久化一个只能在东八区夜间窗口启动的周期全量范围。
+func (a *App) enqueueScheduledScan(libraryID int64) (Job, error) {
+	return a.enqueueScanScopes(libraryID, true, nil, true)
+}
+
+// enqueueIncrementalScan 只请求扫描媒体库内指定目录。
 func (a *App) enqueueIncrementalScan(libraryID int64, relativePath string) (Job, error) {
+	return a.enqueueIncrementalScans(libraryID, []string{relativePath})
+}
+
+// enqueueIncrementalScans 在同一事务中持久化有限数量的去重目录范围。
+func (a *App) enqueueIncrementalScans(libraryID int64, relativePaths []string) (Job, error) {
 	library, err := a.libraryByID(libraryID)
 	if err != nil {
 		return Job{}, err
 	}
-	if _, err = scanScopePath(library, relativePath); err != nil {
-		return Job{}, err
+	uniquePaths := make(map[string]struct{}, len(relativePaths))
+	paths := make([]string, 0, len(relativePaths))
+	for _, relativePath := range relativePaths {
+		if _, err = scanScopePath(library, relativePath); err != nil {
+			return Job{}, err
+		}
+		if _, exists := uniquePaths[relativePath]; exists {
+			continue
+		}
+		uniquePaths[relativePath] = struct{}{}
+		paths = append(paths, relativePath)
 	}
-	return a.enqueueScanScope(libraryID, false, relativePath)
+	if len(paths) == 0 {
+		return Job{}, fmt.Errorf("增量扫描目录不能为空")
+	}
+	sort.Strings(paths)
+	return a.enqueueScanScopes(libraryID, false, paths, false)
 }
 
-// enqueueScanScope 持久化全量或增量范围，并与任务结束检查串行化以防范围丢失。
-func (a *App) enqueueScanScope(libraryID int64, fullScan bool, relativePath string) (Job, error) {
+// enqueueScanScopes 持久化手动、周期或增量范围，并与任务结束检查串行化以防范围丢失。
+func (a *App) enqueueScanScopes(libraryID int64, fullScan bool, relativePaths []string, scheduled bool) (Job, error) {
 	// 扫描范围插入与执行器结束核对共用 App.mu；SQLite 事务内只执行有界元数据写入。
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -388,20 +411,48 @@ func (a *App) enqueueScanScope(libraryID int64, fullScan bool, relativePath stri
 	if err != nil {
 		return Job{}, err
 	}
-	fullValue := 0
 	if fullScan {
-		fullValue = 1
-		relativePath = ""
-	}
-	if _, err = tx.ExecContext(a.ctx, "INSERT OR IGNORE INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,?,?)", job.ID, fullValue, relativePath); err != nil {
-		return Job{}, err
+		var hasFullScan bool
+		if err = tx.QueryRowContext(a.ctx, "SELECT EXISTS(SELECT 1 FROM scan_job_scopes WHERE job_id=? AND full_scan=1)", job.ID).Scan(&hasFullScan); err != nil {
+			return Job{}, err
+		}
+		if _, err = tx.ExecContext(a.ctx, "INSERT OR IGNORE INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,1,'')", job.ID); err != nil {
+			return Job{}, err
+		}
+		if scheduled && !hasFullScan {
+			if _, err = tx.ExecContext(a.ctx, `UPDATE jobs SET message=CASE WHEN message LIKE ? THEN message ELSE ? || '等待窗口' END WHERE id=?`, scheduledFullScanMessagePrefix+"%", scheduledFullScanMessagePrefix, job.ID); err != nil {
+				return Job{}, err
+			}
+		} else if !scheduled {
+			// 手动全量请求提升等待中的周期任务，并立即解除窗口门禁。
+			if _, err = tx.ExecContext(a.ctx, `UPDATE jobs SET message=CASE WHEN message LIKE ? THEN '用户请求立即全量扫描' ELSE message END WHERE id=?`, scheduledFullScanMessagePrefix+"%", job.ID); err != nil {
+				return Job{}, err
+			}
+		}
+	} else {
+		statement, prepareErr := tx.PrepareContext(a.ctx, "INSERT OR IGNORE INTO scan_job_scopes(job_id,full_scan,relative_path) VALUES(?,0,?)")
+		if prepareErr != nil {
+			return Job{}, prepareErr
+		}
+		for _, relativePath := range relativePaths {
+			if _, err = statement.ExecContext(a.ctx, job.ID, relativePath); err != nil {
+				_ = statement.Close()
+				return Job{}, err
+			}
+		}
+		if err = statement.Close(); err != nil {
+			return Job{}, err
+		}
 	}
 	if err = tx.Commit(); err != nil {
 		return Job{}, err
 	}
 	if !fullScan {
-		// 相同下载目录由主键去重，避免重复下载状态轮询放大文件遍历工作量。
-		a.logger.Info("下载增量扫描范围已排队", "libraryId", libraryID, "jobId", job.ID)
+		a.logger.Info("媒体增量扫描目录已排队", "libraryId", libraryID, "jobId", job.ID, "directories", len(relativePaths))
+	} else if scheduled {
+		a.logger.Info("周期全量扫描已登记", "libraryId", libraryID, "jobId", job.ID)
+	} else {
+		a.logger.Info("手动全量扫描已登记", "libraryId", libraryID, "jobId", job.ID)
 	}
 	a.notifyWorkers()
 	return job, nil

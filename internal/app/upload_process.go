@@ -564,10 +564,12 @@ func (m *uploadManager) importUpload(u Upload) {
 		_, _ = m.app.db.ExecContext(ctx, "UPDATE uploads SET import_state='failed',error='扫描未覆盖全部文件，请检查扫描结果后仅重试入库',revision=revision+1,updated_at=? WHERE id=?", now(), u.ID)
 		return
 	}
-	job, err := m.app.enqueueScan(u.LibraryID)
+	// 上传发布目录由上传编号唯一确定，只登记该目录的即时增量范围。
+	job, err := m.app.enqueueIncrementalScan(u.LibraryID, u.ID)
 	if err != nil {
 		return
 	}
+	m.app.logger.InfoContext(ctx, "本地上传已安排目标目录增量扫描", "uploadId", u.ID, "libraryId", u.LibraryID, "jobId", job.ID)
 	_, _ = m.app.db.ExecContext(ctx, "UPDATE uploads SET import_state='queued',stage=?,updated_at=? WHERE id=? AND state='published'", fmt.Sprintf("scan:%d", job.ID), now(), u.ID)
 }
 
