@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 38
+- **Total Sessions**: 39
 - **Last Active**: 2026-12-31
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1375 | Active |
+| `journal-1.md` | ~1411 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 39 | 2026-12-31 | 归档封面缓存预算优化 | `70d051190f35f1702aa70e39442a53a54bf8ff2c` | `auto` |
 | 38 | 2026-12-31 | UAV 3.8.8 Huangguo 分片修复与发布归档 | uncommitted | `auto` |
 | 37 | 2026-12-31 | UAV 3.8.8 regression and OCI release | - | `auto` |
 | 36 | 2026-12-31 | Markdown 网络端点归档与 AI 项目记忆 | - | `auto` |

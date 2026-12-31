@@ -1034,6 +1034,6 @@ Windows 回环日志验证通过 118 项，覆盖默认轮询屏蔽、逐条调�
 
 ## 2026-12-31 封面缓存预算核算
 
-在 Windows NTFS 的 10,000 文件夹具上，热预算检查 p95 从 46.73 ms 降至 0.86 ms，封面发布 p95 从 45.65 ms 降至 5.49 ms。最终主程序通过核心集成 56 项及缓存专项回归 7 项。悬空链接用例因 Windows 权限跳过，真实 NAS 待验收。[验证记录](../.trellis/tasks/12-31-cover-cache-budget/verification.md)
+在 Windows NTFS 的 10,000 文件夹具上，热预算检查 p95 从 46.73 ms 降至 0.86 ms，封面发布 p95 从 45.65 ms 降至 5.49 ms。最终主程序通过核心集成 56 项及缓存专项回归 7 项。悬空链接用例因 Windows 权限跳过，真实 NAS 待验收。[验证记录](../.trellis/tasks/archive/2026-12/12-31-cover-cache-budget/verification.md)
 
 > `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

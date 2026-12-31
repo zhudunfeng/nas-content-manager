@@ -1373,3 +1373,39 @@ Archived on 2026-12-31 with the prior `in_progress` state recorded in the summar
 ### Next Steps
 
 - None - task complete
+
+
+## Session 39: 归档封面缓存预算优化
+
+**Date**: 2026-12-31
+**Task**: 归档封面缓存预算优化
+**Branch**: `auto`
+
+### Summary
+
+封面预算改为增量记账，本机专项与核心集成通过，目标 NAS 待验收。
+
+### Main Changes
+
+已将封面缓存任务从待审阅状态归档。缓存发布在同一锁内增量记账，按实际 JPEG 大小控制容量，继续使用最旧优先淘汰与按需磁盘校正。
+本机 10,000 文件夹具的热预算检查和发布 p95 分别降低 98.2% 和 88.0%。首次核算在最终轮变慢，悬空链接与真实 NAS 验收待补。
+[归档总结](../../tasks/archive/2026-12/12-31-cover-cache-budget/summary.md) · [本地验证](../../tasks/archive/2026-12/12-31-cover-cache-budget/verification.md)
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `70d051190f35f1702aa70e39442a53a54bf8ff2c` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
