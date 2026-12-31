@@ -66,8 +66,12 @@ def main() -> int:
             page.goto(harness.client.base + '/#comic')
         page.get_by_role('button', name='打开漫画：阅读分组验证', exact=True).first.click()
         page.get_by_role('button', name='开始阅读', exact=True).or_(page.get_by_role('button', name='继续阅读', exact=True)).click()
-        expect(page.locator('.comic-pages img').first).to_be_visible()
-        page.wait_for_function('() => {const image = document.querySelector(".comic-pages img"); return image && image.complete && image.naturalWidth > 0}')
+        page.wait_for_function('''() => {
+          const progress = document.querySelector('.reader-footer > span')?.textContent?.match(/^\\s*(\\d+)\\s*\\//);
+          if (!progress) return false;
+          const image = document.querySelector(`.comic-pages figure[data-index="${Number(progress[1]) - 1}"] img`);
+          return image && image.complete && image.naturalWidth > 0;
+        }''')
 
     def comic_tools_toggle(page: Page) -> Locator:
         """定位窄屏漫画工具的原生折叠按钮，不依赖图标或CSS选择器。"""
@@ -106,6 +110,47 @@ def main() -> int:
         field.fill(value)
         field.press('Tab')
         paint(page)
+
+    def set_concurrency(page: Page, value: int) -> None:
+        """通过带标签的阅读器控件即时设置图片并发。"""
+        field: Locator = page.get_by_label(re.compile('图片并发'))
+        field.select_option(str(value))
+        expect(field).to_have_value(str(value))
+
+    def install_image_request_probe(page: Page) -> None:
+        """延迟隔离夹具的页图地址赋值，以验证真实队列并发上限。"""
+        page.evaluate('''() => {
+          const descriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+          if (!descriptor || !descriptor.get || !descriptor.set) throw new Error('missing image src descriptor');
+          const stats = {active: 0, peak: 0, started: 0, startedPages: []};
+          Object.defineProperty(HTMLImageElement.prototype, 'src', {
+            configurable: true,
+            enumerable: descriptor.enumerable,
+            get() { return descriptor.get.call(this); },
+            set(value) {
+              if (!String(value).includes('/pages/')) {
+                descriptor.set.call(this, value);
+                return;
+              }
+              const image = this;
+              stats.active++;
+              stats.started++;
+              stats.startedPages.push(image.alt);
+              stats.peak = Math.max(stats.peak, stats.active);
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                stats.active--;
+              };
+              image.addEventListener('load', finish, {once: true, capture: true});
+              image.addEventListener('error', finish, {once: true, capture: true});
+              window.setTimeout(() => descriptor.set.call(image, value), 350);
+            }
+          });
+          window.__comicImageRequestProbe = stats;
+          window.__restoreComicImageRequestProbe = () => Object.defineProperty(HTMLImageElement.prototype, 'src', descriptor);
+        }''')
 
     def record_image_response(response: Response) -> None:
         """统计真实页图错误状态，避免把未加载图片当作成功阅读证据。"""
@@ -146,8 +191,42 @@ def main() -> int:
                 page = context.new_page()
                 page.on('pageerror', lambda error: errors.append(type(error).__name__))
                 page.on('response', record_image_response)
-                open_reader(page)
-                check(page.locator('.comic-pages figure').count() == 1, '单页模式沿用原默认行为')
+                page.goto(harness.client.base + '/#comic')
+                install_image_request_probe(page)
+                open_reader(page, False)
+                expect(page.get_by_label(re.compile('图片并发'))).to_have_value('1')
+                check(True, '漫画图片并发在无设备配置时默认为1张')
+                expect(page.get_by_label('阅读模式')).to_have_value('continuous')
+                group(page, 0, 300, '没有跨章续读模式时默认连续阅读并展示首组300页')
+                page.wait_for_function('() => window.__comicImageRequestProbe.active === 0', timeout=10000)
+                page.wait_for_timeout(50)
+                default_peak: int = page.evaluate('() => window.__comicImageRequestProbe.peak')
+                check(default_peak == 1, f'默认并发为1时连续阅读不会同时启动多张页图，探针峰值为{default_peak}')
+                jump(page, 50)
+                page.wait_for_function('() => window.__comicImageRequestProbe.active === 1')
+                page.wait_for_timeout(100)
+                check(page.evaluate('() => window.__comicImageRequestProbe.peak') == 1, '默认单并发跳转未启动多个页图请求')
+                set_concurrency(page, 3)
+                page.wait_for_function('() => window.__comicImageRequestProbe.active === 3', timeout=3000)
+                check(page.evaluate('() => window.__comicImageRequestProbe.peak') == 3, '动态提高并发后队列立即填充到3张')
+                priority_start: int = page.evaluate('() => window.__comicImageRequestProbe.startedPages.length')
+                jump(page, 100)
+                page.wait_for_function('(start) => window.__comicImageRequestProbe.startedPages.length > start', arg=priority_start, timeout=3000)
+                next_started_page: str = page.evaluate('(start) => window.__comicImageRequestProbe.startedPages[start]', priority_start)
+                check(next_started_page == '第 101 页：0101.png', f'并发槽释放后先启动显式当前页，再读取近屏预读页，实际首项为{next_started_page}')
+                started_pages: list[str] = page.evaluate('() => window.__comicImageRequestProbe.startedPages')
+                check(len(started_pages) == len(set(started_pages)), '并发变更和连续跳页不会为同一实际页图节点重复排队')
+                set_concurrency(page, 1)
+                started_at_lowering: int = page.evaluate('() => window.__comicImageRequestProbe.started')
+                page.wait_for_timeout(50)
+                check(page.evaluate('() => window.__comicImageRequestProbe.started') == started_at_lowering, '并发降到1时等待已开始请求完成且不新增请求')
+                page.wait_for_function('() => window.__comicImageRequestProbe.active === 1', timeout=3000)
+                check(True, '已开始请求自然完成后队列恢复单并发调度')
+                page.wait_for_function('() => window.__comicImageRequestProbe.active === 0', timeout=10000)
+                page.evaluate('() => window.__restoreComicImageRequestProbe()')
+                mode(page, 'single')
+                check(page.locator('.comic-pages figure').count() == 1, '显式选择单页模式后只展示当前页')
+                jump(page, 0)
                 page.locator('.reader-header h2').click()
                 page.keyboard.press('ArrowRight')
                 expect(page.locator('.reader-footer > span')).to_have_text('2 / 605 页')
@@ -155,7 +234,7 @@ def main() -> int:
                 expect(page.locator('.reader-footer > span')).to_have_text('1 / 605 页')
                 page.keyboard.press('ArrowLeft')
                 expect(page.locator('.reader-footer > span')).to_have_text('1 / 605 页')
-                check(True, '单页键盘前后翻页和首边界保持有效')
+                check(True, '显式单页模式下键盘前后翻页和首边界保持有效')
                 mode(page, 'continuous')
                 expect(page.get_by_label('每组页数', exact=True)).to_have_value('300')
                 group(page, 0, 300, '连续阅读未配置时默认完整展示第1至300页')
@@ -190,10 +269,13 @@ def main() -> int:
                             raise
                 check(True, '真实滚动到组尾也可记录未进入顶部观察带的横图短页')
                 set_size(page, '250')
+                set_concurrency(page, 2)
                 group(page, 500, 105, '修改每组250页后保留第605页并重算末组')
                 expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
                 key: str = page.evaluate('() => Object.keys(localStorage).find(key => key.includes("comic") && localStorage.getItem(key) === "250")')
                 check(bool(key), '合法分组设置已保存到设备偏好')
+                concurrency_key: str = 'reader-comic-image-concurrency'
+                check(page.evaluate('(key) => localStorage.getItem(key)', concurrency_key) == '2', '漫画图片并发设置已保存到设备偏好')
                 for invalid in ('0', '-1', '1001', '2.5', ''):
                     set_size(page, invalid)
                     check(page.get_by_label('每组页数', exact=True).get_attribute('aria-invalid') == 'true', f'非法分组输入 {invalid or "空值"} 显示字段错误')
@@ -210,13 +292,16 @@ def main() -> int:
                 open_reader(page)
                 mode(page, 'continuous')
                 expect(page.get_by_label('每组页数', exact=True)).to_have_value('250')
+                expect(page.get_by_label(re.compile('图片并发'))).to_have_value('2')
                 group(page, 500, 105, '重新打开按持久配置恢复第605页所在组')
                 expect(page.locator('.reader-footer > span')).to_have_text('605 / 605 页')
                 page.reload()
                 open_reader(page)
                 mode(page, 'continuous')
                 expect(page.get_by_label('每组页数', exact=True)).to_have_value('250')
-                check(True, '刷新页面后仍恢复每组250页设置')
+                expect(page.get_by_label(re.compile('图片并发'))).to_have_value('2')
+                check(True, '刷新页面后仍恢复设备级漫画页数与图片并发设置')
+                set_concurrency(page, 1)
                 stage = 'layout'
                 page.set_viewport_size({'width': 375, 'height': 812})
                 toggle: Locator = comic_tools_toggle(page)
@@ -299,10 +384,12 @@ def main() -> int:
                 check(True, '编辑数字输入时方向键不会触发漫画翻组')
                 page.get_by_role('button', name='关闭阅读器', exact=True).click()
                 page.evaluate('(key) => localStorage.setItem(key, "invalid")', key)
+                page.evaluate('(key) => localStorage.setItem(key, "99")', concurrency_key)
                 open_reader(page)
                 mode(page, 'continuous')
                 expect(page.get_by_label('每组页数', exact=True)).to_have_value('300')
-                group(page, 0, 300, '损坏的设备配置恢复默认300页')
+                expect(page.get_by_label(re.compile('图片并发'))).to_have_value('1')
+                group(page, 0, 300, '损坏的阅读配置恢复默认分组与默认单并发')
                 page.evaluate('''(key) => {
                   const original = Storage.prototype.setItem;
                   window.restoreComicStorage = () => { Storage.prototype.setItem = original; };
@@ -322,7 +409,8 @@ def main() -> int:
                 open_reader(page, False)
                 mode(page, 'continuous')
                 expect(page.get_by_label('每组页数', exact=True)).to_have_value('300')
-                group(page, 0, 300, '阅读偏好存储读取被拒绝时仍可打开漫画并使用默认300页')
+                expect(page.get_by_label(re.compile('图片并发'))).to_have_value('1')
+                group(page, 0, 300, '阅读偏好存储读取被拒绝时仍可使用默认分组与默认单并发')
                 page.evaluate('() => window.restoreComicStorageRead()')
                 check(not image_http_failures, '正常切组跳页全流程无页图HTTP错误或503并发拒绝')
                 page.set_viewport_size({'width': 844, 'height': 390})

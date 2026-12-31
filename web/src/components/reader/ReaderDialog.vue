@@ -20,6 +20,7 @@ import VideoEpisodeList from '../video/VideoEpisodeList.vue'
 import ComicSeriesPanel from '../comics/ComicSeriesPanel.vue'
 import { readReaderPreference } from '../../features/reader/reader-preference'
 import { defaultComicGroupSize, maxComicGroupSize, minComicGroupSize, useComicPages } from '../../features/comics/useComicPages'
+import { comicImageConcurrencyOptions, maxComicImageConcurrency, minComicImageConcurrency } from '../../features/comics/comic-image-queue'
 import { useEpubReader } from '../../features/reader/useEpubReader'
 import { useReaderProgress } from '../../features/reader/useReaderProgress'
 import type { ProgressSnapshot } from '../../features/reader/useReaderProgress'
@@ -131,9 +132,9 @@ const { epubNavigation, epubPosition, epubTotal, locator, openEpub, jumpEpub, tu
   onInvalidLocator: (): void => { saveFailure.value = '原阅读位置已失效，已打开书籍开头。' },
 })
 const {
-  pages, pageIndex, comicStart, comicMode, direction, comicGroupSize, comicGroupSizeDraft, comicGroupSizeError,
+  pages, pageIndex, comicStart, comicMode, direction, comicGroupSize, comicGroupSizeDraft, comicGroupSizeError, comicImageConcurrency,
   comicToolbarExpanded, comicToolbarID, comicPageStep, displayedPages, hasPreviousComicPage, hasNextComicPage,
-  loadComicPages, updateComicGroupSizeDraft, applyComicGroupSize, toggleComicToolbar, comicPageLoaded, onReaderScroll,
+  loadComicPages, updateComicGroupSizeDraft, applyComicGroupSize, applyComicImageConcurrency, toggleComicToolbar, comicPageLoaded, onReaderScroll,
   onComicScrollIntent, onReaderPointerDown, updateComicProgress, protectComicPosition, resetComicViewport, jumpPage,
 } = useComicPages({
   item: props.item,
@@ -606,6 +607,7 @@ onBeforeUnmount((): void => {
         <div v-if="chapterContext?.chapter && showComicChapters" class="video-episode-panel" aria-label="漫画选章"><ComicSeriesPanel :series-id="chapterContext.chapter.seriesId" :current-item-id="item.id" :show-heading="false" :show-details="false" :disabled="switchingChapter || chapterLoading || busy" @read="switchChapter" /></div>
         <div class="reader-toolbar" :inert="switchingChapter || undefined">
           <label>阅读模式<select v-model="comicMode"><option value="single">单页</option><option value="double">双页</option><option value="continuous">连续滚动（每组 {{ comicGroupSize }} 页）</option></select></label>
+          <label for="comic-image-concurrency">图片并发<select id="comic-image-concurrency" :value="comicImageConcurrency" aria-describedby="comic-image-concurrency-hint" @change="applyComicImageConcurrency"><option v-for="concurrency in comicImageConcurrencyOptions" :key="concurrency" :value="concurrency">{{ concurrency }} 张</option></select></label><span id="comic-image-concurrency-hint" class="sr-only">支持 {{ minComicImageConcurrency }} 至 {{ maxComicImageConcurrency }} 张，默认 {{ minComicImageConcurrency }} 张；在此设备记住。</span>
           <div v-if="comicMode === 'continuous'" class="comic-group-setting">
             <label for="comic-group-size">每组页数<input id="comic-group-size" :value="comicGroupSizeDraft" type="number" :min="minComicGroupSize" :max="maxComicGroupSize" step="1" inputmode="numeric" :aria-invalid="comicGroupSizeError ? 'true' : undefined" :aria-describedby="comicGroupSizeError ? 'comic-group-hint comic-group-error' : 'comic-group-hint'" @input="updateComicGroupSizeDraft" @change="applyComicGroupSize" @blur="applyComicGroupSize" /></label>
             <p id="comic-group-hint" class="comic-group-hint">默认 {{ defaultComicGroupSize }} 页，支持 {{ minComicGroupSize }}–{{ maxComicGroupSize }} 页；在此设备记住。</p>

@@ -1,6 +1,7 @@
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { api } from '../../utils/api'
+import { defaultComicImageConcurrency, maxComicImageConcurrency, minComicImageConcurrency, setComicImageConcurrency } from './comic-image-queue'
 import type { ComicReadingContinuation } from './comic-series'
 import type { ComicPage } from './types'
 import type { Item } from '../../types/media'
@@ -46,6 +47,8 @@ interface ComicPages {
   comicGroupSizeDraft: Ref<string>
   /** 连续组大小输入的就近错误。 */
   comicGroupSizeError: Ref<string>
+  /** 当前漫画图片读取并发，存储为设备级阅读偏好。 */
+  comicImageConcurrency: Ref<number>
   /** 本次阅读中的工具栏显示状态与无障碍控件标识。 */
   comicToolbarExpanded: Ref<boolean>
   /** 与折叠按钮配对的控件标识。 */
@@ -64,6 +67,8 @@ interface ComicPages {
   updateComicGroupSizeDraft(event: Event): void
   /** 校验后应用本次组大小。 */
   applyComicGroupSize(): void
+  /** 校验并即时应用漫画图片读取并发。 */
+  applyComicImageConcurrency(event: Event): void
   /** 打开或关闭漫画工具栏。 */
   toggleComicToolbar(): void
   /** 某一页图片完成加载时重新对齐。 */
@@ -92,6 +97,8 @@ export const minComicGroupSize: number = 1
 export const maxComicGroupSize: number = 1000
 /** 仅存储设备阅读偏好，不包含账号或漫画业务状态。 */
 const comicGroupSizeKey: string = 'reader-comic-group-size'
+/** 漫画图片并发只保存在当前设备，不绑定账号或具体漫画。 */
+const comicImageConcurrencyKey: string = 'reader-comic-image-concurrency'
 
 /** 管理漫画分页、滚动锚定和只影响本设备的分组偏好。 */
 export function useComicPages(options: ComicPagesOptions): ComicPages {
@@ -105,13 +112,16 @@ export function useComicPages(options: ComicPagesOptions): ComicPages {
   /** 页面目录首次成功加载后消费边界落点，重试页图时沿用实际页码。 */
   let comicStartAt: ComicReadingContinuation['startAt'] | undefined = continuation?.startAt
   const pageIndex = ref<number>(comicStartAt ? 0 : Math.max(0, Math.floor(item.progress?.position || 0)))
-  const comicMode = ref<ComicReadingContinuation['mode']>(continuation?.mode ?? 'single')
+  const comicMode = ref<ComicReadingContinuation['mode']>(continuation?.mode ?? 'continuous')
   /** 当前已校验并生效的连续阅读分组页数。 */
   const comicGroupSize = ref<number>(continuation?.groupSize ?? readComicGroupSize())
   /** 与已生效配置分离的输入草稿，非法值不能改变当前分组。 */
   const comicGroupSizeDraft = ref<string>(String(comicGroupSize.value))
   /** 分组配置的就近校验提示。 */
   const comicGroupSizeError = ref<string>('')
+  /** 当前设备已校验的图片读取并发设置。 */
+  const comicImageConcurrency = ref<number>(readComicImageConcurrency())
+  setComicImageConcurrency(comicImageConcurrency.value)
   const direction = ref<ComicReadingContinuation['direction']>(continuation?.direction ?? 'ltr')
   /** 每次漫画跳页都递增，快速连续跳页时仅最后一次安排滚动与保存。 */
   let comicNavigation: number = 0
@@ -159,6 +169,15 @@ export function useComicPages(options: ComicPagesOptions): ComicPages {
     return parseComicGroupSize(readReaderPreference(comicGroupSizeKey)) ?? defaultComicGroupSize
   }
 
+  /** 读取设备图片并发偏好，无效值或存储不可用时使用默认值。 */
+  function readComicImageConcurrency(): number {
+    const preference: string | null = readReaderPreference(comicImageConcurrencyKey)
+    const concurrency: number = Number(preference)
+    return preference !== null && Number.isInteger(concurrency) && concurrency >= minComicImageConcurrency && concurrency <= maxComicImageConcurrency
+      ? concurrency
+      : defaultComicImageConcurrency
+  }
+
   /** 显式保留原生数字输入的字符串草稿，避免 Vue 数字转换破坏校验契约。 */
   function updateComicGroupSizeDraft(event: Event): void {
     if (event.target instanceof HTMLInputElement) comicGroupSizeDraft.value = event.target.value
@@ -182,6 +201,22 @@ export function useComicPages(options: ComicPagesOptions): ComicPages {
     catch (error: unknown) { console.warn('漫画分组偏好暂未保存，本次阅读设置已生效') }
     console.info('漫画连续阅读每组页数已更新', { pagesPerGroup: size })
     void jumpPage(target)
+  }
+
+  /** 即时调整队列并发并安全记住本设备的漫画阅读偏好。 */
+  function applyComicImageConcurrency(event: Event): void {
+    if (!(event.target instanceof HTMLSelectElement)) return
+    const concurrency: number = Number(event.target.value)
+    if (!Number.isInteger(concurrency) || concurrency < minComicImageConcurrency || concurrency > maxComicImageConcurrency) {
+      event.target.value = String(comicImageConcurrency.value)
+      return
+    }
+    if (concurrency === comicImageConcurrency.value) return
+    comicImageConcurrency.value = concurrency
+    setComicImageConcurrency(concurrency)
+    try { localStorage.setItem(comicImageConcurrencyKey, String(concurrency)) }
+    catch (error: unknown) { console.warn('漫画图片并发偏好暂未保存，本次阅读设置已生效') }
+    console.info('漫画图片读取并发已更新', { concurrentImages: concurrency })
   }
 
   /** 标记真实图片已到达，让横图页码紧贴实际图像而非占位留白。 */
@@ -291,9 +326,9 @@ export function useComicPages(options: ComicPagesOptions): ComicPages {
   watch(comicMode, (): void => { void jumpPage(pageIndex.value) })
 
   return {
-    pages, pageIndex, comicStart, comicMode, direction, comicGroupSize, comicGroupSizeDraft, comicGroupSizeError,
+    pages, pageIndex, comicStart, comicMode, direction, comicGroupSize, comicGroupSizeDraft, comicGroupSizeError, comicImageConcurrency,
     comicToolbarExpanded, comicToolbarID, comicPageStep, displayedPages, hasPreviousComicPage, hasNextComicPage,
-    loadComicPages, updateComicGroupSizeDraft, applyComicGroupSize, toggleComicToolbar, comicPageLoaded, onReaderScroll,
+    loadComicPages, updateComicGroupSizeDraft, applyComicGroupSize, applyComicImageConcurrency, toggleComicToolbar, comicPageLoaded, onReaderScroll,
     onComicScrollIntent, onReaderPointerDown, updateComicProgress, protectComicPosition, resetComicViewport, jumpPage,
   }
 }

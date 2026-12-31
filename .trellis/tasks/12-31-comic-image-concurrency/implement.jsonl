@@ -1,0 +1,6 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "Preserve comic reader image queue lifecycle and preference behavior"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "Keep queue and settings in comics feature and control in reader component"}
+{"file": ".trellis/spec/frontend/state-management.md", "reason": "Use the existing device-local reader preference pattern"}
+{"file": ".trellis/spec/frontend/type-safety.md", "reason": "Validate typed bounded numeric settings and events"}

@@ -30,8 +30,18 @@ interface ComicImageEntry extends ComicImageRequest {
   settled: boolean
 }
 
-/** 同一模块只保留一个活跃图片，为服务端其他阅读操作留出槽位。 */
-let activeImage: ComicImageEntry | null = null
+/** 漫画图片读取的默认并发数，优先为 NAS 的其他请求保留资源。 */
+export const defaultComicImageConcurrency: number = 1
+/** 漫画图片读取并发允许的最小值，始终至少能读取一张图片。 */
+export const minComicImageConcurrency: number = 1
+/** 漫画图片读取并发上限，避免用户设置过高并发压满 NAS。 */
+export const maxComicImageConcurrency: number = 3
+/** 阅读工具栏显示的有界并发档位，与最小值和上限保持一致。 */
+export const comicImageConcurrencyOptions: readonly number[] = [minComicImageConcurrency, minComicImageConcurrency + 1, maxComicImageConcurrency]
+/** 当前运行中的原生图片请求，动态设置只限制后续请求启动。 */
+const activeImages: Set<ComicImageEntry> = new Set<ComicImageEntry>()
+/** 当前漫画图片请求并发上限，由阅读器的设备偏好动态更新。 */
+let comicImageConcurrency: number = defaultComicImageConcurrency
 /** 单组最多挂载1000页，每个节点至多持有一个队列条目。 */
 const pendingImages: ComicImageEntry[] = []
 /** 同一轮挂载先收集全部请求，再优先选择显式目标页。 */
@@ -44,43 +54,52 @@ function schedulePump(): void {
   queueMicrotask(pumpImages)
 }
 
-/** 仅在前一个原生请求真正结束后启动下一张图片。 */
+/** 按并发上限启动等待图片，并优先选择显式当前页。 */
 function pumpImages(): void {
   pumpQueued = false
-  if (activeImage !== null || pendingImages.length === 0) return
-  const priorityIndex: number = pendingImages.findIndex((entry: ComicImageEntry): boolean => entry.eager)
-  const selected: ComicImageEntry | undefined = pendingImages.splice(Math.max(0, priorityIndex), 1)[0]
-  if (!selected) return
-  const entry: ComicImageEntry = selected
-  activeImage = entry
-  entry.started = true
+  while (activeImages.size < comicImageConcurrency && pendingImages.length > 0) {
+    const priorityIndex: number = pendingImages.findIndex((entry: ComicImageEntry): boolean => entry.eager)
+    const selected: ComicImageEntry | undefined = pendingImages.splice(Math.max(0, priorityIndex), 1)[0]
+    if (!selected) return
+    const entry: ComicImageEntry = selected
+    activeImages.add(entry)
+    entry.started = true
 
-  /** 清理原生监听并按真实完成结果释放唯一读取槽位。 */
-  function finish(loaded: boolean): void {
-    if (entry.settled) return
-    entry.settled = true
-    entry.image.removeEventListener('load', onLoad)
-    entry.image.removeEventListener('error', onError)
-    activeImage = null
-    entry.image.loading = entry.eager ? 'eager' : 'lazy'
-    try {
-      if (entry.cancelled) entry.image.removeAttribute('src')
-      else if (loaded) entry.loaded()
-      else entry.failed()
-    } finally { schedulePump() }
+    /** 清理原生监听并按真实完成结果释放当前读取槽位。 */
+    function finish(loaded: boolean): void {
+      if (entry.settled) return
+      entry.settled = true
+      entry.image.removeEventListener('load', onLoad)
+      entry.image.removeEventListener('error', onError)
+      activeImages.delete(entry)
+      entry.image.loading = entry.eager ? 'eager' : 'lazy'
+      try {
+        if (entry.cancelled) entry.image.removeAttribute('src')
+        else if (loaded) entry.loaded()
+        else entry.failed()
+      } finally { schedulePump() }
+    }
+
+    /** 图片真实读取完成，允许队列补充一个空闲槽位。 */
+    function onLoad(): void { finish(true) }
+
+    /** 图片真实读取失败，交由当前组件显示可重试提示。 */
+    function onError(): void { finish(false) }
+
+    entry.image.addEventListener('load', onLoad, { once: true })
+    entry.image.addEventListener('error', onError, { once: true })
+    // 近屏门控已由组件完成；许可后强制开始读取，防止原生懒加载占槽却不发请求。
+    entry.image.loading = 'eager'
+    entry.image.src = entry.url
   }
+}
 
-  /** 图片真实读取完成，允许下一次原生读取。 */
-  function onLoad(): void { finish(true) }
-
-  /** 图片真实读取失败，交由当前组件显示可重试提示。 */
-  function onError(): void { finish(false) }
-
-  entry.image.addEventListener('load', onLoad, { once: true })
-  entry.image.addEventListener('error', onError, { once: true })
-  // 近屏门控已由组件完成；许可后强制开始读取，防止原生懒加载占槽却不发请求。
-  entry.image.loading = 'eager'
-  entry.image.src = entry.url
+/** 更新漫画图片请求上限并立即调度新开放的读取槽位。 */
+export function setComicImageConcurrency(concurrency: number): void {
+  if (!Number.isInteger(concurrency) || concurrency < minComicImageConcurrency || concurrency > maxComicImageConcurrency) return
+  if (comicImageConcurrency === concurrency) return
+  comicImageConcurrency = concurrency
+  schedulePump()
 }
 
 /** 为一个真实图片节点排队，不预取副本、不转换 Blob，也不重复赋值地址。 */
