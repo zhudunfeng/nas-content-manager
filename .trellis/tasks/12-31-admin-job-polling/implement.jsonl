@@ -1,0 +1,4 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend development guide"}
+{"file": ".trellis/spec/frontend/app-contract.md", "reason": "明确管理员后台任务轮询间隔、完成后投影刷新和可见性生命周期"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "工作区任务轮询状态属于 features/library"}

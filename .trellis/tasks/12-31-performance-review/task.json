@@ -18,7 +18,9 @@
   "commit": null,
   "pr_url": null,
   "subtasks": [],
-  "children": [],
+  "children": [
+    "12-31-admin-job-polling"
+  ],
   "parent": null,
   "relatedFiles": [],
   "notes": "",

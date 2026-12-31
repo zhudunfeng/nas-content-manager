@@ -1028,4 +1028,8 @@ Vue严格类型/生产构建、Go vet/test及三个服务Windows/Linux amd64/arm
 
 Windows 回环日志验证通过 118 项，覆盖默认轮询屏蔽、逐条调整、主服务自定义模板、历史 Trace 查询、保存失败、重启恢复、移动端配置及版本冲突。监控通过 62 项，核心五媒体基线通过 64 项。前端生产构建、Go vet/test 和三项服务的 Windows、Linux amd64/arm64 构建通过。真实 NAS 与 Linux 助手运行验收待完成。[验收总结与证据](../.trellis/tasks/12-25-service-log-settings/summary.md)
 
+## 2026-12-31 管理员后台任务轮询降频
+
+管理员后台任务改为活动任务 10 秒、空闲 30 秒的单飞轮询。活动轮询只读取 `/jobs`，最后一个活动任务结束时一次性刷新媒体库、统计和当前可刷新的目录。隐藏页暂停请求，可见后立即检查。Vue 严格类型检查和生产构建通过。受控 API 的本地 Playwright 回归验证间隔、并发、显式操作、失败恢复、会话代次隔离、非管理员边界和隐藏页恢复，结果见`.runtime/verify/admin-job-polling/browser-result.json`及[任务验证记录](../.trellis/tasks/12-31-admin-job-polling/verification.md)。该回归不代表真实后端或目标 NAS 负载验收。
+
 > `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。
