@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -145,55 +144,6 @@ func (a *App) serveImageCover(w http.ResponseWriter, r *http.Request, item Item,
 	return true
 }
 
-// cacheEntry 记录可清理衍生文件，不包含原媒体路径。
-type cacheEntry struct {
-	Path     string    // 缓存文件绝对路径。
-	Size     int64     // 文件大小。
-	Modified time.Time // 生成时间，用于最早优先清理。
-}
-
-// ensureCacheBudget 在持有缓存锁时检查剩余空间并清理最早衍生物。
-func (a *App) ensureCacheBudget(needed int64) error {
-	free, err := freeDiskBytes(a.config.DataDir)
-	if err != nil {
-		return fmt.Errorf("无法检测缓存剩余空间")
-	}
-	if free < a.config.MinFreeBytes+uint64(needed) {
-		return fmt.Errorf("剩余空间不足，已暂停生成封面")
-	}
-	dir := filepath.Join(a.config.DataDir, "cache")
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return err
-	}
-	files := []cacheEntry{}
-	var used int64
-	for _, entry := range entries {
-		if entry.IsDir() || strings.HasPrefix(entry.Name(), ".pending-") {
-			continue
-		}
-		info, infoErr := entry.Info()
-		if infoErr != nil {
-			continue
-		}
-		used += info.Size()
-		files = append(files, cacheEntry{Path: filepath.Join(dir, entry.Name()), Size: info.Size(), Modified: info.ModTime()})
-	}
-	sort.Slice(files, func(i int, j int) bool { return files[i].Modified.Before(files[j].Modified) })
-	for _, file := range files {
-		if used+needed <= a.config.CacheMaxBytes {
-			break
-		}
-		if os.Remove(file.Path) == nil {
-			used -= file.Size
-		}
-	}
-	if used+needed > a.config.CacheMaxBytes {
-		return fmt.Errorf("封面缓存容量不足")
-	}
-	return nil
-}
-
 // publishCover 原子发布受限封面，避免请求读到半写文件。
 func (a *App) publishCover(item Item, data []byte) error {
 	if len(data) > maxCoverBytes {
@@ -201,13 +151,28 @@ func (a *App) publishCover(item Item, data []byte) error {
 	}
 	a.cacheMu.Lock()
 	defer a.cacheMu.Unlock()
-	if _, statErr := os.Stat(a.cachePath(item)); statErr == nil {
+	target := a.cachePath(item)
+	info, err := os.Lstat(target)
+	switch {
+	case os.IsNotExist(err):
+		// 同版本缓存若被外部删除，补发前先移除原记录，避免重复计量和无谓淘汰。
+		a.coverCache.forget(filepath.Base(target))
+	case err != nil:
+		return err
+	case info.Mode().IsRegular():
 		return nil
+	default:
+		// 保留旧行为：悬空链接允许替换，成功替换前继续计入原链接占用。
+		if _, err = os.Stat(target); err == nil {
+			return nil
+		} else if !os.IsNotExist(err) {
+			return err
+		}
 	}
 	if err := a.ensureCacheBudget(int64(len(data))); err != nil {
 		return err
 	}
-	file, err := os.CreateTemp(filepath.Join(a.config.DataDir, "cache"), ".pending-*.jpg")
+	file, err := os.CreateTemp(filepath.Dir(target), ".pending-*.jpg")
 	if err != nil {
 		return err
 	}
@@ -220,9 +185,15 @@ func (a *App) publishCover(item Item, data []byte) error {
 	if err = file.Close(); err != nil {
 		return err
 	}
-	if err = os.Rename(name, a.cachePath(item)); err != nil {
+	info, err = os.Stat(name)
+	if err != nil {
 		return err
 	}
+	if err = os.Rename(name, target); err != nil {
+		return err
+	}
+	// 临时文件关闭后记录实际元数据，只有改名成功才把它计入预算。
+	a.coverCache.remember(filepath.Base(target), info)
 	return nil
 }
 
@@ -274,10 +245,7 @@ func (a *App) enrich(ctx context.Context, job Job) (resultErr error) {
 		}
 		return musicErr
 	}
-	a.cacheMu.Lock()
-	err = a.ensureCacheBudget(maxCoverBytes)
-	a.cacheMu.Unlock()
-	if err != nil {
+	if err = a.checkCoverDiskSpace(maxCoverBytes); err != nil {
 		return err
 	}
 	if item.Type == "video" {

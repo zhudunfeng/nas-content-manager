@@ -42,6 +42,7 @@ type App struct {
 	wake           chan struct{}                // 合并任务唤醒通知。
 	wg             sync.WaitGroup               // 等待后台任务退出。
 	cacheMu        sync.Mutex                   // 保证缓存预算检查与发布串行。
+	coverCache     coverCacheUsage              // 由 cacheMu 保护的封面容量及淘汰顺序。
 	cleanupErr     error                        // 由 mu 保护的资源收尾错误，退出时必须如实返回。
 	backupMu       sync.Mutex                   // 共用快照生成、校验、下载、关闭和清理的唯一互斥。
 	recycleMu      sync.RWMutex                 // 协调媒体扫描、媒体库变更和回收动作。

@@ -1,0 +1,33 @@
+{
+  "id": "cover-cache-budget",
+  "name": "cover-cache-budget",
+  "title": "减少封面缓存目录重复扫描",
+  "description": "",
+  "status": "review",
+  "dev_type": "backend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zdf",
+  "assignee": "zdf",
+  "createdAt": "2026-12-31",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "auto",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": "12-31-performance-review",
+  "relatedFiles": [
+    "internal/app/cache_budget.go",
+    "internal/app/cache.go",
+    "internal/app/music.go",
+    "internal/app/server.go",
+    ".trellis/spec/backend/runtime-contract.md",
+    "docs/verification.md"
+  ],
+  "notes": "实现与本地验证完成，详见 verification.md。",
+  "meta": {}
+}

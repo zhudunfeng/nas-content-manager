@@ -122,16 +122,13 @@ func (a *App) enrichMusic(ctx context.Context, item Item) (bool, error) {
 	if width < 1 || height < 1 || width > 16384 || height > 16384 || int64(width)*int64(height) > 24_000_000 {
 		return false, fmt.Errorf("音乐时长已登记，内嵌封面超过 2400 万像素处理范围")
 	}
-	a.cacheMu.Lock()
-	err = a.ensureCacheBudget(2 << 20)
-	a.cacheMu.Unlock()
-	if err != nil {
+	if err = a.checkCoverDiskSpace(maxCoverBytes); err != nil {
 		return false, err
 	}
 	// 子进程输出同样受 2 MiB 限制，再复用缩略图校验与原子缓存发布。
 	coverCtx, stop := context.WithTimeout(ctx, 25*time.Second)
 	defer stop()
-	cover := &limitedBuffer{Limit: 2 << 20}
+	cover := &limitedBuffer{Limit: maxCoverBytes}
 	command, err = a.mediaCommand(coverCtx, "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-max_alloc", "67108864", "-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", formats, "-probesize", "8388608", "-analyzeduration", "5000000", "-i", source, "-map", "0:"+strconv.Itoa(coverIndex), "-frames:v", "1", "-an", "-sn", "-vf", "scale=480:480:force_original_aspect_ratio=decrease", "-threads", "1", "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1")
 	if err != nil {
 		return false, err

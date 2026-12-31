@@ -1032,4 +1032,8 @@ Windows 回环日志验证通过 118 项，覆盖默认轮询屏蔽、逐条调�
 
 管理员后台任务改为活动任务 10 秒、空闲 30 秒的单飞轮询。活动轮询只读取 `/jobs`，最后一个活动任务结束时一次性刷新媒体库、统计和当前可刷新的目录。隐藏页暂停请求，可见后立即检查。Vue 严格类型检查和生产构建通过。受控 API 的本地 Playwright 回归验证间隔、并发、显式操作、失败恢复、会话代次隔离、非管理员边界和隐藏页恢复，结果见`.runtime/verify/admin-job-polling/browser-result.json`及[任务验证记录](../.trellis/tasks/12-31-admin-job-polling/verification.md)。该回归不代表真实后端或目标 NAS 负载验收。
 
+## 2026-12-31 封面缓存预算核算
+
+在 Windows NTFS 的 10,000 文件夹具上，热预算检查 p95 从 46.73 ms 降至 0.86 ms，封面发布 p95 从 45.65 ms 降至 5.49 ms。最终主程序通过核心集成 56 项及缓存专项回归 7 项。悬空链接用例因 Windows 权限跳过，真实 NAS 待验收。[验证记录](../.trellis/tasks/12-31-cover-cache-budget/verification.md)
+
 > `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。
