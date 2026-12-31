@@ -1,13 +1,14 @@
-# 全部 183 项任务逐项导航
+# 全部 184 项任务逐项导航
 
-更新于 2026-12-31（Asia/Shanghai）。12 月 28 日快照记录 181 项，12 月 29 日与 31 日各新增 1 项。状态列记录归档前的状态，实际交付以各项验收证据为准。按任务目录日期，12 月共有 127 项，12 月 2 日批次的 4 个 `11-` 任务计入 11 月。
+更新于 2026-12-31（Asia/Shanghai）。12 月 28 日快照记录 181 项，12 月 29 日新增 1 项，12 月 31 日新增 2 项。状态列记录归档前的状态，实际交付以各项验收证据为准。按任务目录日期，12 月共有 128 项，12 月 2 日批次的 4 个 `11-` 任务计入 11 月。
 
 跨批次交付与待办见[全项目总结](ARCHIVE-SUMMARY.md)。历史资料见 [12 月 28 日归档总结](2026-12/ARCHIVE-SUMMARY-2026-12-28.md)、[12 月 28 日归档前快照与核验](2026-12/ARCHIVE-AUDIT-2026-12-28/archive-verification.json)、[12 月 21 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-21.md)、[12 月 10 日历史批次](2026-12/ARCHIVE-SUMMARY-2026-12-10.md)、[12 月 2 日历史批次](2026-12/ARCHIVE-SUMMARY.md)、[11 月总结](2026-11/ARCHIVE-SUMMARY.md)。
 
-## 12 月 31 日新增归档（1 项）
+## 12 月 31 日新增归档（2 项）
 
 | 任务与 PRD | 原状态 | 实际交付 / 后续要点 | 总结入口 |
 | --- | --- | --- | --- |
+| [12-30-uav-site-acquisition-repair](2026-12/12-30-uav-site-acquisition-repair/prd.md) | in_progress | UAV 3.8.8 通过受控站点、浏览器、媒体和 Windows 回归，经 Instabox 发布至 OCI ARM64 采集 worker。公网真实站点待浏览器验收。 | [总结](2026-12/12-30-uav-site-acquisition-repair/summary.md)、[验收](2026-12/12-30-uav-site-acquisition-repair/verification-3.8.8.md) |
 | [12-31-markdown-network-records](2026-12/12-31-markdown-network-records/prd.md) | review | 将 Markdown 端点迁入忽略目录，经复扫核对本地引用、来源及 Git 边界。AI 按需查阅，普通开发可在缺少本地记录时继续。历史提交仍保留旧内容。 | [总结](2026-12/12-31-markdown-network-records/summary.md) |
 
 ## 12 月 29 日新增归档（1 项）

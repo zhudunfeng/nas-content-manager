@@ -42,13 +42,17 @@ runtime is a build output, never a copied development venv or runtime pip instal
   low-level file/path/PE helpers; keep plugin manifests and dependency contracts
   independent. Do not mutate module globals to reuse an assembler.
 - `uav-runtime.json` is strict schema 1. Bind exact Windows amd64 target, Python
-  patch, UAV 3.8.4 and fixed commit, runtime/build requirements hashes, source
+  patch, UAV version and commit from the [UAV contract](uav-contract.md), runtime/build requirements hashes, source
   archive identity, derived wheel hash and all runtime/license files.
 - Preserve fixed source SHA-256 in `uav-downloader`'s `direct_url.json`. Building
   and unpacking a wheel alone does not establish this provenance. Verify the
   original source first, normalize only to its audited official source identity,
   update/verify RECORD, and bind resulting bytes to the runtime inventory. Never
   loosen the existing bridge source check to accommodate packaging.
+- Update the worker and packaged runtime as a matching pair. The 3.8.8 worker
+  rejects a 3.8.4 manifest or interpreter. Managed automatic initialization
+  selects a generation only after validating the recipe embedded in the new
+  binary and probing the restored runtime at its final path.
 - Static validation covers bounded strict JSON, exact source/dependency closure,
   regular files and ancestors, traversal/ADS/device/case/trailing aliases,
   reparse points, architecture, required CA/native/package data and unexpected
@@ -171,6 +175,11 @@ disabled/unavailable, and 1 means diagnostic execution/cleanup failure.
   child download proxies for deterministic offline assertions. Retain separate
   offline complete-package release audits; automatic local acquisition does not
   assert corresponding-source/redistribution review or mutate release identity.
+- IPC lifecycle tests launch from the saved collection mode or let a new profile
+  infer managed mode from the enabled plugin. `--collection-mode` and
+  `NAS_DESKTOP_COLLECTION_MODE` are startup overrides and reapply after an IPC
+  restart. Wait for the actual download stage before testing disable or quit
+  during a transfer.
 
 ## 6. Downloader and release identity
 
@@ -250,6 +259,7 @@ disabled/unavailable, and 1 means diagnostic execution/cleanup failure.
 | Invalid diagnostic boolean or temporary-directory/cleanup failure | Exit 1 with sanitized Chinese failure |
 | Managed explicit Python is relative, absent or invalid | UAV unavailable; do not fall back to manifest/PATH; another ready plugin remains usable |
 | Manifest/source/RECORD/native architecture or CA check fails | UAV unavailable with local integrity reason, worker and basic media remain available |
+| 3.8.8 worker starts with a 3.8.4 private manifest or interpreter | UAV unavailable, with matching 3.8.8 material required for readiness |
 | Wrong yt-dlp version or unavailable media tool | UAV unavailable with the corresponding local tool reason; preserve ordinary web adapter compatibility |
 | One of the expected plugin kinds is ready | Overall ready, with unavailable reasons and per-kind capability snapshots |
 | No expected plugin kind is ready | Overall unavailable; a process/handshake failure remains failed |

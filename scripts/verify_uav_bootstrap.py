@@ -29,10 +29,10 @@ OFFLINE_PROXY = {"HTTPS_PROXY": "http://127.0.0.1:1", "HTTP_PROXY": "http://127.
 
 def uav_ready(status: dict[str, Any]) -> bool:
     """只接受真实 worker 上报的 UAV 能力，不以初始化状态代替探测。"""
-    return any(item["kind"] == "uav" and item["available"] and item["version"] == "3.8.4" for item in status.get("collectionCapabilities", []))
+    return any(item["kind"] == "uav" and item["available"] and item["version"] == "3.8.8" for item in status.get("collectionCapabilities", []))
 
 
-def wait_initialization(binary: Path, profile: Path, process: subprocess.Popen[bytes], environment: dict[str, str], cwd: Path, wanted: str, timeout: float = 120.0, observations: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def wait_initialization(binary: Path, profile: Path, process: subprocess.Popen[bytes], environment: dict[str, str], cwd: Path, wanted: str, timeout: float = 120.0, observations: list[dict[str, Any]] | None = None, stage_prefix: str = "") -> dict[str, Any]:
     """有界等待指定初始化阶段或能力，容忍受控激活期间短暂 starting。"""
     deadline = time.monotonic() + timeout
     last: dict[str, Any] = {}
@@ -47,7 +47,7 @@ def wait_initialization(binary: Path, profile: Path, process: subprocess.Popen[b
                 observations.append(initialization)
         if wanted == "available" and last["state"] == "ready" and uav_ready(last):
             return last
-        if wanted != "available" and initialization.get("state") == wanted:
+        if wanted != "available" and initialization.get("state") == wanted and initialization.get("stage", "").startswith(stage_prefix):
             assert last["state"] == "ready", "依赖下载阻塞或破坏了基础媒体就绪"
             return last
         if wanted == "available" and initialization.get("state") == "failed":
@@ -103,7 +103,7 @@ def main() -> int:
         worker = program / "nas-collection-worker.exe"
         shutil.copyfile(args.binary.resolve(strict=True), binary)
         shutil.copyfile(args.worker.resolve(strict=True), worker)
-        (program / ".env").write_text("# 本轮隔离配置：明确开启视频，由桌面自动准备。\nNAS_DESKTOP_COLLECTION_MODE=managed\nNAS_COLLECTION_WORKER_UAV_ENABLED=true\nNAS_COLLECTION_WORKER_JMCOMIC_ENABLED=false\n", encoding="utf-8")
+        (program / ".env").write_text("# 本轮隔离配置：开启视频，由新 profile 推导托管模式，允许 IPC 改变模式。\nNAS_COLLECTION_WORKER_UAV_ENABLED=true\nNAS_COLLECTION_WORKER_JMCOMIC_ENABLED=false\n", encoding="utf-8")
         environment.update(PYTHONHOME=str(foreign), PYTHONPATH=str(foreign))
         profile = root / "隔离 配置"
         log = root / "本轮验收.log"
@@ -158,7 +158,7 @@ def main() -> int:
                 # 下载阶段主动停用必须等待清理，旧完成事件不能重新启用。
                 cancel_profile = root / "下载中取消"
                 process = launch(cancel_profile)
-                wait_initialization(binary, cancel_profile, process, environment, foreign, "initializing")
+                wait_initialization(binary, cancel_profile, process, environment, foreign, "initializing", stage_prefix="正在下载视频依赖")
                 control(binary, cancel_profile, "collection-disable", environment, foreign)
                 deadline = time.monotonic() + 30
                 while time.monotonic() < deadline:
@@ -178,7 +178,7 @@ def main() -> int:
 
                 quit_profile = root / "下载中退出"
                 process = launch(quit_profile)
-                wait_initialization(binary, quit_profile, process, environment, foreign, "initializing")
+                wait_initialization(binary, quit_profile, process, environment, foreign, "initializing", stage_prefix="正在下载视频依赖")
                 stop(quit_profile, process)
                 quit_base = quit_profile / "collection-managed/uav-bootstrap"
                 assert not (quit_base / "current.json").exists()
@@ -198,7 +198,7 @@ def main() -> int:
                 selection = json.loads((base / "current.json").read_bytes())
                 generation = base / selection["generation"]
                 runtime = uav_runtime.verify(generation / "uav-runtime.json", probe=True)
-                assert runtime["uavVersion"] == "3.8.4"
+                assert runtime["uavVersion"] == "3.8.8"
                 media_evidence = media_roundtrip(generation, root, environment)
                 stop(profile, process)
                 before = snapshot(base)

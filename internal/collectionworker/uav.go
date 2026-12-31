@@ -23,8 +23,8 @@ import (
 )
 
 // uavVersion 与 uavCommit 锁定已审核上游源码及无头协议。
-const uavVersion = "3.8.4"
-const uavCommit = "d40f09457fbd38dd7dc94580637242afafaf3939"
+const uavVersion = "3.8.8"
+const uavCommit = "cf41621c10555786632c2d95eb97d7059677ce47"
 
 // uavYTDLPVersion 绑定已验证内联HLS和有限片段行为的视频下载器版本，不限制原通用网页能力。
 const uavYTDLPVersion = "2026.10.26"
@@ -136,7 +136,7 @@ func (s *Service) uavCapability() contract.Capability {
 	} else if s.uavPython == "" {
 		c.Reason = s.uavReason
 		if c.Reason == "" {
-			c.Reason = "视频插件需要受信Python和锁定UAV 3.8.4依赖，请检查执行端配置"
+			c.Reason = "视频插件需要受信Python和锁定UAV " + uavVersion + " 依赖，请检查执行端配置"
 		}
 	} else if s.ytdlp == "" {
 		c.Reason = "视频插件未找到可运行的固定yt-dlp下载器，请检查完整包或执行端工具配置"

@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Read with [UAV contract](uav-contract.md) whenever changing UAV source sessions, mirror/provider/quality selectors, public search/preview inputs, private snapshots, transport headers or compatibility URL adapters. This extends the original anonymous five-site scope. Keep fixed UAV3.8.4/source provenance, separate runtimes, native downloader, cancellation and publication rules unchanged.
+Read with [UAV contract](uav-contract.md) whenever changing UAV source sessions, mirror/provider/quality selectors, public search/preview inputs, private snapshots, transport headers or compatibility URL adapters. Use the UAV source identity defined there and retain separate runtimes, the native downloader, and existing cancellation and publication rules.
 
 ## 2. Signatures
 
@@ -56,7 +56,7 @@ Keep automatic SupJav provider order and cleanup/cancellation/budget rules from 
 
 ### Adapter inventory
 
-Five searchable adapters are `jable,missav,hanime1,huangguo,supjav`. Their URL inputs normalize to existing ID rules. Twenty URL-only adapters have SHA256 of their canonical URL as the stable video ID and no keyword search endpoint:
+Five searchable adapters are `jable,missav,hanime1,huangguo,supjav`. Their URL inputs normalize to the [site-specific ID rules](uav-contract.md#source-search-and-canonical-identity), including the MissAV category exclusions. Twenty URL-only adapters have SHA256 of their canonical URL as the stable video ID and no keyword search endpoint:
 
 Huangguo's unchanged public `page` denotes bounded logical episode pages under the [UAV contract](uav-contract.md#huangguo-logical-episode-pagination). Rebuilding actual listing and episode metadata must retain these exact-host session and controlled-proxy rules. Pagination must not reinterpret an episode alias as another series, reuse a foreign query/origin anchor or add any public cursor/session fields.
 

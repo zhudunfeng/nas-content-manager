@@ -1,9 +1,9 @@
 {
   "requirementsSha256": "f64de392479729ab8159d76561937cc6c3e88499c96219b399f408856f3b9a4f",
   "buildRequirementsSha256": "d739f48fbf3dfe70b2c6ad838e8c4013555e9e1aabb07e2818197d1cd465be73",
-  "uavVersion": "3.8.4",
-  "uavCommit": "d40f09457fbd38dd7dc94580637242afafaf3939",
-  "uavSourceSha256": "88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41",
+  "uavVersion": "3.8.8",
+  "uavCommit": "cf41621c10555786632c2d95eb97d7059677ce47",
+  "uavSourceSha256": "5ced962b77af987c859cbe671a235d24a51451c2d9448e9664faa76bb09f13bd",
   "packages": {
     "requests": {
       "version": "2.34.2",

@@ -219,7 +219,7 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     elif search_page and MODE == "broken":
         body = '<html><body>unexpected upstream layout</body></html>'
     elif search_page and MODE == "empty":
-        body = '<main><section class="hg-list-page"></section></main>' if site == "huangguo" else '<body class="search-no-results"><section class="no-results">Nothing found</section></body>' if site == "supjav" else '<main class="container grid"><div id="list_videos_common_videos_list">No videos found</div></main>'
+        body = '<main><section class="hg-list-page"></section></main>' if site == "huangguo" else '<body class="search-no-results"><section class="no-results">Nothing found</section></body>' if site in {"missav", "supjav"} else '<main class="container grid"><div id="list_videos_common_videos_list">No videos found</div></main>'
     elif search_page and site == "supjav":
         assert parsed.path == "/page/2/" and query.get("s") == ["fixture"]
         body = '<div class="post"><a href="https://supjav.com/zh/123.html" title="测试视频">测试视频</a></div><a href="/page/3/?s=fixture">next</a>'
@@ -237,6 +237,10 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     elif search_page and site == "missav":
         assert query.get("page") == ["2"]
         body = '<div class="thumbnail"><a href="https://missav.ai/en/test-123"><img alt="测试视频"></a></div><a href="?page=3">next</a>'
+        if MODE in {"missav-dynamic", "missav-dynamic-with-card"}:
+            # 客户端推荐占位和隐藏空态不能伪装成服务端可用的搜索结果。
+            shell = '<h1>Search result of fixture</h1><div x-init="recombee.SearchItems"><template x-for="item in recommendItems"><div class="thumbnail"><a href="/en/test-456">占位结果</a></div></template><div class="no-results" x-show="loaded">Nothing found</div></div>'
+            body = shell + body if MODE == "missav-dynamic-with-card" else shell
     elif search_page:
         assert query.get("page") == ["2"]
         body = '<div class="video-item-container"><a class="video-link" href="/watch?v=123"></a><div class="title">测试视频</div><div class="duration">01:02</div></div><a href="?query=fixture&page=3">next</a>'
@@ -439,7 +443,11 @@ def bridge_checks() -> dict[str, Any]:
     program: str = fixed_bridge_program(source if isinstance(source, str) else source.read_text(encoding="utf-8"))
     assert len(program) < 24000, "固定桥接程序必须为Windows命令行保留解释器路径空间"
     probe = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=b'{"action":"probe"}', capture_output=True, cwd=BASE, timeout=20, check=True)
-    assert json.loads(probe.stdout)["version"] == "3.8.4" and not probe.stderr
+    assert json.loads(probe.stdout) == {
+        "version": "3.8.8",
+        "commit": "cf41621c10555786632c2d95eb97d7059677ce47",
+        "protocolVersion": 1,
+    } and not probe.stderr
     for private in (False, True, 0, 1, "true", None, [], {}):
         probe = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program], input=json.dumps({"action": "probe", "allowPrivate": private}).encode(), capture_output=True, cwd=BASE, timeout=20)
         assert not probe.stderr
@@ -502,6 +510,21 @@ def bridge_checks() -> dict[str, Any]:
                 raise AssertionError("坏页被错误接受")
             except (ValueError, RuntimeError):
                 counts["bad"] += 1
+        with_card = {"site": "missav", "query": "fixture", "page": 2}
+        MODE = "missav-dynamic-with-card"
+        assert [item["videoId"] for item in namespace["search"](with_card, modules, responses)["items"]] == ["test-123"]
+        MODE = "missav-dynamic"
+        try:
+            namespace["search"](with_card, modules, responses)
+        except RuntimeError as error:
+            assert "JavaScript-only" in str(error)
+        else:
+            raise AssertionError("MissAV动态占位页被当作已完成搜索")
+        counts["missavDynamicListing"] = 2
+        for category in ("fc2", "FC2", "1pondo", "1PONDO"):
+            assert not namespace["valid_id"]("missav", category)
+        assert namespace["valid_id"]("missav", "fc2-123")
+        counts["missavID"] = 5
         for index, provider in enumerate(("EVS", "FST", "VAS", "LUC", "VOE", "TV", "ST")):
             MODE = "supjav-only-" + provider
             resolved = namespace["resolve"]({"site": "supjav", "videoId": "123"}, modules)

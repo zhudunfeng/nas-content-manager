@@ -328,7 +328,7 @@ class SearchBatchCheck(BrowserCheck):
         self.row('1001').get_by_role('button', name='查看任务', exact=True).click()
         self.page.get_by_role('button', name='打开媒体 1', exact=True).click(timeout=60000)
         self.page.get_by_role('button', name='开始播放', exact=True).click()
-        self.page.wait_for_function('''() => {const media = document.querySelector('.video-stage video'); return media && media.readyState >= 2 && media.videoWidth === 160 && media.duration >= 1.9}''')
+        self.page.wait_for_function('''() => {const media = document.querySelector('.video-player video'); return media && media.readyState >= 2 && media.videoWidth === 160 && media.duration >= 1.9}''')
         self.check(True, '批量下载视频可以在原播放器读取真实画面和时长')
         self.page.screenshot(path=str(self.output / 'uav-batch-player.png'), full_page=True)
         self.page.keyboard.press('Escape')

@@ -8,6 +8,8 @@ Windows 原生桌面入口通过同一个托管获取 worker 调用独立 UAV �
 
 需要首次启动就能离线使用时，仍选择完整视频包，包内应有 `uav-runtime.json`、`runtimes/uav/`、`tools/yt-dlp.exe`、FFmpeg/ffprobe 及相应许可材料。自动初始化不改变开发包的发行身份，也不代表完成了正式分发的许可/对应源码审查。
 
+升级至 3.8.8 时，请同时更新 worker 和随包的 UAV 运行时。依赖由桌面自动初始化时，新版程序会按内嵌配方核验 profile 中的运行时，并按需准备 3.8.8。
+
 终端无需安装 Python、pip、Go、Node 或 Docker，不修改系统 PATH。不要直接从 ZIP 运行，也不要将开发机 venv 复制成便携运行时。默认 profile 位于程序目录下的 `qiku-data`，因此该目录需要可写；若程序目录只读，使用 `--profile` 指定可写位置。配置、秘密、日志和暂存位于本机 profile；媒体仍使用已授权的业务目录。
 
 1. 按下节配置开启 UAV，启动 `栖库.exe`。新原生 profile 在有 worker 且有随包插件清单或显式开启 UAV 时选择托管；已有停用或外接配置继续保留。

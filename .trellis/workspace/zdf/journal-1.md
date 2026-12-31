@@ -1309,3 +1309,34 @@ UAV支持最多10条跨页多选、逐条预览与独立任务；冻结UUID/body
 ### Next Steps
 
 - None - task complete
+
+
+## Session 37: UAV 3.8.8 regression and OCI release
+
+**Date**: 2026-12-31
+**Task**: UAV 3.8.8 regression and OCI release
+**Branch**: `auto`
+
+### Summary
+
+Upgraded the fixed source, passed local UAV and Windows checks, and verified the ARM64 collection worker released via Instabox. Archived the task with public-site browser acceptance still pending. See the [archived summary](../../tasks/archive/2026-12/12-30-uav-site-acquisition-repair/summary.md).
+
+### Main Changes
+
+- Updated worker and Windows runtime source locks and captured the MissAV search and desktop lifecycle contracts.
+
+### Git Commits
+
+Changes are pending review and commit.
+
+### Testing
+
+- Controlled site, browser, Windows, and OCI results are in the [verification record](../../tasks/archive/2026-12/12-30-uav-site-acquisition-repair/verification-3.8.8.md).
+
+### Status
+
+Archived on 2026-12-31 with the prior `in_progress` state recorded in the summary.
+
+### Next Steps
+
+- Verify public-site search, preview, and acquisition in the user's browser.

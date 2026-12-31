@@ -71,13 +71,18 @@ func ValidUAVVideoID(site string, id string) bool {
 	if site != "missav" {
 		return false
 	}
+	lowerID := strings.ToLower(id)
+	// 固定上游将这些入口识别为分类页，不能用来预览或获取单个视频。
+	if lowerID == "fc2" || lowerID == "1pondo" {
+		return false
+	}
 	hasDigit := false
 	for _, ch := range id {
 		if ch >= '0' && ch <= '9' {
 			hasDigit = true
 		}
 	}
-	if strings.HasPrefix(strings.ToLower(id), "dm") && len(id) > 2 {
+	if strings.HasPrefix(lowerID, "dm") && len(id) > 2 {
 		onlyDigits := true
 		for _, ch := range id[2:] {
 			if ch < '0' || ch > '9' {

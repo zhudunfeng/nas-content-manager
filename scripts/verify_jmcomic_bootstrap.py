@@ -26,7 +26,7 @@ from verify_desktop_collection import authenticated, readonly_program
 
 
 OFFLINE_PROXY = {"HTTPS_PROXY": "http://127.0.0.1:1", "HTTP_PROXY": "http://127.0.0.1:1", "NO_PROXY": ""}  # 仅对子进程生效的确定性断网代理。
-PLUGIN_VERSIONS = {"jmcomic": "2.7.12", "uav": "3.8.4"}  # 本次编译期契约要求的实际 worker 插件版本。
+PLUGIN_VERSIONS = {"jmcomic": "2.7.12", "uav": "3.8.8"}  # 本次编译期契约要求的实际 worker 插件版本。
 PLUGIN_NAMESPACES = {"jmcomic": "jm-bootstrap", "uav": "uav-bootstrap"}  # 两插件独立的固定应用自有初始化命名空间。
 
 
@@ -164,7 +164,7 @@ def main() -> int:
         binary, worker = program / "栖库.exe", program / "nas-collection-worker.exe"
         shutil.copyfile(args.binary.resolve(strict=True), binary)
         shutil.copyfile(args.worker.resolve(strict=True), worker)
-        (program / ".env").write_text("# 本轮隔离配置：明确开启漫画，由桌面自动准备。\nNAS_DESKTOP_COLLECTION_MODE=managed\nNAS_COLLECTION_WORKER_JMCOMIC_ENABLED=true\nNAS_COLLECTION_WORKER_UAV_ENABLED=false\n", encoding="utf-8")
+        (program / ".env").write_text("# 本轮隔离配置：开启漫画，由新 profile 推导托管模式，允许 IPC 改变模式。\nNAS_COLLECTION_WORKER_JMCOMIC_ENABLED=true\nNAS_COLLECTION_WORKER_UAV_ENABLED=false\n", encoding="utf-8")
         environment.update(PYTHONHOME=str(foreign), PYTHONPATH=str(foreign))
         profile = root / "隔离 配置"
         log = root / "本轮验收.log"

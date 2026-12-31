@@ -76,7 +76,7 @@ SupJav 使用无前导零的 1–12 位正整数视频编号。自动按 EVS、F
 | `NAS_COLLECTION_WORKER_UAV_ENABLED` | 原生 `false`；显式启用固定 UAV 适配器。专用镜像内置依赖时启用。 |
 | `NAS_COLLECTION_WORKER_UAV_PYTHON` | 原生 Linux 默认 `python3`、Windows 默认 `python`；应指定已安装固定依赖的可信独立环境，容器为 `/opt/uav/bin/python`。 |
 
-上游固定提交为 `d40f09457fbd38dd7dc94580637242afafaf3939`，标识版本 3.8.4，要求 Python 3.12 或更高版本。不要将项目现有 JMComic 环境覆盖成 UAV 环境。执行端还需要可运行的固定 yt-dlp 和 FFmpeg；依赖只在管理员部署或镜像构建时安装，搜索请求不会执行安装或升级。
+上游版本固定为 3.8.8，提交为 `cf41621c10555786632c2d95eb97d7059677ce47`，源码归档 SHA-256 为 `5ced962b77af987c859cbe671a235d24a51451c2d9448e9664faa76bb09f13bd`。执行端需要独立的 Python 3.12 或更高版本环境、固定 yt-dlp 和 FFmpeg。构建或部署时安装依赖。
 
 ### Docker / NAS
 
@@ -86,7 +86,7 @@ SupJav 使用无前导零的 1–12 位正整数视频编号。自动按 EVS、F
 docker compose -f compose.yaml -f compose.collection.yaml up -d --build
 ```
 
-需要重建新版 `Dockerfile.collection-worker` 才会具备插件依赖；只更新主应用页面不会升级旧 worker。UAV 使用独立 Python 3.12 构建阶段与 `/opt/uav` 环境，已有 JMComic 环境继续独立保留。构建固定源码归档并校验 SHA-256，安装 `deploy/uav-build-requirements.txt` 和 `deploy/uav-requirements.txt` 的版本与哈希；运行时不安装包。首次构建需要访问对应镜像及依赖源。此处是部署命令，本次没有执行 Docker 或目标 NAS 运行验收。
+升级时重建并替换 `nas-collection-worker`。UAV 使用独立的 Python 3.12 构建阶段与 `/opt/uav` 环境。构建会校验固定源码归档的 SHA-256，并按 `deploy/uav-build-requirements.txt` 和 `deploy/uav-requirements.txt` 安装依赖。首次构建需要访问对应镜像及依赖源。
 
 ### 原生执行端
 
@@ -124,6 +124,7 @@ Windows 桌面可使用独立 UAV 私有运行时与固定下载器，由现有�
 - 下载后用 FFmpeg 完整解码收到的文件。HLS 还将解码时长与清单中的 EXTINF 总时长比较，允许最多 `max(0.5 秒, 预期时长的 2%)` 偏差，拒绝明显丢尾；这不能证明容差内或内容语义上的完整性。直链 MP4 没有可信的预期时长，只能核验传输与收到的媒体可解码，不能据此证明原片全长。
 - 下载完成后独立校验产物，再按原流程发布和扫描。获取完成与入库完成是两个状态。扫描失败可单独重试入库，保留已发布文件。
 - 插件关闭、缺依赖或执行端离线时显示不可用原因，历史任务和已发布视频继续保留。主服务其它资源收集入口可独立使用。
+- MissAV 搜索页只有 JavaScript 占位时会返回解析错误。含有效静态卡片时仍返回这些结果，站点明确表示无结果时返回空列表。`fc2`、`1pondo` 和 `dm` 后接纯数字属于分类入口。
 - 站点解析失败可能来自网络、站点改版、访问限制或不受支持的媒体。错误会脱敏显示，不回显原始 HTML、媒体直链、代理凭据或工具 stderr。
 - 仅接受固定站点的规范单视频入口与精确域名会话；不提供任意网址、脚本、命令参数、输出目录或任意请求头。站点拒绝或所需权限不足会如实失败。
 

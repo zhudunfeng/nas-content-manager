@@ -348,11 +348,12 @@ def main() -> int:
         profile = root / "新 配置"
         output_path = root / "启动诊断.log"
         with output_path.open("wb") as output:
-            def launch(target_profile: Path, mode: str, extra_environment: dict[str, str] | None = None, *, use_default_profile: bool = False) -> subprocess.Popen[bytes]:
+            def launch(target_profile: Path, mode: str | None, extra_environment: dict[str, str] | None = None, *, use_default_profile: bool = False) -> subprocess.Popen[bytes]:
                 """只启动本轮隔离副本；默认目录场景省略配置参数，并登记精确进程。"""
                 env = {**environment, **(extra_environment or {})}
                 profile_flags = [] if use_default_profile else ["--profile", str(target_profile)]
-                process = subprocess.Popen([str(binary), "--headless", "--no-browser", *profile_flags, "--media-root", str(media), "--collection-mode", mode], cwd=foreign, env=env, stdout=output, stderr=output)
+                mode_flags = [] if mode is None else ["--collection-mode", mode]
+                process = subprocess.Popen([str(binary), "--headless", "--no-browser", *profile_flags, "--media-root", str(media), *mode_flags], cwd=foreign, env=env, stdout=output, stderr=output)
                 processes.append(process)
                 return process
 
@@ -451,7 +452,7 @@ def main() -> int:
                         shutil.copyfile(dll, tools / dll.name)
                     diagnostic_environment = {**environment, "NAS_COLLECTION_WORKER_UAV_ENABLED": "true", "NAS_COLLECTION_WORKER_UAV_RUNTIME_MANIFEST": str(program / "uav-runtime.json"), "NAS_COLLECTION_WORKER_YTDLP": str(tools / "yt-dlp.exe"), "NAS_COLLECTION_WORKER_FFMPEG": str(tools / "ffmpeg.exe"), "NAS_COLLECTION_WORKER_SOURCES_FILE": str(root / "不存在的授权配置"), "NAS_COLLECTION_WORKER_JMCOMIC_ENABLED": "非法配置", "PYTHONPATH": str(foreign), "PYTHONHOME": str(foreign)}
                     result = diagnose_uav(program / "nas-collection-worker.exe", diagnostic_environment, foreign)
-                    assert result.returncode == 0 and "3.8.4" in result.stdout and "站点连通性未检查" in result.stdout, (result.stdout, result.stderr)
+                    assert result.returncode == 0 and "3.8.8" in result.stdout and "站点连通性未检查" in result.stdout, (result.stdout, result.stderr)
                     assert not (foreign / "collection-data").exists(), "视频诊断创建了持久业务目录"
                     for extra, expected_code in (({"NAS_COLLECTION_WORKER_UAV_ENABLED": "false"}, 2), ({"NAS_COLLECTION_WORKER_UAV_ENABLED": "错误"}, 1), ({"NAS_COLLECTION_WORKER_UAV_PYTHON": str(root / "不存在的解释器.exe")}, 2), ({"NAS_COLLECTION_WORKER_YTDLP": str(root / "不存在的下载器.exe")}, 2), ({"NAS_COLLECTION_WORKER_FFMPEG": str(root / "不存在的校验器.exe")}, 2)):
                         result = diagnose_uav(program / "nas-collection-worker.exe", {**diagnostic_environment, **extra}, foreign)
@@ -590,7 +591,11 @@ def main() -> int:
 
                 # 通过真实当前用户IPC启停/重新检测，历史数据库仍沿用。
                 process = launch(profile, "disabled")
-                wait_ready(binary, profile, process, environment, foreign)
+                assert wait_ready(binary, profile, process, environment, foreign)["collectionState"] == "disabled"
+                quit_instance(profile, process)
+                # 启动参数优先于持久配置，IPC 用例从已保存的停用模式启动。
+                process = launch(profile, None)
+                assert wait_ready(binary, profile, process, environment, foreign)["collectionState"] == "disabled"
                 control(binary, profile, "collection-enable", environment, foreign)
                 wait_state(binary, profile, process, environment, foreign, expected)
                 previous_workers = {pid for pid in descendants(process.pid) if observed_image(pid) == program / "nas-collection-worker.exe"}

@@ -52,7 +52,7 @@ python -B scripts/project_env.py -- python -B scripts/release.py --target window
 
 ## 可选 Windows 视频运行时与下载器
 
-视频包通过 `--uav-runtime-manifest` 显式装入独立 UAV embedded Python，当前只支持 `windows-amd64`。UAV 3.8.4 固定到 commit `d40f09457fbd38dd7dc94580637242afafaf3939`；解析依赖、构建依赖和派生 wheel 摘要分别记录，保留原始源码来源身份。UAV 和 JMComic 可同时装入同一个发行包，各自拥有独立解释器、依赖目录和文件清单。
+视频包通过 `--uav-runtime-manifest` 显式装入独立 UAV embedded Python，当前只支持 `windows-amd64`。UAV 3.8.8 固定到提交 `cf41621c10555786632c2d95eb97d7059677ce47`。运行时清单记录源码归档、解析依赖、构建依赖和派生 wheel 的摘要。UAV 和 JMComic 可同时装入同一个发行包，各自拥有独立解释器、依赖目录和文件清单。升级完整包时同时更新 worker 和 UAV 运行时，3.8.8 worker 会拒绝旧版 3.8.4 运行时。
 
 ```powershell
 # 生成离线完整包的维护者装配材料；终端自动初始化也不运行pip或自动升级依赖。
@@ -80,7 +80,7 @@ python -B scripts/project_env.py -- python -B scripts/release.py --target window
 
 ### Windows UAV 在线初始化资源
 
-新版桌面内嵌固定还原配方、小型已安装代码载荷和运行时库存，Windows x64 托管 UAV 缺依赖时由原生 Go 后台获取固定官方物料。当前组合为 Python 3.14.4、UAV 3.8.4、yt-dlp 2026.10.26 与 Gyan FFmpeg 9.0.2 essentials 静态构建。终端不需要 pip 或构建工具。构建维护者更新已验证运行时后重新生成并比对：
+新版桌面内嵌固定还原配方、小型已安装代码载荷和运行时库存，Windows x64 托管 UAV 缺依赖时由原生 Go 后台获取固定官方物料。当前组合为 Python 3.14.4、UAV 3.8.8、yt-dlp 2026.10.26 与 Gyan FFmpeg 9.0.2 essentials 静态构建。终端不需要 pip 或构建工具。构建维护者更新已验证运行时后重新生成并比对：
 
 ```powershell
 # 输入必须先通过完整库存与真实私有Python探测；原始下载物料缓存留在.runtime。

@@ -14,9 +14,9 @@ import unicodedata
 from typing import Any, Callable
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
-VERSION = "3.8.4"  # 唯一允许的上游包版本。
-COMMIT = "d40f09457fbd38dd7dc94580637242afafaf3939"  # 构建时核验的源码提交。
-SOURCE_SHA256 = "88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41"  # 固定源码摘要。
+VERSION = "3.8.8"  # 唯一允许的上游包版本。
+COMMIT = "cf41621c10555786632c2d95eb97d7059677ce47"  # 构建时核验的源码提交。
+SOURCE_SHA256 = "5ced962b77af987c859cbe671a235d24a51451c2d9448e9664faa76bb09f13bd"  # 固定源码摘要。
 MAX_RESPONSE = 4 << 20  # 单次响应字节上限。
 MAX_MANIFEST = 512 << 10  # 有限HLS清单字节上限。
 HUANGGUO_PAGE_SIZE = 100  # 黄果逻辑页单集上限。
@@ -168,7 +168,7 @@ def valid_id(site: str, value: str) -> bool:
         return False
     if site == "jable":
         return value == value.lower()
-    return site == "missav" and re.search(r"[0-9]", value) is not None and re.fullmatch(r"dm[0-9]+", value, re.I) is None
+    return site == "missav" and value.lower() not in {"fc2", "1pondo"} and re.search(r"[0-9]", value) is not None and re.fullmatch(r"dm[0-9]+", value, re.I) is None
 
 
 def http_url(value: str) -> str:
@@ -646,7 +646,7 @@ def empty_page(response: Any, site: str) -> bool:
         return container is not None and not container.select(".hg-drama-card")
     if site == "supjav":
         return bool(soup.select_one("body.search-no-results, section.no-results")) and not soup.select('div.post a[href*=".html"]')
-    selectors = {"jable": "[id^=list_videos]", "missav": "main, .grid, [class*=grid]", "hanime1": "#content, #search-result, .search-result, .container", "huangguo": "main, .container, [data-search], .search-results"}
+    selectors = {"jable": "[id^=list_videos]", "hanime1": "#content, #search-result, .search-result, .container", "huangguo": "main, .container, [data-search], .search-results"}
     return bool(soup.select_one(selectors[site])) and any(marker in soup.get_text(" ", strip=True).casefold() for marker in EMPTY_MARKERS)
 
 
@@ -793,7 +793,7 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
     module = modules[site]
     if site == "huangguo":
         return search_huangguo(query, page, module, responses)
-    if site in {"jable", "missav"}:
+    if site == "jable":
         original_fetch = module.fetch_with_mirrors
 
         def fetch(scraper: Any, url: str, site_key: str, validate: Any, **kwargs: Any) -> Any:
@@ -819,7 +819,8 @@ def search(input_data: dict[str, Any], modules: dict[str, Any], responses: list[
         raise ValueError("站点搜索响应无效")
     response = candidates[-1]
     soup = BeautifulSoup(response.content, "html.parser")
-    if not items and not empty_page(response, site):
+    # 固定 MissAV 解析器只在确认空结果后返回空列表，动态页面会抛出解析错误。
+    if not items and site != "missav" and not empty_page(response, site):
         raise ValueError("搜索页面缺少可识别结果或明确空结果")
     result: list[dict[str, str]] = []
     seen: set[str] = set()

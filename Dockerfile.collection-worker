@@ -13,7 +13,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nas-collection-wor
 FROM python:3.12-slim-bookworm AS uav-builder
 COPY deploy/uav-requirements.txt deploy/uav-build-requirements.txt /tmp/
 # 固定提交和原始源码摘要，构建时安装，服务运行时不下载代码。
-ADD --checksum=sha256:88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41 https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939 /tmp/uav.tar.gz
+ADD --checksum=sha256:5ced962b77af987c859cbe671a235d24a51451c2d9448e9664faa76bb09f13bd https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/cf41621c10555786632c2d95eb97d7059677ce47 /tmp/uav.tar.gz
 # 工具解析会规范化符号链接，解释器必须复制到虚拟环境内以保留其依赖前缀。
 RUN python3 -m venv --copies /opt/uav \
     && /opt/uav/bin/pip install --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r /tmp/uav-build-requirements.txt -r /tmp/uav-requirements.txt \

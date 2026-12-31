@@ -153,7 +153,7 @@ func main() {
     var output any
     switch input.Action {
     case "probe":
-        output = map[string]any{"version":"3.8.4","commit":"d40f09457fbd38dd7dc94580637242afafaf3939","protocolVersion":1}
+        output = map[string]any{"version":"3.8.8","commit":"cf41621c10555786632c2d95eb97d7059677ce47","protocolVersion":1}
     case "search":
         if os.Getenv("HTTPS_PROXY") == "" { os.Exit(3) }
         if input.Query == "error" {
@@ -352,7 +352,7 @@ class UAVHarness(CollectionHarness):
         client.check(self.worker_request('/v1/uav/search', 'POST', search, False)[0] == 401, 'worker视频搜索必须持有专用令牌')
         caps = client.json('/api/collection/capabilities')
         capability = next(item for item in caps['capabilities'] if item['kind'] == 'uav')
-        client.check(caps['workerReady'] and capability['available'] and capability['version'] == '3.8.4', '真实worker确认固定桥接版本、下载依赖与共享根')
+        client.check(caps['workerReady'] and capability['available'] and capability['version'] == '3.8.8', '真实worker确认固定桥接版本、下载依赖与共享根')
         client.check(client.json('/api/collection/sources/' + source['id'] + '/test', 'POST', {})['ok'], 'UAV来源测试复用真实插件能力探测')
         for site in ('jable', 'missav', 'hanime1', 'huangguo', 'supjav'):
             first = client.json(endpoint, 'POST', dict(search, site=site))
@@ -394,6 +394,8 @@ class UAVHarness(CollectionHarness):
             client.check(client.request(endpoint, 'POST', invalid)[0] == 400, '搜索拒绝不支持站点、无效关键词页码或附加命令')
         for video_id in ('../escape', 'https://example.com/video', 'x/y', 'a' * 201, '１２'):
             client.check(client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'jable', 'videoId': video_id})[0] == 400, '预览编号不能携带URL路径或非规范文本')
+        for video_id in ('fc2', 'FC2', '1pondo', '1PONDO'):
+            client.check(client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'missav', 'videoId': video_id})[0] == 400, 'MissAV分类入口不能作为单条视频预览')
         for video_id in ('42', 'huangguo-42', 'huangguo-42-ep-0', 'huangguo-042-ep-1', 'huangguo-42-ep-01', 'huangguo-9223372036854775808-ep-1', 'huangguo-42-ep-2147483648'):
             client.check(client.request('/api/collection/previews', 'POST', {'sourceId': source['id'], 'uavSite': 'huangguo', 'videoId': video_id})[0] == 400, '黄果拒绝整剧、缺集号、前导零及越界编号')
         for video_id in ('0', '01', '-1', 'abc123', '1101.html', 'https://supjav.com/1101.html', '１２'):

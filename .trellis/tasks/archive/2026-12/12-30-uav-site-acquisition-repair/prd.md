@@ -1,5 +1,18 @@
 # UAV 非黄果站点视频获取修复
 
+## 2026-12-31 上游升级与回归
+
+用户选择将固定上游升级到 3.8.8。以下 3.8.4 计划和发布记录保留为上一轮历史基线。本轮使用上游 `v3.8.8` 标签指向的精确提交和原始源码归档，沿用现有站点入口、会话及媒体约束。
+
+- [x] 同步 Go/Python 探测、Linux 容器源码锁、Windows 私有运行时契约及自动安装资产，校验版本、提交和归档 SHA-256 一致。
+- [x] 使用真实 3.8.8 解析器和受控传输回归五个搜索站点及 20 个仅链接适配器，覆盖上游变化影响的路径及黄果基线。
+- [x] 运行应用、worker、浏览器、媒体和 Windows 运行时回归。按环境分别记录通过项与未验证项。
+- [x] 通过 `ssh instabox` 在目标 OCI ARM64 原生构建并仅切换采集 worker，验证生产 3.8.8 能力、挂载、主 NAS 健康及回退镜像。
+- [ ] 由用户完成线上浏览器搜索、预览及获取验收。
+- [x] 完成 Trellis 质量检查、规格同步和复盘。历史生产发布证据不计入本轮验收。
+
+本轮结果见 [3.8.8 验收](verification-3.8.8.md)。
+
 ## Goal
 
 修复线上 UAV 视频获取插件中黄果以外站点统一显示“服务暂不可用”的问题，恢复所有受支持非黄果站点的可用路径，并保持黄果现有能力与回归基线。
@@ -105,7 +118,7 @@
 
 ## Technical Approach
 
-1. 按 [`docs/oci-nas-release-via-instabox.md`](../../../docs/oci-nas-release-via-instabox.md) 通过 Instabox 上的 OCI CLI 核对目标实例与主 VNIC，再经 `ssh instabox` 跳转。先检查 worker 全局 UAV capability、请求失败阶段及 HTTP/连接错误类别，不导出原始响应正文、Cookie、任务或会话数据。
+1. 按 [`docs/oci-nas-release-via-instabox.md`](../../../../../docs/oci-nas-release-via-instabox.md) 通过 Instabox 上的 OCI CLI 核对目标实例与主 VNIC，再经 `ssh instabox` 跳转。先检查 worker 全局 UAV capability、请求失败阶段及 HTTP/连接错误类别，不导出原始响应正文、Cookie、任务或会话数据。
 2. 按证据定位共享 transport/出口、站点 parser、预览解析或下载媒体链路。只修改被复现链路及其必要校验，不放宽固定 URL、代理、host、会话和媒体完整性边界。
 3. 通过现有受控 bridge fixture 扩展回归，覆盖四个可搜索站的搜索/预览/任务获取，20个 URL-only 适配器的预览/任务获取，以及 Huangguo 全路径基线；同时验证应用、worker 和浏览器入口。
 4. 运行项目 Go、Python、前端/UAV 验证，并通过 Instabox 发布 worker，分别记录 fixture 与目标容器证据。发布后的站点浏览器回归由用户执行，站点挑战继续按会话与许可边界处理。
@@ -122,6 +135,6 @@
 
 - 站点路径、固定版本及既有验证范围见 [`research/site-acquisition-paths.md`](research/site-acquisition-paths.md)。
 - 相关代码入口包括 `internal/collectionworker/uav_bridge.py`、`internal/collectionworker/uav.go`、`internal/collectionworker/uav_diagnostics.go`、`internal/collectionworker/tools.go`、`internal/app/collection_uav.go`、`internal/app/collection_worker.go`、`scripts/verify_uav_bridge.py` 和 `scripts/verify_uav.py`。
-- Instabox OCI CLI 与 SSH 发布步骤见 [`docs/oci-nas-release-via-instabox.md`](../../../docs/oci-nas-release-via-instabox.md)。
+- Instabox OCI CLI 与 SSH 发布步骤见 [`docs/oci-nas-release-via-instabox.md`](../../../../../docs/oci-nas-release-via-instabox.md)。
 - 规格包括 `.trellis/spec/backend/uav-contract.md`、`.trellis/spec/backend/uav-access-contract.md` 和 `.trellis/spec/backend/plugin-private-network-contract.md`。
 - 线上连接只使用别名 `ssh instabox`，真实值仅在本地忽略记录中。

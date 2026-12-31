@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "target": "windows-amd64",
   "pythonVersion": "3.14.4",
-  "uavVersion": "3.8.4",
-  "uavCommit": "d40f09457fbd38dd7dc94580637242afafaf3939",
+  "uavVersion": "3.8.8",
+  "uavCommit": "cf41621c10555786632c2d95eb97d7059677ce47",
   "buildRequirementsSha256": "d739f48fbf3dfe70b2c6ad838e8c4013555e9e1aabb07e2818197d1cd465be73",
-  "builtWheelSha256": "65472d6f06b5c806e3e06479f0447a60668a17ad159a4015195ba9a2b680e61c",
+  "builtWheelSha256": "40e7af902f1941dc8e96faf3fe2728b9bcac2d736bc8da93dba3342451533c71",
   "python": "runtimes/uav/python.exe",
   "runtimeRoot": "runtimes/uav",
   "requirementsSha256": "f64de392479729ab8159d76561937cc6c3e88499c96219b399f408856f3b9a4f",
@@ -18,9 +18,9 @@
     },
     {
       "name": "uav-downloader",
-      "version": "3.8.4",
-      "url": "https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939",
-      "sha256": "88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41"
+      "version": "3.8.8",
+      "url": "https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/cf41621c10555786632c2d95eb97d7059677ce47",
+      "sha256": "5ced962b77af987c859cbe671a235d24a51451c2d9448e9664faa76bb09f13bd"
     },
     {
       "name": "requests",
@@ -4741,15 +4741,15 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/apps/browse.py",
-      "sha256": "3e4675504cc605924db138555022ce87f700acdf555494a6e111e5e56bc8a62b",
-      "size": 261886,
+      "sha256": "45307ccdd98c2945e935ae251f2ea05e102b0cd51cc93f2d9c31a4e6f52481fc",
+      "size": 263430,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/apps/downloads.py",
-      "sha256": "cab222504d9c3c6b95e1777c91e94395c8e6ea996c59b69d43d9359f8d4b34a3",
-      "size": 11873,
+      "sha256": "f95899cd8d7f8d093897b828b765b84302c9b886722be0940f036b1b1e042a95",
+      "size": 12569,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -4769,8 +4769,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/apps/watch.py",
-      "sha256": "26bf677abbb808ae3c0f5e8701add7ee10ea813cb4b75a30b8faacccba5ea890",
-      "size": 211899,
+      "sha256": "30f7370e76be5f510d8b2217ece562dec2b4795273e26f3fe1cf0890f5d27e3b",
+      "size": 211537,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -4838,6 +4838,13 @@
       "component": "uav-downloader"
     },
     {
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader/core/hls_cache.py",
+      "sha256": "a9ba3bd5a183ba4bf3552e39ad862fa5fcce7c0c3966475d72e2183f230f17e8",
+      "size": 6972,
+      "role": "runtime",
+      "component": "uav-downloader"
+    },
+    {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/core/media_concat.py",
       "sha256": "954c05c7f1f5c55b0e7d2e29e681a65d793aa7960a65904f771103bd4bdc44d7",
       "size": 19315,
@@ -4846,8 +4853,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/core/partial_export.py",
-      "sha256": "d38f1351e69d7d97268000b7d8cd31b15c6c429527cae227f56ac08a09e2c19b",
-      "size": 8783,
+      "sha256": "edcfd476c163e9c58805fb567a86f3a5d211fa791eb8a9414dda43ab549359d9",
+      "size": 8907,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -4916,8 +4923,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/i18n/locales.py",
-      "sha256": "ab01b496b74786fe3d874ce11eca5b06c51427650858a0d01e3aae56a0523139",
-      "size": 128980,
+      "sha256": "08baa241ef0885e531e4af550aa53fd1e26e918d70b2b09004a7b7c5ef8d3e1d",
+      "size": 130879,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -4958,7 +4965,7 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/metadata.py",
-      "sha256": "e02044b6dba70b7cf1471c1081164c4664e9a78697a13bca275c357963c2b38c",
+      "sha256": "369dd50ce46dfd1b388ecb263cce94ca9da6626da3fbeb73924eefdf86e08077",
       "size": 1715,
       "role": "runtime",
       "component": "uav-downloader"
@@ -4972,8 +4979,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/sites/base.py",
-      "sha256": "9a7d734a78c3d2e4723326d4472e353d8fb27f57b2b5e40903f8e42a39ae76a6",
-      "size": 58809,
+      "sha256": "516eaa67fea8c9cc2dea3b3f16fd9a2633f2387d5fe99c3616c1a3beba218adf",
+      "size": 62035,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -4986,8 +4993,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/sites/huangguo.py",
-      "sha256": "89ec6959beffdb7fc2601b1e122fbe55c682bac50445d48bdb574e8740661929",
-      "size": 31155,
+      "sha256": "d9c104b63aa78e067b4535395db83df942c035254c4d779cb2369de44a6e1884",
+      "size": 31191,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -5021,15 +5028,15 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/sites/missav.py",
-      "sha256": "51144953dd910c090f3be1c3f75a62561fe8c3372646e39a024920372483ed6c",
-      "size": 15815,
+      "sha256": "f8fe4bb469c071d334a8c2ac0b6f5e66cc1466a18bf82607b6ac9740a8071fe9",
+      "size": 20247,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/sites/supjav.py",
-      "sha256": "28abe43c2b5c9a06aa4190eed2431cc16e4bdc12093b8490464f1486eadd81af",
-      "size": 34818,
+      "sha256": "1724c32294d5d884ecefad9b26696bf3d8683a503e2a746da17d37beb7973068",
+      "size": 35181,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -5049,8 +5056,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/subtitles/engine.py",
-      "sha256": "6eea68f40e6cb0f576d7d67382fe5b4785acefec9dc743c18627f9f63c708967",
-      "size": 212552,
+      "sha256": "60034ac185bad606c646b417e0eb32be4f780b5d743d0d21b84cad1bafbba5ea",
+      "size": 213185,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -5126,8 +5133,8 @@
     },
     {
       "path": "runtimes/uav/Lib/site-packages/uav_downloader/web/queue.py",
-      "sha256": "97cec971a43163fcc086ecf12152aebfd11bd0e21cca0e4e24b9bec53ceb0ec3",
-      "size": 13469,
+      "sha256": "be494de74b4d694ad028abd9a1c81871e0e0ae74c07b5d1060f771639af0e474",
+      "size": 14280,
       "role": "runtime",
       "component": "uav-downloader"
     },
@@ -5146,49 +5153,49 @@
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/direct_url.json",
-      "sha256": "b9e1b493ef01dbeb07ba0aef07d722cb8def33663fa5a0c3d721025d736655b7",
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/direct_url.json",
+      "sha256": "96f4d4b06b673e0607dc977bf9d363a91ea5101823db81b6361b5902d5eca2b5",
       "size": 216,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/entry_points.txt",
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/entry_points.txt",
       "sha256": "893720bd9094bd4e64ecdf57f9f5b6fb8986da0580071b20314054e9bd5c907e",
       "size": 273,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/licenses/LICENSE",
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/licenses/LICENSE",
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "size": 11357,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/METADATA",
-      "sha256": "ea29ac3caf8df4fdb48411e8f1e134ba75a8fcd24a6c17d70719f404a5aea0d3",
-      "size": 29263,
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/METADATA",
+      "sha256": "94c22c9269b6917063cd186a370318e7d808cefb4e9323c4934c8d335f1054b4",
+      "size": 32469,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/RECORD",
-      "sha256": "55421b30af6804f117452bc41a534dcd0ddecdf34ec47b1424fed4738c733893",
-      "size": 5960,
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/RECORD",
+      "sha256": "9a77746041c073273569a4bb37de789e9e0a35d3c58593350eb85f2c856b29a0",
+      "size": 6049,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/top_level.txt",
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/top_level.txt",
       "sha256": "67dbee43399e95c340b48ad09395e7dd147bb2e3747f0f7537994a9198df5fe5",
       "size": 15,
       "role": "runtime",
       "component": "uav-downloader"
     },
     {
-      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.4.dist-info/WHEEL",
+      "path": "runtimes/uav/Lib/site-packages/uav_downloader-3.8.8.dist-info/WHEEL",
       "sha256": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
       "size": 91,
       "role": "runtime",
