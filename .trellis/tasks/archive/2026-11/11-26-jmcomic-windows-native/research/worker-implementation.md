@@ -4,8 +4,8 @@
 
 ## 实施文件
 
-- `internal/collectioncontrol/protocol.go`：16KiB 有界换行 JSON；严格版本、固定动作、必需字段、无重复／未知／null 字段；start/stop 仅四字段，ready 增加真实回环地址和规范数据根；会话关联比较；只允许精确 `http://127.0.0.1:<实际非零端口>`。
-- `internal/collectionworker/managed.go`：`RunManaged` 通过父子继承匿名 stdin/stdout 管道启动，stderr 记录日志；首条 start 有超时；同会话 stop 或父 EOF 有序停止；异常控制消息关闭本实例；只允许 `127.0.0.1:0`，ready 取自仍被本实例持有的实际监听器。
+- `internal/collectioncontrol/protocol.go`：16KiB 有界换行 JSON；严格版本、固定动作、必需字段、无重复／未知／null 字段；start/stop 仅四字段，ready 增加真实回环地址和规范数据根；会话关联比较；只允许精确 `NET_URL_0003<实际非零端口>`。
+- `internal/collectionworker/managed.go`：`RunManaged` 通过父子继承匿名 stdin/stdout 管道启动，stderr 记录日志；首条 start 有超时；同会话 stop 或父 EOF 有序停止；异常控制消息关闭本实例；只允许 `NET_IP_0001:NET_PORT_0005`，ready 取自仍被本实例持有的实际监听器。
 - `internal/collectionworker/config.go`：共享漫画配置读取；增加显式解释器标志、私有运行时清单、只由内部设置的 Managed 标志；独立诊断入口不要求令牌、来源配置或持久数据根。
 - `internal/collectionworker/jmcomic.go`：显式解释器优先，显式失败禁止回退；无显式值时验证私有运行时；托管缺少清单时禁止 PATH 回退；普通控制台保留原固定工具名兼容；固定桥接加入 `-X utf8`；只执行本地 probe 的临时目录诊断和脱敏能力原因。
 - `internal/collectionworker/service.go`：提取持有真实监听器的运行函数；就绪前完成初始化；返回服务资源释放错误。
@@ -93,3 +93,5 @@ python -B scripts/project_env.py -- python -B -c "import os, pathlib, subprocess
 ## 剩余证据边界
 
 本报告没有取得干净 Windows 11 普通用户机器、真实公网站点、ARM64 执行、Linux 实机或 Docker/NAS 验收。真实 Python 后代 Job／DLL 释放、桌面父进程崩溃和实际发行移动／替换由桌面与主线专项结果说明，不能用本报告的 Go 慢操作替身替代。未执行自动安装全局工具、修改系统 PATH、进程名批量终止或 Git 提交。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

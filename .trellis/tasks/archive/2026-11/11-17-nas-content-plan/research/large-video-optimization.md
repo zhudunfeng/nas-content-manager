@@ -17,24 +17,24 @@
 
 ### 1. 五个关键官方来源与证据
 
-1. Go `net/http` 文档：https://pkg.go.dev/net/http#ServeContent
+1. Go `net/http` 文档：NET_URL_0042
    - `ServeContent` 接受 `io.ReadSeeker`，支持 Range、条件请求与预设 ETag；通过 seek 获取大小。
    - `ServeFile` 提供文件响应与 MIME 判断，但接收文件路径本身不代表已经完成应用鉴权或媒体库目录授权。
    - 使用可 seek 的 `*os.File` 作为内容源，不应先读成 `[]byte` 或 `bytes.Reader`。
-2. FFmpeg 格式文档：https://ffmpeg.org/ffmpeg-formats.html
+2. FFmpeg 格式文档：NET_URL_0011
    - MOV/MP4 的 `+faststart` 会进行第二遍处理，将索引信息搬到文件前部。
    - HLS 有分片时间、独立片段等选项；关键帧和 GOP 约束会影响实际片段切点，不能只靠目标秒数保证精确切分。
-3. FFmpeg 主文档：https://ffmpeg.org/ffmpeg.html
+3. FFmpeg 主文档：NET_URL_0010
    - 输入位置的 `-ss` 通常定位到最近的可 seek 点；重新编码并启用准确定位时，可丢弃目标前解码数据；stream copy 的边界与精确性不同。
    - `-c copy` 是流复制，不是重新编码；能否 remux 仍取决于目标容器、轨道与客户端组合。
-4. FFprobe 官方文档：https://ffmpeg.org/ffprobe.html
+4. FFprobe 官方文档：NET_URL_0043
    - 可用 `-show_format`、`-show_streams` 读取格式/轨道信息，可用 `-read_intervals` 约束特定读取区间。
    - 文档说明 seek 并非精确到请求时间；不得将探测区间当作严格帧级定位保证。
-5. Matroska 官方 Cues 说明：https://www.matroska.org/technical/cues.html
+5. Matroska 官方 Cues 说明：NET_URL_0044
    - Cues 是可选的顶层索引信息，用于 seek；其存在与组织会影响高效定位。
    - 因而 MKV 能否快速拖动依赖具体文件索引和播放器/解复用器行为，不能仅按扩展名判断。
 
-补充核对 Go 当前实现：https://go.dev/src/net/http/fs.go 。以下协议验收基于标准库行为，具体项目在锁定 Go 版本后仍需回归测试。
+补充核对 Go 当前实现：NET_URL_0045 。以下协议验收基于标准库行为，具体项目在锁定 Go 版本后仍需回归测试。
 
 ### 2. 先分清瓶颈，不用文件大小直接决定转码
 
@@ -115,3 +115,5 @@ MKV 的 Cues、关键帧间隔、时间戳和字幕/音轨组合影响 seek。�
 - Go 文档与 FFmpeg 文档只证明底层能力和限制；并不证明尚未实现的产品已经满足上述协议与资源约束。
 - 文档没有业务代码、依赖版本锁定或基准测试；实施时需锁定版本并验证实际标准库/工具行为。
 - 本文件仅为针对新增超大视频要求的增补，不改变原有四类内容、易部署与只读纳管目标。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -49,7 +49,7 @@
 3. **MoviePilot**：官方 README 明确订阅、搜索、下载、整理、刮削、媒体库刷新等功能，后端基于 FastAPI，提供公开 REST API 文档入口；Docker 是推荐部署方式。官方 API 文档可访问到 Swagger UI。此证据证明存在可研究的 API，不证明某 NAS 实例的路由、认证、错误语义或能力版本相同；接入时以实例 OpenAPI/固定版本适配测试为准。先做外链和独立完成目录导入比直接接管现有下载可靠。
 4. **AutoBangumi**：官方 README 明确 RSS、qBittorrent/aria2、重命名/硬链接等扩展能力，当前源码 `backend/src/main.py:130` 注册 `/api`，`module/api/__init__.py:26` 声明 `/v1`，README 记录 `/api/v1/events/stream` SSE。只能据此声明 REST/事件能力存在，不能依赖默认分支长期稳定；首次仅导入其独立完成目录，后续再锁定版本接状态和动作。
 5. **Sonarr / Radarr / Prowlarr**：官方提供 API 文档/源码，可做后续固定服务适配。当前 Sonarr 官方 API 文档页面同时指向 develop 的 V5 OpenAPI 和 main 的 V3 OpenAPI，说明不能简单把所有部署写死为 `/api/v3`。针对用户实例识别版本、能力和认证，先只读后动作。Prowlarr 提供 Torznab 时可复用现有搜索入口，不需要立刻增加它的管理 API 或替换 Jackett。
-6. **MeTube**：官方源码 `app/main.py:1081` 有 `add` POST，`app/main.py:543` 使用 Socket.IO，存在可以研究的集成表面；但当前未找到稳定版本化的外部 API 契约保证。首期建议单一受控 yt-dlp 适配器满足网页入口；MeTube 作为可选外链与目录导入，防止维护两套网页下载任务状态。若用户已经部署 MeTube，仍需单独验明其版本、鉴权和历史恢复方式。
+6. **MeTube**：官方源码 `app/main.py:1081` 有 `add` POST，`app/main.py:543` 使用 NET_HOST_0025，存在可以研究的集成表面；但当前未找到稳定版本化的外部 API 契约保证。首期建议单一受控 yt-dlp 适配器满足网页入口；MeTube 作为可选外链与目录导入，防止维护两套网页下载任务状态。若用户已经部署 MeTube，仍需单独验明其版本、鉴权和历史恢复方式。
 7. **beets / Lidarr**：beets 是自有音乐导入与标签/目录整理，可 copy/move/write，因此只能对专门整理副本启用，不能修改本系统已有只读源。首期自有音乐扫描与远程 copy 已能覆盖音乐获取入口。Lidarr 自动补专辑及其外部元数据连通性可作为后续选项，不能作为首期自有音乐导入的依赖。前次记录的 Lidarr 元数据故障状态本轮不重新宣称当前仍成立，具体接入时重新核验。
 
 ### 多工具共存的身份、目录和恢复边界
@@ -72,21 +72,21 @@
 
 ## External References
 
-本次于 2026-11-19 尝试 web.run 官方站点查询/打开；工具未返回可读正文或可复用 citation 标识，故不伪造 web 引用。随后通过 `python -B scripts/project_env.py -- python -B -` 中的 urllib 只读官方 README、API 入口与文档，提取上述接口和参数证据；未执行上游程序、未把工具安装到本机。引用默认分支的源码只能说明此次观测，实施应锁定版本或 commit。
+本次于 2026-11-19 尝试 NET_HOST_0080 官方站点查询/打开；工具未返回可读正文或可复用 citation 标识，故不伪造 web 引用。随后通过 `python -B scripts/project_env.py -- python -B -` 中的 urllib 只读官方 README、API 入口与文档，提取上述接口和参数证据；未执行上游程序、未把工具安装到本机。引用默认分支的源码只能说明此次观测，实施应锁定版本或 commit。
 
-- yt-dlp README：https://github.com/yt-dlp/yt-dlp/blob/master/README.md
-- rclone copy：https://rclone.org/commands/rclone_copy/
-- rclone RC：https://rclone.org/rc/ （`_async`、`job/status`、`--rc-job-expire-duration`、认证）
-- MoviePilot README：https://github.com/jxxghp/MoviePilot/blob/master/README.md
-- MoviePilot REST 文档：https://api.movie-pilot.org
-- AutoBangumi README：https://github.com/EstrellaXD/Auto_Bangumi/blob/main/README.md
-- AutoBangumi FastAPI 入口：https://github.com/EstrellaXD/Auto_Bangumi/blob/main/backend/src/main.py
-- AutoBangumi 版本路由：https://github.com/EstrellaXD/Auto_Bangumi/blob/main/backend/src/module/api/__init__.py
-- Sonarr API：https://sonarr.tv/docs/api/
-- Radarr API：https://radarr.video/docs/api/
-- Prowlarr API：https://prowlarr.com/docs/api/
-- MeTube 源码：https://github.com/alexta69/metube/blob/master/app/main.py
-- beets 配置：https://beets.readthedocs.io/en/stable/reference/config.html
+- yt-dlp README：NET_URL_0162
+- rclone copy：NET_URL_0135
+- rclone RC：NET_URL_0163 （`_async`、`job/status`、`--rc-job-expire-duration`、认证）
+- MoviePilot README：NET_URL_0164
+- MoviePilot REST 文档：NET_URL_0165
+- AutoBangumi README：NET_URL_0156
+- AutoBangumi FastAPI 入口：NET_URL_0166
+- AutoBangumi 版本路由：NET_URL_0167
+- Sonarr API：NET_URL_0168
+- Radarr API：NET_URL_0169
+- Prowlarr API：NET_URL_0069
+- MeTube 源码：NET_URL_0170
+- beets 配置：NET_URL_0171
 
 ## Caveats / Not Found
 
@@ -94,3 +94,5 @@
 - 本次不确认最新版本号、维护活跃度、下载来源覆盖、收费条件或飞牛原生 FPK；已有工具推荐不等于完成安装/集成。
 - 路线 A 的 RSS、网页下载、远程导入、配置编辑、统一任务需要真实开发；当前 repo 的“RSS 不支持”等范围限制必须与新 PRD 一并修订，不能把规划能力当作现有能力。
 - 来源 ID、remote 名称和外部应用 API 都需要版本化配置与认证处理；不能把元数据、API 文档可访问或短时文件稳定当成取得完整资源的证明。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

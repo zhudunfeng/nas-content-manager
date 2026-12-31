@@ -114,7 +114,7 @@ worker可用`go build ./cmd/nas-collection-worker`单独构建。使用固定路
 
 | 参数 | 默认值与中文解释 |
 | --- | --- |
-| `NAS_COLLECTION_WORKER_ADDR` | `127.0.0.1:8092`；监听地址，容器显式设置`:8092` |
+| `NAS_COLLECTION_WORKER_ADDR` | `NET_IP_0001:NET_PORT_0064`；监听地址，容器显式设置`:NET_PORT_0064` |
 | `NAS_COLLECTION_WORKER_DATA_DIR` | `collection-data`；专用持久根，状态/staging/complete位于同一实体文件系统 |
 | `NAS_COLLECTION_WORKER_TOKEN_FILE` | 必填；首次生成的专用令牌文件，既有内容不会被覆盖 |
 | `NAS_COLLECTION_WORKER_SOURCES_FILE` | 空；管理员授权来源JSON，文件缺失时来源列表为空 |
@@ -161,3 +161,5 @@ python -B scripts/project_env.py -- python -B scripts/verify_collection.py --bin
 ```
 
 可附加`--rclone /绝对路径/rclone`验证真实CLI复制；附加`--ytdlp`、`--ffmpeg`和`--web-url`验证小型公共网页视频与提取音频。命名local/alias remote测试不等于真实云盘兼容测试；受控假qB测试不等于真实BT传输。具体已执行结果和平台限制见[验证记录](verification.md)。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

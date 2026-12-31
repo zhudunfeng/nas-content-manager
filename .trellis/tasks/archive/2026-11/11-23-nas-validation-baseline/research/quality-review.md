@@ -52,7 +52,7 @@
 | Lint | pass：主线已执行 `go vet ./...`；复核修订未改 Go。`git diff --check` 通过，只有 Git 行尾转换提示 |
 | TypeCheck | pass：主线已执行前端严格 typecheck/build；复核修订未改 Vue/TS。两份 Python AST 语法、方法说明及入参/返回注解复核通过 |
 | 初始编译 | pass：主线 Go 包编译、主服务与 worker 构建通过。当前无保留 Go 单测，不能算行为覆盖 |
-| 核心实际回归 | pass：`s01-core-1`、`s01-core-2` 各52项；核对真实清单与证据。主服务/网页摘要相同，根独立，端口5828/7386 |
+| 核心实际回归 | pass：`s01-core-1`、`s01-core-2` 各52项；核对真实清单与证据。主服务/网页摘要相同，根独立，端口NET_PORT_0020/NET_PORT_0021 |
 | 领域实际回归 | pass：`s01-domain` 完整 finishedAt/overall passed，downloads 36项、external 83项、release 83项；各验证命令真实 exit0 |
 | 最终编排自检 | pass：`s01-review-selftest` 39项，公开 CLI exit0；完整结果在 `evidence/selftest-assertions.json` |
 | 最终链接清理故障 | 按预期 failed/exit1：`s01-review-finally-failure`；最终清单和断言仍保存，目标未变，自有链接已恢复 |
@@ -73,3 +73,5 @@ python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --self-
 实施者的 `s01-selftest-2`、`s01-selftest-4` 等开发失败证据仍保留；最终39项通过不覆盖历史记录。没有提交、部署、启动真实第三方组件、修改用户媒体或归档任务。
 
 本机 S01 范围已具备进入 S02 的条件；任务状态、正式验收说明和 S02 激活由主线维护。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -19,5 +19,7 @@
 
 - 使用 OCI 的 USAGE 和 COST 两份逐日报表交叉核对。查询起于 `2026-12-01T00:00:00Z`；API 返回的首个计量日为 `2026-12-12`（UTC），与本期 PAYG 账务开始相符。报告汇总已返回的记录，当天分桶可能未完整，不代表最终账单或升级前的完整计量。
 - SKU `B93297`、`B93298` 分别是 A1 CPU 和内存，SKU `B93455` 是 `Outbound Data Transfer Zone 2`。报表把后者单位显示成 `GB Months`；按 Oracle 网络定价的出站 GB/月解释，不能乘以天数，也不能当作网卡流量或全月预测。
-- [Oracle Cloud Price List](https://www.oracle.com/cloud/price-list/) 明确写付费租户 A1 免费标准为每月 3,000 OCPU 小时和 18,000 GB 小时；[Always Free Resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) 的 A1 段正文写 1,500/9,000。当前核算使用明确面向 PAYG 的价格页口径；若按较低口径，当期已记录用量仍在免费线内。[Oracle Networking Pricing](https://www.oracle.com/cloud/networking/pricing/) 列出日本始发公网出站每月前 10 TB 免费。Always Free 文档列出 200 GB 共用卷空间、5 份共用备份和 2 台 E2.1.Micro。
+- [Oracle Cloud Price List](../../../../local/markdown-network-endpoints.md#net_url_0525) 明确写付费租户 A1 免费标准为每月 3,000 OCPU 小时和 18,000 GB 小时；[Always Free Resources](../../../../local/markdown-network-endpoints.md#net_url_0524) 的 A1 段正文写 1,500/9,000。当前核算使用明确面向 PAYG 的价格页口径；若按较低口径，当期已记录用量仍在免费线内。[Oracle Networking Pricing](../../../../local/markdown-network-endpoints.md#net_url_0584) 列出日本始发公网出站每月前 10 TB 免费。Always Free 文档列出 200 GB 共用卷空间、5 份共用备份和 2 台 E2.1.Micro。
 - 本地忽略目录证据：`.runtime/deploy/oci-free-audit-1225-raw.json` 与 `.runtime/deploy/oci-free-audit-1225-detail.json`。实际实例规格用 Compute 的 List/Get 复核；COST 和 USAGE 中三个量值相符，按卷分组费用等于总费用。无生产改动，不运行项目测试。后续如要扩容或建备份，先核对租户策略和计费口径，因为还有月度免费小时或免费备份计数不等于现在可以增加资源。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

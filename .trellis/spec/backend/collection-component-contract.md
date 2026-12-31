@@ -34,7 +34,7 @@ The helper-only stop-all action covers all six products when component deploymen
 
 ### Images, storage and runtime
 
-Fixed digest-pinned templates and their verified upstream evidence live in task `research/official-deployment.md`. MoviePilot 3.2.8 uses port 3000, AutoBangumi 4.0.0 uses 7892, Sonarr 4.0.20.3014 uses 8989, Radarr 7.0.3.10918 uses 7878. Host configuration ports are respectively 19130/19132/19133/19134 on `127.0.0.1` only. Never accept browser-supplied images, Docker commands, ports, environments or mounts.
+Fixed digest-pinned templates and their verified upstream evidence live in task `research/official-deployment.md`. MoviePilot 3.2.8 uses port NET_PORT_0001, AutoBangumi 4.0.0 uses NET_PORT_0014, Sonarr 4.0.20.3014 uses NET_PORT_0069, Radarr 7.0.3.10918 uses 7878. Host configuration ports are respectively 19130/19132/19133/19134 on `NET_IP_0001` only. Never accept browser-supplied images, Docker commands, ports, environments or mounts.
 
 `ENGINE_COLLECTION_ENABLED` is strict `true|false`, default false. Preserve the original six storage roles; add `collection-media` only when enabled. Bind mode derives it from `ENGINE_HOST_ROOT`; desktop volume mode derives it from the validated deployment prefix. The helper mounts the role read-write at `/managed/collection-media`; app mounts it read-only at `/collection-media` and authorizes only `/collection-media/library` through `NAS_MEDIA_ROOTS`. The library need not exist at app startup; prepare `library/<component>` only during explicit authorized deployment.
 
@@ -52,7 +52,7 @@ Desktop manifest schema v3 requires app/helper and permits an optional valid wor
 
 `CollectionComponentDeploy.vue` is embedded in the existing source dialog, with no additional native modal or nested form. Flow: select service → connect existing or deploy → explicit unchecked directory notice → actual task/layer progress → first configuration → prefill connection → enter credentials and test. MoviePilot's existing six-stage API workflow remains unchanged.
 
-Retain the UUID and immutable intent after lost responses; restore known tasks on reopen. A definitive 404 may clear obsolete recovery data. Service changes abort superseded requests and reject late responses. Do not persist credentials or sensitive URLs in deployment recovery storage. Use `type=button` for deployment controls inside the source form. Publish a localhost browser entry only for a browser on the Docker host; remote NAS users receive the host port and SSH-forwarding explanation. Internal service URLs are platform addresses, not browser reachability claims.
+Retain the UUID and immutable intent after lost responses; restore known tasks on reopen. A definitive 404 may clear obsolete recovery data. Service changes abort superseded requests and reject late responses. Do not persist credentials or sensitive URLs in deployment recovery storage. Use `type=button` for deployment controls inside the source form. Publish a NET_HOST_0002 browser entry only for a browser on the Docker host; remote NAS users receive the host port and SSH-forwarding explanation. Internal service URLs are platform addresses, not browser reachability claims.
 
 When a deployment prefills a browser entry or completion root/subdirectory, track the actual suggested values. On service changes clear only fields still equal to those suggestions; preserve user edits. Reconnecting another component must suggest its own port and `library/<component>` path rather than retain MoviePilot's generated values for Sonarr.
 
@@ -80,7 +80,7 @@ When a deployment prefills a browser entry or completion root/subdirectory, trac
 - Good: explicitly deploy MoviePilot, reopen the page to recover the same task, complete its initialization UI, then enter the actual API Key and use the existing six-stage workflow.
 - Base: native mode or a desktop v1/v2 bundle shows an actionable deployment-unavailable reason and still supports connecting an already installed service.
 - Good: failed image pull retains actual layer evidence; retry continues the same durable task without overwriting unrelated resources.
-- Bad: GET creates empty configuration volumes, a container label alone proves ownership, localhost points a remote browser at its own workstation, or anonymous HTTP 200 becomes authenticated source readiness.
+- Bad: GET creates empty configuration volumes, a container label alone proves ownership, NET_HOST_0002 points a remote browser at its own workstation, or anonymous HTTP 200 becomes authenticated source readiness.
 
 ## 6. Tests Required
 
@@ -101,3 +101,5 @@ Correct: GET only inspects owned resources, bounded anonymous probes return `con
 Wrong: add the collection role to every desktop manifest and trust `NAS_DESKTOP_MEDIA_ROOTS` inherited from the shell.
 
 Correct: add it only for schema v3, append the component overlay last and derive the interpolation environment from the validated launcher service contract.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

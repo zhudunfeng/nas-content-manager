@@ -175,7 +175,7 @@ Final success must still verify all selected expected pages, exact file list, ra
 
 ## External References
 
-- User-selected upstream: `https://github.com/hect0x7/JMComic-Crawler-Python`.
+- User-selected upstream: `NET_URL_0296`.
 - Installed pinned dependency: `jmcomic==2.7.12`; exact upstream API/hook behavior is delegated to `research/upstream-advanced.md`.
 - This research makes no new claim about current upstream release, real site availability, accounts, domain behavior or content.
 
@@ -186,3 +186,5 @@ Final success must still verify all selected expected pages, exact file list, ra
 - The PRD says failed-page recovery; it must not be labeled arbitrary byte-range resume. The practical unit is a fully verified completed image/page.
 - Bounds and exact enum DTO names above are recommendations to freeze with the upstream research before implementation.
 - Existing CodeGraph line numbers are stale; cited disk file positions were checked with current targeted reads/rg.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

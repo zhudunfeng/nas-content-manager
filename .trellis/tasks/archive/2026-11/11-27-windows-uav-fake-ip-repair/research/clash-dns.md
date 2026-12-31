@@ -5,13 +5,13 @@
 - Clash Verge Rev is installed at `D:/adunsoftware/clash_verge/clash-verge.exe`, version 2.4.3.
 - Its running Mihomo core answers the local Windows named pipe `\\.\pipe\verge-mihomo`; read-only `GET /version` returned HTTP 200 and `v1.19.15`. `GET /configs` returned HTTP 200 and TUN enabled.
 - The effective generated file is `clash-verge.yaml` in the original Clash configuration directory. Its ordinary external controller binding is empty; the named pipe is the supported active interface. The configured API secret was used only in child-process memory and never reported.
-- DNS uses Fake-IP and has no explicit `fake-ip-filter` entries. The main agent independently observed the two search domains resolving into the reserved `198.18.0.0/15` range. The worker's public-IP checks must remain unchanged.
+- DNS uses Fake-IP and has no explicit `fake-ip-filter` entries. The main agent independently observed the two search domains resolving into the reserved `NET_IP_0007` range. The worker's public-IP checks must remain unchanged.
 - The separate `dns_config.yaml` is inactive because `verge.yaml` has `enable_dns_settings: false`. Enabling that feature would replace the whole DNS section, so it is unsuitable for this repair.
 - Global `profiles/Script.js` is the stock identity template. Global Merge only retains selected profiles; current per-profile merge and script are empty/identity and do not override the proposed addition.
 
 ## Installed-version source evidence
 
-Official 2.4.3 source archive: `https://codeload.github.com/clash-verge-rev/clash-verge-rev/tar.gz/refs/tags/v2.4.3`.
+Official 2.4.3 source archive: `NET_URL_0344`.
 
 The public source archive and relevant extracted source are retained under `.runtime/verify/windows-uav-fake-ip-repair/research/`. This archive contains upstream public code only, not the user's Clash configuration.
 
@@ -31,7 +31,7 @@ Append only these blacklist exclusions using the existing global identity Script
 +.fs1.app
 ```
 
-The main agent verified the installed `uav_downloader/core/config.py:17` declares Jable mirrors `jable.tv` and `fs1.app`; the third entry therefore covers an actual configured mirror rather than speculative expansion. The helper refuses a custom existing global script, whitelist/rule/unknown filter modes, malformed filter arrays, an enabled independent DNS override, or configuration hashes that changed after planning.
+The main agent verified the installed `uav_downloader/core/config.py:17` declares Jable mirrors `NET_HOST_0042` and `NET_HOST_0036`; the third entry therefore covers an actual configured mirror rather than speculative expansion. The helper refuses a custom existing global script, whitelist/rule/unknown filter modes, malformed filter arrays, an enabled independent DNS override, or configuration hashes that changed after planning.
 
 All original configurations, secret-bearing backups and the generated candidate remain inside the original Clash configuration directory. Only paths, SHA-256 hashes, status codes, flags, domain membership and sanitized results are written to the repository. No subscription URL, node identity, credential or original configuration body is printed or copied there.
 
@@ -75,3 +75,5 @@ The helper intentionally refuses to overwrite an existing task backup. If apply 
 - A hot reload normally preserves selected proxies through existing `profile.store-selected=true`; preservation should be checked without printing node names. This helper does not enumerate proxies or broaden its API scope.
 - Later user customization, local profile transforms or enabling the independent DNS override can supersede this narrow global append and requires a new review.
 - No production source, app binary, environment file, data store, SSRF boundary or existing UAV runtime materials were changed by this research agent.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

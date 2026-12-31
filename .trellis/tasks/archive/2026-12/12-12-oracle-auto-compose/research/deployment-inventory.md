@@ -43,12 +43,12 @@
 
 | 产品 | 固定版本 | 容器端口 | 宿主发布 | 首次配置边界 |
 | --- | --- | --- | --- | --- |
-| qBittorrent | 5.2.4-1 | WebAPI 8080；peer 6881 | 仅 peer TCP/UDP 6881 | helper 自动生成并持久保存永久凭据并真实认证；不读临时密码日志，不关闭认证。 |
-| Jackett | v0.24.3065-ls36 | 9117 | 127.0.0.1:19117 | 需要管理密码与用户有权使用的站点；0 站点显示 configuration_required，正常部署不执行关键词搜索。 |
-| MoviePilot | 3.2.8 | 3000 | 127.0.0.1:19130 | 用户完成管理员/API Key、站点用户认证、下载器、目录和媒体服务器设置。 |
-| AutoBangumi | 4.0.0 | 7892 | 127.0.0.1:19132 | 上游默认 admin/adminadmin，首次登录修改；配置下载器与 API scope 令牌。 |
-| Sonarr | 4.0.20.3014 | 8989 | 127.0.0.1:19133 | 完成 Web 鉴权、索引器/下载器/目录，取得自己的 API Key。 |
-| Radarr | 7.0.3.10918 | 7878 | 127.0.0.1:19134 | 完成 Web 鉴权、索引器/下载器/目录，取得自己的 API Key。 |
+| qBittorrent | 5.2.4-1 | WebAPI NET_PORT_0061；peer NET_PORT_0003 | 仅 peer TCP/UDP NET_PORT_0003 | helper 自动生成并持久保存永久凭据并真实认证；不读临时密码日志，不关闭认证。 |
+| Jackett | v0.24.3065-ls36 | NET_PORT_0073 | NET_IP_0001:NET_PORT_0004 | 需要管理密码与用户有权使用的站点；0 站点显示 configuration_required，正常部署不执行关键词搜索。 |
+| MoviePilot | 3.2.8 | NET_PORT_0001 | NET_IP_0001:NET_PORT_0007 | 用户完成管理员/API Key、站点用户认证、下载器、目录和媒体服务器设置。 |
+| AutoBangumi | 4.0.0 | NET_PORT_0014 | NET_IP_0001:NET_PORT_0053 | 上游默认 admin/adminadmin，首次登录修改；配置下载器与 API scope 令牌。 |
+| Sonarr | 4.0.20.3014 | NET_PORT_0069 | NET_IP_0001:NET_PORT_0054 | 完成 Web 鉴权、索引器/下载器/目录，取得自己的 API Key。 |
+| Radarr | 7.0.3.10918 | NET_PORT_0071 | NET_IP_0001:NET_PORT_0055 | 完成 Web 鉴权、索引器/下载器/目录，取得自己的 API Key。 |
 
 完整镜像摘要以 `internal/enginehelper/templates.go`、`internal/enginehelper/collection_templates.go` 为准。四个资源产品各有独立私密配置/缓存/数据库命名卷，共享 `/downloads` 与独立 `/data`。复制整理目标建议 `/data/library/<component>`；跨挂载不依赖硬链接或原子移动。平台只读 `/collection-media/library`，成品仍通过独立预览/导入登记。
 
@@ -62,7 +62,7 @@ nas 镜像含 curl，所以可以在主应用容器内进行只读状态和已�
 python3 -B scripts/project_env.py -- docker compose exec -T nas \
   curl --fail-with-body --silent --show-error --max-time 35 \
   --unix-socket /run/nas-engine-helper/helper.sock \
-  http://helper/api/engines
+  NET_URL_0515
 ```
 
 初始化 qB 与 Jackett：`POST /api/engines/initializations`，`Content-Type: application/json`，body：
@@ -97,8 +97,8 @@ python3 -B scripts/project_env.py -- docker compose exec -T nas \
 - qB：helper 使用永久凭据实际登录并检查 v5.2.4（`health.go:57`）；仅容器 running 不足。
 - Jackett：使用既有32位 ASCII 字母数字 API Key 做 Torznab `t=indexers&configured=true` 发现（`health.go:112`）；不执行关键词 query。
 - MoviePilot：`/api/v1/system/global?token=moviepilot`，必须 success=true 且 BACKEND_VERSION 3.2.8（`collection_health.go:19`）。
-- AutoBangumi：`/health`，status=ok、db_ok=true、version=4.0.0（`:21`）。
-- Sonarr/Radarr：`/ping`，JSON status=OK（`:23`）。
+- AutoBangumi：`/health`，status=ok、db_ok=true、version=4.0.0（`:NET_PORT_0056`）。
+- Sonarr/Radarr：`/ping`，JSON status=OK（`:NET_PORT_0052`）。
 - worker：`/healthz` 不认证；`/v1/capabilities` 必须用私有 token 的 Bearer 认证，检查 web/jmcomic/uav 可用及真实版本（`internal/collectionworker/service.go:248`、`:292`）。命令输出不能泄漏 token。remote 在缺少来源/rclone 配置时不可用属于正常未配置事实。
 - 四个资源产品匿名探针通过后的 readiness 仍为 configuration_required；不能把容器运行当成平台 API 已连接。不要从配置卷/容器日志提取资源产品密钥自动关联，也不伪造站点账号。完成目录导入、真实 BT peer/载荷、真实站点搜索/获取、长视频吞吐须独立验收。
 
@@ -122,3 +122,5 @@ python3 -B scripts/project_env.py -- docker compose exec -T nas \
 - Go 镜像声明 1.27.4；go.mod 要求 1.26.0。是否能取得模板指定构建镜像应由真实 registry/构建核验，不能仅凭本地 Go 成功假定 Dockerfile 构建成功。
 - 安装/访问资源产品的业务账号不属于凭空可推导配置；即使全部容器启动完成，也需要用户提供或创建其站点/API 账号。
 - 真实 SSH 连接值只允许在本地忽略记录，本文及后续证据统一引用 `ssh instabox`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -1,6 +1,6 @@
 # Research: NAS HTTPS aliases and origin protection
 
-- Query: Safely serve `nas1.adun01.ccwu.cc` and `nas2.adun01.ccwu.cc` through Caddy to the existing `nas:8090` without breaking login or weakening CSRF checks.
+- Query: Safely serve `NET_HOST_0068` and `NET_HOST_0069` through Caddy to the existing `nas:NET_PORT_0002` without breaking login or weakening CSRF checks.
 - Scope: mixed, source inspection plus official Caddy documentation; no remote changes.
 - Date: 2026-12-14 (user-provided local date).
 
@@ -8,7 +8,7 @@
 
 ### Selected deployment solution
 
-Use a separate Caddy site for each new alias. Strictly validate that site's complete supplied Origin header collection before converting an admitted alias Origin to the existing canonical origin. Leave absent Origin absent. Preserve the live main application's unique `NAS_PUBLIC_ORIGIN=https://nas.adun01.ccwu.cc`, Secure cookies, direct8090 boundary and pinned image. The deployment owner has verified live Caddy **v2.11.9** in `dns.json`; official source at that exact tag was independently inspected online for the header behavior described below.
+Use a separate Caddy site for each new alias. Strictly validate that site's complete supplied Origin header collection before converting an admitted alias Origin to the existing canonical origin. Leave absent Origin absent. Preserve the live main application's unique `NAS_PUBLIC_ORIGIN=NET_URL_0486`, Secure cookies, direct8090 boundary and pinned image. The deployment owner has verified live Caddy **v2.11.9** in `dns.json`; official source at that exact tag was independently inspected online for the header behavior described below.
 
 This is the selected solution for the present deployment. It avoids rebuilding a main application from local HEAD that includes unrelated changes. It is safe only while the strict gate runs before the conditional conversion on both alias sites; unconditional Origin replacement is forbidden.
 
@@ -16,21 +16,21 @@ This is the selected solution for the present deployment. It avoids rebuilding a
 
 - `internal/app/config.go:29,46` defines one optional `PublicOrigin` / `NAS_PUBLIC_ORIGIN`, validated as one complete HTTP(S) origin. Passing a comma-separated list to this variable fails startup; there is no current multi-origin configuration.
 - `internal/app/request_origin.go:12` strictly rejects malformed HTTP(S) origins, credentials, appended paths/query/fragments, bad ports, and whitespace/multiple textual origins.
-- `internal/app/request_origin.go:36-60` rejects any `Sec-Fetch-Site: cross-site`, repeated Origin headers and malformed values. With explicit PublicOrigin it compares the entire scheme/host/port string. Without it, it compares only `Origin.Host == r.Host`; forwarded headers never create trust. Requests entirely omitting Origin remain accepted for CLI compatibility.
+- `internal/app/request_origin.go:36-60` rejects any `Sec-Fetch-Site: cross-site`, repeated Origin headers and malformed values. With explicit PublicOrigin it compares the entire scheme/host/port string. Without it, it compares only `NET_HOST_0030 == NET_HOST_0031`; forwarded headers never create trust. Requests entirely omitting Origin remain accepted for CLI compatibility.
 - `internal/app/server.go:285-309` applies this check before routing all non-GET/HEAD/OPTIONS requests, including setup and login. Passing a GET or seeing a login form is insufficient evidence.
 - `internal/app/auth.go:61-75` validates empty setup JSON before any database mutation. `POST /api/setup` with `{}` is a useful harmless admission probe: an admitted request returns400 and `用户名需为 2–40 字`; the origin rejection returns403 and `不允许跨站修改请求`. No real credentials are needed and this avoids login limiter consumption.
 - `internal/app/auth.go:194` creates host-only Secure/HttpOnly/SameSite=Strict session cookies when `NAS_COOKIE_SECURE=true`. No cookie Domain is set, so the new hostnames require their own login; do not copy sessions between hosts or change cookie scope merely for aliases.
 
 ### Caddy behavior
 
-The official reverse_proxy reference says incoming Host is passed to a plain HTTP upstream without modification; the same method and URI are forwarded by default. The automatic Host change documented for HTTPS upstreams since Caddy2.11 does not apply to this HTTP upstream. Each alias can therefore keep its public Host while proxying to `nas:8090`. Reference: https://caddyserver.com/docs/caddyfile/directives/reverse_proxy. Validate the actual adapted configuration before recreation.
+The official reverse_proxy reference says incoming Host is passed to a plain HTTP upstream without modification; the same method and URI are forwarded by default. The automatic Host change documented for HTTPS upstreams since Caddy2.11 does not apply to this HTTP upstream. Each alias can therefore keep its public Host while proxying to `nas:NET_PORT_0002`. Reference: NET_URL_0508. Validate the actual adapted configuration before recreation.
 
 ### Options
 
 | Option | Behavior and scope | Assessment |
 | --- | --- | --- |
 | Add Caddy aliases only, keep unique canonical origin | GET renders, browser POST from either alias returns403 | Incomplete; not acceptable as a direct alias deployment |
-| Clear `NAS_PUBLIC_ORIGIN`, preserve Host | Aliases can POST; parser/cross-site/foreign-host protections remain, but `http://same-host` Origin passes even on HTTPS | Not equivalent to the existing strict boundary; do not deploy this change alone |
+| Clear `NAS_PUBLIC_ORIGIN`, preserve Host | Aliases can POST; parser/cross-site/foreign-host protections remain, but `NET_URL_0527` Origin passes even on HTTPS | Not equivalent to the existing strict boundary; do not deploy this change alone |
 | Alias redirects to existing canonical HTTPS host | Browsers end on the canonical8090-backed service; unique origin and app stay unchanged | Smallest safe configuration-only solution, if hostname redirection is acceptable. Describe this behavior explicitly; it does not retain the alias URL |
 | Strict per-alias validation then conditional origin conversion, app unchanged | Keeps alias URLs, full scheme/host/port validation at the gateway, and the original application/direct8090 boundary | **Selected for this deployment**; exact-tag source review and runtime duplicate-header probes are required |
 | Add explicit supported origin allowlist in application config | Validates full configured HTTPS origin strings; retains malformed/repeated/cross-site/forwarded-header rejection | Possible future product feature; requires code, origin-boundary checks and a new main app image, so outside this deployment |
@@ -40,7 +40,7 @@ The official reverse_proxy reference says incoming Host is passed to a plain HTT
 
 The security invariant is: for a request received by a particular alias site, either Origin is absent and remains absent, or there is exactly one full Origin equal to that site's approved HTTPS origin. Every other supplied Origin is rejected before it can be converted. Only an admitted exact alias Origin is translated to the existing canonical origin. Fetch Metadata is preserved; the app still scans all supplied Sec-Fetch-Site fields and comma-separated tokens and rejects any cross-site token. All protected routes retain actual Cookie authentication and account binding. The gate must reject sibling alias/canonical origins as well as arbitrary foreign origins; only this specific site is trusted for that request.
 
-**Do not use the normal header matcher alone to decide a unique valid Origin.** Official Caddy v2.11.9 `modules/caddyhttp/matchers.go`, `matchHeaders`, loops through all actual header values and succeeds when any one matches. `header_regexp` likewise tests values one by one. Thus `header Origin https://alias` followed by replacement could admit `Origin: https://alias` plus `Origin: https://foreign.invalid`, hiding the extra origin from the app.
+**Do not use the normal header matcher alone to decide a unique valid Origin.** Official Caddy v2.11.9 `modules/caddyhttp/matchers.go`, `matchHeaders`, loops through all actual header values and succeeds when any one matches. `header_regexp` likewise tests values one by one. Thus `header Origin NET_URL_0528` followed by replacement could admit `Origin: NET_URL_0528` plus `Origin: NET_URL_0529`, hiding the extra origin from the app.
 
 Instead, Caddy's official v2.11.9 `modules/caddyhttp/replacer.go` request-header placeholder implementation reads the entire canonical header-value slice and returns `strings.Join(vals, ",")`. A CEL equality check on `{http.request.header.Origin}` therefore checks the complete joined field, rejecting actual duplicate fields (including double-valid values or a valid value plus empty field), comma lists and malformed variants. Distinguish absent and explicitly empty Origin with a separate presence matcher; both placeholders alone evaluate to empty text. `header Origin *` matches a present empty value because the normal header matcher treats `*` as matching any actual value. Absence does not match.
 
@@ -48,7 +48,7 @@ Illustrative single-site candidate, requiring adaptation validation and HTTP beh
 
 ```caddy
 # 新别名站点只允许自己的完整HTTPS来源，保留缺省Origin命令行兼容。
-nas1.adun01.ccwu.cc {
+NET_HOST_0068 {
     # 保留站点原有压缩行为。
     encode zstd gzip
     # 显式路由顺序保证先拒绝不合法来源，再转换已验证的来源。
@@ -56,16 +56,16 @@ nas1.adun01.ccwu.cc {
         # Origin存在时，整个头值集合必须精确等于当前别名；重复头会合并为带逗号文本而失败。
         @bad_alias_origin {
             header Origin *
-            not expression `{http.request.header.Origin} == 'https://nas1.adun01.ccwu.cc'`
+            not expression `{http.request.header.Origin} == 'NET_URL_0530'`
         }
         # 非当前HTTPS别名来源在网关直接拒绝，不能进入后续转换。
         respond @bad_alias_origin `{"error":"不允许跨站修改请求"}` 403
         # 只有严格唯一且完整相等的Origin才能转换，缺失头不会命中。
-        @exact_alias_origin expression `{http.request.header.Origin} == 'https://nas1.adun01.ccwu.cc'`
+        @exact_alias_origin expression `{http.request.header.Origin} == 'NET_URL_0530'`
         # 应用继续使用原唯一公网来源；本行只转换前面已验证的别名来源。
-        request_header @exact_alias_origin Origin https://nas.adun01.ccwu.cc
-        # 保留请求Host、Cookie、Fetch Metadata和业务鉴权，连接现有8090应用。
-        reverse_proxy nas:8090
+        request_header @exact_alias_origin Origin NET_URL_0486
+        # 保留请求Host、Cookie、Fetch Metadata和业务鉴权，连接现有NET_PORT_0002应用。
+        reverse_proxy nas:NET_PORT_0002
     }
 }
 ```
@@ -76,9 +76,9 @@ Required production-safe probes, through the actual origin and public edge where
 
 Official implementation references at the deployed version, independently fetched from the official tagged sources:
 
-- https://github.com/caddyserver/caddy/blob/v2.11.9/modules/caddyhttp/matchers.go — any-value match semantics; `*` matches an empty supplied value.
-- https://github.com/caddyserver/caddy/blob/v2.11.9/modules/caddyhttp/replacer.go — full header-value slice joined with comma.
-- https://github.com/caddyserver/caddy/blob/v2.11.9/modules/caddyhttp/headers/caddyfile.go — `request_header` supports a request matcher.
+- NET_URL_0531 — any-value match semantics; `*` matches an empty supplied value.
+- NET_URL_0532 — full header-value slice joined with comma.
+- NET_URL_0533 — `request_header` supports a request matcher.
 
 These sources were read directly from the official repository; actual Caddy adaptation and HTTP tests remain mandatory because no deployment runtime was available to this research agent.
 
@@ -127,3 +127,5 @@ For canonical plus both aliases, collect before/after `/api/status`, successful 
 - Live Caddy v2.11.9 and the older pinned main image were reported by the deployment owner; see task `dns.json` for runtime evidence. This research independently verified official source at that tag, but did not perform remote deployment or browser probes.
 - No supported explicit multi-origin configuration currently exists in the inspected code; adding one is product code work rather than a DNS-only change.
 - Acceptance of direct alias write support requires the complete gateway boundary probes above; source review alone is not runtime acceptance evidence.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

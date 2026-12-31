@@ -53,11 +53,11 @@ No product implementation or billing contract was changed. No credentials, priva
 All references below are Oracle primary sources, retrieved on the audit date. The local text retrieval independently confirmed the relevant numeric strings in the served HTML.
 
 1. Always Free Resources — current 1,500 / 9,000 A1 statement, AMD micro, region, 200 GB combined storage, five combined backups:
-   https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+   NET_URL_0524
 2. Oracle Cloud Price List — paid-tenancy 3,000 / 18,000 statement and shared A1 compute pool:
-   https://www.oracle.com/cloud/price-list/
+   NET_URL_0525
 3. Arm-Based Compute — remaining all-tenancies 3,000 / 18,000 statement, which conflicts with source 1:
-   https://docs.oracle.com/en-us/iaas/Content/Compute/References/arm.htm
+   NET_URL_0526
 
 ## Caveats / Not Found
 
@@ -65,3 +65,5 @@ All references below are Oracle primary sources, retrieved on the audit date. Th
 - No effective date, existing-instance transition policy, or individual tenancy grandfathering evidence was found.
 - This research did not inspect the user's subscription, usage, invoice, instance inventory or service-limit API. Those belong to the main audit.
 - The researcher web tool did not return visible reference text consistently, so the main agent should open the URLs in its own web context for valid user-facing citations instead of reusing provisional citation identifiers from messages.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -9,9 +9,9 @@
 
 ### 1. 来源、版本及阅读边界
 
-- 仓库：`https://github.com/Alos21750/UAV-Downloader`。
+- 仓库：`NET_URL_0301`。
 - 本研究只针对提交 `d40f09457fbd38dd7dc94580637242afafaf3939`，声明版本 `3.8.4`、Python `>=3.12`、Apache-2.0。提交时间 `2026-11-25T00:41:26Z`；不能由此推断任意后续版本行为相同。
-- 固定归档：`https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939`，SHA256 `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`，大小 1,952,930 字节。
+- 固定归档：`NET_URL_0302`，SHA256 `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`，大小 1,952,930 字节。
 - 只从 GitHub/raw/codeload 读取源码及测试，不执行下载的代码，不访问视频站、不下载真实视频、不导入浏览器会话。归档测试只作契约证据，未运行。
 
 ### 2. Files found
@@ -32,7 +32,7 @@
 
 ### 3. 搜索、listing、分页与实际分集
 
-固定根域名为 `https://huangguoai.com`，允许的站点主机是根域与 `www` 形式。`HuangguoBrowser.search_url` 将非空词编码为 `/search/video/{quote(query,safe='')}/`；空词返回首个分类 `/ai-duanju/`（`huangguo.py:723–731`）。
+固定根域名为 `NET_URL_0303`，允许的站点主机是根域与 `www` 形式。`HuangguoBrowser.search_url` 将非空词编码为 `/search/video/{quote(query,safe='')}/`；空词返回首个分类 `/ai-duanju/`（`huangguo.py:723–731`）。
 
 `page_url` 第一页不带页码，第二页为 `/search/video/{query}/2/`；数值搜索词不是页码，不能直接删掉路径最后一个数字（`huangguo.py:711–720`）。应用当前若要求非空搜索词，应保留自身契约，不必扩展为全分类浏览。
 
@@ -43,7 +43,7 @@
 每个结果形如：
 
 ```json
-{"url":"https://huangguoai.com/video/42/ep-3/","title":"示例标题 - EP 3","thumbnail":"","duration":"","date":"","author":"","episode":3,"series_id":"42"}
+{"url":"NET_URL_0304","title":"示例标题 - EP 3","thumbnail":"","duration":"","date":"","author":"","episode":3,"series_id":"42"}
 ```
 
 上游边界为每页最多 100 个系列、每系列 1000 集、展开页 5000 集、展开总时限 120 秒。超过限制明确报错，不能返回截断的“成功”页；本项目搜索共享 30 秒预算、公开结果最多 100 条，与完整上游页展开存在实际冲突。
@@ -58,7 +58,7 @@
 
 ### 4. 规范 ID 与详情身份
 
-`core/video_identity.py:103–125` 仅接受 HTTPS、允许主机、无用户凭据、无 query/fragment、无反斜线/控制字符、默认端口或 443。路径必须匹配 `/video/([1-9][0-9]*)(?:/ep-([1-9][0-9]*))?/?`。
+`core/video_identity.py:103–125` 仅接受 HTTPS、允许主机、无用户凭据、无 query/fragment、无反斜线/控制字符、默认端口或 NET_PORT_0010。路径必须匹配 `/video/([1-9][0-9]*)(?:/ep-([1-9][0-9]*))?/?`。
 
 - 稳定上游 ID：`huangguo-{series}-ep-{episode}`。
 - `/video/42/` 与 `/video/42/ep-1/` 都代表 EP1；规范 URL 为 `/video/42/`。
@@ -83,10 +83,10 @@
 `_playback_data`（`huangguo.py:376–446`）使用：
 
 ```text
-POST https://huangguoai.com/api/videos/42/episodes/3/playback
+POST NET_URL_0305
 Content-Type: application/json
-Referer: https://huangguoai.com/video/42/ep-3/
-Origin: https://huangguoai.com
+Referer: NET_URL_0304
+Origin: NET_URL_0303
 Body: {}
 ```
 
@@ -95,7 +95,7 @@ Body: {}
 示意响应字段（值为研究用占位）：
 
 ```json
-{"code":200,"data":{"id":42,"ep":3,"manifest_method":"GET","streams":{"main":"https://cdn.example.test/index.m3u8?sig=PRIVATE"},"cdn":{"m3u8Enabled":true,"otherEnabled":false,"authKey":"x-cdn-auth","authValue":"PRIVATE","app":"150"}}}
+{"code":200,"data":{"id":42,"ep":3,"manifest_method":"GET","streams":{"main":"NET_URL_0306"},"cdn":{"m3u8Enabled":true,"otherEnabled":false,"authKey":"x-cdn-auth","authValue":"PRIVATE","app":"150"}}}
 ```
 
 签名 URL、authValue 与 app 仅存在解析/下载操作私有内存或私有进程管道，不进入浏览器、公开预览、SQLite 公共字段、日志或持久下载描述。测试 `test_huangguo_playback.py:62–80,127–147` 验证无 Cookie/Authorization、每个作业重新获取、代理/deadline 保持。没有证据支持跨作业复用签名或把它绑定到浏览器会话。
@@ -104,9 +104,9 @@ Body: {}
 
 黄果不将 CDN 头放在通用 `_extra_headers`。只读取该属性会漏掉鉴权；直接把 `_cdn` 变成 yt-dlp 全局 `http_headers` 又会泄露鉴权。
 
-内部 `_cdn` 为 `{auth,app,manifest,other}`，`_media_origin` 为最初解析出的 HLS 源 `(hostname.lower(),port or 443)`。authKey 忽略大小写后只能等于 `x-cdn-auth`；auth 不能为空且 <=2048 字符，app 不能为空且 <=64；二者都不能含 `[\x00-\x20\x7f]`。enabled 字段必须是真实布尔值（`huangguo.py:547–576`）。
+内部 `_cdn` 为 `{auth,app,manifest,other}`，`_media_origin` 为最初解析出的 HLS 源 `(hostname.lower(),port or NET_PORT_0010)`。authKey 忽略大小写后只能等于 `x-cdn-auth`；auth 不能为空且 <=2048 字符，app 不能为空且 <=64；二者都不能含 `[\x00-\x20\x7f]`。enabled 字段必须是真实布尔值（`huangguo.py:547–576`）。
 
-`_media_headers(url)`（`huangguo.py:579–591`）总是先校验 HTTPS，并给 `Referer=规范分集URL`、`Origin=https://huangguoai.com`。仅在目的 origin 与最初媒体 origin 完全相同，且资源类型启用时，同时加 `x-cdn-auth` 与 `x-cdn-app`：
+`_media_headers(url)`（`huangguo.py:579–591`）总是先校验 HTTPS，并给 `Referer=规范分集URL`、`Origin=NET_URL_0303`。仅在目的 origin 与最初媒体 origin 完全相同，且资源类型启用时，同时加 `x-cdn-auth` 与 `x-cdn-app`：
 
 | 目标 | 是否发送 CDN 头 |
 | --- | --- |
@@ -137,13 +137,13 @@ Body: {}
 1. Python 解析返回规范身份、标题、临时媒体 URL、`Referer/Origin`，以及严格结构化的 Huangguo CDN 策略；该 DTO 仅 worker 私用。Go 重新验证 tokens、flags、HTTPS 和初始 media origin，不接受任意 header 名/任意站点。
 2. 取 master/选定 media 清单时由同一有界资源客户端处理，手动重定向、逐跳重新计算 CDN 头，并在实际 Dial 时执行 `publicDial`。优先只选择一个有限清晰度，禁止子清单递归爆炸。
 3. 完整解析并验证选定有限清单。将它引用的每个 segment/key URI 解析为原始绝对 HTTPS 地址，建立有限、不可变的操作内资源表；资源身份是生成的随机/不可预测句柄，不是客户端传入的任意 URL。
-4. 将清单所有引用重写为 `http://uav.invalid/<operationNonce>/<opaqueResourceId>`；可使用生成的 `.ts/.key/.m3u8` 后缀便于工具识别。虚拟域不做 DNS/真实网络连接，代理只接受该操作准确 origin、nonce、句柄和允许方法。
+4. 将清单所有引用重写为 `NET_URL_0307<operationNonce>/<opaqueResourceId>`；可使用生成的 `.ts/.key/.m3u8` 后缀便于工具识别。虚拟域不做 DNS/真实网络连接，代理只接受该操作准确 origin、nonce、句柄和允许方法。
 5. 仅本次 yt-dlp 通过显式 `--proxy <操作代理地址>` 使用该代理；代理认证、连接生命周期和 nonce 都是单次操作所有。拒绝 CONNECT、任意外部目标、未知资源、query 注入、未知 Range 语义、超量请求；不能把它做成通用 HTTP 转发服务。
 6. 代理自身根据不可变资源表取得原始 HTTPS 资源，逐跳应用源域/类型的 CDN 策略，限制总实际字节、每资源大小、并发、重试和超时。key 大小必须精确 16 字节；下载不完整、超预算、取消或缺片均终止，不发布。
 7. yt-dlp 接收只含虚拟资源引用的私有 info/清单，通过原生 `m3u8_native` 下载；禁用 FFmpeg downloader 回退。完成后沿现有流程离线 remux+全程 decode，只留下固定 `media.mp4`，再走原有检查/发布。
 8. 操作取消或 worker 关闭同时关闭代理 listener、现有连接和上游 response；过期资源句柄失效。预览不创建持久代理，也不把 transient token 绑入预览 identity；真正下载时重新解析并核对规范身份。
 
-这条路径不需要放宽现有公网代理的私网/loopback 禁止，也不需要 MITM 证书。`uav.invalid` 只是生成的内部资源标识，不能被用户配置或当作外部站点请求。显式 yt-dlp proxy 参数需要确认覆盖其进程通用代理环境；未证明这一点前，不能称已形成闭环。
+这条路径不需要放宽现有公网代理的私网/loopback 禁止，也不需要 MITM 证书。`NET_HOST_0079` 只是生成的内部资源标识，不能被用户配置或当作外部站点请求。显式 yt-dlp proxy 参数需要确认覆盖其进程通用代理环境；未证明这一点前，不能称已形成闭环。
 
 备选是认证 loopback 资源 relay 配合专用受限 runner；只有当所有原始引用均已移除、操作只可访问生成资源、且不会全局放宽 publicProxy 私网策略时才成立。优先采用一种明确实现，避免同时维护两套网络路径。
 
@@ -174,12 +174,12 @@ Body: {}
 
 下列引用均固定到上述提交；行号只对该提交有效：
 
-- `https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/src/uav_downloader/sites/huangguo.py`
-- `https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/src/uav_downloader/core/video_identity.py#L103-L125`
-- `https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/src/uav_downloader/base.py#L850-L898`
-- `https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/tests/test_huangguo.py`
-- `https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/tests/test_huangguo_playback.py`
-- `https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/tests/test_huangguo_metadata.py`
+- `NET_URL_0308`
+- `NET_URL_0309`
+- `NET_URL_0310`
+- `NET_URL_0311`
+- `NET_URL_0312`
+- `NET_URL_0313`
 
 ## Related specs
 
@@ -199,3 +199,5 @@ Body: {}
 - 搜索大页/大量分集与当前 100条/30秒协议的冲突必须在实现和使用说明中明确处置；上游支持5000条不等于本项目可安全一次返回5000条。
 - 正常 AES-128 支持应以实际锁定 yt-dlp 原生 HLS 的离线 fixture 验证，不能只靠上游 base.py 支持就声称本项目已经支持。
 - GitHub 页面抓取工具无有效正文；使用 raw GitHub 与 codeload 归档只读内容复核。GitHub API 曾触发匿名限流，未将其失败解释为仓库缺失。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

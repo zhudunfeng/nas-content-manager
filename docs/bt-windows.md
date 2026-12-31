@@ -6,7 +6,7 @@ Windows 原生桌面可以连接已经安装的 **qBittorrent** 下载器及 **J
 
 ## 1. 准备引擎与目录
 
-1. 在 Windows 安装 qBittorrent，在“选项 → Web UI”启用远程控制，监听 `127.0.0.1`，例如端口 `8080`，设置自己的用户名和固定密码。保留鉴权、Host 校验和 CSRF 保护。这里填写的是 qB WebUI 密码，不是栖库管理员密码。
+1. 在 Windows 安装 qBittorrent，在“选项 → Web UI”启用远程控制，监听 `NET_IP_0001`，例如端口 `NET_PORT_0061`，设置自己的用户名和固定密码。保留鉴权、Host 校验和 CSRF 保护。这里填写的是 qB WebUI 密码，不是栖库管理员密码。
 2. 安装 Windows 版 Jackett 或 Prowlarr，保护管理页，添加并测试自己有权使用的索引器。单独复制每个索引器的 Torznab 地址及 API Key；最多接入 8 个来源。
 3. 创建专用下载根，例如 `E:\QikuDownloads`，以及其中的 `staging`、`complete` 目录。此目录必须与栖库 `data`、普通媒体根隔离，不能把整个 `E:\` 同时授权为普通媒体根。仅 `complete` 子目录作为受门禁保护的媒体根。
 4. 从托盘退出栖库再修改下方配置。默认原生配置目录是 `栖库.exe` 同级的 `qiku-data\profiles\native`；使用 `--profile` 时改用对应目录。
@@ -50,14 +50,14 @@ try {
     {
       "id": "my-indexer",
       "name": "我的来源",
-      "url": "http://127.0.0.1:9117/api/v2.0/indexers/实际索引器ID/results/torznab/api",
+      "url": "NET_URL_0598",
       "apiKey": "替换为自己的API-Key"
     }
   ]
 }
 ```
 
-Prowlarr 的端点形如 `http://127.0.0.1:9696/1/api`，以实际索引器编号为准。字段规则与故障排查见 [搜种说明](torrent-search.md)。UTF-8 的来源文件允许文件头 BOM；UTF-16 文件不受支持。
+Prowlarr 的端点形如 `NET_URL_0599`，以实际索引器编号为准。字段规则与故障排查见 [搜种说明](torrent-search.md)。UTF-8 的来源文件允许文件头 BOM；UTF-16 文件不受支持。
 
 ## 3. 配置桌面双击启动
 
@@ -70,7 +70,7 @@ Prowlarr 的端点形如 `http://127.0.0.1:9696/1/api`，以实际索引器编�
     "mode": "external",
     "root": "E:/QikuDownloads",
     "engineRoot": "E:/QikuDownloads",
-    "url": "http://127.0.0.1:8080",
+    "url": "NET_URL_0001",
     "username": "admin",
     "passwordFile": "bt/qb-password"
   },
@@ -108,3 +108,5 @@ Prowlarr 的端点形如 `http://127.0.0.1:9696/1/api`，以实际索引器编�
 - 相同 Windows 盘符路径的反斜杠、尾随分隔符和大小写变化不会再误判为任务目录改变；POSIX 路径仍严格区分大小写。任务标签、内容身份、逐文件清单和完成发布校验继续生效。
 - 下载根与普通媒体根不隔离时会拒绝启动。修正授权范围，不要把下载根加入普通媒体根以绕过门禁。
 - 自动回归使用隔离 Windows 桌面进程、本机受控 Torznab／qB 协议样本和小文件；这些证据不代表已完成公共站点搜索、真实 Peer 传输、干净 Windows 或目标 NAS 验收。实际执行结果见 [验证记录](verification.md)。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

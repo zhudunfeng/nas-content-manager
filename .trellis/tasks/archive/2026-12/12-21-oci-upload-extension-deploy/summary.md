@@ -11,7 +11,7 @@
 - 仅重建NAS，另外14容器ID、镜像、启动时间、环境、挂载、网络/端口和完整启动边界保持；worker修复镜像及实际二进制保持。
 - `/mnt/data/nas_data/{collection,data,uploads}`直接绑定、数据盘UUID、ext4/rw及账号权限通过。未迁移存储、重启Docker/实例或清理镜像/缓存。
 
-三个NAS域名`nas.adun01.ccwu.cc`、`nas1.adun01.ccwu.cc`、`nas2.adun01.ccwu.cc`源站/公网HTTPS健康通过；各域44个静态文件、匿名设置401和别名Origin边界通过。code-server与n8n公开健康正常。
+三个NAS域名`NET_HOST_0052`、`NET_HOST_0068`、`NET_HOST_0069`源站/公网HTTPS健康通过；各域44个静态文件、匿名设置401和别名Origin边界通过。code-server与n8n公开健康正常。
 
 ## 验证证据
 
@@ -37,3 +37,5 @@
 本轮部署目标已完成。连接仅使用`ssh instabox`；私有配置、原源成员、原overlay及一致快照位于服务器`/opt/nas-content-manager/.runtime/deploy/upload-extension-93ed94b/`。立即前一NAS镜像`nas-content-manager:latest-6876bbbd51f4`及其ID在切换前已核实并保留；未来回退须先重新核对镜像、schema13、数据盘、当前配置/源归属和空闲任务，只恢复本轮拥有的源/config及镜像，保留发布后的数据库写入，不直接覆盖旧数据库。
 
 HEIC预览/转码、现存4项外键异常修复、生产登录/真实附件传输、大文件性能和重启验收仍不属于本次上线。未创建Git提交、未归档任务。来源为上述JSON、`deploy/runbook.md`、`implementation.md`和前一实现任务`../12-21-upload-image-extension-relax/summary.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

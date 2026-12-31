@@ -12,21 +12,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Alos21750/UAV-Downloader?style=flat-square&label=release&color=ff5263" /></a>
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/Alos21750/UAV-Downloader/total?style=flat-square&label=downloads&color=2ea44f" /></a>
-  <a href="https://github.com/Alos21750/UAV-Downloader"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Alos21750/UAV-Downloader?style=flat-square&logo=github&color=f5b942" /></a>
-  <a href="./LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/github/license/Alos21750/UAV-Downloader?style=flat-square" /></a>
-  <a href="https://github.com/Alos21750/UAV-Downloader/pkgs/container/uav-downloader"><img alt="Docker amd64 and arm64" src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ed?style=flat-square&logo=docker&logoColor=white" /></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0380">Latest release <code>NET_URL_0381</code></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0382">Total downloads <code>NET_URL_0383</code></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0301">GitHub stars <code>NET_URL_0384</code></a>
+  <a href="./LICENSE">Apache 2.0 license <code>NET_URL_0385</code></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0386">Docker amd64 and arm64 <code>NET_URL_0387</code></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Browser.exe">下載 UAV Browser</a></strong>
+  <strong><a href="../../../../../../local/markdown-network-endpoints.md#net_url_0388">下載 UAV Browser</a></strong>
   ·
-  <strong><a href="https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Watcher.exe">下載 UAV Watcher</a></strong>
+  <strong><a href="../../../../../../local/markdown-network-endpoints.md#net_url_0389">下載 UAV Watcher</a></strong>
   ·
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases/latest">UAV Watcher portable ZIP（v3.1.0 起）</a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0380">UAV Watcher portable ZIP（v3.1.0 起）</a>
   ·
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases/latest">查看最新版本</a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0380">查看最新版本</a>
 </p>
 
 > [!TIP]
@@ -38,39 +38,39 @@
 
 ## 版本更新
 
-[所有版本與下載檔](https://github.com/Alos21750/UAV-Downloader/releases)
+[所有版本與下載檔](../../../../../../local/markdown-network-endpoints.md#net_url_0382)
 
-### [v3.8.7](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.7) — 長段語音不再讓整部影片的字幕中斷
+### [v3.8.7](../../../../../../local/markdown-network-endpoints.md#net_url_0390) — 長段語音不再讓整部影片的字幕中斷
 
 修正 #76：字幕辨識會將過長的連續語音切成相接的小段，並保留影片原本的時間戳。先前在 v3.8.6 失敗的影片可以直接用本機檔案重做字幕，不必重新下載。
 
-### [v3.8.6](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.6) — 換片源或畫質時安全續傳
+### [v3.8.6](../../../../../../local/markdown-network-endpoints.md#net_url_0391) — 換片源或畫質時安全續傳
 
 Browser 和 Watcher 不再把不同片源、畫質或時間軸的分段混成一支 MP4。取消會等到寫入結束再清理；同一輸出只保留一代受管分段，無人值守重試不會一直累積快取。從 v3.8.5 或更早版本升級，舊分段會保留，但第一次續傳可能要重抓。[續傳與快取說明](docs/transfer-cache.md)
 
-### [v3.8.5](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.5) — 停止下載時保留真正的磁碟錯誤
+### [v3.8.5](../../../../../../local/markdown-network-endpoints.md#net_url_0392) — 停止下載時保留真正的磁碟錯誤
 
 按下停止時，已開始寫入的工作若遇到磁碟錯誤，不會被誤報成取消或網路失敗。Docker／NAS 佇列重開後仍會提示檢查磁碟並手動恢復；Browser 的剪貼簿提示也不再覆蓋正在輸入的網址。
 
-### [v3.8.4](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.4) — MissAV 限流與拒絕存取分開處理
+### [v3.8.4](../../../../../../local/markdown-network-endpoints.md#net_url_0393) — MissAV 限流與拒絕存取分開處理
 
 同一程序內的 MissAV 下載會共用同一來源回覆的有效 `Retry-After`（HTTP 429／503），不會連帶暫停其他來源。片段若收到 403，Browser 和 Watcher 會說明來源拒絕請求、快取已保留；這不代表能取得被拒絕的片段。
 
-### [v3.8.3](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.3) — MissAV 續傳先檢查第一個缺片
+### [v3.8.3](../../../../../../local/markdown-network-endpoints.md#net_url_0394) — MissAV 續傳先檢查第一個缺片
 
 若第一個缺片仍回覆 403，就保留已驗證分段，不再請求後面整批。Browser 的進度會計入已有分段，即使這次沒有下載到新分段，也不會歸零。
 
-### [v3.8.2](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.2) — 重開 Browser 後仍可匯出已驗證的開頭
+### [v3.8.2](../../../../../../local/markdown-network-endpoints.md#net_url_0395) — 重開 Browser 後仍可匯出已驗證的開頭
 
 MissAV 工作的匯出驗證紀錄會隨佇列保存。重試失敗或重開後，仍可將從開頭連續且可驗證的分段另存為 `*.partial.mp4`，不跳過缺口、不覆寫成品。搬移佇列時請一併保留 CSV 旁的 `.receipts` 資料夾，影片快取需留在原處。
 
-### [v3.8.1](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.1) — 角色追蹤與自適應介面
+### [v3.8.1](../../../../../../local/markdown-network-endpoints.md#net_url_0396) — 角色追蹤與自適應介面
 
 Watcher → MissAV → **角色（標題關鍵字）** 可多選 13 個角色。每次共用最近更新的前 10 頁；標題沒提到角色就不會命中。若同時勾選「最近更新」，則依原本設定追蹤整個清單。
 
 Browser 會在空間不足時把搜尋欄換到下一列；Watcher 在矮視窗保留分類與操作區。Web 佇列會隨螢幕寬度切換單／雙欄，內容不變時保留原畫面。
 
-### [v3.8.0](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.0) — 缺片診斷與部分匯出
+### [v3.8.0](../../../../../../local/markdown-network-endpoints.md#net_url_0397) — 缺片診斷與部分匯出
 
 Browser 可從未完成的 MissAV 工作匯出本次執行中已驗證的連續開頭，另存為 `*.partial.mp4`。缺片診斷會顯示原因和位置；HLS 播放清單中途更換 AES-128 金鑰時，也會使用各分段指定的金鑰與 IV。
 
@@ -155,7 +155,7 @@ Browser 可從未完成的 MissAV 工作匯出本次執行中已驗證的連續�
 
 ## Windows：30 秒開始
 
-1. 下載 [UAV_Browser.exe](https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Browser.exe) 或 [UAV_Watcher.exe](https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Watcher.exe)。
+1. 下載 [UAV_Browser.exe](../../../../../../local/markdown-network-endpoints.md#net_url_0388) 或 [UAV_Watcher.exe](../../../../../../local/markdown-network-endpoints.md#net_url_0389)。
 2. 把檔案放在可寫入的資料夾，直接雙擊執行。
 3. 首次開啟選擇語言；之後可隨時切換繁體中文、简体中文、English、日本語與明／暗主題。
 
@@ -209,12 +209,12 @@ UAV Watcher 可設為每 1–168 小時自動檢查，或每天依這台電腦�
 ## AI 字幕：下載完成，自動補上日／英／繁中 SRT
 
 - 兩個 Windows GUI 都可在下載前選擇 **不產生／日文／英文／繁中／三語**。影片完成後只會在旁邊建立所選的 `.ja.srt`、`.en.srt`、`.zh-TW.srt`，不修改原始 MP4。若只要求英文或繁中而翻譯失敗，不會留下未要求的日文 sidecar。字幕翻譯預設使用不需 API Key 的本地模式。
-- 日文辨識全程在本機執行。預設的 **自動（建議）** 使用固定 revision 的 [ReazonSpeech K2 v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) 與 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)，針對一般 CPU 最佳化，不需獨立顯示卡；經 SHA-256 驗證的辨識包約 **178 MB**，只在第一次實際要求字幕時下載。
-- 原有的 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) 模式仍可明確選用：**精準 large-v3-turbo q5（約 574 MB）**、**平衡 small q5（約 190 MB）**、**快速 base q5（約 60 MB）**。自動模式只會在執行失敗、輸出損壞或時間軸結構無效時另行下載並改用平衡模式；不會因為猜測文字內容好壞而擅自切換。
-- [官方 Silero VAD](https://huggingface.co/ggml-org/whisper-vad/tree/main) 只作為語音閘門；辨識會使用保留原始靜音的、具上下文且互不重疊的視窗，再把結果映射回影片的絕對時間。ReazonSpeech 使用 CPU 高效率的 RNN-T 解碼；三個 Whisper 模式則使用 beam search、best-of 與溫度 fallback。
+- 日文辨識全程在本機執行。預設的 **自動（建議）** 使用固定 revision 的 [ReazonSpeech K2 v2](../../../../../../local/markdown-network-endpoints.md#net_url_0398) 與 [sherpa-onnx](../../../../../../local/markdown-network-endpoints.md#net_url_0399)，針對一般 CPU 最佳化，不需獨立顯示卡；經 SHA-256 驗證的辨識包約 **178 MB**，只在第一次實際要求字幕時下載。
+- 原有的 [whisper.cpp](../../../../../../local/markdown-network-endpoints.md#net_url_0400) 模式仍可明確選用：**精準 large-v3-turbo q5（約 574 MB）**、**平衡 small q5（約 190 MB）**、**快速 base q5（約 60 MB）**。自動模式只會在執行失敗、輸出損壞或時間軸結構無效時另行下載並改用平衡模式；不會因為猜測文字內容好壞而擅自切換。
+- [官方 Silero VAD](../../../../../../local/markdown-network-endpoints.md#net_url_0401) 只作為語音閘門；辨識會使用保留原始靜音的、具上下文且互不重疊的視窗，再把結果映射回影片的絕對時間。ReazonSpeech 使用 CPU 高效率的 RNN-T 解碼；三個 Whisper 模式則使用 beam search、best-of 與溫度 fallback。
 - App 會記錄自己產生字幕所使用的辨識 profile 與 pipeline 來源；兩者變更時會重新產生由 App 建立的字幕及衍生翻譯。沒有來源記錄的既有 SRT，或產生後由使用者修改過的 SRT，會原樣保留。
-- 本地英文與台灣繁中翻譯使用固定版本、SHA-256 驗證的 [FuguMT](https://huggingface.co/staka/fugumt-ja-en) 與 [OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh) INT8 小模型，不使用 Google 或其他免費網路翻譯端點。使用者只需下載 UAV 應用程式；約 **147 MB** 的翻譯元件會在第一次實際產生英文、繁中或三語字幕時由 App 自動取得，之後可離線重用。選擇「不產生」／「日文」或改用 LLM API 都不會取得它。
-- 若公司 Proxy／SSL 攔截使自動取得失敗，可把固定的 [`UAV_local_translation_v1.zip`](https://github.com/Alos21750/UAV-Downloader/releases/download/v3.1.0/UAV_local_translation_v1.zip) 原封不動放在 EXE 旁；也支援解壓成旁邊的 `UAV_local_translation_v1` 資料夾。App 只接受尺寸、SHA-256 與逐檔 manifest 全部吻合的元件，無須猜測應放到哪個 AppData 子目錄。
+- 本地英文與台灣繁中翻譯使用固定版本、SHA-256 驗證的 [FuguMT](../../../../../../local/markdown-network-endpoints.md#net_url_0402) 與 [OPUS-MT](../../../../../../local/markdown-network-endpoints.md#net_url_0403) INT8 小模型，不使用 Google 或其他免費網路翻譯端點。使用者只需下載 UAV 應用程式；約 **147 MB** 的翻譯元件會在第一次實際產生英文、繁中或三語字幕時由 App 自動取得，之後可離線重用。選擇「不產生」／「日文」或改用 LLM API 都不會取得它。
+- 若公司 Proxy／SSL 攔截使自動取得失敗，可把固定的 [`UAV_local_translation_v1.zip`](../../../../../../local/markdown-network-endpoints.md#net_url_0404) 原封不動放在 EXE 旁；也支援解壓成旁邊的 `UAV_local_translation_v1` 資料夾。App 只接受尺寸、SHA-256 與逐檔 manifest 全部吻合的元件，無須猜測應放到哪個 AppData 子目錄。
 - 可選的 API 擴充支援 **OpenAI、Anthropic、Gemini** 與 **OpenAI-compatible** API；後者可連接 DeepSeek、OpenRouter、Groq、Ollama、LiteLLM 等相容服務。影音內容中只有辨識後的字幕文字會送到所選服務；API 驗證與一般連線資訊也會正常送出，但影片與音訊始終留在本機。
 - 使用者自行提供的 API Key 會透過 Windows DPAPI，以目前登入的 Windows 帳號加密保存；專案與 EXE 不附帶任何 API Key。各服務的費用、額度、資料處理與使用政策由該供應商決定，使用前請自行確認。
 - 本地翻譯會逐一保留每個 cue 與原時間軸，套用 900 多組人工撰寫與審核的成人語境、安全／同意、拍攝隱私、現場指示與日常短句，並使用保守的台灣用語校正及版本化 exact-match 翻譯記憶；不做容易反轉「停／不要停」語意的模糊比對。
@@ -240,7 +240,7 @@ Hanime1 支援官方 `watch?v=` 網址、站內搜尋、分頁，以及可組合
 需要 **Python 3.12+** 與 Tk；這與目前固定版本的 NumPy 最低需求一致。
 
 ```bash
-git clone https://github.com/Alos21750/UAV-Downloader.git
+git clone NET_URL_0405
 cd UAV-Downloader
 python -m pip install -e .
 
@@ -251,7 +251,7 @@ uav-browser
 uav-watcher
 
 # 單一網址、無 GUI，並指定下載位置與每片 3 個下載執行緒
-uav-browser --nogui --url "https://jable.tv/videos/example/" --output "/path/to/downloads" --max-workers-per-video 3
+uav-browser --nogui --url "NET_URL_0406" --output "/path/to/downloads" --max-workers-per-video 3
 ```
 
 `-o` 是 `--output` 的縮寫；若省略，預設會儲存在 `./download`。`--max-workers-per-video` 接受 1–16，可在 Proxy 負載較高時調低。
@@ -260,15 +260,15 @@ Linux 若未內建 Tk，請先用系統套件管理器安裝 `python3-tk`。macO
 
 ## Docker / NAS
 
-公開映像為 `ghcr.io/alos21750/uav-downloader:latest`，GitHub Actions 會建置 amd64 與 arm64。
+公開映像為 `NET_HOST_0024/alos21750/uav-downloader:latest`，GitHub Actions 會建置 amd64 與 arm64。
 
 ```bash
 # 下載單一網址；把主機資料夾掛載到 /downloads
 docker run --rm -v "/path/to/downloads:/downloads" \
-  ghcr.io/alos21750/uav-downloader:latest "https://jable.tv/videos/example/"
+  NET_HOST_0024/alos21750/uav-downloader:latest "NET_URL_0406"
 
 # docker compose：直接傳網址
-docker compose run --rm uav "https://jable.tv/videos/example/"
+docker compose run --rm uav "NET_URL_0406"
 
 # 或把網址逐行放進 ./downloads/urls.txt
 docker compose run --rm uav
@@ -288,7 +288,7 @@ Docker 是無介面、執行完即結束的下載工作，不包含 UAV Browser 
 
 ## 遇到問題
 
-開 [GitHub Issue](https://github.com/Alos21750/UAV-Downloader/issues/new) 時，請提供：
+開 [GitHub Issue](../../../../../../local/markdown-network-endpoints.md#net_url_0407) 時，請提供：
 
 - App 版本、使用的工具與作業系統。
 - 網站與可重現網址，以及預期／實際結果。
@@ -306,9 +306,9 @@ Docker 是無介面、執行完即結束的下載工作，不包含 UAV Browser 
 圖表由本 repo 的 GitHub Actions 使用唯讀 repository token 取得目前 stargazers 的 `starredAt` 時間後產生；不請求或輸出帳號名稱。只有資料或圖表格式改變時才更新。曲線反映「目前仍按 Star 的帳號」之加入日期，已取消 Star 的帳號不在資料中。
 
 <details>
-<summary>為什麼不再使用舊的 api.star-history.com 圖片？</summary>
+<summary>為什麼不再使用舊的 NET_HOST_0047 圖片？</summary>
 
-GitHub 在 2026 年 7 月限制 stargazer 清單存取，舊的匿名 Star History 圖片端點因而失效。這個專案改用自身 GitHub Actions 權限生成靜態 SVG，避免 README 留下壞圖，也不把 Token 放進 README。參考：[GitHub 公告](https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/) · [Star History 說明](https://www.star-history.com/blog/github-stargazer-api-restriction/)
+GitHub 在 2026 年 7 月限制 stargazer 清單存取，舊的匿名 Star History 圖片端點因而失效。這個專案改用自身 GitHub Actions 權限生成靜態 SVG，避免 README 留下壞圖，也不把 Token 放進 README。參考：[GitHub 公告](../../../../../../local/markdown-network-endpoints.md#net_url_0408) · [Star History 說明](../../../../../../local/markdown-network-endpoints.md#net_url_0409)
 
 </details>
 
@@ -316,6 +316,8 @@ GitHub 在 2026 年 7 月限制 stargazer 清單存取，舊的匿名 Star Histo
 
 程式碼採 [Apache License 2.0](./LICENSE)。本工具僅供合法的個人與研究用途；請遵守所在地法律、網站條款與內容權利，只下載你有權取得的內容。
 
-版本變更與已修復問題請看 [Releases](https://github.com/Alos21750/UAV-Downloader/releases)。
+版本變更與已修復問題請看 [Releases](../../../../../../local/markdown-network-endpoints.md#net_url_0382)。
 
-<p align="center">Built and maintained by <a href="https://github.com/Alos21750">ALOS</a>.</p>
+<p align="center">Built and maintained by <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0410">ALOS</a>.</p>
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../../local/markdown-network-endpoints.md)。

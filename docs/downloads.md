@@ -46,7 +46,7 @@ install -d -m 700 .runtime/downloads
 
 已有 qB 无需新增下载容器，只叠加公共下载配置：
 
-1. 在 qB 启用受认证的 WebUI，保留认证、CSRF、Host 校验。地址须能由栖库容器访问；容器内的 `127.0.0.1` 指容器自身。
+1. 在 qB 启用受认证的 WebUI，保留认证、CSRF、Host 校验。地址须能由栖库容器访问；容器内的 `NET_IP_0001` 指容器自身。
 2. 将专用宿主下载根挂给 qB，并填写 `DOWNLOAD_QB_URL`、`DOWNLOAD_QB_USERNAME`、`DOWNLOAD_ENGINE_ROOT`。例如 qB 内部根是 `/data/bt`，栖库内部根仍是 `/downloads`，则 `DOWNLOAD_ENGINE_ROOT=/data/bt`；两者须指向同一宿主目录，不能只是同名空目录。
 3. 将永久 WebUI 密码写入 `QBT_PASSWORD_FILE` 指定的独立文件，方法见下一节。不要将密码写到 `.env`、命令行参数或 Git。
 4. 执行以下手动部署命令，再进入栖库“下载中心”检查连接：
@@ -61,7 +61,7 @@ docker compose -f compose.yaml -f compose.downloads.yaml up -d --build
 
 ### 首次初始化
 
-阅读[上游法律告知及镜像说明](https://github.com/qbittorrent/docker-qbittorrent-nox#environment-variables)后，才在 `.env` 设置 `QBT_LEGAL_NOTICE=confirm`。保留示例中的固定 `QBT_IMAGE`。
+阅读[上游法律告知及镜像说明](../.trellis/local/markdown-network-endpoints.md#net_url_0613)后，才在 `.env` 设置 `QBT_LEGAL_NOTICE=confirm`。保留示例中的固定 `QBT_IMAGE`。
 
 首次只启动 qB，并临时增加宿主回环 WebUI 入口：
 
@@ -74,11 +74,11 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
   logs --tail=100 qbittorrent
 ```
 
-在 NAS 本机打开 `http://127.0.0.1:18080`（默认 `QBT_SETUP_PORT`），使用 `admin` 与日志中的临时密码登录。远程 NAS 可从你的电脑建立 SSH 隧道，再打开同一回环地址：
+在 NAS 本机打开 `NET_URL_0602`（默认 `QBT_SETUP_PORT`），使用 `admin` 与日志中的临时密码登录。远程 NAS 可从你的电脑建立 SSH 隧道，再打开同一回环地址：
 
 ```bash
-# 将 nas-admin@nas.local 换成实际 NAS 的 SSH 用户和主机名。
-ssh -L 18080:127.0.0.1:18080 nas-admin@nas.local
+# 将 nas-admin@NET_HOST_0073 换成实际 NAS 的 SSH 用户和主机名。
+ssh -L NET_PORT_0062:NET_IP_0001:NET_PORT_0062 nas-admin@NET_HOST_0073
 ```
 
 在 qB 的“工具 → 选项 → WebUI → 认证”设置永久密码并保存；用户名如有修改，同步更新 `DOWNLOAD_QB_USERNAME`。上游使用首次临时密码流程，本配置没有虚构 `QBT_PASSWORD` 初始化环境变量。不要关闭本机认证或 CSRF 来绕过登录问题。
@@ -106,7 +106,7 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
   -f compose.downloads.qbittorrent.yaml up -d --build --force-recreate
 ```
 
-确认宿主 `18080` 不再监听；日常只暴露栖库端口与 BT peer 的 TCP／UDP 端口。`6881` 是默认 peer 端口，不能用它登录 WebUI。qB 的内部 `8080` 由 Compose 网络中的栖库访问，不需要直接发布公网。
+确认宿主 `NET_PORT_0062` 不再监听；日常只暴露栖库端口与 BT peer 的 TCP／UDP 端口。`NET_PORT_0003` 是默认 peer 端口，不能用它登录 WebUI。qB 的内部 `NET_PORT_0061` 由 Compose 网络中的栖库访问，不需要直接发布公网。
 
 官方镜像覆盖设置 `read_only: false`，用于支持 `PUID`／`PGID`；数据写入边界由专用下载卷和配置卷控制，qB 没有原 `/media` 或栖库数据库挂载。停止等待时间为上游建议的 `30m`，请预留退出时间以保存恢复状态。
 
@@ -158,3 +158,5 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
 - 下载／做种与播放争用磁盘时，先降低独立实例并发和单任务限速；不把稀疏文件Range或本机小样本结果当作NAS性能承诺。
 
 可重复的非Docker验证脚本为 [`scripts/verify_downloads.py`](../scripts/verify_downloads.py)，真实qB本机探针、镜像来源和未覆盖项见[实施探针记录](../.trellis/tasks/archive/2026-11/11-17-bt-download/research/bt-implementation-probes.md)。完整API见[接口文档](api.md)。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

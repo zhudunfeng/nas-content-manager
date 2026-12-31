@@ -13,6 +13,8 @@
 
 ## 官方参考
 
-- `https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/climanualinst.htm`
-- `https://pypi.org/pypi/oci-cli/3.98.0/json`
-- `https://github.com/oracle/oci-cli/releases/tag/v3.98.0`
+- `NET_URL_0488`
+- `NET_URL_0490`
+- `NET_URL_0491`
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

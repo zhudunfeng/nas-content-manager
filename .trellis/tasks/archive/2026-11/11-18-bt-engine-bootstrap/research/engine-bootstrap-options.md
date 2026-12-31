@@ -42,11 +42,11 @@
 
 参考：
 
-- [Docker Engine API v1.47](https://docs.docker.com/reference/api/engine/version/v1.47/)，固定版本文档便于复现接口，并不要求宿主恰好使用该版本。
-- [同版本 OpenAPI YAML](https://docs.docker.com/reference/api/engine/version/v1.47.yaml)，本次直接阅读确认 `/images/create`、`/containers/create`、`/containers/{id}/start`、`/volumes/create`、`/networks/create`。
-- [Docker daemon attack surface](https://docs.docker.com/engine/security/#docker-daemon-attack-surface)，说明 Docker 管理权限的实际影响。
-- [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)，宿主路径按 **Docker daemon 所在机器**解释，不按调用容器的路径解释。
-- [Compose profiles](https://docs.docker.com/compose/how-tos/profiles/)，profile 是 compose 执行时选择机制。
+- [Docker Engine API v1.47](../../../../../local/markdown-network-endpoints.md#net_url_0046)，固定版本文档便于复现接口，并不要求宿主恰好使用该版本。
+- [同版本 OpenAPI YAML](../../../../../local/markdown-network-endpoints.md#net_url_0047)，本次直接阅读确认 `/images/create`、`/containers/create`、`/containers/{id}/start`、`/volumes/create`、`/networks/create`。
+- [Docker daemon attack surface](../../../../../local/markdown-network-endpoints.md#net_url_0048)，说明 Docker 管理权限的实际影响。
+- [Docker bind mounts](../../../../../local/markdown-network-endpoints.md#net_url_0049)，宿主路径按 **Docker daemon 所在机器**解释，不按调用容器的路径解释。
+- [Compose profiles](../../../../../local/markdown-network-endpoints.md#net_url_0050)，profile 是 compose 执行时选择机制。
 
 ### 4. qB 首启凭据：首选离线预置，必须真实探针验证
 
@@ -72,14 +72,14 @@
 
 参考：
 
-- [qB 官方镜像 README](https://github.com/qbittorrent/docker-qbittorrent-nox/blob/main/Readme.md)，注意文件名是 `Readme.md`。
-- [qB 官方 entrypoint](https://github.com/qbittorrent/docker-qbittorrent-nox/blob/main/entrypoint.sh)。
-- [qB 5.2.4 password.cpp](https://github.com/qbittorrent/qBittorrent/blob/release-5.2.4/src/base/utils/password.cpp)。
-- [qB 5.2.4 preferences.cpp](https://github.com/qbittorrent/qBittorrent/blob/release-5.2.4/src/base/preferences.cpp)。
-- [qB 5.2.4 settingsstorage.cpp](https://github.com/qbittorrent/qBittorrent/blob/release-5.2.4/src/base/settingsstorage.cpp)，QSettings 读写及原子替换路径。
-- [Qt QSettings](https://doc.qt.io/qt-6/qsettings.html#Format-enum)，类型标记/转义/原子同步要求；它不是目标 qB 镜像实际 Qt 版本的测试证据。
-- [qB 5.x WebAPI](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-5.0%29)，`setPreferences` / `web_ui_password`。
-- [LinuxServer qB 发布方文档](https://docs.linuxserver.io/images/docker-qbittorrent/)，确认支持 amd64/arm64、PUID/PGID、临时密码；这是比较项，不建议本任务换镜像。
+- [qB 官方镜像 README](../../../../../local/markdown-network-endpoints.md#net_url_0051)，注意文件名是 `Readme.md`。
+- [qB 官方 entrypoint](../../../../../local/markdown-network-endpoints.md#net_url_0052)。
+- [qB 5.2.4 password.cpp](../../../../../local/markdown-network-endpoints.md#net_url_0053)。
+- [qB 5.2.4 preferences.cpp](../../../../../local/markdown-network-endpoints.md#net_url_0054)。
+- [qB 5.2.4 settingsstorage.cpp](../../../../../local/markdown-network-endpoints.md#net_url_0055)，QSettings 读写及原子替换路径。
+- [Qt QSettings](../../../../../local/markdown-network-endpoints.md#net_url_0056)，类型标记/转义/原子同步要求；它不是目标 qB 镜像实际 Qt 版本的测试证据。
+- [qB 5.x WebAPI](../../../../../local/markdown-network-endpoints.md#net_url_0013)，`setPreferences` / `web_ui_password`。
+- [LinuxServer qB 发布方文档](../../../../../local/markdown-network-endpoints.md#net_url_0057)，确认支持 amd64/arm64、PUID/PGID、临时密码；这是比较项，不建议本任务换镜像。
 
 ### 5. Jackett 首启、管理密码及来源自动同步
 
@@ -111,20 +111,20 @@ LinuxServer 镜像设置 `XDG_CONFIG_HOME=/config`、`XDG_DATA_HOME=/config`，J
 
 参考（均为项目/发布方源码）：
 
-- [Jackett ConfigurationService.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Common/Services/ConfigurationService.cs)。
-- [Jackett RuntimeSettings.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Common/Models/Config/RuntimeSettings.cs)。
-- [Jackett ServerConfigurationController.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Controllers/ServerConfigurationController.cs)。
-- [Jackett IndexerApiController.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Controllers/IndexerApiController.cs)。
-- [Jackett ResultsController.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Controllers/ResultsController.cs)，核实 `t=indexers`、`configured` 与 API Key 独立校验。
-- [Jackett Startup.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Startup.cs) 与 [UIController.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Controllers/UIController.cs)，全局管理 Cookie 认证与 UI 登录。
-- [Jackett SecurityService.cs](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Services/SecurityService.cs)。
-- [LinuxServer Jackett Dockerfile](https://github.com/linuxserver/docker-jackett/blob/master/Dockerfile) 与 [发布方 README](https://github.com/linuxserver/docker-jackett/blob/master/README.md)，XDG、/config、架构、AUTO_UPDATE 约定。
+- [Jackett ConfigurationService.cs](../../../../../local/markdown-network-endpoints.md#net_url_0058)。
+- [Jackett RuntimeSettings.cs](../../../../../local/markdown-network-endpoints.md#net_url_0059)。
+- [Jackett ServerConfigurationController.cs](../../../../../local/markdown-network-endpoints.md#net_url_0060)。
+- [Jackett IndexerApiController.cs](../../../../../local/markdown-network-endpoints.md#net_url_0061)。
+- [Jackett ResultsController.cs](../../../../../local/markdown-network-endpoints.md#net_url_0062)，核实 `t=indexers`、`configured` 与 API Key 独立校验。
+- [Jackett Startup.cs](../../../../../local/markdown-network-endpoints.md#net_url_0063) 与 [UIController.cs](../../../../../local/markdown-network-endpoints.md#net_url_0064)，全局管理 Cookie 认证与 UI 登录。
+- [Jackett SecurityService.cs](../../../../../local/markdown-network-endpoints.md#net_url_0065)。
+- [LinuxServer Jackett Dockerfile](../../../../../local/markdown-network-endpoints.md#net_url_0066) 与 [发布方 README](../../../../../local/markdown-network-endpoints.md#net_url_0067)，XDG、/config、架构、AUTO_UPDATE 约定。
 
 ### 6. Prowlarr 与首版范围
 
 Prowlarr 也需要配置索引器，具备 API Key 和 `/api/v1` 管理 API；首次认证/引导与数据库配置比目前 Jackett 配置文件和既有部署模板引入更多新边界。现有用户已连接 Prowlarr 继续支持“外部实例”，本轮推荐不同时自动托管两种搜索管理器。首版只托管 Jackett，避免为相同需求实现两套初始密钥/管理认证/索引器发现。
 
-参考：[Prowlarr quick start](https://wiki.servarr.com/prowlarr/quick-start-guide)、[官方 API](https://prowlarr.com/docs/api/)。后续扩展可另增固定模板，不开放任意镜像安装。
+参考：[Prowlarr quick start](../../../../../local/markdown-network-endpoints.md#net_url_0068)、[官方 API](../../../../../local/markdown-network-endpoints.md#net_url_0069)。后续扩展可另增固定模板，不开放任意镜像安装。
 
 ## Related Specs
 
@@ -139,3 +139,5 @@ Prowlarr 也需要配置索引器，具备 API Key 和 `/api/v1` 管理 API；�
 - qB **release-5.2.4** 算法事实已核实；官方镜像 main 脚本和 Jackett master 源码是研究日现状，实施前须对应到固定镜像发布源码与真实二进制探针。
 - 计划中不执行 Docker；用户手动验收拉取、容器启动、回环端口、主机架构、ACL、rootless/NAS 兼容、磁盘和真实下载/播放争用。
 - GitHub REST 未认证查询遇到限流，已改为官方页面和 raw 文件读取；未借助凭据或改变外部服务状态。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

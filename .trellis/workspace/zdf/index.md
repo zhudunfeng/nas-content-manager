@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 35
-- **Last Active**: 2026-12-29
+- **Total Sessions**: 36
+- **Last Active**: 2026-12-31
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~1278 | Active |
+| `journal-1.md` | ~1311 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 36 | 2026-12-31 | Markdown 网络端点归档与 AI 项目记忆 | - | `auto` |
 | 35 | 2026-12-29 | 归档 OCI NAS 发布路径 | - | `auto` |
 | 34 | 2026-12-28 | 完成下载增量扫描归档 | - | `auto` |
 | 33 | 2026-12-22 | 服务日志聚合与请求trace贯通 | - | `auto` |

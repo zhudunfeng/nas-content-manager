@@ -12,21 +12,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Alos21750/UAV-Downloader?style=flat-square&label=release&color=ff5263" /></a>
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/Alos21750/UAV-Downloader/total?style=flat-square&label=downloads&color=2ea44f" /></a>
-  <a href="https://github.com/Alos21750/UAV-Downloader"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Alos21750/UAV-Downloader?style=flat-square&logo=github&color=f5b942" /></a>
-  <a href="./LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/github/license/Alos21750/UAV-Downloader?style=flat-square" /></a>
-  <a href="https://github.com/Alos21750/UAV-Downloader/pkgs/container/uav-downloader"><img alt="Docker amd64 and arm64" src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ed?style=flat-square&logo=docker&logoColor=white" /></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0380">Latest release <code>NET_URL_0381</code></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0382">Total downloads <code>NET_URL_0383</code></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0301">GitHub stars <code>NET_URL_0384</code></a>
+  <a href="./LICENSE">Apache 2.0 license <code>NET_URL_0385</code></a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0386">Docker amd64 and arm64 <code>NET_URL_0387</code></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Browser.exe">Download UAV Browser</a></strong>
+  <strong><a href="../../../../../../local/markdown-network-endpoints.md#net_url_0388">Download UAV Browser</a></strong>
   ·
-  <strong><a href="https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Watcher.exe">Download UAV Watcher</a></strong>
+  <strong><a href="../../../../../../local/markdown-network-endpoints.md#net_url_0389">Download UAV Watcher</a></strong>
   ·
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases/latest">UAV Watcher portable ZIP (v3.1.0+)</a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0380">UAV Watcher portable ZIP (v3.1.0+)</a>
   ·
-  <a href="https://github.com/Alos21750/UAV-Downloader/releases/latest">View the latest release</a>
+  <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0380">View the latest release</a>
 </p>
 
 > [!TIP]
@@ -38,39 +38,39 @@
 
 ## Release notes
 
-[All releases and downloads](https://github.com/Alos21750/UAV-Downloader/releases)
+[All releases and downloads](../../../../../../local/markdown-network-endpoints.md#net_url_0382)
 
-### [v3.8.7](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.7) — Long speech no longer aborts subtitle generation
+### [v3.8.7](../../../../../../local/markdown-network-endpoints.md#net_url_0390) — Long speech no longer aborts subtitle generation
 
 Fixes #76: continuous speech longer than a recognition window is split into adjoining windows on the original timeline. If v3.8.6 stopped on an existing video, generate subtitles again from the local file; no new download is needed.
 
-### [v3.8.6](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.6) — Safe resume when the source or quality changes
+### [v3.8.6](../../../../../../local/markdown-network-endpoints.md#net_url_0391) — Safe resume when the source or quality changes
 
 Browser and Watcher no longer mix segments from different sources, qualities, or timelines in one MP4. Cancellation waits for writers to finish, and retries keep only one managed set of segments per output. Upgrading from v3.8.5 or earlier leaves old segments untouched, but the first resume may need to download them again. [How the cache works](docs/transfer-cache.md)
 
-### [v3.8.5](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.5) — Storage errors survive cancellation and restart
+### [v3.8.5](../../../../../../local/markdown-network-endpoints.md#net_url_0392) — Storage errors survive cancellation and restart
 
 Stopping a download no longer hides a disk error from a write already in progress. After restarting, the Docker/NAS queue still tells you to check the disk and resume manually. Browser clipboard suggestions no longer replace a URL you are typing.
 
-### [v3.8.4](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.4) — MissAV: distinguish rate limits from refused segments
+### [v3.8.4](../../../../../../local/markdown-network-endpoints.md#net_url_0393) — MissAV: distinguish rate limits from refused segments
 
 MissAV downloads in the same process honor a valid HTTP 429/503 `Retry-After` for the same origin without pausing other origins. For a segment HTTP 403, Browser and Watcher explain that the source refused the request and the cache was kept. This does not grant access to refused segments.
 
-### [v3.8.3](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.3) — MissAV: check the first missing segment before a batch
+### [v3.8.3](../../../../../../local/markdown-network-endpoints.md#net_url_0394) — MissAV: check the first missing segment before a batch
 
 If that segment still returns 403 on resume, UAV keeps the verified segments and stops requesting the rest of the batch. Browser counts cached segments toward progress even when the retry downloads nothing new.
 
-### [v3.8.2](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.2) — Keep partial export available after restarting Browser
+### [v3.8.2](../../../../../../local/markdown-network-endpoints.md#net_url_0395) — Keep partial export available after restarting Browser
 
 Browser saves MissAV export receipts with the queue. After a failed retry or restart, you can still export the verified, uninterrupted beginning to a separate `*.partial.mp4`, without skipping gaps or overwriting the final video. When moving the queue CSV, keep its adjacent `.receipts` directory with it and leave the media cache in place.
 
-### [v3.8.1](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.1) — role tracking and responsive layouts
+### [v3.8.1](../../../../../../local/markdown-network-endpoints.md#net_url_0396) — role tracking and responsive layouts
 
 In Watcher → MissAV → **Roles (title keywords)**, choose any of 13 roles. They share a scan of the first 10 recent-feed pages. Titles without matching words are not included. Selecting the full Latest feed still tracks all its items.
 
 Browser moves search to a second row when space is tight. Watcher keeps its categories and controls accessible in shorter windows. The NAS queue switches between one and two columns and avoids redrawing unchanged jobs.
 
-### [v3.8.0](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.0) — missing segments and partial export
+### [v3.8.0](../../../../../../local/markdown-network-endpoints.md#net_url_0397) — missing segments and partial export
 
 Browser can export the verified beginning of an incomplete MissAV download from the current session to a separate `*.partial.mp4`. Diagnostics identify missing segments and their failure reasons. HLS downloads also honor per-segment AES-128 keys and IVs when a playlist rotates keys.
 
@@ -158,7 +158,7 @@ Learn more: [UAV Browser](./docs/uav-browser.md) · [UAV Watcher unattended auto
 
 ## Windows: start in 30 seconds
 
-1. Download [UAV_Browser.exe](https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Browser.exe) or [UAV_Watcher.exe](https://github.com/Alos21750/UAV-Downloader/releases/latest/download/UAV_Watcher.exe).
+1. Download [UAV_Browser.exe](../../../../../../local/markdown-network-endpoints.md#net_url_0388) or [UAV_Watcher.exe](../../../../../../local/markdown-network-endpoints.md#net_url_0389).
 2. Put the file in a writable folder and double-click it.
 3. Pick a language on first launch. You can later switch among English, 繁體中文, 简体中文, 日本語, plus light and dark themes.
 
@@ -212,12 +212,12 @@ State is stored in `.uav-watcher` beside the executable when writable, otherwise
 ## AI subtitles: download first, get selectable Japanese, English, and Traditional Chinese SRTs
 
 - Both Windows GUIs offer **Off / Japanese / English / Traditional Chinese / all three** before download. When a video finishes, the app creates only the selected `.ja.srt`, `.en.srt`, and/or `.zh-TW.srt` sidecars without modifying the MP4. If only English or Chinese is requested and translation fails, no unrequested Japanese sidecar is left behind. Subtitle translation defaults to the local mode, which requires no API key.
-- Japanese transcription always stays local. The default **Auto (recommended)** profile uses pinned revisions of [ReazonSpeech K2 v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). It is optimized for ordinary CPUs and needs no discrete GPU. Its SHA-256-verified recognition pack is approximately **178 MB** and downloads only when subtitles are first requested.
-- The original [whisper.cpp](https://github.com/ggml-org/whisper.cpp) profiles remain explicitly selectable: **Accurate, large-v3-turbo q5, ~574 MB**; **Balanced, small q5, ~190 MB**; and **Fast, base q5, ~60 MB**. Auto downloads and falls back to Balanced only after an execution failure, corrupt output, or invalid timeline structure; it does not guess whether otherwise valid text is “good enough.”
-- [Official Silero VAD](https://huggingface.co/ggml-org/whisper-vad/tree/main) is used only as a speech gate. Transcription runs on context-rich, non-overlapping windows that retain the original silence, then remaps cues to absolute video time. ReazonSpeech uses CPU-efficient RNN-T decoding; the three Whisper profiles use beam search, best-of candidates, and temperature fallback.
+- Japanese transcription always stays local. The default **Auto (recommended)** profile uses pinned revisions of [ReazonSpeech K2 v2](../../../../../../local/markdown-network-endpoints.md#net_url_0398) and [sherpa-onnx](../../../../../../local/markdown-network-endpoints.md#net_url_0399). It is optimized for ordinary CPUs and needs no discrete GPU. Its SHA-256-verified recognition pack is approximately **178 MB** and downloads only when subtitles are first requested.
+- The original [whisper.cpp](../../../../../../local/markdown-network-endpoints.md#net_url_0400) profiles remain explicitly selectable: **Accurate, large-v3-turbo q5, ~574 MB**; **Balanced, small q5, ~190 MB**; and **Fast, base q5, ~60 MB**. Auto downloads and falls back to Balanced only after an execution failure, corrupt output, or invalid timeline structure; it does not guess whether otherwise valid text is “good enough.”
+- [Official Silero VAD](../../../../../../local/markdown-network-endpoints.md#net_url_0401) is used only as a speech gate. Transcription runs on context-rich, non-overlapping windows that retain the original silence, then remaps cues to absolute video time. ReazonSpeech uses CPU-efficient RNN-T decoding; the three Whisper profiles use beam search, best-of candidates, and temperature fallback.
 - The app records the recognition profile and pipeline provenance of subtitles it generates. A change to either retriggers app-generated recognition and derived translations, while pre-existing SRT files without provenance and user-edited SRT files are preserved unchanged.
-- Local English and Taiwan Traditional Chinese translation uses pinned, SHA-256-verified [FuguMT](https://huggingface.co/staka/fugumt-ja-en) and [OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh) INT8 models. It does not use Google or another free network translation endpoint. Users download only the UAV app; the app automatically fetches the approximately **147 MB** translation component when an English, Traditional Chinese, or all-three job first starts, then reuses it offline. Off, Japanese-only, and LLM API jobs do not fetch it.
-- If a corporate proxy or SSL interceptor prevents that automatic fetch, place the pinned [`UAV_local_translation_v1.zip`](https://github.com/Alos21750/UAV-Downloader/releases/download/v3.1.0/UAV_local_translation_v1.zip) unchanged beside the EXE. An extracted sibling folder named `UAV_local_translation_v1` is also accepted. The app uses it only after its size, SHA-256, and per-file manifest all verify; no AppData subfolder guesswork is required.
+- Local English and Taiwan Traditional Chinese translation uses pinned, SHA-256-verified [FuguMT](../../../../../../local/markdown-network-endpoints.md#net_url_0402) and [OPUS-MT](../../../../../../local/markdown-network-endpoints.md#net_url_0403) INT8 models. It does not use Google or another free network translation endpoint. Users download only the UAV app; the app automatically fetches the approximately **147 MB** translation component when an English, Traditional Chinese, or all-three job first starts, then reuses it offline. Off, Japanese-only, and LLM API jobs do not fetch it.
+- If a corporate proxy or SSL interceptor prevents that automatic fetch, place the pinned [`UAV_local_translation_v1.zip`](../../../../../../local/markdown-network-endpoints.md#net_url_0404) unchanged beside the EXE. An extracted sibling folder named `UAV_local_translation_v1` is also accepted. The app uses it only after its size, SHA-256, and per-file manifest all verify; no AppData subfolder guesswork is required.
 - Optional API extensions support the **OpenAI, Anthropic, Gemini**, and **OpenAI-compatible** APIs. The compatible option can connect to services such as DeepSeek, OpenRouter, Groq, Ollama, and LiteLLM. Recognized subtitle text is the only media-derived content sent to the selected service; required API authentication and ordinary connection metadata are also sent, while video and audio always remain local.
 - User-supplied API keys are encrypted with Windows DPAPI for the current signed-in Windows account. No API key is bundled with the project or either EXE. Pricing, quotas, data handling, and acceptable-use policies depend on the chosen provider; check that provider's current terms before use.
 - Local translation keeps every cue attached to its original timestamp and adds more than 900 maintainer-authored and reviewed adult-domain, safety/consent, filming-privacy, production-direction, and everyday phrases, plus conservative Taiwan wording and versioned exact-match translation memory. It deliberately avoids fuzzy matching that could invert meanings such as “stop” and “don’t stop.”
@@ -243,7 +243,7 @@ Hanime1 support covers official `watch?v=` URLs, search, pagination, and combina
 The current code requires **Python 3.12+** and Tk. This matches the minimum version supported by the pinned NumPy dependency.
 
 ```bash
-git clone https://github.com/Alos21750/UAV-Downloader.git
+git clone NET_URL_0405
 cd UAV-Downloader
 python -m pip install -e .
 
@@ -254,7 +254,7 @@ uav-browser
 uav-watcher
 
 # One URL, no GUI, with an explicit output directory and 3 workers per video
-uav-browser --nogui --url "https://jable.tv/videos/example/" --output "/path/to/downloads" --max-workers-per-video 3
+uav-browser --nogui --url "NET_URL_0406" --output "/path/to/downloads" --max-workers-per-video 3
 ```
 
 `-o` is the short form of `--output`. If omitted, downloads are saved under
@@ -265,15 +265,15 @@ On Linux, install `python3-tk` with your system package manager if Tk is not alr
 
 ## Docker / NAS
 
-The public image is `ghcr.io/alos21750/uav-downloader:latest`. GitHub Actions builds both amd64 and arm64 variants.
+The public image is `NET_HOST_0024/alos21750/uav-downloader:latest`. GitHub Actions builds both amd64 and arm64 variants.
 
 ```bash
 # Download one URL; mount a host directory at /downloads
 docker run --rm -v "/path/to/downloads:/downloads" \
-  ghcr.io/alos21750/uav-downloader:latest "https://jable.tv/videos/example/"
+  NET_HOST_0024/alos21750/uav-downloader:latest "NET_URL_0406"
 
 # docker compose: pass a URL directly
-docker compose run --rm uav "https://jable.tv/videos/example/"
+docker compose run --rm uav "NET_URL_0406"
 
 # Or put one URL per line in ./downloads/urls.txt
 docker compose run --rm uav
@@ -293,7 +293,7 @@ Docker is a headless, run-to-completion download job. It does not contain the UA
 
 ## Troubleshooting
 
-When opening a [GitHub Issue](https://github.com/Alos21750/UAV-Downloader/issues/new), include:
+When opening a [GitHub Issue](../../../../../../local/markdown-network-endpoints.md#net_url_0407), include:
 
 - App version, selected tool, and operating system.
 - Site and reproducible URL, plus expected and actual behavior.
@@ -311,9 +311,9 @@ If you need a proxy, choose a custom proxy, Windows system proxy, or Direct in U
 The chart is generated by this repository's GitHub Actions workflow. It uses a read-only repository token to request only each current stargazer's `starredAt` timestamp; usernames are neither requested nor written. The file changes only when the data or chart format changes. The curve therefore represents join dates for accounts that currently still star the repository; removed stars are not included.
 
 <details>
-<summary>Why is the old api.star-history.com image no longer embedded?</summary>
+<summary>Why is the old NET_HOST_0047 image no longer embedded?</summary>
 
-GitHub restricted access to stargazer listings in July 2026, which broke the old anonymous Star History image endpoint. This repository now generates a static SVG with its own GitHub Actions permission, avoiding a broken README image without putting a token in the README. References: [GitHub announcement](https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/) · [Star History explanation](https://www.star-history.com/blog/github-stargazer-api-restriction/)
+GitHub restricted access to stargazer listings in July 2026, which broke the old anonymous Star History image endpoint. This repository now generates a static SVG with its own GitHub Actions permission, avoiding a broken README image without putting a token in the README. References: [GitHub announcement](../../../../../../local/markdown-network-endpoints.md#net_url_0408) · [Star History explanation](../../../../../../local/markdown-network-endpoints.md#net_url_0409)
 
 </details>
 
@@ -321,6 +321,8 @@ GitHub restricted access to stargazer listings in July 2026, which broke the old
 
 Code is licensed under the [Apache License 2.0](./LICENSE). Use this tool only for lawful personal or research purposes. Follow local law, site terms, and content rights, and download only material you are authorized to access.
 
-See [Releases](https://github.com/Alos21750/UAV-Downloader/releases) for version notes and resolved issues.
+See [Releases](../../../../../../local/markdown-network-endpoints.md#net_url_0382) for version notes and resolved issues.
 
-<p align="center">Built and maintained by <a href="https://github.com/Alos21750">ALOS</a>.</p>
+<p align="center">Built and maintained by <a href="../../../../../../local/markdown-network-endpoints.md#net_url_0410">ALOS</a>.</p>
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../../local/markdown-network-endpoints.md)。

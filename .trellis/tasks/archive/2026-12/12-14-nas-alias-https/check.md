@@ -11,7 +11,7 @@
 ## 检查依据与结论
 
 - 已读取本任务 `prd.md`、`check.jsonl` 指向的规范、`research/origin.md`，并核对 `internal/app/request_origin.go` 与 `internal/app/auth.go` 的实际路径。
-- `deploy/aliases.caddy` 的两个站点均使用显式 `route` 顺序：先拒绝存在但全值不完全等于本站 HTTPS 来源的 Origin，再条件转换唯一合法来源，最后代理至 `nas:8090`。缺失 Origin 不注入；Host、Cookie 与 Fetch Metadata 不改写；其他站点采用原配置全文保留。
+- `deploy/aliases.caddy` 的两个站点均使用显式 `route` 顺序：先拒绝存在但全值不完全等于本站 HTTPS 来源的 Origin，再条件转换唯一合法来源，最后代理至 `nas:NET_PORT_0002`。缺失 Origin 不注入；Host、Cookie 与 Fetch Metadata 不改写；其他站点采用原配置全文保留。
 - `deploy.py` 不修改应用、Compose 覆盖或 `.env`。候选用原 Caddy 镜像校验；预检容器只连接现有私网，不发布宿主端口，不持有业务数据或证书卷；退出时清理本轮临时容器。
 - 来源探测仅发送 `/api/setup` 的空 JSON；实际处理路径在用户名参数校验处返回 400，不能创建账号，不消耗登录次数。错误来源必须返回 403 和预期中文错误文本。
 - 发布前核对配置及容器基线；原子写入前再次比较 Caddy 内容；仅重建 `nas-https`，保留镜像、端口、网络与证书挂载。回退只接受当前文件仍为本轮候选或原基线，拒绝覆盖后续人工修改。
@@ -38,3 +38,5 @@
 - 已核对 `summary.md`、`maintenance.md` 与 runtime contract 的 additional NAS 章节，均与本轮脚本及验收证据一致，无需修改。
 
 最终结论：本次两个 HTTPS 别名到既有 8090 的配置已具备上线验收证据，无已知阻塞。此独立复核没有操作线上、修改产品代码或扩大部署范围。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

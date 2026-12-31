@@ -4,15 +4,15 @@
 
 ## 实际交付
 
-- 已部署主应用、私有 Unix socket 引擎助手、内置漫画/视频插件的采集执行端，重启策略均为 `unless-stopped`。公网 HTTPS 入口为 `https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech`。
-- 所有应用持久映射均位于 `/data/home/software/nas`。`data` 读写、默认 `media` 只读，下载完成区、资源库、采集完成区及连接目录沿用最小只读授权。仅助手持有 Docker socket。完整映射和运维命令见 `deploy/compose.instabox.yaml`、`deploy/instabox.env.example`、`docs/instabox-deployment.md`。
+- 已部署主应用、私有 Unix socket 引擎助手、内置漫画/视频插件的采集执行端，重启策略均为 `unless-stopped`。公网 HTTPS 入口为 `NET_URL_0419`。
+- 所有应用持久映射均位于 `/data/home/software/nas`。`data` 读写、默认 `media` 只读，下载完成区、资源库、采集完成区及连接目录沿用最小只读授权。仅助手持有 Docker socket。完整映射和运维命令见 `deploy/compose.instabox.yaml`、`deploy/NET_HOST_0050`、`docs/instabox-deployment.md`。
 - qBittorrent、Jackett、MoviePilot、AutoBangumi、Sonarr、Radarr 保留网页主动初始化入口，尚未安装业务实例。采集 local/web/JMComic/UAV 已由生产能力接口实际探测可用；rclone 缺少使用者远程配置。
 - 管理员仍由使用者在网页创建。部署及验证没有复用消息中的凭据，也没有初始化账号。最终 SQLite 只读检查为 schema8、users=0、quick_check=ok。
 
 ## 可复用决策与踩坑
 
 1. 采集 Docker 构建复制完整 `internal/` 依赖闭包，避免逐包 COPY 遗漏。Python 虚拟环境使用 `--copies`，因为生产工具会规范化解释器路径，符号链接会绕过已安装依赖环境。来源：`Dockerfile.collection-worker` 与 `.trellis/spec/backend/collection-contract.md`。直接桥接诊断通过不能代替生产能力接口验收。
-2. 已实测 Instabox 把 Host 改写为 `127.0.0.1:8090`，导致原 Origin.Host 比较误拒绝。新增严格的 `NAS_PUBLIC_ORIGIN`，部署显式指定唯一 HTTPS 来源，完整比较协议/域名/端口；默认保留直连 Host 与无 Origin CLI 兼容，始终拒绝 cross-site，绝不自动信任 Forwarded 头。来源：`research/proxy-origin.md`、`internal/app/request_origin.go`、`internal/app/config.go`、`internal/app/server.go`。长期规则已回写 `.trellis/spec/backend/runtime-contract.md`、`docs/api.md` 与 README 参数表。
+2. 已实测 Instabox 把 Host 改写为 `NET_IP_0001:NET_PORT_0002`，导致原 NET_HOST_0030 比较误拒绝。新增严格的 `NAS_PUBLIC_ORIGIN`，部署显式指定唯一 HTTPS 来源，完整比较协议/域名/端口；默认保留直连 Host 与无 Origin CLI 兼容，始终拒绝 cross-site，绝不自动信任 Forwarded 头。来源：`research/proxy-origin.md`、`internal/app/request_origin.go`、`internal/app/config.go`、`internal/app/server.go`。长期规则已回写 `.trellis/spec/backend/runtime-contract.md`、`docs/api.md` 与 README 参数表。
 3. GET 健康和页面渲染不能证明写请求通过代理。保留 `scripts/verify_origin.py`，以空 JSON 核验生产参数校验入口；同时使用真实浏览器原生 fetch。独立复核收紧为准确 400/403 错误，并补充错误端口、userinfo、空来源。来源：`research/origin-review.md`。
 4. 最初核心回归因漏传显式 FFmpeg/ffprobe 路径而 blocked，未算通过。补齐绝对路径后在新的隔离目录完成 44 项回归。原失败清单保留于 `.runtime/verify/instabox-origin-core-20261207/run-manifest.json`，通过清单见 `core-regression-evidence.json`。
 
@@ -36,3 +36,5 @@
 - 使用者刷新公网网页并自行创建管理员，再按需配置媒体库、远程来源和动态资源实例。真实用户账号创建与登录流程未在生产中代办。
 - 未验证真实站点登录/搜索、BT载荷、远程rclone、大影片解码/吞吐/内存和物理NAS存储特性。工具就绪、协议fixture和隔离媒体回归不证明这些目标。
 - 修改已保留供审阅，用户确认后自行提交；如需归档，按现有回顾规范保留本记录和证据，再执行 `task.py archive --no-commit`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

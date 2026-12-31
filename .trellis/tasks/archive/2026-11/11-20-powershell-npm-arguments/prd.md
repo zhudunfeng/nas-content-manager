@@ -2,19 +2,19 @@
 
 ## Goal
 
-使 `./scripts/dev.ps1 -Mode frontend` 在 Windows PowerShell 5.1 与 PowerShell 7 使用本机真实 npm/Vite 时正确提供 `http://127.0.0.1:5173/`。
+使 `./scripts/dev.ps1 -Mode frontend` 在 Windows PowerShell 5.1 与 PowerShell 7 使用本机真实 npm/Vite 时正确提供 `NET_URL_0283`。
 
 ## Evidence
 
 - 已真实启动旧命令并收到 Vite ready，但 GET `/` 返回 HTTP 404。
-- 本机 `npm` 解析为 `D:/adunsoftware/nodejs/npm.ps1`；原生 npm CLI 实际收到 `--prefix web run dev --host 127.0.0.1`，`--` 分隔符丢失。
-- Vite 进程实际参数为 `--host 127.0.0.1 127.0.0.1`，最后一个地址被解析为错误项目根目录。
-- `web/package.json` 的 dev 命令已有 `vite --host 127.0.0.1`，无需额外传递 host。
+- 本机 `npm` 解析为 `D:/adunsoftware/nodejs/npm.ps1`；原生 npm CLI 实际收到 `--prefix web run dev --host NET_IP_0001`，`--` 分隔符丢失。
+- Vite 进程实际参数为 `--host NET_IP_0001 NET_IP_0001`，最后一个地址被解析为错误项目根目录。
+- `web/package.json` 的 dev 命令已有 `vite --host NET_IP_0001`，无需额外传递 host。
 - 项目已有 `scripts/project_env.py:resolve_command` 原生 Node/npm CLI 解析器，可以复用而不修改用户 npm 安装、执行策略或全局配置。
 
 ## Requirements
 
-- 保持 localhost 监听、5173 默认端口、API/healthz 向 8090 的代理及 backend/frontend/build 公共参数。
+- 保持 NET_HOST_0002 监听、NET_PORT_0017 默认端口、API/healthz 向 NET_PORT_0002 的代理及 backend/frontend/build 公共参数。
 - dev.ps1 中 npm 调用复用项目环境 Python 入口，避免 npm.ps1/批处理包装层改写参数；移除重复 host 参数。
 - 保留已有 UTF-8 BOM、中文注释、项目缓存边界和退出码传递。
 - 仅结束本次验证启动的进程，不影响用户已有服务，不访问真实媒体或数据库。
@@ -40,3 +40,5 @@
 ## Validation Notes
 
 前端首页和模块加载验证不代表 Go API 已启动。完整联调需要在另一个终端运行 backend 模式。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

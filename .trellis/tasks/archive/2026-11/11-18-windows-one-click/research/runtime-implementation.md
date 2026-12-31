@@ -73,7 +73,7 @@ wsl -d Ubuntu-22.04 --exec /mnt/e/vscodeProjects/nas-content-manager/.runtime/wi
 
 其余全部通过，包含 Linux flock 同进程/子进程排斥、符号链接目录别名排斥、SQLite/缓存前置保护、真实 HTTP/Ready/关闭、内嵌动态块、配置隔离和工具定位。
 
-已如实排除的环境限制：首次完整测试在 port-before-database 子场景 75 秒超时。栈证明第二次 `net.Listen` 已成功，服务正在正常 Serve 等待取消，并非 flock 或数据库死锁。`wsl --list --verbose` 确认此发行版为 WSL **1**；`uname` 为 `4.4.0-19041-Microsoft`。独立 Python socket 同样用 SO_REUSEADDR 在同一进程二次 bind/listen 同一个 `127.0.0.1` 地址端口成功。未为迎合该环境更改产品 SO_REUSEADDR；Windows 的真实端口冲突用例已经通过，常规 Linux 内核的端口冲突仍需目标环境验收。本记录不将 WSL1 等同于完整 Linux NAS 实机验收。
+已如实排除的环境限制：首次完整测试在 port-before-database 子场景 75 秒超时。栈证明第二次 `net.Listen` 已成功，服务正在正常 Serve 等待取消，并非 flock 或数据库死锁。`wsl --list --verbose` 确认此发行版为 WSL **1**；`uname` 为 `4.4.0-19041-Microsoft`。独立 Python socket 同样用 SO_REUSEADDR 在同一进程二次 bind/listen 同一个 `NET_IP_0001` 地址端口成功。未为迎合该环境更改产品 SO_REUSEADDR；Windows 的真实端口冲突用例已经通过，常规 Linux 内核的端口冲突仍需目标环境验收。本记录不将 WSL1 等同于完整 Linux NAS 实机验收。
 
 ### 构建与静态检查
 
@@ -99,3 +99,5 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build ./cmd/nas
 - 本轮工具测试证明定位/参数传递，不替代真实 FFmpeg 视频封面、音乐探测或许可/分发验收。
 - 当前 Windows 主机通过不替代干净 Windows 11 普通用户离线包、Windows junction/UNC、Linux NAS 大视频性能和常规内核实际部署验收。
 - 未改变 schema、原始媒体、下载发布门禁、共享业务模型或 Linux headless 入口。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

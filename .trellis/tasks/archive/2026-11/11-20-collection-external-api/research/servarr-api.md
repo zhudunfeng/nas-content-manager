@@ -193,27 +193,27 @@ Sonarr v5 前缀改为 `/api/v5`，但必须另测该版本。严格禁止未指
 
 所有外部来源均为项目官方发布页、标签源码或官方 OpenAPI；每个链接在 2026-11-20 核实。行号是上游文件 1-based 行号，后续新标签可能变化。
 
-- S1 Sonarr v4 release：https://github.com/Sonarr/Sonarr/releases/tag/v4.0.17.2952
-- S2 Sonarr v5 prerelease：https://github.com/Sonarr/Sonarr/releases/tag/v5.0.0.2997
-- S3 Radarr v7 release：https://github.com/Radarr/Radarr/releases/tag/v7.0.3.10918
-- S4 Sonarr4 OpenAPI：https://raw.githubusercontent.com/Sonarr/Sonarr/v4.0.17.2952/src/Sonarr.Api.V3/openapi.json
-- S5 Sonarr5 OpenAPI：https://raw.githubusercontent.com/Sonarr/Sonarr/v5.0.0.2997/src/Sonarr.Api.V5/openapi.json
-- S6 Radarr7 OpenAPI：https://raw.githubusercontent.com/Radarr/Radarr/v7.0.3.10918/src/Radarr.Api.V3/openapi.json
-- S7 Sonarr4 SeriesController，76–105 新增校验、110 稳定身份筛选、171–175 Created：https://github.com/Sonarr/Sonarr/blob/v4.0.17.2952/src/Sonarr.Api.V3/Series/SeriesController.cs
-- S8 Sonarr5 SeriesController，106–115 language/seasonType 校验：https://github.com/Sonarr/Sonarr/blob/v5.0.0.2997/src/Sonarr.Api.V5/Series/SeriesController.cs
-- S9 Radarr7 MovieController，83–113 新增校验、242–246 Created：https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/Radarr.Api.V3/Movies/MovieController.cs
-- S10 Sonarr4 SeriesEditorController，35–38 仅赋值明确传入的 monitored：https://github.com/Sonarr/Sonarr/blob/v4.0.17.2952/src/Sonarr.Api.V3/Series/SeriesEditorController.cs
-- S11 Radarr7 MovieEditorController，58–61 同样可空字段更新：https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/Radarr.Api.V3/Movies/MovieEditorController.cs
-- S12 Sonarr4 SeriesSearchCommand，SeriesId 属性：https://github.com/Sonarr/Sonarr/blob/v4.0.17.2952/src/NzbDrone.Core/IndexerSearch/SeriesSearchCommand.cs
-- S13 Radarr7 MoviesSearchCommand，MovieIds 属性：https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/NzbDrone.Core/IndexerSearch/MoviesSearchCommand.cs
-- S14 Sonarr4 lookup controller：https://github.com/Sonarr/Sonarr/blob/v4.0.17.2952/src/Sonarr.Api.V3/Series/SeriesLookupController.cs
-- S15 Radarr7 lookup controller：https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/Radarr.Api.V3/Movies/MovieLookupController.cs
-- S16 Sonarr5 lookup controller，33–42 语言默认来自实例设置：https://github.com/Sonarr/Sonarr/blob/v5.0.0.2997/src/Sonarr.Api.V5/Series/SeriesLookupController.cs
-- S17 Sonarr4 AddSeriesService，102–125 元数据及季度回填、127–146 路径/监控校验：https://github.com/Sonarr/Sonarr/blob/v4.0.17.2952/src/NzbDrone.Core/Tv/AddSeriesService.cs
-- S18 Radarr7 AddMovieService，99–136 元数据和目标路径：https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/NzbDrone.Core/Movies/AddMovieService.cs
-- S19 Sonarr5 editor controller：https://github.com/Sonarr/Sonarr/blob/v5.0.0.2997/src/Sonarr.Api.V5/Series/SeriesEditorController.cs
-- S20 Sonarr4 command controller，按 name 解固定 Command 类型并返回入队 ID：https://github.com/Sonarr/Sonarr/blob/v4.0.17.2952/src/Sonarr.Api.V3/Commands/CommandController.cs
-- S21 Radarr7 command controller：https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/Radarr.Api.V3/Commands/CommandController.cs
+- S1 Sonarr v4 release：NET_URL_0257
+- S2 Sonarr v5 prerelease：NET_URL_0258
+- S3 Radarr v7 release：NET_URL_0160
+- S4 Sonarr4 OpenAPI：NET_URL_0259
+- S5 Sonarr5 OpenAPI：NET_URL_0260
+- S6 Radarr7 OpenAPI：NET_URL_0261
+- S7 Sonarr4 SeriesController，76–105 新增校验、110 稳定身份筛选、171–175 Created：NET_URL_0262
+- S8 Sonarr5 SeriesController，106–115 language/seasonType 校验：NET_URL_0263
+- S9 Radarr7 MovieController，83–113 新增校验、242–246 Created：NET_URL_0264
+- S10 Sonarr4 SeriesEditorController，35–38 仅赋值明确传入的 monitored：NET_URL_0265
+- S11 Radarr7 MovieEditorController，58–61 同样可空字段更新：NET_URL_0266
+- S12 Sonarr4 SeriesSearchCommand，SeriesId 属性：NET_URL_0267
+- S13 Radarr7 MoviesSearchCommand，MovieIds 属性：NET_URL_0268
+- S14 Sonarr4 lookup controller：NET_URL_0269
+- S15 Radarr7 lookup controller：NET_URL_0270
+- S16 Sonarr5 lookup controller，33–42 语言默认来自实例设置：NET_URL_0271
+- S17 Sonarr4 AddSeriesService，102–125 元数据及季度回填、127–146 路径/监控校验：NET_URL_0272
+- S18 Radarr7 AddMovieService，99–136 元数据和目标路径：NET_URL_0273
+- S19 Sonarr5 editor controller：NET_URL_0274
+- S20 Sonarr4 command controller，按 name 解固定 Command 类型并返回入队 ID：NET_URL_0275
+- S21 Radarr7 command controller：NET_URL_0276
 
 ## Caveats / Not Found
 
@@ -223,3 +223,5 @@ Sonarr v5 前缀改为 `/api/v5`，但必须另测该版本。严格禁止未指
 - Sonarr5 正处预发布且多语言/季度模型已变化；把 v4 DTO 通用于 v5 会漏字段。未完成独立 fixture 前，不开启 v5 新增能力。
 - 未核实或不在本次范围的操作，包括文件删除、下载器全局暂停、服务安装、全局搜索、任意 API 透传，保持不可用。
 - 公共文档和 release 的 Latest 会变化；本文件“当前”均指 2026-11-20，实施以引用标签和运行时版本检测为准。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -2,11 +2,11 @@
 
 ## 实际交付与原因
 
-2026-12-12 已修复 `https://nas.adun01.ccwu.cc` 的Cloudflare522。已有A记录目标正确、橙云开启；原来只有NAS的HTTP8090，标准80/443没有监听且OCI缺少对应公网入站。DNS记录不携带HTTP8090端口，Cloudflare Full不能把标准HTTPS自动映射到该HTTP端口。
+2026-12-12 已修复 `NET_URL_0486` 的Cloudflare522。已有A记录目标正确、橙云开启；原来只有NAS的HTTP8090，标准NET_PORT_0006/NET_PORT_0010没有监听且OCI缺少对应公网入站。DNS记录不携带HTTPNET_PORT_0002端口，Cloudflare Full不能把标准HTTPS自动映射到该HTTP端口。
 
-- 实际链路：浏览器HTTPS → Cloudflare橙云 → Full (strict) → Docker Caddy443 → `nas:8090`。使用已有Chrome登录窗口保存Full (strict)，未新开窗口。
-- OCI核对实际实例VNIC、NSG关联且目标组仅该VNIC；新增有状态TCP80、TCP443，来源`0.0.0.0/0`、源端口不限，保留此前规则。最终回读共12条。
-- `/opt/nas-content-manager/deploy/Caddyfile` 与 `deploy/compose.https.yaml` 持久化代理。Compose服务`nas-https`加入现有`engine_bridge`，只发布TCP80/443。官方ARM64 Caddy v2.11.9固定摘要见`caddy-image.json`。
+- 实际链路：浏览器HTTPS → Cloudflare橙云 → Full (strict) → Docker Caddy443 → `nas:NET_PORT_0002`。使用已有Chrome登录窗口保存Full (strict)，未新开窗口。
+- OCI核对实际实例VNIC、NSG关联且目标组仅该VNIC；新增有状态TCPNET_PORT_0006、TCPNET_PORT_0010，来源`NET_IP_0003`、源端口不限，保留此前规则。最终回读共12条。
+- `/opt/nas-content-manager/deploy/Caddyfile` 与 `deploy/compose.https.yaml` 持久化代理。Compose服务`nas-https`加入现有`engine_bridge`，只发布TCPNET_PORT_0006/NET_PORT_0010。官方ARM64 Caddy v2.11.9固定摘要见`caddy-image.json`。
 - `.env`的`COMPOSE_FILE`追加HTTPS覆盖，设置HTTPS公网来源、Secure Cookie和固定代理镜像摘要；覆盖对`NAS_PUBLIC_ORIGIN`与`NAS_COOKIE_SECURE`显式赋值。仅重建nas及新增代理，原十容器中的其他服务身份、镜像不变；nas镜像、数据挂载及端口不变。现11容器运行。
 - 自动证书正常CA校验通过，SAN为目标域名，Let’s Encrypt YE2签发，当次到期`2027-03-12 09:58:53 UTC`。自动续期依赖域名验证可达及持久证书卷`nas_nas_https_data`、`nas_nas_https_config`。
 - 用户允许的Docker反代需求由Caddy完成，未叠加Nginx。维护命令见`maintenance.md`；配置审阅副本在`deploy/`。
@@ -23,7 +23,7 @@
 
 ## 可复用决策、踩坑与约束
 
-- 标准域名入口需要DNS、云规则、真实监听、有效回源证书共同成立。已有8090可用不能证明443可用；不要通过降级Flexible或关闭TLS校验解决。契约已补入`.trellis/spec/backend/runtime-contract.md`。
+- 标准域名入口需要DNS、云规则、真实监听、有效回源证书共同成立。已有NET_PORT_0002可用不能证明NET_PORT_0010可用；不要通过降级Flexible或关闭TLS校验解决。契约已补入`.trellis/spec/backend/runtime-contract.md`。
 - Caddy配置只读bind且`admin off`，修改宿主文件后先用新临时容器校验，再仅强制重建`nas-https`；`caddy reload`依赖的管理API未开启。强制重建也能重新挂载编辑器原子替换后的文件。证书卷需保留。
 - 本机Mihomo TUN可截获原始socket；普通SSH无横幅、本机TLS失败与源站真实路径结果不同。仅当前SSH socket选择物理网卡恢复连接，不更改全局代理/路由；本机失败不伪报成功。
 - 默认Python urllib UA经Cloudflare曾403，正常浏览器UA的有界验收通过。未关闭Cloudflare安全规则、TLS验证或代理。应同时保留客户端路径和UA差异。
@@ -38,3 +38,5 @@
 域名网页访问和HTTPS回源目标已完成，未提交Git或归档。大型媒体实际上传/播放/Range吞吐、真实业务下载、BT/UDP载荷及个性化组件配置仍不属于本次验收。主应用现在使用HTTPS来源和Secure Cookie，应优先域名访问；HTTP IP8090的会话/写入行为不能沿用原HTTPS前的期望。以后增加域名需同步DNS、证书站点及应用来源契约，不能只改Caddy站点名。
 
 来源：本目录PRD、全部JSON证据、`deploy/`和`maintenance.md`；父部署任务`../12-12-oracle-auto-compose/summary.md`；管理入口任务`../12-12-oracle-admin-ingress/summary.md`；Caddy官方命令及自动HTTPS文档、Cloudflare官方Full (strict)/网络端口/522文档。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

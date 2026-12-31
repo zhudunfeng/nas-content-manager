@@ -15,7 +15,7 @@
 
 ### Summary
 
-auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schema12/worker能力验收通过；公网TCP8090和TCP6881超时，主网卡未观察到对应SYN，带标记UDP探测未到达。浏览器URL校验强制中止，云规则实际字段待核对；保持任务in_progress，不归档不提交。总结 .trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/summary.md，证据 verification.json 与 network-diagnosis.json。
+auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schema12/worker能力验收通过；公网TCPNET_PORT_0002和TCPNET_PORT_0003超时，主网卡未观察到对应SYN，带标记UDP探测未到达。浏览器URL校验强制中止，云规则实际字段待核对；保持任务in_progress，不归档不提交。总结 .trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/summary.md，证据 verification.json 与 network-diagnosis.json。
 
 ### Main Changes
 
@@ -77,7 +77,7 @@ auto da80933 在新 ARM64 主机部署九容器，431源码/41静态资源/schem
 
 ### Summary
 
-OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端口，保留既有规则并补齐CIDR 0.0.0.0/0、源端口不限的TCP8090/TCP6881/UDP6881；独立回读7条规则。公网首页、健康、41份静态摘要、同源401/跨站403通过。UDP DHT未获应答，SSH握手关闭未重新验收容器；首次管理员及个性化配置仍待用户。证据 .trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/oci-network-after.json、oci-network-final.json、public-check.json；总结同目录summary.md。任务交付完成，未归档或提交。
+OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端口，保留既有规则并补齐CIDR NET_IP_0003、源端口不限的TCPNET_PORT_0002/TCPNET_PORT_0003/UDPNET_PORT_0003；独立回读7条规则。公网首页、健康、41份静态摘要、同源401/跨站403通过。UDP DHT未获应答，SSH握手关闭未重新验收容器；首次管理员及个性化配置仍待用户。证据 .trellis/tasks/archive/2026-12/12-12-oracle-auto-compose/oci-network-after.json、oci-network-final.json、public-check.json；总结同目录summary.md。任务交付完成，未归档或提交。
 
 ### Main Changes
 
@@ -100,15 +100,15 @@ OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端�
 - None - task complete
 
 
-## Session 4: OCI 放行 TCP19130 与 TCP19117
+## Session 4: OCI 放行 TCPNET_PORT_0007 与 TCPNET_PORT_0004
 
 **Date**: 2026-12-12
-**Task**: OCI 放行 TCP19130 与 TCP19117
+**Task**: OCI 放行 TCPNET_PORT_0007 与 TCPNET_PORT_0004
 **Branch**: `auto`
 
 ### Summary
 
-已核对实例VNIC和单实例NSG，通过OCI新增来源0.0.0.0/0、源端口不限的有状态TCP19130与TCP19117，原八条规则保留，独立回读共十条。TCP探测握手完成但19130HTTP关闭、19117HTTP超时；SSH协商关闭，当前Docker映射未能重新读取。云端放行完成，未修改服务监听。证据 .trellis/tasks/archive/2026-12/12-12-oracle-admin-ingress/；总结同目录summary.md。未提交或归档。
+已核对实例VNIC和单实例NSG，通过OCI新增来源NET_IP_0003、源端口不限的有状态TCPNET_PORT_0007与TCPNET_PORT_0004，原八条规则保留，独立回读共十条。TCP探测握手完成但NET_PORT_0007HTTP关闭、NET_PORT_0004HTTP超时；SSH协商关闭，当前Docker映射未能重新读取。云端放行完成，未修改服务监听。证据 .trellis/tasks/archive/2026-12/12-12-oracle-admin-ingress/；总结同目录summary.md。未提交或归档。
 
 ### Main Changes
 
@@ -201,7 +201,7 @@ OCI认证有效。实际发现原三条规则来源为NSG自身且限制源端�
 
 ### Summary
 
-moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应的容器3000；DNS橙云已正确，未改云规则。仅HTTPS代理重建，其他十容器身份/镜像不变。有效证书、Cloudflare页面200及15份入口资源精确比较、原NAS健康和已有Chrome域名登录页已验证。配置、证据、回退与限制见 .trellis/tasks/archive/2026-12/12-12-moviepilot-https/summary.md。未登录或修改产品设置，未提交Git或归档。
+NET_HOST_0053 已通过同一Docker Caddy转发到宿主NET_PORT_0007对应的容器NET_PORT_0001；DNS橙云已正确，未改云规则。仅HTTPS代理重建，其他十容器身份/镜像不变。有效证书、Cloudflare页面200及15份入口资源精确比较、原NAS健康和已有Chrome域名登录页已验证。配置、证据、回退与限制见 .trellis/tasks/archive/2026-12/12-12-moviepilot-https/summary.md。未登录或修改产品设置，未提交Git或归档。
 
 ### Main Changes
 
@@ -232,7 +232,7 @@ moviepilot.adun01.ccwu.cc 已通过同一Docker Caddy转发到宿主19130对应�
 
 ### Summary
 
-已通过 ssh instabox 部署独立 /opt/n8n Compose：固定 n8n3.5.6、匹配外部运行器及 PostgreSQL18.7；Cloudflare n8n.adun01.ccwu.cc Proxied 与 Caddy HTTPS 完成。主就绪、broker/runner健康、9份资源、注册保护、空注册400及重建持久性通过；原NAS/MoviePilot正常，其他十旧容器身份不变。用户自行创建管理员，首次访问口令只存忽略的本机私有文件，未建账号或真实工作流。配置、证据、维护/回退与剩余验收见 .trellis/tasks/archive/2026-12/12-12-oci-n8n-https/summary.md；长期契约写入 runtime-contract；未Git提交或归档。
+已通过 ssh instabox 部署独立 /opt/n8n Compose：固定 n8n3.5.6、匹配外部运行器及 PostgreSQL18.7；Cloudflare NET_HOST_0054 Proxied 与 Caddy HTTPS 完成。主就绪、broker/runner健康、9份资源、注册保护、空注册400及重建持久性通过；原NAS/MoviePilot正常，其他十旧容器身份不变。用户自行创建管理员，首次访问口令只存忽略的本机私有文件，未建账号或真实工作流。配置、证据、维护/回退与剩余验收见 .trellis/tasks/archive/2026-12/12-12-oci-n8n-https/summary.md；长期契约写入 runtime-contract；未Git提交或归档。
 
 ### Main Changes
 
@@ -482,7 +482,7 @@ auto a546716 两个ARM64自有镜像已更新，14容器正常，另外12容器�
 
 ### Summary
 
-已将 nas1/nas2.adun01.ccwu.cc 反代现有8090；严格每站Origin验证后转换，应用与Compose不变。48项隔离预检和165项发布后来源检查、证书/Cloudflare/资源/旧站点全部通过，仅重建Caddy，其余13容器保持。记录 .trellis/tasks/archive/2026-12/12-14-nas-alias-https/summary.md；私有连接仅ssh instabox；未使用真实凭据登录、未下载媒体、未提交或归档。
+已将 nas1/NET_HOST_0069 反代现有8090；严格每站Origin验证后转换，应用与Compose不变。48项隔离预检和165项发布后来源检查、证书/Cloudflare/资源/旧站点全部通过，仅重建Caddy，其余13容器保持。记录 .trellis/tasks/archive/2026-12/12-14-nas-alias-https/summary.md；私有连接仅ssh instabox；未使用真实凭据登录、未下载媒体、未提交或归档。
 
 ### Main Changes
 
@@ -1260,3 +1260,5 @@ OCI 已发布独立图片预览修复。前端上传入口点击反馈通过本�
 ### Next Steps
 
 - None - task complete
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

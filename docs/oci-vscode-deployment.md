@@ -1,6 +1,6 @@
 # OCI VS Code 网页服务维护
 
-ADUN003 使用独立 Compose 项目 `/opt/vscode` 运行 code-server。访问入口为 `https://vscode.adun01.ccwu.cc`，使用独立访问密码登录；网页登录没有单独的用户名字段。此文档是维护约定，初始部署与验收见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode/`，开发工具链上线与重建验收见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/`，不能用模板存在代替运行证据。
+ADUN003 使用独立 Compose 项目 `/opt/vscode` 运行 code-server。访问入口为 `NET_URL_0539`，使用独立访问密码登录；网页登录没有单独的用户名字段。此文档是维护约定，初始部署与验收见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode/`，开发工具链上线与重建验收见 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode-toolchains/`，不能用模板存在代替运行证据。
 
 ## 部署与数据位置
 
@@ -57,13 +57,13 @@ sudo docker compose --project-directory /opt/vscode logs --tail 80 code-server
 
 ## 网络和代理
 
-服务不发布8080或其他宿主端口。只有 code-server 和现有 Caddy 加入外部 `vscode_proxy` 网络；独立网络必须显式创建，Caddy 的维护 Compose 文件也需持久声明该外部网络，不能只做临时 `docker network connect`。
+服务不发布NET_PORT_0061或其他宿主端口。只有 code-server 和现有 Caddy 加入外部 `vscode_proxy` 网络；独立网络必须显式创建，Caddy 的维护 Compose 文件也需持久声明该外部网络，不能只做临时 `docker network connect`。
 
 `deploy/vscode/vscode.caddy` 是专属站点片段。将它按差异追加到实时完整 Caddyfile，保留现有 NAS、MoviePilot、n8n 站点和注册保护。不要从旧任务快照覆盖整个文件。Caddy 默认保留 Host/Origin、转发 WebSocket；不要设置 `auth: none`、通配受信 Origin 或清空 Origin。
 
 固定 code-server4.150.0 的认证 Cookie 默认缺少 `Secure`，也不根据 `X-Forwarded-Proto` 补充。本站在 `reverse_proxy` 内使用 `header_down Set-Cookie "^(.*)$" "$1; Secure"`，逐条保留上游 Cookie 并追加 HTTPS 限制；不会合并不同 Cookie，也不会在没有 Cookie 的响应中创建它。登录、退出和重建后的会话验证都需核实该规则，不能只检查 HttpOnly/SameSite。
 
-Cloudflare 中该域名应指向同一 OCI 源站并开启代理，SSL/TLS 沿用 Full (strict)，WebSockets 保持可用。编辑器响应发送 `Cache-Control: no-store`；若已有强制缓存规则覆盖响应头，应为该主机建立缓存绕过规则。Rocket Loader 若已启用，需仅为本主机关闭，避免编辑器 nonce 脚本被改写后白屏。OCI 沿用已存在的80/443入口，不新增公开编辑器端口。
+Cloudflare 中该域名应指向同一 OCI 源站并开启代理，SSL/TLS 沿用 Full (strict)，WebSockets 保持可用。编辑器响应发送 `Cache-Control: no-store`；若已有强制缓存规则覆盖响应头，应为该主机建立缓存绕过规则。Rocket Loader 若已启用，需仅为本主机关闭，避免编辑器 nonce 脚本被改写后白屏。OCI 沿用已存在的NET_PORT_0006/NET_PORT_0010入口，不新增公开编辑器端口。
 
 当前 Caddy 使用 `admin off` 和单文件只读挂载：原子替换 Caddyfile 后须先用相同镜像和现有私密环境校验候选配置，再只重建 `nas-https`。普通 restart 不能保证替换单文件绑定的 inode。Caddy 更新前后记录其他容器身份和健康，证书卷必须保留。
 
@@ -119,3 +119,5 @@ sudo docker image inspect --format '{{.Id}}' "$candidate_image"
 ```
 
 构建完成不会替换正在运行的容器；通过新建隔离 HOME、离线初始化和 Java/Go 编译、Node 执行、uv 离线虚拟环境验证后，记录候选镜像ID并更新 `.env`，再执行上文只针对 code-server 的 `up` 命令。避免复用现网镜像标签构建另一个候选，否则仅恢复旧 `.env` 无法保证回退到旧镜像字节。回退时恢复旧镜像引用和配套入口，保留所有 HOME/工作区数据，不回退或覆盖认证配置。详细回退材料存放在服务器 `/opt/vscode/.ops/toolchains/`。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

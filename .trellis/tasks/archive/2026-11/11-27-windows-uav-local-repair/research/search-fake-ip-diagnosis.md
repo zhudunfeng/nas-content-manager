@@ -6,9 +6,9 @@
 
 - 原桌面控制接口仍报告 `collectionState=ready`，UAV 3.8.4 `available=true`。
 - 执行端日志在 08:04:41 记录视频解析依赖本地探测通过；08:08:16 的 jable 搜索和 08:08:27 的 huangguo 搜索记录“视频搜索未完成，请检查站点与网络”。
-- 当前 Windows 系统解析结果：`jable.tv -> 198.18.1.3`；`huangguoai.com -> 198.18.1.5`，均为非公网地址。
+- 当前 Windows 系统解析结果：`NET_HOST_0042 -> NET_IP_0005`；`NET_HOST_0043 -> NET_IP_0006`，均为非公网地址。
 - 当前运行 `clash-verge-service.exe`、`clash-verge.exe` 和 `verge-mihomo.exe`。
-- `internal/collectionworker/proxy.go` 的 `publicDial` 在连接前核对所有 DNS 答案，`publicIP` 明确拒绝 `198.18.0.0/15`。上述两个地址会命中拒绝规则。
+- `internal/collectionworker/proxy.go` 的 `publicDial` 在连接前核对所有 DNS 答案，`publicIP` 明确拒绝 `NET_IP_0007`。上述两个地址会命中拒绝规则。
 - `uavSearchHTTP` 的上述警告来自 `callUAV` 失败分支，不是共享并发槽繁忙分支。
 - `internal/app/collection_worker.go` 对未单列处理的非成功响应统一显示“资源获取执行端拒绝操作，请检查连接、工具与限额”，因此界面文案不能证明限额耗尽。
 
@@ -22,4 +22,6 @@
 
 未修改 Clash 配置、Windows DNS 或运行中的服务。未将站点搜索或下载标记为验证通过。
 
-参考：Mihomo 官方 DNS 文档 https://wiki.metacubex.one/config/dns/ ，说明 `enhanced-mode` 的 `fake-ip` / `redir-host` 选择以及 `fake-ip-filter` 的真实地址过滤语义。
+参考：Mihomo 官方 DNS 文档 NET_URL_0345 ，说明 `enhanced-mode` 的 `fake-ip` / `redir-host` 选择以及 `fake-ip-filter` 的真实地址过滤语义。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

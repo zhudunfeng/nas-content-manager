@@ -65,7 +65,7 @@ Huangguo preview uses `huangguo_resolve_error(error: Exception, stage: str) -> s
 - Jable: lowercase ASCII slug `[a-z0-9][a-z0-9_-]{0,199}`.
 - MissAV: ASCII slug of the same maximum length, containing a digit; `dm` followed only by digits is excluded as a category.
 - Hanime1: `[1-9][0-9]{0,11}`.
-- SupJav: `[1-9][0-9]{0,11}`. Canonical URL is `https://supjav.com/<id>.html`; accepted search URLs may have a single `zh` or `ja` path prefix. Credentials, ports, queries, fragments, categories and noncanonical numbers must not become video IDs.
+- SupJav: `[1-9][0-9]{0,11}`. Canonical URL is `NET_URL_0007<id>.html`; accepted search URLs may have a single `zh` or `ja` path prefix. Credentials, ports, queries, fragments, categories and noncanonical numbers must not become video IDs.
 - Huangguo: `huangguo-<series>-ep-<episode>`; positive decimal values without leading zeros, series ≤9223372036854775807, episode ≤2147483647. EP1 uses the upstream series root URL; later episodes use `/video/<series>/ep-<episode>/`. Bare series IDs are invalid. Search expands actual episode links, never synthesizes missing episode numbers.
 
 Numeric resource values below are initial defaults. [Download runtime settings](./download-settings-contract.md) is authoritative for dynamic keyword/page/result, expansion, response, manifest, network, retry/resume and execution budgets; protocol/identity/completeness restrictions remain fixed.
@@ -151,7 +151,7 @@ This validates TS structure and received decodable content, not content authenti
 
 Huangguo requires finite HLS and may return private `cdn:{origin,auth,app,manifest,other}`. `origin` is an exact HTTPS origin derived from the original media source; `auth`/`app` are bounded printable access values. `manifest` permits `.m3u8`; `other` permits `.ts`, `.m4s`, `.key`. Header keys are fixed `x-cdn-auth` and `x-cdn-app`.
 
-For every HLS download, the worker registers only resource URIs present in the resolved finite playlist (segments and URI attributes), replaces them with unguessable operation-scoped `http://uav-media.invalid/<scope>/<resource>` addresses, and removes original media/CDN values from the downloader intent. The existing authenticated proxy intercepts this virtual host. It is not a DNS target or a public API, and unknown paths cannot request arbitrary destinations. AES-128 key resources are fully read within a 17-byte probe bound and returned only when exactly 16 bytes; do not rely on yt-dlp's more permissive AES key acceptance. Other resource transfer errors or unknown-length budget overflow must abort the response connection, never finish a truncated response normally.
+For every HLS download, the worker registers only resource URIs present in the resolved finite playlist (segments and URI attributes), replaces them with unguessable operation-scoped `NET_URL_0008<scope>/<resource>` addresses, and removes original media/CDN values from the downloader intent. The existing authenticated proxy intercepts this virtual host. It is not a DNS target or a public API, and unknown paths cannot request arbitrary destinations. AES-128 key resources are fully read within a 17-byte probe bound and returned only when exactly 16 bytes; do not rely on yt-dlp's more permissive AES key acceptance. Other resource transfer errors or unknown-length budget overflow must abort the response connection, never finish a truncated response normally.
 
 Each registered resource is fetched with normal TLS validation and existing `publicDial` public-address/port rules. Every redirect is bounded and independently validated; CDN headers are recomputed from the original exact origin and current resource extension at every hop. Cross-origin/subdomain/HTTP/unapproved-extension requests never inherit access values. Never attempt header injection through opaque HTTPS CONNECT tunnels. Cancel/finish unregisters the operation scope; canceled requests cannot outlive it. For HLS BYTERANGE, require a single explicit closed byte range and a matching 206 / Content-Range / response byte count. A CDN returning 200 while ignoring that closed range is failure, not a complete fragment. Reject unexpected partial 206 replies to non-Range requests.
 
@@ -280,3 +280,5 @@ Run tools through `python -B scripts/project_env.py -- ...`; browser processes i
 **Wrong:** Enable ordinary progress and keep appending every line to a64KiB response buffer, or mark the task imported when yt-dlp prints finished.
 
 **Correct:** Consume the fixed bounded numeric stdout protocol, persist observational snapshots with bounded frequency, and preserve independent artifact validation, publication and import state.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

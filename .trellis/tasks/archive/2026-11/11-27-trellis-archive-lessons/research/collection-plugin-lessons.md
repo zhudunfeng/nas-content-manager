@@ -69,7 +69,7 @@
 - 触发：部署/启动 MoviePilot 等组件、扩展助手能力或显示连接状态。
 - 要点：主应用不持有 Docker socket；助手具有实际 daemon 权限，DTO 白名单并不构成 daemon 沙箱。固定镜像/端口/挂载/权限/卷标签和归属都需核对，不凭同名容器或标签接管。
 - GET/打开页面不得初始化存储或安装。部署前 notice 必须主动确认；容器运行、匿名探测就绪、API 已鉴权连接是独立状态。
-- 踩坑：远程用户浏览器的 localhost 不是 NAS；pull HTTP200 不等于镜像成功。超时预算要覆盖真实助手时限，层进度无真实分母时不造总百分比。
+- 踩坑：远程用户浏览器的 NET_HOST_0002 不是 NAS；pull HTTP200 不等于镜像成功。超时预算要覆盖真实助手时限，层进度无真实分母时不造总百分比。
 - 证据：**当前规范** `.trellis/spec/backend/engine-bootstrap-contract.md`、`collection-component-contract.md`；**未验收** `archive/2026-11/11-19-collection-release/prd.md`（真实 Docker daemon/NAS ACL/完整部署待验证）。
 
 ### 9. JMComic 扩展复用原链路并保留历史意图摘要
@@ -138,3 +138,5 @@
 - 历史 PRD 的旧数据库版本和“后续范围”可能已被当前规范/后续任务扩展，引用时需看时间和当前 head；通用插件市场与任意 FPK 运行兼容仍是规划。
 - 初始化任务的规范填充 checkbox 仍未勾选，backend/frontend 索引也保留 `To fill` 主题模板；应依据已有具体 `*-contract.md`，不能把全部模板宣称已完善。
 - 现有部分契约正文还引用归档前 `.trellis/tasks/<name>/` 的历史路径；资料已移动，查找时使用本文件列出的 archive 目录，后续文档维护应同步修复引用。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

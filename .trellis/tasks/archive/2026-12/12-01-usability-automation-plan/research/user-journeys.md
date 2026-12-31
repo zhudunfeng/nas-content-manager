@@ -31,7 +31,7 @@ Windows 的 project_env 不直接运行 .cmd；调用已安装 CodeGraph shim �
 
 应用 ui-ux-pro-max，查询 progressive disclosure advanced settings 返回不相关排版结果，已弃用；按技能要求收窄为 form complexity，核对所得 Forms / Submit Feedback 与 Accessibility / Form Labels：提交应显示处理中/成功/错误，字段需关联可见标签。仅采用这两项匹配结果，未把误检当作高级配置指南。
 
-主会话尝试 web.run 检索及打开 GOV.UK details/error-summary，但工具未返回可用正文或引用；不使用该来源支持结论。外部模式以另一个研究文件中已实际核验的官方文档为准。
+主会话尝试 web.run 检索及打开 NET_HOST_0048 details/error-summary，但工具未返回可用正文或引用；不使用该来源支持结论。外部模式以另一个研究文件中已实际核验的官方文档为准。
 
 ## 推导与建议边界
 
@@ -53,3 +53,5 @@ Windows 的 project_env 不直接运行 .cmd；调用已安装 CodeGraph shim �
 - .trellis/tasks/archive/2026-11/11-23-nas-evolution-plan/roadmap.md
 
 既有评估中的“家庭共享尚缺”已被后续实现更新，本轮以当前代码和 accounts.md 为准；旧计划只作索引，不当作当前功能状态。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

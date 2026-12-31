@@ -22,7 +22,7 @@
 ## 临时测试覆盖
 
 - Config：禁用不读取不存在来源文件，合法来源，未知 JSON 字段，URL 查询密钥、内嵌凭据、64 KiB 超限拒绝。
-- URL：反代前缀、Jackett 精确 indexer、Prowlarr 数字 indexer、默认443端口；跨端口 / 协议 / 非代理路径 / 另一索引器 / userinfo / fragment / 编码路径 / 穿越拒绝。
+- URL：反代前缀、Jackett 精确 indexer、Prowlarr 数字 indexer、默认NET_PORT_0010端口；跨端口 / 协议 / 非代理路径 / 另一索引器 / userinfo / fragment / 编码路径 / 穿越拒绝。
 - XML：任意合法 Torznab 前缀、5,368,709,243 字节保留、seeders与peers转换、未知值与超安全整数为null、私密下载地址不进入DTO、已知密钥误入标题的脱敏、DTD / 畸形 / 多根 / error根 / 超深 / 超大拒绝、一百条限制。
 - Cache：128位随机令牌的有效读取、过期410、未知404、非法400及过期清理。
 - HTTP：原种子字节不变、无 Cookie/Authorization 转发、合法 magnet Location、外源HTTP跳转拒绝、无效torrent拒绝、8MiB超限413、来源声明身份不符拒绝。
@@ -45,3 +45,5 @@
 - HTTP下载代理限定已配置来源同origin下的 Jackett `/dl/<indexer>/` 或 Prowlarr `/<数字id>/download`，包含固定反代前缀；泛用Torznab只能直接使用有效magnet。HTTP重定向一律拒绝，可接受已经校验的magnet Location。
 - 缓存TTL为授权有效期，过期材料在下一次搜索或令牌读取时清理；最多八个快照，内存不会无界增长。
 - 独立集成脚本、浏览器与五类媒体回归由主代理执行；真实Prowlarr/Jackett、站点和NAS/Docker部署不在本次临时测试结论内。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

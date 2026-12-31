@@ -40,7 +40,7 @@ Windows 回环实例使用实际主服务、获取执行端、媒体索引和 Ed
 
 ## UAV / JMComic 来源 NAS 私网授权（2026-12-10，本地）
 
-两个固定插件来源增加“允许此插件访问 NAS 私网”，默认关闭且按来源保存。搜索由后台读取授权，预览与已接受任务冻结授权，显式重试保留原意图；普通网页仍使用公网策略。独立认证代理逐连接检查全部 DNS 答案并固定 IP，授权后放行 RFC1918、ULA 与环回合法端口，继续拦截保留、链路本地、元数据（含 `fd00:ec2::254`）地址。同步修复黄果私网 IPv6 CDN origin、空 userinfo 校验和 Windows 桥接启动长度；实际 Go bootstrap22474字符。
+两个固定插件来源增加“允许此插件访问 NAS 私网”，默认关闭且按来源保存。搜索由后台读取授权，预览与已接受任务冻结授权，显式重试保留原意图；普通网页仍使用公网策略。独立认证代理逐连接检查全部 DNS 答案并固定 IP，授权后放行 RFC1918、ULA 与环回合法端口，继续拦截保留、链路本地、元数据（含 `NET_IP_0002`）地址。同步修复黄果私网 IPv6 CDN origin、空 userinfo 校验和 Windows 桥接启动长度；实际 Go bootstrap22474字符。
 
 本机真实应用/worker协议样例：JMComic102项、UAV137项、UAV会话与兼容适配101项；Edge浏览器分别38/85项，覆盖来源保存、类型切换、四宽度双主题、错误和真实读播。真实 HTTP、TLS CONNECT、媒体中继及混合DNS的7组专项重复3轮通过；历史JSON/SHA与公开入口注入边界通过。真实锁定UAV解析器（替代站点传输）、Windows子进程、官方yt-dlp与FFmpeg本机HLS/AES回归通过。core44项、collection27项、Go vet/test、Vue严格类型与生产构建、Windows/Linux amd64主程序和worker构建通过。空保留Go测试套件仅计编译，新增临时测试已执行并删除；本机cgo关闭，未执行race检测。
 
@@ -98,7 +98,7 @@ MoviePilot固定3.2.8组件已通过50项目标部署检查，用户自行初始
 
 目标构建暴露并修正两项镜像问题：采集 Go 构建遗漏内部包；虚拟环境 Python 符号链接经工具规范化后脱离依赖环境。Dockerfile 现复制完整 internal 源码闭包，并以 --copies 创建独立解释器。固定桥接直接运行只用于诊断，最终以未改动的生产执行端实际能力接口验收。可复用约束已回写 collection-contract。
 
-随后用户实际提交 setup 暴露了此前 GET/页面验证遗漏的代理边界：平台把 Host 改为 `127.0.0.1:8090`，原后端直接比较 Origin.Host 造成误拦截。新增严格 `NAS_PUBLIC_ORIGIN` 并通过 Compose 显式指定 HTTPS 入口，不自动信任代理头，跨站保护保留。修复后重建并替换主应用，助手及执行端保持原容器，原镜像保留 `instabox-20261207-before-origin` 回退标记。行为约束已写入 runtime-contract 与 API 文档。
+随后用户实际提交 setup 暴露了此前 GET/页面验证遗漏的代理边界：平台把 Host 改为 `NET_IP_0001:NET_PORT_0002`，原后端直接比较 NET_HOST_0030 造成误拦截。新增严格 `NAS_PUBLIC_ORIGIN` 并通过 Compose 显式指定 HTTPS 入口，不自动信任代理头，跨站保护保留。修复后重建并替换主应用，助手及执行端保持原容器，原镜像保留 `instabox-20261207-before-origin` 回退标记。行为约束已写入 runtime-contract 与 API 文档。
 
 脱敏目标证据见 [deployment-evidence.json](../.trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/deployment-evidence.json)，公网来源边界见 [public-origin-evidence.json](../.trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/public-origin-evidence.json)，真实浏览器见 [public-browser-evidence.json](../.trellis/tasks/archive/2026-12/12-07-remote-docker-deploy/public-browser-evidence.json)。本次没有创建管理员、配置真实站点、安装动态 BT/外部资源实例或执行载荷下载；容器/依赖就绪不代表实际站点、账号授权、BT 传输或大影片性能验收。此前各章节的“未部署”表述保留其历史环境含义。
 
@@ -246,7 +246,7 @@ Windows x64 原生托管模式明确开启 UAV、且未指定自定义 Python �
 
 - `scripts/verify_jmcomic.py` 使用真实 Go 主服务与 worker、明确的上游协议样例，**66 项断言全部通过**。覆盖鉴权／同源、分页／空／错、参数白名单、元数据预览、固定漫画分类、稳定请求重试、两章四图发布入库及鉴权阅读、不完整／非图片产物隔离、失败重试、实际获取中的取消、重启、旧本地收集兼容、禁用／缺依赖／离线降级。协议样例没有执行真实 Python 桥接。
 - 真实安装 `jmcomic==2.7.12` 及固定依赖，`pip check` 通过；`scripts/verify_jmcomic_bridge.py` 保留实际选项、API 搜索逻辑、下载器及图像转换，只替换域名发现、外部元数据、搜索响应和图片传输。**11 个离线检查点通过**，包括分页、数字搜索重定向、两章四图的 3 JPEG／1 GIF 解码、部分失败、文件数／字节预算拒绝、脱敏协议与显式代理绑定；真实网络调用为 0。真实 Go worker 使用真实虚拟环境和脱敏子进程环境完成探测，能力返回 `available=true,version=2.7.12`。
-- 独立传输补验使用真实 curl-cffi、生产 `runTool` 环境及认证公网代理：随机端口 HTTP／HTTPS 哨兵请求被端口白名单拒绝，哨兵连接数为 0；标准 80／443 环回请求被 IP 策略拒绝，另有 6 项 `publicDial` 私网地址拒绝断言通过。随机端口哨兵本身不作为单独的 IP 拒绝证据。没有公网请求；证据在 `.runtime/verify/jmcomic-real-proxy-20261125T012540798742400/report.json`，临时测试和自有代理／哨兵／子进程均已清理。
+- 独立传输补验使用真实 curl-cffi、生产 `runTool` 环境及认证公网代理：随机端口 HTTP／HTTPS 哨兵请求被端口白名单拒绝，哨兵连接数为 0；标准 NET_PORT_0006／NET_PORT_0010 环回请求被 IP 策略拒绝，另有 6 项 `publicDial` 私网地址拒绝断言通过。随机端口哨兵本身不作为单独的 IP 拒绝证据。没有公网请求；证据在 `.runtime/verify/jmcomic-real-proxy-20261125T012540798742400/report.json`，临时测试和自有代理／哨兵／子进程均已清理。
 - `scripts/verify_jmcomic_browser.py` **38 项断言通过**：375／768／1024／1440 px、明暗主题、内边距和无横向溢出、Escape焦点恢复、来源类型切换清理、分页／空／错、编号变更清除预览、固定漫画目标、任务跳转、实际入库图片阅读翻页。迟到搜索隔离通过；第1000页、长文本、过期和未知提交重试使用明确标注的 UI 可控响应，不能当作后端证据。浏览器无未处理页面异常。
 - 独立 Trellis 复核修复来源表单隐藏字段残留、第1000页越界导航、布尔配置范围不符，并通过输入边界、历史 JSON 字节快照和身份摘要绑定三组临时行为回归。生成的临时单元测试已清除；保留可重复的集成脚本。最终空套件 `go test ./...` 只计编译。
 - Go vet、包编译、Windows 主服务与 worker 构建、Vue 严格 typecheck 和 Vite 生产构建通过；无 CGO 的 Linux amd64／arm64 主服务与 worker 交叉编译通过。Linux CPython 3.11 两种架构的依赖 wheel 解析与完整哈希下载通过，未在 Linux 运行依赖或二进制。最终 Windows 二进制的原回归 **core 52／collection 27／release 83 项**全部通过；core 包含 5 GiB 稀疏文件的偏移协议检查，不能代表真实性能。结果清单在 `.runtime/verify/baseline-20261125T011700441856Z-12dba1/run-manifest.json`。初次基线因缺少显式 FFmpeg 路径被标记 blocked，补齐参数后重新执行，没有把该次阻塞当作通过。
@@ -369,7 +369,7 @@ python -X utf8 scripts/verify.py --root .runtime/music/verify/media --large-file
 ## 环境与样本
 
 - Windows 本机，Node.js 22.14.0、npm 10.9.2、Go 1.27.4；FFmpeg/ffprobe 可用。
-- Go 程序直接提供生产构建的 Vue 页面，主验证地址 `127.0.0.1:8090`。
+- Go 程序直接提供生产构建的 Vue 页面，主验证地址 `NET_IP_0001:NET_PORT_0002`。
 - 所有媒体、数据库、随机验证凭据和截图隔离在被 Git 忽略的 `.runtime/`；不是用户真实媒体库。
 - 样本包含真实 4 秒 H.264 MP4、两张 PNG、图片目录漫画、CBZ、UTF-8/GB18030 TXT、无 DRM EPUB。
 - 大文件协议样本是 **5,368,709,243 字节**的稀疏文件；它没有有效视频内容，预期无法探测或播放。
@@ -457,7 +457,7 @@ FFmpeg 路径为本机验证路径，其他环境应改为实际位置。脚本�
 
 ## 用户手动部署与目标设备待验事项
 
-- 原媒体交付阶段按当时要求仅由用户手动验证Docker；2026-11-18用户追加授权的BT引擎隔离远程验收见下节。此前原生测试实例已停止，8090/8091/8092测试端口已释放。
+- 原媒体交付阶段按当时要求仅由用户手动验证Docker；2026-11-18用户追加授权的BT引擎隔离远程验收见下节。此前原生测试实例已停止，NET_PORT_0002/NET_PORT_0065/NET_PORT_0064测试端口已释放。
 - Linux amd64／arm64交叉编译通过；本次另运行了Linux amd64测试容器，arm64及各厂商容器管理器仍需目标设备验收。
 - 没有真实 100 GiB 影片、长时间 4K/HDR 或 NAS 网络吞吐／峰值 RSS 基准。稀疏样本只证明文件长度、偏移和 HTTP 字节语义；短 MP4 只证明基础浏览器播放流程。
 - 未验证硬件转码、HLS、转封装、CBR、PDF、HEIC、RAW、DRM、多用户权限；这些不属于首版已交付功能。
@@ -573,7 +573,7 @@ WSL1会报告fsuid切换成功但拒绝目标身份写入，不能作为Docker L
 
 - 实现环境回归 61 项、独立复核 49 项通过。覆盖配置边界、污染环境覆盖、不可写失败、真实临时文件及缓存重置、导入无副作用、参数/退出码、中文空格项目路径、junction 拒绝和外部哨兵保留。新增临时测试源及专属样本均已删除。
 - PowerShell 5.1/7 实际解析和严格无错误点源通过。修复 Windows npm/npx 批处理隐式解释元字符的问题，改为原生 Node CLI；Windows 环境 JSON 不再包含仅大小写不同的重复键，解析失败立即终止。真实 Go、npm 和 Python 查询的受控目录均指向本仓库。
-- `go vet ./...`、`go test ./...`、Windows CLI 构建、严格 Vue 类型检查和 Vite 生产构建通过。当前无保留 Go 单测，`go test` 仅作为包编译证据。首次官方 Go 代理请求超时后，仅验证子终端临时使用 `https://goproxy.cn` 完成检查，未改默认代理或校验配置。
+- `go vet ./...`、`go test ./...`、Windows CLI 构建、严格 Vue 类型检查和 Vite 生产构建通过。当前无保留 Go 单测，`go test` 仅作为包编译证据。首次官方 Go 代理请求超时后，仅验证子终端临时使用 `NET_URL_0079` 完成检查，未改默认代理或校验配置。
 - 修复后的发布边界回归 68 项通过；真实生成 Windows amd64、Linux amd64/arm64 三份开发归档并逐一通过架构、结构和内外摘要核验。归档在 `.runtime/project-env-validation/releases/`，复用已构建网页且不携带 FFmpeg，不能作为完整离线发行版。本轮 Linux 目标为交叉构建与归档核验，没有在 Linux/ARM 实机执行，也没有运行 Docker。
 - Git Bash 的 Shell 解析、外部工作目录调用和相对参数保真检查通过，未扩大为 Linux 实机证据。CodeGraph 已同步，Trellis 上下文与 Git 空白检查通过；发布锁和嵌入暂存已清理。
 
@@ -621,7 +621,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_desktop.py --binary
 - 最终后端累计19项临时行为用例通过（自动规则另含6子场景），覆盖历史窗口、版本/目标冲突、不确定派发对账、独立入库重试、RSS编辑、媒体库删除和256项轮转、已完成BT状态镜像；worker和桌面临时行为矩阵也已通过。新增临时Go测试执行后按要求删除，保留两份可复用集成脚本。
 - 原下载36项、搜种43项、托管接入35项、五媒体/音乐/备份/5GiB稀疏Range52项及发行边界76项通过。Go vet、清理后包编译、严格Vue类型检查和Vite生产构建通过；Linux amd64/arm64、Windows amd64三程序及Windows桌面入口交叉构建通过。稀疏文件只证明协议，不代表媒体性能。
 
-真实Compose CLI规范化、固定v1/v2清单和实际inspect数据校验矩阵通过；当前Docker daemon不可用，没有构建/运行worker镜像、三容器完整停止、目标NAS权限/跨卷/网络卷、真实云盘账号或公网BT载荷验收。公网样例DNS返回`198.18.1.164`保留地址，正确被代理拒绝；固定容器yt-dlp 2026.10.26仍待目标环境验证。Linux是交叉编译证据，未在Linux内核上执行进程组和权限测试。
+真实Compose CLI规范化、固定v1/v2清单和实际inspect数据校验矩阵通过；当前Docker daemon不可用，没有构建/运行worker镜像、三容器完整停止、目标NAS权限/跨卷/网络卷、真实云盘账号或公网BT载荷验收。公网样例DNS返回`NET_IP_0004`保留地址，正确被代理拒绝；固定容器yt-dlp 2026.10.26仍待目标环境验证。Linux是交叉编译证据，未在Linux内核上执行进程组和权限测试。
 
 详细命令、证据路径、最终修订及未覆盖条件保存在 `.trellis/tasks/archive/2026-11/11-19-resource-collection-plan/research/runtime-validation.md`、`browser-acceptance.md`、`backend-verification.md`、`worker-tool-versions.md`、`quality-review.md`。没有连接真实用户来源、部署、提交或归档任务。
 
@@ -1017,3 +1017,5 @@ Vue严格类型/生产构建、Go vet/test及三个服务Windows/Linux amd64/arm
 ## 2026-12-25 日志聚合动态配置与轮询降噪
 
 Windows 回环日志验证通过 118 项，覆盖默认轮询屏蔽、逐条调整、主服务自定义模板、历史 Trace 查询、保存失败、重启恢复、移动端配置及版本冲突。监控通过 62 项，核心五媒体基线通过 64 项。前端生产构建、Go vet/test 和三项服务的 Windows、Linux amd64/arm64 构建通过。真实 NAS 与 Linux 助手运行验收待完成。[验收总结与证据](../.trellis/tasks/12-25-service-log-settings/summary.md)
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

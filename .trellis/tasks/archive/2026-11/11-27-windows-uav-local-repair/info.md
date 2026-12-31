@@ -29,7 +29,7 @@
 - 下载器实际版本 2026.10.26，锁定官方 EXE SHA-256 为 `f5389d3698ecde4ef06f4e6b1ce0294fe9ac1396228c8990b8d3416d6d177a7d`。
 - FFmpeg/ffprobe 实际版本 `N-122527-g4561fc5e48-20260122`；空 PATH 执行及实际 1 秒本地 H.264 编码、时长探测、完整解码通过。
 - 目标原 worker 的 `--check-uav` 从修复前退出 2 变为退出 0，输出“视频插件本地依赖和下载工具可用，UAV 3.8.4”；证据 `diagnostic-before.json` / `diagnostic-after.json`。
-- 原桌面入口以原 profile 和 `.env` 启动，保留正常托盘，仅本次不自动弹浏览器；原生 IPC 报告 `state=ready`、`collectionState=ready`、UAV `available=true`、版本 3.8.4，地址 `http://127.0.0.1:8090`。
+- 原桌面入口以原 profile 和 `.env` 启动，保留正常托盘，仅本次不自动弹浏览器；原生 IPC 报告 `state=ready`、`collectionState=ready`、UAV `available=true`、版本 3.8.4，地址 `NET_URL_0002`。
 - 7 份原程序/配置保护文件摘要一致，6 张关键业务表的行数和全部内容摘要一致；证据 `desktop-after.json`。
 - 原 `.env` 还显式启用了独立 JMComic；目标同样未配齐其私有运行时，该预存状态按本任务范围保持。视频已单独就绪，整体获取服务 ready；没有通过停用其他插件掩盖问题。
 - 材料和目标验证概要保存在 `repair-summary.json`、`target-verification.json`；795 份详细来源和摘要收据位于 `.runtime/verify/windows-uav-local-repair/stage-receipt.json`，概要绑定该收据 SHA-256。
@@ -38,3 +38,5 @@
 ## Spec 判断
 
 现有 `uav-windows-contract.md` 已明确私有清单、固定下载器、受控工具路径、完整分发与本地验收边界。本次只修复目标机器缺失材料，没有修改代码/接口契约，因此无需重复增加规范。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

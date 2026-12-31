@@ -160,8 +160,8 @@ Docker客户端只实现固定的ping/version/info、镜像inspect/pull、网络
 | ENGINE_HOST_ROOT | /srv/nas/bt示例，部署必填 | Docker宿主专用管理根，必须与助手bind source一致，不接受网页修改 |
 | ENGINE_NETWORK | 部署指定的固定bridge | 应用与托管引擎实际加入的网络，允许所需出站 |
 | ENGINE_UID / ENGINE_GID | 1000 / 1000 | qB/Jackett专用目录的目标进程身份，按NAS实际ACL调整 |
-| QBT_PEER_PORT | 6881 | 固定qB peer TCP/UDP端口，不是WebUI端口 |
-| JACKETT_SETUP_PORT | 19117 | 首次设置来源的宿主回环WebUI端口，远程经SSH隧道 |
+| QBT_PEER_PORT | NET_PORT_0003 | 固定qB peer TCP/UDP端口，不是WebUI端口 |
+| JACKETT_SETUP_PORT | NET_PORT_0004 | 首次设置来源的宿主回环WebUI端口，远程经SSH隧道 |
 | 部署执行并发 | 固定1 | 单NAS逐个拉取/解包，避免资源突发占用 |
 | 拉取阶段期限 | 固定30分钟/组件 | 慢网络有明确失败与重试，不无限挂起；真实需求再调整 |
 | 就绪探针期限 | 固定120秒/组件 | 进程running不代表接口健康，超时保留配置并报错 |
@@ -210,3 +210,5 @@ Docker客户端只实现固定的ping/version/info、镜像inspect/pull、网络
 ## 13. 实施授权更新（2026-11-18）
 
 用户已要求按计划实现，允许通过指定Linux主机Docker TCP服务部署测试。该TCP地址仅属本轮测试入口，产品助手仍只连接同宿主Unix socket；不新增远端daemon产品支持。测试前保存基线，为新资源设置随机本任务标签，测试后仅删除本任务容器、无其他引用且不在基线的测试镜像、网络和测试专用目录/卷，禁止全局prune。认证信息不进入仓库、命令行或证据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

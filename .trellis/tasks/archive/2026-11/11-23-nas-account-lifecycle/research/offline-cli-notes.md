@@ -15,10 +15,10 @@
 已用项目隔离环境执行只读模块查询：
 
 ```powershell
-python -B scripts/project_env.py -- go list -m -json golang.org/x/term@v0.48.0
+python -B scripts/project_env.py -- go list -m -json NET_HOST_0001/x/term@v0.48.0
 ```
 
-结果为官方模块 `golang.org/x/term v0.48.0`，GoVersion `1.26.0`，来源 `go.googlesource.com/term` 的 tag `refs/tags/v0.48.0`、commit `91b12352ff53e31b89c322da2261ab29e7af83f1`。下载缓存中的该版 `go.mod` 要求 `golang.org/x/sys v0.50.0`，与当前项目已固定版本一致。该查询未修改项目 go.mod/go.sum；实施者可固定此版本，避免无意升级其他依赖。官方 API 文档入口：`pkg.go.dev/golang.org/x/term`。
+结果为官方模块 `NET_HOST_0001/x/term v0.48.0`，GoVersion `1.26.0`，来源 `NET_HOST_0032/term` 的 tag `refs/tags/v0.48.0`、commit `91b12352ff53e31b89c322da2261ab29e7af83f1`。下载缓存中的该版 `go.mod` 要求 `NET_HOST_0001/x/sys v0.50.0`，与当前项目已固定版本一致。该查询未修改项目 go.mod/go.sum；实施者可固定此版本，避免无意升级其他依赖。官方 API 文档入口：`NET_HOST_0078/NET_HOST_0001/x/term`。
 
 使用官方无回显读取，保留取消后的终端恢复。特别验证 signal.NotifyContext 下 Ctrl+C 不会让无回显状态遗留，也不会在等待输入时持有数据库写事务。不要只测 EOF 冒称真实终端 Ctrl+C；Windows终端实测、管道取消、Linux交叉编译和Linux实测必须分开记录。
 
@@ -30,3 +30,5 @@ python -B scripts/project_env.py -- go list -m -json golang.org/x/term@v0.48.0
 - 对自有隔离实例先演示在线锁冲突且实例仍存活，再停机成功重置、重启证明旧Cookie/旧密码失效和新密码可用；媒体、个人状态、jobs/收集任务与文件不因维护入口被扫描、恢复或清理。
 - 原始 stdout/stderr 内存捕获应扫描固定测试密码、bcrypt、Cookie及其摘要，再持久化安全结果。不得用已脱敏日志替代动态原始输出检查。
 - 不虚报管理员权限环境下真实ACL拒绝、缺Linux环境下flock/终端行为，必要时记录有界注入测试与实机门禁分别待验。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

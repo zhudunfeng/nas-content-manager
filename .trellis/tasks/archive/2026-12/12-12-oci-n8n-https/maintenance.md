@@ -1,6 +1,6 @@
 # n8n 运维
 
-服务入口：`https://n8n.adun01.ccwu.cc`。通过 `ssh instabox` 维护；真实连接参数只在忽略的 `.trellis/local/instabox-connection.md`。
+服务入口：`NET_URL_0492`。通过 `ssh instabox` 维护；真实连接参数只在忽略的 `.trellis/local/instabox-connection.md`。
 
 ## 文件与数据
 
@@ -54,3 +54,5 @@ sudo docker compose up -d --no-deps --no-build --pull never --force-recreate --w
 停用独立服务可执行 `sudo docker compose --project-directory /opt/n8n stop`，保留所有卷和secret。Cloudflare DNS记录需另行停用或删除。不要执行 `down -v`、全局prune或清理NAS媒体/证书卷。
 
 未来升级前先备份数据库和密钥，核对官方版本与迁移说明；主应用与runners必须同步版本并固定新摘要。数据库迁移后的回退需要配套数据库备份，不可假设只换旧镜像安全。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

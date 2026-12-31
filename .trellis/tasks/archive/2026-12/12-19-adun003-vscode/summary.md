@@ -4,7 +4,7 @@
 
 通过 `ssh instabox` 在 `/opt/vscode` 部署独立 Compose 项目 `vscode`，官方 ARM64 code-server4.150.0，固定版本与不可变摘要见 `provision.json`。默认打开 `/workspace`；用户代码直接绑定 `/mnt/data/vscode_data/workspace`，完整 HOME、配置、扩展和缓存绑定 `/mnt/data/vscode_data/home`。真实挂载与数据盘 UUID、Dev/Ino 一致，两处目录均由UID1000实际写入并验证。
 
-公网入口为 `https://vscode.adun01.ccwu.cc`。DNS 已存在且由 Cloudflare 代理，无需变更记录、开启新浏览器或新增 OCI 端口。复用实时 Caddy 自动证书与80/443；新建外部 `vscode_proxy` 并持久声明在服务器 HTTPS Compose 中。网络仅包含 Caddy 与编辑器，无公开编辑器端口。
+公网入口为 `NET_URL_0539`。DNS 已存在且由 Cloudflare 代理，无需变更记录、开启新浏览器或新增 OCI 端口。复用实时 Caddy 自动证书与NET_PORT_0006/NET_PORT_0010；新建外部 `vscode_proxy` 并持久声明在服务器 HTTPS Compose 中。网络仅包含 Caddy 与编辑器，无公开编辑器端口。
 
 启用独立随机访问密码，内置认证没有用户名。运行配置只存 Argon2id 哈希；明文仅服务器root0600 `/opt/vscode/secrets/access.json` 和本机忽略文件 `.trellis/local/vscode-access.txt`，本机ACL仅当前用户。认证Cookie经本站代理补充 Secure，保留HttpOnly/SameSite。只读根、有限资源与轮转日志，HOME和工作区可写，不引入NAS数据或Docker socket。
 
@@ -45,3 +45,5 @@
 ## 来源路径
 
 本任务PRD、研究、上述JSON证据和独立review；维护模板 `deploy/vscode/`；操作脚本在忽略的 `.runtime/ops/vscode_*.py`，SSH传输复用 `.runtime/deploy/oci-recycle-20261219/remote.py`，真实连接只在 `.trellis/local/instabox-connection.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

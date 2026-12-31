@@ -56,7 +56,7 @@
 - Issue：真实 qB 5.2.4 返回 HTTP 204 空正文和 `QBT_SID_<端口>` 会话，适配器仅接受 200／`SID`，且后续请求固定回送 `SID`，导致真实登录后仍被判定未认证。纯假引擎原样本未暴露这一差异。
 - Fix：直接修复 login／request／call：接受 200 或 204 和 `Ok.`／空正文，仍强制有效非空会话；仅允许 `SID` 或 `QBT_SID_` 加 1–65535 规范十进制端口。实际名称和值一起在认证锁内保存和读取，随后按实际名称回送；端口不强制等于反代外部端口。拒绝任意 Cookie、无会话、失败正文／HTTP，认证失败清除旧会话并退避。
 - Regression：独立新增 `TestDownloadLoginCookieQuality`，14 个子项全部通过，覆盖 200／204、新旧名称、反代端口不同、后续实际名称回送、无会话／空值／非法名称／非法端口与错误认证；临测执行后已删除。旧阶段另有 7 子项状态码临测通过，不重复计入最终 14 项。
-- Interoperability：部署验证代理随后用真实应用和真实 qB 5.2.4 跑通完整闭环，退出 0。已读回 [`qb-5.2.4-app-probe.json`](qb-5.2.4-app-probe.json)：204 + `QBT_SID_3710` 认证、元数据 stoppedDL／downloadedBytes=0、确认 65,536 字节小说后真实传输、移动、ready + imported、只入库一个所选项目并读回相同字节。未选文件即使有 0.5 的引擎进度也未入库。
+- Interoperability：部署验证代理随后用真实应用和真实 qB 5.2.4 跑通完整闭环，退出 0。已读回 [`qb-5.2.4-app-probe.json`](qb-5.2.4-app-probe.json)：204 + `QBT_SID_NET_PORT_0070` 认证、元数据 stoppedDL／downloadedBytes=0、确认 65,536 字节小说后真实传输、移动、ready + imported、只入库一个所选项目并读回相同字节。未选文件即使有 0.5 的引擎进度也未入库。
 
 ## 其他重点复核
 
@@ -96,3 +96,5 @@
 ## Findings (not fixed)
 
 当前没有确认的待修生产代码缺陷。Docker 构建／部署、Linux 容器实际运行与深层 bind mount、目标 NAS 卷权限／空间不足／掉电／挂载失联恢复、真实 pure v2／hybrid BT 传输、真实超大影片的同时播放与资源峰值，以及物理手机和其他浏览器仍保留为未执行的兼容／设备验收；本机通过的模拟、稀疏协议样本和 v1 真实闭环不能替代这些结果。未运行任何 Docker 命令，不自动提交或归档任务。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

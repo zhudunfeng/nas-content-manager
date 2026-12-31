@@ -6,10 +6,10 @@ Deploy the official n8n application on the existing OCI host reached through `ss
 
 ## Requirements
 
-- Default hostname: `n8n.adun01.ccwu.cc`; reuse the existing Cloudflare zone, orange-cloud proxy and Full (strict).
+- Default hostname: `NET_HOST_0054`; reuse the existing Cloudflare zone, orange-cloud proxy and Full (strict).
 - Use official pinned container images and Docker Compose; choose the current verified stable n8n release.
 - Persist the n8n encryption key, application data and a dedicated PostgreSQL database; keep secrets only in protected server files.
-- Reuse Caddy on TCP80/443 and a Docker network; do not publish the application or database directly to the Internet.
+- Reuse Caddy on TCPNET_PORT_0006/NET_PORT_0010 and a Docker network; do not publish the application or database directly to the Internet.
 - Preserve all existing NAS and MoviePilot services, persistent volumes, configuration and accounts.
 - Reuse the existing Chrome login window. Do not create a new Chrome window.
 - Confirm editor, webhook URL, health, persistence and existing hostnames; leave owner account setup to the user (explicit user choice).
@@ -34,3 +34,5 @@ This is a self-hosted deployment, not an application-code feature. Use PostgreSQ
 - `.trellis/tasks/archive/2026-12/12-12-moviepilot-https/summary.md`
 - `.runtime/deploy/oracle-admin-20261212/remote.py`
 - Private connection record: `.trellis/local/instabox-connection.md` (ignored; never upload).
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

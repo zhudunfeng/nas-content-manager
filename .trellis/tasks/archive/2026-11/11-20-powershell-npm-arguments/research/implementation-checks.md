@@ -3,7 +3,7 @@
 ## 实现
 
 - 仅修改 `scripts/dev.ps1`：frontend/build 两个 npm 调用改经 `python -B scripts/project_env.py -- npm ...`，复用已有原生 Node/npm CLI 解析器。
-- frontend 去掉重复的 `-- --host 127.0.0.1`，仍由 `web/package.json` 的 `vite --host 127.0.0.1` 指定本机监听。
+- frontend 去掉重复的 `-- --host NET_IP_0001`，仍由 `web/package.json` 的 `vite --host NET_IP_0001` 指定本机监听。
 - 两个关键调用添加中文解释；原有 BOM、公共参数、Go 分支和退出码处理保留。
 
 ## 实际执行
@@ -20,3 +20,5 @@
 - 结果：`.runtime/verify/npm-dispatch-result.json`，包含十四个场景的完整参数、cwd、roots、tmp 与退出码。
 - 临时 Python/PowerShell 样本和隔离 fixture 目录已全部清除，仅保留 JSON 结果。
 - 本受控验证不启动 npm/Vite、Go 应用或任何真实服务；真实双解释器 Vite HTTP 和实际 typecheck/production build 由主代理另行执行，不能以此记录代替。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -20,7 +20,7 @@ The existing uncommitted BT implementation was preserved. Backend and user-facin
 
 ## Executed controlled browser checks
 
-A local Vite instance on `127.0.0.1:18124` rendered the actual Vue components. Playwright intercepted only `/api/**` with controlled DTO fixtures; these checks do not assert Torznab or qBittorrent behavior.
+A local Vite instance on `NET_IP_0001:NET_PORT_0011` rendered the actual Vue components. Playwright intercepted only `/api/**` with controlled DTO fixtures; these checks do not assert Torznab or qBittorrent behavior.
 
 - Initial opening did not search automatically; a one-character query produced validation feedback without a search request.
 - A 45-result snapshot rendered 20 / 20 / 5 rows over three pages. Default ordering selected the greatest known seed count first. Size ascending reset the page, placed the smallest known value first and unknown size last. Sorting and paging did not issue new search requests.
@@ -45,3 +45,5 @@ Both show the actual modal, filters and result cards. The dialog scrolls interna
 ## Handoff and limits
 
 The Playwright page was closed and the Vite process was stopped after verification, releasing the shared browser for parent-task validation. Parent-task validation will exercise the real Go application with controlled Torznab/qBittorrent fixtures and the complete result-to-file-selection flow. Real indexer quality, Docker deployment and NAS performance remain outside this UI fixture check.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

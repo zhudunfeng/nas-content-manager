@@ -26,7 +26,7 @@ func sameEnginePath(left string, right string) bool
     "mode": "external",
     "root": "E:/QikuDownloads",
     "engineRoot": "E:/QikuDownloads",
-    "url": "http://127.0.0.1:8080",
+    "url": "NET_URL_0001",
     "username": "admin",
     "passwordFile": "bt/qb-password"
   },
@@ -82,3 +82,5 @@ Correct: validate and identify the engine path's own format, then use `sameEngin
 Wrong: resolve `bt/qb-password` against the launch directory or add the whole download root to ordinary media roots.
 
 Correct: resolve private references against the stable profile; authorize only `complete` and retain the existing selected-file publication gate.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

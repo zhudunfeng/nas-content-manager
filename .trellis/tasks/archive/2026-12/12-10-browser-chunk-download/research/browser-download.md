@@ -24,15 +24,15 @@ CodeGraph 查询 `download` 已执行；当前索引主要命中 BT/采集功能
 ### 外部契约（2026-12-10 实际读取）
 
 1. MDN `Window.showSaveFilePicker()`：有限兼容、需要安全上下文与 transient user activation。应在用户点击处理器内、第一次 await 前调用；不能先 HEAD 再打开选择器。HTTP NAS 地址通常不具备能力，本地可信 loopback 的安全上下文例外以 `window.isSecureContext` 实际值为准。
-   - https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker
+   - NET_URL_0460
 2. MDN `FileSystemFileHandle.createWritable()`：改动在流关闭前不反映到目标文件；通常写入临时文件并在成功 close 时替换原目标。`keepExistingData: false` 避免复制原文件，完整成功后 close，取消或失败时 abort。
-   - https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable
+   - NET_URL_0461
 3. MDN `FileSystemWritableFileStream.write()`：支持 `{type:'write', position, data}` 随机位置写入，也支持 seek/truncate；无需把所有片合并成 Blob。
-   - https://developer.mozilla.org/en-US/docs/Web/API/FileSystemWritableFileStream/write
+   - NET_URL_0462
 4. MDN `If-Range`：禁止使用弱 ETag；条件不满足时返回整个资源的200，条件满足才返回206。当前项目弱 ETag 不能直接放入 If-Range。
-   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Range
+   - NET_URL_0463
 5. MDN Range 指南：支持范围请求时返回206和精确 Content-Range；超界416；不支持Range可能忽略请求而返回200。
-   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests
+   - NET_URL_0464
 
 `web.run` 检索及打开调用没有返回可用正文，随后通过项目环境内 Python urllib 实际读取上述 MDN 页面，确认关键要求；不把空检索结果当作来源证据。没有依赖第三方转载。
 
@@ -84,3 +84,5 @@ CodeGraph 查询 `download` 已执行；当前索引主要命中 BT/采集功能
 - 数据库备份`/api/backup`每次请求生成新快照，不能直接套用此多请求分片协议。
 - 图片目录没有可下载单文件，不应为目录渲染原文件下载入口；不在本次增加打包接口。
 - 现有会话检查只能防止继续请求或接受旧结果，已被允许且已写入本机的数据不能被账号撤回。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

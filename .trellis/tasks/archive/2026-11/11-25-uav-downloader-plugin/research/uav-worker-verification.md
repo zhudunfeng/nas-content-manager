@@ -16,7 +16,7 @@ Main application, Vue UI, public docs/spec and final release regression are owne
 ## Fixed dependency identity
 
 - UAV-Downloader 3.8.4, commit `d40f09457fbd38dd7dc94580637242afafaf3939`.
-- Archive `https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939`.
+- Archive `NET_URL_0302`.
 - SHA-256 `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`.
 - Real local isolated environment: `.runtime/research/uav/venv`, Python **3.14.4**, yt-dlp **2026.10.26**. FFmpeg **N-122527-g4561fc5e48-20260122**.
 - The production bridge requires Python >=3.12, distribution version 3.8.4 and matching `direct_url.json` archive hash. It imports only the audited headless package graph, without starting upstream GUI, queue, download or AI features.
@@ -89,3 +89,5 @@ Further completeness fixes enforce a single explicit byte range, exact 206/Conte
 - Full application persistence/cancel/restart/import/browser and legacy regressions are recorded separately by the parent task.
 
 All source comments/config explanations and sanitized worker logs follow the project Chinese-comment requirements. No worker-agent temporary unit-test source was retained; reviewer-owned temporary tests are removed by that reviewer after execution.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

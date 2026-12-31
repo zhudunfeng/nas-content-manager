@@ -168,8 +168,8 @@ error 与 Certainty 必须同时消费：成功事实不能被清理 error 擦�
 ## 10. 来源与本轮验证记录
 
 - 一手本地源码：.tools/go/src/os/root.go:34–67,79–127,198–224 明确 Root 跟随内部链接、允许跨挂载及重命名语义；固定 x/sys v0.50.0/unix/syscall_linux.go:2071、zsyscall_linux.go:1468 与 zerrors_linux.go:3163 提供 Renameat2/RENAME_NOREPLACE，Windows 源提供上述 Win32 与 ACL 查询 API。未改工具链、缓存或依赖。
-- Linux man-pages 维护者文档：https://man7.org/linux/man-pages/man2/rename.2.html 。2026-11-23 经项目包装器只读 HTTP 取得 200 与相关正文，核对 NOREPLACE 的目标已存在拒绝、底层文件系统支持要求及 ext4/XFS 版本，不由此声称本机运行过 Linux。
-- Microsoft 原始文档：https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw 。同日经包装器只读 HTTP 取得 200 与 flags/返回值相关正文，核对 WRITE_THROUGH=8、REPLACE_EXISTING/COPY_ALLOWED 及目录同驱动器限制；不将 copy/delete 的具体 flush 语句外推成同卷整目录树掉电保证。其余 Windows flush/权限依据沿已完整读取的 platform-backup-publish.md 官方来源，非本轮新增实验。
+- Linux man-pages 维护者文档：NET_URL_0293 。2026-11-23 经项目包装器只读 HTTP 取得 200 与相关正文，核对 NOREPLACE 的目标已存在拒绝、底层文件系统支持要求及 ext4/XFS 版本，不由此声称本机运行过 Linux。
+- Microsoft 原始文档：NET_URL_0287 。同日经包装器只读 HTTP 取得 200 与 flags/返回值相关正文，核对 WRITE_THROUGH=8、REPLACE_EXISTING/COPY_ALLOWED 及目录同驱动器限制；不将 copy/delete 的具体 flush 语句外推成同卷整目录树掉电保证。其余 Windows flush/权限依据沿已完整读取的 platform-backup-publish.md 官方来源，非本轮新增实验。
 - 本轮 web 搜索/打开工具未返回可用正文或引用 ID；上述主源改用标准库有界只读 HTTP 取得，方法与边界如实记录，不伪造网络引用或实验结果。
 - 本轮完成：任务/冻结契约/草案/研究/实际代码与固定依赖的只读核对；完成后全文读回本文件并计算 SHA-256，摘要交父任务记录。
 - **Lint：未运行；TypeCheck：未运行；构建/业务测试/动态 fixture/产品门禁：均未运行。** 本片只交研究，既有他片或历史结果不计入本轮通过数；无新测试源、提交、部署、用户实例或产品设置变更。
@@ -212,3 +212,5 @@ Engines.ConnectionDir 的默认值始终经 filepath.Abs 处理，loader 不要�
 4. 准备及关键 I/O 前重核相关实际父链/根身份，发现变化阻断本 lease；未来启用模块、挂载替换或重新准备不能复用陈旧结论。不为此增加默认 disabled/root_bound=0 正常启动时的外部路径 I/O。
 
 此补核对主线新增的目标实测空间、受检算术及 DB+owner+manifest 单份逻辑字节上限无异议；生成源前的整体同卷/异卷预算仍应由 S03.2.3 准入负责，publisher 的事后目标余量不能替代它。补核仅定向读配置/落盘/静态服务源码并追加本节；未改产品、其它文档、共享索引或配置，未运行 lint、TypeCheck、构建、测试或动态 fixture。全文读回后的新摘要单独交父任务记录。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

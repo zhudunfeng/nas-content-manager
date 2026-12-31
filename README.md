@@ -50,15 +50,15 @@ EPUB 在交给阅读组件前校验 ZIP 目录与本地条目，并流式检查�
 docker compose up -d --build
 ```
 
-4. 打开 `http://NAS地址:8090`，创建管理员，点击“添加媒体库”。选择容器中可见的 `/media` 或其子目录，选择内容类型，启动扫描。
+4. 打开 `NET_URL_0611`，创建管理员，点击“添加媒体库”。选择容器中可见的 `/media` 或其子目录，选择内容类型，启动扫描。
 
 例如宿主机 `/volume1/Media` 挂到 `/media` 后，`/volume1/Media/电影` 在网页中显示为 `/media/电影`。网页只能访问已经挂载的目录，无法直接选择未挂载的宿主路径。五类内容可以来自任意子目录，不要求重新组织原文件。
 
 ```dotenv
 # 宿主机现有媒体根目录，容器内对应 /media。
 MEDIA_PATH=/volume1/Media
-# 宿主机网页端口，容器内部端口保持 8090。
-WEB_PORT=8090
+# 宿主机网页端口，容器内部端口保持 NET_PORT_0002。
+WEB_PORT=NET_PORT_0002
 ```
 
 Windows 路径可写作 `MEDIA_PATH=E:/Media`。若尚无媒体，请先创建本地 `media` 文件夹，保留默认配置启动，再添加内容。
@@ -158,7 +158,7 @@ python3 -B scripts/project_env.py -- npm --prefix web run build
 python3 -B scripts/project_env.py -- go run ./cmd/nas
 ```
 
-默认网页地址为 `http://127.0.0.1:8090`。开发热更新另开终端运行 `python3 -B scripts/project_env.py -- npm --prefix web run dev`，Vite 的 `/api` 代理指向 `127.0.0.1:8090`。
+默认网页地址为 `NET_URL_0002`。开发热更新另开终端运行 `python3 -B scripts/project_env.py -- npm --prefix web run dev`，Vite 的 `/api` 代理指向 `NET_IP_0001:NET_PORT_0002`。
 
 PowerShell 快捷命令：
 
@@ -197,7 +197,7 @@ python -B scripts/project_env.py -- npm --prefix web run build
 
 | 参数 | 默认值 | 中文说明 |
 | --- | --- | --- |
-| `NAS_ADDR` | `:8090` | HTTP 监听地址；容器固定监听 8090，由宿主映射端口 |
+| `NAS_ADDR` | `:NET_PORT_0002` | HTTP 监听地址；容器固定监听 NET_PORT_0002，由宿主映射端口 |
 | `NAS_DATA_DIR` | `data` | 可写应用目录，SQLite、缓存与临时备份所在位置 |
 | `NAS_BACKUP_DIR` | 规范化数据目录下的 `backups` | 预配置专属持久备份根，须为本地绝对路径；启动只校验静态配置，不创建或探测该根，持久执行入口尚未开放 |
 | `NAS_MEDIA_ROOTS` | `media` | 可访问的媒体根；Linux 用冒号分隔，Windows 用分号分隔 |
@@ -209,7 +209,7 @@ python -B scripts/project_env.py -- npm --prefix web run build
 | `NAS_MIN_FREE_MB` | `512` | 缓存与数据库快照工作的最低余量基线，单位 MiB；具体操作另加所需空间，不代表已预留容量 |
 | `NAS_WORKERS` | `1` | 后台任务并发数，支持 1–4，低配置 NAS 使用 1 |
 | `NAS_COOKIE_SECURE` | `false` | HTTPS 反向代理访问时设 `true`，直接 HTTP 使用 `false` |
-| `NAS_PUBLIC_ORIGIN` | 空 | 代理改写 Host 时指定完整公网来源，如 `https://nas.example.com`；不含路径、查询或片段，Compose 对应 `PUBLIC_ORIGIN`；留空使用直连 Host 校验 |
+| `NAS_PUBLIC_ORIGIN` | 空 | 代理改写 Host 时指定完整公网来源，如 `NET_URL_0612`；不含路径、查询或片段，Compose 对应 `PUBLIC_ORIGIN`；留空使用直连 Host 校验 |
 
 下载参数以 `NAS_DOWNLOAD_` 开头，默认 `NAS_DOWNLOAD_ENABLED=false`；完整中文说明见 `.env.downloads.example` 和 `docs/downloads.md`。不要将 qB 密码写入前端、URL、Git 或日志。
 
@@ -256,3 +256,5 @@ scripts/verify.py   隔离样本与集成验收
 ```
 
 代码变更遵守中文方法／字段／配置注释、明确类型与中文业务日志。暂未自动提交 Git，请审阅验证后自行提交。
+
+> `NET_` 网络端点与来源见[本地记录](.trellis/local/markdown-network-endpoints.md)。

@@ -182,7 +182,7 @@ UI 在引擎离线时附加“上次同步于…”，速度视为未知；不�
 | `DOWNLOAD_PATH` | 必填 | Compose 宿主专用下载目录的绝对路径，qB 读写与栖库只读挂载必须指向同一目录 |
 | `QBT_IMAGE` | `5.2.4-1` 固定摘要 | 官方多架构镜像，完整摘要及来源见 `.env.downloads.example` 和 `docs/downloads.md`；本次不执行 Docker |
 | `QBT_UID`／`QBT_GID` | `1000`／`1000` | 下载进程宿主身份，映射到官方镜像实际支持的 UID／GID 参数；保证栖库身份可读取文件 |
-| `QBT_PEER_PORT` | `6881` | BT peer 的宿主 TCP／UDP 端口，与 WebUI 管理端口不同 |
+| `QBT_PEER_PORT` | `NET_PORT_0003` | BT peer 的宿主 TCP／UDP 端口，与 WebUI 管理端口不同 |
 
 后端内部同步周期、响应体预算和解析限制先作为带中文注释的集中常量，避免把每个实现细节变成必填环境变量。界面高级选项提供任务级限速；已有引擎的全局队列、DHT／PEX／私有种子策略与其他任务不被自动改写。
 
@@ -220,3 +220,5 @@ Docker build／up／restart、官方镜像首次初始化、BT peer 端口、卷
 2026-11-17 规划后，用户明确要求“按计划实现代码”。已按 P1–P4 新增 qB 编排、下载界面、schema v2、统一发布门禁、受管下载入库、可选部署配置与复用验证脚本。原音乐及首版任务保持原状态，不自动提交或归档；实际接口命名以 `implementation-contract.md`、`docs/api.md` 为准。
 
 实施后补充跨层实施契约、下载可执行规范与认证复盘，独立 `trellis-check` 已通过，无确认的待修生产代码缺陷。上下文校验有效，CodeGraph 已同步，临时 Go 单测已清理，隔离应用／qB／浏览器服务已关闭。任务进入 review 供用户审阅及手动部署；不把规划文件校验或空测试套件当作功能覆盖，不自动提交或归档。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

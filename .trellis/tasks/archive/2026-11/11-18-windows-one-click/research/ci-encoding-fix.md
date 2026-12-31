@@ -28,10 +28,12 @@
 
 - User additionally reported the Node.js 20 action-runtime warning. Updated all five official actions in the build workflow to v6, including upload-artifact, keeping application toolchain pins and the Linux/Windows build matrix unchanged.
 - Verified `runs.using: node24` in each official v6 `action.yml`:
-  - https://raw.githubusercontent.com/actions/checkout/v6/action.yml
-  - https://raw.githubusercontent.com/actions/setup-go/v6/action.yml
-  - https://raw.githubusercontent.com/actions/setup-node/v6/action.yml
-  - https://raw.githubusercontent.com/actions/setup-python/v6/action.yml
-  - https://raw.githubusercontent.com/actions/upload-artifact/v6/action.yml
-- Deprecation notice supplied by user: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+  - NET_URL_0094
+  - NET_URL_0095
+  - NET_URL_0096
+  - NET_URL_0097
+  - NET_URL_0098
+- Deprecation notice supplied by user: NET_URL_0099
 - Action runtime and `setup-node` application build version are separate contracts; no application Node upgrade is required to address this warning.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

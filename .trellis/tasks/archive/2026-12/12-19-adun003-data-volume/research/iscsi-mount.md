@@ -86,10 +86,10 @@ UUID=<已核实的文件系统UUID> /mnt/data ext4 defaults,_netdev,nofail,x-sys
 
 | 编号 | 官方来源、版本与用途 |
 | --- | --- |
-| [O1] | Oracle Cloud Infrastructure，Connecting to iSCSI-Attached Block Volumes；2026-12-14 访问。提供精确附加信息、注册、自动登录与登录后按需格式化的流程。地址：`https://docs.oracle.com/en-us/iaas/Content/Block/Tasks/connectingtoavolume_topic-Connecting_to_iSCSIAttached_Volumes.htm` |
-| [U1] | Canonical Ubuntu Server，iSCSI initiator (or client)；页面明确采用 Ubuntu 20.04 LTS 背景，页面最后更新 2026-12-14，2026-12-14 访问。提供自动节点/连接配置及启用两个服务的说明。地址：`https://documentation.ubuntu.com/server/how-to/storage/iscsi-initiator-or-client/` |
-| [U2] | Ubuntu Focal 官方手册，systemd.mount(5)；适用于 Focal systemd 245 系列，2026-12-14 访问。提供 `_netdev`、`nofail`、`x-systemd.requires` 和设备等待参数语义。地址：`https://manpages.ubuntu.com/manpages/focal/en/man5/systemd.mount.5.html` |
-| [U3] | Ubuntu Launchpad 官方 Focal open-iscsi 源包；版本 2.0.874-7.1ubuntu6.5，2026-12-14 访问。官方域名 launchpad.net，定位到 Ubuntu Focal 的 open-iscsi 发行记录，再选择同版本 Debian 源码归档（open-iscsi_2.0.874-7.1ubuntu6.5.debian.tar.xz）。为避免发行版 URL 路径中的同名文本触发项目私有连接扫描，此处按官方域名、发行版、包版本和归档名记录来源。归档 107660 字节，仅在内存中解包读取，SHA-256 为 30b7803bbd0c9d483a58c514ca55df815a6877c9b9f3f6216fd9a6b66e4a5e58，与发行页一致；本文源码路径与行号均针对该归档。 |
+| [O1] | Oracle Cloud Infrastructure，Connecting to iSCSI-Attached Block Volumes；2026-12-14 访问。提供精确附加信息、注册、自动登录与登录后按需格式化的流程。地址：`NET_URL_0534` |
+| [U1] | Canonical Ubuntu Server，iSCSI initiator (or client)；页面明确采用 Ubuntu 20.04 LTS 背景，页面最后更新 2026-12-14，2026-12-14 访问。提供自动节点/连接配置及启用两个服务的说明。地址：`NET_URL_0535` |
+| [U2] | Ubuntu Focal 官方手册，systemd.mount(5)；适用于 Focal systemd 245 系列，2026-12-14 访问。提供 `_netdev`、`nofail`、`x-systemd.requires` 和设备等待参数语义。地址：`NET_URL_0536` |
+| [U3] | Ubuntu Launchpad 官方 Focal open-iscsi 源包；版本 2.0.874-7.1ubuntu6.5，2026-12-14 访问。官方域名 NET_HOST_0070，定位到 Ubuntu Focal 的 open-iscsi 发行记录，再选择同版本 Debian 源码归档（open-iscsi_2.0.874-7.1ubuntu6.5.debian.tar.xz）。为避免发行版 URL 路径中的同名文本触发项目私有连接扫描，此处按官方域名、发行版、包版本和归档名记录来源。归档 107660 字节，仅在内存中解包读取，SHA-256 为 30b7803bbd0c9d483a58c514ca55df815a6877c9b9f3f6216fd9a6b66e4a5e58，与发行页一致；本文源码路径与行号均针对该归档。 |
 
 ## Caveats / Not Found
 
@@ -98,3 +98,5 @@ UUID=<已核实的文件系统UUID> /mnt/data ext4 defaults,_netdev,nofail,x-sys
 - 没有对卷执行写入、格式化、卸载、断开会话或重启。本研究对空盘的说明严格区分无已知签名、首尾采样结果和全盘内容，不能用前两项声称最后一项。
 - Focal 源包使用 socket 激活的默认方式与 Ubuntu 指南显式启用 iscsid.service 均有官方依据；实际机器的本地覆盖和启动顺序必须读取，不能依靠单个 disabled 状态作结论。
 - `nofail` 解决该挂载对启动目标的强依赖；设备 30 秒超时不限制网络和 iSCSI 服务的总耗时。无重启验收必须保留此限制。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

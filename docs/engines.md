@@ -34,14 +34,14 @@ docker compose --env-file .env.engines -f compose.yaml -f compose.engines.yaml u
 
 ## 配置 Jackett 来源
 
-管理入口只绑定 **Docker宿主的127.0.0.1**，默认端口19117。不要用远程工作站的 localhost 直接代替宿主回环地址。
+管理入口只绑定 **Docker宿主的NET_IP_0001**，默认端口NET_PORT_0004。不要用远程工作站的 NET_HOST_0002 直接代替宿主回环地址。
 
 ```sh
 # 从工作站转发宿主回环管理端口；nas-user与nas-host替换为实际SSH账号和主机。
-ssh -N -L 19117:127.0.0.1:19117 nas-user@nas-host
+ssh -N -L NET_PORT_0004:NET_IP_0001:NET_PORT_0004 nas-user@nas-host
 ```
 
-打开工作站的 `http://127.0.0.1:19117`，先在 Jackett 设置管理密码，再添加自己有权使用的站点。栖库不会提供账号、绕过验证码或代理管理页面。配置后点击“同步来源”；后台使用带 API Key 的 Torznab 索引器发现，浏览器只收到来源编号与名称，无需手工复制 Key。初始化/同步不会执行实际关键词搜索。
+打开工作站的 `NET_URL_0603`，先在 Jackett 设置管理密码，再添加自己有权使用的站点。栖库不会提供账号、绕过验证码或代理管理页面。配置后点击“同步来源”；后台使用带 API Key 的 Torznab 索引器发现，浏览器只收到来源编号与名称，无需手工复制 Key。初始化/同步不会执行实际关键词搜索。
 
 ## 参数与模式
 
@@ -58,8 +58,8 @@ ssh -N -L 19117:127.0.0.1:19117 nas-user@nas-host
 | `ENGINE_VOLUME_PREFIX` | bind模式为空 | volume模式的受信任实例前缀，派生六个固定角色命名卷；不可从网页提交 |
 | `ENGINE_NETWORK` | Compose为`nas_engine_bridge` | 应用、助手和引擎共享的真实bridge名称，需允许必要出站 |
 | `ENGINE_UID` / `ENGINE_GID` | `1000` / `1000` | 下载与搜索进程的目标身份；GID也控制应用读取连接文件和socket的权限 |
-| `QBT_PEER_PORT` | `6881` | qB的TCP/UDP传输端口，须未被其他容器占用，不是WebUI端口 |
-| `JACKETT_SETUP_PORT` | `19117` | Jackett宿主回环管理端口，远程使用SSH转发 |
+| `QBT_PEER_PORT` | `NET_PORT_0003` | qB的TCP/UDP传输端口，须未被其他容器占用，不是WebUI端口 |
+| `JACKETT_SETUP_PORT` | `NET_PORT_0004` | Jackett宿主回环管理端口，远程使用SSH转发 |
 | `DOWNLOAD_MIN_FREE_GB` | `2` | Compose传给下载协调器的磁盘预留GiB |
 | `ENGINE_MANAGED_ROOT` | `/managed` | 助手内部专用根；标准Compose保持此默认值 |
 | `ENGINE_HELPER_SOCKET` | `/ipc/helper.sock` | 助手监听位置，须通过同一IPC卷与应用路径对应 |
@@ -124,3 +124,5 @@ Windows完整模式使用独立的`compose.desktop.yaml`，由本机启动器核
 此模式将`state`、`qbittorrent`、`jackett`、`downloads`、`connections`、`ipc`放入六个具有固定角色和实例标签的Linux命名卷。卷驱动必须为不带设备/NFS/bind选项的`local`。助手还核验卷内持久安装标记与SQLite身份；未知非空卷或身份不一致时保留现场并拒绝接管。媒体根仍只读，应用数据库另用独立卷。
 
 下载位于Docker Desktop Linux数据盘，不是Windows普通下载目录。完整备份应停写并同时保存上述相关卷、应用数据卷和本机`desktop.json`；不要只恢复助手数据库或复制其他实例的标记。启动器的“停止完整模式”会先执行上述固定停止协议，成功后再停止应用和助手。单纯退出托盘保留容器运行。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

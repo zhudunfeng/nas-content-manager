@@ -34,7 +34,7 @@ These are selected, explicitly observed versions, not a promise of automatic lat
 | nvm | `v0.40.3`, GitHub tag source archive | `5f4d6aaa04a177dc93c985e31dbc411ab6b8c6e1e21d8015dbc1372625fcd1d0` |
 | uv | `0.14.0`, `uv-aarch64-unknown-linux-gnu.tar.gz` | `8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef` |
 | g | `v1.8.0`, `g1.8.0.linux-arm64.tar.gz` | `e9da22cba66e0984a3d4c5a6504e659be8e1f199e3c4c334f5128e57a8a306b0` |
-| Temurin Java | SDKMAN identifier `21.0.13.0+9-tem`, `OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13_9.tar.gz` | `e3522e707fc7dbe2a72c30746b1e7068301a0213ecd213d4491f35a14eb55578` |
+| Temurin Java | SDKMAN identifier `NET_IP_0010+9-tem`, `OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13_9.tar.gz` | `e3522e707fc7dbe2a72c30746b1e7068301a0213ecd213d4491f35a14eb55578` |
 | Node.js | `v24.24.0`, `node-v24.24.0-linux-arm64.tar.xz` | `1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31` |
 | Python | `3.13.18`, GNU ARM64 CPython install-only stripped build `20261215` | `6ba18019c976442543df14609e3c8d32943a85dff417900cea3fc9290a61748d` |
 | Go | `1.27.5`, `go1.27.5.linux-arm64.tar.gz` | `6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb` |
@@ -45,9 +45,9 @@ Official installation requires Bash, zip, unzip and curl. The installer accepts 
 
 The CLI ZIP contains `sdkman-5.24.1/{bin,src,contrib}`; native ZIP contains `sdkman-cli-native-0.8.1-aarch64-unknown-linux-gnu/libexec/{current,default,help,home,uninstall,version}`. Copy each root's contents into `.sdkman` and retain executable permissions. Create `tmp`, `ext`, `etc`, `var`, `candidates`, and any used archive directory. Required metadata: `var/platform=linuxarm64`, `var/version=5.24.1`, `var/version_native=0.8.1`, and `var/candidates` from build-time `/2/candidates/all` (comma-separated). Broker ZIP init scripts have substituted API URLs; raw source templates contain placeholders and cannot substitute for distribution archives.
 
-Installer CI config uses `sdkman_auto_answer=true`, `sdkman_colour_enable=false`, `sdkman_selfupdate_feature=false`, `sdkman_auto_env=false`, `sdkman_beta_channel=false`, `sdkman_checksum_enable=true`, `sdkman_native_enable=true`, `sdkman_insecure_ssl=false`. Disabling `sdkman_healthcheck_enable` is an intentional deployment refinement to avoid startup network checks. Include Chinese explanations for each config parameter. Source `.sdkman/bin/sdkman-init.sh` to define the `sdk` shell function. Java candidate data on the official ARM64 API includes exact ID `21.0.13.0+9-tem`; prefer that exact ID, not a shortened guess. A checked vendor archive can be placed under `candidates/java/<id>` and selected with `sdk default java <id>`. `JAVA_HOME` and PATH must be available to code-server itself, as well as terminals.
+Installer CI config uses `sdkman_auto_answer=true`, `sdkman_colour_enable=false`, `sdkman_selfupdate_feature=false`, `sdkman_auto_env=false`, `sdkman_beta_channel=false`, `sdkman_checksum_enable=true`, `sdkman_native_enable=true`, `sdkman_insecure_ssl=false`. Disabling `sdkman_healthcheck_enable` is an intentional deployment refinement to avoid startup network checks. Include Chinese explanations for each config parameter. Source `.sdkman/bin/sdkman-init.sh` to define the `sdk` shell function. Java candidate data on the official ARM64 API includes exact ID `NET_IP_0010+9-tem`; prefer that exact ID, not a shortened guess. A checked vendor archive can be placed under `candidates/java/<id>` and selected with `sdk default java <id>`. `JAVA_HOME` and PATH must be available to code-server itself, as well as terminals.
 
-Sources: `https://sdkman.io/install/`; `https://get.sdkman.io?ci=true&rcupdate=false`; `https://api.sdkman.io/2/broker/download/sdkman/install/5.24.1/linuxarm64`; `https://api.sdkman.io/2/broker/download/native/install/0.8.1/linuxarm64`; `https://api.sdkman.io/2/candidates/java/linuxarm64/versions/list?current=&installed=`; `https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13_9.tar.gz.sha256.txt`.
+Sources: `NET_URL_0557`; `NET_URL_0558`; `NET_URL_0559`; `NET_URL_0560`; `NET_URL_0561`; `NET_URL_0562`.
 
 ### nvm / Node
 
@@ -55,7 +55,7 @@ nvm is a sourced shell function. Use `NVM_DIR=$HOME/.nvm`, source `nvm.sh`, and 
 
 Official Node index identifies Node24.24.0 as LTS Krypton, dated December7,2026, with ARM64 binaries. Obtain its checksum from the version-specific SHASUMS file. nvm tag archive is fixed, rather than a mutable install script.
 
-Sources: `https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/README.md`; `https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/nvm.sh`; `https://github.com/nvm-sh/nvm/archive/refs/tags/v0.40.3.tar.gz`; `https://nodejs.org/dist/index.json`; `https://nodejs.org/dist/v24.24.0/SHASUMS256.txt`.
+Sources: `NET_URL_0563`; `NET_URL_0564`; `NET_URL_0565`; `NET_URL_0566`; `NET_URL_0567`.
 
 ### uv / Python
 
@@ -63,7 +63,7 @@ Use fixed uv release binaries from the Linux GNU ARM64 archive and verify its ad
 
 Set `UV_PYTHON_INSTALL_DIR` in persistent HOME; `UV_PYTHON_BIN_DIR` controls executable links. `uv python install <version>` normally creates only a versioned executable; `--default` additionally creates `python` and `python3`. Install using uv at the final HOME path, rather than manually extracting Python: python-build-standalone contains build-time sysconfig paths that uv fixes during installation. Staging then restoring to the same final path preserves these adjustments. `UV_VENV_RELOCATABLE` only addresses virtual environments and does not promise arbitrary managed-interpreter relocation. Verify venv creation and actual Python execution after copying.
 
-Sources: `https://github.com/astral-sh/uv/releases/tag/0.14.0`; `https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz.sha256`; `https://raw.githubusercontent.com/astral-sh/uv/0.14.0/docs/guides/install-python.md`; `https://raw.githubusercontent.com/astral-sh/uv/0.14.0/docs/concepts/python-versions.md`; `https://raw.githubusercontent.com/astral-sh/uv/0.14.0/crates/uv-static/src/env_vars.rs`; `https://raw.githubusercontent.com/astral-sh/uv/0.14.0/crates/uv-python-managed/download-metadata.json`; `https://raw.githubusercontent.com/astral-sh/python-build-standalone/main/docs/quirks.rst`.
+Sources: `NET_URL_0568`; `NET_URL_0569`; `NET_URL_0570`; `NET_URL_0571`; `NET_URL_0572`; `NET_URL_0573`; `NET_URL_0574`.
 
 ### g / Go
 
@@ -71,7 +71,7 @@ Use the stable release binary, not master install.sh. Conventional manager path 
 
 Pinned source `v1.8.0/cli/cli.go:39-46` creates `.g/downloads` and `.g/versions`; `cli/install.go:158-185` unpacks to `.g/versions/<version>` and switches `.g/go` using a symlink. `g use 1.27.5` accepts the exact version. One can prepopulate checked Go into `.g/versions/1.27.5` and then run `g use 1.27.5`; no experimental G_HOME is needed. Official Go JSON supplies the ARM64 SHA above. Use official Go metadata/downloads in OCI rather than mainland mirrors unless actual network evidence requires a change.
 
-Sources: `https://raw.githubusercontent.com/voidint/g/v1.8.0/README.md`; `https://raw.githubusercontent.com/voidint/g/v1.8.0/cli/cli.go`; `https://raw.githubusercontent.com/voidint/g/v1.8.0/cli/install.go`; `https://raw.githubusercontent.com/voidint/g/v1.8.0/cli/use.go`; `https://github.com/voidint/g/releases/download/v1.8.0/sha256sum.txt`; `https://go.dev/dl/?mode=json`; `https://go.dev/dl/go1.27.5.linux-arm64.tar.gz`.
+Sources: `NET_URL_0575`; `NET_URL_0576`; `NET_URL_0577`; `NET_URL_0578`; `NET_URL_0579`; `NET_URL_0580`; `NET_URL_0581`.
 
 ## Caveats / Not Found
 
@@ -81,3 +81,5 @@ Sources: `https://raw.githubusercontent.com/voidint/g/v1.8.0/README.md`; `https:
 - Every terminal init must be idempotent and offline. Append one marked source hook while preserving existing Bash/profile content; repeated startup must not reinstall, overwrite user-selected versions or multiply PATH entries.
 - First boot seeds must not overwrite preexisting user directories. Future image version upgrades require a documented explicit merge policy; merely publishing a new seed does not update an already populated HOME.
 - Do not expose full environment, authentication YAML, private keys, actual SSH transport values, raw Docker inspect or signed redirected download URLs in task artifacts.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

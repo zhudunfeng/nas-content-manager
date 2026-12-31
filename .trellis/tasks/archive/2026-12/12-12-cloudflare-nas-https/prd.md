@@ -2,13 +2,13 @@
 
 ## 授权与目标
 
-用户要求分析 Cloudflare DNS 页面代理域名不生效原因，并追加授权发现错误可直接更改。只处理 `nas.adun01.ccwu.cc` 对应既有部署的域名入口，保留账号数据、产品服务及之前管理入口，不创建新的登录窗口。
+用户要求分析 Cloudflare DNS 页面代理域名不生效原因，并追加授权发现错误可直接更改。只处理 `NET_HOST_0052` 对应既有部署的域名入口，保留账号数据、产品服务及之前管理入口，不创建新的登录窗口。
 
 ## 已观察事实
 
 - 已有Chrome登录会话中的A记录为nas，内容与授权目标主机一致，Proxied开启。
-- `https://nas.adun01.ccwu.cc/` 显示Cloudflare522；SSL/TLS Overview当前为自动Full。
-- 既有部署NAS发布HTTP8090；DNS记录不携带应用端口。需要实际核对宿主80/443、云入站及证书。
+- `NET_URL_0485` 显示Cloudflare522；SSL/TLS Overview当前为自动Full。
+- 既有部署NAS发布HTTPNET_PORT_0002；DNS记录不携带应用端口。需要实际核对宿主NET_PORT_0006/NET_PORT_0010、云入站及证书。
 
 ## 实施与验收
 
@@ -33,3 +33,5 @@
 - Cloudflare官方Full模式、网络端口与522文档；Caddy官方自动HTTPS与reverse_proxy文档。
 
 真实SSH连接值只在忽略的 `.trellis/local/instabox-connection.md`，所有可跟踪记录仅使用 `ssh instabox`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

@@ -23,7 +23,7 @@
 ### 三种常见方案与本仓库适配
 
 1. **提交预生成、按平台架构命名的 COFF `.syso`，并保存 ICO 与再生入口（建议）**：Go 工具链自动将包内系统对象加入归档及链接，普通 `go build ./cmd/nas-desktop` 和既有 release.py 无需额外编译器、CGO 或网络。使用 `resource_windows_amd64.syso` 让 Linux 构建忽略该 Windows 对象。本仓库当前明确的桌面目标为 Windows amd64。
-2. **每次构建调用 rsrc/go-winres 或 windres**：便于即时生成资源，但会把下载工具或系统资源编译器变成每次普通构建/CI 的前提；与本次最小目标不符。固定 `go run github.com/akavel/rsrc@v0.10.2` 只作为维护者显式再生步骤合理，不必修改主 go.mod。
+2. **每次构建调用 rsrc/go-winres 或 windres**：便于即时生成资源，但会把下载工具或系统资源编译器变成每次普通构建/CI 的前提；与本次最小目标不符。固定 `go run NET_HOST_0026/akavel/rsrc@v0.10.2` 只作为维护者显式再生步骤合理，不必修改主 go.mod。
 3. **运行时从内存 ICO 创建 HICON**：可以在没有 PE 资源的测试进程中显示托盘，但单独使用它不能给 Explorer 提供 EXE 文件图标，仍需 PE 资源；会带来第二条加载路径及额外解析/所有权逻辑。本次不建议只用此方案。
 
 ### 多尺寸 ICO、资源 ID 与可重现性
@@ -59,21 +59,21 @@ Microsoft LoadImageW 文档明确：带 LR_SHARED 时按资源名查找首个缓
 
 以下 Microsoft/Go 官方页面在 2026-11-19 通过 HTTPS 直接读取核验；Web 工具搜索/打开未返回可见内容，改用项目环境内 Python 标准库读取指定官方页面，没有安装外部工具。
 
-- [Go command documentation](https://go.dev/cmd/go/)：filetype 将 `.syso` 定义为 system object files，`go list` 的 SysoFiles 是加入 archive 的对象。
-- [Go build source](https://go.dev/src/go/build/build.go)：包内文件与操作系统/架构匹配规则的官方实现。
-- [Microsoft LoadImageW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-loadimagew)：资源 ID、尺寸参数、LR_SHARED 缓存及销毁规则。
-- [Microsoft LoadIconW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-loadiconw)：仅大系统尺寸、被 LoadImage 取代及共享句柄语义。
-- [Microsoft DestroyIcon](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-destroyicon)：共享图标禁止销毁。
-- [Microsoft LoadIconMetric](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-loadiconmetric)：系统大/小尺寸、高 DPI 选择及返回图标所有权。
-- [Microsoft About Icons](https://learn.microsoft.com/en-us/windows/win32/menurc/about-icons)：多尺寸 ICO、常见标准尺寸和图像选择。
-- [Microsoft PE Format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)：COFF、资源目录与 AMD64 RVA relocation。
+- [Go command documentation](../../../../../local/markdown-network-endpoints.md#net_url_0174)：filetype 将 `.syso` 定义为 system object files，`go list` 的 SysoFiles 是加入 archive 的对象。
+- [Go build source](../../../../../local/markdown-network-endpoints.md#net_url_0175)：包内文件与操作系统/架构匹配规则的官方实现。
+- [Microsoft LoadImageW](../../../../../local/markdown-network-endpoints.md#net_url_0176)：资源 ID、尺寸参数、LR_SHARED 缓存及销毁规则。
+- [Microsoft LoadIconW](../../../../../local/markdown-network-endpoints.md#net_url_0177)：仅大系统尺寸、被 LoadImage 取代及共享句柄语义。
+- [Microsoft DestroyIcon](../../../../../local/markdown-network-endpoints.md#net_url_0178)：共享图标禁止销毁。
+- [Microsoft LoadIconMetric](../../../../../local/markdown-network-endpoints.md#net_url_0179)：系统大/小尺寸、高 DPI 选择及返回图标所有权。
+- [Microsoft About Icons](../../../../../local/markdown-network-endpoints.md#net_url_0180)：多尺寸 ICO、常见标准尺寸和图像选择。
+- [Microsoft PE Format](../../../../../local/markdown-network-endpoints.md#net_url_0181)：COFF、资源目录与 AMD64 RVA relocation。
 
 拟用工具来源，属于固定版本的作者源码，非第三方教程：
 
-- [rsrc v0.10.2 entry](https://github.com/akavel/rsrc/blob/v0.10.2/rsrc.go)：CLI 的 ico/arch/o 参数。
-- [rsrc resource builder](https://github.com/akavel/rsrc/blob/v0.10.2/rsrc/rsrc.go)：数值 ID 分配及各帧直接复制。
-- [rsrc ICO parser](https://github.com/akavel/rsrc/blob/v0.10.2/ico/ico.go)：仅解析 ICO 目录。
-- [rsrc COFF builder](https://github.com/akavel/rsrc/blob/v0.10.2/coff/coff.go)：固定零时间戳与资源对象构建。
+- [rsrc v0.10.2 entry](../../../../../local/markdown-network-endpoints.md#net_url_0182)：CLI 的 ico/arch/o 参数。
+- [rsrc resource builder](../../../../../local/markdown-network-endpoints.md#net_url_0183)：数值 ID 分配及各帧直接复制。
+- [rsrc ICO parser](../../../../../local/markdown-network-endpoints.md#net_url_0184)：仅解析 ICO 目录。
+- [rsrc COFF builder](../../../../../local/markdown-network-endpoints.md#net_url_0185)：固定零时间戳与资源对象构建。
 
 ## Related specs
 
@@ -87,3 +87,5 @@ Microsoft LoadImageW 文档明确：带 LR_SHARED 时按资源名查找首个缓
 - 仅 Windows amd64 属于现有桌面发行契约；ARM64 应另行生成对应对象并实际验证，不能复用 amd64 COFF。
 - 系统 MessageBox 的感叹号/错误图标属于消息类别提示，不要求随应用图标一并替换；窗口/Explorer/托盘是本次范围。
 - Windows Explorer 可能缓存旧 EXE 图标，测试应先用新文件名/新目录验证资源，再区分缓存现象；不应为验收全局清空系统图标缓存或重启 Explorer。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -7,7 +7,7 @@
 ## 已知事实与方案
 
 - 远端SSH与部署根沿用当前聊天授权，根为 `/data/home/software/nas`；主应用、助手、worker、qB、Jackett及nginx已经运行。
-- 使用项目固定 MoviePilot3.2.8 摘要模板，通过私有助手的持久任务部署；管理端口仅宿主回环19130，内部服务3000。拒绝把容器running视为API接入成功。
+- 使用项目固定 MoviePilot3.2.8 摘要模板，通过私有助手的持久任务部署；管理端口仅宿主回环NET_PORT_0007，内部服务NET_PORT_0001。拒绝把容器running视为API接入成功。
 - 模板配置/cache为助手管理的专用Docker卷；downloads和collection-media为根下既有bind，映射到/downloads与/data。部署说明必须列明卷名与挂载，不能伪称所有配置都在bind目录内。
 - 维持媒体只读、任务归属、原安装身份、现有凭据和已有容器；不自动选择站点或下载内容，不配置未提供的外部账号。
 
@@ -38,3 +38,5 @@
 ## 来源
 
 `.trellis/spec/backend/collection-component-contract.md`、`external-collection-contract.md`、`internal/enginecontract/collection.go`、`internal/enginehelper/collection_templates.go`、`docs/collection.md`、`docs/instabox-deployment.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

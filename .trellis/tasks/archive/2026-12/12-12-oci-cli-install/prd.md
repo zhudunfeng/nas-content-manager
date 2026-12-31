@@ -23,6 +23,8 @@
 
 ## 来源
 
-- Oracle 手动安装文档：`https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/climanualinst.htm`
-- Oracle 发布包：`https://pypi.org/project/oci-cli/3.98.0/`
+- Oracle 手动安装文档：`NET_URL_0488`
+- Oracle 发布包：`NET_URL_0489`
 - 父任务：`../12-12-oracle-auto-compose/summary.md`
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

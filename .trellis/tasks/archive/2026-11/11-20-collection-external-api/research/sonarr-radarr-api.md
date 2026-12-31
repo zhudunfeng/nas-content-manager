@@ -216,12 +216,12 @@ Root/profile 选项应有短期受控快照，浏览器用 opaque choice id 或�
 
 URL below are exact official sources examined, not third-party client library assumptions.
 
-1. Releases: `https://api.github.com/repos/Sonarr/Sonarr/releases/latest` and `https://api.github.com/repos/Radarr/Radarr/releases/latest` (queried 2026-11-20); fixed releases `https://github.com/Sonarr/Sonarr/releases/tag/v4.0.20.3014` and `https://github.com/Radarr/Radarr/releases/tag/v7.0.3.10918`.
-2. Sonarr pinned OpenAPI: `https://raw.githubusercontent.com/Sonarr/Sonarr/cab419ade8ac7fcab5bf80394ee492abd35d5f5a/src/Sonarr.Api.V3/openapi.json`.
-3. Radarr pinned OpenAPI: `https://raw.githubusercontent.com/Radarr/Radarr/af772b051ac27a0615c7f8b7f78622b6dc183be0/src/Radarr.Api.V3/openapi.json`.
-4. Human API docs: `https://sonarr.tv/docs/api/` and `https://radarr.video/docs/api/`; prefer fixed source when live docs target another generation.
-5. Sonarr pinned source prefix: `https://github.com/Sonarr/Sonarr/blob/cab419ade8ac7fcab5bf80394ee492abd35d5f5a/`; all Sonarr file:line citations above are relative to this commit.
-6. Radarr pinned source prefix: `https://github.com/Radarr/Radarr/blob/af772b051ac27a0615c7f8b7f78622b6dc183be0/`; all Radarr file:line citations above are relative to this commit.
+1. Releases: `NET_URL_0277` and `NET_URL_0278` (queried 2026-11-20); fixed releases `NET_URL_0159` and `NET_URL_0160`.
+2. Sonarr pinned OpenAPI: `NET_URL_0279`.
+3. Radarr pinned OpenAPI: `NET_URL_0280`.
+4. Human API docs: `NET_URL_0168` and `NET_URL_0169`; prefer fixed source when live docs target another generation.
+5. Sonarr pinned source prefix: `NET_URL_0281`; all Sonarr file:line citations above are relative to this commit.
+6. Radarr pinned source prefix: `NET_URL_0282`; all Radarr file:line citations above are relative to this commit.
 7. Controller/resource paths relative to those prefixes: `src/Sonarr.Api.V3/Series/{SeriesController,SeriesLookupController,SeriesEditorController,SeriesEditorResource}.cs`; `src/Radarr.Api.V3/Movies/{MovieController,MovieLookupController,MovieEditorController,MovieEditorResource}.cs`; corresponding `Commands/{CommandController,CommandResource}.cs`, `Queue/QueueController.cs`, `History/HistoryController.cs`.
 8. Both repositories: `src/NzbDrone.Core/Messaging/Commands/{CommandQueueManager,CommandRepository,CommandEqualityComparer}.cs`; `src/NzbDrone.Core/IndexerSearch/{SeriesSearchCommand|MoviesSearchCommand}.cs`; `src/NzbDrone.Core/Validation/Paths/{SeriesExistsValidator|MovieExistsValidator}.cs`; service-specific `src/{Sonarr|Radarr}.Http/Authentication/ApiKeyAuthenticationHandler.cs`.
 
@@ -233,3 +233,5 @@ URL below are exact official sources examined, not third-party client library as
 - 未确认完整资源列表的大库分页接口；上游 `/series`、`/movie` 目前是数组。需保留明确预算/超限说明，不能截断后给虚假总数。
 - 没有把取消监控映射成停止已下载任务，没有将 DELETE queue/series/movie、全局命令或根目录/下载器配置纳入支持范围。
 - API 返回的远端绝对路径不是 NAS 路径授权；即使上游称 imported/completed，仍须独立完成目录授权与本地版本/扫描覆盖验证。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -14,7 +14,7 @@ Windows 使用带 **v3 镜像清单**和 `compose.desktop.components.yaml` 的 D
 
 ## 首次配置
 
-管理入口只绑定 **Docker 宿主的 127.0.0.1**。Windows 本机浏览器可以直接打开；NAS 远程浏览器需先建立 SSH 转发，不能将工作站 localhost 当成 NAS。
+管理入口只绑定 **Docker 宿主的 NET_IP_0001**。Windows 本机浏览器可以直接打开；NAS 远程浏览器需先建立 SSH 转发，不能将工作站 NET_HOST_0002 当成 NAS。
 
 | 组件 | 固定版本 | 宿主回环端口 | 首次操作 |
 | --- | --- | --- | --- |
@@ -27,10 +27,10 @@ Windows 使用带 **v3 镜像清单**和 `compose.desktop.components.yaml` 的 D
 
 ```sh
 # nas-user和nas-host替换为实际SSH账号与NAS主机；保持此进程运行。
-ssh -N -L 19130:127.0.0.1:19130 nas-user@nas-host
+ssh -N -L NET_PORT_0007:NET_IP_0001:NET_PORT_0007 nas-user@nas-host
 ```
 
-然后访问工作站 `http://127.0.0.1:19130`。其他组件使用表中相同本地/远端端口。所有组件仅公开各自 Web 配置入口，助手控制面仍只有私有 Unix socket。
+然后访问工作站 `NET_URL_0600`。其他组件使用表中相同本地/远端端口。所有组件仅公开各自 Web 配置入口，助手控制面仍只有私有 Unix socket。
 
 首次配置后回平台使用“连接此组件”，填写自己的 API 凭据，再保存并检测。内部服务地址供平台访问，与浏览器入口不同；凭据只写入原有私密连接存储，不从部署卷、容器日志或浏览器缓存提取。固定摘要决定安装内容，组件内更新或插件可能改变运行版本，API 检测仍核对实际版本。
 
@@ -54,3 +54,5 @@ ssh -N -L 19130:127.0.0.1:19130 nas-user@nas-host
 Windows“停止完整模式”先核验并停止本安装 qB/Jackett 及四个资源组件，再停应用、助手和可选获取服务。Linux 手动停栈前执行 [引擎文档](engines.md) 中的 helper `stop-all`。过程可能等待数分钟，失败会保留应用/助手供排查，容器、镜像和数据卷全部保留。
 
 备份应包含 app 数据、helper state（包括安装身份和卷授权）、原下载与连接卷、`collection-media`、四组件各自配置/缓存/数据库卷。组件凭据和数据库需按敏感数据保存，停机后备份并原身份恢复；网页主数据库备份不包含这些文件。本轮不提供卸载、清库、任意镜像安装或真实站点账号配置。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

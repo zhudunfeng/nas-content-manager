@@ -20,7 +20,7 @@
 
 ## 验证证据
 
-- 固定版本 yt-dlp + 本地受控 HLS + 当前源码构建的 app/worker/FFmpeg 协议验证：**85 项通过**，覆盖续传、损坏/缺失账本回退、失败后一次完整重下、取消、ENOSPC、异常暂存、非 Huangguo 行为及 localhost 网络策略拒绝后保留 `.part`/`.ytdl` 且不完整重下。报告：[uav-resume summary.json](../../../../../.runtime/verify/uav-resume-20261211T065824550088Z-ec4475/summary.json)。
+- 固定版本 yt-dlp + 本地受控 HLS + 当前源码构建的 app/worker/FFmpeg 协议验证：**85 项通过**，覆盖续传、损坏/缺失账本回退、失败后一次完整重下、取消、ENOSPC、异常暂存、非 Huangguo 行为及 NET_HOST_0002 网络策略拒绝后保留 `.part`/`.ytdl` 且不完整重下。报告：[uav-resume summary.json](../../../../../.runtime/verify/uav-resume-20261211T065824550088Z-ec4475/summary.json)。
 - 失败任务删除后重新提交同资源：**17 项通过**；删除旧暂存与 worker 操作记录后，以新 requestId 重新预览、下载并入库。报告：[delete/recreate summary.json](../../../../../.runtime/verify/uav-resume-20261211T070100052101Z-4476a5/summary.json)。
 - 固定 yt-dlp 原生下载器的独立三片 HLS 证据记录于上方协议报告：第一次实际请求 `[1, 2]`，恢复后请求 `[2, 3]`，输出完成。
 - 隔离 API 基线由 `scripts/verify_baseline.py` 启动受控应用并调用 `scripts/verify.py`：64 项通过；清单：[run-manifest.json](../../../../../.runtime/verify/baseline-huangguo-final-20261211/run-manifest.json)。收集验证 `scripts/verify_collection.py`：38 项通过，结果：[result.json](../../../../../.runtime/verify/collection-final-quality-20261211/result.json)。删除详情浏览器验证 `scripts/verify_collection_delete_ui.py`：19 项通过，覆盖四种宽度、两种主题和拒绝/冲突流程；结果：[result.json](../../../../../.runtime/verify/collection-delete-ui-serve2/delete-ui-142807/result.json)。
@@ -39,3 +39,5 @@
 - 可复用隔离验证：`scripts/verify_uav_resume.py`、`scripts/verify_collection.py`、`scripts/verify_collection_delete_ui.py`。
 - 对外说明：`docs/api.md`、`docs/collection.md`、`docs/instabox-deployment.md`。
 - 长期契约：[UAV](../../../../spec/backend/uav-contract.md)、[Collection](../../../../spec/backend/collection-contract.md)、[Frontend app](../../../../spec/frontend/app-contract.md)。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

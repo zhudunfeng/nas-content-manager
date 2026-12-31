@@ -47,9 +47,9 @@ Recommended local fixture:
 
 Official tag references, matching the pinned local version:
 
-- `https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/http.py`
-- `https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/fragment.py`
-- `https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/hls.py`
+- `NET_URL_0517`
+- `NET_URL_0321`
+- `NET_URL_0518`
 
 Web searches and official raw/GitHub-page opens were attempted but returned no usable tool content. A subsequent in-memory request to the official raw source failed during TLS handshake with WinError10054. Consequently, this research **does not claim successful fresh upstream byte-for-byte verification**. Its executable-source conclusions come from the local package whose version and release head were inspected; the links above identify the exact official files for independent review. No dependency update or external source installation was performed.
 
@@ -65,3 +65,5 @@ Web searches and official raw/GitHub-page opens were attempted but returned no u
 - No production downloads, task retries, settings changes or credential reads were performed by this research agent.
 - The relay also lacks an independent body-read deadline, but its operation context and downloader socket timeout are separate mechanisms. That observation is outside the confirmed range-mismatch fix; no additional timeout change is proposed here without a dedicated reproduction.
 - This document is source research, not a test result. The parent task must record its real pre-/post-patch downloader and Go-relay fixture evidence separately.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

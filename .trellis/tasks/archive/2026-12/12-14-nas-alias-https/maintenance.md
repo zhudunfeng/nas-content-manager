@@ -2,7 +2,7 @@
 
 在既有 `ssh instabox` 会话中维护 `/opt/nas-content-manager/deploy/Caddyfile`。本任务 `deploy/aliases.caddy` 仅为两个新增站点的审阅片段；始终读取线上完整文件，保留原 NAS、MoviePilot、n8n 与私有探针。
 
-两个入口使用 HTTPS 443，由 Docker 网络连接 `nas:8090`；无需在浏览器加 `:8090`，无需新增 OCI 端口。证书由 Caddy 自动管理，命名卷不能删除。
+两个入口使用 HTTPS NET_PORT_0010，由 Docker 网络连接 `nas:NET_PORT_0002`；无需在浏览器加 `:NET_PORT_0002`，无需新增 OCI 端口。证书由 Caddy 自动管理，命名卷不能删除。
 
 各站点的 `route` 必须先拒绝不等于该站点完整 HTTPS Origin 的整个头集合，再条件转换合法值。不要删掉前置检查、改为任一头匹配或清空应用的唯一公网来源。更新 Caddy 版本时重新验证空头、重复头、错误协议与跨站 Fetch Metadata。
 
@@ -36,3 +36,5 @@ fi
 ```
 
 回退后新增域名的代理入口失效，DNS 记录仍由用户管理。不要执行 `down -v` 或清理证书/媒体卷。验收边界见 `verification.json` 和 `summary.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

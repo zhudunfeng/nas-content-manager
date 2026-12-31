@@ -51,10 +51,10 @@ from urllib.parse import quote
 from uav_downloader.sites import jabletv, missav, hanime1
 
 # query/page must already be bounded; these addresses are created by trusted code.
-jable_url = f"https://jable.tv/search/?q={quote(query, safe='')}&from={page}"
+jable_url = f"NET_URL_0323, safe='')}&from={page}"
 jable_items = jabletv.JableTVBrowser.fetch_page(jable_url)
 
-missav_base = "https://missav.ai/search/" + quote(query, safe="")
+missav_base = "NET_URL_0324" + quote(query, safe="")
 missav_items = missav.MissAVBrowser.fetch_page(
     missav.MissAVBrowser.page_url(missav_base, page))
 
@@ -89,13 +89,13 @@ headers = site._extra_headers  # reduce to fixed Referer / Origin keys and reval
 
 The constructor performs network requests but does not create output directories until downloading. It catches and prints details including URL; isolate stdout/stderr and return only a strict bounded JSON object. `silence=True` does not suppress every exception diagnostic. Do not echo `_last_error`, raw URL, signed media query, proxy credentials or raw stderr to application logs/UI.
 
-Jable canonical video: `https://jable.tv/videos/[a-z0-9_-]+/`; optional upstream mirror `fs1.app` uses the same shape. MissAV known hosts: `missav.ai`, `missav.ws`, `missav.live`, `missav123.com`; optional `/dmN/` and language prefix precede a bounded alphanumeric/underscore/hyphen slug that contains a digit. Hanime: `https://hanime1.me/watch?v=<digits>` (optional www in upstream), query is part of canonical identity. Main service, worker and Python must share exactly the same canonical URL/ID contract. Reject credentials, fragments, arbitrary ports, unsupported query keys and cross-site result links.
+Jable canonical video: `NET_URL_0325`; optional upstream mirror `NET_HOST_0036` uses the same shape. MissAV known hosts: `NET_HOST_0037`, `NET_HOST_0038`, `NET_HOST_0039`, `NET_HOST_0040`; optional `/dmN/` and language prefix precede a bounded alphanumeric/underscore/hyphen slug that contains a digit. Hanime: `NET_URL_0326<digits>` (optional www in upstream), query is part of canonical identity. Main service, worker and Python must share exactly the same canonical URL/ID contract. Reject credentials, fragments, arbitrary ports, unsupported query keys and cross-site result links.
 
 Suggested private bridge outputs: search `{site,query,page,items:[{url,title,duration}]}`; resolver `{site,url,title,mediaUrl,headers}`. A site-specific stable media identity should bind preview to the selected source item, while signed/transient media URLs remain private and may be refreshed for execution. Public API must never accept arbitrary `mediaUrl` or headers supplied by the browser.
 
 ### Dependency, packaging and license
 
-- Source archive: `https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939`.
+- Source archive: `NET_URL_0302`.
 - Independently read archive SHA-256: **`88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`**, size **1,952,930 bytes**. Pin this content and commit; do not fetch mutable master at runtime.
 - Upstream declared supported Python: **>=3.12**. Current NAS worker Docker base is Debian bookworm apt Python (3.11), so an ordinary package install is incompatible by metadata. Add a compatible reproducible runtime, or explicitly maintain/test a source-only compatibility adaptation for the existing worker runtime. Do not silently claim upstream supports 3.11.
 - Official headless list: `requests>=2.28.0`, `PySocks>=1.7.1`, `beautifulsoup4>=4.11.0`, `m3u8>=3.0.0`, `pycryptodome>=3.15.0`, `cloudscraper>=1.2.68`, `curl_cffi>=0.7.0`, `certifi`. Pin all actual resolved transitive dependencies and hashes for every distributed platform; do not install from requests or at service start.
@@ -136,3 +136,5 @@ Codegraph CLI was used first for `jmcomic`; the existing index predates the newl
 - `web.run` open/search calls produced no content in this environment; primary-source content was successfully read via direct GitHub raw/API/codeload HTTP. GitHub API later hit unauthenticated rate limiting; raw and codeload remained available.
 - Search empty-page selectors for the three chosen sites are not exhaustively specified upstream. Unknown markup must be surfaced as unavailable/parse error until known supported structure is validated.
 - Source and declared compatibility are verified; package installation, dependency closure, real bridge imports and controlled end-to-end transfer still require implementation-time verification.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

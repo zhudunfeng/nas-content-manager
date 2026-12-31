@@ -132,11 +132,11 @@ UAV 专用流式 runner 必须保留现有 `runTool` 的所有关键保证：固
 
 所有引用均为项目固定 tag `2026.10.26`，不是浮动 master：
 
-- [README：verbosity/progress options](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/README.md#verbosity-and-simulation-options)：804–818 的 newline、progress-template、progress-delta；约2066的结构化输出建议。
-- [README：output-template](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/README.md#output-template)：约1301–1309的 `|default` 与 s/d/j 转换，约1458缺失字段默认NA。
-- [YoutubeDL.py](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/YoutubeDL.py)：398–422字段语义；664–669 stdout选择；1518模板求值。
-- [downloader/common.py](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/common.py)：293–302 newline打印器；318–336模板上下文；351–382完成/节流/估算百分比。
-- [downloader/fragment.py](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/fragment.py)：270–310完成分片计数与最终字节快照。
+- [README：verbosity/progress options](../../../../../local/markdown-network-endpoints.md#net_url_0456)：804–818 的 newline、progress-template、progress-delta；约2066的结构化输出建议。
+- [README：output-template](../../../../../local/markdown-network-endpoints.md#net_url_0457)：约1301–1309的 `|default` 与 s/d/j 转换，约1458缺失字段默认NA。
+- [YoutubeDL.py](../../../../../local/markdown-network-endpoints.md#net_url_0458)：398–422字段语义；664–669 stdout选择；1518模板求值。
+- [downloader/common.py](../../../../../local/markdown-network-endpoints.md#net_url_0459)：293–302 newline打印器；318–336模板上下文；351–382完成/节流/估算百分比。
+- [downloader/fragment.py](../../../../../local/markdown-network-endpoints.md#net_url_0321)：270–310完成分片计数与最终字节快照。
 
 本研究只在内存中读取官方固定源码，没有下载可执行文件或修改运行时依赖。
 
@@ -155,3 +155,5 @@ UAV 专用流式 runner 必须保留现有 `runTool` 的所有关键保证：固
 - 早期讨论误称进度来自 stderr，已明确纠正为当前 argv 条件下 stdout；若以后改为 stdout媒体输出或启用 logtostderr，必须重新确认通道。
 - 快照持久化沿用全局锁内IO是现有架构约束；节流可控制频率，但不能宣称已消除所有并行任务写盘竞争。
 - 下载器提供的是已落盘字节与可用确切分母；无法据此精确推算总任务时间、入库百分比或校验阶段百分比。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

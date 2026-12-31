@@ -3,7 +3,7 @@
 ## 实际交付
 
 - 用户在 Git Bash 成功登录后，改用 Git for Windows 自带的 SSH，按私有记录的直连参数、严格主机密钥校验连接成功。Windows 系统 OpenSSH 的先前失败仅属历史结果。
-- Instabox 为 Linux x86_64，Docker Engine `29.8.2`，Compose `5.6.0`。目标目录预检为空且可写；没有同名容器或 `18080` 端口冲突。
+- Instabox 为 Linux x86_64，Docker Engine `29.8.2`，Compose `5.6.0`。目标目录预检为空且可写；没有同名容器或 `NET_PORT_0062` 端口冲突。
 - `/data/home/software/jenkins/compose.jenkins.instabox.yaml` 和仅含镜像、端口的 `.env` 已就位，未覆盖现存内容。远端 `docker compose ... config --quiet` 成功；Compose SHA-256 与仓库文件一致：`dca516ef84c7e0e7da731b7e2c2471c55f21a10a79f9136bf53ce335874611e1`。
 - 从官方 `jenkins/jenkins` 仓库清单核验 `2.580.3`（LTS，JDK 21） linux/amd64 镜像，部署引用固定为 `jenkins/jenkins@sha256:50a6f7adaa81e7631583adc8736ed5e71ffcbed686855349f41c4c0aa98490cb`。只查询发布清单和部分镜像层末尾字节，未把镜像拉进主机镜像库。
 - `/data/home/bin/oci` 与其工具安装路径均能返回 `3.98.0`。用 **当前 SSH 登录身份** 进行了 OCI region 列表只读查询，成功返回正数；没有记录资源明细、配置或凭据，也没有云写操作。这不是 Jenkins Agent 的身份或流水线验收。
@@ -26,3 +26,5 @@
 
 - `deploy/compose.jenkins.instabox.yaml`、`docs/jenkins-instabox-deployment.md`。
 - Git 忽略的临时探针：`.runtime/jenkins-instabox/{preflight.sh,registry.sh,verify-preflight.sh,stage.sh,disk.sh,layers.sh}`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

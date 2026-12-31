@@ -2,7 +2,7 @@
 
 ## 目标与授权
 
-用户要求新增 `nas1.adun01.ccwu.cc`、`nas2.adun01.ccwu.cc`，连接 OCI Docker 内现有 8090 服务。现有授权涵盖 DNS 与反向代理配置；复用已登录浏览器，不新开 Chrome 窗口。
+用户要求新增 `NET_HOST_0068`、`NET_HOST_0069`，连接 OCI Docker 内现有 8090 服务。现有授权涵盖 DNS 与反向代理配置；复用已登录浏览器，不新开 Chrome 窗口。
 
 ## 已知约束
 
@@ -22,7 +22,7 @@
 ## 实施方案
 
 - 用户已自行添加 DNS；独立公网解析核对显示两个新域名与原域名均返回相同 Cloudflare 边缘地址（`dns.json`）。本任务无需再次修改 DNS。
-- 为两个别名各添加独立 Caddy HTTPS 站点，直连 `nas:8090`，保留地址栏域名。
+- 为两个别名各添加独立 Caddy HTTPS 站点，直连 `nas:NET_PORT_0002`，保留地址栏域名。
 - 各站点先精确校验整个 Origin 头集合，仅允许唯一完整的本站 HTTPS 来源；空值、重复、错误协议/端口、其他域名均拒绝。只有经校验的别名来源才转换为应用现有 canonical 来源；缺失 Origin 保持缺失，Fetch Metadata 保持原样。
 - 不更改应用的唯一公网来源或 Secure Cookie，不重建应用镜像，不合并本地最新产品改动。
 - 实际 Caddy 为 v2.11.9；候选必须在相同镜像中通过语法、空/重复头和跨站边界预检后才发布。
@@ -31,3 +31,5 @@
 ## 来源
 
 `research/origin.md`、`before.json`、`dns.json`；私有完整回滚基线仅保存于服务器 `.runtime/deploy/nas-alias-20261214/`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

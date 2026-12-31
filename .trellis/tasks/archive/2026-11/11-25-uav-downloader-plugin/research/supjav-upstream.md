@@ -31,17 +31,17 @@ CodeGraph CLI `query SupJav --limit 15 --json` returned `[]` because the project
 
 ### Search and canonical identity
 
-`SupJavBrowser.search_url(query)` returns `https://supjav.com/?s=<percent-encoded-query>` (`supjav.py:840-842`). `page_url(base, page)` uses `/page/<n>/?s=...` for search pages (`829-837`), rather than `?page=n`. A next-page flag must inspect a real anchor with the same search query and the expected generated path; the existing generic query-only pagination logic will miss it. Do not accept an unrelated search's next link merely because its path matches.
+`SupJavBrowser.search_url(query)` returns `NET_URL_0314<percent-encoded-query>` (`supjav.py:840-842`). `page_url(base, page)` uses `/page/<n>/?s=...` for search pages (`829-837`), rather than `?page=n`. A next-page flag must inspect a real anchor with the same search query and the expected generated path; the existing generic query-only pagination logic will miss it. Do not accept an unrelated search's next link merely because its path matches.
 
 `fetch_page()` (`807-826`) invokes `fetch_with_mirrors()` with structural validation. Real listings have `div.post a[href*=".html"]`; real empty pages are `body.search-no-results` or `section.no-results`. Unknown HTML and HTTP failures raise; they must never become `items:[]`. `_parse_videos()` (`303-333`) returns `{url,title,thumbnail,duration:'',date}`. Public output should retain only canonical ID, title and empty duration, with existing 100-item/120-character query/page budgets.
 
-The upstream pattern is `https://supjav.com/(?:(?:zh|ja)/)?\d+\.html$` (`337-338`). Use a site-local **positive decimal ID**, preferably the existing 12-digit numeric contract, no leading zeros, paths, `.html`, language prefixes or URL syntax in the persisted ID. Canonical detail URL should be `https://supjav.com/<id>.html`. Search links can accept only HTTPS `supjav.com` / `www.supjav.com`, optional `/zh/` or `/ja/`, one positive numeric `.html` path, no arbitrary query/fragment/credentials/port; normalize to the same ID. Upstream itself does not enforce a digit-count ceiling; the project should document its explicit bound.
+The upstream pattern is `NET_URL_0315|ja)/)?\d+\.html$` (`337-338`). Use a site-local **positive decimal ID**, preferably the existing 12-digit numeric contract, no leading zeros, paths, `.html`, language prefixes or URL syntax in the persisted ID. Canonical detail URL should be `NET_URL_0007<id>.html`. Search links can accept only HTTPS `NET_HOST_0034` / `NET_HOST_0035`, optional `/zh/` or `/ja/`, one positive numeric `.html` path, no arbitrary query/fragment/credentials/port; normalize to the same ID. Upstream itself does not enforce a digit-count ceiling; the project should document its explicit bound.
 
 ### Actual providers and static extraction
 
 `_server_links()` (`84-94`) reads only `a.btn-server[data-link]`; the label is uppercased, first duplicate wins. `get_url_infos()` (`401-444`) resolves candidates in this exact order: **EVS, FST, VAS, LUC, VOE, TV, ST**. These are playback alternatives for one SupJav video, not independent search sites. Each provider exception is isolated. `_hls_sources` records deduplicated `(name, mediaURL, matchingHeaders)`; ST is stored separately in `_direct_url` and `_direct_referer`.
 
-All provider `data-link` values are reversed and percent-encoded into `https://lk1.supremejav.com/supjav.php?c=<reversed>` (`348-351`). `_fetch_embed()` (`230-250`) bounds six HTTP hops with static HTTPS guards. The parent project's connection-time public-address policy remains mandatory: upstream URL checks alone do not establish DNS safety.
+All provider `data-link` values are reversed and percent-encoded into `NET_URL_0316<reversed>` (`348-351`). `_fetch_embed()` (`230-250`) bounds six HTTP hops with static HTTPS guards. The parent project's connection-time public-address policy remains mandatory: upstream URL checks alone do not establish DNS safety.
 
 | Label | Pinned resolver | Format and caveat |
 | --- | --- | --- |
@@ -114,12 +114,12 @@ Use real pinned parser methods with intercepted transport, not a replacement par
 
 ## External references
 
-- Immutable official source: https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/src/uav_downloader/sites/supjav.py
-- Successfully compared raw source: https://raw.githubusercontent.com/Alos21750/UAV-Downloader/d40f09457fbd38dd7dc94580637242afafaf3939/src/uav_downloader/sites/supjav.py
-- Immutable FST regressions: https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/tests/test_supjav_fst.py
-- Immutable provider/media regressions: https://github.com/Alos21750/UAV-Downloader/blob/d40f09457fbd38dd7dc94580637242afafaf3939/tests/test_supjav.py
-- Locked native fragment/decryption implementation (also opened via `web.run`): https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/fragment.py
-- Locked padding implementation (also opened via `web.run`): https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/aes.py
+- Immutable official source: NET_URL_0317
+- Successfully compared raw source: NET_URL_0318
+- Immutable FST regressions: NET_URL_0319
+- Immutable provider/media regressions: NET_URL_0320
+- Locked native fragment/decryption implementation (also opened via `web.run`): NET_URL_0321
+- Locked padding implementation (also opened via `web.run`): NET_URL_0322
 
 ## Related specs
 
@@ -135,3 +135,5 @@ Use real pinned parser methods with intercepted transport, not a replacement par
 - The upstream has no supported stable external SupJav API; imported classes and helpers are source-pinned internals.
 - Existing generic bridge is not enough by adding one import: path pagination, ST matching headers, candidate fallback and plaintext TS transformation need dedicated handling.
 - These findings do not authorize broadening private-address rules, adding account/Cookie fields, running remote JS, altering the existing downloader or invoking upstream video transfer.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

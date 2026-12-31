@@ -29,18 +29,18 @@
 
 官方引用：
 
-- Jellyfin 转码：https://jellyfin.org/docs/general/post-install/transcoding/
-- Jellyfin 编码/容器矩阵：https://jellyfin.org/docs/general/clients/codec-support/
-- Jellyfin 硬件加速：https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/
-- Jellyfin 官方 API 入口：https://jellyfin.org/docs/general/clients/api/
-- Immich 外部图库：https://docs.immich.app/guides/external-library/
-- Immich 当前需求：https://docs.immich.app/install/requirements/
-- Kavita 官方仓库/格式：https://github.com/Kareadita/Kavita
-- Kavita OIDC：https://wiki.kavitareader.com/guides/settings/openid-connect/
-- Komga 格式：https://komga.org/docs/introduction
-- Komga 图像阅读器：https://komga.org/docs/guides/webreader-divina/
-- SQLite WAL：https://www.sqlite.org/wal.html
-- SQLite FTS5：https://www.sqlite.org/fts5.html
+- Jellyfin 转码：NET_URL_0029
+- Jellyfin 编码/容器矩阵：NET_URL_0030
+- Jellyfin 硬件加速：NET_URL_0031
+- Jellyfin 官方 API 入口：NET_URL_0032
+- Immich 外部图库：NET_URL_0033
+- Immich 当前需求：NET_URL_0034
+- Kavita 官方仓库/格式：NET_URL_0035
+- Kavita OIDC：NET_URL_0036
+- Komga 格式：NET_URL_0037
+- Komga 图像阅读器：NET_URL_0038
+- SQLite WAL：NET_URL_0039
+- SQLite FTS5：NET_URL_0040
 
 以上只说明核实当天的官方状态，不锁定依赖版本。实施时重新核实发行版、镜像和安全更新。
 
@@ -94,7 +94,7 @@
 ### 5. 文件发现、一致性与任务可靠性
 
 - Linux inotify 的官方说明明确：网络文件系统上的远端变化不会自动可靠呈现，事件队列也会溢出；因此监听只能加速，必须保留启动扫描、定期增量对账和手动全量校验。
-- 官方来源：https://man7.org/linux/man-pages/man7/inotify.7.html
+- 官方来源：NET_URL_0041
 - 内容记录使用稳定 ID。文件位置单独建实体，保存库 ID、规范化相对路径、大小、mtime、设备/inode（仅作为提示，不作为跨 SMB/NFS/重挂载的稳定身份）。
 - 首轮仅采集目录和轻量 stat，后续按需计算分段指纹；真正去重或确认文件一致时才计算完整强哈希。首轮对全部视频计算全文件哈希会产生不必要磁盘读量。分段指纹不可作为无碰撞唯一身份。
 - 挂载目录不可读/突然清空时，先判定库离线；只有一次扫描成功完成、确认库可读且对账完整，才把缺失项标记为 unavailable。不自动删除库记录，更不删除源文件。
@@ -133,11 +133,11 @@ MVP 按“一个 NAS、只读纳管原目录、少量用户、四类基础消费
 
 ## Recommended five references for the final proposal
 
-1. https://jellyfin.org/docs/general/post-install/transcoding/ — 为什么直放优先、何时需要转码。
-2. https://docs.immich.app/guides/external-library/ — 现有照片目录可只读纳管。
-3. https://docs.immich.app/install/requirements/ — Immich 资源与数据库存储约束。
-4. https://github.com/Kareadita/Kavita — 漫画、条漫与图书格式支持。
-5. https://www.sqlite.org/wal.html — 单机、单写者与网络共享限制。
+1. NET_URL_0029 — 为什么直放优先、何时需要转码。
+2. NET_URL_0033 — 现有照片目录可只读纳管。
+3. NET_URL_0034 — Immich 资源与数据库存储约束。
+4. NET_URL_0035 — 漫画、条漫与图书格式支持。
+5. NET_URL_0039 — 单机、单写者与网络共享限制。
 
 ## Caveats / Not Found
 
@@ -146,3 +146,5 @@ MVP 按“一个 NAS、只读纳管原目录、少量用户、四类基础消费
 - 没有对所有第三方项目当前完整 API/OIDC 能力做逐端点验证，不承诺一键 SSO 和完整双向状态同步。
 - Go/Vue 与 FastAPI 替代栈是可行设计建议，非仓库已有决策；没有引用版本号或声称它们优于所有替代栈。
 - 没有生成业务代码、单元测试、安装依赖或修改项目规范。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

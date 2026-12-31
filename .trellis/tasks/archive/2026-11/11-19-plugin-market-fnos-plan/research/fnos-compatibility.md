@@ -104,18 +104,18 @@ Related specs：
 
 | ID | URL | 关键证据/短摘 |
 | --- | --- | --- |
-| S1 | https://developer.fnnas.com/docs/cli/fnpack/ | “打包为可安装的 .fpk 文件”；列出项目结构与 Windows/Linux/macOS 打包工具 |
-| S2 | https://developer.fnnas.com/docs/core-concepts/framework/ | “在 /var/apps/{appname} 下创建应用目录结构”；目录与生命周期定义 |
-| S3 | https://developer.fnnas.com/docs/core-concepts/manifest/ | “检查兼容性，并准备运行环境”；架构/OS 版本/依赖/端口字段 |
-| S4 | https://developer.fnnas.com/docs/core-concepts/resource/ | “需要的系统资源和集成能力”；data-share、usr-local-linker、docker-project |
-| S5 | https://developer.fnnas.com/docs/core-concepts/privilege/ | “大多数应用应使用专用包用户运行”；package/root、附加组和目录权限 |
-| S6 | https://developer.fnnas.com/docs/core-concepts/environment-variables/ | “提供环境变量”；TRIM_*、向导变量、认证令牌与安装目录 |
-| S7 | https://developer.fnnas.com/docs/core-concepts/dependency/ | “依赖检查不递归”；安装依赖规则不可随意替换 |
-| S8 | https://developer.fnnas.com/docs/examples/docker/ | “镜像本身仍需要支持目标设备架构”；Compose、生命周期与网关示例 |
-| S9 | https://developer.fnnas.com/docs/cli/appcentercli/ | “飞牛 fnOS 设备上的应用中心命令行工具”；本地安装/列举/启停 |
-| S10 | https://developer.fnnas.com/docs/quick-started/prerequisites/ | “一台用于安装和运行应用的 飞牛 fnOS 测试设备”；测试设备/管理员能力要求 |
-| S11 | https://developer.fnnas.com/api/overview/ | “当前重点放在文件授权、页面路由、界面状态和后端查询等基础能力上” |
-| S12 | https://developer.fnnas.com/docs/quick-started/publish-application/ | “开发者后台上线前”；提交应用、测试和发布材料的流程，并非第三方市场协议 |
+| S1 | NET_URL_0112 | “打包为可安装的 .fpk 文件”；列出项目结构与 Windows/Linux/macOS 打包工具 |
+| S2 | NET_URL_0113 | “在 /var/apps/{appname} 下创建应用目录结构”；目录与生命周期定义 |
+| S3 | NET_URL_0114 | “检查兼容性，并准备运行环境”；架构/OS 版本/依赖/端口字段 |
+| S4 | NET_URL_0115 | “需要的系统资源和集成能力”；data-share、usr-local-linker、docker-project |
+| S5 | NET_URL_0116 | “大多数应用应使用专用包用户运行”；package/root、附加组和目录权限 |
+| S6 | NET_URL_0117 | “提供环境变量”；TRIM_*、向导变量、认证令牌与安装目录 |
+| S7 | NET_URL_0118 | “依赖检查不递归”；安装依赖规则不可随意替换 |
+| S8 | NET_URL_0119 | “镜像本身仍需要支持目标设备架构”；Compose、生命周期与网关示例 |
+| S9 | NET_URL_0120 | “飞牛 fnOS 设备上的应用中心命令行工具”；本地安装/列举/启停 |
+| S10 | NET_URL_0121 | “一台用于安装和运行应用的 飞牛 fnOS 测试设备”；测试设备/管理员能力要求 |
+| S11 | NET_URL_0122 | “当前重点放在文件授权、页面路由、界面状态和后端查询等基础能力上” |
+| S12 | NET_URL_0123 | “开发者后台上线前”；提交应用、测试和发布材料的流程，并非第三方市场协议 |
 
 ## Caveats / Not Found
 
@@ -126,3 +126,5 @@ Related specs：
 - 未证实 CLI 的升级/卸载/取消/结构化输出，均为 P0 门槛。即便相同 install-fpk 在某版本能覆盖安装，也必须明确验证其升级语义、向导、迁移与失败数据状态。
 - 本系统提供 FPK 安装包属于“把本系统部署到 fnOS”的另一项交付需求，并不自动让本系统兼容运行其他飞牛应用。
 - FPK 元数据描述即使有 HTML 也必须清洗后展示；远程市场地址、图标、描述、下载/重定向与 Compose 都是独立不可信输入。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -6,7 +6,7 @@
 
 - 私有请求仅接受精确布尔 `allowPrivate`，缺省false。授权时允许合法自定义媒体端口，固定源站入口仍维持HTTPS、精确主机和默认端口。
 - Huangguo固定依赖存在独立的默认公网DNS预检查；授权时只在该子进程替换其三个语法/目标检查器，实际地址批准继续由认证Go代理承担。关闭授权时恢复原函数引用，防止离线复用模块留下权限。
-- 发现并修复IPv6 CDN origin缺少方括号；私网清单现在保留合法 `https://[fd00::10]:9443` origin，并按精确主机与端口隔离CDN访问头。
+- 发现并修复IPv6 CDN origin缺少方括号；私网清单现在保留合法 `NET_URL_0475` origin，并按精确主机与端口隔离CDN访问头。
 - 发现空userinfo媒体地址原先通过truthy判断；改为拒绝任意非None username/password，保持黄果原有无凭据约束。
 - 新桥接导致Windows压缩启动程序超过24000字符。精简冗长说明，保留所有方法/配置中文注释与关键逻辑注释。最终源SHA256为 `17505b93bce60dad2e3f69ba3792409b7db69e6001cd5bf3d900a1ad25e7af89`。
 
@@ -36,3 +36,5 @@ python -B scripts/project_env.py -- .runtime/tools/uav-private/runtimes/uav/pyth
 解析器使用真实固定上游包，但站点HTTP传输为受控样例；本机HLS下载器与FFmpeg是真实执行。没有将其描述为真实公网站点、NAS路由、Docker DNS或目标运行验收。真实Go代理的地址分类、认证、DNS全部答案与CONNECT/中继验证由代理负责同伴完成。没有生成临时单元测试文件；保留可复用集成验证器。
 
 长期规则见 `.trellis/spec/backend/plugin-private-network-contract.md`、`uav-contract.md` 与 `uav-access-contract.md`；主代理负责同步全链路文档与最终总结。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

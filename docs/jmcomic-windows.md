@@ -110,4 +110,6 @@ python -B scripts/project_env.py -- python -B scripts/release.py --target window
 
 装配可显式提供 `--wheelhouse`（已下载的锁定 wheel 目录）、`--python-archive`（官方 Python ZIP）和 `--offline`（禁止联网）；精确参数以脚本 `--help` 为准。清单记录目标架构、Python／JMComic 版本、依赖锁摘要、来源、许可和每文件摘要。Python 补丁版本、wheel ABI、证书及 DLL 必须配套，架构头或摘要通过不等于干净系统运行通过。
 
-本机继承管道仅传版本化的启动／就绪／停止消息，普通日志走 stderr；worker 真实绑定 `127.0.0.1:0`，桌面验证关联值、认证能力与共享根后才连接。浏览器继续不能提交 Python 参数、脚本、YAML、Cookie 或输出路径。
+本机继承管道仅传版本化的启动／就绪／停止消息，普通日志走 stderr；worker 真实绑定 `NET_IP_0001:NET_PORT_0005`，桌面验证关联值、认证能力与共享根后才连接。浏览器继续不能提交 Python 参数、脚本、YAML、Cookie 或输出路径。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

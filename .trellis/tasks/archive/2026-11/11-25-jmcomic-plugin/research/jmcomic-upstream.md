@@ -8,13 +8,13 @@
 
 ### Official release and dependency identity
 
-- Official repository: https://github.com/hect0x7/JMComic-Crawler-Python
-- Official documentation: https://jmcomic.readthedocs.io
-- Official package metadata queried directly: https://pypi.org/pypi/jmcomic/json
+- Official repository: NET_URL_0296
+- Official documentation: NET_URL_0298
+- Official package metadata queried directly: NET_URL_0299
 - The observed current package version is **2.7.12**, matching `jmcomic/__init__.py` on the repository master branch. Pin this exact version rather than trusting an unconstrained future release.
 - The published wheel `jmcomic-2.7.12-py3-none-any.whl` has SHA256 **127af57c476b22dead1c706ff897ce64b46de71295f7a43680f7c294f1a77bae**.
 - The source archive has SHA256 **d1a6ec5f0935ecd492e47c138b0abfa8815f62454c42b6d2444ade5d00d85bb1**.
-- Wheel URL: https://files.pythonhosted.org/packages/3a/c0/835dc8137eda3875c9388ad8d827cc7a47519420fe0135cad9598ddf59f9/jmcomic-2.7.12-py3-none-any.whl
+- Wheel URL: NET_URL_0300
 - Distribution metadata declares **Python >=3.9**. This does not mean the newest dependencies work on 3.9: observed current Pillow 13.0.0 requires >=3.11, curl-cffi 0.17.0 requires >=3.10. Current Debian bookworm Python 3.11 is compatible in principle; actual wheel installation still needs verification for the supported architectures and Windows Python.
 - Base required distributions are **curl-cffi, pillow, pycryptodome, pyyaml**. Old guides that expect jmcomic to require commonX / requests / postman are stale for this release. Do not install `[plugins]`: its PDF/archive/browser-cookie extras are unnecessary for ordinary images and enlarge the execution surface.
 - The package is MIT, copyright (c) 2023 hect0x7. Include its copyright and MIT permission text in third-party notices when distributing it. The wheel includes `jmcomic-2.7.12.dist-info/licenses/LICENSE`.
@@ -91,3 +91,5 @@ Use an embedded/vetted Python script executed as a fixed argument by configured 
 - GitHub unauthenticated commit API returned HTTP403 rate-limit; no immutable repository commit was recorded. The PyPI wheel SHA256 is the precise inspected artifact identity.
 - The research agent's write scope is task research only, so no venv was created and no package was installed. Installation validation is an implementation/check step.
 - The source site's availability, accounts, geoblocking and eventual domain rotations remain external runtime conditions; capability probe should only promise a usable adapter/dependency, with search errors displayed truthfully.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

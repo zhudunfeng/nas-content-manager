@@ -9,8 +9,8 @@
 ## 可复用决策与原因
 
 - 复用现有 `allowPrivate`，采用 `omitempty` 维持旧请求JSON字节/SHA；客户端公开搜索、预览、提交DTO不接受此权限，必须由保存来源注入。
-- 两个固定认证代理持有不可变策略，内部上下文选择，避免并发权限串用。每次实际连接核验全部DNS答案，再固定IP连接；公网端口仍为80/443，授权私网可用合法自定义端口。普通web不继承插件权限。
-- 私网权限允许RFC1918、ULA和环回；链路本地、保留及元数据地址仍拒绝。`fd00:ec2::254`属于ULA但必须显式拦截。
+- 两个固定认证代理持有不可变策略，内部上下文选择，避免并发权限串用。每次实际连接核验全部DNS答案，再固定IP连接；公网端口仍为NET_PORT_0006/NET_PORT_0010，授权私网可用合法自定义端口。普通web不继承插件权限。
+- 私网权限允许RFC1918、ULA和环回；链路本地、保留及元数据地址仍拒绝。`NET_IP_0002`属于ULA但必须显式拦截。
 - Huangguo自身存在公网DNS预检查。授权时只协调前置语法检查，实际网络批准仍由Go代理负责；关闭时恢复原函数。会话精确主机、固定入口和CDN资源范围不扩大。
 
 长期契约：`.trellis/spec/backend/plugin-private-network-contract.md`（七节可执行契约）；关联 `collection-contract.md`、`jmcomic-contract.md`、`uav-contract.md`、`uav-access-contract.md` 及前后端索引均已同步。
@@ -36,3 +36,5 @@
 ## 未完成事项与下一步
 
 本地实现和质量门已完成，保留未提交、未归档的review状态供检查。目标部署、Docker DNS/路由、真实NAS服务连通与真实站点搜索/下载尚未执行；如后续部署，应同步更新主应用前端与worker，再按来源开启授权并使用新预览验证。维护连接只使用 `ssh instabox` 和忽略文件 `.trellis/local/instabox-connection.md`，本任务材料不保存真实连接值。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

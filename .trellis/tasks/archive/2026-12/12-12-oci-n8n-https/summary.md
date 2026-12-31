@@ -2,9 +2,9 @@
 
 ## Actual delivery
 
-2026-12-12 已通过 `ssh instabox` 在 `/opt/n8n` 部署独立Compose项目，固定官方ARM64镜像：n8n3.5.6、同版本外部runners、PostgreSQL18.7。应用使用非超级数据库角色、独立数据卷和服务器root私密配置。既有Caddy增加专属 `n8n_proxy` 网络和独立域名站点；Cloudflare已有登录窗口中创建 `n8n.adun01.ccwu.cc` A记录并开启Proxied，目标与现有NAS源站一致。沿用现有Full(strict)和80/443入口，没有新增OCI规则或公开内部端口。
+2026-12-12 已通过 `ssh instabox` 在 `/opt/n8n` 部署独立Compose项目，固定官方ARM64镜像：n8n3.5.6、同版本外部runners、PostgreSQL18.7。应用使用非超级数据库角色、独立数据卷和服务器root私密配置。既有Caddy增加专属 `n8n_proxy` 网络和独立域名站点；Cloudflare已有登录窗口中创建 `NET_HOST_0054` A记录并开启Proxied，目标与现有NAS源站一致。沿用现有Full(strict)和80/443入口，没有新增OCI规则或公开内部端口。
 
-入口为 `https://n8n.adun01.ccwu.cc`。主应用、broker和执行器健康正常；原有其他十个容器ID和镜像不变，NAS及MoviePilot真实Cloudflare入口正常。既有Caddy被有限重建，镜像、发布端口和证书卷保留；现在共14个运行容器。
+入口为 `NET_URL_0492`。主应用、broker和执行器健康正常；原有其他十个容器ID和镜像不变，NAS及MoviePilot真实Cloudflare入口正常。既有Caddy被有限重建，镜像、发布端口和证书卷保留；现在共14个运行容器。
 
 用户明确选择自行创建管理员。注册页面和owner注册API受独立访问口令保护，用户名 `setup`，明文仅保存在忽略文件 `.trellis/local/n8n-bootstrap.txt`，本机ACL限定当前用户；服务器Caddy只注入bcrypt哈希。它不是n8n账号。正常登录与Webhook不受这道bootstrap保护。根页面SPA会显示注册表单，实际注册写请求仍必须通过保护。
 
@@ -35,3 +35,5 @@
 部署完成，管理员账号由用户自行创建；SMTP未配置，未执行真实工作流、第三方账号连接、Code业务任务或WebSocket会话验收，也未建立定时备份。现有业务数据不受本次部署修改。未Git提交或归档。
 
 来源：本任务PRD、research、deploy及JSON证据，`.runtime/deploy/n8n-20261212/` 运维脚本，`.trellis/tasks/archive/2026-12/12-12-moviepilot-https/summary.md`，`.trellis/spec/backend/runtime-contract.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

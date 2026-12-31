@@ -2,7 +2,7 @@
 
 ## JMComic-Crawler-Python
 
-The optional collection-worker comic adapter uses `jmcomic` 2.7.12 from <https://github.com/hect0x7/JMComic-Crawler-Python>. Its base dependencies retain their respective licenses and distribution metadata in the Python environment. The upstream project's license follows.
+The optional collection-worker comic adapter uses `jmcomic` 2.7.12 from [NET_URL_0296](../.trellis/local/markdown-network-endpoints.md#net_url_0296). Its base dependencies retain their respective licenses and distribution metadata in the Python environment. The upstream project's license follows.
 
 MIT License
 
@@ -29,11 +29,11 @@ SOFTWARE.
 
 ## UAV-Downloader
 
-The optional collection-worker video adapter uses a headless subset of UAV-Downloader 3.8.4, commit d40f09457fbd38dd7dc94580637242afafaf3939, from <https://github.com/Alos21750/UAV-Downloader>. The original source archive SHA-256 is 88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41. The fixed bridge only calls search and metadata parsing; controlled downloads and offline validation belong to this project. GUI, AI, account and upstream downloader features are omitted. Dependencies retain their licenses and metadata in /opt/uav for the container recipe, or runtimes/uav and licenses/uav for the optional Windows package; deploy/uav-requirements.txt records exact versions and hashes. Windows assembly additionally records the build lock and derived wheel identity while retaining the original source archive provenance. The upstream Apache-2.0 license follows.
+The optional collection-worker video adapter uses a headless subset of UAV-Downloader 3.8.4, commit d40f09457fbd38dd7dc94580637242afafaf3939, from [NET_URL_0301](../.trellis/local/markdown-network-endpoints.md#net_url_0301). The original source archive SHA-256 is 88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41. The fixed bridge only calls search and metadata parsing; controlled downloads and offline validation belong to this project. GUI, AI, account and upstream downloader features are omitted. Dependencies retain their licenses and metadata in /opt/uav for the container recipe, or runtimes/uav and licenses/uav for the optional Windows package; deploy/uav-requirements.txt records exact versions and hashes. Windows assembly additionally records the build lock and derived wheel identity while retaining the original source archive provenance. The upstream Apache-2.0 license follows.
 
                                  Apache License
                            Version 2.0, January 2004
-                        http://www.apache.org/licenses/
+                        NET_URL_0606
 
    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
@@ -225,7 +225,7 @@ The optional collection-worker video adapter uses a headless subset of UAV-Downl
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
+       NET_URL_0607
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -240,3 +240,5 @@ The optional Windows UAV and JMComic packages use separate CPython embeddable ru
 The optional Windows downloader is the fixed official yt-dlp `2026.10.26` executable, SHA-256 `f5389d3698ecde4ef06f4e6b1ce0294fe9ac1396228c8990b8d3416d6d177a7d`. Its bundled components have their own licenses; the executable's distribution obligations must be assessed from the actual binary and components rather than inferred from the yt-dlp Python wheel. `licenses/yt-dlp/` must include the official license and third-party notices, GPL text, corresponding source archives, necessary build materials and a reviewed component inventory bound to that executable. The assembly and archive tools verify identities and inventory references; these checks do not determine legal completeness.
 
 FFmpeg/ffprobe materials remain independent under `licenses/ffmpeg/` and must match the exact packaged build, including shared-library dependencies and corresponding source obligations. See [the maintainer release procedure](release.md) for the required input schemas and explicit review gates. Local runtime probes and fixture self-tests are not release approval.
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

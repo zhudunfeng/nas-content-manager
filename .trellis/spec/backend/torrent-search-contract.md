@@ -19,8 +19,8 @@ Design decision: use configured Prowlarr/Jackett Torznab sources. qB's native `s
 ### Configuration and upstream protocol
 
 - `NAS_TORRENT_SEARCH_ENABLED=false`; `NAS_TORRENT_SEARCH_SOURCES_FILE` names a read-only JSON file, maximum 64 KiB. Every environment/sample configuration parameter has a Chinese explanation.
-- Exact top-level structure: `{"sources":[{"id":"books","name":"图书来源","url":"http://jackett:9117/api/v2.0/indexers/books/results/torznab/api","apiKey":"server-only"}]}`. Allow 1–8 sources; reject unknown fields, trailing JSON and duplicate IDs. ID: 1–40 ASCII letters/digits/`_`/`-`; display name: 1–80 Unicode characters. Key: 1–4096 characters. Text must be valid UTF-8 without controls or surrounding whitespace.
-- API URL: HTTP(S), no userinfo/query/fragment, valid port, maximum 4096 bytes. Example Prowlarr endpoint: `http://prowlarr:9696/1/api`. Secret files are outside Git, require readable owner/ACL protection, and are not covered by database backups.
+- Exact top-level structure: `{"sources":[{"id":"books","name":"图书来源","url":"NET_URL_0005","apiKey":"server-only"}]}`. Allow 1–8 sources; reject unknown fields, trailing JSON and duplicate IDs. ID: 1–40 ASCII letters/digits/`_`/`-`; display name: 1–80 Unicode characters. Key: 1–4096 characters. Text must be valid UTF-8 without controls or surrounding whitespace.
+- API URL: HTTP(S), no userinfo/query/fragment, valid port, maximum 4096 bytes. Example Prowlarr endpoint: `NET_URL_0006`. Secret files are outside Git, require readable owner/ACL protection, and are not covered by database backups.
 - Request uses `t=search`, `q`, `apikey`, `limit=100`, `offset=0`. Category is `all`/empty (omit `cat`), `video` (`2000,5000`), `music` (`3000`), or `book` (`7000`). This version does not probe caps or negotiate per-source categories; actual support requires deployment verification.
 - Global search concurrency 2; each request uses at most 3 source workers; per-source deadline 10 seconds and aggregate deadline 12 seconds. Source response maximum 2 MiB and 100 items; aggregate maximum 500. XML parsing rejects DOCTYPE, malformed/unexpected structure and bounded-node/depth violations. Resolve attributes by namespace URI, not prefix. Unknown metadata is nullable, not invented zero. Keep integer byte sizes through Go `int64`.
 
@@ -84,3 +84,5 @@ logger.Warn("搜种来源请求失败", "sourceId", source.ID)
 ```
 
 The snippet illustrates ordering; use the actual bounded title helper and existing sanitized errors. Never replace a failed resolver with an unrestricted fetch or qB native download call.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

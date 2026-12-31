@@ -2,13 +2,13 @@
 
 ## Goal
 
-通过 `https://moviepilot.adun01.ccwu.cc` 配置 MoviePilot 访问域名、现有 qBittorrent 下载器及用户有权访问的站点。本轮只完成配置和连接测试，不提交下载；下载、整理与栖库入库作为后续验收目标。记录中不写真实连接值或秘密。
+通过 `NET_URL_0516` 配置 MoviePilot 访问域名、现有 qBittorrent 下载器及用户有权访问的站点。本轮只完成配置和连接测试，不提交下载；下载、整理与栖库入库作为后续验收目标。记录中不写真实连接值或秘密。
 
 ## What I already know
 
 - 当前复用的浏览器会话已登录 MoviePilot 3.2.8。
 - 2026-12-14 页面只读检查显示：站点管理页“没有站点”；下载管理页“没有下载器”；本地、阿里云盘、115网盘、RClone、OpenList 均未配置。
-- MoviePilot 的“访问域名”已保存为 `https://moviepilot.adun01.ccwu.cc`，并观察到“基础设置保存成功”。
+- MoviePilot 的“访问域名”已保存为 `NET_URL_0516`，并观察到“基础设置保存成功”。
 - 用户明确要求本轮先配置、不做下载。
 - OCI CLI 3.98.0 在本机已认证。直接查询显示计算实例 `ADUN003` 为 `RUNNING`。实例代理插件列表未包含 Run Command；临时只读命令未执行，已取消。OCI 控制面目前只能确认实例状态，不能读取其中的 Docker/qB 运行配置。
 - 项目既有记录说明已部署 qBittorrent、Jackett 与 MoviePilot；MoviePilot 与 qB 使用共享下载卷，连接前须检查 qB 的 `incomplete_files_ext` 当前值，因为 MoviePilot 初始化连接可能同步该全局偏好。
@@ -56,3 +56,5 @@
 - 既有 MoviePilot 与 qB 接入研究：`.trellis/tasks/archive/2026-12/12-07-remote-moviepilot/research/integration.md`。
 - OCI 只读预检：[`verification/oci-preflight.json`](verification/oci-preflight.json)。
 - 真实 SSH 连接值只在 `.trellis/local/instabox-connection.md`；记录统一使用 `ssh instabox` 或该本地路径。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

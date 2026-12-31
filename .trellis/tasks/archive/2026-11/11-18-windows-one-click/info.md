@@ -49,7 +49,7 @@ Windows 首个支持基线为 Windows 11 x64、当前受支持浏览器与本地
 - 使用 Windows 原生托盘/目录选择/消息提示能力，优先复用 `x/sys/windows` 与封装良好的平台 API，不先引入 Electron、Tauri 或 Wails。
 - 数据目录锁覆盖数据库打开、恢复任务、工作协程直到关闭；不能仅通过端口或 PID 文件判重。
 - 启动器对同一用户/数据实例使用命名互斥量及限当前用户 ACL 的 IPC；IPC 仅开放固定动作，不执行任意命令，不将口令放入 URL。
-- 原生默认监听 `127.0.0.1:8090`；端口冲突后在有限候选范围实际 bind，保留 listener 后再初始化后端，消除先探测再占用竞态；成功端口持久化。
+- 原生默认监听 `NET_IP_0001:NET_PORT_0002`；端口冲突后在有限候选范围实际 bind，保留 listener 后再初始化后端，消除先探测再占用竞态；成功端口持久化。
 - `/healthz` 通过且网页入口可服务后才打开浏览器；确认该地址对应本实例，不能把第三方占用的健康接口当作自己。
 - `internal/app/server.go` 提供可复用 listener/生命周期选项，保留 `Run` 的兼容包装；真实绑定成功才输出已启动日志。
 - 退出使用 context 取消、有序 HTTP/工作协程/媒体子进程关闭，超时给出中文诊断。原生退出不杀用户其他 qB/FFmpeg/Docker 进程。
@@ -80,7 +80,7 @@ Windows 首个支持基线为 Windows 11 x64、当前受支持浏览器与本地
 - 普通 Windows 媒体目录使用只读长格式 bind，校验 Desktop 的共享权限和实际容器可读性；引擎私有配置不落 Windows NTFS bind。
 - 默认 BT 文件存 Docker Linux 数据盘，应用中可直接播放/入库；界面明确数据位置与虚拟磁盘容量。它不是普通 `E:\Downloads` 目录，不自动复制超大视频到 Windows。
 - 原生命名数据与 Docker 数据不共用；默认不给出直接复制 SQLite 的跨平台迁移按钮。已有 Windows 原生库与 Linux 库的绝对媒体路径、下载历史及实例凭据都需要显式迁移设计。
-- Windows 启动器仅连接明确选中的本机 Desktop context；不受意外 `DOCKER_HOST`/远程 context 影响，不默认开放 TCP 2375。
+- Windows 启动器仅连接明确选中的本机 Desktop context；不受意外 `DOCKER_HOST`/远程 context 影响，不默认开放 TCP NET_PORT_0012。
 - 镜像仓库、版本与 digest 来自发布清单。支持用户已有镜像加速和经验证的镜像归档导入；阿里云加速地址按用户实际可用配置检测，不写死公共地址、不自动改 daemon 配置或跳过 digest 校验。
 - 固定 project/installation ID 追踪资源，停止、卸载和失败恢复只操作本实例；保留数据卷为默认，不运行全局 prune。
 
@@ -132,3 +132,5 @@ P0→P1→P2 为首个可独立验收的媒体一键启动版本；需要完整 
 - 预留 profile/实例 ID、版本化配置和平台入口，支持后续 Windows ARM64/安装器。
 - 开机启动、后台 Windows Service、无登录下载、自动更新、NTFS bind 托管下载和跨平台库迁移另列需求；不为一键启动重写媒体业务。
 - 用户已于2026-11-18批准实施，P0–P3代码、发布/验证脚本和规范已落地；本地质量与行为证据见research，Docker部署仍由用户手动验收。P4未纳入本轮。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

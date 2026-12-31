@@ -2,9 +2,9 @@
 
 ## 实际交付
 
-- 用户自行完成两个 DNS 记录；独立查询确认 `nas1.adun01.ccwu.cc`、`nas2.adun01.ccwu.cc` 已通过 Cloudflare 解析。
-- 已在服务器 `/opt/nas-content-manager/deploy/Caddyfile` 追加两个独立 HTTPS 站点，均反代 `nas:8090`，保留别名地址栏；HTTP 308 到各自 HTTPS，路径与查询参数保留。
-- 仅重建 `nas-https`，保留原固定镜像、网络、80/443 端口和证书卷；原 NAS、MoviePilot、n8n 配置保持原文。其余 13 个容器 ID、镜像、环境映射、挂载和端口未变，14 个容器均在运行。
+- 用户自行完成两个 DNS 记录；独立查询确认 `NET_HOST_0068`、`NET_HOST_0069` 已通过 Cloudflare 解析。
+- 已在服务器 `/opt/nas-content-manager/deploy/Caddyfile` 追加两个独立 HTTPS 站点，均反代 `nas:NET_PORT_0002`，保留别名地址栏；HTTP 308 到各自 HTTPS，路径与查询参数保留。
+- 仅重建 `nas-https`，保留原固定镜像、网络、NET_PORT_0006/NET_PORT_0010 端口和证书卷；原 NAS、MoviePilot、n8n 配置保持原文。其余 13 个容器 ID、镜像、环境映射、挂载和端口未变，14 个容器均在运行。
 - 未改变应用镜像、`NAS_PUBLIC_ORIGIN`、Secure Cookie、Compose 覆盖、`.env` 或业务数据；未创建账户、会话或发起下载。
 
 ## 可复用决策
@@ -37,3 +37,5 @@
 ## 来源路径
 
 `prd.md`、`research/origin.md`、`deploy/aliases.caddy`、`check.md`、`{before,dns,preflight,deployment,verification}.json`，以及上述 runtime contract。临时审阅脚本在忽略目录 `.runtime/deploy/nas-alias-20261214/{deploy,verify,invoke,remote}.py`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

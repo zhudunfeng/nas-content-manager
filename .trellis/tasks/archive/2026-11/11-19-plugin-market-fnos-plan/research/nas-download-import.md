@@ -24,12 +24,12 @@
 
 ## External References
 
-- yt-dlp 官方仓库：https://github.com/yt-dlp/yt-dlp
-- MeTube 官方仓库：https://github.com/alexta69/metube
-- qBittorrent 官方仓库：https://github.com/qbittorrent/qBittorrent
-- qBittorrent 官方容器：https://github.com/qbittorrent/docker-qbittorrent-nox
-- rclone 官方仓库：https://github.com/rclone/rclone
-- rclone 安装、复制、挂载：https://rclone.org/install/ 、https://rclone.org/commands/rclone_copy/ 、https://rclone.org/commands/rclone_mount/
+- yt-dlp 官方仓库：NET_URL_0130
+- MeTube 官方仓库：NET_URL_0131
+- qBittorrent 官方仓库：NET_URL_0132
+- qBittorrent 官方容器：NET_URL_0019
+- rclone 官方仓库：NET_URL_0133
+- rclone 安装、复制、挂载：NET_URL_0134 、NET_URL_0135 、NET_URL_0136
 
 ## Related Specs
 
@@ -44,3 +44,5 @@
 - 以上用于能够访问且有权保存的公开或自有内容，不提供 DRM 或付费访问绕过方案。
 - 四个项目页面未见归档提示，均核实到 2026 年发布；只据此说明近期有发布，不能保证未来维护或任意 NAS 兼容。具体 fnOS 应用中心/FPK 兼容性未测试。citeturn552994view0turn552994view1turn552994view2turn552994view3
 - aria2/OpenList 可作为直链下载或远程聚合的补充，本轮不纳入优先推荐，避免与既有下载层重复。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

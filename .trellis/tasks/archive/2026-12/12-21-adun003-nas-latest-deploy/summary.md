@@ -11,7 +11,7 @@
 - 只替换 NAS 容器。其余 14 个容器的 ID、镜像、启动时间、环境、挂载、网络及端口保持；现有 worker 的 FFmpeg 修复和实际二进制保留。
 - `/mnt/data/nas_data/{collection,data,uploads}` 直接绑定、UUID、ext4/rw、UID1000 权限及七处 effective Compose 存储绑定在前后均通过。未重启 Docker/实例，未删除镜像、缓存或数据。
 
-公网 `nas.adun01.ccwu.cc`、`nas1.adun01.ccwu.cc`、`nas2.adun01.ccwu.cc` 的正常证书 HTTPS 与健康均通过，匿名上传设置请求为401；每个域名的44个前端文件与候选绑定。code-server 与 n8n 公网健康继续正常。
+公网 `NET_HOST_0052`、`NET_HOST_0068`、`NET_HOST_0069` 的正常证书 HTTPS 与健康均通过，匿名上传设置请求为401；每个域名的44个前端文件与候选绑定。code-server 与 n8n 公网健康继续正常。
 
 ## 验证证据
 
@@ -46,3 +46,5 @@
 ## 未完成事项与下一步
 
 本次部署目标已完成。4条既有关联异常未修复，后续应单独分析根因和记录归属；原始设置验证器的schema12断言仍在冻结产品源中，后续开发可修正。未做生产登录、真实大媒体上传/上游下载、全历史重复Origin头矩阵、断电或实例重启验收。没有Git提交或自动归档，保留无关工作区改动。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

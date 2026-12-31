@@ -45,12 +45,12 @@
 
 所有外部结论限官方 `jxxghp/MoviePilot` 的 `v3.2.8` 标签，2026-12-07 通过保持 TLS 校验的只读请求核对：
 
-- `https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/search.py`
-- `https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/site.py`
-- `https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/system.py`
-- `https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/startup/composition/system.py`
-- `https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/user.py`
-- `https://codeload.github.com/jxxghp/MoviePilot/tar.gz/refs/tags/v3.2.8`（本次 9,210,879 字节，仅在内存中遍历源码；未写入仓库）
+- `NET_URL_0440`
+- `NET_URL_0441`
+- `NET_URL_0429`
+- `NET_URL_0442`
+- `NET_URL_0443`
+- `NET_URL_0439`（本次 9,210,879 字节，仅在内存中遍历源码；未写入仓库）
 
 ### 建议回归断言
 
@@ -72,3 +72,5 @@
 - `GET /site/auth` 的“认证站点”是可选目录；管理员已登录、API ping 成功与 MoviePilot 站点用户认证是不同事实。
 - 首次通过 web 工具打开 raw 的返回内容为空；随后通过项目环境包装下的 Python urllib 读取官方 raw/codeload。一次 TLS EOF 通过重新发起正常 TLS 请求恢复，没有关闭证书校验。
 - 早期给父代理的即时消息误写了无资源分支行号；已更正为此文件记录的 567–568，精确中文消息本身未变。版本标签源码仍需与固定镜像实际版本/回应一起核验。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

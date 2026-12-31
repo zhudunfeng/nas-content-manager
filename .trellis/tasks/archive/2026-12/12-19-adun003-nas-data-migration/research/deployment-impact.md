@@ -117,7 +117,7 @@ Python `tarfile.open(...,'w:gz')` 默认 `dereference=False`。旧临时 `rollou
 
 - 本研究未执行 SSH/OCI；实例现状来自父代理实际 inventory/probe，研究本身不作为生产验收。尚未检查后续实现文件或迁移结果。
 - 没有发现受跟踪的 OCI 专用部署覆盖或升级入口；`deploy/compose.instabox.yaml` 属另一宿主。当前 OCI `deploy/compose.host.yaml` 的存在来自旧运维源码与父代理现场信息，其完整私有配置未读取。
-- 可用工具清单没有 web 搜索接口；尝试只读 HTTPS 获取 Docker 官方 Compose/bind/restart 文档时连接被重置，未得到可引用正文。因此不把下列官方入口记为本轮已成功获取依据：`https://docs.docker.com/reference/compose-file/services/`、`https://docs.docker.com/engine/storage/bind-mounts/`、`https://docs.docker.com/engine/containers/start-containers-automatically/`。实现仍需在实际 Docker Compose 版本渲染验证长格式参数。
+- 可用工具清单没有 web 搜索接口；尝试只读 HTTPS 获取 Docker 官方 Compose/bind/restart 文档时连接被重置，未得到可引用正文。因此不把下列官方入口记为本轮已成功获取依据：`NET_URL_0537`、`NET_URL_0049`、`NET_URL_0538`。实现仍需在实际 Docker Compose 版本渲染验证长格式参数。
 - 一次代理 HTTP 兜底命令因本地 PowerShell 引号嵌套语法失败，没有产生文档证据，也没有执行远端操作。未修改用户代理设置或安装软件。
 - 初始讨论引用历史回收计数 0；父代理最新探针已明确 1 条 ready，本报告已按新事实修正，实际迁移仍需逐项处理其范围与完整身份。
 
@@ -128,3 +128,5 @@ Python `tarfile.open(...,'w:gz')` 默认 `dereference=False`。旧临时 `rollou
 - 上传状态实际为 published6、cancelled1、expired5、failed1。failed 会在启动 `reconcileUploadParts` 中再次核对会话身份，不能因无活动传输就不迁移其 staging marker。
 - 一次性转换模块 `research/identity-rebind.py` 已生成（不属于产品运行代码）；默认 dry-run，apply 必须传入 dry-run 的 `--expected-plan`。计划摘要绑定全树 manifest、全数据库事实和每条精确身份更新，写前比较。所有原 marker 验证后才原子替换，保留 owner/mode/xattrs/mtime/父mtime；目标事务可回滚，原副本只读。它不会降低正常产品的稳定身份检查。
 - `research/identity-rebind-validation.json` 保留本地 10 组隔离断言与明确模拟边界。生成的两个临时夹具源码已删除；模块保留用于本次受审转换，不属于待删除单元测试。实际可信 worker 镜像中的现代 SQLite 与全量生产副本 dry/apply 仍由父代理独立完成。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -21,19 +21,19 @@
 
 | 用途 | 锁定版本内置值 | 源码 |
 | --- | --- | --- |
-| API 候选 | `www.cdnhjk.net`、`www.cdngwc.cc`、`www.cdngwc.net`、`www.cdngwc.club` | `jm_config.py:197` |
-| 网页跳转入口 | `https://jm365.work/3YeBdF` | `jm_config.py:154` |
-| 网页地址发布页 | `https://jmcomicgo.org` | `jm_config.py:155` |
-| 图床候选 | `cdn-msp.jmapiproxy1.cc`、`cdn-msp.jmapiproxy2.cc`、`cdn-msp2.jmapiproxy2.cc`、`cdn-msp3.jmapiproxy2.cc`、`cdn-msp.jmapinodeudzn.net`、`cdn-msp3.jmapinodeudzn.net` | `jm_config.py:187` |
+| API 候选 | `NET_HOST_0057`、`NET_HOST_0058`、`NET_HOST_0059`、`NET_HOST_0060` | `jm_config.py:197` |
+| 网页跳转入口 | `NET_URL_0519` | `jm_config.py:154` |
+| 网页地址发布页 | `NET_URL_0520` | `jm_config.py:155` |
+| 图床候选 | `NET_HOST_0061`、`NET_HOST_0062`、`NET_HOST_0063`、`NET_HOST_0064`、`NET_HOST_0065`、`NET_HOST_0066` | `jm_config.py:187` |
 
-API 路径为 `/search`、`/album`、`/chapter`，定义在 `jm_client_impl.py:796`。HTML 客户端默认经跳转入口发现可用域名，见 `jm_option.py:717` 与 `jm_config.py:383`；当前项目配置使用 API 客户端。HTTP 请求头里出现的 `18comic.vip` 也不能作为当前项目实际目标的证据。
+API 路径为 `/search`、`/album`、`/chapter`，定义在 `jm_client_impl.py:796`。HTML 客户端默认经跳转入口发现可用域名，见 `jm_option.py:717` 与 `jm_config.py:383`；当前项目配置使用 API 客户端。HTTP 请求头里出现的 `NET_HOST_0067` 也不能作为当前项目实际目标的证据。
 
 域名更新入口定义于 `jm_config.py:207`：
 
 ```text
-https://rup4a04-c01.tos-ap-southeast-1.bytepluses.com/newsvr-2025.txt
-https://rup4a04-c02.tos-cn-hongkong.bytepluses.com/newsvr-2025.txt
-https://rup4a04-c03.tos-cn-beijing.bytepluses.com.cn/newsvr-2025.txt
+NET_URL_0521
+NET_URL_0522
+NET_URL_0523
 ```
 
 这些文件用于获取 API 节点，不是漫画浏览页。`jm_client_impl.py:990` 还会把 `/setting` 返回的 `img_host` 注册为优先图床。
@@ -41,3 +41,5 @@ https://rup4a04-c03.tos-cn-beijing.bytepluses.com.cn/newsvr-2025.txt
 ## 验证边界
 
 本次仅请求官方 PyPI 元数据和 wheel，核对静态代码。没有访问上述目标站点、请求漫画内容、获取在线更新列表，亦未观察任何正在运行的执行端流量。因此这里只能证明锁定版本的默认候选与选择机制，不能证明站点当前可用或某个任务实际使用了哪个节点。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

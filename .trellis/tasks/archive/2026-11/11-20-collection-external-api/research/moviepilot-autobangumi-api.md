@@ -9,10 +9,10 @@
 
 ### 1. 版本依据与核实方式
 
-官方发布页分别显示 MoviePilot v3.2.8（2026-11-20，短提交 `5eeb454`）与 AutoBangumi 4.0.0（2026-11-20，短提交 `b54f7d4`）。标签对应源码通过官方 `raw.githubusercontent.com` 与官方 codeload ZIP 直接读取、按行审查；GitHub REST 当前出口遇到未认证限流，未使用 REST 回包猜测完整 SHA。
+官方发布页分别显示 MoviePilot v3.2.8（2026-11-20，短提交 `5eeb454`）与 AutoBangumi 4.0.0（2026-11-20，短提交 `b54f7d4`）。标签对应源码通过官方 `NET_HOST_0029` 与官方 codeload ZIP 直接读取、按行审查；GitHub REST 当前出口遇到未认证限流，未使用 REST 回包猜测完整 SHA。
 
-- MoviePilot 发布：<https://github.com/jxxghp/MoviePilot/releases/tag/v3.2.8>
-- AutoBangumi 发布：<https://github.com/EstrellaXD/Auto_Bangumi/releases/tag/4.0.0>
+- MoviePilot 发布：[NET_URL_0155](../../../../../local/markdown-network-endpoints.md#net_url_0155)
+- AutoBangumi 发布：[NET_URL_0158](../../../../../local/markdown-network-endpoints.md#net_url_0158)
 
 AutoBangumi 4.0 发布说明明确包含破坏性改变：旧 GET 控制/刷新接口、旧鉴权兼容以及缺少 JSON Content-Type 的请求不能照搬。当前实施应以 **AB4 API Token** 为认证输入；旧 AB3、MoviePilot v2 和未知主版本不能仅因服务名称一致就启用写操作。MP3/AB4 的其它小版本尚未逐一验证；首版建议以已核实响应形状与已知主版本双重探测，遇到形状差异拒绝操作。
 
@@ -28,10 +28,10 @@ v3 业务路由使用 `ResponseAPIRouter`，普通结果统一包成 **`{success
 
 官方源码：
 
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/adapters/web/security/access.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/login.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/response.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/routers.py>
+- [NET_URL_0199](../../../../../local/markdown-network-endpoints.md#net_url_0199)
+- [NET_URL_0200](../../../../../local/markdown-network-endpoints.md#net_url_0200)
+- [NET_URL_0201](../../../../../local/markdown-network-endpoints.md#net_url_0201)
+- [NET_URL_0202](../../../../../local/markdown-network-endpoints.md#net_url_0202)
 
 #### 2.2 固定读取端点
 
@@ -52,11 +52,11 @@ v3 业务路由使用 `ResponseAPIRouter`，普通结果统一包成 **`{success
 
 官方源码：
 
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/system.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/subscribe.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/download.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/history.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/subexecution.py>
+- [NET_URL_0203](../../../../../local/markdown-network-endpoints.md#net_url_0203)
+- [NET_URL_0204](../../../../../local/markdown-network-endpoints.md#net_url_0204)
+- [NET_URL_0205](../../../../../local/markdown-network-endpoints.md#net_url_0205)
+- [NET_URL_0206](../../../../../local/markdown-network-endpoints.md#net_url_0206)
+- [NET_URL_0207](../../../../../local/markdown-network-endpoints.md#net_url_0207)
 
 #### 2.3 已核实写操作及最小输入
 
@@ -74,12 +74,12 @@ v3 业务路由使用 `ResponseAPIRouter`，普通结果统一包成 **`{success
 
 官方源码：
 
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/types.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/subscribe.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/submaintenance.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/chain/subscribe/policy.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/chain/subscribe/searchtask.py>
-- <https://github.com/jxxghp/MoviePilot/blob/v3.2.8/tests/test_subscription_schedule.py>
+- [NET_URL_0208](../../../../../local/markdown-network-endpoints.md#net_url_0208)
+- [NET_URL_0209](../../../../../local/markdown-network-endpoints.md#net_url_0209)
+- [NET_URL_0210](../../../../../local/markdown-network-endpoints.md#net_url_0210)
+- [NET_URL_0211](../../../../../local/markdown-network-endpoints.md#net_url_0211)
+- [NET_URL_0212](../../../../../local/markdown-network-endpoints.md#net_url_0212)
+- [NET_URL_0213](../../../../../local/markdown-network-endpoints.md#net_url_0213)
 
 #### 2.4 不确定写入的只读对账
 
@@ -100,12 +100,12 @@ v3 业务路由使用 `ResponseAPIRouter`，普通结果统一包成 **`{success
 
 官方源码：
 
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/security/api.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/auth.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/tokens.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/health.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/program.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/main.py>
+- [NET_URL_0214](../../../../../local/markdown-network-endpoints.md#net_url_0214)
+- [NET_URL_0215](../../../../../local/markdown-network-endpoints.md#net_url_0215)
+- [NET_URL_0216](../../../../../local/markdown-network-endpoints.md#net_url_0216)
+- [NET_URL_0217](../../../../../local/markdown-network-endpoints.md#net_url_0217)
+- [NET_URL_0218](../../../../../local/markdown-network-endpoints.md#net_url_0218)
+- [NET_URL_0219](../../../../../local/markdown-network-endpoints.md#net_url_0219)
 
 #### 3.2 两类订阅实体不能混淆
 
@@ -127,7 +127,7 @@ AB 同时存在 Bangumi 规则与 RSS 来源，它们拥有独立的整数 ID；
 **RSS 登记（本期 add）**：`POST /api/v1/rss/add`，明确 JSON Content-Type。
 
 ```json
-{"name":"示例 RSS","url":"https://example.org/feed.xml","aggregate":false,"parser":"mikan"}
+{"name":"示例 RSS","url":"NET_URL_0220","aggregate":false,"parser":"mikan"}
 ```
 
 只允许类型化必要字段，不透传 id、连接健康、下载器任意配置。`parser` 的已知解析器为 `mikan|tmdb|parser`，首版固定 mikan 是保守默认；用户名称非空可避免 AB 为补名称额外请求 RSS。**这仅登记 RSS，不等于建立 Bangumi 规则、不保证立即获取任何资源**；UI 与成功消息必须称“RSS 已登记”。`aggregate:false` 尤其不会自行生成番剧规则。
@@ -142,15 +142,15 @@ AB 同时存在 Bangumi 规则与 RSS 来源，它们拥有独立的整数 ID；
 
 官方源码：
 
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/rss.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/models/rss.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/database/rss.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/rss/engine.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/response.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/bangumi.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/manager/torrent.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/manager/collector.py>
-- <https://github.com/EstrellaXD/Auto_Bangumi/blob/4.0.0/backend/src/module/api/search.py>
+- [NET_URL_0221](../../../../../local/markdown-network-endpoints.md#net_url_0221)
+- [NET_URL_0222](../../../../../local/markdown-network-endpoints.md#net_url_0222)
+- [NET_URL_0223](../../../../../local/markdown-network-endpoints.md#net_url_0223)
+- [NET_URL_0224](../../../../../local/markdown-network-endpoints.md#net_url_0224)
+- [NET_URL_0225](../../../../../local/markdown-network-endpoints.md#net_url_0225)
+- [NET_URL_0226](../../../../../local/markdown-network-endpoints.md#net_url_0226)
+- [NET_URL_0227](../../../../../local/markdown-network-endpoints.md#net_url_0227)
+- [NET_URL_0228](../../../../../local/markdown-network-endpoints.md#net_url_0228)
+- [NET_URL_0229](../../../../../local/markdown-network-endpoints.md#net_url_0229)
 
 #### 3.4 不确定写入对账
 
@@ -210,3 +210,5 @@ AB 同时存在 Bangumi 规则与 RSS 来源，它们拥有独立的整数 ID；
 - AB4 成功体缺少 status 是源码事实；部分失败也只含消息。判断须结合 HTTP 状态，不要匹配自然语言消息。
 - AB 全局 history、具有稳定请求关联 ID 的通用 search/refresh 回执未核实，默认禁用；AB Bangumi 完整新增虽有端点但首版不开放。
 - 当前角色为 researcher，生产代码写入禁止；此文件供 implement agent 使用。本报告不授权移动现有未提交实现、接管外部下载器或更改其它任务文件。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

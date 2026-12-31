@@ -1,6 +1,6 @@
 # UAV 视频搜索与下载
 
-UAV 是可选的视频搜索下载来源，使用 [UAV-Downloader](https://github.com/Alos21750/UAV-Downloader) 的站点搜索和视频解析能力。**Jable、MissAV、Hanime1、Huangguo（黄果）、SupJav** 支持搜索与单视频链接，另外 20 个上游兼容适配器提供单视频链接入口。匿名访问、已保存浏览器会话、镜像入口、SupJav 播放线路和画质均可选择，下载沿用现有资源收集、发布和视频库扫描。
+UAV 是可选的视频搜索下载来源，使用 [UAV-Downloader](../.trellis/local/markdown-network-endpoints.md#net_url_0301) 的站点搜索和视频解析能力。**Jable、MissAV、Hanime1、Huangguo（黄果）、SupJav** 支持搜索与单视频链接，另外 20 个上游兼容适配器提供单视频链接入口。匿名访问、已保存浏览器会话、镜像入口、SupJav 播放线路和画质均可选择，下载沿用现有资源收集、发布和视频库扫描。
 
 ## 使用
 
@@ -24,9 +24,9 @@ UAV 是可选的视频搜索下载来源，使用 [UAV-Downloader](https://githu
 
 ### 访问 NAS 私网
 
-在“资源收集 → 来源”编辑对应 UAV 来源，勾选“允许此插件访问 NAS 私网”并保存，再重新搜索或读取预览。默认关闭；每个来源独立设置。该权限覆盖搜索、预览、下载和受限媒体转发，可访问 RFC1918 IPv4、IPv6 ULA 与环回 HTTP(S) 服务的合法自定义端口。公网端口仍限 80/443，链路本地、云元数据及保留地址继续拒绝。固定站点、镜像、会话和 CDN 作用域限制继续生效，不新增任意站点或代理配置。
+在“资源收集 → 来源”编辑对应 UAV 来源，勾选“允许此插件访问 NAS 私网”并保存，再重新搜索或读取预览。默认关闭；每个来源独立设置。该权限覆盖搜索、预览、下载和受限媒体转发，可访问 RFC1918 IPv4、IPv6 ULA 与环回 HTTP(S) 服务的合法自定义端口。公网端口仍限 NET_PORT_0006/NET_PORT_0010，链路本地、云元数据及保留地址继续拒绝。固定站点、镜像、会话和 CDN 作用域限制继续生效，不新增任意站点或代理配置。
 
-主应用网页与获取 worker 需要一起更新。私网服务必须已能从 worker 所在网络访问；Docker 内的 `127.0.0.1` 指向 worker 容器，不能代指 NAS 宿主。设置不会自动建立路由或域名解析。来源修改后需重新预览；已经受理的任务及其显式重试保留当时授权。
+主应用网页与获取 worker 需要一起更新。私网服务必须已能从 worker 所在网络访问；Docker 内的 `NET_IP_0001` 指向 worker 容器，不能代指 NAS 宿主。设置不会自动建立路由或域名解析。来源修改后需重新预览；已经受理的任务及其显式重试保留当时授权。
 
 ### 会话与访问模式
 
@@ -46,7 +46,7 @@ UAV 是可选的视频搜索下载来源，使用 [UAV-Downloader](https://githu
 
 | 选择项 | 中文解释 |
 | --- | --- |
-| 镜像自动 | 在上游固定镜像范围内尝试；Jable 为 `jable.tv` / `fs1.app`，MissAV 为 `missav.ai` / `missav.ws` / `missav123.com` / `missav.live`。 |
+| 镜像自动 | 在上游固定镜像范围内尝试；Jable 为 `NET_HOST_0042` / `NET_HOST_0036`，MissAV 为 `NET_HOST_0037` / `NET_HOST_0038` / `NET_HOST_0040` / `NET_HOST_0039`。 |
 | 指定镜像 | 固定使用该站点域名，失败不会切换到其他域名；该域名需要独立匹配的会话。 |
 | SupJav 自动线路 | 按 EVS、FST、VAS、LUC、VOE、TV、ST 顺序尝试符合当前媒体规则的来源。 |
 | SupJav 指定线路 | 仅使用选定来源；解析、传输或校验失败时保留失败状态，不自动替代。 |
@@ -57,7 +57,7 @@ UAV 是可选的视频搜索下载来源，使用 [UAV-Downloader](https://githu
 
 ### 只支持链接的兼容适配器
 
-Jable.org、ThisAV、PigAV、Porn5F、85Tube、91Porn、PornBest、JavDB Live、HAnime.xyz、PornTW、PornJP、PornHK、PornHoHo、PornNVR、Video01、PornLuLu、MIEN321、AApp11、Seselah、XJISHI 使用上游旧适配器。它们没有上游关键词搜索接口；需提供所选站点的规范 HTTPS 单视频链接。兼容适配器登记不代表站点目前在线或页面结构仍兼容，失败会给出具体脱敏原因。
+NET_HOST_0074、ThisAV、PigAV、Porn5F、85Tube、91Porn、PornBest、JavDB Live、NET_HOST_0075、PornTW、PornJP、PornHK、PornHoHo、PornNVR、Video01、PornLuLu、MIEN321、AApp11、Seselah、XJISHI 使用上游旧适配器。它们没有上游关键词搜索接口；需提供所选站点的规范 HTTPS 单视频链接。兼容适配器登记不代表站点目前在线或页面结构仍兼容，失败会给出具体脱敏原因。
 
 链接不能包含账号、额外查询、任意端口、片段或目录跳转；XJISHI 仅允许其固定编号查询。链接和后续解析资源继续受现有公网访问及有限媒体校验约束。
 
@@ -98,7 +98,7 @@ python -B scripts/project_env.py -- python -m venv .runtime/uav-venv
 # 只安装有版本与哈希锁的无头运行和构建依赖。
 python -B scripts/project_env.py -- .runtime/uav-venv/Scripts/python.exe -m pip install --only-binary=:all: --no-deps --require-hashes -r deploy/uav-build-requirements.txt -r deploy/uav-requirements.txt
 # 安装固定提交归档，URL中的摘要校验源码；禁止自动安装GUI/AI依赖。
-python -B scripts/project_env.py -- .runtime/uav-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation "https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939#sha256=88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41"
+python -B scripts/project_env.py -- .runtime/uav-venv/Scripts/python.exe -m pip install --no-deps --no-build-isolation "NET_URL_0610"
 # 离线探测固定版本与导入闭包，不访问视频站。
 '{"action":"probe"}' | python -B scripts/project_env.py -- .runtime/uav-venv/Scripts/python.exe -I -B internal/collectionworker/uav_bridge.py
 # 只为当前终端启动的worker启用插件。
@@ -136,3 +136,5 @@ Windows 桌面可使用独立 UAV 私有运行时与固定下载器，由现有�
 ## 下载运行设置
 
 “能力设置 → 下载限制与运行策略”提供分片并发、网络超时、各类传输重试、原文件字节占比、HLS 清单/分片/嵌套/资源预算、黄果搜索/页面/播放响应预算，以及续传和失败后的完整重下次数。保存后安全停止当前阶段并按原任务恢复，无法续传时重下；不消耗手动尝试次数。所有 HTTPS、有限完整清单、缺片失败、16 字节 AES 密钥和完整视频解码规则继续执行。详见[下载限制与运行策略](collection.md#下载限制与运行策略)。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

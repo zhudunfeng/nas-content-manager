@@ -27,7 +27,7 @@ ssh -J instabox -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
 
 ```bash
 curl --fail --silent --show-error --connect-timeout 5 \
-  -H 'Authorization: Bearer Oracle' http://169.254.169.254/opc/v2/instance/ | jq -er '.id'
+  -H 'Authorization: Bearer Oracle' NET_URL_0605 | jq -er '.id'
 ```
 
 继续核对主 NAS 容器、当前镜像及实际 Compose 项目和文件顺序。用 `scripts/deploy_oci.py` 的默认只读模式确认数据盘身份及有效挂载，并分别核对 Docker 镜像存储和私有发布目录的余量。[OCI 数据盘部署与维护](oci-storage-deployment.md)
@@ -55,3 +55,5 @@ curl --fail --silent --show-error --connect-timeout 5 \
 5. 若启动失败，按停服后确认的数据库版本选择兼容镜像。保留该次失败证据与历史备份。恢复历史数据库属于独立决策，须先核对切换后的写入。[OCI 运行规范](../.trellis/spec/backend/runtime-contract.md#scenario-oci-release-with-an-incompatible-schema-downgrade)
 
 本路径在 ADUN003 的 `ecb9928` 发布中实测通过。实例身份、构建终态、数据库一致性、容器身份及公网资源的实测范围见 [归档总结](../.trellis/tasks/archive/2026-12/12-29-latest-oci-nas-deploy/summary.md)。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

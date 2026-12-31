@@ -8,7 +8,7 @@
 
 ## Controller
 
-将 `deploy/compose.jenkins.instabox.yaml` 单独放入 `/data/home/software/jenkins`。核对官方 Jenkins LTS 镜像和宿主机架构后，在远端部署根设置 `JENKINS_IMAGE` 为经核验的不可变镜像引用，`JENKINS_HTTP_PORT` 默认 `18080`。预建 `jenkins_home`，用选定镜像确认 Jenkins 运行 UID/GID，授予该身份读写权限；不要递归改动父目录或已有数据，不给目录全员写权限。
+将 `deploy/compose.jenkins.instabox.yaml` 单独放入 `/data/home/software/jenkins`。核对官方 Jenkins LTS 镜像和宿主机架构后，在远端部署根设置 `JENKINS_IMAGE` 为经核验的不可变镜像引用，`JENKINS_HTTP_PORT` 默认 `NET_PORT_0062`。预建 `jenkins_home`，用选定镜像确认 Jenkins 运行 UID/GID，授予该身份读写权限；不要递归改动父目录或已有数据，不给目录全员写权限。
 
 在部署根指定固定项目名 `jenkins`：
 
@@ -19,7 +19,7 @@ docker compose -p jenkins -f compose.jenkins.instabox.yaml up -d
 docker compose -p jenkins -f compose.jenkins.instabox.yaml ps
 ```
 
-如果 Instabox 支持 SSH 本地转发，从操作端运行 `ssh -N -L 18080:127.0.0.1:18080 instabox`，然后访问 `http://127.0.0.1:18080`。初始化解锁密码由授权操作员在目标主机上读取，不能进入会话日志或任务证据。暂停服务使用同一项目的 `stop`，保留 `jenkins_home`，不删除持久数据。
+如果 Instabox 支持 SSH 本地转发，从操作端运行 `ssh -N -L NET_PORT_0062:NET_IP_0001:NET_PORT_0062 instabox`，然后访问 `NET_URL_0602`。初始化解锁密码由授权操作员在目标主机上读取，不能进入会话日志或任务证据。暂停服务使用同一项目的 `stop`，保留 `jenkins_home`，不删除持久数据。
 
 ## OCI Agent
 
@@ -31,3 +31,5 @@ docker compose -p jenkins -f compose.jenkins.instabox.yaml ps
 ## 验收
 
 记录目标 Compose 版本、镜像版本与摘要、容器运行状态、实际绑定端口、持久挂载可写结果、初始化页面 HTTP 响应，以及 Agent 在线、CLI 可执行和 OCI 只读认证结果。不得记录实际 SSH 连接参数、解锁密码、Agent 令牌和 OCI 凭据。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

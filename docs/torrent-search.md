@@ -18,20 +18,20 @@ Windows 原生桌面可按 [Windows BT 使用说明](bt-windows.md) 持久接入
     {
       "id": "books",
       "name": "我的图书来源",
-      "url": "http://jackett:9117/api/v2.0/indexers/实际索引器ID/results/torznab/api",
+      "url": "NET_URL_0608",
       "apiKey": "填写你自己的API-Key"
     },
     {
       "id": "movies",
       "name": "我的影音来源",
-      "url": "http://prowlarr:9696/1/api",
+      "url": "NET_URL_0006",
       "apiKey": "填写你自己的API-Key"
     }
   ]
 }
 ```
 
-上例展示两种服务格式，不代表必须同时部署。删除未使用的来源，以实际主机名、端口和索引器 ID 替换示例。容器内 `127.0.0.1` 指容器自身；外部服务必须能由栖库容器访问。HTTP 仅用于受信任本机／内网；跨非受信任网络需配置有效证书的 HTTPS。
+上例展示两种服务格式，不代表必须同时部署。删除未使用的来源，以实际主机名、端口和索引器 ID 替换示例。容器内 `NET_IP_0001` 指容器自身；外部服务必须能由栖库容器访问。HTTP 仅用于受信任本机／内网；跨非受信任网络需配置有效证书的 HTTPS。
 
 | 配置字段 | 中文说明 |
 | --- | --- |
@@ -74,15 +74,15 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
 docker compose -f compose.yaml -f compose.search.jackett.yaml up -d jackett
 ```
 
-默认管理地址仅绑定 NAS 回环：`http://127.0.0.1:19117`。远程 NAS 可在你的电脑建立 SSH 隧道：
+默认管理地址仅绑定 NAS 回环：`NET_URL_0603`。远程 NAS 可在你的电脑建立 SSH 隧道：
 
 ```bash
 # 替换SSH用户名、NAS主机名和需要调整的端口。
-ssh -L 19117:127.0.0.1:19117 nas-admin@nas.local
+ssh -L NET_PORT_0004:NET_IP_0001:NET_PORT_0004 nas-admin@NET_HOST_0073
 ```
 
 3. 在本机打开该地址，先设置管理员密码，再添加、测试需要的索引器。不要把管理页面直接暴露公网。
-4. 从 Jackett 复制每个索引器的 Torznab Feed URL，去掉查询字符串，将地址和 API Key 分别填入 `sources.json`。在同一 Compose 网络里，地址使用 `http://jackett:9117/...`。
+4. 从 Jackett 复制每个索引器的 Torznab Feed URL，去掉查询字符串，将地址和 API Key 分别填入 `sources.json`。在同一 Compose 网络里，地址使用 `NET_URL_0609...`。
 5. 设置 `TORRENT_SEARCH_ENABLED=true`，填好来源文件，再叠加启动：
 
 ```bash
@@ -127,3 +127,5 @@ docker compose -f compose.yaml -f compose.downloads.yaml \
 - 选择一个授权的小样本，确认搜索→添加→选集→下载→入库；下载与大视频播放并发时的实机资源表现。
 
 停用时设置 `TORRENT_SEARCH_ENABLED=false` 后重建应用，或移除 `compose.search.yaml` 覆盖。默认开关为关闭，不涉及数据库迁移；已有媒体、下载、选集与发布记录保留。不要删除 qB／下载卷或基础应用数据卷。来源文件和索引服务 `/config` 需独立备份与恢复。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

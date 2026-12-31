@@ -51,7 +51,7 @@
 }
 ```
 
-- `/webview/assets/async/178725.fe899b0403.js` 模块 `RNqs.AV` 从编辑表单构造上述手动类型，并校验端口为 1–65535。
+- `/webview/assets/async/178725.fe899b0403.js` 模块 `RNqs.AV` 从编辑表单构造上述手动类型，并校验端口为 NET_PORT_0013–NET_PORT_0046。
 - `/.vite/build/early-bootstrap.js:14` 模块 `85172.Xh` 构造 `-i identity`（存在时）、`-p sshPort`（存在时）及 `hostname` 参数；没有独立 user 字段，因此手动目标可以使用标准 SSH 的 `user@host` 形式。
 - 使用现有 alias 时选上一节的 discovered 记录即可，避免两个条目指向同一服务器。
 
@@ -73,3 +73,5 @@
 - 以上为当前安装版本的实现证据，不是公开稳定 API 契约；后续应用升级可改变存储格式。
 - 本研究未修改状态、未重启应用、未验证 app renderer 列表已刷新，也未安装或启动远端 Codex 组件。
 - 不建议仅修改旧 `.codex-global-state.json`，当前实测连接条目位于 SQLite。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

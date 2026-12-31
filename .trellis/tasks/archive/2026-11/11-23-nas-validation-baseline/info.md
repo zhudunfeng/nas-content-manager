@@ -5,14 +5,14 @@
 ## 命令与输入
 
 ```text
-python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --suite local --artifacts .runtime/bin --cases core --ffmpeg <绝对路径> --ffprobe <绝对路径> [--root .runtime/verify/<唯一编号>] [--port 0] [--timeout 300] [--startup-timeout 30] [--large-file]
+python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --suite local --artifacts .runtime/bin --cases core --ffmpeg <绝对路径> --ffprobe <绝对路径> [--root .runtime/verify/<唯一编号>] [--port NET_PORT_0005] [--timeout 300] [--startup-timeout 30] [--large-file]
 python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --suite target --target-file docs/nas-acceptance.template.json [--root .runtime/verify/<唯一编号>]
 python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --self-test
 ```
 
 - local 可选择 core、downloads、search、engines、external、components、collection、release。默认仅 core；不带真实账号、Docker、真实网页/rclone选项。release 复用现有 --self-test，不冒充发布包验收。
 - artifacts 是已构建目录；需要时分别查找 nas[.exe]、nas-collection-worker[.exe]。core 要求显式提供 FFmpeg/ffprobe 和已构建 web/dist/index.html，避免缺失视频/元数据却报告五媒体通过。
-- timeout 为每个验证脚本的墙钟秒数（1–3600）；startup-timeout 为 core 就绪等待秒数（1–120）。端口为 0（内核选空闲回环端口）或 1024–65535；被占用即 blocked，不杀原监听器。
+- timeout 为每个验证脚本的墙钟秒数（1–3600）；startup-timeout 为 core 就绪等待秒数（1–120）。端口为 NET_PORT_0005（内核选空闲回环端口）或 NET_PORT_0063–NET_PORT_0046；被占用即 blocked，不杀原监听器。
 - root 必须是仓库 .runtime/verify 的新建后代，拒绝已有路径、..、符号链接、junction/reparse祖先；缺省编号包含 UTC 微秒与随机后缀。无效根在写入前拒绝，exit 2，不能为了记录失败向不安全位置写文件。
 - target 版本1只校验模板并输出独立结果，不登录设备、不执行状态改变、不导入通过证据；M1/M2/M3只能为 blocked/not_run。真实执行与证据导入属于后续显式扩展，校验模板通过不等于目标验收通过。
 
@@ -48,3 +48,5 @@ case 字段：id、selected、status、startedAt、finishedAt、reason、asserti
 - Bad：缺产物为blocked；已存在根、越界根和链接根拒绝；占端口的独立监听器存活；失败及超时孩子均failed；清理自有孙进程但独立旁观进程继续运行；秘密/私密URL/绝对路径被遮蔽。
 - 持久 --self-test 使用真实短命子进程验证以上边界，不生成持久单元测试类；输出独立自检清单，不将自检解释成产品功能验收。
 - target 模板保留真实OS/架构、CPU/内存/盘/文件系统、UID/GID/ACL、挂载、Docker/Compose/摘要、客户端/样本、起播/拖动/吞吐/并发/CPU/RSS/大库查询/重启恢复和M1–M3责任输入。未知值为null，禁止用fixture成绩填写真实设备指标。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

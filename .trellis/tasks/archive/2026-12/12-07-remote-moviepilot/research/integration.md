@@ -11,7 +11,7 @@
 1. 沿用项目固定摘要模板部署，实际容器及匿名 HTTP 就绪仅代表组件需要配置。模板不能注入任意账号环境变量。
 2. 访问 MoviePilot 的首次初始化页面；官方 v3.2.8 提供公开的 GET/POST `/api/v1/login/initialization`，创建首个管理员并保存同一次提交中的 API Key。Docker 正常启动路径不需要查找随机管理员密码日志。
 3. 用户已经选择自行创建现有栖库管理员；不能重放聊天密码、重置账号或伪造栖库会话。MoviePilot 若同样由用户初始化，后续只需取得用户设置的 MoviePilot API Key，并使用真实的栖库管理员会话完成来源创建。无需用户交出 MoviePilot 管理员密码。
-4. 栖库 API 基址采用状态返回的实际 `serviceUrl`，通常是同一引擎 bridge 内的 `http://nas-engine-<安装身份前12位>-moviepilot:3000`。浏览器初始化走宿主回环管理端口的 SSH 转发；不能把容器内部 DNS 当作用户公网地址。
+4. 栖库 API 基址采用状态返回的实际 `serviceUrl`，通常是同一引擎 bridge 内的 `NET_URL_0422<安装身份前12位>-moviepilot:NET_PORT_0001`。浏览器初始化走宿主回环管理端口的 SSH 转发；不能把容器内部 DNS 当作用户公网地址。
 5. 使用栖库现有来源接口保存 MoviePilot API Key，执行原有来源测试。必须看到实际版本探测和认证 ping 成功，才能称为已接入。
 6. 若本次接入还包括既有 qB，读取 qB 已发布凭据与实际偏好后，通过 MoviePilot 正式设置 API 添加下载器。使用 `/downloads/moviepilot` 独立子目录、独立种子标签和不监控的目录配置，媒体目标为 `/data/library/moviepilot`。不启动下载、整理、刮削或媒体索引同步来代替连接验证。
 
@@ -36,7 +36,7 @@
 
 ### Code patterns：固定部署合同
 
-- `internal/enginehelper/collection_templates.go:28`：模板为 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb`，服务端口 3000，宿主配置端口 19130，只发布到 `127.0.0.1`。
+- `internal/enginehelper/collection_templates.go:28`：模板为 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb`，服务端口 NET_PORT_0001，宿主配置端口 NET_PORT_0007，只发布到 `NET_IP_0001`。
 - `internal/enginehelper/collection_templates.go:58`：私密卷名称按完整安装身份、组件与角色派生；MoviePilot 配置卷挂 `/config`，cache 卷挂 `/moviepilot/.cache`。这些是命名 Docker 卷，不能把它们描述成全部位于宿主 bind 目录。
 - `internal/enginehelper/collection_templates.go:74`：下载角色挂 `/downloads`，独立资源角色挂 `/data`；bind 模式来源是 `ENGINE_HOST_ROOT` 下相应子目录。
 - `internal/enginehelper/collection_templates.go:108`：仅固定 PUID、PGID、时区、umask 和关闭自动更新的环境变量。生产容器严格核对完整环境、挂载、镜像与权限，不应临时添加 `API_TOKEN` 或账号变量绕过初始化。
@@ -48,7 +48,7 @@
 
 官方源码路径与行号按本次直接获取的标签内容记录；这些是版本标签证据，不是固定容器摘要与源码逐字一致的证明。
 
-- `app/runtime/config.py:198-221`：API 默认监听 3001，Nginx 默认 3000；`SUPERUSER` 默认空；`SUPERUSER_PASSWORD` 不再参与部署时账号初始化，密码哈希由数据库保存；`API_TOKEN` 默认 `None`。
+- `app/runtime/config.py:198-221`：API 默认监听 NET_PORT_0047，Nginx 默认 NET_PORT_0001；`SUPERUSER` 默认空；`SUPERUSER_PASSWORD` 不再参与部署时账号初始化，密码哈希由数据库保存；`API_TOKEN` 默认 `None`。
 - `app/api/routers.py:73`：登录路由前缀 `/login`；`app/api/endpoints/login.py:43-66` 提供公开初始化状态；`:69-148` 提供首次创建。
 - `GET /api/v1/login/initialization` 返回 v3 信封，`data.initialized` 表示是否已有用户。仅未初始化时可能返回部署固定的 `configured_username`，避免把已部署用户身份公开。
 - `POST /api/v1/login/initialization` 的请求如下。字段名称必须精确，成功返回 `success:true`；已初始化返回 HTTP 409，不能重试成重置流程。
@@ -77,8 +77,8 @@
 
 ### 端口与认证
 
-- `docker/nginx.template.conf:35` 监听 `NGINX_PORT`；`:46-50` 上游为容器内回环 `127.0.0.1:${PORT}`。
-- `docker/nginx.common.conf:56-72` 将 `/api` 代理给后端，因此从容器服务 3000 和回环映射 19130 都可访问 `/api/v1/...`。不需要额外发布 3001。
+- `docker/nginx.template.conf:35` 监听 `NGINX_PORT`；`:46-50` 上游为容器内回环 `NET_IP_0001:${PORT}`。
+- `docker/nginx.common.conf:56-72` 将 `/api` 代理给后端，因此从容器服务 NET_PORT_0001 和回环映射 NET_PORT_0007 都可访问 `/api/v1/...`。不需要额外发布 NET_PORT_0047。
 - `app/adapters/web/security/access.py:48-52` 定义 `X-API-KEY`；`:307-345` 校验 `API_TOKEN` 并绑定当前有效超级管理员。仅 token 存在不等于账号已初始化。
 - `app/api/endpoints/system.py:444-478` 的 `/global?token=moviepilot` 是供登录 UI 使用的非敏感版本响应，不能证明认证成功。
 - 同文件 `:668-673` 的 `/ping` 需要真实认证，成功信封为 `success:true`。
@@ -97,7 +97,7 @@
   "allowPrivate": true,
   "externalService": "moviepilot",
   "connection": {
-    "baseUrl": "http://<状态返回的实际MoviePilot容器名>:3000",
+    "baseUrl": "http://<状态返回的实际MoviePilot容器名>:NET_PORT_0001",
     "apiKey": "<首次初始化时设置的API Key>"
   }
 }
@@ -146,7 +146,7 @@
     "enabled": true,
     "path_mapping": [],
     "config": {
-      "host": "http://<实际既有qB容器名>:8080",
+      "host": "http://<实际既有qB容器名>:NET_PORT_0061",
       "username": "<已发布的qB用户名>",
       "password": "<已发布的qB密码>",
       "category": false,
@@ -170,7 +170,7 @@
 | `value.default` | 是否设为默认；仅在已有默认语义核实后使用 true。 |
 | `value.enabled` | 启用客户端连接，不创建下载任务。 |
 | `value.path_mapping` | MoviePilot 路径到 qB 路径的有序映射；两者都挂 `/downloads` 时可为空。 |
-| `config.host` | 同一受管 bridge 内 qB HTTP 地址；不可填写宿主回环地址指向 MoviePilot 自身。 |
+| `NET_HOST_0051` | 同一受管 bridge 内 qB HTTP 地址；不可填写宿主回环地址指向 MoviePilot 自身。 |
 | `config.username` / `config.password` | 使用已发布的既有 qB 凭据，不重置。 |
 | `config.category` | qB 自动种子管理开关；false 避免分类重定位语义。 |
 | `config.sequentail` | 官方保留的顺序下载参数拼写，示例关闭。 |
@@ -201,23 +201,23 @@
 
 以下均为官方 `jxxghp/MoviePilot` 的 `v3.2.8`，通过 web 工具及官方 raw/codeload 只读获取核对；行号以本次直接获取源文件为准：
 
-- 初始化状态与创建：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/login.py>
-- 初始化请求约束：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/schemas/initialization.py>
-- 路由前缀：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/routers.py>
-- 环境配置、默认值与来源顺序：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/runtime/config.py>
-- app.env 定位：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/foundation/environment.py>
-- API Key 校验：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/adapters/web/security/access.py>
-- 版本与认证 ping：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/system.py>
-- Nginx 入口：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/docker/nginx.template.conf>
-- API 代理：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/docker/nginx.common.conf>
-- 设置端点：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/settings.py>
-- 设置更新/下载器/目录 DTO：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/schemas/system.py>
-- Downloaders 单项更新合同：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/application/settings/contract.py>
-- qB 客户端及全局后缀副作用：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/modules/qbittorrent/qbittorrent.py>
-- qB 标签筛选与已有任务行为：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/modules/qbittorrent/__init__.py>
-- 路径映射：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/modules/__init__.py>
-- 模块连接测试：<https://raw.githubusercontent.com/jxxghp/MoviePilot/v3.2.8/app/api/endpoints/module.py>
-- 官方版本归档（仅在内存中阅读，未写入仓库）：<https://codeload.github.com/jxxghp/MoviePilot/tar.gz/refs/tags/v3.2.8>
+- 初始化状态与创建：[NET_URL_0423](../../../../../local/markdown-network-endpoints.md#net_url_0423)
+- 初始化请求约束：[NET_URL_0424](../../../../../local/markdown-network-endpoints.md#net_url_0424)
+- 路由前缀：[NET_URL_0425](../../../../../local/markdown-network-endpoints.md#net_url_0425)
+- 环境配置、默认值与来源顺序：[NET_URL_0426](../../../../../local/markdown-network-endpoints.md#net_url_0426)
+- app.env 定位：[NET_URL_0427](../../../../../local/markdown-network-endpoints.md#net_url_0427)
+- API Key 校验：[NET_URL_0428](../../../../../local/markdown-network-endpoints.md#net_url_0428)
+- 版本与认证 ping：[NET_URL_0429](../../../../../local/markdown-network-endpoints.md#net_url_0429)
+- Nginx 入口：[NET_URL_0430](../../../../../local/markdown-network-endpoints.md#net_url_0430)
+- API 代理：[NET_URL_0431](../../../../../local/markdown-network-endpoints.md#net_url_0431)
+- 设置端点：[NET_URL_0432](../../../../../local/markdown-network-endpoints.md#net_url_0432)
+- 设置更新/下载器/目录 DTO：[NET_URL_0433](../../../../../local/markdown-network-endpoints.md#net_url_0433)
+- Downloaders 单项更新合同：[NET_URL_0434](../../../../../local/markdown-network-endpoints.md#net_url_0434)
+- qB 客户端及全局后缀副作用：[NET_URL_0435](../../../../../local/markdown-network-endpoints.md#net_url_0435)
+- qB 标签筛选与已有任务行为：[NET_URL_0436](../../../../../local/markdown-network-endpoints.md#net_url_0436)
+- 路径映射：[NET_URL_0437](../../../../../local/markdown-network-endpoints.md#net_url_0437)
+- 模块连接测试：[NET_URL_0438](../../../../../local/markdown-network-endpoints.md#net_url_0438)
+- 官方版本归档（仅在内存中阅读，未写入仓库）：[NET_URL_0439](../../../../../local/markdown-network-endpoints.md#net_url_0439)
 
 ### Related specs
 
@@ -238,3 +238,5 @@
 - 连接 qB 会执行构造器中的全局后缀同步。保存前后必须验证该真实 bool 未变；仅看 MoviePilot HTTP 成功不能证明原 qB 偏好保留。
 - `DownloaderConf` 没有 monitor；关闭自动整理使用目录 `monitor_type:null`。不能混淆两个设置层。
 - 媒体目标应为 `/data/library/moviepilot`，不是 `/data/moviepilot`；前者对应项目只读授权的 `/collection-media/library/moviepilot`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -36,7 +36,7 @@
 - 运维参数 `ENGINE_COLLECTION_ENABLED` 默认 false；仓库 Linux 托管 Compose 和 Windows 完整模式启用。原六角色不变，启用时额外固定 `collection-media` 角色，主应用只读挂载并仅授权其 `library` 子树。
 - 四组件各自配置/缓存/数据库使用固定命名的本地 Docker 私密卷，创建前在私有 state 目录记录安装授权 nonce；重试核对卷标签和 nonce，不读取或预设组件密码、不接管未知同名卷。
 - 四组件共同挂载 `/downloads`（现有受管下载根）及 `/data`（独立资源根）；推荐复制整理到 `/data/library/<组件>`，独立完成目录导入只读此子树。不自动配置 qB 账号、修改原 qB 模板或接管其任务；跨卷不宣称硬链接。
-- 钉住四个官方版本和多架构摘要；默认宿主回环配置端口固定为 MoviePilot 19130、AutoBangumi 19132、Sonarr 19133、Radarr 19134。NAS 远程配置明确说明回环入口与 SSH 隧道，不误把浏览器本机地址当 NAS。
+- 钉住四个官方版本和多架构摘要；默认宿主回环配置端口固定为 MoviePilot NET_PORT_0007、AutoBangumi NET_PORT_0053、Sonarr NET_PORT_0054、Radarr NET_PORT_0055。NAS 远程配置明确说明回环入口与 SSH 隧道，不误把浏览器本机地址当 NAS。
 - 状态区分容器缺失/冲突/停止/启动中/HTTP可访问/应用连接；安装成功仅表示固定容器实际运行并响应匿名探针，随后显示“待首次配置”。MoviePilot3.2.8 首个管理员需通过 UI 创建，AutoBangumi 首次必须修改默认密码，Sonarr/Radarr 首次设置鉴权并获取 API key。
 - 来源弹窗内提供“连接已有组件 / 在此部署”切换，嵌入进度与恢复，不叠加原生弹窗。部署后预填已验证组件的内部服务地址，用户输入自己的 API 凭据，再走原保存检测流程。MoviePilot 六项已实现工作流继续由能力检测启用。
 - 停止完整实例必须包括四个新组件，仍不删除容器/镜像/卷；适当增加六组件顺序停止预算。
@@ -57,3 +57,5 @@
 - [官方部署与首次配置依据](./research/official-deployment.md)
 - [仓库部署扩展点与约束](./research/repository-deployment.md)
 - [跨层接口与实施分工](./info.md)
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

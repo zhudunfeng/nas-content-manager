@@ -92,9 +92,9 @@ Each message is one newline-terminated JSON object, at most 16 KiB including the
 newline. Reject unknown/duplicate/missing/null fields, wrong version/action,
 association mismatch, trailing data and oversized/unterminated messages.
 `nonce` is a fresh random association value, never a logged secret. Ready address
-is exactly `http://127.0.0.1:<canonical-nonzero-port>` without URL extras. Ready
+is exactly `NET_URL_0003<canonical-nonzero-port>` without URL extras. Ready
 root is canonical and absolute and must match the parent's owned root. The
-worker actually binds `127.0.0.1:0` before ready; the parent additionally verifies
+worker actually binds `NET_IP_0001:NET_PORT_0005` before ready; the parent additionally verifies
 token-authenticated capabilities and a fresh file challenge in that root.
 
 Create the Windows worker suspended, assign its private kill-on-close Job, then
@@ -293,3 +293,5 @@ worker as soon as its own download completes, cancelling the other installer.
 Correct: share only the safety engine, bind independent exact inventories and
 loaders, retain per-kind results in one preparation batch and activate once after
 its cleanup barrier. A final-path probe must precede selection publication.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

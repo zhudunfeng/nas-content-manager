@@ -41,7 +41,7 @@ Linux最终归档运行输出：
 
 ## 行为和质量证据
 
-- 共享运行时：Windows与WSL1实际测试，详情见`runtime-implementation.md`。WSL1端口复用异常子例明确排除；未降低产品监听语义。
+- 共享运行时：Windows与WSL1实际测试，详情见`runtime-implementation.md`。WSLNET_PORT_0013端口复用异常子例明确排除；未降低产品监听语义。
 - Desktop：8个临时Go顶级测试、33个Compose配置变异负例及真实二进制集成通过，见`desktop-implementation.md`。
 - Helper：9个临时行为测试通过，1项WSL1 fsuid正向能力明确跳过，见`helper-implementation.md`；实际写权限探针继续严格执行。
 - 业务回归：`verify.py --large-file`52、`verify_downloads.py`36、`verify_torrent_search.py`43、`verify_engine_bootstrap.py`35，共166项断言通过。真实本地FFmpeg用于五媒体样本、音频封面和元数据；引擎使用受控qB/Torznab，未执行真实关键词搜站或BT载荷。
@@ -59,3 +59,5 @@ Linux最终归档运行输出：
 - 新版本Docker镜像替换/回滚需要另行明确的版本化停止重建流程；现实现拒绝接管与当前清单不符的旧镜像容器，不静默升级。
 
 用户入口：`docs/windows.md`、`docs/release.md`、`docs/engines.md`与`docs/verification.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

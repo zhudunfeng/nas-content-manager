@@ -37,7 +37,7 @@ python -B scripts/project_env.py -- python -B scripts/verify_release.py <实际�
 python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --self-test
 ```
 
-`--timeout` 是每条子验证的墙钟预算（默认300秒，1–3600），`--startup-timeout` 是 core 数据库和专属网页探针的启动预算（默认30秒，1–120）。`--port 0` 默认由内核选空闲回环端口；显式值只允许1024–65535，占用即阻塞，绝不杀原监听器。独立用例在前项失败后继续。
+`--timeout` 是每条子验证的墙钟预算（默认300秒，1–3600），`--startup-timeout` 是 core 数据库和专属网页探针的启动预算（默认30秒，1–120）。`--port NET_PORT_0005` 默认由内核选空闲回环端口；显式值只允许NET_PORT_0063–NET_PORT_0046，占用即阻塞，绝不杀原监听器。独立用例在前项失败后继续。
 
 本机模式清除继承的 `NAS_*` 与代理参数，仅传脚本固定夹具参数；没有 `--serve`、真实站点、真实账号、rclone/yt-dlp、真实Docker等入口。Windows命令在挂起状态下加入独占Job后才恢复，正常结束/超时都会收回自有后代；不按名字或全局端口结束进程。POSIX使用独立session/process group。本轮Windows已有实际自检；Linux设备执行仍是目标待验。
 
@@ -94,3 +94,5 @@ v1只做JSON结构与待验门禁校验，输出脱敏档案副本。**档案项
 | M3 无人值守和维护 | 真实组件获取到入库、UID/ACL/挂载、断连/重启恢复与保数据维护 | 固定真实版本/摘要、挂载映射、维护/恢复条件及对应功能完成 |
 
 设备缺失阻止该组合发布通过声明，不阻止后续独立功能开发。本轮执行证据记于S01任务的 `implementation.md`；历史结果仍见 `docs/verification.md`，不要把历史成绩当成本轮实跑。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

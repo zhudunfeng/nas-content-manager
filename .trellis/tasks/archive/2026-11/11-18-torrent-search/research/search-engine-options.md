@@ -31,20 +31,20 @@
 
 ### 3. Torznab 查询、XML 与类别
 
-官方协议：[Torznab v1.3 draft](https://torznab.github.io/spec-1.3-draft/torznab/Specification-v1.3.html)。本次只需 `caps` 与通用 `search`，不假定每个索引器支持专门 `music` / `book` 模式。查询参数采用 URL 编码的 `t=search&q=<关键词>&apikey=<密钥>&limit=<有界值>&offset=<偏移>`；`t=caps` 可读取通用搜索能力和类别树，且通常也携带密钥。
+官方协议：[Torznab v1.3 draft](../../../../../local/markdown-network-endpoints.md#net_url_0081)。本次只需 `caps` 与通用 `search`，不假定每个索引器支持专门 `music` / `book` 模式。查询参数采用 URL 编码的 `t=search&q=<关键词>&apikey=<密钥>&limit=<有界值>&offset=<偏移>`；`t=caps` 可读取通用搜索能力和类别树，且通常也携带密钥。
 
-响应是 RSS `channel/item`，属性以命名空间 `http://torznab.com/schemas/2015/feed` 中的 `attr name/value` 表达；Go 应按 URI + local name 解析，不能锁死 `torznab:` 前缀。示意（为本项目合成的协议样例）：
+响应是 RSS `channel/item`，属性以命名空间 `NET_URL_0082` 中的 `attr name/value` 表达；Go 应按 URI + local name 解析，不能锁死 `torznab:` 前缀。示意（为本项目合成的协议样例）：
 
 ```xml
-<rss xmlns:tz="http://torznab.com/schemas/2015/feed" version="2.0">
+<rss xmlns:tz="NET_URL_0082" version="2.0">
   <channel>
     <item>
       <title>示例资源</title>
       <guid isPermaLink="false">stable-source-id</guid>
       <pubDate>Wed, 18 Nov 2026 08:00:00 +0800</pubDate>
       <size>5368709243</size>
-      <link>http://jackett:9117/dl/source/?jackett_apikey=REDACTED&amp;path=opaque&amp;file=example.torrent</link>
-      <enclosure url="http://jackett:9117/dl/source/?jackett_apikey=REDACTED&amp;path=opaque&amp;file=example.torrent" length="5368709243" type="application/x-bittorrent" />
+      <link>NET_URL_0083</link>
+      <enclosure url="NET_URL_0083" length="5368709243" type="application/x-bittorrent" />
       <tz:attr name="seeders" value="12" />
       <tz:attr name="peers" value="18" />
       <tz:attr name="infohash" value="0123456789abcdef0123456789abcdef01234567" />
@@ -60,12 +60,12 @@
 
 ### 4. Prowlarr 与 Jackett 实际路由
 
-- Prowlarr 单索引器：`http://prowlarr:9696/<indexerId>/api`，通过查询 `apikey` 鉴权。下载代理 `/<indexerId>/download?apikey=...&link=...&file=...`，控制器允许代理真实种子数据，也可返回磁力重定向。来源与下载路径细节见 [Prowlarr NewznabController](https://github.com/Prowlarr/Prowlarr/blob/develop/src/Prowlarr.Api.V1/Indexers/NewznabController.cs)。
-- Jackett 单索引器：`http://jackett:9117/api/v2.0/indexers/<id>/results/torznab/api`；复制的完整 URL 可含 `apikey`，本应用配置宜拆分为无查询端点和独立密钥字段。官方说明建议按单独索引器接入，`all` 有类别与结果截断限制。见 [Jackett README](https://github.com/Jackett/Jackett#torznab-feed)。
-- Jackett 下载代理：`/dl/<indexerId>/?jackett_apikey=...&path=...&file=...`；无文件名路由可能 `RedirectPermanent` 到磁力，有文件名路由返回 `application/x-bittorrent`。见 [Jackett DownloadController](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Controllers/DownloadController.cs)。
-- Jackett 搜索结果生成时通过服务端代理包装下载 URI 和 API key；不能把 link/enclosure 原样返回浏览器。见 [Jackett ResultsController](https://github.com/Jackett/Jackett/blob/master/src/Jackett.Server/Controllers/ResultsController.cs)。
+- Prowlarr 单索引器：`NET_URL_0084<indexerId>/api`，通过查询 `apikey` 鉴权。下载代理 `/<indexerId>/download?apikey=...&link=...&file=...`，控制器允许代理真实种子数据，也可返回磁力重定向。来源与下载路径细节见 [Prowlarr NewznabController](../../../../../local/markdown-network-endpoints.md#net_url_0085)。
+- Jackett 单索引器：`NET_URL_0086<id>/results/torznab/api`；复制的完整 URL 可含 `apikey`，本应用配置宜拆分为无查询端点和独立密钥字段。官方说明建议按单独索引器接入，`all` 有类别与结果截断限制。见 [Jackett README](../../../../../local/markdown-network-endpoints.md#net_url_0087)。
+- Jackett 下载代理：`/dl/<indexerId>/?jackett_apikey=...&path=...&file=...`；无文件名路由可能 `RedirectPermanent` 到磁力，有文件名路由返回 `application/x-bittorrent`。见 [Jackett DownloadController](../../../../../local/markdown-network-endpoints.md#net_url_0088)。
+- Jackett 搜索结果生成时通过服务端代理包装下载 URI 和 API key；不能把 link/enclosure 原样返回浏览器。见 [Jackett ResultsController](../../../../../local/markdown-network-endpoints.md#net_url_0062)。
 
-上面的路径不是让浏览器传任意 URL 的 API。服务端读取配置、组合搜索，保存受控私密结果。支持同一反向代理基路径时必须按 URL path components 推导 origin 和代理前缀，不能字符串 startsWith 误认 `http://jackett:9117.evil` 或 `/dl/source-evil`。
+上面的路径不是让浏览器传任意 URL 的 API。服务端读取配置、组合搜索，保存受控私密结果。支持同一反向代理基路径时必须按 URL path components 推导 origin 和代理前缀，不能字符串 startsWith 误认 `NET_URL_0089` 或 `/dl/source-evil`。
 
 ### 5. 安全下载闭环与限制
 
@@ -91,18 +91,18 @@
 
 qB 5.x 的搜索 API 使用 `/api/v2/search/`：`plugins`；`start`(pattern/plugins/category) 返回作业 id；`status`；`results`(id/limit/offset)；`stop`；`delete`。结果可能包含 fileName、fileSize、nbSeeders、nbLeechers、siteUrl、descrLink、fileUrl。后端必须拥有作业 id、清理停止/删除生命周期，不能让客户端请求任意原生 id。
 
-核对 [qB WebAPI wiki](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-5.0%29) 及固定 [5.2.4 SearchController](https://github.com/qbittorrent/qBittorrent/blob/release-5.2.4/src/webui/api/searchcontroller.cpp)：`search/downloadTorrent` 是直接调用 addTorrentManager 创建引擎任务，**不是返回本地 torrent 字节**，无法作为现有安全添加流程的替代。插件可执行 Python，不能自动从结果安装任意脚本。
+核对 [qB WebAPI wiki](../../../../../local/markdown-network-endpoints.md#net_url_0013) 及固定 [5.2.4 SearchController](../../../../../local/markdown-network-endpoints.md#net_url_0090)：`search/downloadTorrent` 是直接调用 addTorrentManager 创建引擎任务，**不是返回本地 torrent 字节**，无法作为现有安全添加流程的替代。插件可执行 Python，不能自动从结果安装任意脚本。
 
-官方 [docker-qbittorrent-nox Dockerfile](https://github.com/qbittorrent/docker-qbittorrent-nox/blob/main/Dockerfile) 当前明确含 `python3`；因此不能以“官方容器一定没有 Python”作为排除理由。排除首期的理由是完整下载衔接与协议维护边界。
+官方 [docker-qbittorrent-nox Dockerfile](../../../../../local/markdown-network-endpoints.md#net_url_0091) 当前明确含 `python3`；因此不能以“官方容器一定没有 Python”作为排除理由。排除首期的理由是完整下载衔接与协议维护边界。
 
 ### 7. 可选 Jackett 镜像证据
 
-LinuxServer 的 [Jackett 镜像说明](https://docs.linuxserver.io/images/docker-jackett/) 与 [镜像仓库](https://github.com/linuxserver/docker-jackett) 属其发布方的一手资料；镜像是 LinuxServer 维护，不应称为 Jackett 项目官方镜像。
+LinuxServer 的 [Jackett 镜像说明](../../../../../local/markdown-network-endpoints.md#net_url_0092) 与 [镜像仓库](../../../../../local/markdown-network-endpoints.md#net_url_0093) 属其发布方的一手资料；镜像是 LinuxServer 维护，不应称为 Jackett 项目官方镜像。
 
 本次只通过 GHCR 标准 HTTP token + manifest GET 核验，**未执行任何 Docker 命令**。固定版本示例：
 
 ```text
-ghcr.io/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d
+NET_HOST_0024/linuxserver/jackett:v0.24.3065-ls36@sha256:31b58c6acfae963dbb334ffd1b721fbefebed498a3df872f058d1e5544f8b02d
 ```
 
 manifest 响应头 `Docker-Content-Digest` 与响应正文 SHA256 一致，包含 Linux amd64 和 arm64。机器可读证据见 [jackett-image.json](./jackett-image.json)。这只证明注册表元数据，不证明容器启动、镜像内 API 或 NAS ACL 已验收。示例应固定 PUID/PGID、只映射其 `/config`、WebUI 默认回环发布；不需要把原媒体或下载卷挂给索引器。
@@ -119,3 +119,5 @@ manifest 响应头 `Docker-Content-Digest` 与响应正文 SHA256 一致，包�
 - Prowlarr / Jackett 当前源代码路径属于一手实现证据，未来升级可能变更；来源配置应验证 caps 和实际代理路由，遇到不支持来源失败关闭，不退化为任意 URL fetch。
 - 官方 Torznab 文件仍标 draft，不能声称所有站点都完整支持 v1.3 功能；只依赖通用 RSS、caps、search 和本次实际解析边界。
 - qB 结果 HTTP-only 的下载可能还需插件自定义处理，通用 fetch 不一定等价插件行为；本次 Torznab 代理可避免自行实现站点脚本。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

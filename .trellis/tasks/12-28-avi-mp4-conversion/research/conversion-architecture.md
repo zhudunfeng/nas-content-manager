@@ -29,7 +29,7 @@
 ### Media tooling and frontend integration
 
 - `internal/app/media_tools.go:101-107` resolves a controlled absolute FFmpeg/FFprobe tool path and starts cancellable subprocesses without a shell. `internal/app/cache.go:362-430` is the existing bounded FFprobe/FFmpeg pattern for videos and limits process runtime, memory/probe parameters, threads, and output. `Dockerfile:20-22` installs FFmpeg in the standard runtime image.
-- Official FFmpeg command documentation covers stream mapping, codec options, and MP4 muxer flags. A conversion should explicitly map the first video stream, optionally map audio, encode H.264/AAC as needed, and use an MP4 layout suitable for progressive playback. Probe the produced file before publication. [FFmpeg documentation](https://ffmpeg.org/ffmpeg.html) [FFmpeg formats documentation](https://ffmpeg.org/ffmpeg-formats.html)
+- Official FFmpeg command documentation covers stream mapping, codec options, and MP4 muxer flags. A conversion should explicitly map the first video stream, optionally map audio, encode H.264/AAC as needed, and use an MP4 layout suitable for progressive playback. Probe the produced file before publication. [FFmpeg documentation](../../../local/markdown-network-endpoints.md#net_url_0010) [FFmpeg formats documentation](../../../local/markdown-network-endpoints.md#net_url_0011)
 - `web/src/features/video/useVideoPlayback.ts` infers format from `Item.relativePath`; it uses direct native playback unless a FLV/TS/M2TS adapter is selected. If the published item path and MIME become `.mp4`, the existing reader can use native playback without a new player transport.
 - Existing-item UI belongs in `web/src/components/catalog/MediaDetailsDialog.vue`, which already receives `isAdmin`; request/job state belongs in `web/src/features/catalog/useMediaActivity.ts`. Upload conversion state and wording belongs in `web/src/components/uploads/LocalUploadCenter.vue` and `web/src/features/uploads/uploads.ts`. `web/src/components/catalog/MediaDetailsDialog.vue` is the correct path; the attempted `web/src/features/catalog/MediaDetailsDialog.vue` does not exist.
 
@@ -56,3 +56,5 @@
 - The current upload contract explicitly promises original bytes and states that video uploads do not promise automatic transcoding. It must be revised to the user's selected MP4-only success semantics.
 - The current API/item DTO has no conversion state. Existing generic jobs can carry operation progress, while upload-specific conversion state likely belongs in upload session stage/import state or additional persisted output facts.
 - The repository has read-only ordinary media mounts by default. Replacement of existing AVI outside writable managed upload roots needs a deliberate writeability contract.
+
+> `NET_` 网络端点与来源见[本地记录](../../../local/markdown-network-endpoints.md)。

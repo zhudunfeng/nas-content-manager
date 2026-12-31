@@ -2,7 +2,7 @@
 
 通过 Instabox 接入 OCI 实例发布 NAS 的操作见 [Instabox OCI CLI 与 SSH 跳转发布](oci-nas-release-via-instabox.md)。
 
-本次部署根为 `/data/home/software/nas`，源码、Compose、数据和默认媒体均位于此目录。公网 8090 入口为 https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech 。管理员由使用者首次打开网页自行创建，部署过程不导入本机开发账号或数据库。
+本次部署根为 `/data/home/software/nas`，源码、Compose、数据和默认媒体均位于此目录。公网 8090 入口为 NET_URL_0419 。管理员由使用者首次打开网页自行创建，部署过程不导入本机开发账号或数据库。
 
 SSH 操作统一使用本机已有别名 `instabox`。真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`，由本机 SSH 配置解析；新工作副本需先向授权维护者取得本地连接配置。
 
@@ -22,9 +22,9 @@ SSH 操作统一使用本机已有别名 `instabox`。真实主机、端口和�
 | collection/secrets | 两服务 /run/nas-collection | 执行端创建私密令牌，主应用只读，宿主目录 0700 |
 | .runtime/deploy | 不挂载进业务容器 | 源码摘要、构建和验证记录 |
 
-主应用发布宿主 8090；HTTPS 由既有 Instabox 入口终止，应用启用 Secure Cookie。BT peer 固定发布 TCP/UDP 6881，qB WebUI 不发布宿主端口；Jackett 管理仅绑定 `127.0.0.1:19117`。助手使用私有 Unix socket，采集控制端口不发布到宿主。引擎助手独占 Docker socket 管理权限。
+主应用发布宿主 NET_PORT_0002；HTTPS 由既有 Instabox 入口终止，应用启用 Secure Cookie。BT peer 固定发布 TCP/UDP NET_PORT_0003，qB WebUI 不发布宿主端口；Jackett 管理仅绑定 `NET_IP_0001:NET_PORT_0004`。助手使用私有 Unix socket，采集控制端口不发布到宿主。引擎助手独占 Docker socket 管理权限。
 
-Instabox 转发后应用收到的 Host 为 `127.0.0.1:8090`。部署 `.env` 的 `PUBLIC_ORIGIN` 显式指定上述 HTTPS 公网来源，并传入 `NAS_PUBLIC_ORIGIN`，使网页写请求通过完整来源校验；其他来源和 `Sec-Fetch-Site: cross-site` 仍返回 403。应用不依据客户端可伪造的代理头放行请求。域名变更时修改此参数并重建主应用容器。
+Instabox 转发后应用收到的 Host 为 `NET_IP_0001:NET_PORT_0002`。部署 `.env` 的 `PUBLIC_ORIGIN` 显式指定上述 HTTPS 公网来源，并传入 `NAS_PUBLIC_ORIGIN`，使网页写请求通过完整来源校验；其他来源和 `Sec-Fetch-Site: cross-site` 仍返回 403。应用不依据客户端可伪造的代理头放行请求。域名变更时修改此参数并重建主应用容器。
 
 ## BT 初始化与搜索来源（2026-12-07）
 
@@ -32,9 +32,9 @@ qBittorrent 使用固定 5.2.4-1 镜像，真实永久凭据认证、v5.2.4 版�
 
 Jackett 当前配置站点数为 0，搜索仍为 `configuration_required`。在本机终端保持以下 SSH 隧道运行：
 
-    ssh -N -L 19117:127.0.0.1:19117 instabox
+    ssh -N -L NET_PORT_0004:NET_IP_0001:NET_PORT_0004 instabox
 
-随后打开 `http://127.0.0.1:19117`，先设置 Jackett 管理密码，再添加自己有权使用的站点。回到栖库引擎设置点击“同步来源”；超过 8 个候选时按界面选择最多 8 个。平台公网 8090 地址提供主应用，不直接提供 Jackett 管理页。
+随后打开 `NET_URL_0603`，先设置 Jackett 管理密码，再添加自己有权使用的站点。回到栖库引擎设置点击“同步来源”；超过 8 个候选时按界面选择最多 8 个。平台公网 8090 地址提供主应用，不直接提供 Jackett 管理页。
 
 首次 Jackett 检查暴露助手错误限定 API Key 为十六进制；固定上游实际生成 32 位小写字母数字。已修正为固定 32 位 ASCII 字母数字并只更新助手，保留现有密钥、安装身份和两引擎容器；原任务只重试 Jackett。原助手镜像保留 `instabox-20261207-before-key-fix` 标签用于诊断回退，旧版本仍有此校验问题。
 
@@ -42,7 +42,7 @@ Jackett 当前配置站点数为 0，搜索仍为 `configuration_required`。在
 
 ## MoviePilot 部署与资源搜索（2026-12-07）
 
-MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb`。容器 `nas-engine-6194ed049645-moviepilot` 位于既有 `nas_instabox_engines` 网络，栖库连接地址为内部 `http://nas-engine-6194ed049645-moviepilot:3000`。用户已自行初始化并保存 API 连接；容器健康、API 连接和站点用户认证分别验收。
+MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bde2d79bbbccb5ce83f926b4da887b6fcc7c9457730095d6ebb`。容器 `nas-engine-6194ed049645-moviepilot` 位于既有 `nas_instabox_engines` 网络，栖库连接地址为内部 `NET_URL_0604`。用户已自行初始化并保存 API 连接；容器健康、API 连接和站点用户认证分别验收。
 
 | 持久位置 | MoviePilot 容器位置 | 用途 |
 | --- | --- | --- |
@@ -53,9 +53,9 @@ MoviePilot 使用固定摘要 `jxxghp/moviepilot-v3:3.2.8@sha256:51cf8fe90a474bd
 
 后两个卷由 Docker 存储管理，不是部署根内的 bind 目录。栖库继续只读挂载资源完成区；外部下载、复制整理与栖库登记入库分别进行。跨独立挂载采用复制，不能依赖硬链接或原子移动。
 
-管理端口仅发布到宿主 `127.0.0.1:19130`。本机保持以下转发后访问 `http://127.0.0.1:19130`：
+管理端口仅发布到宿主 `NET_IP_0001:NET_PORT_0007`。本机保持以下转发后访问 `NET_URL_0600`：
 
-    ssh -N -L 19130:127.0.0.1:19130 instabox
+    ssh -N -L NET_PORT_0007:NET_IP_0001:NET_PORT_0007 instabox
 
 栖库路径为“资源收集 → 来源 → MoviePilot → 管理 → 搜索获取”。先搜索影片资料，确认片名及年份，再“查找下载资源”。2026-12-07 修复外部 API 误用 RSS 的 8 秒响应头/12 秒请求时限问题，版本、认证和资源读取共享原 45 秒总预算；真实超时有独立提示。固定版本返回“未搜索到任何资源”时，页面提示“MoviePilot 未找到可下载资源，请检查用户认证、启用站点及筛选条件”，保持失败，不伪装成成功空列表。
 
@@ -86,7 +86,7 @@ Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用�
     ssh instabox
     cd /data/home/software/nas
 
-部署根的 `.env` 从 `deploy/instabox.env.example` 创建，含固定项目名和完整 Compose 文件组合，各参数带中文解释。因此后续可直接执行：
+部署根的 `.env` 从 `deploy/NET_HOST_0050` 创建，含固定项目名和完整 Compose 文件组合，各参数带中文解释。因此后续可直接执行：
 
     python3 -B scripts/project_env.py -- docker compose config --quiet
     python3 -B scripts/project_env.py -- docker compose ps
@@ -104,7 +104,7 @@ Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用�
 
 来源边界验收可以重复运行，脚本只发送空 JSON，不创建账号：
 
-    python3 -B scripts/project_env.py -- python3 -B scripts/verify_origin.py --base-url https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech --public-origin https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech --output .runtime/deploy/public-origin-evidence.json
+    python3 -B scripts/project_env.py -- python3 -B scripts/verify_origin.py --base-url NET_URL_0419 --public-origin NET_URL_0419 --output .runtime/deploy/public-origin-evidence.json
 
 需要停止完整部署时，先停止助手拥有的动态引擎和组件，等待命令成功，再停止三个 Compose 服务：
 
@@ -120,3 +120,5 @@ Docker镜像和containerd快照位于16GiB系统盘，与`/data`数据盘可用�
 网页数据库备份不包含媒体、载荷、引擎配置及采集令牌。升级前保存镜像身份和一致性数据库快照；整栈备份须在所有写入方停止后保存上述持久目录。回滚需要对应版本的镜像与数据，不能假设旧程序能读取未来 schema。
 
 构建和部署证据以当前 Trellis 任务的 summary 及远端 `.runtime/deploy` 为准；工具依赖探测与容器健康不证明真实站点搜索、BT 载荷或大影片性能已经通过。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

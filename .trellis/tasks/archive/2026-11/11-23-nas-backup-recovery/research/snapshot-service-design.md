@@ -15,7 +15,7 @@ S03.1 可以作为不迁移数据库、不新增配置/API/UI 的完整小 PR：
 | `internal/app/instance.go`、`instance_linux.go`、`instance_windows.go` | 在线实例已持有canonical数据目录OS独占租约。在线快照不再次获取同目录租约，不以端口/PID代替它。此锁也不代替临时目录权限。 |
 | `scripts/verify.py:272–279` | 现有断言覆盖下载SQLite头、完整性、schema5及媒体/收集表；未覆盖共同互斥、失败清理和检查器只读性，不代表本次已运行。 |
 | `scripts/verify_baseline.py`、`scripts/verify_account.py:23` | 已有 `OwnedProcess`、`new_run_root`、`clean_environment`、`wait_ready` 和产物摘要，可复用隔离验证生命周期。 |
-| `go.mod`、本地固定模块文档 | Go1.26.0；`modernc.org/sqlite v1.62.0`；其 `doc.go:143–179` 明确支持 `file:` URI及SQLite URI参数，连接状态会随池中物理连接保留。 |
+| `go.mod`、本地固定模块文档 | Go1.26.0；`NET_HOST_0033/sqlite v1.62.0`；其 `doc.go:143–179` 明确支持 `file:` URI及SQLite URI参数，连接状态会随池中物理连接保留。 |
 
 检索先用现有CodeGraph CLI定位 `backup/openDatabase/RunWithOptions/freeDiskBytes/acquireInstance`，再定向读源码；没有重建索引。当前 `.current-task` 仍为S02；本研究不切换它。读取时 `cmd/nas/main.go` 尚未出现S02.3离线分派，S03实施前需读取届时最终代码，避免重复维护入口。
 
@@ -191,8 +191,10 @@ python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --suite
 
 依据以仓库固定依赖与当前源码为首：`.trellis/tasks/11-23-nas-backup-recovery/prd.md`、父路线info和reliability research、runtime/cross-platform/account/baseline契约、现有API与三份恢复手册。本次为核对SQLite语义另查阅官方文档（2026-11-23）：
 
-- SQLite `VACUUM` 的INTO章节：一致快照、候选未完成的故障边界、目标要求与同步条件；当前文档不能替代对本仓库固定嵌入版本的实际验证。<https://www.sqlite.org/lang_vacuum.html>
-- SQLite URI文档：`mode=ro`与`immutable=1`的不同保证、Windows盘符及转义；immutable依赖文件不再变化这一前提。<https://www.sqlite.org/uri.html>
-- SQLite PRAGMA文档：integrity_check与foreign_key_check分工、quick_check覆盖差异。<https://www.sqlite.org/pragma.html>
+- SQLite `VACUUM` 的INTO章节：一致快照、候选未完成的故障边界、目标要求与同步条件；当前文档不能替代对本仓库固定嵌入版本的实际验证。[NET_URL_0285](../../../../../local/markdown-network-endpoints.md#net_url_0285)
+- SQLite URI文档：`mode=ro`与`immutable=1`的不同保证、Windows盘符及转义；immutable依赖文件不再变化这一前提。[NET_URL_0294](../../../../../local/markdown-network-endpoints.md#net_url_0294)
+- SQLite PRAGMA文档：integrity_check与foreign_key_check分工、quick_check覆盖差异。[NET_URL_0295](../../../../../local/markdown-network-endpoints.md#net_url_0295)
 
 本次验证状态：源码/任务/契约已只读核对，研究文件写后读回；Lint、TypeCheck与业务测试未运行（仅研究文档，无业务改动），不能记为pass。S03.1正式实施仍需完整执行本片质量门禁。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

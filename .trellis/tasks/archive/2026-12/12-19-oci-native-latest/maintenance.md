@@ -10,8 +10,8 @@
 cd /opt/nas-content-manager
 # 只读检查主应用和依赖容器状态。
 sudo docker compose ps
-# 正常TLS检查，域名不需要8090端口后缀。
-curl --fail --show-error --silent --max-time 30 --user-agent 'Mozilla/5.0' https://nas.adun01.ccwu.cc/healthz
+# 正常TLS检查，域名不需要NET_PORT_0002端口后缀。
+curl --fail --show-error --silent --max-time 30 --user-agent 'Mozilla/5.0' NET_URL_0484
 ```
 
 不要对常规更新执行全栈 down、删除卷或全局 prune；证书、账号、产品凭据和媒体不属于可重建缓存。
@@ -35,3 +35,5 @@ sudo docker compose up -d --no-deps --no-build --pull never --wait --wait-timeou
 `state.before.private.tar.gz`、`library.before.db` 含账号哈希和私密状态，不下载或提交到仓库。它们不包含完整媒体与其他产品卷；历史状态恢复超出本轮同 schema 镜像回退范围。实际恢复未经演练，发布过程也未触发自动回退。
 
 构建、候选与公网验收的精确证据见 `summary.md` 链接的 JSON。后续发布仍须重新盘点实时状态，不能将本轮 181 媒体/133 任务数量当作永久不变的断言。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

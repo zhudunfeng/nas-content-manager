@@ -107,18 +107,18 @@
 
 全部访问于 2026-11-17。以下均为上游官方或项目主仓库；固定版本源码优先用于解决 Wiki 残留旧描述的歧义。
 
-1. qBittorrent 5.0 WebUI API Wiki：<https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-5.0%29>。认证、同步、任务字段与接口总览；部分旧字段需与源码交叉核验。
-2. qBittorrent WebAPI changelog：<https://github.com/qbittorrent/qBittorrent/blob/master/WebAPI_Changelog.md>。5.0 start/stop 等变更、后续 fetchMetadata 能力；主分支可能继续演进，实施需固定版本。
-3. qBittorrent `release-5.0.5` API controller：<https://github.com/qbittorrent/qBittorrent/blob/release-5.0.5/src/webui/api/torrentscontroller.cpp>。`addAction`、`filePrioAction`、`setLocationAction`、start/stop 与 delete 参数。
-4. qBittorrent `release-5.0.5` TorrentImpl：<https://github.com/qbittorrent/qBittorrent/blob/release-5.0.5/src/base/bittorrent/torrentimpl.cpp>。`setSavePath`、moveStorage 与 MetadataReceived 停止条件。
-5. qBittorrent `release-5.0.5` native extension：<https://github.com/qbittorrent/qBittorrent/blob/release-5.0.5/src/base/bittorrent/nativetorrentextension.cpp>。元数据状态切换时暂停的实现。
-6. qBittorrent `release-5.0.5` JSON serializer：<https://github.com/qbittorrent/qBittorrent/blob/release-5.0.5/src/webui/api/serialize/serialize_torrent.cpp>。hash、infohash、进度、完成量与保存位置字段。
-7. 官方容器仓库：<https://github.com/qbittorrent/docker-qbittorrent-nox>。官方镜像、卷、UID/GID、端口、临时密码和多架构部署说明。
-8. Transmission 4.0.6 RPC spec：<https://github.com/transmission/transmission/blob/4.0.6/docs/rpc-spec.md>。固定协议参考；非对当前最新版的声称。
-9. aria2 官方手册：<https://aria2.github.io/manual/en/html/aria2c.html>。页面标识 1.37.0，支持 BT／JSON-RPC／metadata／选文件等；本次未安装或实测。
-10. anacrolix/torrent 主仓库：<https://github.com/anacrolix/torrent>。Go BT 库能力与嵌入方式。
-11. libtorrent torrent handle：<https://libtorrent.org/reference-Torrent_Handle.html>。move_storage 跨文件系统时复制及失败行为。
-12. libtorrent settings：<https://libtorrent.org/reference-Settings.html>。缓存、磁盘读写模式及与系统页缓存的关系。
+1. qBittorrent 5.0 WebUI API Wiki：[NET_URL_0013](../../../../../local/markdown-network-endpoints.md#net_url_0013)。认证、同步、任务字段与接口总览；部分旧字段需与源码交叉核验。
+2. qBittorrent WebAPI changelog：[NET_URL_0014](../../../../../local/markdown-network-endpoints.md#net_url_0014)。5.0 start/stop 等变更、后续 fetchMetadata 能力；主分支可能继续演进，实施需固定版本。
+3. qBittorrent `release-5.0.5` API controller：[NET_URL_0015](../../../../../local/markdown-network-endpoints.md#net_url_0015)。`addAction`、`filePrioAction`、`setLocationAction`、start/stop 与 delete 参数。
+4. qBittorrent `release-5.0.5` TorrentImpl：[NET_URL_0016](../../../../../local/markdown-network-endpoints.md#net_url_0016)。`setSavePath`、moveStorage 与 MetadataReceived 停止条件。
+5. qBittorrent `release-5.0.5` native extension：[NET_URL_0017](../../../../../local/markdown-network-endpoints.md#net_url_0017)。元数据状态切换时暂停的实现。
+6. qBittorrent `release-5.0.5` JSON serializer：[NET_URL_0018](../../../../../local/markdown-network-endpoints.md#net_url_0018)。hash、infohash、进度、完成量与保存位置字段。
+7. 官方容器仓库：[NET_URL_0019](../../../../../local/markdown-network-endpoints.md#net_url_0019)。官方镜像、卷、UID/GID、端口、临时密码和多架构部署说明。
+8. Transmission 4.0.6 RPC spec：[NET_URL_0020](../../../../../local/markdown-network-endpoints.md#net_url_0020)。固定协议参考；非对当前最新版的声称。
+9. aria2 官方手册：[NET_URL_0021](../../../../../local/markdown-network-endpoints.md#net_url_0021)。页面标识 1.37.0，支持 BT／JSON-RPC／metadata／选文件等；本次未安装或实测。
+10. anacrolix/torrent 主仓库：[NET_URL_0022](../../../../../local/markdown-network-endpoints.md#net_url_0022)。Go BT 库能力与嵌入方式。
+11. libtorrent torrent handle：[NET_URL_0023](../../../../../local/markdown-network-endpoints.md#net_url_0023)。move_storage 跨文件系统时复制及失败行为。
+12. libtorrent settings：[NET_URL_0024](../../../../../local/markdown-network-endpoints.md#net_url_0024)。缓存、磁盘读写模式及与系统页缓存的关系。
 
 ## Caveats / Not Found
 
@@ -127,3 +127,5 @@
 - 5.x Wiki 存在字段陈旧，磁力“选文件前无有效负载”的行为、纯 v2 identity、sidecar 第一次密码初始化和迁移失败恢复必须列为实现前技术探针。
 - 引擎能从下载根内写普通文件，不等于不可信种子可自由选择系统路径；上传限制、路径清单、服务端目录模板、禁用任意 shell 完成钩子与最小挂载都仍属应用职责。
 - 本文未建议资源搜索、RSS、PT 自动化或边下边播；是否继续做种与每任务限速可在 PRD 中作为可见策略收敛，不能暗改用户现有实例的全局偏好。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

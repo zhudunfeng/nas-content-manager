@@ -70,7 +70,7 @@ JMComic 的默认 1500 页是来源级选章总预算，可设置为 1–10000�
 
 ## 网络与配置边界
 
-两个插件均经过受控代理。`allowPrivate` 默认 false；已明确授权的单个来源可访问允许的私网/回环与自定义端口，但公网仅 80/443，保留地址/元数据地址仍拒绝，所有 DNS 答案必须通过检查。Huangguo 清单及媒体资源仍要求 HTTPS。配置继承的 `NO_PROXY` 不能绕过规则。见 `internal/collectionworker/proxy.go` 与 `.trellis/spec/backend/plugin-private-network-contract.md`。
+两个插件均经过受控代理。`allowPrivate` 默认 false；已明确授权的单个来源可访问允许的私网/回环与自定义端口，但公网仅 NET_PORT_0006/NET_PORT_0010，保留地址/元数据地址仍拒绝，所有 DNS 答案必须通过检查。Huangguo 清单及媒体资源仍要求 HTTPS。配置继承的 `NO_PROXY` 不能绕过规则。见 `internal/collectionworker/proxy.go` 与 `.trellis/spec/backend/plugin-private-network-contract.md`。
 
 Huangguo CDN 访问头只给原始精确 HTTPS origin 的允许后缀；跨源/子域或不匹配扩展名不携带访问值。因此浏览器能播但跳转目标需要同样私密头时，也可能被本地边界拒绝。见 `internal/collectionworker/uav_relay.go:96`。
 
@@ -85,3 +85,5 @@ Huangguo CDN 访问头只给原始精确 HTTPS origin 的允许后缀；跨源/�
 - 读取 `.trellis/spec/backend/{collection,jmcomic,uav,uav-access,plugin-private-network}-contract.md`，区分设计契约与当前代码。
 - 仅文档分析：未更改业务代码，未生成单元测试，未启动实际下载、浏览器、Docker 或远程会话；不宣称真实站点/目标 NAS 验收通过。
 - 未读取线上环境，表格里的默认 2 并发、20 GiB/10 GiB、512 MiB 并不代表特定部署的有效值。若需解释某个失败任务，下一步应核对其冻结请求、worker 配置与安全日志，再判断命中了哪项限制。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

@@ -8,7 +8,7 @@
 
 四组件同时挂既有 downloads 到 `/downloads` 及 collection-media 到 `/data`；媒体从 `/data/library/<组件>` 整理。配置/缓存卷固定按 installation + component + role 派生，local无Options，labels含installation/component/role/template及私密state授权nonce。GET不写授权/建卷。绑定记录必须持久且失败停止后续副作用；未知同名卷拒绝，create失响应通过inspect精确对账。配置卷用容器初始化创建自身权限，不读取内置账号或API key。
 
-公开端口只绑定 `127.0.0.1`：19130→MP3000、19132→AB7892、19133→Sonarr8989、19134→Radarr7878。MP内部地址用3000（官方nginx代理API），只发布此端口。固定环境设置与必要root init沿用官方推荐，禁用自更新，不挂Docker socket、不privileged/no-new-privileges，固定网络、日志限额。严格校验受管实际镜像ID、挂载、ports、network、privilege等，无任意浏览器参数。
+公开端口只绑定 `NET_IP_0001`：NET_PORT_0007→MPNET_PORT_0001、NET_PORT_0053→ABNET_PORT_0014、NET_PORT_0054→SonarrNET_PORT_0069、NET_PORT_0055→RadarrNET_PORT_0071。MP内部地址用NET_PORT_0001（官方nginx代理API），只发布此端口。固定环境设置与必要root init沿用官方推荐，禁用自更新，不挂Docker socket、不privileged/no-new-privileges，固定网络、日志限额。严格校验受管实际镜像ID、挂载、ports、network、privilege等，无任意浏览器参数。
 
 ## 共用 DTO（新增 internal/enginecontract/collection.go）
 
@@ -50,9 +50,9 @@ deploy使用 `CollectionDeployRequest`，模板/告知/主动确认三者都核�
 
 ## 前端契约
 
-新类型/函数放 `web/src/collection-components.ts`（避免与旧types大文件冲突），EngineTaskResponse等共用现有types。`CollectionComponentDeploy.vue`只嵌入来源表单，不包含新DialogShell或嵌套form。props service:string；emit connect(component:CollectionComponent) 预填当前服务baseUrl、externalUrl（仅浏览器在宿主本机时生成localhost入口）、allowPrivate=true，进入原API表单。部署来源切换时中止请求并拒绝旧响应，持久requestId仅含非敏感component/template，不持久凭据；失败不清空原UUID，读404允许清理。确认默认未勾选，接受后固定任务意图，任务结束刷新状态。控件type=button防止误保存外层form。
+新类型/函数放 `web/src/collection-components.ts`（避免与旧types大文件冲突），EngineTaskResponse等共用现有types。`CollectionComponentDeploy.vue`只嵌入来源表单，不包含新DialogShell或嵌套form。props service:string；emit connect(component:CollectionComponent) 预填当前服务baseUrl、externalUrl（仅浏览器在宿主本机时生成NET_HOST_0002入口）、allowPrivate=true，进入原API表单。部署来源切换时中止请求并拒绝旧响应，持久requestId仅含非敏感component/template，不持久凭据；失败不清空原UUID，读404允许清理。确认默认未勾选，接受后固定任务意图，任务结束刷新状态。控件type=button防止误保存外层form。
 
-流程：选服务 → 连接已有 / 在此部署 → 明确部署确认 → 真实分层进度 → 首次配置说明/入口 → 连接此组件并输入凭据 → 原保存并检测。远程浏览器不打开错误的localhost，显示宿主端口+隧道说明，复制内部服务地址不等于API已连接。
+流程：选服务 → 连接已有 / 在此部署 → 明确部署确认 → 真实分层进度 → 首次配置说明/入口 → 连接此组件并输入凭据 → 原保存并检测。远程浏览器不打开错误的NET_HOST_0002，显示宿主端口+隧道说明，复制内部服务地址不等于API已连接。
 
 ## 桌面发布兼容
 
@@ -63,3 +63,5 @@ deploy使用 `CollectionDeployRequest`，模板/告知/主动确认三者都核�
 - helper implement agent：`internal/enginecontract/collection.go`、`internal/enginehelper/**`，固定模板/状态/任务/卷/停止与隔离行为测试（运行后清除临时单测）。不改desktop/compose/web/app。
 - app/UI implement agent：`internal/app/collection_components.go` 与原routes注册小改、`web/src/collection-components.ts`、`web/src/components/CollectionComponentDeploy.vue`、`CollectionSourceDialog.vue`及必要样式。按以上精确DTO，不改helper/desktop。
 - root：Compose、desktop严格验证与停止预算、PRD/spec/docs、最终隔离协议/浏览器与回归验收。共享文件变更提前沟通。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

@@ -18,7 +18,7 @@
 | `internal/desktop/launcher.go:376–381` | native 覆盖地址/数据/媒体，其他键来自只读 os.Getenv | 原生 NAS_BACKUP_DIR 可沿用 lookup；不增加 desktop.json 字段，也不 Setenv。 |
 | `internal/desktop/docker_compose.go:169–192`、Compose 模板 | 桌面 Docker 用固定环境及卷身份检测，不自动转发任意宿主环境 | 默认 `/data/backups` 可直接沿用现有 data 卷。本片不增加任意宿主挂载。若显式向固定模板增加环境键，模板、serviceEnvironment、已有容器检测/升级兼容须同片核对；不能只改一份 YAML。 |
 
-现有固定依赖为 Go 1.26.0、modernc.org/sqlite v1.62.0；账号实施工作区已固定 x/term。本研究不改依赖。原 `GET /api/backup` 的鉴权、文件响应、锁和错误映射继续由 S03.1 冻结契约负责。
+现有固定依赖为 Go 1.26.0、NET_HOST_0033/sqlite v1.62.0；账号实施工作区已固定 x/term。本研究不改依赖。原 `GET /api/backup` 的鉴权、文件响应、锁和错误映射继续由 S03.1 冻结契约负责。
 
 ## 2. 推荐的最小范围与固定限额
 
@@ -246,5 +246,7 @@ POSIX同目录rename、文件Sync、目录Sync与Windows行为不能混称；Go 
 ## 11. 依据与冻结前必核项
 
 - 项目：本任务PRD/冻结S03.1 info、`research/snapshot-service-design.md`；父路线info及reliability研究；backend runtime/cross-platform/account/baseline契约；cross-layer/code-reuse指南；`docs/api.md`、`docs/collection.md`、`docs/components.md`、`docs/windows.md`。当前源码才是“已实现”的依据，旧文档中的v4说明不覆盖实际v5。
-- 官方参考：Go os（尤其Rename/Root/Sync）https://pkg.go.dev/os ；SQLite VACUUM INTO https://www.sqlite.org/lang_vacuum.html ；SQLite事务原子性边界 https://www.sqlite.org/atomiccommit.html 。当前网页不替代固定Go1.26/modernc嵌入版本与目标文件系统实测；跨资源发布并非SQLite事务能自动包住。
+- 官方参考：Go os（尤其Rename/Root/Sync）NET_URL_0284 ；SQLite VACUUM INTO NET_URL_0285 ；SQLite事务原子性边界 NET_URL_0286 。当前网页不替代固定Go1.26/modernc嵌入版本与目标文件系统实测；跨资源发布并非SQLite事务能自动包住。
 - 冻结必须明确接受：24小时UUIDv7/压缩摘要与原无限“返回原run”的差异，expiresAt固定由requestTime+24小时推导及精确边界；严重新时钟错误的保守手动退路；非Unix发布/目录持久化能力不足时整个持久发布失败、不得降级completed（7.1），该平台可能暂不可用；root默认同盘与database-only范围；真实设备未验单列。不得省掉schema6与离线账号维护器的同步门禁。本研究不新增时钟修复CLI或其它维护命令。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

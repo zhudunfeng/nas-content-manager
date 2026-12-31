@@ -42,23 +42,23 @@
 
 #### Python 与 UAV
 
-- 固定 Python URL：`https://www.python.org/ftp/python/3.14.4/python-3.14.4-embed-amd64.zip`。
+- 固定 Python URL：`NET_URL_0327`。
 - 固定 SHA256：`cda80a9b1e75c0f1b4f9872ca1b417f0d19bce32facc811aea9180e70fad5fb9`（既有assembler锁，来源说明为官方zip.sigstore中的SHA2_256；并非本次完成Sigstore验证）。
-- UAV源码：`https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/d40f09457fbd38dd7dc94580637242afafaf3939`。
+- UAV源码：`NET_URL_0302`。
 - 本次实际内存下载 **1,952,930字节**，SHA256=`88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`，与契约匹配。
 - UAV `pyproject.toml` 指定 setuptools build_meta，`src/uav_downloader` 包，version 3.8.4，Apache-2.0。它还声明 GUI/AI依赖；现有项目有意只装经审查无头闭包，自动初始化不得改成pip安装上游全量依赖。
 
 #### yt-dlp
 
-- 固定官方EXE：`https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/yt-dlp.exe`。
+- 固定官方EXE：`NET_URL_0346`。
 - SHA256=`f5389d3698ecde4ef06f4e6b1ce0294fe9ac1396228c8990b8d3416d6d177a7d`。
 - 当前 `.runtime/tools/uav-windows/yt-dlp.exe` 大小23,575,744字节，之前任务已经版本/完整性/实际执行验证；本次未重复全EXE网络下载。
 - 正式分发仍遵从 `scripts/ytdlp_runtime.py`；自动下载安装上游文件不能伪造 `correspondingSourceReviewed=true` 或完整分发清单。
 
 #### FFmpeg 静态 x64 ZIP（本次发现可用且固定）
 
-- 构建方页面：`https://www.gyan.dev/ffmpeg/builds/`（页面列出该固定版本package及hash）。
-- 固定ZIP：`https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip`。
+- 构建方页面：`NET_URL_0347`（页面列出该固定版本package及hash）。
+- 固定ZIP：`NET_URL_0348`。
 - 官方hash：同URL追加 `.sha256`，本次实际HTTP读取=`60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba`。
 - 本次HEAD：HTTP200，无重定向，`Content-Length=114768076`；支持HTTP206 Range。
 - 本次用Range实际检查ZIP中央目录，49项，固定根 `ffmpeg-9.0.2-essentials_build/`：
@@ -68,7 +68,7 @@
   - 无配套DLL成员，README声明static build，避免先前本机shared FFmpeg需7个DLL的环境耦合。
   - `LICENSE`：35,147字节，实际解压读取SHA256=`8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903`。
   - `README.txt`：41,577字节，实际解压读取SHA256=`0342de6bb39dd421cbec2c00d89ad274b640d75ad3f2cab09ffd647ce2d8f949`。
-- README标明GPLv3、完整构建配置、包含libx264和libx265，源码链接 `https://github.com/FFmpeg/FFmpeg/commit/946fcce07b`。保留LICENSE和README材料及来源receipt；完整第三方对应源码分发审查仍单独处理。
+- README标明GPLv3、完整构建配置、包含libx264和libx265，源码链接 `NET_URL_0349`。保留LICENSE和README材料及来源receipt；完整第三方对应源码分发审查仍单独处理。
 - 可固定整个ZIP SHA256后只提取二EXE+LICENSE/README，不需要把ffplay或doc树加入运行闭包。安装器仍需本机实际执行二EXE并做真实离线encode/probe/decode以证明DLL/系统依赖可用。
 
 ## Related specs
@@ -85,3 +85,5 @@
 - 未发现已发布的项目完整bootstrap bundle host；不使用凭空假定URL。
 - 先前原UAV wheel缓存已不存在；重新生成小型payload时必须用自身hash和准确名称，不能假称重新获得原wheel。
 - 原spec禁止终端联网安装/构建是前任务边界；新用户要求允许固定依赖自动初始化，需要同步修改spec，保留“不调用pip、不编译、不改全局环境、不降低加载器校验”的核心约束。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

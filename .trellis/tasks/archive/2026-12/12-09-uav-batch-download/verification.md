@@ -30,7 +30,7 @@ git diff --check
 - 正式搜索接口：键盘空格勾选、跨页保留与去重、同条件刷新、摘要取消另一页条目、清空/本页全选、关键词/来源/站点/画质失效、迟到搜索隔离、关闭重开清理。黄果同剧两个单集保持不同身份。
 - 受控12条长标题搜索响应：最多10条、整页超额禁止且不截断、取消释放名额；375/768/1024/1440宽度和明暗主题均无横向溢出，原生标签至少44px，焦点留在模态内，Escape恢复入口焦点。视口变化后等待两帧再测量。已人工回读最终375浅/深色、1440深色原图。截图为 `uav-batch-<width>-<theme>.png`。
 - 受控列表指向正式服务预览：中间一条失败后仍继续后续视频；勾选和预览不创建任务。正式来源PATCH配合页面刷新覆盖单条/批次迟到成功与错误，旧响应不恢复状态，旧循环不继续预览第二条。
-- SupJav两条正式预览均冻结相同 `accessMode=auto`、`mirror=supjav.com`、`route=ST`、`resolution=720`；确认前变更线路使旧批次失效，不创建任务。
+- SupJav两条正式预览均冻结相同 `accessMode=auto`、`mirror=NET_HOST_0034`、`route=ST`、`resolution=720`；确认前变更线路使旧批次失效，不创建任务。
 - 正式跨页选择1001和1003，一次确认实际生成两个独立UUID任务，首项受理不关闭弹窗。第二条已被服务接受后只中断浏览器响应；将客户端时间推进至2100年模拟预览过期后，重试仍使用原UUID和完整body，总任务数保持2，每条实际下载仅1次。
 - 两条真实worker下载、FFmpeg校验、发布和扫描后入库；每条标题严格等于接受预览后保存的任务标题，磁盘仍为 `media.mp4`。实际鉴权Range返回MP4，原播放器读取真实画面与时长。再次选择同视频只读定位原任务，不重下。截图 `uav-batch-accepted.png`、`uav-batch-player.png` 已回读。
 - 原单条搜索、五站、黄果与SupJav独立预览、20个仅链接兼容站、兼容URL下载入库/播放、访问选项、具体错误、迟到响应、页码边界、预览过期和稳定单条重试回归通过，计入最终86项。受控HTTP错误/时间/路由只作为界面和请求身份专项证据。
@@ -58,3 +58,5 @@ git diff --check
 - [需求](prd.md)、[研究](research/uav-batch.md)、[实现](research/implementation.md)、[独立检查](research/check-report.md)。
 - `scripts/verify_uav_search_batch.py`，复用 `verify_uav.py`、`verify_uav_browser.py` 及现有产物身份工具。
 - `.trellis/spec/frontend/app-contract.md`、`.trellis/spec/backend/uav-contract.md`、`.trellis/spec/backend/uav-access-contract.md`、`docs/uav.md`、`docs/api.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

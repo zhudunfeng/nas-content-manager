@@ -12,7 +12,7 @@
 | `README.md` | 无已发布公共镜像；部署需配置 `.env` 并源码构建；本机构建需携带 `web/dist` | 发布真正构建好的 Windows 包和固定版本 Docker 镜像，不能仅包装开发脚本 |
 | `scripts/dev.ps1` | 调用 Go/npm，仅有开发/编译入口 | 保留开发用途；增加面向用户的 EXE，不要求用户安装开发工具 |
 | `cmd/nas/main.go` | 读取环境变量，输出控制台日志，依赖终止信号关闭 | 新增 Windows GUI 子系统入口，复用后端；保留原 CLI |
-| `internal/app/config.go` | 配置来自环境变量，路径相对当前工作目录；默认 `:8090`、`data`、`media`、`web/dist` | 原生启动器使用稳定数据目录、回环监听、持久配置；保留原 CLI/容器默认 |
+| `internal/app/config.go` | 配置来自环境变量，路径相对当前工作目录；默认 `:NET_PORT_0002`、`data`、`media`、`web/dist` | 原生启动器使用稳定数据目录、回环监听、持久配置；保留原 CLI/容器默认 |
 | `internal/app/server.go:Run` | 打开数据库、启动下载/引擎/扫描后才 `ListenAndServe`，启动日志早于绑定结果 | 在打开数据库和恢复任务前取得数据目录锁；预先绑定并持有实际 listener，真实就绪后打开浏览器 |
 | `internal/app/server.go:static` | 通过 `os.Stat/http.ServeFile` 提供外置资源，缺失时报前端未构建 | 抽象受限静态 FS；发布包嵌入构建产物，开发模式继续外置 |
 | `internal/app/server.go:settings`、`cache.go`、`music.go` | 使用 `LookPath` 或命令名查找 ffmpeg/ffprobe | 统一工具定位到已校验包内绝对路径；诊断与执行使用同一个解析结果 |
@@ -40,3 +40,5 @@
 - 仓库当前未见面向用户的 Windows 启动器、发布打包流水线或安装器。
 - 本轮仅形成计划，没有构建/运行原生发布包，也未部署 Docker、修改系统或访问远程服务器。
 - 旧 BT 任务在旧服务器上受到 registry/旧 seccomp 环境限制，不能将旧诊断结果升级为完整 Docker Desktop 两引擎成功证据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

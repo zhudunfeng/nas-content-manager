@@ -23,7 +23,7 @@
 
 - 共享 Go/Vue/SQLite 与媒体业务内核，不分叉一套 Windows 媒体服务；平台差异集中在入口、目录选择、配置目录、单实例、工具路径和桌面生命周期层。
 - 原 `cmd/nas` CLI、环境变量配置、Linux headless 运行、生产 Dockerfile、Linux bind 部署与现有 API 必须兼容；Linux 服务器不需要桌面、浏览器、托盘或 WebView 才能启动。
-- Windows-only 的 `golang.org/x/sys/windows`、Win32/COM 调用与平台结构体置于 `_windows.go` 或相应 build tags，其他平台提供匹配接口或明确能力降级。不能将 Windows GUI 初始化放到共享包的无条件 import/init 中。
+- Windows-only 的 `NET_HOST_0001/x/sys/windows`、Win32/COM 调用与平台结构体置于 `_windows.go` 或相应 build tags，其他平台提供匹配接口或明确能力降级。不能将 Windows GUI 初始化放到共享包的无条件 import/init 中。
 - Windows 原生服务与 Linux 服务可以使用相同数据库 schema，但不能共用一个运行中的 DB，不能假设 `E:/Media` 与 `/media` 表示同一目录；跨模式/跨平台迁移需要停机快照、路径重映射和下载状态核对。
 - 新 named volume 驱动是额外能力，不能把现有 Linux helper bind 驱动整体删除或放宽归属核验。Linux 与 Windows Docker Desktop 分别验收。
 - 构建矩阵建议为 Linux amd64/arm64 的 app/helper、Windows amd64 的 app/launcher。Windows 原生不构造可运行的 helper；Windows ARM64 如未做原生运行验证须标明未纳入首期支持。
@@ -107,17 +107,17 @@ Microsoft 对 WSL 文件权限的官方说明表明：Windows 文件默认没有
 
 访问日期均为 2026-11-18；仅使用官方资料。版本号在实际实施时应重新固定，不据搜索摘要宣称某框架已被本项目集成。
 
-1. Go embed：https://pkg.go.dev/embed — 编译时资源、包相对路径与 `..` 限制。引用标识 `turn716856search0`。
-2. Docker Windows install：https://docs.docker.com/desktop/setup/install/windows-install/ — 安装模式、前置环境和首次启用 WSL2 权限。引用标识 `turn546955view0`。
-3. WSL install：https://learn.microsoft.com/en-us/windows/wsl/install — 首次启用命令和重启。引用标识 `turn309317view0`。
-4. Docker WSL best practices：https://docs.docker.com/desktop/features/wsl/best-practices/ — Linux 文件系统与 Windows bind 的差异。引用标识 `turn546955view1`。
-5. Docker volumes：https://docs.docker.com/engine/storage/volumes/ — daemon 管理的持久卷、生命周期、共享和备份边界。引用标识 `turn546955view2`。
-6. WSL file permissions：https://learn.microsoft.com/en-us/windows/wsl/file-permissions — metadata 默认关闭、chmod 与 NTFS 权限。引用标识 `turn546955view3`。
-7. Windows folder dialog：https://learn.microsoft.com/en-us/windows/win32/shell/common-file-dialog — IFileDialog 现代对话框、COM 线程及取消处理。引用标识 `turn725469view0`。
-8. Windows notification area：https://learn.microsoft.com/en-us/windows/win32/shell/notification-area — Shell_NotifyIcon 系统通知区域图标。引用标识 `turn725469view1`。
-9. Wails Windows：https://v2.wails.io/docs/v2.15.0/guides/windows/ — WebView2 运行依赖与处理策略。引用标识 `turn309317view1`；v3 安装说明 https://v3.wails.io/quick-start/installation/，引用标识 `turn309317view2`。
-10. Tauri prerequisites：https://v2.tauri.app/start/prerequisites/ — Rust/MSVC 构建环境与 WebView2。引用标识 `turn309317view3`。
-11. Go build：https://pkg.go.dev/cmd/go — 构建与环境参数，Windows 可执行文件后缀。引用标识 `turn725469view2`。
+1. Go embed：NET_URL_0100 — 编译时资源、包相对路径与 `..` 限制。引用标识 `turn716856search0`。
+2. Docker Windows install：NET_URL_0101 — 安装模式、前置环境和首次启用 WSL2 权限。引用标识 `turn546955view0`。
+3. WSL install：NET_URL_0102 — 首次启用命令和重启。引用标识 `turn309317view0`。
+4. Docker WSL best practices：NET_URL_0103 — Linux 文件系统与 Windows bind 的差异。引用标识 `turn546955view1`。
+5. Docker volumes：NET_URL_0104 — daemon 管理的持久卷、生命周期、共享和备份边界。引用标识 `turn546955view2`。
+6. WSL file permissions：NET_URL_0105 — metadata 默认关闭、chmod 与 NTFS 权限。引用标识 `turn546955view3`。
+7. Windows folder dialog：NET_URL_0106 — IFileDialog 现代对话框、COM 线程及取消处理。引用标识 `turn725469view0`。
+8. Windows notification area：NET_URL_0107 — Shell_NotifyIcon 系统通知区域图标。引用标识 `turn725469view1`。
+9. Wails Windows：NET_URL_0108 — WebView2 运行依赖与处理策略。引用标识 `turn309317view1`；v3 安装说明 NET_URL_0109，引用标识 `turn309317view2`。
+10. Tauri prerequisites：NET_URL_0110 — Rust/MSVC 构建环境与 WebView2。引用标识 `turn309317view3`。
+11. Go build：NET_URL_0111 — 构建与环境参数，Windows 可执行文件后缀。引用标识 `turn725469view2`。
 
 ## Related Specs
 
@@ -135,3 +135,5 @@ Microsoft 对 WSL 文件权限的官方说明表明：Windows 文件默认没有
 - 官方资料未提供“Windows Docker bind 可原样满足本 helper 严格 Unix 权限契约”的承诺；必须通过适配和目标平台验收确认。
 - 已存在 Docker daemon accelerator 只代表可尝试，并不保证固定 GHCR/Docker Hub 镜像和摘要都能从阿里云代理获得。
 - Wails 比较依据官方 v2 Windows 指南与 v3 quick-start；不据此强制迁入某一框架版本。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

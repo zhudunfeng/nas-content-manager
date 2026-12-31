@@ -8,7 +8,7 @@
 
 - File：`internal/collectionworker/uav_bridge.py` 的 `install_transport`、`scoped_request` 及 Requests/curl 逐跳请求路径。
 - Issue：原边界只删除 CookieJar 的 `cf_clearance` 和显式 Cookie 头。上游在同站引导过程中保存的 `PHPSESSID`、`XSRF-TOKEN` 等其他父域 Cookie 仍由 HTTP 栈自动加入媒体子域请求。替换整个 `Session.request` 的传输 fixture 会跳过 Requests 的真实请求准备过程，已有头部断言无法发现此路径。
-- Reproduction：保留实际 Requests `Session.request`/`prepare_request`，只替换最终 `Session.send`，设置 `.jable.tv` 的假 `PHPSESSID`。修复前 `https://cdn.jable.tv/fixture` 的 PreparedRequest 实际包含 `PHPSESSID=FIXTURE-SOURCE-ONLY`；这是本地替代传输，无公网请求、无真实凭据。
+- Reproduction：保留实际 Requests `Session.request`/`prepare_request`，只替换最终 `Session.send`，设置 `.jable.tv` 的假 `PHPSESSID`。修复前 `NET_URL_0350` 的 PreparedRequest 实际包含 `PHPSESSID=FIXTURE-SOURCE-ONLY`；这是本地替代传输，无公网请求、无真实凭据。
 - Fix：新增 `scoped_cookie_jar`，在非来源域名或黄果匿名 API 请求前临时移除所有可覆盖来源域名的 jar Cookie；在 `finally` 中删除外域响应写入的来源域 Cookie、恢复原值。普通同站 Cookie 仍用于 Hanime1 XSRF/session 引导，媒体自身域名 Cookie 可继续使用。已保存的 clearance 仍只经 HTTPS 精确域名显式注入。
 - Regression：`scripts/verify_uav_bridge.py` 新增 `cookie_scope_checks`，保留 Requests 实际 PreparedRequest 构造并观察 curl 生产过滤后的底层 CookieJar；使用来源→媒体子域→来源的302链、外域父域投毒及后续媒体重访断言。两栈各5次请求，来源恢复2、投毒拒绝2、真实公网0，全部通过。
 - Spec：`.trellis/spec/backend/uav-access-contract.md` 补充所有来源 jar Cookie 的隔离/恢复、保留同站引导及媒体 Cookie、实际 PreparedRequest 验证要求。
@@ -48,3 +48,5 @@ python -B scripts/project_env.py -- .runtime/tools/uav-private/runtimes/uav/pyth
 ```
 
 私有 embeddable Python 的 `_pth` 不自动包含 `scripts`；直接文件调用曾因 `project_env` 不在路径而失败，随后使用上面的显式 `runpy` 入口通过。这是验证入口约束，不是产品运行时失败。临时 Cookie 复现源文件在保留结果后清理；持久回归保留在 `scripts/verify_uav_bridge.py`，未新增永久单元测试类。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

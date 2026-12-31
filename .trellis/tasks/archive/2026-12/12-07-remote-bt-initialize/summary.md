@@ -5,7 +5,7 @@
 ## 实际交付
 
 - 用户已明确接受首次使用告知。通过既有私有助手初始化固定摘要qBittorrent 5.2.4-1与Jackett v0.24.3065-ls36。原任务 `7309cf4ae06aa063c1320be98bc1c204` 最终completed、revision35；qB attempt1、Jackett attempt2。
-- qB永久凭据真实登录返回HTTP204和有效会话；认证版本为v5.2.4。主应用生产适配器成功接入日志与无密钥实例绑定均验证通过。qB WebUI未发布宿主端口，peer TCP/UDP固定6881。
+- qB永久凭据真实登录返回HTTP204和有效会话；认证版本为v5.2.4。主应用生产适配器成功接入日志与无密钥实例绑定均验证通过。qB WebUI未发布宿主端口，peer TCP/UDP固定NET_PORT_0003。
 - Jackett API Key认证Torznab发现正常，当前站点数0。搜索仍为configuration_required，需用户通过SSH隧道设置管理密码、添加自己的站点并回主应用同步来源。
 - 配置与载荷映射在 `/data/home/software/nas/engines`；主应用只读downloads、仅complete可入库。凭据继续由远端私有文件管理，未下载或输出到证据。管理员由用户先前自行创建，本轮未创建、重置或登录管理员。
 
@@ -38,3 +38,5 @@
 用户需配置自己的Jackett站点并同步来源，步骤见 `docs/instabox-deployment.md`。未执行关键词搜索、真实BT载荷、Peer公网可达性或大影片性能验收；54项不包含这些验证。四种外部资源组件与rclone来源继续保持用户按需部署/配置。
 
 代码与文档已留在工作区待用户审阅提交；未自动commit或归档。原远端部署任务保留其历史证据与review状态，不把本轮users1或已安装引擎反写成前次部署时的结果。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

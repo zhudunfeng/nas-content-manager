@@ -70,7 +70,7 @@ nas account reset-password --data-dir <已有目录> [--password-stdin]
 
 ### 4.1 已核对源码
 
-未改 go.mod/go.sum；通过官方 Go 模块代理在内存读取 `golang.org/x/term v0.48.0` 的 zip，检查了 term.go、term_windows.go、term_unix.go、terminal.go。官方版本/来源核验见 `offline-cli-notes.md`。
+未改 go.mod/go.sum；通过官方 Go 模块代理在内存读取 `NET_HOST_0001/x/term v0.48.0` 的 zip，检查了 term.go、term_windows.go、term_unix.go、terminal.go。官方版本/来源核验见 `offline-cli-notes.md`。
 
 - 顶层 term.ReadPassword 自行改变模式并 defer 恢复，没有 context 参数。Windows 内部还会复制句柄；不能以关闭原 stdin 证明内部读取已经取消。
 - 直接“读协程调用 term.ReadPassword，主协程取消便 Restore”有初始化竞态：主协程先恢复，读协程后切无回显，进程退出时遗留模式。禁止这种实现。
@@ -153,3 +153,5 @@ helper 用 GetConsoleMode 记录初始精确 mode，在观察到第一/第二固
 4. 删除仅本次生成的临时测试，做全套门禁，补操作手册、实际契约和交接记录，再独立复核。
 
 本记录不发起实现、提交或部署；现有 S02.2 业务、前端、依赖、验证器和报告均未改动。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

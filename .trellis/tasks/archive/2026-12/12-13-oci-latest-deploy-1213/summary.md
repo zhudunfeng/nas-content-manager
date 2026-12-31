@@ -7,7 +7,7 @@
 - OCI实时API核对实例ADUN003处于RUNNING，A1/1 OCPU/6GB，VNIC与忽略的本地SSH连接记录匹配；通过 `ssh instabox` 更新既有 `/opt/nas-content-manager`。未新增实例或变更云规则、配额。证据：[oci-target.json](oci-target.json)。
 - 冻结并核对444份受跟踪构建输入，在独立暂存目录原生构建ARM64镜像。主应用和worker使用 `oracle-20261213-a546716` 标签及镜像revision标记，前端vue-tsc/Vite和两个Go构建均通过。[source-manifest.json](source-manifest.json)、[build-result.json](build-result.json)。
 - 仅替换 `nas` 与 `nas-collection-worker`，带入66项下载策略设置及JMComic地址配置。helper代码无变化，其他12容器身份/镜像保持；14容器全部运行，有健康检查的容器均healthy。挂载、端口和环境变量映射全部保持，Caddy文件摘要保持。[rollout-result.json](rollout-result.json)、[verification.json](verification.json)。
-- 公开入口 `https://nas.adun01.ccwu.cc`，健康200；42份新静态资源源站摘要全部匹配，Cloudflare非首页资产精确匹配，首页按既有Analytics变换单独验收资源引用。MoviePilot页面及n8n readiness均200。无需变更域名。[verification.json](verification.json)。
+- 公开入口 `NET_URL_0486`，健康200；42份新静态资源源站摘要全部匹配，Cloudflare非首页资产精确匹配，首页按既有Analytics变换单独验收资源引用。MoviePilot页面及n8n readiness均200。无需变更域名。[verification.json](verification.json)。
 - 数据库schema12，integrity_check为ok、外键违反0；保留1账号、4媒体库、16媒体条目、3来源和15采集任务。管理员仍已初始化，不创建或重置账号。worker认证设置接口返回66字段/值、applying=0，web/JMComic/UAV能力可用；主应用设置GET/PUT在宿主和公网匿名请求均401。
 
 ## 备份与恢复
@@ -27,3 +27,5 @@
 ## 未验证边界和下一步
 
 未使用个人账号执行真实站点搜索/下载，没有保存或改变现有下载策略；管理员可在“能力设置 → 下载限制与运行策略”使用新功能。此次不复跑既有产品集成测试，历史功能测试见 `../12-13-download-runtime-settings/summary.md`；本次新证据是实际ARM64镜像构建、部署及生产只读验收。浏览器会话未操作，未打开任何Chrome窗口。记录可供审阅后自行提交。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

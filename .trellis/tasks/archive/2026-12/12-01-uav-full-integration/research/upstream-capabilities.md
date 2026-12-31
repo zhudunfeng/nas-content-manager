@@ -8,11 +8,11 @@
 
 ### Source identity and upgrade decision
 
-- Official repository: https://github.com/Alos21750/UAV-Downloader . `web.run` was attempted on the repository and raw pyproject but yielded an empty tool response; official HTTPS responses were independently retrieved through the project environment.
+- Official repository: NET_URL_0301 . `web.run` was attempted on the repository and raw pyproject but yielded an empty tool response; official HTTPS responses were independently retrieved through the project environment.
 - Current default branch `master` points to **aa3fdd5ffd46d29f36eafaa6d433cdd2559864cb**, version **3.8.7**. The repository homepage embedded `currentOid` and raw `pyproject.toml` establish these values. GitHub API was rate limited (403), so it was not used as evidence.
-- Current commit archive: https://codeload.github.com/Alos21750/UAV-Downloader/tar.gz/aa3fdd5ffd46d29f36eafaa6d433cdd2559864cb ; fetched size **1,972,574 bytes**, SHA256 **a04aa3fc0ecc817bd91558e2053a09542bf01cd16b39c204fd50554aca12892d**.
-- Existing project identity remains **3.8.4**, commit **d40f09457fbd38dd7dc94580637242afafaf3939**, source archive SHA256 **88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41**. Source reference: https://github.com/Alos21750/UAV-Downloader/tree/d40f09457fbd38dd7dc94580637242afafaf3939 . Independently fetched the official fixed archive (**1,952,930 bytes**) and confirmed this exact SHA256; all ten Python site modules plus `core/config.py` byte-match the installed source under `.runtime/tools/uav-private/runtimes/uav/Lib/site-packages/uav_downloader/`. This proves the inspected source bytes, not full native-runtime readiness (the existing manifest/bridge probe remains authoritative for that).
-- License **Apache-2.0**; pyproject author **ALOS**, alos21750@users.noreply.github.com. Preserve LICENSE and original source attribution. `upstream-source/LICENSE` is the inspected current license.
+- Current commit archive: NET_URL_0351 ; fetched size **1,972,574 bytes**, SHA256 **a04aa3fc0ecc817bd91558e2053a09542bf01cd16b39c204fd50554aca12892d**.
+- Existing project identity remains **3.8.4**, commit **d40f09457fbd38dd7dc94580637242afafaf3939**, source archive SHA256 **88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41**. Source reference: NET_URL_0352 . Independently fetched the official fixed archive (**1,952,930 bytes**) and confirmed this exact SHA256; all ten Python site modules plus `core/config.py` byte-match the installed source under `.runtime/tools/uav-private/runtimes/uav/Lib/site-packages/uav_downloader/`. This proves the inspected source bytes, not full native-runtime readiness (the existing manifest/bridge probe remains authoritative for that).
+- License **Apache-2.0**; pyproject author **ALOS**, alos21750@NET_HOST_0046. Preserve LICENSE and original source attribution. `upstream-source/LICENSE` is the inspected current license.
 - **Keep fixed 3.8.4 for this feature.** Current `core/config.py`, `sites/hanime1.py`, `sites/jabletv.py`, `sites/__init__.py`, both legacy adapter modules and CLI headless module are byte-identical to the existing installed fixed package. New auth, mirror or quality implementation is not required from 3.8.7.
 - Huangguo's anonymous endpoint **already exists in 3.8.4**. Diff against current HEAD changes only `SiteHuangguo.playlist_auth_params = ('sig',)` for upstream HLS cache fingerprinting. SupJav similarly adds `('t','s')`, cache ownership/retirement changes and `_hls_source_name` assignment; its metadata/provider resolver is unchanged. MissAV additionally rejects category slugs `fc2` and `1pondo`. The new base downloader changes concern upstream segment-cache ownership and cancellation; NAS uses its own locked downloader and publication gates.
 - Upgrading would change provenance checks in Python bridge, Go constants, runtime verifier, source/derived-wheel manifests, Windows bootstrap payload/recipe/current selection identity, fixed Docker build materials and release inventories. This cost brings no required search/auth/provider feature for this task.
@@ -21,11 +21,11 @@
 
 | NAS site | Upstream classes | Search/browse | Video URL | Media/lines | Authentication capability |
 | --- | --- | --- | --- | --- | --- |
-| jable | `SiteJableTV`, `SiteJableTV_Backup`, `JableTVBrowser`, `JableTVList` | `fetch_page`; keyword URL `/search/?q=...&from=...`; categories/pagination/list extraction | `https://jable.tv/videos/<slug>/`; backup host `fs1.app` | HLS; global variant preference | Anonymous; mirror fetch can use a caller supplied valid per-host `cf_clearance` + User-Agent, then anonymous trial |
-| missav | `SiteMissAV`, `MissAVBrowser` | `search`, `fetch_page`, `page_url`, category feeds | `https://missav.ai/<slug>`; official allowlist mirrors below | HLS; global variant preference | Same mirror-session override; no account/password login |
-| supjav | `SiteSupJav`, `SupJavBrowser` | `search`, `search_url`, `fetch_page`, `page_url`, categories, optional language | `https://supjav.com/[zh/|ja/]<positive-id>.html` | HLS providers **EVS, FST, VAS, LUC, VOE, TV**, followed by progressive MP4 **ST**; source-specific Referer/Origin | Same mirror-session override; independent providers can themselves refuse access |
-| hanime1 | `SiteHanime1`, `Hanime1Browser` | `search`, `search_url`, `fetch_page`, `page_url`, categories | `https://hanime1.me/watch?v=<positive-id>` | Progressive MP4 sources; selected by resolution | Anonymous fingerprint session; homepage primes XSRF/session cookies automatically; no site-account login |
-| huangguo | `SiteHuangguo`, `HuangguoBrowser` | `search`, `search_url`, `fetch_page`, `page_url`; actual series episodes expanded with cancellation/deadline support | `https://huangguoai.com/video/<series>/` = episode 1; `/ep-<episode>/` for later episodes | Finite MPEG-TS HLS; fresh anonymous playback endpoint and exact-origin CDN headers | Explicit anonymous API; source says no account/challenge solving/private encrypted API |
+| jable | `SiteJableTV`, `SiteJableTV_Backup`, `JableTVBrowser`, `JableTVList` | `fetch_page`; keyword URL `/search/?q=...&from=...`; categories/pagination/list extraction | `NET_URL_0353<slug>/`; backup host `NET_HOST_0036` | HLS; global variant preference | Anonymous; mirror fetch can use a caller supplied valid per-host `cf_clearance` + User-Agent, then anonymous trial |
+| missav | `SiteMissAV`, `MissAVBrowser` | `search`, `fetch_page`, `page_url`, category feeds | `NET_URL_0354<slug>`; official allowlist mirrors below | HLS; global variant preference | Same mirror-session override; no account/password login |
+| supjav | `SiteSupJav`, `SupJavBrowser` | `search`, `search_url`, `fetch_page`, `page_url`, categories, optional language | `NET_URL_0355|ja/]<positive-id>.html` | HLS providers **EVS, FST, VAS, LUC, VOE, TV**, followed by progressive MP4 **ST**; source-specific Referer/Origin | Same mirror-session override; independent providers can themselves refuse access |
+| hanime1 | `SiteHanime1`, `Hanime1Browser` | `search`, `search_url`, `fetch_page`, `page_url`, categories | `NET_URL_0326<positive-id>` | Progressive MP4 sources; selected by resolution | Anonymous fingerprint session; homepage primes XSRF/session cookies automatically; no site-account login |
+| huangguo | `SiteHuangguo`, `HuangguoBrowser` | `search`, `search_url`, `fetch_page`, `page_url`; actual series episodes expanded with cancellation/deadline support | `NET_URL_0356<series>/` = episode 1; `/ep-<episode>/` for later episodes | Finite MPEG-TS HLS; fresh anonymous playback endpoint and exact-origin CDN headers | Explicit anonymous API; source says no account/challenge solving/private encrypted API |
 
 The distinction between authenticated and nonauthenticated access is **valid browser session/clearance versus anonymous requests**. There is no upstream password login, membership purchase, VIP API or paywall-access implementation to port. Do not label Cookie input as an implemented account login. Huangguo public endpoint uses signed media/CDN values, but those transient values are not a user login.
 
@@ -35,26 +35,26 @@ Upstream registry `sites/__init__.py:19-40` exposes these **20** compatibility c
 
 | Suggested fixed site key | Class | Strict canonical input shape | Upstream implementation |
 | --- | --- | --- | --- |
-| jableorg | `SiteJableOrg` | `https://www.jable.org/<digits>.html` | `legacy/sites_91porn.py:27` |
-| thisav | `SiteThisAV` | `https://www.thisav.org/<digits>.html` | same:31 |
-| pigav | `SitePigAV` | `https://www.pigav.org/<digits>.html` | same:35 |
-| porn5f | `SitePorn5F` | `https://www.porn5f.org/<digits>.html` | same:39 |
-| tube85 | `Site85Tube` | `https://www.85tube.org/<digits>.html` | same:43 |
-| porn91 | `Site91Porn` | `https://www.91porn.best/<digits>.html` | same:47 |
-| pornbest | `SitePornBest` | `https://www.pornbest.org/<digits>` | same:51 |
-| javdblive | `SiteJavdbLive` | `https://www.javdb.live/<digits>.html` | `legacy/sites_javdb.py:10` |
-| hanimexyz | `SiteHAnimeXYZ` | `https://www.hanime.xyz/<digits>.html` | same:34 |
-| porntw | `SitePornTW` | `https://www.porntw.com/<digits>.html` | same:38 |
-| pornjp | `SitePornJP` | `https://www.pornjp.org/<digits>.html` | same:42 |
-| pornhk | `SitePornHK` | `https://www.pornhk.org/<digits>.html` | same:46 |
-| pornhoho | `SitePornHoHo` | `https://www.pornhoho.com/<digits>.html` | same:50 |
-| pornnvr | `SitePornNVR` | `https://www.pornnvr.me/<digits>.html` | same:54 |
-| video01 | `SiteVideo01` | `https://www.video01.org/mp4/<bounded safe path>` | same:58 |
-| pornlulu | `SitePornLuLu` | `https://www.pornlulu.com/v/<bounded safe path>` | same:62 |
-| mien321 | `SiteMIEN321` | `https://www.mien321.cc/index.php/vodplay/<bounded safe slug>.html` | same:68 |
-| aapp11 | `SiteAApp11` | `https://www.aapp11.life/index.php/vod/play/id/<digits>/<bounded safe slug>.html` | same:91 |
-| seselah | `SiteSeselah` | `https://www.seselah.com/v/<digits>/<bounded safe slug>` | same:116 |
-| xjishi | `SiteXJISHI` | `https://forum.xjishi.site/detail.html?id=<digits>` | same:137 |
+| jableorg | `SiteJableOrg` | `NET_URL_0357<digits>.html` | `legacy/sites_91porn.py:27` |
+| thisav | `SiteThisAV` | `NET_URL_0358<digits>.html` | same:NET_PORT_0027 |
+| pigav | `SitePigAV` | `NET_URL_0359<digits>.html` | same:NET_PORT_0028 |
+| porn5f | `SitePorn5F` | `NET_URL_0360<digits>.html` | same:NET_PORT_0029 |
+| tube85 | `Site85Tube` | `NET_URL_0361<digits>.html` | same:NET_PORT_0030 |
+| porn91 | `Site91Porn` | `NET_URL_0362<digits>.html` | same:NET_PORT_0031 |
+| pornbest | `SitePornBest` | `NET_URL_0363<digits>` | same:NET_PORT_0032 |
+| javdblive | `SiteJavdbLive` | `NET_URL_0364<digits>.html` | `legacy/sites_javdb.py:10` |
+| hanimexyz | `SiteHAnimeXYZ` | `NET_URL_0365<digits>.html` | same:NET_PORT_0033 |
+| porntw | `SitePornTW` | `NET_URL_0366<digits>.html` | same:NET_PORT_0034 |
+| pornjp | `SitePornJP` | `NET_URL_0367<digits>.html` | same:NET_PORT_0035 |
+| pornhk | `SitePornHK` | `NET_URL_0368<digits>.html` | same:NET_PORT_0036 |
+| pornhoho | `SitePornHoHo` | `NET_URL_0369<digits>.html` | same:NET_PORT_0037 |
+| pornnvr | `SitePornNVR` | `NET_URL_0370<digits>.html` | same:NET_PORT_0038 |
+| video01 | `SiteVideo01` | `NET_URL_0371<bounded safe path>` | same:NET_PORT_0039 |
+| pornlulu | `SitePornLuLu` | `NET_URL_0372<bounded safe path>` | same:NET_PORT_0040 |
+| mien321 | `SiteMIEN321` | `NET_URL_0373<bounded safe slug>.html` | same:NET_PORT_0041 |
+| aapp11 | `SiteAApp11` | `NET_URL_0374<digits>/<bounded safe slug>.html` | same:NET_PORT_0042 |
+| seselah | `SiteSeselah` | `NET_URL_0375<digits>/<bounded safe slug>` | same:NET_PORT_0043 |
+| xjishi | `SiteXJISHI` | `NET_URL_0376<digits>` | same:NET_PORT_0044 |
 
 These are **source registration**, not proof of live site availability. `website_pattern` uses permissive historical regexes (`.+`, some nonanchored patterns). NAS must independently parse HTTPS, fixed exact hostname, safe bounded path/ID and exact expected query; reject userinfo, custom ports, fragments, controls, traversal and extra query parameters before instantiating the exact mapped class. Do not route arbitrary URLs through upstream `create_site` as the public boundary.
 
@@ -62,7 +62,7 @@ All inherit `M3U8Crawler` and resolve `_targetName`, `_m3u8url`, optional `_imag
 
 ### Portable interfaces and implementation recommendations
 
-1. **Mirror selection**: `core/config.py:15-19` has fixed host lists: Jable `jable.tv,fs1.app`; MissAV `missav.ai,missav.ws,missav123.com,missav.live`; SupJav `supjav.com`. `sites/base.py:177-271` `fetch_with_mirrors` orders original allowed host → sticky active host → remaining hosts; retries transport once; optionally waits on 429; rejects off-allowlist final hosts. For a manual strict host choice, canonicalize requests to that host and restrict the per-process mirror list to that host. For automatic mode preserve all fixed hosts. A mere reordered list is insufficient because original host is prioritized.
+1. **Mirror selection**: `core/config.py:15-19` has fixed host lists: Jable `NET_HOST_0042,NET_HOST_0036`; MissAV `NET_HOST_0037,NET_HOST_0038,NET_HOST_0040,NET_HOST_0039`; SupJav `NET_HOST_0034`. `sites/base.py:177-271` `fetch_with_mirrors` orders original allowed host → sticky active host → remaining hosts; retries transport once; optionally waits on 429; rejects off-allowlist final hosts. For a manual strict host choice, canonicalize requests to that host and restrict the per-process mirror list to that host. For automatic mode preserve all fixed hosts. A mere reordered list is insufficient because original host is prioritized.
 2. **Session credentials**: `core/config.py:807` `get_cf_override(host)`; `:818` `set_cf_override(host,cookie,ua)`; mutable `CF_OVERRIDES` dictionary stores `{cookie,ua}`. **Do not call the setter from the isolated bridge**: it persists a preference file. Set reviewed in-memory per-host entries instead. `fetch_with_mirrors` applies override cookie/UA first, then a plain trial (`sites/base.py:206-215`). A UI can support anonymous or supplied valid session values; absence/expiration remains an explicit actionable error, not automatic access rights.
 3. **Credential redirect scope is critical**: current NAS `install_transport` (`internal/collectionworker/uav_bridge.py:89`) manually follows redirects while reusing kwargs. If adding Cookie/auth headers, reconstruct them for every hop from **exact initial site host**, and remove explicit `cookies` / Cookie / Authorization on any foreign host. Never transfer site cookies to embed/CDN hosts or downloaded media. The parent process must not persist secrets in public source/task JSON. Existing request/body/log redaction remains authoritative.
 4. **Provider choice**: `SiteSupJav.get_url_infos` (`sites/supjav.py:401` in 3.8.4) resolves all fixed named providers independently. `_hls_sources` is `(name,url,headers)`; ST uses `_direct_url` and `_direct_referer`. Existing NAS `resolve_supjav` (`internal/collectionworker/uav_bridge.py:325`) already has offset fallback. Add stable named provider selection `auto|EVS|FST|VAS|LUC|VOE|TV|ST`; strict manual choice should not silently take another provider. Automatic mode should retain current bounded candidate fallback and cleanup rules. The provider availability list may safely expose names, never signed URLs.
@@ -84,9 +84,9 @@ All inherit `M3U8Crawler` and resolve `_targetName`, `_m3u8url`, optional `_imag
 
 ## External References
 
-- Fixed source tree: https://github.com/Alos21750/UAV-Downloader/tree/d40f09457fbd38dd7dc94580637242afafaf3939/src/uav_downloader .
-- Current compared tree: https://github.com/Alos21750/UAV-Downloader/tree/aa3fdd5ffd46d29f36eafaa6d433cdd2559864cb/src/uav_downloader .
-- Current official README and release notes: https://github.com/Alos21750/UAV-Downloader/blob/aa3fdd5ffd46d29f36eafaa6d433cdd2559864cb/README.en.md .
+- Fixed source tree: NET_URL_0377 .
+- Current compared tree: NET_URL_0378 .
+- Current official README and release notes: NET_URL_0379 .
 - Local selected official-source snapshot: `research/upstream-source/` (17 text files; exact current commit from archive above; no code imported/executed).
 
 ## Related specs
@@ -104,3 +104,5 @@ All inherit `M3U8Crawler` and resolve `_targetName`, `_m3u8url`, optional `_imag
 - The upstream GUI/Watcher includes subscriptions, batch queues, optional partial export, series combination, subtitles/AI and global speed settings. They are not required for the requested per-video search/auth/line/download parity and cannot be described as integrated without separate implementation. NAS already owns queues, task retry and import.
 - Legacy adapters are compatibility-only and historically permissive; surface their support level clearly and preserve refusal/error states. No claim that all 20 sites are online.
 - New temporary unit-test sources are subject to AGENTS.md cleanup; reusable integration harnesses should remain.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

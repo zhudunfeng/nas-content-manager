@@ -20,7 +20,7 @@ sudo docker compose up -d --no-deps --no-build --pull never --force-recreate --w
 sudo docker compose ps nas-https
 sudo docker compose logs --tail=100 nas-https
 # 从实例检验实际域名入口，保留完整TLS校验及正常浏览器UA。
-curl --fail --show-error --silent --max-time 30 --user-agent 'Mozilla/5.0' https://nas.adun01.ccwu.cc/healthz
+curl --fail --show-error --silent --max-time 30 --user-agent 'Mozilla/5.0' NET_URL_0484
 ```
 
 当前配置的关键部分：
@@ -31,11 +31,11 @@ curl --fail --show-error --silent --max-time 30 --user-agent 'Mozilla/5.0' https
     admin off
 }
 
-nas.adun01.ccwu.cc {
+NET_HOST_0052 {
     # 压缩适用响应，媒体仍由应用负责Range。
     encode zstd gzip
     # Docker内部网络访问主应用。
-    reverse_proxy nas:8090
+    reverse_proxy nas:NET_PORT_0002
 }
 
 :8081 {
@@ -57,3 +57,5 @@ sudo docker compose up -d --no-deps --no-build --pull never --force-recreate --w
 ```
 
 证书保存在命名卷`nas_nas_https_data`，不要执行`docker compose down -v`。修改端口、挂载或资源约束时编辑`deploy/compose.https.yaml`并先执行`sudo docker compose config --quiet`；该文件内还显式设置NAS公网来源与Secure Cookie。当前域名、橙云及Cloudflare Full (strict)已工作，普通反代规则调整无需修改DNS或OCI规则。若更换域名，必须同步检查应用来源、DNS和证书验证。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

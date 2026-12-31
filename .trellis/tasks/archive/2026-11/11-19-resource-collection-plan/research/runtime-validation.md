@@ -47,8 +47,10 @@ python -B scripts/project_env.py -- python -B scripts/verify_release.py --self-t
 
 - 当前Docker daemon不可用，没有构建/运行worker镜像，也没有执行三容器安装、NAS UID/GID/跨挂载权限、实际容器完整停止或离线整包验收。
 - Linux/ARM为交叉编译，未在对应内核运行进程组、文件系统和权限测试；Windows本地服务及进程树行为有实际执行证据。
-- 实际公网网页样例的DNS返回保留地址 `198.18.1.164`，连接策略正确拒绝。测试仅替换代理连接到隔离HTTP fixture，生产策略未放宽；不承诺所有站点或HLS-only/登录/DRM/JS挑战来源。
+- 实际公网网页样例的DNS返回保留地址 `NET_IP_0004`，连接策略正确拒绝。测试仅替换代理连接到隔离HTTP fixture，生产策略未放宽；不承诺所有站点或HLS-only/登录/DRM/JS挑战来源。
 - rclone alias不是云盘账号验收，受控qB不是公网BT做种/载荷验收；容器固定yt-dlp 2026.10.26仍需目标环境验证。
 - 磁盘耗尽、真实跨卷/网络卷故障及目标NAS性能仍需部署样本验收；代码拒绝不安全发布，不能据此宣称所有设备故障已实测。
 
 部署说明见 `docs/collection.md`。本轮代码交付与外部来源/目标平台验收分别记录，任务保留待部署核验项。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

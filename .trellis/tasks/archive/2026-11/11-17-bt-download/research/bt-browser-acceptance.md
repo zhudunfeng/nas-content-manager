@@ -15,7 +15,7 @@
 
 ## 真实应用＋假 qB 引擎
 
-主代理使用 `scripts/verify_downloads.py --serve` 准备的隔离实例 `127.0.0.1:3446`，真实 Go API、SQLite、扫描器和阅读器；qB 由可控假实现提供有限样本。
+主代理使用 `scripts/verify_downloads.py --serve` 准备的隔离实例 `NET_IP_0001:NET_PORT_0008`，真实 Go API、SQLite、扫描器和阅读器；qB 由可控假实现提供有限样本。
 
 1. 未启用模块的独立原生实例显示配置提示，添加与任务写操作禁用。
 2. 待选双文件小说只选择第一章，确认后所选总量变为 10 B，复开详情仍锁定选集。
@@ -32,3 +32,5 @@
 独立质量检查修复了未登录 hash 恢复过早请求私有接口，以及下载关闭时未读取历史列表的问题。并行 Vite 重建期间旧页面曾引用已删除的旧 Reader chunk；完整刷新载入最终构建后已重新验证阅读器，不能将该旧页面报错隐瞒为从未发生，也不作为最终源码仍失败的证据。
 
 浏览器会话已关闭，3446 harness 通过 stop 标记正常退出。本验收不覆盖物理手机、Safari、真实 NAS 网络与 qB 协议行为；真实引擎证据另见 `bt-implementation-probes.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

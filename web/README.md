@@ -24,7 +24,7 @@ API 契约见 `../docs/api.md`，部署说明见仓库根 README。
 | `private` | 禁止误发布到 npm |
 | `version` | 前端源码版本，服务版本以 `/api/status` 为准 |
 | `type` | 使用标准 ECMAScript 模块 |
-| `scripts.dev` | 在本机启动 Vite，代理后端端口 8090 |
+| `scripts.dev` | 在本机启动 Vite，代理后端端口 NET_PORT_0002 |
 | `scripts.typecheck` | 严格检查 TypeScript 和 Vue 模板，不输出文件 |
 | `scripts.build` | 先通过类型检查，再生成静态发布资源 |
 | `scripts.preview` | 本机预览静态构建；实际集成测试应使用 Go 服务 |
@@ -48,3 +48,5 @@ API 契约见 `../docs/api.md`，部署说明见仓库根 README。
 - EPUB 使用禁用脚本的 iframe 沙箱，章节在渲染前经 DOMPurify 清理，并添加禁止脚本、外网和同源敏感资源访问的 CSP。书籍图片与字体通过本地 blob/data 资源展示。
 - EPUB 位置保存为 CFI；视频为秒；漫画为零起始页码；TXT 为零起始段落。进度约每 8 秒合并提交，翻页、暂停与关闭时额外保存；页面退出使用 keepalive 尽力同步，断网时最多恢复到上次成功同步的位置。
 - 阅读字号、行距、纸色及应用主题保存在当前浏览器本地。原始媒体、收藏和阅读进度由 NAS 保存。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

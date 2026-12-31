@@ -64,7 +64,7 @@
 | 7 | 2026-12-12 | 增加 MoviePilot HTTPS 域名代理 | - | `auto` |
 | 6 | 2026-12-12 | 完成 Cloudflare HTTPS 回源与 Caddy 维护记录 | - | `auto` |
 | 5 | 2026-12-12 | 完成 Docker 管理端口公网入口 | - | `auto` |
-| 4 | 2026-12-12 | OCI 放行 TCP19130 与 TCP19117 | - | `auto` |
+| 4 | 2026-12-12 | OCI 放行 TCPNET_PORT_0007 与 TCPNET_PORT_0004 | - | `auto` |
 | 3 | 2026-12-12 | 完成 OCI 公网入站与网页验收 | - | `auto` |
 | 2 | 2026-12-12 | 安装本机 OCI CLI 3.98.0 | - | `auto` |
 | 1 | 2026-12-12 | Oracle auto 完整部署与公网规则诊断 | - | `auto` |
@@ -77,3 +77,5 @@
 - Sessions are appended to journal files
 - New journal file created when current exceeds 2000 lines
 - Use `add_session.py` to record sessions
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

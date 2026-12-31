@@ -11,7 +11,7 @@
 ## Configuration
 
 - `NAS_TORRENT_SEARCH_ENABLED=false`：独立可选开关；关闭无任何外部请求。
-- `NAS_TORRENT_SEARCH_SOURCES_FILE`：只读 JSON 文件路径，最大 64 KiB、1–8 个来源。JSON 顶层 `sources`，每项 `{id,name,url,apiKey}`；id 只用 ASCII 字母数字短横线下划线，1–40 字符；name 最长80字符。url 是不含凭据、查询和片段的 HTTP(S) Torznab API 完整端点，例如 `http://jackett:9117/api/v2.0/indexers/example/results/torznab/api` 或 `http://prowlarr:9696/1/api`。密钥只在文件中，配置文件不可入库。
+- `NAS_TORRENT_SEARCH_SOURCES_FILE`：只读 JSON 文件路径，最大 64 KiB、1–8 个来源。JSON 顶层 `sources`，每项 `{id,name,url,apiKey}`；id 只用 ASCII 字母数字短横线下划线，1–40 字符；name 最长80字符。url 是不含凭据、查询和片段的 HTTP(S) Torznab API 完整端点，例如 `NET_URL_0080` 或 `NET_URL_0006`。密钥只在文件中，配置文件不可入库。
 - 密钥不得写到 URL 配置、前端、日志或 DB。启动严格校验 JSON 与重复 id。HTTP 明文仅适用于受信任本机/内网。
 
 ## HTTP contract
@@ -60,3 +60,5 @@ JSON 增加 `searchResultId?:string`，与 magnet 二选一，multipart不接受
 ## Future / Out of scope
 
 后续可扩展能力协商/每站类别细分、RSS和更多provider；本次不自动订阅、不托管站点账户、不跨公网任意抓取、不自动安装搜索插件。不以本机受控协议fixture冒称真实站点质量或NAS性能验收。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

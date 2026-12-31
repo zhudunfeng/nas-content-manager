@@ -10,12 +10,12 @@
 
 | 工具 / 官方仓库 | 适合场景 | 前置条件与边界 |
 | --- | --- | --- |
-| MoviePilot — https://github.com/jxxghp/MoviePilot | 中文影视一体化管理：搜索、订阅、下载编排、整理、刮削与媒体库刷新；希望少维护多套服务时优先考虑。 | 官方优先推荐 Docker；仍须配置实际站点/订阅、下载器和存储目录，不是一个自带全部片源的服务。当前 V3 使用独立镜像，不能照搬 V2 教程。 |
-| AutoBangumi — https://github.com/EstrellaXD/Auto_Bangumi | 专注 RSS 自动追番、标题解析、集号匹配和重命名；适合动漫占主要需求。 | 已有可用 RSS 后把任务交给 qBittorrent / aria2；README 提供 Docker Compose 配置示例，下载器需另行正确配置。 |
-| Sonarr — https://github.com/Sonarr/Sonarr | 连续剧订阅、补集、质量升级与整理。 | 管理 Usenet / BT 流程，实际文件传输依赖下载客户端；支持 Windows、Linux 等平台。 |
-| Radarr — https://github.com/Radarr/Radarr | 电影订阅、质量配置、失败重试与入库整理。 | 需要索引器与 qBittorrent 等客户端；官方列出 Windows、Linux 等平台。 |
-| Prowlarr — https://github.com/Prowlarr/Prowlarr | 统一管理 BT / Usenet 索引器，把配置同步给 Sonarr / Radarr 等。 | 属于搜索与索引管理层，不能代替订阅管理、传输或媒体播放。 |
-| Jackett — https://github.com/Jackett/Jackett | 把各 BT 站点的搜索转换成 Torznab 标准 API；适合保留本仓库已有接入。 | 支持公开、半私有与私有 tracker；私有源仍须有效账户权限。无需仅为补齐功能而同时部署 Jackett 与 Prowlarr。 |
+| MoviePilot — NET_URL_0149 | 中文影视一体化管理：搜索、订阅、下载编排、整理、刮削与媒体库刷新；希望少维护多套服务时优先考虑。 | 官方优先推荐 Docker；仍须配置实际站点/订阅、下载器和存储目录，不是一个自带全部片源的服务。当前 V3 使用独立镜像，不能照搬 V2 教程。 |
+| AutoBangumi — NET_URL_0150 | 专注 RSS 自动追番、标题解析、集号匹配和重命名；适合动漫占主要需求。 | 已有可用 RSS 后把任务交给 qBittorrent / aria2；README 提供 Docker Compose 配置示例，下载器需另行正确配置。 |
+| Sonarr — NET_URL_0151 | 连续剧订阅、补集、质量升级与整理。 | 管理 Usenet / BT 流程，实际文件传输依赖下载客户端；支持 Windows、Linux 等平台。 |
+| Radarr — NET_URL_0152 | 电影订阅、质量配置、失败重试与入库整理。 | 需要索引器与 qBittorrent 等客户端；官方列出 Windows、Linux 等平台。 |
+| Prowlarr — NET_URL_0153 | 统一管理 BT / Usenet 索引器，把配置同步给 Sonarr / Radarr 等。 | 属于搜索与索引管理层，不能代替订阅管理、传输或媒体播放。 |
+| Jackett — NET_URL_0154 | 把各 BT 站点的搜索转换成 Torznab 标准 API；适合保留本仓库已有接入。 | 支持公开、半私有与私有 tracker；私有源仍须有效账户权限。无需仅为补齐功能而同时部署 Jackett 与 Prowlarr。 |
 
 建议组合（研究者判断）：**中文综合影视选 MoviePilot + qBittorrent；动漫选 AutoBangumi + qBittorrent**。更偏好分工清晰、细致质量规则时选 **Prowlarr + Sonarr + Radarr + qBittorrent**。媒体服务器可以另接 Jellyfin / Emby / Plex；它们承担媒体库和播放，不能把海报刮削理解成获得正片。以上组合是根据各工具职责形成的建议，不是本仓库已完成集成的声明。
 
@@ -54,14 +54,14 @@ RSS 是更新清单，BT 是传输协议，PT 是带账户与站点规则的私�
 
 补核说明：2026-11-19 两次精简 search_query 已恢复返回可读结果；以上均来自官方 GitHub 仓库或官方 Servarr Wiki。未引用搜索结果中的非官方 RadarrTV 仿冒/再分发仓库。
 
-- MoviePilot 官方 README：https://github.com/jxxghp/MoviePilot
-- MoviePilot 直接正式发布：https://github.com/jxxghp/MoviePilot/releases/tag/v3.2.8
-- AutoBangumi README：https://github.com/EstrellaXD/Auto_Bangumi/blob/main/README.md
-- AutoBangumi Compose：https://www.autobangumi.org/deploy/docker-compose.html
-- AutoBangumi 发布：https://github.com/EstrellaXD/Auto_Bangumi/releases/tag/4.0.0
-- Sonarr 正式发布：https://github.com/Sonarr/Sonarr/releases/tag/v4.0.20.3014
-- Radarr 正式发布：https://github.com/Radarr/Radarr/releases/tag/v7.0.3.10918
-- Prowlarr 正式发布：https://github.com/Prowlarr/Prowlarr/releases/tag/v3.0.2.5780
+- MoviePilot 官方 README：NET_URL_0149
+- MoviePilot 直接正式发布：NET_URL_0155
+- AutoBangumi README：NET_URL_0156
+- AutoBangumi Compose：NET_URL_0157
+- AutoBangumi 发布：NET_URL_0158
+- Sonarr 正式发布：NET_URL_0159
+- Radarr 正式发布：NET_URL_0160
+- Prowlarr 正式发布：NET_URL_0161
 
 ## Related Specs
 
@@ -75,3 +75,5 @@ RSS 是更新清单，BT 是传输协议，PT 是带账户与站点规则的私�
 - Servarr 安装 Wiki 和 MoviePilot Wiki 本次抓取无可读正文；能力结论使用官方仓库 README 与发布页，不猜测具体认证门槛或收费条件。
 - 不提供站点账号、绕过认证/DRM的方法或第三方盗版聚合源；来源应由用户按实际授权配置。
 - web.run 多次检索/打开未返回可读结果或可复用引用标记；已通过项目环境包装器中的 urllib 直接读取官方 raw README 与 GitHub releases/latest 跳转及 relative-time datetime 核验。GitHub API 请求返回 403 rate limit exceeded，因此未使用 API 维护状态字段，不声称已经核实仓库归档状态。以上发布日期来自已读发布页，核实日期为 2026-11-19。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

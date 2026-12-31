@@ -60,7 +60,7 @@ internal/uavbootstrap/assets/recipe.json：
     },
     {
       "name": "yt-dlp",
-      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/yt-dlp.exe",
+      "url": "NET_URL_0346",
       "sha256": "<sha>",
       "size": 123,
       "format": "raw",
@@ -94,3 +94,5 @@ tools 指所有不在 runtime manifest 的最终额外文件（工具、FFmpeg/y
 - runtime implementer：internal/uavbootstrap Go 实现及针对性临时测试，勿修改 assets 内容/schema（提前沟通缺口）。
 - desktop implementer：internal/desktop 自动初始化/状态接线及针对性临时测试，勿修改 runtime/resources/docs。
 - 最后由 trellis-check 独立审查和修复。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

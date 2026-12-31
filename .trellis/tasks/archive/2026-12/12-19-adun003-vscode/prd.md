@@ -2,7 +2,7 @@
 
 ## Goal
 
-在 ADUN003 的 `/opt/vscode` 以独立 Docker Compose 项目部署浏览器开发环境，代码、配置与扩展直接保存于 `/mnt/data/vscode_data`，通过 `https://vscode.adun01.ccwu.cc` 使用。
+在 ADUN003 的 `/opt/vscode` 以独立 Docker Compose 项目部署浏览器开发环境，代码、配置与扩展直接保存于 `/mnt/data/vscode_data`，通过 `NET_URL_0539` 使用。
 
 ## Requirements
 
@@ -33,3 +33,5 @@
 ## Verification / Rollback
 
 先记录旧容器基线并校验候选代理配置；只操作独立 Compose 项目和必要的 Caddy 容器。代理变更保留服务器私有备份，回退需确认配置指纹，保留 VS Code 数据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

@@ -2,7 +2,7 @@
 
 ## 实际交付
 
-通过 `ssh instabox` 在 OCI 原生 ARM64 构建并部署独立 `/opt/vscode` 项目。用户确认 g 指 voidint/g。现有 `https://vscode.adun01.ccwu.cc` 继续使用原密码；未修改 DNS、Caddy、OCI 端口、NAS 应用或其他容器。部署与数据位置延续原契约：`/mnt/data/vscode_data/home` 和 `/mnt/data/vscode_data/workspace` 直接绑定。
+通过 `ssh instabox` 在 OCI 原生 ARM64 构建并部署独立 `/opt/vscode` 项目。用户确认 g 指 voidint/g。现有 `NET_URL_0539` 继续使用原密码；未修改 DNS、Caddy、OCI 端口、NAS 应用或其他容器。部署与数据位置延续原契约：`/mnt/data/vscode_data/home` 和 `/mnt/data/vscode_data/workspace` 直接绑定。
 
 预装 SDKMAN!5.24.1/native0.8.1、Temurin JDK21.0.13+9；nvm0.40.3、Node24.24.0/npm11.21.3；uv0.14.0、Python3.13.18；voidint/g1.8.0、Go1.27.5。镜像也包含常规原生构建依赖。维护源码位于 `deploy/vscode/`，默认版本和公开校验值只在 `toolchains.env` 维护。
 
@@ -48,3 +48,5 @@
 ## 来源路径
 
 本任务PRD、`research/toolchain-installation.md`、上述真实JSON和审查记录；`deploy/vscode/`、`docs/oci-vscode-deployment.md`、`.trellis/spec/backend/oci-vscode-contract.md`；前置部署 `.trellis/tasks/archive/2026-12/12-19-adun003-vscode/`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

@@ -33,9 +33,9 @@ JMComic 作为可选的固定资源收集插件运行。主应用负责来源、
 
 ## 访问 NAS 私网
 
-在“资源收集 → 来源”编辑对应 JMComic 来源，勾选“允许此插件访问 NAS 私网”并保存，再重新搜索或读取预览。默认关闭，各来源独立授权；搜索、漫画目录和图片下载使用同一来源策略。授权后允许 RFC1918 IPv4、IPv6 ULA 和环回 HTTP(S) 服务的合法端口，公网端口仍限 80/443；链路本地、云元数据与保留地址继续拒绝。地址配置继续受上述代理网络策略约束；固定漫画编号和上游适配范围保持不变，不增加任意代理或 YAML 配置。
+在“资源收集 → 来源”编辑对应 JMComic 来源，勾选“允许此插件访问 NAS 私网”并保存，再重新搜索或读取预览。默认关闭，各来源独立授权；搜索、漫画目录和图片下载使用同一来源策略。授权后允许 RFC1918 IPv4、IPv6 ULA 和环回 HTTP(S) 服务的合法端口，公网端口仍限 NET_PORT_0006/NET_PORT_0010；链路本地、云元数据与保留地址继续拒绝。地址配置继续受上述代理网络策略约束；固定漫画编号和上游适配范围保持不变，不增加任意代理或 YAML 配置。
 
-该功能需要同步更新主应用网页与获取 worker。服务须已能从 worker 所在网络访问；Docker 内 `127.0.0.1` 是 worker 容器自身，宿主 NAS 服务应使用可达的私网地址及既有域名解析。权限设置不建立路由。来源修改只影响新搜索和新预览，已经受理的任务及其显式重试保留原授权。
+该功能需要同步更新主应用网页与获取 worker。服务须已能从 worker 所在网络访问；Docker 内 `NET_IP_0001` 是 worker 容器自身，宿主 NAS 服务应使用可达的私网地址及既有域名解析。权限设置不建立路由。来源修改只影响新搜索和新预览，已经受理的任务及其显式重试保留原授权。
 
 ## Docker / NAS
 
@@ -99,8 +99,10 @@ $env:NAS_COLLECTION_WORKER_JMCOMIC_PYTHON = (Resolve-Path .runtime/jmcomic-venv/
 
 当前适配器未开放账号登录、Cookie、收藏夹、PDF／ZIP 导出或任意上游插件配置，也不展示固定 API 实现不会生效的分类筛选。使用的是锁定版本的明确能力子集，不应视为已封装全部上游功能。
 
-上游项目：[hect0x7/JMComic-Crawler-Python](https://github.com/hect0x7/JMComic-Crawler-Python)。本适配器使用其 MIT 许可基础库，分发时保留[第三方许可声明](third-party-notices.md)。
+上游项目：[hect0x7/JMComic-Crawler-Python](../.trellis/local/markdown-network-endpoints.md#net_url_0296)。本适配器使用其 MIT 许可基础库，分发时保留[第三方许可声明](third-party-notices.md)。
 
 ## 下载运行设置
 
 在“能力设置 → 下载限制与运行策略”可调整目录页数/章节数、默认来源页数、章节/图片并发、超时重试、像素、桥接/检查点预算和已完成页面复用。提高目录预算时也应核对目录条目与响应预算。运行中保存会安全停止并沿用原任务恢复，不增加手动尝试次数；内容完整性始终校验。详见[下载限制与运行策略](collection.md#下载限制与运行策略)。
+
+> `NET_` 网络端点与来源见[本地记录](../.trellis/local/markdown-network-endpoints.md)。

@@ -35,7 +35,7 @@
 
 ### CPU、内存与范围
 
-- 未找到既有 CPU/主机内存实现。当前 `golang.org/x/sys` 依赖已在 `go.mod` 中，不必新加依赖。
+- 未找到既有 CPU/主机内存实现。当前 `NET_HOST_0001/x/sys` 依赖已在 `go.mod` 中，不必新加依赖。
 - Linux 可有界读取 `/proc/stat` 累计 CPU 时间和 `/proc/meminfo`，CPU 使用率需两次快照差；第一次必须是 `null/采样中`，不能伪造零。使用 total=前8项（避免重复 guest），idle=idle+iowait，并校验计数递增、分母正值。锁只保护上次快照。
 - Windows x/sys 已有 `GetDiskFreeSpaceEx/GetVolumePathName`；此版本未发现 `GetSystemTimes/GlobalMemoryStatusEx` 已生成 wrapper。若使用固定 kernel32 API，应隔离 Windows build-tag 文件与结构布局；否则先用 `runtime.ReadMemStats` 明确展示 Go 进程堆/运行时占用，不冒充主机内存。
 - Docker 中 `/proc` 往往反映宿主机/命名空间观测值；不要用 `runtime.NumCPU` 等同容器 quota。首版明确“当前运行环境观测，不保证容器配额/物理NAS全貌”。若实现 cgroup 内存须区分 v1/v2、`max` 与缺失，不能无条件把宿主内存当容器额度。
@@ -81,3 +81,5 @@
 - 新 GET 必须避免引擎 probe POST、collectionWorkerReady 的探针写入、服务启动/安装或扫描操作。
 - 源码中的 configured、历史成功、组件容器运行、服务 API 连通是不同事实，展示文案必须保留区别。
 - 未执行真实 NAS/Linux 运行验收；本地 Windows 运行与 Linux 交叉编译不能宣称真实 NAS/物理盘验收。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

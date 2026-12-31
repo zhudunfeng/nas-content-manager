@@ -11,10 +11,10 @@
 | 方案 | 官方资料确认的行为 | 本任务判断 |
 |---|---|---|
 | Coder code-server | 官方镜像 `codercom/code-server` 支持 amd64/arm64；内置密码登录；默认8080 | 推荐：直接使用上游镜像，配置与诊断路径清晰 |
-| LinuxServer code-server | `lscr.io/linuxserver/code-server` 支持 arm64；提供 PUID/PGID、PASSWORD/HASHED_PASSWORD、/config、8443 | 可选：若希望与现有 LinuxServer 容器保持一致，可用其包装；不应混用上游配置路径 |
+| LinuxServer code-server | `NET_HOST_0071/linuxserver/code-server` 支持 arm64；提供 PUID/PGID、PASSWORD/HASHED_PASSWORD、/config、8443 | 可选：若希望与现有 LinuxServer 容器保持一致，可用其包装；不应混用上游配置路径 |
 | Gitpod OpenVSCode Server | Docker 默认使用 `--without-connection-token`；启用令牌需覆写 entrypoint 或添加对应参数 | 可选：更接近最小上游 VS Code，但本任务仍需配置公网认证；因此不优先 |
 
-来源：[Coder 安装文档](https://coder.com/docs/code-server/install)、[LinuxServer 镜像文档](https://docs.linuxserver.io/images/docker-code-server/)、[OpenVSCode Server README](https://github.com/gitpod-io/openvscode-server#securing-access-to-your-ide)。这是针对当前宿主及用户要求的工程判断，不是独立性能比较。
+来源：[Coder 安装文档](../../../../../local/markdown-network-endpoints.md#net_url_0540)、[LinuxServer 镜像文档](../../../../../local/markdown-network-endpoints.md#net_url_0541)、[OpenVSCode Server README](../../../../../local/markdown-network-endpoints.md#net_url_0542)。这是针对当前宿主及用户要求的工程判断，不是独立性能比较。
 
 ### 固定版本与架构
 
@@ -23,16 +23,16 @@
 - 正式部署必须在远端实际 `docker pull` 成功后记录 RepoDigest、实际 ARM64 平台和 `code-server --version`，再把 Compose 固定为摘要；发布页与 Dockerfile 本身不能证明 registry 当前一定有该tag。
 - 本机公开 Docker Hub tag API查询遇到 TLS 证书过期校验失败，未关闭证书检查。因此**registry tag可拉取性与摘要仍由实际部署验收确认**。
 
-来源：[v4.150.0 release](https://github.com/coder/code-server/releases/tag/v4.150.0)、[固定版本 Dockerfile](https://github.com/coder/code-server/blob/v4.150.0/ci/release-image/Dockerfile)、[官方 Docker 安装说明](https://coder.com/docs/code-server/install#docker)。
+来源：[v4.150.0 release](../../../../../local/markdown-network-endpoints.md#net_url_0543)、[固定版本 Dockerfile](../../../../../local/markdown-network-endpoints.md#net_url_0544)、[官方 Docker 安装说明](../../../../../local/markdown-network-endpoints.md#net_url_0545)。
 
 ### 用户与持久化
 
-- 固定版本 Dockerfile 第32–56行创建 `coder`，默认 `USER 1000`、`WORKDIR /home/coder`、入口监听 `0.0.0.0:8080`。镜像内含 fixuid 入口和 sudo；不要误以为其默认是只读沙箱。
+- 固定版本 Dockerfile 第32–56行创建 `coder`，默认 `USER 1000`、`WORKDIR /home/coder`、入口监听 `NET_IP_0009:NET_PORT_0061`。镜像内含 fixuid 入口和 sudo；不要误以为其默认是只读沙箱。
 - 官方安装例子挂载 `/home/coder/.local`、`/home/coder/.config` 和 `/home/coder/project`，并允许指定宿主 UID/GID。项目要求可映射为 `/mnt/data/vscode_data/{local,config,workspace}`，或将整个独立 home 持久化并把 workspace 放在该 home 内。
 - 默认配置位于 `~/.config/code-server/config.yaml`；扩展在 `~/.local/share/code-server/extensions`，用户数据在 `~/.local/share/code-server`。持久化目录需要对实际容器 UID可写。
 - 不挂宿主 Docker socket，不把 NAS数据或 SSH私钥引入工作区；宿主 `/opt/vscode` 只保留部署文件，敏感运行配置实际存数据盘。
 
-来源：[Dockerfile](https://github.com/coder/code-server/blob/v4.150.0/ci/release-image/Dockerfile)、[入口脚本](https://github.com/coder/code-server/blob/v4.150.0/ci/release-image/entrypoint.sh)、[FAQ](https://coder.com/docs/code-server/FAQ)。
+来源：[Dockerfile](../../../../../local/markdown-network-endpoints.md#net_url_0544)、[入口脚本](../../../../../local/markdown-network-endpoints.md#net_url_0546)、[FAQ](../../../../../local/markdown-network-endpoints.md#net_url_0547)。
 
 ### 认证与代理
 
@@ -41,7 +41,7 @@
 - 使用独立域名根路径，Caddy终止TLS并反代容器8080，保留正确Host及WebSocket升级。不要设置通配 trusted-origins，默认同源检查应保留。固定CLI的 `trusted-origins`说明明确其会关闭对应来源的origin认证检查。
 - 官方指南特别指出：Cloudflare Rocket Loader会破坏nonce脚本并导致HTTP全200但白屏；仅对该主机名关闭该设置，不应关闭整个zone。实际是否启用需要检查实时Cloudflare配置或响应。
 
-来源：[FAQ密码说明](https://coder.com/docs/code-server/FAQ#can-i-store-my-password-hashed)、[固定CLI src/node/cli.ts:148–158,254–258,434–439](https://github.com/coder/code-server/blob/v4.150.0/src/node/cli.ts)、[公网与代理指南](https://coder.com/docs/code-server/guide)、[Cloudflare说明](https://coder.com/docs/code-server/guide#cloudflare-rocket-loader)。
+来源：[FAQ密码说明](../../../../../local/markdown-network-endpoints.md#net_url_0548)、[固定CLI src/node/cli.ts:148–158,254–258,434–439](../../../../../local/markdown-network-endpoints.md#net_url_0549)、[公网与代理指南](../../../../../local/markdown-network-endpoints.md#net_url_0550)、[Cloudflare说明](../../../../../local/markdown-network-endpoints.md#net_url_0551)。
 
 ### 验证要点
 
@@ -49,7 +49,7 @@
 - 正确密码登录、错误密码拒绝、匿名编辑器保护、同源WebSocket成功、不同来源拒绝分别验收。
 - 固定镜像重建后检查代码样本、用户配置和扩展目录仍在同一数据盘；对既有容器记录身份和启动时间，验证只有必要的代理变更。
 
-来源：[FAQ healthz](https://coder.com/docs/code-server/FAQ#what-is-the-healthz-endpoint)；验证方案为本任务推导。
+来源：[FAQ healthz](../../../../../local/markdown-network-endpoints.md#net_url_0552)；验证方案为本任务推导。
 
 ## Files found / Related specs
 
@@ -66,13 +66,15 @@
 
 ## Follow-up: TLS 反代后的认证 Cookie Secure 属性
 
-- 固定 `v4.150.0` 的 [`src/node/http.ts:292–313`](https://github.com/coder/code-server/blob/v4.150.0/src/node/http.ts#L292) 中，`getCookieOptions(req, options)` 仅返回 `domain`、`path`、`sameSite: lax`、`httpOnly: true`。它没有 `secure` 字段，也未读取 `X-Forwarded-Proto` 或请求安全标记。[`routes/login.ts:89–92`](https://github.com/coder/code-server/blob/v4.150.0/src/node/routes/login.ts#L89) 设置 Cookie 时只额外加入 `maxAge`。因此本版本不能通过配置代理头给该认证 Cookie 增加 Secure；这是固定源码检查所得结论。
-- [Caddy 官方 reverse_proxy 文档的 Headers 节](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#headers) 支持 `header_down <field> <find> <replace>` 与 RE2 正则捕获替换 `$1`。可只在本域名的 `reverse_proxy` 块加入：
+- 固定 `v4.150.0` 的 [`src/node/http.ts:292–313`](../../../../../local/markdown-network-endpoints.md#net_url_0553) 中，`getCookieOptions(req, options)` 仅返回 `domain`、`path`、`sameSite: lax`、`httpOnly: true`。它没有 `secure` 字段，也未读取 `X-Forwarded-Proto` 或请求安全标记。[`routes/login.ts:89–92`](../../../../../local/markdown-network-endpoints.md#net_url_0554) 设置 Cookie 时只额外加入 `maxAge`。因此本版本不能通过配置代理头给该认证 Cookie 增加 Secure；这是固定源码检查所得结论。
+- [Caddy 官方 reverse_proxy 文档的 Headers 节](../../../../../local/markdown-network-endpoints.md#net_url_0555) 支持 `header_down <field> <find> <replace>` 与 RE2 正则捕获替换 `$1`。可只在本域名的 `reverse_proxy` 块加入：
 
 ```caddyfile
 # 外部入口仅使用 HTTPS，为上游认证及退出 Cookie 补充浏览器安全传输属性。
 header_down Set-Cookie "^(.*)$" "$1; Secure"
 ```
 
-- [Caddy v2.11.9 `modules/caddyhttp/headers/headers.go:312–333`](https://github.com/caddyserver/caddy/blob/v2.11.9/modules/caddyhttp/headers/headers.go#L312) 会对每个已有字段值单独应用替换，不会把多个 `Set-Cookie` 拼成一个，也不会在该头不存在时凭空创建 Cookie。这一替换保留原有 HttpOnly、SameSite、Path、Domain 和删除 Cookie 的到期信息。
+- [Caddy v2.11.9 `modules/caddyhttp/headers/headers.go:312–333`](../../../../../local/markdown-network-endpoints.md#net_url_0556) 会对每个已有字段值单独应用替换，不会把多个 `Set-Cookie` 拼成一个，也不会在该头不存在时凭空创建 Cookie。这一替换保留原有 HttpOnly、SameSite、Path、Domain 和删除 Cookie 的到期信息。
 - 该规则应只出现一次；未来上游若已设置 Secure，复查该规则。验收应覆盖公网正确密码登录、实际 Cookie 的 Secure/HttpOnly/SameSite、带 Cookie 的编辑器和 WebSocket，以及退出清除 Cookie；`/healthz` 无法证明这些行为。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

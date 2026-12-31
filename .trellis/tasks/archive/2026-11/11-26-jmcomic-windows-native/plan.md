@@ -48,7 +48,7 @@
 - 新增独立的原生 worker 管理模块，由桌面启动器创建隐藏子进程，沿用 worker HTTP／认证／发布协议。
 - 明确 `disabled / managed / external` 三种模式；旧 profile 与管理员已有 `NAS_COLLECTION_*` 保持外接语义，不被自动接管或覆盖。完整包新 profile 可在首次配置选择托管模式；基础包默认不提供虚假的可用状态。
 - 现有 `desktop.json` 为严格 schema v1；新增模式按 v1→v2 显式迁移、校验和原子保存，保留原实例身份与目录。不将旧 schema 记录缺少新字段视为损坏。数据库 schema 6 无需为本次托管变化升级。
-- 托管 worker 绑定 `127.0.0.1:0`，建立当前 SID 私有控制通道，真实启动完成后返回地址、实例身份和一次性关联值。父进程再用专用 token 验证 capabilities／共享根；不得先探测空闲端口再释放，不解析普通日志判断就绪。
+- 托管 worker 绑定 `NET_IP_0001:NET_PORT_0005`，建立当前 SID 私有控制通道，真实启动完成后返回地址、实例身份和一次性关联值。父进程再用专用 token 验证 capabilities／共享根；不得先探测空闲端口再释放，不解析普通日志判断就绪。
 - 主应用只在本次配置快照中整组注入 WorkerURL、TokenFile、ReadRoot 和本机 HTTP 许可；不调用全局 `os.Setenv`，不把随包 worker 与外接 token／数据根混用。
 - worker／运行时初始化失败只使托管漫画功能不可用，桌面媒体服务和已发布漫画继续使用。运行期间子进程异常退出显示降级状态，保留持久任务，不无限重启或自动重发不确定下载。
 
@@ -115,3 +115,5 @@
 | 新运行时装配脚本、`scripts/release.py`、`verify_release.py` | 固定闭包、许可、清单、架构及包验证 |
 | `scripts/verify_desktop.py` 及 JMComic 验证脚本 | 真实运行时生命周期、路径、旧配置和断点页面恢复回归 |
 | `docs/windows.md`、`docs/jmcomic.md`、`docs/collection.md`、`docs/release.md` 及 Trellis spec | 安装／模式选择／升级／故障排查和真实支持范围 |
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

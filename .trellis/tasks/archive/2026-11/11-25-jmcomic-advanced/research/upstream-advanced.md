@@ -99,8 +99,8 @@ For this NAS project, retain one normal durable task per album, each with its ow
 
 ## External References
 
-- Official project: https://github.com/hect0x7/JMComic-Crawler-Python
-- Official docs: https://jmcomic.readthedocs.io/
+- Official project: NET_URL_0296
+- Official docs: NET_URL_0297
 - Exact inspected dependency: `jmcomic==2.7.12`, whose locked wheel identity is recorded in `deploy/jmcomic-requirements.txt` and the first integration task's research.
 - This research inspected the actual installed artifact rather than fetching current master. No latest-version or actual-site behavior claim is made.
 
@@ -118,3 +118,5 @@ For this NAS project, retain one normal durable task per album, each with its ow
 - Existing upstream `all_success` cannot validate a filtered album. Conversely removing it without exact selected coverage would admit partial success.
 - Upstream cache is existence-only. It does not supply the immutable, no-link, hash-bound retry checkpoint required by this project.
 - This research agent wrote only this report; no production code, task state or existing service was modified.
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

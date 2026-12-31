@@ -22,10 +22,10 @@
 - worker 镜像：`nas-collection-worker:instabox-20261208-uav-space-fix`。
 - worker 容器：`nas-nas-collection-worker-1`，仅重建该容器。
 - 远端镜像摘要：`sha256:b46c504df7a77d20dee408658854c5a5dbede8f8aa55644f663aafbcc127a662`。
-- 认证请求 `GET http://127.0.0.1:8092/v1/capabilities` 返回：`uav.available=true`、UAV `3.8.4`、`jmcomic.available=true`、JMComic `2.7.12`、协议版本 `1`；worker 实例 ID 仍存在且未被重置。
+- 认证请求 `GET NET_URL_0455` 返回：`uav.available=true`、UAV `3.8.4`、`jmcomic.available=true`、JMComic `2.7.12`、协议版本 `1`；worker 实例 ID 仍存在且未被重置。
 - 远端 `/collection` 可用约 15.2 GiB，返回的单任务上限仍为 20 GiB。
 - worker 启动日志显示漫画搜索下载插件、视频解析依赖和资源获取服务均已启动。
-- 公网健康检查 `GET https://8090-agretztk6jvgdgjzjqgjca36ou.instabox.tech/healthz` 返回 `{"status":"ok"}`。
+- 公网健康检查 `GET NET_URL_0454` 返回 `{"status":"ok"}`。
 - 其他容器、collection 数据卷、worker token、JMComic 已发布内容均未重建或删除。
 
 ## 限制与未完成验收
@@ -33,3 +33,5 @@
 - 最后一次只读检查中，线上原操作 `d6be1365-19f4-470d-9e92-6a820bd2009e` 仍是修复前的 `failed`，写入 0 字节。需要从网页原任务点击“重试”才能验证真实站点下载；本次未触发该操作。
 - 本机 `verify_uav_bridge.py` 因缺少 `curl_cffi` 依赖未执行成功；远端专用镜像已安装并通过 worker 能力探测。该依赖缺失不影响本次 Go 空间逻辑回归结果。
 - 远端构建日志和部署日志保存在 `/data/home/software/nas/.runtime/deploy/uav-space-fix/build.log` 与 `deploy.log`，不包含 token 内容。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

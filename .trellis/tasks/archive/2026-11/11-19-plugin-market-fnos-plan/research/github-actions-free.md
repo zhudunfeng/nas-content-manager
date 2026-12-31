@@ -75,12 +75,12 @@
 
 均为 GitHub 官方资料；核对日期 2026-11-19。
 
-1. **GitHub Actions billing — GitHub Docs**：https://docs.github.com/en/billing/concepts/product-billing/github-actions — 免费类型、美元计算额度、存储池与超额行为的主依据。
-2. **Actions runner pricing — GitHub Docs**：https://docs.github.com/en/billing/reference/actions-runner-pricing — Linux/Windows/macOS 机器当前每分钟费率。
-3. **Actions limits — GitHub Docs**：https://docs.github.com/en/actions/reference/limits — job 6 小时、self-hosted 5 天、workflow 35 天等上限。
-4. **Events that trigger workflows — GitHub Docs**：https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows — schedule 5 分钟、默认分支、延迟与 60 天禁用、时区参数。
-5. **What is GitHub Pages? — GitHub Docs**：https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages — Pages 静态托管定位与 Free 仓库可见性条件。
-6. **About releases — GitHub Docs**：https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases — 发布附件目前每 release 最多 1,000 个、单文件小于 2 GiB，发布总量和带宽无硬性总限；仍受平台政策约束。
+1. **GitHub Actions billing — GitHub Docs**：NET_URL_0124 — 免费类型、美元计算额度、存储池与超额行为的主依据。
+2. **Actions runner pricing — GitHub Docs**：NET_URL_0125 — Linux/Windows/macOS 机器当前每分钟费率。
+3. **Actions limits — GitHub Docs**：NET_URL_0126 — job 6 小时、self-hosted 5 天、workflow 35 天等上限。
+4. **Events that trigger workflows — GitHub Docs**：NET_URL_0127 — schedule 5 分钟、默认分支、延迟与 60 天禁用、时区参数。
+5. **What is GitHub Pages? — GitHub Docs**：NET_URL_0128 — Pages 静态托管定位与 Free 仓库可见性条件。
+6. **About releases — GitHub Docs**：NET_URL_0129 — 发布附件目前每 release 最多 1,000 个、单文件小于 2 GiB，发布总量和带宽无硬性总限；仍受平台政策约束。
 
 ## Related Specs
 
@@ -94,3 +94,5 @@
 - 当前文档明确 self-hosted 免费；本次未定位到可核对的 2026 自托管收费延期/取消公告原文，不推测公告历史，也不把旧的“将收费”计划说成当前事实。
 - 当前计费页已明确按美元额度描述。未核对该变化何时上线，不声称变更发生于某个具体日期；也未核实所有账户旧账单展示是否同步切换。
 - 发布和容器场景属于能力举例；第三方云主机、域名、Docker Hub/GHCR 私有存储、签名证书、短信/AI API 费用不包含在 Actions 免费权益里。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

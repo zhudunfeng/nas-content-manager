@@ -88,14 +88,14 @@
 
 ## External references
 
-查阅日期均为 **2026-11-26**。Python 使用明确 3.14 文档，不宣称最新；PyInstaller 使用官方仓库固定 v6.16.0 的文档源码。官方站点 `pyinstaller.org/en/stable/` 本次直读返回 HTTP 403，因此改读同项目官方 GitHub，而非采用不明转载。
+查阅日期均为 **2026-11-26**。Python 使用明确 3.14 文档，不宣称最新；PyInstaller 使用官方仓库固定 v6.16.0 的文档源码。官方站点 `NET_HOST_0041/en/stable/` 本次直读返回 HTTP 403，因此改读同项目官方 GitHub，而非采用不明转载。
 
-- [R1 — Python 3.14: Using Python on Windows / The embeddable package](https://docs.python.org/3.14/using/windows.html#the-embeddable-package)
-- [R2 — Python 3.14: venv](https://docs.python.org/3.14/library/venv.html)
-- [R3 — Python 3.14: sys.path initialization / _pth files](https://docs.python.org/3.14/library/sys_path_init.html#pth-files)
-- [R4 — Python 3.14: Command line and environment](https://docs.python.org/3.14/using/cmdline.html)
-- [R5 — Official PyInstaller v6.16.0 operating-mode source](https://github.com/pyinstaller/pyinstaller/blob/v6.16.0/doc/operating-mode.rst)
-- [R6 — Official PyInstaller v6.16.0 spec-files source](https://github.com/pyinstaller/pyinstaller/blob/v6.16.0/doc/spec-files.rst)
+- [R1 — Python 3.14: Using Python on Windows / The embeddable package](../../../../../local/markdown-network-endpoints.md#net_url_0328)
+- [R2 — Python 3.14: venv](../../../../../local/markdown-network-endpoints.md#net_url_0329)
+- [R3 — Python 3.14: sys.path initialization / _pth files](../../../../../local/markdown-network-endpoints.md#net_url_0330)
+- [R4 — Python 3.14: Command line and environment](../../../../../local/markdown-network-endpoints.md#net_url_0331)
+- [R5 — Official PyInstaller v6.16.0 operating-mode source](../../../../../local/markdown-network-endpoints.md#net_url_0332)
+- [R6 — Official PyInstaller v6.16.0 spec-files source](../../../../../local/markdown-network-endpoints.md#net_url_0333)
 
 ## Related specs
 
@@ -110,3 +110,5 @@
 - 运行时随包交付不能解决桌面是否代管 worker 的生命周期、共享目录、鉴权与配置接线；这些仍由主线方案明确。将 Python 安装在应用机器上不能自动赋能另一台远程 worker。
 - 当前 Go 以命令行 `-c` 传固定桥接；源码实测为 21,915 字符／24,407 UTF-8 字节。未发现当前已超 Windows 命令行限制的证据，但后续脚本增长、长路径应纳入总长度边界，不能无限往启动参数追加配置。若改为短可信引导／私有脚本，必须保留固定来源、摘要、目录所有权和原 JSON 输入约束。
 - 当前所有数据查询均只读，唯一写入是本研究报告，未改配置、业务源码或旧任务。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

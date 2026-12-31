@@ -20,7 +20,7 @@
 ```powershell
 python -X utf8 scripts/verify.py `
   --root .runtime/verify-bt/original/verify/media `
-  --base-url http://127.0.0.1:18123 --large-file `
+  --base-url NET_URL_0028 --large-file `
   --ffmpeg D:/adunsoftware/ffmpeg/ffmpeg-master-latest-win64-gpl-shared/bin/ffmpeg.exe
 ```
 
@@ -40,3 +40,5 @@ python -X utf8 scripts/verify.py `
 - 下载编排集成、真实 qB peer 传输与官方镜像来源：`bt-implementation-probes.md`。
 - 最终生产页面操作、会话恢复与响应式：`bt-browser-acceptance.md`。
 - 构建、清理及全部待验边界的最终汇总：仓库 `docs/verification.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

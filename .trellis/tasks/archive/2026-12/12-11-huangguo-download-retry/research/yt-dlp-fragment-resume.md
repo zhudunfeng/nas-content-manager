@@ -6,10 +6,10 @@
 
 ## 上游证据
 
-- 官方 README 的固定版本参数说明：`--continue` 默认启用，并恢复部分下载的文件/分片；`--no-continue` 禁止恢复分片，未分片文件则从头下载。`--force-overwrites` 会包含 `--no-continue`，因此完整重启不应通过该选项实现。来源：[yt-dlp README（2026.10.26）](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/README.md#filesystem-options)。
-- 官方 `FragmentFD` 源码将 HLS 分片数据写入 `<临时输出>-Frag<索引>`；当 `continuedl` 为真时读取当前分片临时文件大小并交给 HTTP downloader 续传。下载完成后将分片字节追加到总临时文件，再持久化 `.ytdl` 中的 `current_fragment.index`，然后（默认）删除已经并入总文件的单片临时文件。来源：[yt-dlp fragment.py（2026.10.26）](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/fragment.py#L1361-L1470)。
-- 下载开始时，源码读取 `.part` 临时文件长度与 `.ytdl` 分片索引；如账本损坏，或账本表示已有完成分片但合并临时文件缺失，就明确从头开始。关闭续传时它会将分片索引和合并临时长度重置为零。来源：[yt-dlp fragment.py（2026.10.26）](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/fragment.py#L1506-L1585)。
-- HLS 解析按媒体清单的片段索引跳过已确认完成的片段，从 `.ytdl` 恢复位置继续。来源：[yt-dlp hls.py（2026.10.26）](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/downloader/hls.py#L1328-L1371)。
+- 官方 README 的固定版本参数说明：`--continue` 默认启用，并恢复部分下载的文件/分片；`--no-continue` 禁止恢复分片，未分片文件则从头下载。`--force-overwrites` 会包含 `--no-continue`，因此完整重启不应通过该选项实现。来源：[yt-dlp README（2026.10.26）](../../../../../local/markdown-network-endpoints.md#net_url_0480)。
+- 官方 `FragmentFD` 源码将 HLS 分片数据写入 `<临时输出>-Frag<索引>`；当 `continuedl` 为真时读取当前分片临时文件大小并交给 HTTP downloader 续传。下载完成后将分片字节追加到总临时文件，再持久化 `.ytdl` 中的 `current_fragment.index`，然后（默认）删除已经并入总文件的单片临时文件。来源：[yt-dlp fragment.py（2026.10.26）](../../../../../local/markdown-network-endpoints.md#net_url_0481)。
+- 下载开始时，源码读取 `.part` 临时文件长度与 `.ytdl` 分片索引；如账本损坏，或账本表示已有完成分片但合并临时文件缺失，就明确从头开始。关闭续传时它会将分片索引和合并临时长度重置为零。来源：[yt-dlp fragment.py（2026.10.26）](../../../../../local/markdown-network-endpoints.md#net_url_0482)。
+- HLS 解析按媒体清单的片段索引跳过已确认完成的片段，从 `.ytdl` 恢复位置继续。来源：[yt-dlp hls.py（2026.10.26）](../../../../../local/markdown-network-endpoints.md#net_url_0483)。
 
 ## 对本仓库的映射
 
@@ -29,3 +29,5 @@
 ## 适用范围
 
 仅是 Huangguo 插件的重试优化。当前需求不授权扩大网络访问、绕过访问控制或调整站点会话策略。参考内容来自锁定版本官方文档与源码。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

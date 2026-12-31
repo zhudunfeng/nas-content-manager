@@ -7,7 +7,7 @@
 ## 已知事实
 
 - 程序目录：`E:/test/qiku-0.1.0-windows-amd64-development`；UAV 3.8.4 本地依赖已就绪。
-- 当前 `jable.tv` 和 `huangguoai.com` 被 Windows DNS 解析到 `198.18.1.3`、`198.18.1.5`。
+- 当前 `NET_HOST_0042` 和 `NET_HOST_0043` 被 Windows DNS 解析到 `NET_IP_0005`、`NET_IP_0006`。
 - 当前运行 Clash Verge 与 Mihomo，TUN 已启用，DNS 为 fake-ip 模式。
 - `internal/collectionworker/proxy.go` 明确拒绝保留网段，不能删除或放宽此校验。
 - Clash 用户配置目录：`C:/Users/Administrator/AppData/Roaming/io.github.clash-verge-rev.clash-verge-rev`。
@@ -46,3 +46,5 @@
 - 原四个 Clash/核心/桌面/worker 进程 PID 保持不变，未重启。7 个原程序/配置文件和 6 张关键业务表摘要保持一致。
 - 本任务只验证搜索和本地能力，没有下载媒体。JMComic 缺材料属于原有独立问题。
 - 现有代码契约已规定公网校验与黄果有限分集展开；本次没有改变项目 API、配置签名或数据模型。按 update-spec 评估，不将本机 Clash 路径与配置修复提升为新的项目代码契约；操作细节保存在本任务研究与信息文件。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

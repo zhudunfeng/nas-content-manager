@@ -21,10 +21,10 @@ Windows 不宜因不能机械执行 POSIX 的 `fsync(parentDirectory)` 而被永
 | `internal/app/engine_runtime.go:243–282` | 私有 JSON 文件先 Sync/Close、os.Rename；只在非 Windows 打开父目录 Sync。 | 已存在平台区别；Windows 分支没有额外写穿移动，不能拿此方法证明备份持久性。 |
 | `internal/enginehelper/files.go:75–112` | helper 私有文件执行文件 Sync、rename、目录 Sync。 | 是不同模块的私有文件协议，不是可直接复用的 Windows 备份目录发布器。 |
 | `internal/app/instance_windows.go:13–34` | `CreateFile` 零共享锁文件、检查重解析点/普通文件、句柄所有权。 | 备份根独占和身份检查可沿用原则；锁只能约束配合者，不是内容 flush 或持久性证明。 |
-| `go.mod` | 声明 `go 1.26.0`、`golang.org/x/sys v0.50.0`。 | `go` 指令不能在文档中直接等同本次实际执行版本。 |
+| `go.mod` | 声明 `go 1.26.0`、`NET_HOST_0001/x/sys v0.50.0`。 | `go` 指令不能在文档中直接等同本次实际执行版本。 |
 | 项目包装器下 `go version`、`.tools/go/VERSION` | 实际为 `go1.27.4 windows/amd64`。 | 本轮源码核对使用此工具链；后续构建证据必须记录实际版本，不能写成已在 go1.26.0 上验证。 |
 
-本地固定模块 `.runtime/go/pkg/mod/golang.org/x/sys@v0.50.0/windows/` 已直接提供：
+本地固定模块 `.runtime/go/pkg/mod/NET_HOST_0001/x/sys@v0.50.0/windows/` 已直接提供：
 
 - `MoveFileEx`、`MOVEFILE_WRITE_THROUGH=0x8`、`MOVEFILE_REPLACE_EXISTING=0x1`、`MOVEFILE_COPY_ALLOWED=0x2`；包装器实际绑定 `MoveFileExW`。
 - `FlushFileBuffers`、`CreateFile`、`FILE_FLAG_WRITE_THROUGH`、`FILE_FLAG_BACKUP_SEMANTICS`、`FILE_FLAG_OPEN_REPARSE_POINT`。
@@ -88,14 +88,14 @@ M1 的措辞涵盖移动操作，但其更具体的 flush 保证聚焦 copy/dele
 
 2026-11-23实际读取 Microsoft Learn 与 Go 官方包文档/源码正文；搜索工具在本轮未返回可引用正文，后改为通过项目包装器启动的只读 HTTP 请求提取官方页面相关段落。未引用社区对 MoveFileEx 的推测作为保证，未穷举所有未文档化 NT API。只采用下面已成功取得内容的来源；不存在“因一个未找到的页面而证明某能力绝对不存在”的结论。
 
-- [M1 — Microsoft MoveFileExW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw)：参数、同驱动器目录限制、无覆盖/现有目录行为及 WRITE_THROUGH。
-- [M2 — Microsoft FlushFileBuffers](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers)：写权限、缓冲 flush、整卷管理员条件。
-- [M3 — Microsoft CreateFileW，Caching Behavior / Directories](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)：WRITE_THROUGH与NO_BUFFERING、NTFS相关metadata、硬件限制、目录句柄与权限。
-- [M4 — Microsoft File Caching](https://learn.microsoft.com/en-us/windows/win32/fileio/file-caching)：文件系统metadata缓存、显式flush/写穿、突然断电风险。
-- [M5 — Microsoft SetFileInformationByHandle](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle)：FileRenameInfo能力及适当访问权限；不作为更强持久保证。
-- [G1 — Go os.Rename / File.Sync](https://pkg.go.dev/os)：非Unix Rename原子性限制及Sync的公共契约。
-- [G2 — Go Windows Rename官方源码](https://go.dev/src/internal/syscall/windows/syscall_windows.go)：MoveFileEx flags；本轮另定向核对实际 `.tools/go` 的相同代码路径、`os/file_posix.go` 和 `syscall/syscall_windows.go`。
-- 固定 x/sys 来源为本地模块 `golang.org/x/sys@v0.50.0/windows/{types_windows.go,zsyscall_windows.go}`，对应项目 `go.mod/go.sum`；本轮没有更新依赖。
+- [M1 — Microsoft MoveFileExW](../../../../../local/markdown-network-endpoints.md#net_url_0287)：参数、同驱动器目录限制、无覆盖/现有目录行为及 WRITE_THROUGH。
+- [M2 — Microsoft FlushFileBuffers](../../../../../local/markdown-network-endpoints.md#net_url_0288)：写权限、缓冲 flush、整卷管理员条件。
+- [M3 — Microsoft CreateFileW，Caching Behavior / Directories](../../../../../local/markdown-network-endpoints.md#net_url_0289)：WRITE_THROUGH与NO_BUFFERING、NTFS相关metadata、硬件限制、目录句柄与权限。
+- [M4 — Microsoft File Caching](../../../../../local/markdown-network-endpoints.md#net_url_0290)：文件系统metadata缓存、显式flush/写穿、突然断电风险。
+- [M5 — Microsoft SetFileInformationByHandle](../../../../../local/markdown-network-endpoints.md#net_url_0291)：FileRenameInfo能力及适当访问权限；不作为更强持久保证。
+- [G1 — Go os.Rename / File.Sync](../../../../../local/markdown-network-endpoints.md#net_url_0284)：非Unix Rename原子性限制及Sync的公共契约。
+- [G2 — Go Windows Rename官方源码](../../../../../local/markdown-network-endpoints.md#net_url_0292)：MoveFileEx flags；本轮另定向核对实际 `.tools/go` 的相同代码路径、`os/file_posix.go` 和 `syscall/syscall_windows.go`。
+- 固定 x/sys 来源为本地模块 `NET_HOST_0001/x/sys@v0.50.0/windows/{types_windows.go,zsyscall_windows.go}`，对应项目 `go.mod/go.sum`；本轮没有更新依赖。
 
 尚待主线冻结：是否接受OS确认的Windows发布协议作为completed边界及相应DTO文案；第一批Windows文件系统/存储支持矩阵；真实目标的D/E层验收。上述取舍不影响S03.1先实施，不回改本轮唯一授权文件之外的任何内容。
 
@@ -104,3 +104,5 @@ M1 的措辞涵盖移动操作，但其更具体的 flush 保证聚焦 copy/dele
 - 仓库源码/固定x/sys/实际Go版本与官方资料：已只读核对，文档完成后读回。
 - Lint / TypeCheck / 构建 / 功能测试 / 动态fixture / 断电验证：本轮均未执行；研究文档不能代替这些门禁。
 - 无业务代码、依赖、正式spec、任务指针或persistent设计修改；无Docker、用户实例、浏览器、提交或部署。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

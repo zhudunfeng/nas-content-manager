@@ -34,7 +34,7 @@
 ### 运行时锁定与上游信息
 
 - 当前执行端与桥接锁定 UAV-Downloader `3.8.4`、提交 `d40f09457fbd38dd7dc94580637242afafaf3939`、源码归档 SHA-256 `88934f8920f836b064212a6d997a0eedb9a8149e38d112569d8c766dae208b41`。独立固定位置包括 `internal/collectionworker/uav.go:26-30`、`internal/collectionworker/uav_bridge.py:17-19`、`internal/uavruntime/contract.json` 和构建/引导资产。仓库内的审核源码快照位于 `.trellis/tasks/archive/2026-12/12-01-uav-full-integration/research/upstream-source/`。
-- 官方 `v3.8.8` 发行说明列出 MissAV JavaScript-only listing 的搜索修复。它说明固定 3.8.4 与站点变化可能造成 MissAV 单站问题，但这条说明不能解释或证明其余三个搜索站和 20 个 URL-only 适配器故障。发行说明见 [UAV-Downloader v3.8.8](https://github.com/Alos21750/UAV-Downloader/releases/tag/v3.8.8)。
+- 官方 `v3.8.8` 发行说明列出 MissAV JavaScript-only listing 的搜索修复。它说明固定 3.8.4 与站点变化可能造成 MissAV 单站问题，但这条说明不能解释或证明其余三个搜索站和 20 个 URL-only 适配器故障。发行说明见 [UAV-Downloader v3.8.8](../../../local/markdown-network-endpoints.md#net_url_0012)。
 - 更换上游 parser 版本涉及源码 provenance、运行时清单/资产、worker 与桥接版本约束和解析器回归。现有契约要求使用审核固定源码，不允许请求或 worker 启动时下载 mutable 上游代码，见 `.trellis/spec/backend/uav-contract.md:5-11` 和 `.trellis/spec/backend/uav-windows-contract.md`。版本升级不能作为未经验证的单一部署修补。
 
 ### 回归入口和证据边界
@@ -48,3 +48,5 @@
 - 本次研究未连接线上环境，也未采集线上响应状态、trace 或执行端能力结果。当前根因尚未证明，线上回归仍需在获得有效 `ssh instabox` 访问后完成。
 - 没有验证任何站点在当前时点是否可从目标 NAS 网络访问，也没有使用真实会话或站点凭据。已有 fixture 和历史测试不能替代此证据。
 - 官方发行说明只支持对 3.8.8 MissAV 搜索变化作有限判断；未发现可据此认定全部非黄果站点均由同一 parser 变更导致故障的证据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../local/markdown-network-endpoints.md)。

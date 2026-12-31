@@ -44,7 +44,7 @@
 
 `build-progress.json` 的终态为 `complete=true`、`passed=true`、`builtOnOCI=true`、ARM64，源摘要为 `c4cb8d5d110a19a9cff7750f5165fdfc01e6edd8c85b2fc5e509ebcedc2c2d8c`。前端类型/Go构建、Go vet/test、NAS和worker镜像四阶段退出码均0；两镜像和提取二进制SHA已记录。该构建包含批准的工作树修复，不是单纯HEAD镜像。
 
-首次候选在组装验证runner时失败：Docker将Dockerfile的 `FROM sha256:<imageID>` 解析为 `docker.io/library/sha256` 仓库名。`candidate-initial-failure.json`保留真实错误，不能将此轮记作回归成功或生产故障。根因修正为使用已inspect核对实际image ID的唯一候选本地reference，并在构建runner后再次核对该reference仍指向预期image ID；没有因此重建产品镜像或改变冻结产品源码。
+首次候选在组装验证runner时失败：Docker将Dockerfile的 `FROM sha256:<imageID>` 解析为 `NET_HOST_0072/library/sha256` 仓库名。`candidate-initial-failure.json`保留真实错误，不能将此轮记作回归成功或生产故障。根因修正为使用已inspect核对实际image ID的唯一候选本地reference，并在构建runner后再次核对该reference仍指向预期image ID；没有因此重建产品镜像或改变冻结产品源码。
 
 独立复核 `retain-candidate-failure.py`：要求没有候选/发布终态、两个自有二进制摘要与成功build一致、scratch仅含空tmp/verify并确认原FROM形式，解析原/目标绝对路径都在本轮release内后，仅将两个自有目录rename保留为 `*-runner-failure-v1`。`candidate-retry-preparation.json`证明已保留失败材料并且没有运行回归、没有改变生产服务；脚本不递归删除、不动生产卷。
 
@@ -63,3 +63,5 @@
 `business-review.json` 的实际逐字段复核通过：142份均且仅 `operation.updatedAt` 改变，无新增文件；138 published与4 failed状态不变，操作ID和全部request、preview、executionBudget、manifest及其余字段保持。既有 `Service.New` 加载每个操作后调用 `saveLocked`（`internal/collectionworker/service.go:225`），该方法于626行刷新UpdatedAt，源码与观察吻合。没有恢复DB、重写用户状态或再次发布。原始字节稳定性检查失败仍是历史事实，经过独立只读调查后该项已闭环，`remainingUnresolvedChanges=false`。
 
 最终限制保持：已验证真实编号元数据预览恢复与离线逐页完整性门禁，未采集真实1498282图片，不证明来源未列出的3页已取得，也未做生产账号浏览器会话操作或全媒体逐文件/逐字节校验。真实界面可由用户刷新后重试，预览应显示当前目录与来源标注的差异说明。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

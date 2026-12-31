@@ -18,12 +18,12 @@
 
 官方来源：
 
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/transfer.py#L345
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/transfer.py#L907
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/storage.py#L58
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/chain/transfer/plan.py#L111
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/modules/filemanager/module.py#L607
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/modules/filemanager/transhandler.py#L773
+- NET_URL_0230
+- NET_URL_0231
+- NET_URL_0232
+- NET_URL_0233
+- NET_URL_0234
+- NET_URL_0235
 
 ## 2. 整理预览、后台提交和队列
 
@@ -51,12 +51,12 @@
 
 官方来源：
 
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/transfer.py#L548
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/transfer.py#L576
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/transfer.py#L586
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/transfer.py#L191
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/transfer.py#L661
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/transfer.py#L671
+- NET_URL_0236
+- NET_URL_0237
+- NET_URL_0238
+- NET_URL_0239
+- NET_URL_0240
+- NET_URL_0241
 
 ## 3. 本地刮削同步执行且覆盖图片/NFO
 
@@ -68,8 +68,8 @@
 
 官方来源：
 
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/media.py#L645
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/media.py#L658
+- NET_URL_0242
+- NET_URL_0243
 
 ## 4. 调度列表、执行和进度的精确路径
 
@@ -94,13 +94,13 @@
 
 官方来源：
 
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/dashboard.py#L152
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/dashboard.py#L163
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/system.py#L1168
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/api/endpoints/system.py#L697
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/dashboard.py#L75
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/schemas/dashboard.py#L115
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/scheduler/catalog.py#L236
+- NET_URL_0244
+- NET_URL_0245
+- NET_URL_0246
+- NET_URL_0247
+- NET_URL_0248
+- NET_URL_0249
+- NET_URL_0250
 
 ## 5. 测试边界
 
@@ -112,11 +112,13 @@
 
 补充官方来源：
 
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/chain/download/submission.py#L645
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/chain/download/submission.py#L870
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/modules/qbittorrent/__init__.py#L242
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/modules/transmission/__init__.py#L214
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/application/download/tasks.py#L204
-- https://github.com/jxxghp/MoviePilot/blob/v3.2.8/app/domain/context.py#L2354
+- NET_URL_0251
+- NET_URL_0252
+- NET_URL_0253
+- NET_URL_0254
+- NET_URL_0255
+- NET_URL_0256
 
 上述固定标签源码为协议依据。可控 HTTP fixture 必须匹配标准信封、逐文件回执和不含 job_id 的真实事实；不能为使实现通过而假造 receipt。未验证实际用户部署、插件对覆盖决策的介入、真实媒体服务器行为或传输吞吐。实例之外的并发改配置无法由本系统事务覆盖，提交前重读和保守不确定态是明确边界。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

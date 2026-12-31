@@ -2,7 +2,7 @@
 
 - 日期：2026-11-20，Asia/Shanghai。
 - 范围：仅查询官方分发元数据，未连接用户来源。
-- 官方来源：https://pypi.org/pypi/yt-dlp/json 。web.run 查询未返回可读取内容，随后通过 Python urllib 只读该官方 JSON。
+- 官方来源：NET_URL_0172 。web.run 查询未返回可读取内容，随后通过 Python urllib 只读该官方 JSON。
 
 本次官方元数据显示 yt-dlp 版本 `2026.10.26`。wheel 文件 `yt_dlp-2026.10.26-py3-none-any.whl`，上传时间 `2026-10-26T22:25:24.877383Z`，SHA-256 为 `a05c5b5d8562f7e8a62f5334348b406af4930d56d3a65f8021d14af0e22339ae`。源码包 SHA-256 为 `abe5c6b94c3b2f0560500add1c42e0a97641752743a5b65588ac2007a6e23eb6`。
 
@@ -18,7 +18,7 @@ rclone 与 ffmpeg 由受信镜像的系统软件包提供，具体构建版本�
 - Windows 临时行为用例通过：认证、路径设备名/穿越拒绝、独占锁、本地源保护、重复请求、不同意图冲突、发布前篡改拒绝、发布状态重启恢复、运行中断恢复状态、真实代理私网/保留地址拦截、映射探针创建清理。
 - 使用官方 rclone `v1.76.0` 真实CLI和隔离 `alias` remote，根目录及单文件预览→复制→取得→发布通过；不是实际云盘/凭据验收。工具归档和摘要由主任务记录。
 - 本机既有 yt-dlp `2025.12.08` 与 ffmpeg执行探测通过。使用真实工具和1秒合成MP4隔离HTTP fixture，视频产物9263字节、MP3产物2235字节，均通过预览、实际获取、清单核验和发布。测试中仅将代理HTTP Dial替换为fixture；生产代理规则没有放宽。
-- 公网样例 `https://download.samplelib.com/mp4/sample-5s.mp4` 的实际尝试被拒绝：当前系统DNS给出 `198.18.1.164` 保留基准测试网段，代理CONNECT按策略返回失败。不能将fixture通过表述为公网站点实测；容器固定的2026.10.26版本仍需在真实Linux/NAS环境验证。
+- 公网样例 `NET_URL_0173` 的实际尝试被拒绝：当前系统DNS给出 `NET_IP_0004` 保留基准测试网段，代理CONNECT按策略返回失败。不能将fixture通过表述为公网站点实测；容器固定的2026.10.26版本仍需在真实Linux/NAS环境验证。
 - Windows真实父进程正常退出和取消两种用例均启动持有文件及继承输出管道的后代；执行器返回后后代文件可立即改名，归属进程树回收通过。Linux进程组实现已交叉编译，未在Linux内核上执行权限/进程回收验收。
 - 临时测试执行后按AGENTS要求清除；保留主任务的可复用集成脚本。所有命令经 `python -B scripts/project_env.py -- ...`，缓存和临时文件位于仓库 `.runtime/`。
 
@@ -31,3 +31,5 @@ rclone 与 ffmpeg 由受信镜像的系统软件包提供，具体构建版本�
 - 两个真实媒体接口均返回鉴权 `206`，`Content-Range` 分别为 `bytes 0-31/9263`、`bytes 0-31/2235`，32字节响应逐字节匹配实际发布文件；无会话读取均为 `401`。
 - 隔离证据位于 `.runtime/verify/web-app-e2e-44ty2igp3r/result.json`、`application.log`、`worker.log`。本次不代表公网站点、云盘、真实BT传输或Linux/NAS部署实测。
 - 临时 `web_app_temporary_test.go` 通过后已清理；本次没有生产代码变更，无须重建已有二进制。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

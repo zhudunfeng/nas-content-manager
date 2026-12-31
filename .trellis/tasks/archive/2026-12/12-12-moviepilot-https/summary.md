@@ -2,17 +2,17 @@
 
 ## 实际交付
 
-2026-12-12 已在`ssh instabox`的`/opt/nas-content-manager/deploy/Caddyfile`加入`moviepilot.adun01.ccwu.cc`。Cloudflare已有正确目标A记录且Proxied开启，本次没有修改DNS或OCI入站规则，继续使用既有80/443和Full (strict)。
+2026-12-12 已在`ssh instabox`的`/opt/nas-content-manager/deploy/Caddyfile`加入`NET_HOST_0053`。Cloudflare已有正确目标A记录且Proxied开启，本次没有修改DNS或OCI入站规则，继续使用既有NET_PORT_0006/NET_PORT_0010和Full (strict)。
 
-核对宿主`127.0.0.1:19130`确实映射到既有MoviePilot容器`3000/tcp`。该容器与Caddy共享`nas_oracle_engines`网络，因此实际配置为`reverse_proxy nas-engine-5431ef82c23e-moviepilot:3000`，访问同一MoviePilot后端；不能在桥接Caddy中使用`127.0.0.1:19130`，该回环指向代理自己。产品固定模板、宿主19130和旧公网入口均保留。
+核对宿主`NET_IP_0001:NET_PORT_0007`确实映射到既有MoviePilot容器`NET_PORT_0001/tcp`。该容器与Caddy共享`nas_oracle_engines`网络，因此实际配置为`reverse_proxy nas-engine-5431ef82c23e-moviepilot:NET_PORT_0001`，访问同一MoviePilot后端；不能在桥接Caddy中使用`NET_IP_0001:NET_PORT_0007`，该回环指向代理自己。产品固定模板、宿主NET_PORT_0007和旧公网入口均保留。
 
 候选先从运行Caddy验证后端，再以固定既有镜像离线执行`caddy validate`。备份实际配置后仅强制重建`nas-https`，镜像、端口、证书挂载不变，其他十容器ID/镜像不变，现仍11容器运行。原NAS站点与私有健康探针保留，未修改应用环境、产品账号、数据或Docker助手。
 
 ## 验证证据
 
-- `host-before.json`：实际19130映射、共同网络、容器身份及发布前Caddy配置。
+- `host-before.json`：实际NET_PORT_0007映射、共同网络、容器身份及发布前Caddy配置。
 - `deployment.json`，`2026-12-12T11:24:51Z`：候选校验、后端可达、仅代理重建、其他容器及代理镜像/挂载/端口不变，NAS健康正常。
-- `verification.json`，`2026-12-12T11:25:46Z`：源站证书正常CA验证通过，SAN为新增域名，Let’s Encrypt YE2签发，到期`2027-03-12 10:26:20 UTC`；真实Cloudflare页面200、MoviePilot标识及Server/CF-Ray正确，15份首页引用JS/CSS与19130后端字节一致，公共DNS解析至Cloudflare，原NAS域名健康正常。
+- `verification.json`，`2026-12-12T11:25:46Z`：源站证书正常CA验证通过，SAN为新增域名，Let’s Encrypt YE2签发，到期`2027-03-12 10:26:20 UTC`；真实Cloudflare页面200、MoviePilot标识及Server/CF-Ray正确，15份首页引用JS/CSS与NET_PORT_0007后端字节一致，公共DNS解析至Cloudflare，原NAS域名健康正常。
 - 首页源站和边缘摘要分别记录；边缘字节有变化，本次未把HTML声明为精确相同，浏览器已实际渲染登录表单。
 - 复用已有Chrome窗口内的空白标签，打开域名后显示`/#/login`，有用户名/密码输入和MoviePilot v3.2.8标识。未新建窗口，未填写凭据、登录或更改产品设置，原IP标签保持原状。
 - `deploy/Caddyfile`是与服务器回读一致的实际配置审阅副本；私有SSH值只在忽略的`.trellis/local/instabox-connection.md`，文档统一使用`ssh instabox`。
@@ -30,3 +30,5 @@
 域名代理目标完成，未Git提交或归档。真实登录、搜索/下载、WebSocket会话和媒体载荷未验收。域名是新的浏览器来源，原IP会话不会自动复制；用户可自行在域名页正常登录。MoviePilot通知快捷跳转及通行密钥的“访问域名”产品设置本次未改，可由用户根据实际用途配置。
 
 来源：本任务PRD及三份JSON证据、实际Caddy回读、已有浏览器页面；`../12-12-cloudflare-nas-https/summary.md`、`../12-12-oracle-admin-ingress/summary.md`、`.trellis/spec/backend/collection-component-contract.md`。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

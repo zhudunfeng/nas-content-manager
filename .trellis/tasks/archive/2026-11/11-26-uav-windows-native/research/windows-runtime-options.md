@@ -123,15 +123,15 @@ UAV 与 JMComic 即使共享 curl_cffi、certifi、Crypto 等包，也继续使�
 
 查阅日期均为 2026-11-26。先调用 web 搜索／打开接口但无正文返回，随后通过项目环境入口，用 Python `urllib.request` 只读获取以下官方小型文档／元数据；没有保存外部包、安装依赖、访问视频站点或下载大文件。
 
-- [R1 — Python 3.14 官方 Windows embeddable 文档](https://docs.python.org/3.14/using/windows.html#the-embeddable-package)
-- [R2 — Python 3.14 官方 sys.path／._pth 文档](https://docs.python.org/3.14/library/sys_path_init.html#pth-files)
-- [R3 — Python 3.14 官方 venv 非便携说明](https://docs.python.org/3.14/library/venv.html#how-venvs-work)
-- [R4 — Python 3.14 官方隔离与 UTF-8 命令行选项](https://docs.python.org/3.14/using/cmdline.html)
-- R5 — 官方 PyPI 逐个版本 JSON：`https://pypi.org/pypi/<锁文件包名>/<锁定版本>/json`。重点核对 [pycryptodome 4.6.0](https://pypi.org/pypi/pycryptodome/4.6.0/json)、[curl_cffi 0.17.0](https://pypi.org/pypi/curl_cffi/0.17.0/json)、[cffi 2.1.1](https://pypi.org/pypi/cffi/2.1.1/json)、[charset-normalizer 3.5.3](https://pypi.org/pypi/charset-normalizer/3.5.3/json)，其余 13 项按同一只读路径与本地锁逐条对照。
-- [R6 — yt-dlp 2026.10.26 官方 README：Windows 分发、校验、许可与依赖](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/README.md#release-files)
-- [R7 — yt-dlp 2026.10.26 官方 Python 约束、可选依赖及 wheel 许可](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/pyproject.toml)
-- [R8 — yt-dlp 2026.10.26 官方 -m 入口](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/__main__.py)
-- [R9 — yt-dlp 2026.10.26 官方 Crypto 回退适配](https://github.com/yt-dlp/yt-dlp/blob/2026.10.26/yt_dlp/dependencies/Cryptodome.py)
+- [R1 — Python 3.14 官方 Windows embeddable 文档](../../../../../local/markdown-network-endpoints.md#net_url_0328)
+- [R2 — Python 3.14 官方 sys.path／._pth 文档](../../../../../local/markdown-network-endpoints.md#net_url_0330)
+- [R3 — Python 3.14 官方 venv 非便携说明](../../../../../local/markdown-network-endpoints.md#net_url_0334)
+- [R4 — Python 3.14 官方隔离与 UTF-8 命令行选项](../../../../../local/markdown-network-endpoints.md#net_url_0331)
+- R5 — 官方 PyPI 逐个版本 JSON：`NET_URL_0335<锁文件包名>/<锁定版本>/json`。重点核对 [pycryptodome 4.6.0](../../../../../local/markdown-network-endpoints.md#net_url_0336)、[curl_cffi 0.17.0](../../../../../local/markdown-network-endpoints.md#net_url_0337)、[cffi 2.1.1](../../../../../local/markdown-network-endpoints.md#net_url_0338)、[charset-normalizer 3.5.3](../../../../../local/markdown-network-endpoints.md#net_url_0339)，其余 13 项按同一只读路径与本地锁逐条对照。
+- [R6 — yt-dlp 2026.10.26 官方 README：Windows 分发、校验、许可与依赖](../../../../../local/markdown-network-endpoints.md#net_url_0340)
+- [R7 — yt-dlp 2026.10.26 官方 Python 约束、可选依赖及 wheel 许可](../../../../../local/markdown-network-endpoints.md#net_url_0341)
+- [R8 — yt-dlp 2026.10.26 官方 -m 入口](../../../../../local/markdown-network-endpoints.md#net_url_0342)
+- [R9 — yt-dlp 2026.10.26 官方 Crypto 回退适配](../../../../../local/markdown-network-endpoints.md#net_url_0343)
 
 ## Related specs
 
@@ -148,3 +148,5 @@ UAV 与 JMComic 即使共享 curl_cffi、certifi、Crypto 等包，也继续使�
 - 官方 EXE 与 PyPI wheel 的许可差异是重要的材料选型边界。本研究引用官方分发声明，没有审定最终发行包应承担的每项条款或声称已收齐源码。
 - Python 3.14 官方网页是所选系列文档，页面可能随补丁更新；这里只依赖分发／隔离机制，不以页面版本号选择“最新补丁”。所有建议继续固定候选及重新验收，不从可变 master／latest 取运行时代码。
 - `uavCommand` CodeGraph 查询无结果，定位以当前真实源码为准。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

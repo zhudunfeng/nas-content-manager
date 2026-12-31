@@ -11,7 +11,7 @@
 
 | 文件位置 | 已确认事实与对上传的影响 |
 | --- | --- |
-| `go.mod:3`、`go.mod:11` | 模块声明 Go 1.26.0，使用 `modernc.org/sqlite v1.62.0`；当前依赖没有 tus 或 S3 SDK。声明版本不等于本机实际编译器版本。 |
+| `go.mod:3`、`go.mod:11` | 模块声明 Go 1.26.0，使用 `NET_HOST_0033/sqlite v1.62.0`；当前依赖没有 tus 或 S3 SDK。声明版本不等于本机实际编译器版本。 |
 | `web/package.json:14`、`web/package.json:16` | Vue 3、TypeScript、epubjs；没有 tus-js-client 或专用上传组件依赖。 |
 | `internal/app/server.go:138` | 主服务 `ReadTimeout=30s`，未设置全局 `WriteTimeout`。新的上传分片若在慢速网络超过 30 秒会受到读取截止时间影响，必须针对上传路由设计受限读取预算；不能靠前端无限重试解决。 |
 | `internal/app/server.go:280`、`internal/app/server.go:304`、`internal/app/server.go:315` | 所有写请求经过安全中间件；普通正文上限 64 KiB，仅种子 multipart 和下载选集有精确例外。媒体上传新增精确匹配路由及对应上限，禁止扩大所有 JSON 请求额度。 |
@@ -34,9 +34,9 @@
 | B. tus 1.0.0 + 嵌入 tusd | 核心通过 HEAD 取得服务端偏移，PATCH 顺序续传；可用创建、校验、过期、终止等扩展。 | tusd 可嵌入现有 Go 程序并使用本地 filestore，不必新增独立服务。仍需项目鉴权、写入根、容量限制、发布、扫描与 SQLite 对账；扩展是否实现必须逐项核实。 | 若希望标准客户端互通、减少自有传输协议维护，优先备选。 |
 | C. S3 multipart + 预签名直传 | 后端创建 uploadId，浏览器独立上传 part，后端校验 part/ETag 清单并 Complete 或 Abort。 | 适合对象存储；本项目阅读和扫描依赖本地可 seek 文件，当前没有对象存储接口。引入 MinIO/S3 还需凭据、CORS、对象授权和本地读取改造，直传完成不能直接成为现有媒体。 | 后续确实采用对象存储时再评估，首期不引入。 |
 
-tus 核心是单一确认偏移，同资源错误偏移返回 409；并行属于 Concatenation 扩展，不能把核心协议称为任意乱序分片。鉴权不由 tus 协议替应用决定。详情见 [tus 1.0.0 官方协议](https://tus.io/protocols/resumable-upload)；实际 Go 嵌入和锁组合见 [tusd Go 嵌入文档](https://tus.github.io/tusd/advanced-topics/usage-package/)。
+tus 核心是单一确认偏移，同资源错误偏移返回 409；并行属于 Concatenation 扩展，不能把核心协议称为任意乱序分片。鉴权不由 tus 协议替应用决定。详情见 [tus 1.0.0 官方协议](../../../../../local/markdown-network-endpoints.md#net_url_0465)；实际 Go 嵌入和锁组合见 [tusd Go 嵌入文档](../../../../../local/markdown-network-endpoints.md#net_url_0466)。
 
-S3 的每 part 通常为 5 MiB 至 5 GiB，尾 part 可更小，一次至多 10,000 parts。AWS 与各兼容实现的上限应分别验证。见 [S3 multipart 限制](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html)。已上传 parts 在完成或终止前需显式管理；同 part number 重传会替换旧 part，最终 ETag 不应当作文件 MD5。见 [S3 multipart 官方流程](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)。
+S3 的每 part 通常为 5 MiB 至 5 GiB，尾 part 可更小，一次至多 10,000 parts。AWS 与各兼容实现的上限应分别验证。见 [S3 multipart 限制](../../../../../local/markdown-network-endpoints.md#net_url_0467)。已上传 parts 在完成或终止前需显式管理；同 part number 重传会替换旧 part，最终 ETag 不应当作文件 MD5。见 [S3 multipart 官方流程](../../../../../local/markdown-network-endpoints.md#net_url_0468)。
 
 ### 3. 推荐自有协议的最小完整边界（设计建议）
 
@@ -78,11 +78,11 @@ S3 的每 part 通常为 5 MiB 至 5 GiB，尾 part 可更小，一次至多 10,
 
 ### 5. 浏览器内存、刷新恢复与文件身份
 
-- 浏览器用 `File.slice(start, end)` 发送单片；不对完整大文件调用 `arrayBuffer()`、`blob()` 或将所有片拼成一个内存对象。Blob slice 的 end 是排他边界。见 [MDN Blob.slice](https://developer.mozilla.org/en-US/docs/Web/API/Blob/slice)。
-- 需要平滑上传字节进度时可使用 XHR `upload.progress`，当前片的 loaded 只是已发送进度；进度条应同时区分“发送中”和“服务端已确认”。XHR 有 abort/error/timeout 等事件，所有结束路径都必须释放监听器和旧会话引用。见 [MDN XMLHttpRequest.upload](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload)。
-- 页面刷新/关闭后，首期承诺“服务端保留分片，重新选择同一文件后继续”。不承诺自动重开本地文件、不保存 File/FileSystemHandle、不把多 GiB 复制到 IndexedDB/OPFS。会话列表由当前账号的服务端查询恢复。标准 file input 不能靠脚本重新设置用户文件路径；accept 仅是选择提示。见 [MDN file input](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file)。
+- 浏览器用 `File.slice(start, end)` 发送单片；不对完整大文件调用 `arrayBuffer()`、`blob()` 或将所有片拼成一个内存对象。Blob slice 的 end 是排他边界。见 [MDN Blob.slice](../../../../../local/markdown-network-endpoints.md#net_url_0469)。
+- 需要平滑上传字节进度时可使用 XHR `upload.progress`，当前片的 loaded 只是已发送进度；进度条应同时区分“发送中”和“服务端已确认”。XHR 有 abort/error/timeout 等事件，所有结束路径都必须释放监听器和旧会话引用。见 [MDN XMLHttpRequest.upload](../../../../../local/markdown-network-endpoints.md#net_url_0470)。
+- 页面刷新/关闭后，首期承诺“服务端保留分片，重新选择同一文件后继续”。不承诺自动重开本地文件、不保存 File/FileSystemHandle、不把多 GiB 复制到 IndexedDB/OPFS。会话列表由当前账号的服务端查询恢复。标准 file input 不能靠脚本重新设置用户文件路径；accept 仅是选择提示。见 [MDN file input](../../../../../local/markdown-network-endpoints.md#net_url_0471)。
 - 文件名 + size + lastModified + 首尾采样 hash 只能用于查找候选会话，不能证明整个文件相同。重新选择文件后，需要按已确认 parts 的 SHA-256 重新读取并比对，才能安全复用这些旧片；也可使用先前已知的可信全文件摘要。只比较首尾就继续会把中间已改的两个文件混成成品。
-- 每片 SHA-256 可有界计算；整个文件 SHA-256 则由服务端流式合并时计算并保存。若还要求客户端全文件摘要，选用经过审核的增量哈希 worker，不要用整文件 WebCrypto digest。WebCrypto digest 不支持流式输入，且受 secure context 限制；普通局域网 HTTP 需采用有界 JS 哈希实现或明确 HTTPS 条件，不能上传到一半才发现 hash API 不可用。见 [MDN SubtleCrypto.digest](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest)。
+- 每片 SHA-256 可有界计算；整个文件 SHA-256 则由服务端流式合并时计算并保存。若还要求客户端全文件摘要，选用经过审核的增量哈希 worker，不要用整文件 WebCrypto digest。WebCrypto digest 不支持流式输入，且受 secure context 限制；普通局域网 HTTP 需采用有界 JS 哈希实现或明确 HTTPS 条件，不能上传到一半才发现 hash API 不可用。见 [MDN SubtleCrypto.digest](../../../../../local/markdown-network-endpoints.md#net_url_0472)。
 - Cookie、会话代际和 `X-Qiku-User-ID` 按现有账号绑定规则处理。退出、切换账号或过期立即停止本地请求和旧回调；服务端保存的上传由原用户拥有，新的 Cookie 不能承接原账号的操作。
 
 ### 6. 存储峰值、配额与清理
@@ -96,9 +96,9 @@ S3 的每 part 通常为 5 MiB 至 5 GiB，尾 part 可更小，一次至多 10,
 
 ### 7. 反向代理与超时
 
-Nginx 官方默认 `client_max_body_size` 是 1m，超限返回 413。因此即使前后端支持 8 MiB 分片，真实入口也可能在应用前拒绝；只对精确上传 location 放行单片上限及必要开销，不全站取消限制。见 [Nginx client_max_body_size](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)。
+Nginx 官方默认 `client_max_body_size` 是 1m，超限返回 413。因此即使前后端支持 8 MiB 分片，真实入口也可能在应用前拒绝；只对精确上传 location 放行单片上限及必要开销，不全站取消限制。见 [Nginx client_max_body_size](../../../../../local/markdown-network-endpoints.md#net_url_0473)。
 
-Nginx 默认开启 request buffering，会先收完整请求再交给上游；关闭后通常可直接流送，但其上游重试语义改变，且特定 HTTP chunked/代理协议组合仍会缓冲。部署需测实际配置、临时盘占用和中断行为。见 [Nginx proxy_request_buffering](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_request_buffering)。
+Nginx 默认开启 request buffering，会先收完整请求再交给上游；关闭后通常可直接流送，但其上游重试语义改变，且特定 HTTP chunked/代理协议组合仍会缓冲。部署需测实际配置、临时盘占用和中断行为。见 [Nginx proxy_request_buffering](../../../../../local/markdown-network-endpoints.md#net_url_0474)。
 
 项目目前有 30 秒全局读取预算，建议精确上传 handler 使用受限可伸展读取 deadline 或明确单片预算，并保留防慢请求和全局并发上限；tusd 文档也说明上传需要动态读取 deadline。不能仅设置前端 60 秒就认为服务端有 60 秒。合并返回 202 后查询进度，避免拉长代理所有请求。
 
@@ -134,3 +134,5 @@ Nginx 默认开启 request buffering，会先收完整请求再交给上游；�
 - 未检查真实远程代理配置、目标 NAS 卷类型或网络吞吐；没有连接远端，没有使用真实私有连接值。
 - `.trellis/.current-task` 在研究开始时仍指向 `12-10-browser-chunk-download`；本研究按父任务明确指定写入 `12-10-local-media-upload/research/`，没有修改旧任务或 current-task。
 - 所有设计参数和 API 均为建议，最终以主任务 PRD 决策和实现期验证为准；本文件不能作为上线或验收通过证据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

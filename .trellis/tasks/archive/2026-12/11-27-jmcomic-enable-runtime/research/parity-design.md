@@ -101,7 +101,7 @@ type Config struct {
 
 ## External references
 
-- 无外部在线研究。本任务以现有 manifest 中固定 `www.python.org` / `files.pythonhosted.org` 来源与 SHA 为准，不更新版本。
+- 无外部在线研究。本任务以现有 manifest 中固定 `NET_HOST_0044` / `NET_HOST_0045` 来源与 SHA 为准，不更新版本。
 - 来源线程 `01a21b3d-49cd-7132-8dc5-4bb3e096698d` 的行为已由主代理读取；本研究不单独访问聊天记录。
 
 ## Caveats / Not Found
@@ -110,3 +110,5 @@ type Config struct {
 - 本研究没有运行构建/下载/探针，因此上述候选 runtime 与方案不是验收证据。
 - 干净 Windows 普通用户、真实漫画站点、Linux/Docker/ARM 执行、许可/对应源码人工审查仍是独立边界；本机离线探针/交叉编译不能替代。
 - 只写本任务 research 文件，不修改代码、spec、其他 task 或 Git。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

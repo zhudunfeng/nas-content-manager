@@ -62,26 +62,26 @@ Huangguo's unchanged public `page` denotes bounded logical episode pages under t
 
 | Key | Fixed host and page shape |
 | --- | --- |
-| `jableorg` | `www.jable.org/<digits>.html` |
-| `thisav` | `www.thisav.org/<digits>.html` |
-| `pigav` | `www.pigav.org/<digits>.html` |
-| `porn5f` | `www.porn5f.org/<digits>.html` |
-| `tube85` | `www.85tube.org/<digits>.html` |
-| `porn91` | `www.91porn.best/<digits>.html` |
-| `pornbest` | `www.pornbest.org/<digits>` |
-| `javdblive` | `www.javdb.live/<digits>.html` |
-| `hanimexyz` | `www.hanime.xyz/<digits>.html` |
-| `porntw` | `www.porntw.com/<digits>.html` |
-| `pornjp` | `www.pornjp.org/<digits>.html` |
-| `pornhk` | `www.pornhk.org/<digits>.html` |
-| `pornhoho` | `www.pornhoho.com/<digits>.html` |
-| `pornnvr` | `www.pornnvr.me/<digits>.html` |
-| `video01` | `www.video01.org/mp4/<bounded-safe-path>` |
-| `pornlulu` | `www.pornlulu.com/v/<bounded-safe-path>` |
-| `mien321` | `www.mien321.cc/index.php/vodplay/<bounded-safe-path>.html` |
-| `aapp11` | `www.aapp11.life/index.php/vod/play/id/<digits>/<bounded-safe-path>.html` |
-| `seselah` | `www.seselah.com/v/<digits>/<bounded-safe-path>` |
-| `xjishi` | `forum.xjishi.site/detail.html?id=<digits>` |
+| `jableorg` | `NET_HOST_0005/<digits>.html` |
+| `thisav` | `NET_HOST_0006/<digits>.html` |
+| `pigav` | `NET_HOST_0007/<digits>.html` |
+| `porn5f` | `NET_HOST_0008/<digits>.html` |
+| `tube85` | `NET_HOST_0009/<digits>.html` |
+| `porn91` | `NET_HOST_0076/<digits>.html` |
+| `pornbest` | `NET_HOST_0010/<digits>` |
+| `javdblive` | `NET_HOST_0011/<digits>.html` |
+| `hanimexyz` | `NET_HOST_0012/<digits>.html` |
+| `porntw` | `NET_HOST_0013/<digits>.html` |
+| `pornjp` | `NET_HOST_0014/<digits>.html` |
+| `pornhk` | `NET_HOST_0015/<digits>.html` |
+| `pornhoho` | `NET_HOST_0016/<digits>.html` |
+| `pornnvr` | `NET_HOST_0017/<digits>.html` |
+| `video01` | `NET_HOST_0018/mp4/<bounded-safe-path>` |
+| `pornlulu` | `NET_HOST_0019/v/<bounded-safe-path>` |
+| `mien321` | `NET_HOST_0020/index.php/vodplay/<bounded-safe-path>.html` |
+| `aapp11` | `NET_HOST_0077/index.php/vod/play/id/<digits>/<bounded-safe-path>.html` |
+| `seselah` | `NET_HOST_0021/v/<digits>/<bounded-safe-path>` |
+| `xjishi` | `NET_HOST_0022/detail.html?id=<digits>` |
 
 Require HTTPS, exact host, bounded ASCII paths and expected single query only. Reject credentials, custom ports, fragments, encoded aliases, controls, traversal and duplicate/extra query keys. Never delegate public URL admission to upstream's permissive legacy `validate_url` or generic `create_site`. Instantiate only the explicitly mapped class, then retain finite-HLS and independent offline MP4 validation. Source registration is not live-site availability evidence.
 
@@ -126,3 +126,5 @@ Correct: write a new private UUID snapshot, atomically commit the source revisio
 Wrong: the transport follows a redirect with the old `Cookie` header or requests jar, allowing an embed/CDN to inherit a source session.
 
 Correct: recompute per-target exact-host headers at every hop; clear incompatible explicit and jar cookies; preserve Huangguo's anonymous API and the original controlled-proxy boundaries.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

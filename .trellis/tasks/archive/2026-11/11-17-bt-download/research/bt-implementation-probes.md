@@ -28,7 +28,7 @@ EF6EFE581D80EFEB0A77DF281D93F93021FBDCC48E4D8F7B341DC864F53C30DD
 
 该摘要与Microsoft winget发布清单一致。Authenticode检查结果为 **NotSigned**，因此不声称可执行文件经过数字签名验证。
 
-协议探针启动两个全新profile，WebUI与BT接口均绑定127.0.0.1，关闭DHT、PEX、LSD、UPnP。随机生成2MiB双文件v1种子，不使用外部Tracker或真实媒体，仅显式连接本机种源。qB GUI启动仍尝试了版本／地理信息等公共请求；这里的隔离结论限于**样本BT载荷和Peer**，不能宣称进程没有任何外部网络活动。
+协议探针启动两个全新profile，WebUI与BT接口均绑定NET_IP_0001，关闭DHT、PEX、LSD、UPnP。随机生成2MiB双文件v1种子，不使用外部Tracker或真实媒体，仅显式连接本机种源。qB GUI启动仍尝试了版本／地理信息等公共请求；这里的隔离结论限于**样本BT载荷和Peer**，不能宣称进程没有任何外部网络活动。
 
 ```powershell
 # 此程序须提前从官方发布包取得；目录必须不存在且包含verify段。
@@ -90,10 +90,10 @@ python scripts/verify_downloads.py --binary .runtime/bt-probe/nas-downloads.exe 
 
 ## 4. 官方来源与部署边界
 
-- 官方镜像README：<https://github.com/qbittorrent/docker-qbittorrent-nox>，核对`PUID/PGID`需要可写容器根、30分钟退出等待、持久卷、临时密码与合法告知变量。
-- 固定镜像注册表清单：<https://registry-1.docker.io/v2/qbittorrentofficial/qbittorrent-nox/manifests/5.2.4-1>，摘要和各架构子摘要另存JSON；不曾运行`docker pull`。
-- 官方Windows发布目录：<https://sourceforge.net/projects/qbittorrent/files/qbittorrent-win32/qbittorrent-5.2.4/>。
-- 对照摘要的winget清单：<https://github.com/microsoft/winget-pkgs/blob/master/manifests/q/qBittorrent/qBittorrent/5.2.4/qBittorrent.qBittorrent.installer.yaml>。
+- 官方镜像README：[NET_URL_0019](../../../../../local/markdown-network-endpoints.md#net_url_0019)，核对`PUID/PGID`需要可写容器根、30分钟退出等待、持久卷、临时密码与合法告知变量。
+- 固定镜像注册表清单：[NET_URL_0025](../../../../../local/markdown-network-endpoints.md#net_url_0025)，摘要和各架构子摘要另存JSON；不曾运行`docker pull`。
+- 官方Windows发布目录：[NET_URL_0026](../../../../../local/markdown-network-endpoints.md#net_url_0026)。
+- 对照摘要的winget清单：[NET_URL_0027](../../../../../local/markdown-network-endpoints.md#net_url_0027)。
 - 公开API及固定版本差异来源另见[引擎研究](bt-engine-options.md)。该文件是实施前研究，其“未启动引擎”说明只描述当时研究阶段，不覆盖本文后续实际探针。
 
 YAML语法使用Python PyYAML解析；这只证明语法可解析，不等于Compose合并、官方镜像首次启动、NAS卷权限或防火墙端口通过。部署步骤、密码文件1000:1000读取权限、原媒体只读、恢复和用户手动验收见 [`docs/downloads.md`](../../../../../../docs/downloads.md)。
@@ -101,3 +101,5 @@ YAML语法使用Python PyYAML解析；这只证明语法可解析，不等于Com
 ## 5. 仍需实机验收
 
 Docker build／up／restart、官方Linux镜像临时密码初始化、amd64／arm64目标运行、NAS ACL／卷权限、真实磁盘跨挂载移动、空间不足／断电恢复、真实v2／hybrid传输，以及50–100GiB可解码影片在下载并发下的起播／拖动／吞吐和资源峰值，均不能由本机小样本或假引擎结果替代。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

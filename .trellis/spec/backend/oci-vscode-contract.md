@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to the independent ADUN003 code-server Compose project at `/opt/vscode`, exposed through the existing Caddy at `vscode.adun01.ccwu.cc`. It is independent of NAS product templates, state and application rollout. Use `ssh instabox`; real transport values remain only in the ignored connection record.
+Applies to the independent ADUN003 code-server Compose project at `/opt/vscode`, exposed through the existing Caddy at `NET_HOST_0003`. It is independent of NAS product templates, state and application rollout. Use `ssh instabox`; real transport values remain only in the ignored connection record.
 
 ## 2. Signatures
 
@@ -61,3 +61,5 @@ For toolchain changes, test a clean isolated HOME using `--network none` with th
 Wrong: treat forwarded HTTPS as proof the upstream generated Secure cookies, or replace a live Caddyfile using an older task snapshot. Correct: inspect real login/logout headers, fix the narrow domain proxy response when required, validate the full current configuration with existing secrets, and compare actual runtime facts after the limited recreation. Sources: task `research/code-server.md`, deployment JSON and `summary.md`.
 
 Wrong: install managers into Dockerfile HOME and expect them to survive a bind mount; fix an unavailable tool by granting root or deleting HOME. Correct: build verified tools into a seed outside HOME, initialize only missing files as UID1000, preserve user version choices, and prove compiler/manager behavior in the actual constrained container.
+
+> `NET_` 网络端点与来源见[本地记录](../../local/markdown-network-endpoints.md)。

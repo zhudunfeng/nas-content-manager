@@ -176,7 +176,7 @@ gofmt/vet/删除临时测试后的全包编译、严格 vue-tsc、生产 Vite bu
 - `cmd/nas/main.go` 将退出码与清理放入 `run()`，先建立系统取消上下文；有参数时在 `LoadConfig`、HTTP 与媒体初始化前进入严格维护分派，无参数保持原服务启动。
 - 新增 `internal/app/account_maintenance.go`：精确空格旗标与资源为零的帮助、已有规范数据目录预检、复用原平台 `.nas-instance.lock`、库身份复查、先关库后放锁、固定安全中文输出。0/2/1/130 分别表示成功或帮助、用法、失败、纯取消；提交未确认和已提交后清理失败单独分类，不自动重试，不用取消覆盖清理错误。
 - 新增 `internal/app/account_offline_store.go`：正确转义的 `file:` URI + `mode=rw`、单连接、连接级 PRAGMA，完全绕开 `openDatabase`。显式只支持 schema5，检查真实账号表、字段、原触发器和危险外来级联、唯一 ID1 管理员与有效 bcrypt/修订；短事务重新核对结构版本/hash/revision，条件更新并删全部会话。回滚错误保留未知结果，提交返回错误即使实际已经提交也不能承诺“账号未改”。
-- 新增 `internal/app/account_terminal.go`：官方 `golang.org/x/term v0.48.0`，同步 MakeRaw、唯一 Restore，恢复结束后才 bcrypt/事务。两提示各1024原始非行结束字节粘性预算、CRLF跨提示、退格与控制/坏UTF-8拒绝。重定向输入仅显式 `--password-stdin`，最多75字节含哨兵，少于上限必须EOF，不trim/截断/只取首行。读协程不改变OS模式，仅用于维护进程退出模型。
+- 新增 `internal/app/account_terminal.go`：官方 `NET_HOST_0001/x/term v0.48.0`，同步 MakeRaw、唯一 Restore，恢复结束后才 bcrypt/事务。两提示各1024原始非行结束字节粘性预算、CRLF跨提示、退格与控制/坏UTF-8拒绝。重定向输入仅显式 `--password-stdin`，最多75字节含哨兵，少于上限必须EOF，不trim/截断/只取首行。读协程不改变OS模式，仅用于维护进程退出模型。
 - `go.mod/go.sum` 只增加官方 x/term v0.48.0 direct require 与其两个校验和，无其它依赖升级。
 - 新增稳定 `scripts/verify_account_offline.py`，仅使用自有隔离进程/库/目录/Console与ACL副本；原始双流有界留内存，先扫描秘密再脱敏持久化；Job在Windows挂起子进程恢复前取得所有权，清理失败不能通过。`scripts/verify_account.py` 以显式 `--offline` 集成，保留默认在线行为、独立离线子结果与准确分项计数。
 - 新增 `docs/accounts.md` 操作手册；`docs/api.md` 局部补离线入口/退出码/输入/事务和手册链接。正式spec、baseline入口和任务状态由主线管理，本片不改完成状态。
@@ -231,3 +231,5 @@ python -B scripts/project_env.py -- python -B scripts/verify_baseline.py --suite
 早期 `.runtime/verify/s02-3-offline-first` 至 fourth失败根未覆盖：分别暴露文件symlink特权、Windows已关闭管道EINVAL、Console ABI/屏幕句柄/标点虚键映射的夹具问题；按实际原因修正稳定验证器，未放松产品断言。fifth67、sixth69为中间通过证据，最终以同次fresh144/69为准。
 
 完成文档/记录读回、Python AST、产物/结果一致性与限定文件diff检查后，本片停写交主线及独立checker。没有提交、部署、操作真实账号/媒体、安装工具或启动Docker；不自行启动S03或把整个S02标为完成。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

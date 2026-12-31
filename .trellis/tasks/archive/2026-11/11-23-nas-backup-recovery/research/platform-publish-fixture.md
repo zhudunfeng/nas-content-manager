@@ -13,7 +13,7 @@
 | 实际 fixture 文件系统 / 驱动器类别 | NTFS / fixed，来自实际根句柄和卷路径查询；不输出盘符、卷标或序列号 |
 | 当前进程令牌 | limited_uac，TokenElevationType=3，TokenElevation为未提升；未取用户名或SID |
 | 独立标准用户账号证明 | **未完成**。本次是未提升的UAC受限令牌，不把它改称独立标准账号测试；JSON中standardUserProven=false |
-| 实际链接依赖 | golang.org/x/sys v0.50.0，运行时读取构建信息并精确断言 |
+| 实际链接依赖 | NET_HOST_0001/x/sys v0.50.0，运行时读取构建信息并精确断言 |
 | MoveFileExW实际标志 | 8，仅MOVEFILE_WRITE_THROUGH；未置REPLACE_EXISTING、COPY_ALLOWED、DELAY_UNTIL_REBOOT |
 
 | 场景 | 真实系统结果 | 已通过的断言 |
@@ -103,3 +103,5 @@ python -B scripts/project_env.py -- .runtime/verify/s03-platform-publish-probe-2
 - 独立摘要/JSON/安全日志读回、源码已删除/fixture根不存在：通过。
 - 产品Lint / TypeCheck / 全套测试：未运行，本片不改业务代码；不冒称产品门禁通过。
 - 崩溃/断电/独立标准账号/受限ACL完整验证：未执行，不属于已通过证据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

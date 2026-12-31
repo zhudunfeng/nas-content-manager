@@ -10,10 +10,10 @@
 
 | 项目与官方仓库 | 职责及选择建议 |
 | --- | --- |
-| [beets](https://github.com/beetbox/beets) | 导入已有文件、匹配 MusicBrainz 等元数据、纠正标签与目录，适合维护自有音乐库；基础能力不是歌曲来源。官方提供 Python CLI 安装，不在此承诺官方 NAS 应用包或官方 Docker 镜像。导入可以改标签和移动文件，接本项目时应在专用整理目录执行，再交给媒体库扫描。 |
-| [Lidarr](https://github.com/Lidarr/Lidarr) | 按艺人、专辑监控 RSS 并安排 BT／Usenet 下载和整理。至少配置一个自己可访问的索引器与下载器，不是免费曲库。需要自动补专辑时再考虑。 |
-| [Navidrome](https://github.com/navidrome/navidrome) | 扫描并播放自己的音乐收藏，属于个人音乐服务，不提供歌曲资源；有官方 Docker／Compose 部署，多种 Linux 架构，音乐目录可只读挂载。适合追求专门音乐客户端生态的用户。 |
-| [Jellyfin](https://github.com/jellyfin/jellyfin) | 管理并流式播放已有媒体，适合统一影音服务；不能代替内容获取。有官方多架构 Linux 容器镜像；Windows 应使用原生安装，官方不支持在 Windows 宿主的容器中运行。 |
+| [beets](../../../../../local/markdown-network-endpoints.md#net_url_0137) | 导入已有文件、匹配 MusicBrainz 等元数据、纠正标签与目录，适合维护自有音乐库；基础能力不是歌曲来源。官方提供 Python CLI 安装，不在此承诺官方 NAS 应用包或官方 Docker 镜像。导入可以改标签和移动文件，接本项目时应在专用整理目录执行，再交给媒体库扫描。 |
+| [Lidarr](../../../../../local/markdown-network-endpoints.md#net_url_0138) | 按艺人、专辑监控 RSS 并安排 BT／Usenet 下载和整理。至少配置一个自己可访问的索引器与下载器，不是免费曲库。需要自动补专辑时再考虑。 |
+| [Navidrome](../../../../../local/markdown-network-endpoints.md#net_url_0139) | 扫描并播放自己的音乐收藏，属于个人音乐服务，不提供歌曲资源；有官方 Docker／Compose 部署，多种 Linux 架构，音乐目录可只读挂载。适合追求专门音乐客户端生态的用户。 |
+| [Jellyfin](../../../../../local/markdown-network-endpoints.md#net_url_0140) | 管理并流式播放已有媒体，适合统一影音服务；不能代替内容获取。有官方多架构 Linux 容器镜像；Windows 应使用原生安装，官方不支持在 Windows 宿主的容器中运行。 |
 
 **当前可用性提示**：Lidarr README 明确提示元数据服务器正在恢复和重建缓存，影响添加艺人与音乐库导入；关联 issue #5498 页面嵌入的当前状态为 `OPEN`。不能表述为“已完全恢复”，也不能据此认定项目停止维护；建议默认先走自有文件导入，自动订阅作为部署前验证项。
 
@@ -32,13 +32,15 @@
 
 上述表格提供官方 GitHub 链接；补充官方文档：
 
-- [beets 入门及导入策略](https://beets.readthedocs.io/en/stable/guides/main.html)；[Lidarr 快速开始](https://wiki.servarr.com/lidarr/quick-start-guide)。
-- [Navidrome Docker 安装](https://www.navidrome.org/docs/installation/docker/)；[Jellyfin 容器安装](https://jellyfin.org/docs/general/installation/container/)。
-- [Lidarr 元数据服务问题 #5498](https://github.com/Lidarr/Lidarr/issues/5498)。
-- [beets 发布](https://github.com/beetbox/beets/releases)、[Navidrome 发布](https://github.com/navidrome/navidrome/releases)、[Jellyfin 发布](https://github.com/jellyfin/jellyfin/releases)。
+- [beets 入门及导入策略](../../../../../local/markdown-network-endpoints.md#net_url_0141)；[Lidarr 快速开始](../../../../../local/markdown-network-endpoints.md#net_url_0142)。
+- [Navidrome Docker 安装](../../../../../local/markdown-network-endpoints.md#net_url_0143)；[Jellyfin 容器安装](../../../../../local/markdown-network-endpoints.md#net_url_0144)。
+- [Lidarr 元数据服务问题 #5498](../../../../../local/markdown-network-endpoints.md#net_url_0145)。
+- [beets 发布](../../../../../local/markdown-network-endpoints.md#net_url_0146)、[Navidrome 发布](../../../../../local/markdown-network-endpoints.md#net_url_0147)、[Jellyfin 发布](../../../../../local/markdown-network-endpoints.md#net_url_0148)。
 
 ## Caveats / Not Found
 
 - 未部署、未连接用户索引器／帐号，无法保证具体专辑的覆盖、质量或可下载性。
 - Docker 部署文档不等于飞牛原生 FPK 兼容证据；ARM 镜像架构、目录权限、外部元数据连通性仍应按宿主核实。
 - 本轮仅为选型，未安装工具、未改变媒体标签、未修改业务代码。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

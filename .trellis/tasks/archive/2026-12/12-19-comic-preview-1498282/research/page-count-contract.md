@@ -10,9 +10,9 @@
 
 已通过官方PyPI的2.7.12版本JSON取得wheel，并在内存中验证完整SHA256与仓库锁一致：`127af57c476b22dead1c706ff897ce64b46de71295f7a43680f7c294f1a77bae`。仅AST读取元数据相关类/方法，未执行上游代码或写入其他目录。
 
-- 官方版本元数据：`https://pypi.org/pypi/jmcomic/2.7.12/json`。
-- 已实际下载且校验的官方wheel：`https://files.pythonhosted.org/packages/3a/c0/835dc8137eda3875c9388ad8d827cc7a47519420fe0135cad9598ddf59f9/jmcomic-2.7.12-py3-none-any.whl`。
-- 官方仓库由该版本发布元数据及本仓库`docs/third-party-notices.md:5`共同指向：`https://github.com/hect0x7/JMComic-Crawler-Python`。版本化依据是上述wheel，不把当前主分支当作2.7.12。
+- 官方版本元数据：`NET_URL_0582`。
+- 已实际下载且校验的官方wheel：`NET_URL_0300`。
+- 官方仓库由该版本发布元数据及本仓库`docs/third-party-notices.md:5`共同指向：`NET_URL_0296`。版本化依据是上述wheel，不把当前主分支当作2.7.12。
 
 wheel内实际定位：
 
@@ -69,3 +69,5 @@ wheel内实际定位：
 ## 最终设计取舍（父任务决定）
 
 以上独立HTML对照是研究建议，不是本轮已经交付或验收的能力。父任务在PRD明确选择将本次采集绑定到完整的当前章节目录，同时把来源统计差异和未列出页面无法确认的限制展示给用户。该决定修订了原先根据总数等式推断截断的产品语义，不声称185只是估算，也不声称双通道独立目录核对成功。实际目录的每一页仍须通过冻结、传输、检查点与发布完整性校验。最终可执行合同以 `.trellis/spec/backend/jmcomic-contract.md` 的对应场景和本任务验证证据为准。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

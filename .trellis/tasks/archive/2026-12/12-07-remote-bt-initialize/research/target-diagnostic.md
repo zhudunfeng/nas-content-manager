@@ -10,8 +10,8 @@
 
 固定上游源码经只读HTTPS实际获取：
 
-- https://raw.githubusercontent.com/Jackett/Jackett/v0.24.3065/src/Jackett.Common/Services/ConfigurationService.cs 第288行以GenerateRandom(32)生成APIKey。
-- https://raw.githubusercontent.com/Jackett/Jackett/v0.24.3065/src/Jackett.Common/Utils/StringUtil.cs 第188行方法、第190行字符集为小写ASCII字母和数字。
+- NET_URL_0417 第288行以GenerateRandom(32)生成APIKey。
+- NET_URL_0418 第188行方法、第190行字符集为小写ASCII字母和数字。
 
 因此修复校验，不改上游配置；保留旧大小写hex兼容。代码证据、行为测试和独立复核分别见 `key-validation.md`、`quality-review.md`。
 
@@ -26,3 +26,5 @@
 第一轮验收器只接受qB登录HTTP200而断言失败；现有生产probeQB本来兼容200/204。按生产合同修正后记录真实HTTP204、有效QBT会话、v5.2.4后续认证读取；这是验证器问题，未修改qB认证。第二轮因SSH用户不能遍历root私有state目录，读取凭据文件mode遇PermissionError；改为只检查Docker归档的root/0600元信息，未提取或降低凭据权限。原始运维输出留在当前会话，不把两次失败计通过。
 
 最终真实目标54项通过，见 `../bt-verification.json`；新增断言确认序列化证据不含已知引擎密码/API Key。没有管理员会话造假、账号创建/重置、关键词查询或载荷添加。Jackett0站点的configuration_required由认证发现和应用未配置来源共同确定，未声称通过管理员会话调用了主应用来源同步API。真实Peer可达性、搜索站点和大影片性能仍待用户提供合法内容/来源后单独验证。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。

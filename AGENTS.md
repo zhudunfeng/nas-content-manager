@@ -27,6 +27,7 @@ Keep this managed block so 'trellis update' can refresh the instructions.
 
 <!-- USER:START -->
 
+- `.trellis/local/` 是当前工作区的私有资料目录，按任务需要查阅。遇到文档中的 `NET_` 占位符，只查 `.trellis/local/markdown-network-endpoints.md` 的对应条目。目录缺失时继续普通开发和验证，仅将确实依赖该连接的操作标为待补。使用规范见[私有连接记录指南](.trellis/spec/guides/private-connection-records-guide.md)。
 - Instabox 真实 SSH 主机、端口和用户名仅保存在 `.trellis/local/instabox-connection.md`，由 `.trellis/.gitignore` 忽略；PRD、研究、验收、日志摘录、任务总结、Git 提交说明和 PR 描述统一使用 `ssh instabox` 或该本地文件路径，不写入真实连接值，不强制加入 Git 或上传远程仓库。提交前按 `.trellis/spec/guides/private-connection-records-guide.md` 检查受跟踪、暂存和未忽略的新增文件。
 - 所有方法都需要有中文方法注释
 - 实体字段需要有中文字段注释

@@ -2,7 +2,7 @@
 
 ## 实际交付
 
-- 2026-12-07 在 `C:/Users/Administrator/.ssh/config` 追加 `instabox`，保留原有 `192.168.52.140` 条目；新增参数逐项提供中文注释。
+- 2026-12-07 在 `C:/Users/Administrator/.ssh/config` 追加 `instabox`，保留原有 `NET_IP_0008` 条目；新增参数逐项提供中文注释。
 - 目标通过 SSH 别名 `instabox` 引用；真实主机、端口和用户名仅保存在 Git 忽略的 `.trellis/local/instabox-connection.md`。复用本机已存在且可用的密钥，无需新建或上传密钥。
 - 在 `C:/Users/Administrator/.codex/.codex-global-state.sqlite` 的 `settings` 表，更新 `scope=global`、`key=codex-managed-remote-connections`，追加 Instabox 连接。
 - SSH 配置备份：`C:/Users/Administrator/.ssh/config.before-codex-instabox-20261207.bak`。
@@ -49,3 +49,5 @@
 - 本次属于个人桌面客户端配置，不改变本项目可执行合同，因此不将特定客户端版本的内部存储结构写入项目 backend/frontend spec。若后续开发项目级远程运维能力，再建立对应合同。
 
 本任务未归档、未提交，不以生命周期状态替代验收证据。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../local/markdown-network-endpoints.md)。

@@ -8,7 +8,7 @@
 - 解释器：`.runtime/tools/jmcomic-private/runtimes/jmcomic/python.exe`。
 - 已验证组合：Windows x64 CPython **3.14.4**、`jmcomic==2.7.12` 及原 `deploy/jmcomic-requirements.txt` 固定的八项依赖闭包。
 - 清单声明 620 份运行／许可材料，合计 **50,123,069 字节**；全部原样保留 CPython DLL/PYD、标准库 ZIP、wheel 包数据、certifi CA 和 `.dist-info`。
-- 默认官方输入：`https://www.python.org/ftp/python/3.14.4/python-3.14.4-embed-amd64.zip`。
+- 默认官方输入：`NET_URL_0327`。
 - 默认输入 SHA256：`cda80a9b1e75c0f1b4f9872ca1b417f0d19bce32facc811aea9180e70fad5fb9`。取自同一路径 `.zip.sigstore` 的 `messageSignature.messageDigest.digest`，并对实际下载字节核对；**没有执行 Sigstore 签名身份验证**。
 - 依赖锁摘要采用统一 LF 换行后的字节，固定值 `5132b6045555e13f489d4c28f14b11145e5d2a22dd1519cc7a5273ad65eddc07`。工作区 requirements 为 CRLF、Git blob 为 LF，不能直接使用平台工作区原始字节，否则相同依赖会被误判漂移。
 
@@ -51,3 +51,5 @@
 - 未访问真实漫画站点，离线探测或 capability 不表示远端可用。
 - 保留许可材料不等于完成所有第三方许可／再分发义务的人工作业；未审核 FFmpeg 许可材料，缺少工具的 development 包不能称为完整离线媒体发行。
 - 文件摘要与官方源记录保证受信发行包的一致性，不是发布者数字签名、恶意代码审计或干净系统 DLL 兼容性的替代品。3.11–3.14 版本形式可验证，不表示每个解释器／wheel 组合均已执行验收；实际验收仅为 3.14.4 x64。
+
+> `NET_` 网络端点与来源见[本地记录](../../../../../local/markdown-network-endpoints.md)。
