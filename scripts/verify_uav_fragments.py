@@ -17,9 +17,7 @@ GO_TEST: str = r'''package collectionworker
 import (
     "bytes"
     "context"
-    "crypto/sha256"
     "crypto/x509"
-    "encoding/hex"
     "encoding/json"
     "fmt"
     "io"
@@ -35,15 +33,18 @@ import (
     "sync"
     "testing"
     "time"
+
+    contract "nas-content-manager/internal/collectioncontract"
 )
 
 // fragmentRelayFixture 只向真实中继提供本轮生成的有限媒体和可控断流。
 type fragmentRelayFixture struct {
     mu sync.Mutex // 保护并发请求观测值。
-    media [][]byte // 十二片真实连续时间轴的TS内容。
+    media [][]byte // 真实连续时间轴的TS内容。
     mode string // 正确续传、忽略范围或永久失败。
-    calls [12]int // 各片实际请求次数。
-    ranges [12]int // 各片开放范围请求次数。
+    calls []int // 各片实际请求次数。
+    ranges []int // 各片开放范围请求次数。
+    successful []int // 各片完整成功响应次数。
     active int // 当前真实重叠请求数。
     peak int // 最大真实重叠请求数。
     interrupted int // 实际发送部分正文后断开的次数。
@@ -68,6 +69,18 @@ func (f *fragmentRelayFixture) serve(w http.ResponseWriter, r *http.Request) {
     f.mu.Unlock()
     defer func() { f.mu.Lock(); f.active--; f.mu.Unlock() }()
     body := f.media[index]
+    if strings.HasPrefix(f.mode,"stall31") && index == 31 {
+        w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+        w.WriteHeader(http.StatusOK)
+        flusher := w.(http.Flusher)
+        for offset := 0; offset < len(body); offset += 1024 {
+            end := min(offset+1024,len(body))
+            if _, writeErr := w.Write(body[offset:end]); writeErr != nil { return }
+            flusher.Flush()
+            select { case <-r.Context().Done(): return; case <-time.After(500*time.Millisecond): }
+        }
+        return
+    }
     if f.mode == "cancel" && index >= 10 {
         select { case f.waiting <- struct{}{}: default: }
         <-r.Context().Done()
@@ -79,7 +92,7 @@ func (f *fragmentRelayFixture) serve(w http.ResponseWriter, r *http.Request) {
         http.Error(w, "fixture unavailable", 503)
         return
     }
-    if index >= 10 && count == 1 {
+    if (f.mode == "resume" || f.mode == "ignore") && index >= 10 && count == 1 {
         f.mu.Lock(); f.interrupted++; f.mu.Unlock()
         w.Header().Set("Content-Length", strconv.Itoa(len(body)))
         w.WriteHeader(200)
@@ -97,12 +110,12 @@ func (f *fragmentRelayFixture) serve(w http.ResponseWriter, r *http.Request) {
         w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, len(body)-1, len(body)))
         w.Header().Set("Content-Length", strconv.Itoa(len(body)-start))
         w.WriteHeader(206)
-        _, _ = w.Write(body[start:])
+        if _, writeErr := w.Write(body[start:]); writeErr == nil { f.mu.Lock(); f.successful[index]++; f.mu.Unlock() }
         return
     }
     w.Header().Set("Content-Length", strconv.Itoa(len(body)))
     w.WriteHeader(200)
-    _, _ = w.Write(body)
+    if _, writeErr := w.Write(body); writeErr == nil { f.mu.Lock(); f.successful[index]++; f.mu.Unlock() }
 }
 
 // newFragmentRelay 建立仅信任本轮测试证书的生产代理，保留真实私网准入检查。
@@ -133,23 +146,32 @@ func fragmentRelayResult(t *testing.T, name string, values map[string]any) {
     }
 }
 
-// TestUAVFragmentRelay 使用真实固定下载器覆盖末尾断流、完整重发、失败和取消。
+// TestUAVFragmentRelay 使用真实固定下载器覆盖续传、失败、取消和31/62停滞。
 func TestUAVFragmentRelay(t *testing.T) {
-    for _, mode := range []string{"resume", "ignore", "permanent", "cancel"} {
+    stalledAttempts := map[string]int{}
+    for _, mode := range []string{"resume", "ignore", "permanent", "cancel", "complete62", "stall31", "stall31-expanded"} {
         t.Run(mode, func(t *testing.T) {
             root := os.Getenv("UAV_FRAGMENT_ROOT")
             dir := filepath.Join(root, mode)
             if err := os.Mkdir(dir, 0700); err != nil { t.Fatal("独占测试目录无法建立") }
             ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
             defer cancel()
-            fixture := &fragmentRelayFixture{mode: mode, waiting: make(chan struct{}, 2)}
+            fragmentCount := 12
+            if strings.HasPrefix(mode,"stall31") || mode == "complete62" { fragmentCount = 62 }
+            fixture := &fragmentRelayFixture{mode: mode, calls: make([]int, fragmentCount), ranges: make([]int, fragmentCount), successful: make([]int, fragmentCount), waiting: make(chan struct{}, 2)}
             var expected []byte
-            for index := 0; index < 12; index++ {
+            for index := 0; index < fragmentCount; index++ {
                 body, err := os.ReadFile(filepath.Join(root,"media",fmt.Sprintf("seg-%02d.ts", index)))
                 if err != nil || len(body) < 8192 { t.Fatal("真实连续TS夹具不足以模拟部分字节传输") }
                 fixture.media = append(fixture.media, body)
                 expected = append(expected, body...)
             }
+            limits := contract.DefaultDownloadLimits()
+            limits["uavFragmentConcurrent"] = 6
+            limits["uavSocketSeconds"] = 2
+            limits["uavRetries"] = 2
+            limits["uavFragmentRetries"] = 2
+            ctx = context.WithValue(ctx, downloadContextKey{}, limits)
             proxy, upstream := newFragmentRelay(t, ctx, fixture.serve)
             proxy.server.Handler = http.HandlerFunc(func(w http.ResponseWriter,r *http.Request) {
                 if strings.HasSuffix(r.Header.Get("Range"),"-") { fixture.mu.Lock(); fixture.resumeRequests++; fixture.mu.Unlock() }
@@ -162,26 +184,50 @@ func TestUAVFragmentRelay(t *testing.T) {
             if err != nil { t.Fatal("真实媒体中继登记失败") }
             defer release()
             service := &Service{ctx:ctx, proxy:proxy, privateProxy:proxy, ytdlp:os.Getenv("UAV_FRAGMENT_YTDLP"), ffmpeg:os.Getenv("UAV_FRAGMENT_FFMPEG"), config:Config{DataDir:dir}, logger:slog.New(slog.NewTextHandler(io.Discard,nil))}
+            if mode == "complete62" {
+                hlsRetry, directRetry, disabledRetry := "", "", ""
+                hlsArguments := service.uavDownloadArguments(ctx, true)
+                for index, value := range hlsArguments {
+                    if value == "--retries" && index+1 < len(hlsArguments) { hlsRetry = hlsArguments[index+1] }
+                }
+                directArguments := service.uavDownloadArguments(ctx, false)
+                for index, value := range directArguments {
+                    if value == "--retries" && index+1 < len(directArguments) { directRetry = directArguments[index+1] }
+                }
+                disabledLimits := contract.DefaultDownloadLimits()
+                disabledLimits["uavRetries"] = 0
+                disabledContext := context.WithValue(ctx, downloadContextKey{}, disabledLimits)
+                disabledArguments := service.uavDownloadArguments(disabledContext, true)
+                for index, value := range disabledArguments {
+                    if value == "--retries" && index+1 < len(disabledArguments) { disabledRetry = disabledArguments[index+1] }
+                }
+                if hlsRetry != "1" || directRetry != "2" || disabledRetry != "0" { t.Fatal("HTTP重试上限没有保留配置边界") }
+            }
             version := service.version(service.ytdlp, "--version")
             if version != uavYTDLPVersion { t.Fatal("下载器版本不匹配固定生产版本") }
             data, err := json.Marshal(map[string]any{"id":media.VideoID,"title":"media","url":media.MediaURL,"ext":"mp4","protocol":"m3u8_native","hls_media_playlist_data":media.Manifest,"extractor_key":"UAV","is_live":false})
             if err != nil { t.Fatal("固定下载意图编码失败") }
-            args := []string{"--ignore-config","--no-plugin-dirs","--no-js-runtimes","--no-remote-components","--no-cache-dir","--no-warnings","--no-progress","--no-playlist","--socket-timeout","2","--retries","1","--fragment-retries","0","--buffer-size","1024","--no-resize-buffer","--retry-sleep","http:0","--retry-sleep","fragment:0","--abort-on-unavailable-fragments","--downloader","native","--concurrent-fragments","4","--load-info-json","-","--output","media.download","--fixup","never","--ffmpeg-location",filepath.Join(dir,".no-network-ffmpeg"),"--no-continue","--no-overwrites"}
+            args := service.uavDownloadArguments(ctx, mode != "stall31-expanded")
+            args = args[:len(args)-2]
+            args = append(args,"--buffer-size","1024","--no-resize-buffer","--retry-sleep","http:0","--retry-sleep","fragment:0","--concurrent-fragments",fmt.Sprint(limits.Value("uavFragmentConcurrent")),"--load-info-json","-","--output","media.download","--fixup","never","--ffmpeg-location",filepath.Join(dir,".no-network-ffmpeg"),"--no-continue","--no-overwrites","--progress","--newline","--progress-delta","1","--progress-template",uavProgressTemplate)
             cancelDone := make(chan struct{})
             if mode == "cancel" {
                 go func() { defer close(cancelDone); select { case <-fixture.waiting: cancel(); case <-ctx.Done(): } }()
             } else { close(cancelDone) }
+            maxCompleted := 0
+            progressOutput := &uavProgressOutput{ordinary:&limitedOutput{limit:64<<10},maxBytes:64<<20,maxFragments:fragmentCount,consume:func(progress contract.UAVProgress) { maxCompleted = max(maxCompleted,progress.CompletedFragments) }}
             started := time.Now()
-            runErr := service.runToolOutput(ctx, service.ytdlp, args, dir, bytes.NewReader(data), &limitedOutput{limit:64<<10}, true)
+            runErr := service.runToolOutput(ctx, service.ytdlp, args, dir, bytes.NewReader(data), progressOutput, true)
+            if finishErr := progressOutput.finish(); runErr == nil { runErr = finishErr }
             <-cancelDone
             elapsed := time.Since(started)
             actual, readErr := os.ReadFile(filepath.Join(dir,"media.download"))
             fixture.mu.Lock()
-            calls, ranges, peak, interruptions, resumeRequests := fixture.calls, fixture.ranges, fixture.peak, fixture.interrupted, fixture.resumeRequests
+            calls, ranges, successful, peak, interruptions, resumeRequests := fixture.calls, fixture.ranges, fixture.successful, fixture.peak, fixture.interrupted, fixture.resumeRequests
             fixture.mu.Unlock()
             equal := runErr == nil && readErr == nil && bytes.Equal(actual,expected)
-            sum := sha256.Sum256(actual)
-            result := map[string]any{"mode":mode,"downloadSucceeded":runErr==nil,"completeExactBytes":equal,"outputBytes":len(actual),"expectedBytes":len(expected),"outputSha256":hex.EncodeToString(sum[:]),"calls":calls,"openRanges":ranges,"downstreamOpenRanges":resumeRequests,"peakConcurrent":peak,"interrupted":interruptions,"durationMillis":elapsed.Milliseconds(),"canceled":ctx.Err()==context.Canceled,"realPinnedYtdlp":true,"downloaderVersion":version,"downloaderKind":"installed-fixed-library-launcher","realProductionRelay":true,"fullDecode":false}
+            requestTimedOut := media.requestTimedOut != nil && media.requestTimedOut.Load()
+            result := map[string]any{"mode":mode,"fragmentCount":fragmentCount,"uavFragmentConcurrent":limits.Value("uavFragmentConcurrent"),"uavSocketSeconds":limits.Value("uavSocketSeconds"),"downloadSucceeded":runErr==nil,"completeExactBytes":equal,"requestTimedOut":requestTimedOut,"outputBytes":len(actual),"expectedBytes":len(expected),"calls":calls,"openRanges":ranges,"downstreamOpenRanges":resumeRequests,"peakConcurrent":peak,"interrupted":interruptions,"completedFragments":maxCompleted,"durationMillis":elapsed.Milliseconds(),"canceled":ctx.Err()==context.Canceled,"realPinnedYtdlp":true,"downloaderVersion":version,"downloaderKind":"installed-fixed-library-launcher","realProductionRelay":true,"fullDecode":false}
             defer fragmentRelayResult(t,mode,result)
             if peak < 2 { t.Fatal("未观察到真实并发下载") }
             if mode == "permanent" || mode == "cancel" {
@@ -189,15 +235,27 @@ func TestUAVFragmentRelay(t *testing.T) {
                 if mode == "cancel" && ctx.Err() != context.Canceled { t.Fatal("取消未进入实际下载阶段") }
                 return
             }
+            if strings.HasPrefix(mode,"stall31") {
+                firstThirtyOneSucceeded := true
+                for index := 0; index < 31; index++ { firstThirtyOneSucceeded = firstThirtyOneSucceeded && successful[index] == 1 }
+                stalledAttempts[mode] = calls[31]
+                if runErr == nil || !firstThirtyOneSucceeded || calls[31] < 2 || !requestTimedOut || elapsed > 15*time.Second {
+                    t.Fatalf("31/62停滞未由单资源总时限有界结束：前31片完整=%t，目标片请求=%d，时限触发=%t，用时=%s",firstThirtyOneSucceeded,calls[31],requestTimedOut,elapsed)
+                }
+                return
+            }
             if !equal { t.Fatalf("末尾分片未完成，开放范围请求=%v，实际请求=%v",ranges,calls) }
-            if interruptions != 2 || ranges[10] == 0 || ranges[11] == 0 { t.Fatal("末尾两片断流没有经过真实开放式范围恢复") }
+            if (mode == "resume" || mode == "ignore") && (interruptions != 2 || ranges[10] == 0 || ranges[11] == 0) { t.Fatal("末尾两片断流没有经过真实开放式范围恢复") }
             // 完全相同字节仍须经真实离线封装和完整视频解码。
             _, err = service.runTool(ctx, service.ffmpeg, []string{"-nostdin","-hide_banner","-loglevel","error","-xerror","-err_detect","explode","-protocol_whitelist","file,pipe,crypto,data","-i",filepath.Join(dir,"media.download"),"-map","0:v:0","-c","copy","-movflags","+faststart","-f","mp4","-n",filepath.Join(dir,"media.mp4")},dir,nil,4096,false)
             if err != nil { t.Fatal("完整拼接视频离线封装失败") }
             decoded, err := service.runTool(ctx,service.ffmpeg,[]string{"-nostdin","-hide_banner","-loglevel","error","-nostats","-progress","pipe:1","-stats_period","86400","-xerror","-err_detect","explode","-protocol_whitelist","file,pipe,crypto,data","-i",filepath.Join(dir,"media.mp4"),"-map","0:v:0","-f","null","-"},dir,nil,4096,false)
-            if err != nil || !uavDecodedFrames(decoded) || !uavDecodedDuration(decoded,12) { t.Fatal("完整视频未通过真实解码和十二秒时长门禁") }
+            if err != nil || !uavDecodedFrames(decoded) || !uavDecodedDuration(decoded,float64(fragmentCount)) { t.Fatal("完整视频未通过真实解码和清单时长门禁") }
             result["fullDecode"] = true
         })
+    }
+    if stalledAttempts["stall31"] >= stalledAttempts["stall31-expanded"] {
+        t.Fatalf("HLS HTTP重试上限未缩短31/62停滞：上限=%d，普通配置=%d",stalledAttempts["stall31"],stalledAttempts["stall31-expanded"])
     }
 }
 
@@ -297,24 +355,28 @@ def main() -> int:
     if virtual.exists():
         raise ValueError('验证专用 Go 文件已存在，拒绝覆盖')
     try:
-        command: list[str] = [str(ffmpeg), '-nostdin', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=25', '-t', '12', '-c:v', 'libx264', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '18', '-g', '25', '-sc_threshold', '0', '-hls_time', '1', '-hls_list_size', '0', '-hls_segment_filename', str(media / 'seg-%02d.ts'), str(media / 'fixture.m3u8')]
+        command: list[str] = [str(ffmpeg), '-nostdin', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=25', '-t', '62', '-c:v', 'libx264', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '18', '-g', '25', '-sc_threshold', '0', '-hls_time', '1', '-hls_list_size', '0', '-hls_segment_filename', str(media / 'seg-%02d.ts'), str(media / 'fixture.m3u8')]
         record, _, _ = run_command(command, root, 'generate-media', 40, environment)
         result['commands'].append(record)
-        if record.get('exitCode') != 0 or record.get('cleanupError'):
+        if record.get('exitCode') != 0 or record.get('cleanupError') or len(list(media.glob('seg-*.ts'))) != 62:
             raise RuntimeError('真实媒体夹具生成失败')
         source.write_text(GO_TEST, encoding='utf-8')
         write_json(overlay, {'Replace': {str(virtual): str(source)}})
         selected: str = '^TestUAVFragment' if args.case == 'all' else '^TestUAVFragmentRelay$' if args.case == 'concurrent' else '^TestUAVFragmentRangeBoundaries$'
         go: str | None = shutil.which('go')
         if go is None:
+            bundled_go: Path = ROOT / '.tools/go/bin' / ('go.exe' if os.name == 'nt' else 'go')
+            if bundled_go.is_file() and not bundled_go.is_symlink():
+                go = str(bundled_go)
+        if go is None:
             raise RuntimeError('未找到 Go 工具')
-        record, _, lines = run_command([go, 'test', '-overlay', str(overlay), '-count=1', '-timeout=110s', '-v', './internal/collectionworker', '-run', selected], root, 'go-relay', 130, environment)
+        record, _, lines = run_command([go, 'test', '-overlay', str(overlay), '-count=1', '-timeout=170s', '-v', './internal/collectionworker', '-run', selected], root, 'go-relay', 190, environment)
         result['commands'].append(record)
-        for name in ('resume', 'ignore', 'permanent', 'cancel', 'boundaries'):
+        for name in ('resume', 'ignore', 'permanent', 'cancel', 'complete62', 'stall31', 'stall31-expanded', 'boundaries'):
             candidate: Path = root / (name + '.json')
             if candidate.is_file():
                 result['cases'][name] = json.loads(candidate.read_text(encoding='utf-8'))
-        required: set[str] = {'resume', 'ignore', 'permanent', 'cancel', 'boundaries'} if args.case == 'all' else {'boundaries'} if args.case == 'boundaries' else {'resume', 'ignore', 'permanent', 'cancel'}
+        required: set[str] = {'resume', 'ignore', 'permanent', 'cancel', 'complete62', 'stall31', 'stall31-expanded', 'boundaries'} if args.case == 'all' else {'boundaries'} if args.case == 'boundaries' else {'resume', 'ignore', 'permanent', 'cancel', 'complete62', 'stall31', 'stall31-expanded'}
         result['passed'] = record.get('exitCode') == 0 and not record.get('cleanupError') and not record.get('timedOut') and required.issubset(result['cases'])
         print(json.dumps({'passed': result['passed'], 'root': root.relative_to(ROOT).as_posix(), 'cases': list(result['cases'])}, ensure_ascii=False))
         if not result['passed']:

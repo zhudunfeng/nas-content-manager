@@ -51,7 +51,7 @@ watch(action, resetDraft, { flush: 'sync' })
   <details class="collection-advanced">
     <summary>可选：浏览器会话认证</summary>
     <div class="collection-advanced-fields">
-      <p class="field-hint">默认匿名访问。需要有效浏览器会话时，填写对应域名的 cf_clearance 与该浏览器的 User-Agent。会话只写保存，编辑时不会回显；这不是账号密码登录。</p>
+      <p class="field-hint">在浏览器打开对应域名并完成站点验证，再填写该域名的 cf_clearance 和当时的 User-Agent。验证所用浏览器与 UAV 执行端需使用相同网络出口。会话过期后请重新验证并更新。保存后只显示已配置域名。</p>
       <p class="field-hint" role="status">{{ savedHosts.length ? `已保存会话：${savedHosts.join('、')}` : '尚未配置浏览器会话。' }}</p>
       <label>会话配置<select v-model="action" :disabled="disabled"><option value="keep">{{ savedHosts.length ? '保留已保存会话' : '保持匿名，不配置会话' }}</option><option value="replace">{{ savedHosts.length ? '替换全部会话' : '添加浏览器会话' }}</option><option v-if="savedHosts.length" value="clear">清空全部已保存会话</option></select><span class="field-hint">替换时请重新填写要保留的全部域名；留在“保留”不会更改原会话。</span></label>
       <p v-if="action === 'clear'" class="collection-warning">保存后清空此来源的全部会话；新的搜索与预览将需要匿名访问或重新配置会话。</p>

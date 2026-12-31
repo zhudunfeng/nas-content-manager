@@ -53,14 +53,23 @@ func uavSourceBudget(maxBytes int64, limits contract.DownloadLimits) int64 {
 	return maxBytes * limits.Value("uavSourcePercent") / 100
 }
 
-// uavDownloadArguments 仅替换固定下载器的数值参数，保留原生传输和完整分片条件。
-func (s *Service) uavDownloadArguments(ctx context.Context) []string {
+// uavDownloadArguments 仅替换固定下载器的数值参数，HLS分片使用单层专属重试预算。
+func (s *Service) uavDownloadArguments(ctx context.Context, fragmented bool) []string {
 	args := s.webArguments()
 	limits := s.limitsForContext(ctx)
 	keys := map[string]string{"--socket-timeout": "uavSocketSeconds", "--retries": "uavRetries", "--fragment-retries": "uavFragmentRetries", "--extractor-retries": "uavExtractorRetries"}
 	for index := 0; index < len(args)-1; index++ {
 		if key, ok := keys[args[index]]; ok {
 			args[index+1] = fmt.Sprint(limits.Value(key))
+		}
+	}
+	if fragmented {
+		// HLS仅保留一次HTTP续传机会，后续重试由分片预算负责，避免普通重试次数相乘。
+		for index := 0; index < len(args)-1; index++ {
+			if args[index] == "--retries" {
+				args[index+1] = fmt.Sprint(min(limits.Value("uavRetries"), int64(1)))
+				break
+			}
 		}
 	}
 	return args

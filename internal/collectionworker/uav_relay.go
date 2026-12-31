@@ -12,18 +12,21 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 )
 
 // uavRelayResource 只将一次已解析的固定HLS资源映射到不可猜测路径。
 type uavRelayResource struct {
-	URL          string            // 原始资源地址，不暴露给下载进程。
-	Site         string            // 已校验的固定站点，仅用于受信传输策略。
-	Headers      map[string]string // 固定Referer和Origin，不包含CDN访问值。
-	CDN          *uavCDN           // 原始CDN作用域，仅在每跳匹配后注入。
-	Context      context.Context   // 所属操作生命周期，取消立即撤销网络访问。
-	MaxBytes     int64             // 单响应上限，实际暂存另有总预算监测。
-	Key          bool              // 普通AES-128密钥必须完整且恰为16字节。
-	PolicyDenied *atomic.Bool      // 本次任务是否遇到代理网络策略拒绝。
+	URL             string            // 原始资源地址，不暴露给下载进程。
+	Site            string            // 已校验的固定站点，仅用于受信传输策略。
+	Headers         map[string]string // 固定Referer和Origin，不包含CDN访问值。
+	CDN             *uavCDN           // 原始CDN作用域，仅在每跳匹配后注入。
+	Context         context.Context   // 所属操作生命周期，取消立即撤销网络访问。
+	RequestLimit    time.Duration     // 当前执行快照中的单个资源请求总时限，防止慢速正文无限续命。
+	MaxBytes        int64             // 单响应上限，实际暂存另有总预算监测。
+	Key             bool              // 普通AES-128密钥必须完整且恰为16字节。
+	PolicyDenied    *atomic.Bool      // 本次任务是否遇到代理网络策略拒绝。
+	RequestTimedOut *atomic.Bool      // 本次清单是否有资源请求达到固定的总时限。
 }
 
 // uavJableMediaAgent 是 Jable 媒体中继的固定浏览器标识，不使用管理员保存的 User-Agent。
@@ -160,6 +163,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 	scope := "/" + rand.Text() + "/"
 	routes := map[string]uavRelayResource{}
 	policyDenied := &atomic.Bool{}
+	requestTimedOut := &atomic.Bool{}
 	seen := map[string]string{}
 	var rewriteErr error
 	// 资源白名单只从固定桥接验证后的清单生成，调用方不能借中继任意拼接URL。
@@ -191,7 +195,7 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 			return ""
 		}
 		resourcePath := scope + strconv.Itoa(len(routes))
-		routes[resourcePath] = uavRelayResource{URL: target.String(), Site: media.Site, Headers: media.Headers, CDN: media.CDN, Context: ctx, MaxBytes: maxBytes, Key: key, PolicyDenied: policyDenied}
+		routes[resourcePath] = uavRelayResource{URL: target.String(), Site: media.Site, Headers: media.Headers, CDN: media.CDN, Context: ctx, RequestLimit: runtimeDuration(downloadContextLimits(ctx), "uavSocketSeconds"), MaxBytes: maxBytes, Key: key, PolicyDenied: policyDenied, RequestTimedOut: requestTimedOut}
 		relayURL := "http://uav-media.invalid" + resourcePath
 		seen[target.String()] = relayURL
 		return relayURL
@@ -236,11 +240,12 @@ func (p *publicProxy) registerUAVMedia(ctx context.Context, media uavMedia, maxB
 			delete(p.uavRoutes, key)
 		}
 	}
+	media.requestTimedOut = requestTimedOut
+	media.policyDenied = policyDenied
 	media.Manifest = strings.Join(lines, "\n")
 	media.MediaURL = "http://uav-media.invalid" + scope + "manifest.m3u8"
 	media.Headers = map[string]string{}
 	media.CDN = nil
-	media.policyDenied = policyDenied
 	return media, cleanup, nil
 }
 
@@ -274,9 +279,16 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	ctx, cancel := context.WithCancel(r.Context())
+	ctx, cancel := context.WithTimeout(r.Context(), resource.RequestLimit)
 	stop := context.AfterFunc(resource.Context, cancel)
-	defer func() { stop(); cancel() }()
+	responseFinished := false
+	defer func() {
+		if !responseFinished && ctx.Err() == context.DeadlineExceeded && resource.RequestTimedOut != nil {
+			resource.RequestTimedOut.Store(true)
+		}
+		stop()
+		cancel()
+	}()
 	target, err := url.Parse(resource.URL)
 	if err != nil {
 		http.Error(w, "media rejected", http.StatusForbidden)
@@ -355,6 +367,7 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Length", "16")
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(key)
+			responseFinished = true
 			return
 		}
 		for _, header := range []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"} {
@@ -382,6 +395,7 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 				if _, writeErr := w.Write(tail); writeErr != nil {
 					panic(http.ErrAbortHandler)
 				}
+				responseFinished = true
 				return
 			}
 			written, copyErr := io.Copy(w, io.LimitReader(response.Body, limit+1))
@@ -390,6 +404,7 @@ func (p *publicProxy) serveUAVMedia(w http.ResponseWriter, r *http.Request) {
 				panic(http.ErrAbortHandler)
 			}
 		}
+		responseFinished = true
 		return
 	}
 	http.Error(w, "media redirects rejected", http.StatusBadGateway)

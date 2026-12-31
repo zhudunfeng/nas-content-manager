@@ -133,6 +133,16 @@ class BrowserCheck:
         self.check(set(public['source']['uavAuthHosts']) == {'jable.tv', 'fs1.app'} and all(secret not in json.dumps(public) for secret in self.secrets), '真实来源响应仅返回已配置域名且不含会话秘密')
         expect(self.page.get_by_role('dialog', name='UAV 视频搜索与下载')).to_be_visible()
         self.page.get_by_text('访问方式、镜像、线路与画质', exact=True).click()
+        self.check(self.page.get_by_label('访问方式', exact=False).input_value() == 'auto', 'Jable 默认按当前来源选择已保存会话')
+        with self.page.expect_request('**/uav/search') as automatic:
+            self.search('fixture')
+        self.check(automatic.value.post_data_json.get('uavOptions') == {'accessMode': 'auto'}, '默认搜索提交自动选择，浏览器请求不携带会话秘密')
+        self.page.get_by_label('视频站点', exact=False).select_option('huangguo')
+        self.check(self.page.get_by_label('访问方式', exact=False).input_value() == 'anonymous', '切换至黄果时默认匿名')
+        with self.page.expect_request('**/uav/search') as huangguo_search:
+            self.search('fixture')
+        self.check('uavOptions' not in huangguo_search.value.post_data_json, '黄果搜索保持既有公开请求')
+        self.page.get_by_label('视频站点', exact=False).select_option('jable')
         self.page.get_by_label('访问方式', exact=False).select_option('authenticated')
         self.page.get_by_label('站点镜像', exact=False).select_option('fs1.app')
         self.page.get_by_label('视频画质', exact=False).select_option('720')
@@ -206,11 +216,11 @@ class BrowserCheck:
         self.page.get_by_label('视频画质', exact=False).select_option('480')
         with self.page.expect_request('**/uav/search') as searched:
             self.search('fixture')
-        self.check(searched.value.post_data_json.get('uavOptions') == {'mirror': 'supjav.com', 'route': 'FST', 'resolution': '480'}, '指定SupJav镜像线路与画质随真实搜索提交且省略匿名默认值')
+        self.check(searched.value.post_data_json.get('uavOptions') == {'accessMode': 'auto', 'mirror': 'supjav.com', 'route': 'FST', 'resolution': '480'}, '指定SupJav镜像线路与画质随真实搜索提交')
         with self.page.expect_request('**/api/collection/previews') as previewed:
             self.page.get_by_role('button', name='选择并预览').first.click()
         expect(self.page.get_by_label('视频下载预览')).to_be_visible()
-        self.check(previewed.value.post_data_json.get('uavOptions') == {'mirror': 'supjav.com', 'route': 'FST', 'resolution': '480'}, '指定线路预览冻结相同公开选择')
+        self.check(previewed.value.post_data_json.get('uavOptions') == {'accessMode': 'auto', 'mirror': 'supjav.com', 'route': 'FST', 'resolution': '480'}, '指定线路预览冻结相同公开选择')
         self.page.get_by_label('视频画质', exact=False).select_option('720')
         self.check(self.page.get_by_label('视频下载预览').count() == 0 and self.page.locator('.uav-results article').count() == 0, '更换画质同步清空预览与旧搜索')
         self.search('fixture')
@@ -223,7 +233,7 @@ class BrowserCheck:
         self.page.get_by_label('视频画质', exact=False).select_option('highest')
         with self.page.expect_request('**/uav/search') as default_search:
             self.search('fixture')
-        self.check('uavOptions' not in default_search.value.post_data_json, '原匿名默认搜索保持历史请求字段')
+        self.check(default_search.value.post_data_json.get('uavOptions') == {'accessMode': 'auto'}, '兼容匿名站点的默认自动选择只提交公开模式')
         self.page.get_by_role('button', name='单视频链接', exact=True).click()
         self.page.locator('#uav-video-url').fill('https://jable.tv/videos/1002/')
         with self.page.expect_request('**/api/collection/previews') as featured_url:

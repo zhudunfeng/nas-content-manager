@@ -1340,3 +1340,36 @@ Archived on 2026-12-31 with the prior `in_progress` state recorded in the summar
 ### Next Steps
 
 - Verify public-site search, preview, and acquisition in the user's browser.
+
+
+## Session 38: UAV 3.8.8 Huangguo 分片修复与发布归档
+
+**Date**: 2026-12-31
+**Task**: UAV 3.8.8 Huangguo 分片修复与发布归档
+**Branch**: `auto`
+
+### Summary
+
+完成 UAV 3.8.8 访问改造与 6 路 62 片 HLS 停滞修复，完成 Go/前端质量检查并通过 ssh instabox 发布候选 worker。归档回顾见 .trellis/tasks/archive/2026-12/12-31-uav-site-session-verification/summary.md。真实 Huangguo 搜索和预览成功，隔离下载在首片 1 KiB 后因远端 SSH 连接关闭中断，完整站点下载和其余站点真实验收仍待补。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `uncommitted` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

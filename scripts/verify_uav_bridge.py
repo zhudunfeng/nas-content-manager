@@ -98,7 +98,7 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     import requests
     assert kwargs["proxies"]["https"].startswith("http://worker:fixture@127.0.0.1:")
     assert kwargs["allow_redirects"] is False
-    CALLS.append({"url": url, "method": method.upper(), "headers": dict(kwargs.get("headers", {})), "sessionHeaders": dict(session.headers), "timeout": kwargs.get("timeout")})
+    CALLS.append({"url": url, "method": method.upper(), "headers": dict(kwargs.get("headers", {})), "sessionHeaders": dict(session.headers), "cookies": dict(kwargs.get("cookies", {})), "timeout": kwargs.get("timeout")})
     parsed = urlsplit(url)
     site = "jable" if parsed.hostname in {"jable.tv", "fs1.app"} else "missav" if str(parsed.hostname).startswith("missav") else "huangguo" if parsed.hostname == "huangguoai.com" else "supjav" if parsed.hostname == "supjav.com" else "hanime1"
     query = parse_qs(parsed.query)
@@ -107,6 +107,13 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     headers: dict[str, str] = {"Content-Type": "text/html; charset=utf-8"}
     if MODE == "auth-refused" and parsed.hostname in {"jable.tv", "fs1.app"}:
         status, body = 403, "just a moment"
+    elif MODE == "site-challenge":
+        status, body, headers["cf-mitigated"] = 503, "just a moment", "challenge"
+    elif MODE == "site-http-error":
+        status, body = 403, "normal upstream refusal"
+    elif MODE == "site-connection-error":
+        from curl_cffi.requests.exceptions import ProxyError
+        raise ProxyError("https://fixture.invalid/private?token=fixture-secret")
     elif parsed.path == "/scoped-redirect":
         status, body, headers["Location"] = 302, "redirect", "https://media.example.com/scoped-final"
     elif parsed.path == "/mirror-redirect":
@@ -161,6 +168,7 @@ def transport(session: Any, method: str, url: str, **kwargs: Any) -> Any:
         body = "final-body-only"
     elif parsed.path.startswith("/api/videos/"):
         assert method.upper() == "POST" and kwargs.get("json") == {} and not session.cookies
+        assert not kwargs.get("cookies")
         assert not any(key.lower() in {"cookie", "authorization"} for key in kwargs["headers"])
         data = {"id": 42, "ep": 3, "manifest_method": "GET", "streams": {"main": "https://media.example.com/hg-master.m3u8?sig=PRIVATE-UAV-SIGNATURE"}, "cdn": {"m3u8Enabled": True, "otherEnabled": False, "authKey": "x-cdn-auth", "authValue": "PRIVATE-UAV-CDN", "app": "150"}}
         if MODE in {"nas-private-ipv4", "nas-private-ipv6"}:
@@ -608,6 +616,7 @@ def bridge_checks() -> dict[str, Any]:
         curl_requests.Session.request = original_curl
         socket.socket.connect = original_socket
         socket.getaddrinfo = original_dns
+    counts["cookieWire"] = cookie_wire_checks(namespace, config)
     return counts
 
 
@@ -725,15 +734,16 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
                     response = session.get("https://jable.tv/scoped-redirect", headers={"Cookie": "PRIVATE-EXPLICIT", "User-Agent": session_entry["userAgent"]})
                     assert response.content == b"scoped-final"
                 assert len(CALLS) == 2 and urlsplit(CALLS[0]["url"]).hostname == "fs1.app"
-                assert CALLS[0]["headers"].get("Cookie") == session_entry["cookie"] and CALLS[0]["headers"].get("User-Agent") == session_entry["userAgent"]
-                assert "PRIVATE" not in json.dumps(CALLS[1]["headers"]) + json.dumps(CALLS[1]["sessionHeaders"])
+                assert CALLS[0]["cookies"] == {"cf_clearance": session_entry["cookie"].removeprefix("cf_clearance=")}
+                assert "Cookie" not in CALLS[0]["headers"] and CALLS[0]["headers"].get("User-Agent") == session_entry["userAgent"]
+                assert not CALLS[1]["cookies"] and "PRIVATE" not in json.dumps(CALLS[1]["headers"]) + json.dumps(CALLS[1]["sessionHeaders"])
                 counts["scopedStacks"] += 1
             install("jable")
             with stack.Session() as session:
                 session.headers["Cookie"] = "PRIVATE-STALE"
                 session.cookies.set("cf_clearance", "PRIVATE-JAR", domain=".jable.tv")
                 session.get("https://jable.tv/scoped-final", cookies={"cf_clearance": "PRIVATE-EXPLICIT"})
-                assert not any("PRIVATE" in str(value) for value in CALLS[0]["headers"].values()) and not session.cookies.get("cf_clearance")
+                assert not CALLS[0]["cookies"] and not any("PRIVATE" in str(value) for value in CALLS[0]["headers"].values()) and not session.cookies.get("cf_clearance")
             counts["anonymousStacks"] += 1
             for mode in ("auto", "authenticated"):
                 install("jable", {"accessMode": mode, "auth": [session_entry]})
@@ -770,7 +780,7 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
                 raise AssertionError("失效会话被错误接受")
             except (ValueError, RuntimeError) as error:
                 assert "会话已失效" in namespace["safe_bridge_error"](error)
-                assert CALLS and all(urlsplit(call["url"]).hostname == "fs1.app" and call["headers"].get("Cookie") == session_entry["cookie"] for call in CALLS)
+                assert CALLS and all(urlsplit(call["url"]).hostname == "fs1.app" and call["cookies"] == {"cf_clearance": session_entry["cookie"].removeprefix("cf_clearance=")} for call in CALLS)
                 counts["authRejected"] += 1
 
         MODE = "normal"
@@ -787,7 +797,7 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
         result = namespace["resolve"]({"site": "jable", "videoId": "test-123", "uavOptions": options}, modules)
         assert "#EXT-X-ENDLIST" in result["manifest"] and set(result["headers"]) == {"Referer"}
         calls = [call for call in CALLS if urlsplit(call["url"]).hostname == "media.example.com"]
-        assert len(calls) == 2 and all(call["headers"].get("Referer") == "https://fs1.app/videos/test-123/" and "PRIVATE-FIXTURE" not in str(call["headers"]) + str(call["sessionHeaders"]) for call in calls)
+        assert len(calls) == 2 and all(not call["cookies"] and call["headers"].get("Referer") == "https://fs1.app/videos/test-123/" and "PRIVATE-FIXTURE" not in str(call["headers"]) + str(call["sessionHeaders"]) for call in calls)
         MODE = "jable-cdn-refused"
         install("jable", options)
         try:
@@ -808,9 +818,38 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
         install("huangguo", options)
         namespace["resolve"]({"site": "huangguo", "videoId": "huangguo-42-ep-3", "uavOptions": options}, modules)
         assert any("/api/videos/" in call["url"] for call in CALLS)
-        assert all("Cookie" not in call["headers"] and "PRIVATE-FIXTURE-AGENT" not in str(call["headers"]) for call in CALLS if "/api/videos/" in call["url"] or urlsplit(call["url"]).hostname != "huangguoai.com")
+        assert all(not call["cookies"] and "Cookie" not in call["headers"] and "PRIVATE-FIXTURE-AGENT" not in str(call["headers"]) for call in CALLS if "/api/videos/" in call["url"] or urlsplit(call["url"]).hostname != "huangguoai.com")
         counts["scopedStacks"] += 1
+        MODE = "playback-refused"
+        install("huangguo", options)
+        try:
+            namespace["resolve"]({"site": "huangguo", "videoId": "huangguo-42-ep-3", "uavOptions": options}, modules)
+            raise AssertionError("黄果匿名播放拒绝被错误接受")
+        except ValueError as error:
+            diagnostic = namespace["safe_bridge_error"](error)
+            assert "HG-R003" in diagnostic and "会话已失效" not in diagnostic
+            assert not bridge_globals["ACCESS_FAILURE"]
+        counts["anonymousHuangguoRefusal"] = 1
 
+        counts["siteAccessDiagnostics"] = 0
+        for MODE, site, video_id, expected in (("site-challenge", "jable", "test-123", "浏览器验证"),
+                                               ("site-challenge", "hanime1", "123", "浏览器验证"),
+                                               ("site-http-error", "supjav", "123", "HTTP 403"),
+                                               ("site-connection-error", "missav", "test-123", "网络或代理")):
+            responses = install(site)
+            for action, call in (("resolve", {"site": site, "videoId": video_id}), ("search", {"site": site, "query": "fixture", "page": 2})):
+                try:
+                    if action == "resolve":
+                        namespace["resolve"](call, modules)
+                    else:
+                        namespace["search"](call, modules, responses)
+                    raise AssertionError("站点访问失败被错误接受")
+                except Exception as error:
+                    diagnostic = namespace["safe_bridge_error"](error)
+                    assert expected in diagnostic and "fixture" not in diagnostic and "://" not in diagnostic, diagnostic
+                counts["siteAccessDiagnostics"] += 1
+
+        MODE = "normal"
         for site in modules:
             for mode in ("auto", "authenticated"):
                 options = {"accessMode": mode, "auth": [{**session_entry, "host": namespace["SITE_HOSTS"][site][0]}]}
@@ -826,9 +865,9 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
                 for call in CALLS:
                     source_request = urlsplit(call["url"]).hostname in namespace["SITE_HOSTS"][site] and "/api/videos/" not in call["url"]
                     if source_request:
-                        assert call["headers"].get("Cookie") == session_entry["cookie"]
+                        assert call["cookies"] == {"cf_clearance": session_entry["cookie"].removeprefix("cf_clearance=")}
                     else:
-                        assert "PRIVATE-FIXTURE" not in str(call["headers"]) + str(call["sessionHeaders"])
+                        assert not call["cookies"] and "PRIVATE-FIXTURE" not in str(call["headers"]) + str(call["sessionHeaders"])
 
         install("supjav")
         for index, route in enumerate(("EVS", "FST", "VAS", "LUC", "VOE", "TV", "ST")):
@@ -890,7 +929,7 @@ def access_checks(namespace: dict[str, Any], modules: dict[str, Any], config: An
 
 
 def cookie_scope_checks(namespace: dict[str, Any], config: Any, real_request: Any) -> dict[str, int]:
-    """核验真实requests准备的Cookie及curl实际jar隔离，不执行网络传输。"""
+    """核验真实requests准备的Cookie及curl输入CookieJar的隔离。"""
     import requests
     from curl_cffi import requests as curl_requests
 
@@ -935,7 +974,7 @@ def cookie_scope_checks(namespace: dict[str, Any], config: Any, real_request: An
         probe.cookies = requests.cookies.RequestsCookieJar()
         for cookie in session.cookies.jar:
             probe.cookies.set_cookie(cookie)
-        prepared = probe.prepare_request(requests.Request(method, url, headers=kwargs.get("headers")))
+        prepared = probe.prepare_request(requests.Request(method, url, headers=kwargs.get("headers"), cookies=kwargs.get("cookies")))
         probe.close()
         return fixture_response(session, url, prepared.headers.get("Cookie", ""), curl=True, **kwargs)
 
@@ -945,7 +984,8 @@ def cookie_scope_checks(namespace: dict[str, Any], config: Any, real_request: An
             requests.sessions.Session.request = real_request
             requests.sessions.Session.send = send
             curl_requests.Session.request = curl_send
-            options = namespace["access_options"]({"site": "jable"})
+            selected = {"accessMode": "authenticated", "auth": [{"host": "jable.tv", "cookie": "cf_clearance=FIXTURE-SAVED", "userAgent": "FIXTURE-AGENT"}]}
+            options = namespace["access_options"]({"site": "jable", "uavOptions": selected})
             namespace["install_transport"]("http://worker:fixture@127.0.0.1:12345", config, options, "jable")
             with stack.Session() as session:
                 session.cookies.set("PHPSESSID", "FIXTURE-SOURCE", domain=".jable.tv")
@@ -956,7 +996,8 @@ def cookie_scope_checks(namespace: dict[str, Any], config: Any, real_request: An
                 assert session.cookies.get("PHPSESSID") == "FIXTURE-SOURCE"
             assert len(seen) == 5
             assert all("PHPSESSID=FIXTURE-SOURCE" in cookie and "XSRF-TOKEN=FIXTURE-XSRF" in cookie for url, cookie in seen if urlsplit(url).hostname == "jable.tv")
-            assert all("FIXTURE-SOURCE" not in cookie and "FIXTURE-XSRF" not in cookie and "FIXTURE-POISON" not in cookie for url, cookie in seen if urlsplit(url).hostname == "cdn.jable.tv")
+            assert all(cookie.count("cf_clearance=FIXTURE-SAVED") == 1 for url, cookie in seen if urlsplit(url).hostname == "jable.tv")
+            assert all(not any(value in cookie for value in ("FIXTURE-SOURCE", "FIXTURE-XSRF", "FIXTURE-POISON", "FIXTURE-SAVED")) for url, cookie in seen if urlsplit(url).hostname == "cdn.jable.tv")
             assert "media_session=FIXTURE-MEDIA" in seen[3][1]
         return {"requestsPreparedRequests": 5, "curlJarScopes": 5, "sourceRestored": 2, "foreignPoisonRejected": 2, "realNetwork": 0}
     finally:
@@ -965,6 +1006,81 @@ def cookie_scope_checks(namespace: dict[str, Any], config: Any, real_request: An
         curl_requests.Session.request = previous_curl
         config.MIRRORS = previous_mirrors
         config.CF_OVERRIDES = previous_overrides
+
+
+def cookie_wire_checks(namespace: dict[str, Any], config: Any) -> dict[str, int]:
+    """用真实 Requests 与 curl 经回环代理核验最终 Cookie 报文。"""
+    import requests
+    from curl_cffi import requests as curl_requests
+
+    seen: list[tuple[str, list[str]]] = []  # 只在内存中观察样例 Cookie。
+    site = "hanime1.me"  # 固定入口，仅由测试代理接收。
+    embed = "media.example.com"  # 模拟无会话的异域媒体。
+    original_requests = requests.Session.request
+    original_curl = curl_requests.Session.request
+    mirrors = config.MIRRORS.copy()
+    overrides = config.CF_OVERRIDES
+    waits = config.RATE_LIMIT_WAITS
+    proxy_kwargs = config.proxy_request_kwargs
+
+    class CookieProxy(http.server.BaseHTTPRequestHandler):
+        """返回固定响应，保持请求不离开回环。"""
+
+        def do_GET(self) -> None:
+            """记录最终 Cookie 报文并在首页响应中建立会话。"""
+            target = urlsplit(self.path)
+            seen.append((target.hostname or "", self.headers.get_all("Cookie", [])))
+            self.send_response(200)
+            if target.path == "/":
+                self.send_header("Set-Cookie", "PHPSESSID=fixture-session; Path=/")
+                self.send_header("Set-Cookie", "XSRF-TOKEN=fixture-xsrf; Path=/")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, format: str, *args: Any) -> None:
+            """隐藏原始请求日志。"""
+
+    def loopback_transport(transport: Any) -> Any:
+        """只替换传输协议，让真实客户端在测试代理发送 HTTP 报文。"""
+        def request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
+            """仅允许预期站点和模拟媒体域名。"""
+            assert urlsplit(url).hostname in {site, embed} and url.startswith("https://")
+            response = transport(session, method, "http" + url[5:], **kwargs)
+            response.url = url
+            return response
+
+        return request
+
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), CookieProxy) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        proxy = f"http://worker:fixture@127.0.0.1:{server.server_port}"
+        try:
+            requests.Session.request = loopback_transport(original_requests)
+            curl_requests.Session.request = loopback_transport(original_curl)
+            chosen = {"accessMode": "authenticated", "auth": [{"host": site, "cookie": "cf_clearance=fixture-saved", "userAgent": "fixture-browser"}]}
+            options = namespace["access_options"]({"site": "hanime1", "uavOptions": chosen})
+            namespace["install_transport"](proxy, config, options, "hanime1")
+            for stack in (requests, curl_requests):
+                seen.clear()
+                with stack.Session() as session:
+                    assert session.get(f"https://{site}/").content == b"ok"
+                    assert session.get(f"https://{site}/search?query=fixture").content == b"ok"
+                    assert session.get(f"https://{embed}/video").content == b"ok"
+                assert len(seen) == 3 and seen[0] == (site, ["cf_clearance=fixture-saved"]) and seen[2] == (embed, [])
+                assert seen[1][0] == site and len(seen[1][1]) == 1
+                assert sorted(seen[1][1][0].split("; ")) == ["PHPSESSID=fixture-session", "XSRF-TOKEN=fixture-xsrf", "cf_clearance=fixture-saved"]
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+            requests.Session.request = original_requests
+            curl_requests.Session.request = original_curl
+            config.MIRRORS = mirrors
+            config.CF_OVERRIDES = overrides
+            config.RATE_LIMIT_WAITS = waits
+            config.proxy_request_kwargs = proxy_kwargs
+    return {"requests": 3, "curl": 3, "foreignHostWithoutCookie": 2}
 
 
 class HLSHandler(http.server.BaseHTTPRequestHandler):

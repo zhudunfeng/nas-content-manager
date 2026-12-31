@@ -496,7 +496,8 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
         anonymous_api = site == "huangguo" and parsed_url.path.startswith("/api/videos/")
         entry = entries.get(host) if mode != "anonymous" and not anonymous_api and parsed_url.scheme == "https" else None
         if entry:
-            headers["Cookie"] = "cf_clearance=" + entry["cookie"]
+            # 由请求库合并临时会话与同站引导 Cookie，避免手写头覆盖或重复发送。
+            result["cookies"] = {"cf_clearance": entry["cookie"]}
             headers["User-Agent"] = entry["ua"]
         result["headers"] = headers
         return result
@@ -516,10 +517,10 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
             return parsed_url._replace(netloc=next(iter(entries))).geturl()
         return url
 
-    def check_access(url: str, response: Any) -> None:
-        """会话被拒绝时记录固定诊断。"""
+    def check_access(sent: dict[str, Any], response: Any) -> None:
+        """仅在本跳确实发送了保存的会话时记录会话拒绝。"""
         global ACCESS_FAILURE
-        if mode != "anonymous" and urlsplit(url).hostname in entries:
+        if sent.get("cookies"):
             content = bytes(response.content[:3000]).lower()
             if int(response.status_code) in {401, 403} or "challenge" in str(response.headers.get("cf-mitigated", "")).lower() or b"cf_chl_" in content or b"cf-browser-verification" in content or b"just a moment" in content:
                 ACCESS_FAILURE = "黄果站点会话已失效或被拒绝（HG-S031），请更新当前域名的会话后重试" if site == "huangguo" else "保存的视频会话已失效或被站点拒绝，请更新当前域名的会话后重试"
@@ -570,7 +571,8 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
             kwargs["timeout"] = request_timeout(kwargs.get("timeout"))
             restore_cookies = scoped_cookie_jar(session, str(url))
             try:
-                response = original_request(session, method, http_url(str(url)), **scoped_request(session, str(url), kwargs))
+                sent = scoped_request(session, str(url), kwargs)
+                response = original_request(session, method, http_url(str(url)), **sent)
             finally:
                 restore_cookies()
             try:
@@ -584,7 +586,7 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
                 response._content_consumed = True
             finally:
                 response.close()
-            check_access(str(url), response)
+            check_access(sent, response)
             redirected = next_redirect(response) if follow_redirects else ""
             url = selected_url(redirected, True) if redirected else ""
             if not url:
@@ -617,11 +619,12 @@ def install_transport(proxy: str, config: Any, options: dict[str, Any] | None = 
 
             restore_cookies = scoped_cookie_jar(session, str(url))
             try:
-                response = original_curl(session, method, http_url(str(url)), content_callback=collect, **scoped_request(session, str(url), kwargs))
+                sent = scoped_request(session, str(url), kwargs)
+                response = original_curl(session, method, http_url(str(url)), content_callback=collect, **sent)
             finally:
                 restore_cookies()
             response.content = bytes(content)
-            check_access(str(url), response)
+            check_access(sent, response)
             redirected = next_redirect(response) if follow_redirects else ""
             url = selected_url(redirected, True) if redirected else ""
             if not url:
@@ -1043,13 +1046,17 @@ def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huanggu
     if huangguo_stage is not None:
         huangguo_stage[0] = "metadata"
     crawler = classes[site](url, savepath=os.getcwd(), silence=True, max_workers=1, resolution=options["resolution"])
-    if getattr(crawler, "_last_error", None) or not crawler.is_url_vaildate():
+    failure = getattr(crawler, "_last_error", None)
+    if failure or not crawler.is_url_vaildate():
         if site == "huangguo":
             # 私有异常仅交给固定映射。
-            failure: Any = getattr(crawler, "_last_error", None)
             if isinstance(failure, Exception):
                 raise failure
             raise ValueError(str(failure or "Huangguo episode parser rejected the target"))
+        if isinstance(failure, Exception):
+            diagnostic = site_access_error(failure)
+            if diagnostic:
+                raise ValueError(diagnostic) from None
         if site == "supjav" and options["route"] != "auto":
             raise ValueError("指定的SupJav播放线路当前不可用，请切换线路后重新预览")
         raise ValueError("视频不可用或解析失败")
@@ -1079,6 +1086,38 @@ def resolve_adapter(input_data: dict[str, Any], modules: dict[str, Any], huanggu
     return result
 
 
+def site_access_error(error: BaseException) -> str:
+    """把已知站点访问异常映射到固定诊断，避免输出上游异常正文。"""
+    error_name = type(error).__name__.lower()
+    if "timeout" in error_name:
+        return "视频站点或媒体资源请求超时"
+    if any(kind in error_name for kind in ("connection", "proxyerror", "sslerror", "certificateverify", "dnserror")):
+        return "视频站点连接失败，请检查当前网络或代理出口"
+    # 站点浏览器验证需要独立诊断，不能混为页面结构错误。
+    if "mirrorsblocked" in error_name:
+        return "视频站点要求浏览器验证或拒绝当前访问，请配置该站点的有效会话后重试"
+    if "httperror" in error_name:
+        status = getattr(getattr(error, "response", None), "status_code", 0)
+        if type(status) is int and 100 <= status <= 599:
+            return f"视频站点返回 HTTP {status}，请检查站点访问状态"
+        return "视频站点返回 HTTP 错误，请检查站点访问状态"
+    if type(error) is RuntimeError:
+        # 固定上游镜像聚合器仅包含这些已知片段，输出时重新构造状态码。
+        match = re.fullmatch(r"(?:JableTV|MissAV|SupJav|Site): (.+)", str(error))
+        if match:
+            network = "Network/proxy connection failed; check the app proxy mode and endpoint"
+            details = match[1].replace(network, "network").split("; ")
+            statuses = [part.removeprefix("HTTP ") for part in details if re.fullmatch(r"HTTP [1-5][0-9]{2}(?:/[1-5][0-9]{2}){0,8}", part)]
+            if "network" in details:
+                return "视频站点连接失败，请检查当前网络或代理出口"
+            if statuses:
+                codes = "、".join(statuses[0].split("/"))
+                return f"视频站点返回 HTTP {codes}，请检查站点访问状态"
+            if "untrusted redirect rejected" in details:
+                return "视频站点跳转到未受支持的入口，请检查所选站点或镜像"
+    return ""
+
+
 def safe_bridge_error(error: BaseException) -> str:
     """异常转换为脱敏中文诊断。"""
     if ACCESS_FAILURE:
@@ -1089,19 +1128,10 @@ def safe_bridge_error(error: BaseException) -> str:
     has_chinese = any("\u4e00" <= character <= "\u9fff" for character in message)
     if isinstance(error, ValueError) and message and len(message.encode("utf-8", errors="replace")) <= 240 and not unsafe and not has_control and has_chinese:
         return message
+    diagnostic = site_access_error(error)
+    if diagnostic:
+        return diagnostic
     error_name = type(error).__name__.lower()
-    if "timeout" in error_name:
-        return "视频站点或媒体资源请求超时"
-    if "connection" in error_name:
-        return "视频站点连接失败，请检查当前网络或代理出口"
-    # 站点浏览器验证需要独立诊断，不能混为页面结构错误。
-    if "mirrorsblocked" in error_name:
-        return "视频站点要求浏览器验证或拒绝当前访问，请配置该站点的有效会话后重试"
-    if "httperror" in error_name:
-        status = getattr(getattr(error, "response", None), "status_code", 0)
-        if isinstance(status, int) and 100 <= status <= 599:
-            return f"视频站点返回 HTTP {status}，请检查站点访问状态"
-        return "视频站点返回 HTTP 错误，请检查站点访问状态"
     if "jsondecode" in error_name or "decodeerror" in error_name:
         return "视频站点响应格式无效"
     if "keyerror" in error_name:

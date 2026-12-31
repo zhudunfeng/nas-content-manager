@@ -38,7 +38,12 @@ const definition = computed<UAVSiteDefinition>((): UAVSiteDefinition => uavSiteD
 const source = computed<CollectionSource | undefined>((): CollectionSource | undefined => sources.value.find((entry: CollectionSource): boolean => entry.id === sourceId.value))
 const mode = ref<'search' | 'url'>('search')
 const videoURL = ref<string>('')
-const accessMode = ref<CollectionUAVAccessMode>('anonymous')
+/** 显式模式优先，其余站点沿用自动会话选择，黄果默认走公开访问。 */
+const chosenAccessMode = ref<CollectionUAVAccessMode | null>(null)
+const accessMode = computed<CollectionUAVAccessMode>({
+  get: (): CollectionUAVAccessMode => chosenAccessMode.value ?? (site.value === 'huangguo' ? 'anonymous' : 'auto'),
+  set: (value: CollectionUAVAccessMode): void => { chosenAccessMode.value = value },
+})
 const mirror = ref<string>('')
 const route = ref<CollectionUAVRoute>('auto')
 const resolution = ref<CollectionUAVResolution>('highest')
@@ -322,8 +327,9 @@ function invalidate(): void {
   rows.value = []
   batchActive.value = false
 }
-watch(site, (): void => {
+watch(site, (current: CollectionUAVSite, previous: CollectionUAVSite): void => {
   if (locked.value) return
+  if (current === 'huangguo' || previous === 'huangguo') chosenAccessMode.value = null
   mirror.value = ''
   route.value = 'auto'
   videoURL.value = ''
@@ -347,8 +353,8 @@ onBeforeUnmount((): void => { clearSearch(); previewController?.abort(); control
       <details class="collection-advanced">
         <summary>访问方式、镜像、线路与画质</summary>
         <div class="collection-advanced-fields">
-          <label>访问方式<select v-model="accessMode" :disabled="busy || locked"><option value="anonymous">匿名访问</option><option value="authenticated">使用已保存会话</option><option value="auto">自动：有匹配会话时使用</option></select><span class="field-hint">会话为对应域名的有效 Cookie 与 User-Agent，在视频来源中配置。会话失效会明确报错。</span></label>
-          <p class="field-hint" role="status">{{ matchingAuthHosts.length ? `已配置会话：${matchingAuthHosts.join('、')}` : '当前站点或镜像未配置会话。' }}{{ site === 'huangguo' ? ' 黄果播放查询保持使用上游公开匿名接口。' : '' }}</p>
+          <label>访问方式<select v-model="accessMode" :disabled="busy || locked"><option value="anonymous">匿名访问</option><option value="authenticated">使用已保存会话</option><option value="auto">自动：有匹配会话时使用</option></select></label>
+          <p class="field-hint" role="status">{{ matchingAuthHosts.length ? `已配置会话：${matchingAuthHosts.join('、')}` : '当前站点或镜像未配置会话。' }}{{ site === 'huangguo' ? ' 黄果播放查询使用上游公开匿名接口。' : ' 如遇浏览器验证，请在视频来源中保存对应域名的会话。' }}</p>
           <div class="collection-field-grid">
             <label>站点镜像<select v-model="mirror" :disabled="busy || locked"><option value="">自动切换可用镜像</option><option v-for="host in definition.hosts" :key="host" :value="host">{{ host }}</option></select><span class="field-hint">指定镜像后只使用该域名，不自动改用其他镜像。</span></label>
             <label>视频画质<select v-model="resolution" :disabled="busy || locked"><option value="highest">最高可用画质</option><option value="lowest">最低可用画质</option><option value="1080">优先 1080p</option><option value="720">优先 720p</option><option value="480">优先 480p</option><option value="360">优先 360p</option></select><span class="field-hint">优先选择不高于目标的可用画质；来源未提供目标时按上游规则选择。</span></label>

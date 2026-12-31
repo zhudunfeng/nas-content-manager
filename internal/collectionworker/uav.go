@@ -51,15 +51,16 @@ type uavInput struct {
 
 // uavMedia 只在私有进程之间流转播放信息，不返回浏览器或日志。
 type uavMedia struct {
-	Site         string            `json:"site"`                  // 固定站点。
-	VideoID      string            `json:"videoId"`               // 规范视频编号。
-	Title        string            `json:"title"`                 // 纯文本标题。
-	MediaURL     string            `json:"mediaUrl"`              // 临时HTTP(S)媒体地址。
-	Headers      map[string]string `json:"headers"`               // 仅允许Referer和Origin。
-	Manifest     string            `json:"manifest,omitempty"`    // 已验证有限HLS媒体清单，直链为空。
-	CDN          *uavCDN           `json:"cdn,omitempty"`         // 仅黄果使用的短期CDN作用域，不写持久状态。
-	SourceIndex  int               `json:"sourceIndex,omitempty"` // SupJav私有线路槽位，0–5为固定HLS，6为ST直链。
-	policyDenied *atomic.Bool      // 本次播放清单资源是否触发固定网络策略拒绝。
+	Site            string            `json:"site"`                  // 固定站点。
+	VideoID         string            `json:"videoId"`               // 规范视频编号。
+	Title           string            `json:"title"`                 // 纯文本标题。
+	MediaURL        string            `json:"mediaUrl"`              // 临时HTTP(S)媒体地址。
+	Headers         map[string]string `json:"headers"`               // 仅允许Referer和Origin。
+	Manifest        string            `json:"manifest,omitempty"`    // 已验证有限HLS媒体清单，直链为空。
+	CDN             *uavCDN           `json:"cdn,omitempty"`         // 仅黄果使用的短期CDN作用域，不写持久状态。
+	SourceIndex     int               `json:"sourceIndex,omitempty"` // SupJav私有线路槽位，0–5为固定HLS，6为ST直链。
+	policyDenied    *atomic.Bool      // 本次播放清单资源是否触发固定网络策略拒绝。
+	requestTimedOut *atomic.Bool      // 本次播放清单资源是否触发单资源总时限。
 }
 
 // uavCDN 保存只允许发往原始媒体源指定资源类型的短期访问头。
@@ -553,7 +554,7 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	if err != nil {
 		return errors.New("视频下载意图编码失败")
 	}
-	args := s.uavDownloadArguments(ctx)
+	args := s.uavDownloadArguments(ctx, media.Manifest != "")
 	args = args[:len(args)-2]
 	// 禁用下载器发现FFmpeg，任何原生HLS不支持特性都不能回退为联网进程。
 	args = append(args, "--load-info-json", "-", "--output", "media.download", "--fixup", "never", "--ffmpeg-location", filepath.Join(target, ".no-network-ffmpeg"), "--no-overwrites", "--concurrent-fragments", fmt.Sprint(s.limitsForContext(ctx).Value("uavFragmentConcurrent")), "--max-filesize", fmt.Sprint(uavSourceBudget(input.MaxBytes, s.limitsForContext(ctx))), "--no-write-info-json", "--no-write-thumbnail", "--no-write-subs")
@@ -569,6 +570,9 @@ func (s *Service) fetchUAVMedia(ctx context.Context, input contract.OperationReq
 	err = s.runToolOutput(ctx, s.ytdlp, args, target, bytes.NewReader(data), progressOutput, true)
 	if finishErr := progressOutput.finish(); err == nil {
 		err = finishErr
+	}
+	if media.requestTimedOut != nil && media.requestTimedOut.Load() {
+		s.logger.WarnContext(ctx, "视频HLS资源请求达到单次总时限", "operation", input.ID, "attempt", attempt, "downloadSucceeded", err == nil)
 	}
 	if err != nil {
 		if media.policyDenied != nil && media.policyDenied.Load() {
