@@ -1,0 +1,9 @@
+{
+  "schema": 16,
+  "foreignKeys": 0,
+  "busy": {
+    "tasks": 0,
+    "jobs": 0
+  },
+  "eligibleMP4": 0
+}

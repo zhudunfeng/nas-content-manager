@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "phase": "origin-verified",
+  "worker": {
+    "sourceCompared": 64,
+    "lineEndingDifferences": 2,
+    "uavVersion": "3.8.8"
+  },
+  "previousImage": "nas-content-manager:auto-6e99e657e5ba",
+  "previousId": "sha256:09d0aceb27d9af6390a2628971a9199dddc0b8a64421fb199e30e02e5995fba4",
+  "operationCount": 651,
+  "sqliteBackup": true,
+  "mp4": {
+    "matchedBefore": 0,
+    "repaired": 0,
+    "videoStreamProbed": 0
+  },
+  "backupSha256": "5edd8d6b02a8c4b0bf3cc7852506169e133dd76fc79f88d918b5a99e80d30131",
+  "mountsUnchanged": 10,
+  "image": "nas-content-manager:auto-b019ce10356e",
+  "revision": "b019ce10356e34c486e3d4f46233f3230614a3fa",
+  "otherContainersUnchanged": 15,
+  "cataloguePages": 40000,
+  "taskPages": 40000,
+  "newSourcePages": 40000,
+  "ioSourceSha256": "658c7a8d2c998985671d48682ae348e7195404a39a35d3df98702185b8c02b75"
+}

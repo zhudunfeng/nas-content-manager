@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "imageId": "sha256:5264aac9f2a50b415b00445f55bee8d9eb3a66e9404b02130d4fdac25c8ac5b7",
+  "digest": "771681b0994fb38ee38745aff1bd07c6980a5ad7b991a364e1b4e2243e3faeb2",
+  "schema": 16,
+  "foreignKeysUnchanged": true,
+  "isolatedDatabase": true,
+  "mp4": {
+    "matchedBefore": 0,
+    "repaired": 0,
+    "videoStreamProbed": 0
+  },
+  "protectedSettingsStatus": 401,
+  "staticFilesReadable": 53
+}

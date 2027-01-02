@@ -1,0 +1,17 @@
+{
+  "revision": "b019ce10356e34c486e3d4f46233f3230614a3fa",
+  "public": {
+    "entry-1": {
+      "health": 200,
+      "assetCount": 53
+    },
+    "entry-2": {
+      "health": 200,
+      "assetCount": 53
+    },
+    "entry-3": {
+      "health": 200,
+      "assetCount": 53
+    }
+  }
+}
